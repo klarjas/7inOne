@@ -9489,3 +9489,37 @@ body > main,
   border: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Align public store and product detail pages with the global header frame. */
+#view-store > .shell,
+#view-product > .shell {
+  box-sizing: border-box;
+  width: min(1440px, calc(100% - 32px));
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+#view-product #productDetail {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+@media (max-width: 700px) {
+  #view-store > .shell,
+  #view-product > .shell {
+    width: calc(100% - 26px);
+    max-width: none;
+  }
+}
+
+@media (max-width: 380px) {
+  #view-store > .shell,
+  #view-product > .shell {
+    width: calc(100% - 16px);
+  }
+}
