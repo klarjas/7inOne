@@ -19,6 +19,8 @@
   <!-- Instant Route Restoration (Prevents Flash of Wrong Page) -->
   <script>
     (function () {
+      var navigationEntry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+      if (navigationEntry && navigationEntry.type === 'reload') document.documentElement.classList.add('document-refresh');
       var allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store'];
       var rawHash = String(window.location.hash || '').replace(/^#/, '');
       var parts = rawHash.split('/');
@@ -74,7 +76,7 @@
       display: none;
     }
 
-    html.route-restoring body::before {
+    html.route-restoring:not(.document-refresh) body::before {
       content: "";
       position: fixed;
       top: 50%;
@@ -99,7 +101,7 @@
       animation: l2 1.5s linear infinite;
     }
 
-    html.route-restoring body::after {
+    html.route-restoring:not(.document-refresh) body::after {
       content: "កំពុងផ្ទុកទំនិញ...";
       position: fixed;
       top: 50%;
