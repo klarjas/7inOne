@@ -130,7 +130,14 @@ function assertTelegramStorageConfig() {
 }
 async function telegram(method, payload) {
   assertTelegramBotConfig();
-  const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, payload);
+  const init = { ...(payload || {}) };
+  if (!init.signal) init.signal = AbortSignal.timeout(init.body instanceof FormData ? 90_000 : 30_000);
+  let response;
+  try { response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, init); }
+  catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new Error(`Telegram API ${method} timed out. Please try again.`);
+    throw error;
+  }
   let json;
   try { json = await response.json(); } catch { throw new Error('Telegram returned an invalid response.'); }
   if (!response.ok || !json.ok) {
