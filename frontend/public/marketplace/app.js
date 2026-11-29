@@ -6629,6 +6629,28 @@ function bindEvents() {
 
   // Auth Form
   document.querySelectorAll('[data-auth-mode]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.authMode)));
+  $('googleLoginBtn').addEventListener('click', async () => {
+    const button = $('googleLoginBtn');
+    if (!state.supabase) {
+      toast('ប្រព័ន្ធ Login មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមទាក់ទង Admin។', 'error');
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      sessionStorage.setItem('7inone.googleOAuthPending', '1');
+      const redirectTo = window.location.origin + window.location.pathname + window.location.search;
+      const { error } = await state.supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo }
+      });
+      if (error) throw error;
+    } catch (error) {
+      try { sessionStorage.removeItem('7inone.googleOAuthPending'); } catch {}
+      toast(error.message || 'មិនអាចចូលតាម Google បានទេ។', 'error');
+      button.disabled = false;
+    }
+  });
   $('authForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const identity = $('authIdentity').value.trim();
@@ -7603,6 +7625,15 @@ async function boot() {
         const revision = ++state.authRevision;
         const sessionSnapshot = session || null;
         state.session = sessionSnapshot;
+        const isGoogleOAuthSignIn = event === 'SIGNED_IN' && (() => {
+          try {
+            const pending = sessionStorage.getItem('7inone.googleOAuthPending') === '1';
+            if (pending) sessionStorage.removeItem('7inone.googleOAuthPending');
+            return pending;
+          } catch {
+            return false;
+          }
+        })();
 
         if (!sessionSnapshot) {
           state.me = null;
@@ -7624,6 +7655,12 @@ async function boot() {
           if (revision !== state.authRevision) return;
           syncHeader();
           void syncVendorPresence();
+          if (isGoogleOAuthSignIn) {
+            closeModal('authModal');
+            toast('បានចូលគណនីតាម Google ជោគជ័យ!');
+            void Promise.all([loadSaved(), loadOrders(), loadUnifiedSellerChatInbox()])
+              .catch(error => console.warn('Could not load Google account data:', error.message));
+          }
         });
       });
     } else {
