@@ -21,7 +21,7 @@
     (function () {
       var navigationEntry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
       if (navigationEntry && navigationEntry.type === 'reload') document.documentElement.classList.add('document-refresh');
-      var allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store'];
+      var allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category'];
       var rawHash = String(window.location.hash || '').replace(/^#/, '');
       var parts = rawHash.split('/');
       var hashView = parts[0] || '';
@@ -29,6 +29,7 @@
       var decodeRouteId = function (val) {
         try { return decodeURIComponent(val); } catch (e) { return val; }
       };
+      var categoryId = hashView === 'category' ? decodeRouteId(parts[1] || '') : '';
       var listingType = hashView === 'product' && ['job', 'real_estate'].includes(parts[1]) ? parts[1] : '';
       var listingId = listingType ? decodeRouteId(parts[2] || '') : '';
       var productId = hashView === 'product' && !listingType ? decodeRouteId(parts.slice(1).join('/')) : '';
@@ -51,7 +52,7 @@
         }
       } catch (e) {}
 
-      var initial = allowed.includes(hashView) ? hashView : (allowed.includes(fromStorage) ? fromStorage : 'home');
+      var initial = categoryId ? 'category' : (allowed.includes(hashView) ? hashView : (allowed.includes(fromStorage) ? fromStorage : 'home'));
       if (initial === 'product' && !productId && !(listingType && listingId)) initial = 'home';
       if (initial === 'store' && !storeId) initial = 'home';
 
@@ -60,6 +61,7 @@
       document.documentElement.dataset.initialListingType = listingType;
       document.documentElement.dataset.initialListingId = listingId;
       document.documentElement.dataset.initialStoreId = storeId;
+      document.documentElement.dataset.initialCategory = categoryId;
       document.documentElement.classList.add('route-restoring');
     })();
   </script>
@@ -259,7 +261,8 @@
 </div></section>
       </section>
 
-      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><div class="category-page-breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><strong id="categoryPageBreadcrumb">Category</strong></div><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div><div id="categoryPageSubcategories" class="category-page-subcategories" aria-label="Subcategories"></div></section>
+      <div id="homeCategoryReturnPoint" hidden></div>
+      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><div class="category-page-breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><strong id="categoryPageBreadcrumb">Category</strong></div><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
@@ -284,6 +287,7 @@
               <button class="store-filter-link" type="button" data-category="vehicles">រថយន្ត និង ម៉ូតូ</button>
               <button class="store-filter-link" type="button" data-category="fashion">សម្លៀកបំពាក់</button>
               <button class="store-filter-link" type="button" data-category="furniture">គ្រឿងសង្ហារិម</button>
+              <button class="store-filter-link" type="button" data-category="property">អចលនទ្រព្យ</button>
               <div id="marketplaceSubcategoryFilters" class="marketplace-subcategory-filters" hidden></div>
             </div>
             <div class="marketplace-category-group" data-marketplace-category-group="job" hidden>
@@ -447,6 +451,9 @@
 
       </div>
     </section>
+
+    <!-- Category results use the existing marketplace listing DOM while this route is active. -->
+    <section class="view" id="view-category" aria-label="Category results"><div id="categoryViewMount"></div></section>
 
     <!-- 2. PRODUCT DETAIL VIEW -->
     <section class="view" id="view-product">
