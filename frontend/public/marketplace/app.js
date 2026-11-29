@@ -2329,19 +2329,11 @@ function syncHomeHeroImagesFromProducts() {
   }
 }
 
-const MARKETPLACE_CATEGORY_META = {
- computers:{title:'កុំព្យូទ័រ (Computers)',description:'Laptop, Desktop, Monitor និង Computer Hardware',icon:'💻'},
- computer_accessories:{title:'គ្រឿងបន្លាស់កុំព្យូទ័រ (Accessories)',description:'Keyboard, Mouse, Chargers និង Accessories',icon:'⌨️'},
- phones:{title:'ទូរស័ព្ទ និង អេឡិចត្រូនិក',description:'Smartphones, Tablets, Cameras និង Electronics',icon:'📱'},
- vehicles:{title:'រថយន្ត និង ម៉ូតូ',description:'Cars, Motorcycles និង Vehicle Accessories',icon:'🚗'},
- property:{title:'អចលនទ្រព្យ (Property)',description:'ផ្ទះ ដី ខុនដូ និងអចលនទ្រព្យផ្សេងៗ',icon:'🏠'},
- fashion:{title:'សម្លៀកបំពាក់ (Fashion)',description:'សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងតុបតែង',icon:'👔'},
- furniture:{title:'គ្រឿងសង្ហារិម (Furniture)',description:'គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ',icon:'🛋️'}
-};
+
 function renderCategoryPage(category) {
  const root=$('marketplaceCategoryPage');
  if(!root) return;
- const meta=MARKETPLACE_CATEGORY_META[category];
+ const meta=MARKETPLACE_TAXONOMY[category];
  if(!meta) return;
  const selected=category==='property' ? resolveMarketplaceSubcategory(category,state.activePropertyType) : resolveMarketplaceSubcategory(category,state.activeSubcategory);
  root.hidden=false;
@@ -2364,7 +2356,7 @@ function renderCategoryPage(category) {
  renderMarketplaceSubcategoryFilters();
 }
 function openCategoryPage(category, subcategory='all', options={}) {
- const allowed=Object.keys(MARKETPLACE_CATEGORY_META);
+ const allowed=Object.keys(MARKETPLACE_TAXONOMY);
  if(!allowed.includes(category)){toast('Category មិនទាន់មានក្នុងប្រព័ន្ធទេ។','warning');return;}
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
@@ -4024,30 +4016,37 @@ function bindListingImageAlbums() {
 
 const MARKETPLACE_TAXONOMY = {
   computers: {
+    title:"កុំព្យូទ័រ (Computers)", description:"Laptop, Desktop, Monitor និង Computer Hardware", icon:"💻",
     subs: ['Laptop / កុំព្យូទ័រយួរដៃ','Desktop PC','All-in-One PC','Monitor','Computer Hardware'],
     details: ['Laptop','Desktop PC','All-in-One','Monitor','CPU','RAM','GPU / VGA','Motherboard','HDD','SATA SSD','NVMe / M.2 SSD','External SSD','USB Flash Drive','Power Supply']
   },
   computer_accessories: {
+    title:"គ្រឿងបន្លាស់កុំព្យូទ័រ (Accessories)", description:"Keyboard, Mouse, Chargers និង Accessories", icon:"⌨️",
     subs: ['Laptop Bags','Keyboards','Computer Mouse','Chargers','Cables & Adapters','Webcams','Headphones & Speakers','Other Computer Accessories'],
     details: ['Computer Bag','Keyboard','Mouse','Charger','Cable / Adapter','Webcam','Headphones','Speaker','Computer Accessories']
   },
   phones: {
+    title:"ទូរស័ព្ទ និង អេឡិចត្រូនិក", description:"Smartphones, Tablets, Cameras និង Electronics", icon:"📱",
     subs: ['ស្មាតហ្វូន','Tablet & iPad','កុំព្យូទ័រ និង Laptop','Computer Hardware','គ្រឿងបន្លាស់ទូរស័ព្ទ','កាមេរ៉ា','សំឡេង និង Audio','Gaming','Network & Internet','Printer & Scanner','Software & License','ឧបករណ៍អេឡិចត្រូនិកផ្សេងៗ'],
     details: ['iPhone','Samsung Galaxy','Xiaomi / Redmi','OPPO','Vivo','Huawei','iPad','Android Tablet','Laptop','Desktop PC','CPU','RAM','GPU / VGA','Motherboard','HDD','SATA SSD','NVMe / M.2 SSD','External SSD','USB Flash Drive','Power Supply','Monitor','Keyboard','Mouse','Webcam','Router','Switch','Printer','Scanner','Headphones','Speaker','Camera Lens','Gaming Console','Software License']
   },
   vehicles: {
+    title:"រថយន្ត និង ម៉ូតូ", description:"Cars, Motorcycles និង Vehicle Accessories", icon:"🚗",
     subs: ['រថយន្ត','ម៉ូតូ','ម៉ូតូកង់បី','រថយន្តដឹកទំនិញ','កង់','គ្រឿងបន្លាស់ និង Accessories'],
     details: ['Sedan','SUV','Crossover','Pickup','Van','Luxury Car','Electric Car','Hybrid Car','Sport Motorcycle','Scooter','Underbone','Tuk Tuk','Truck','Bus','Bicycle','Engine Parts','Tires & Wheels','Battery','Accessories']
   },
   property: {
+    title:"អចលនទ្រព្យ (Property)", description:"ផ្ទះ ដី ខុនដូ និងអចលនទ្រព្យផ្សេងៗ", icon:"🏠",
     subs: ['ផ្ទះ','ដី','ខុនដូ','អាផាតមិន','អគារពាណិជ្ជកម្ម'],
     details: ['ផ្ទះលក់','ផ្ទះជួល','ដីលក់','ដីជួល','ខុនដូលក់','អាផាតមិនជួល','ហាង','ការិយាល័យ','ឃ្លាំង']
   },
   fashion: {
+    title:"សម្លៀកបំពាក់ (Fashion)", description:"សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងតុបតែង", icon:"👔",
     subs: ['សម្លៀកបំពាក់បុរស','សម្លៀកបំពាក់នារី','សម្លៀកបំពាក់កុមារ','ស្បែកជើង','កាបូប','នាឡិកា និងគ្រឿងអលង្ការ'],
     details: ['អាវ','ខោ','រ៉ូប','សំពត់','អាវក្រៅ','ស្បែកជើងកីឡា','ស្បែកជើងផ្លូវការ','កាបូបដៃ','កាបូបស្ពាយ','នាឡិកា','វ៉ែនតា','គ្រឿងអលង្ការ']
   },
   furniture: {
+    title:"គ្រឿងសង្ហារិម (Furniture)", description:"គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ", icon:"🛋️",
     subs: ['បន្ទប់គេង','បន្ទប់ទទួលភ្ញៀវ','ផ្ទះបាយ','ការិយាល័យ','គ្រឿងតុបតែងផ្ទះ'],
     details: ['គ្រែ','ពូក','ទូខោអាវ','សាឡុង','តុ','កៅអី','ទូដាក់ឥវ៉ាន់','តុបាយ','ទូរទស្សន៍','ភ្លើងបំភ្លឺ','វាំងនន','គ្រឿងតុបតែង']
   }
@@ -4091,7 +4090,7 @@ function categoryRoute(category, value='all') {
   return 'category/' + encodeURIComponent(category) + (item.value !== 'all' ? '/' + encodeURIComponent(item.slug) : '');
 }
 function renderMarketplaceTaxonomyNavigation() {
-  const categories=Object.entries(MARKETPLACE_CATEGORY_META);
+  const categories=Object.entries(MARKETPLACE_TAXONOMY);
   const option=$('searchCategory');
   if(option) option.innerHTML='<option value="all">ប្រភេទទាំងអស់</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.title)+'</option>').join('');
   const dock=$('marketplaceTaxonomyDock');
@@ -4103,7 +4102,7 @@ function renderMarketplaceTaxonomyNavigation() {
 function renderHomeTaxonomyTiles() {
   const root = document.querySelector('.home-categories-grid');
   if (!root) return;
-  root.innerHTML = Object.entries(MARKETPLACE_CATEGORY_META).flatMap(([category,meta]) =>
+  root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).flatMap(([category,meta]) =>
     getMarketplaceSubcategories(category).slice(0, category === 'property' ? 6 : undefined).map(item =>
       '<button type="button" class="home-category-cell" data-home-category data-category="' + esc(category) + '" data-home-subcategory="' + esc(item.value) + '">' +
       '<span class="home-category-image">' + item.icon + '</span><span class="home-category-name">' + esc(item.label) + '</span></button>'
@@ -7694,7 +7693,7 @@ async function boot() {
   } catch (routeError) {
     console.warn('Invalid category route encoding:', routeError);
   }
-  const initialView = initialCategory && MARKETPLACE_CATEGORY_META[initialCategory] ? 'category' : (document.documentElement.dataset.initialView || 'home');
+  const initialView = initialCategory && MARKETPLACE_TAXONOMY[initialCategory] ? 'category' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
   const initialListingId = document.documentElement.dataset.initialListingId || '';
@@ -7770,7 +7769,7 @@ async function boot() {
     state.routeAccessReady = true;
 
     // Always load the public storefront even if session restoration or profile lookup fails.
-    const tasks = initialCategory && MARKETPLACE_CATEGORY_META[initialCategory]
+    const tasks = initialCategory && MARKETPLACE_TAXONOMY[initialCategory]
       ? (openCategoryPage(initialCategory, initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
       : [loadProducts(), loadJobs()];
     if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
