@@ -5924,6 +5924,23 @@ async function syncVendorPresence() {
 /* --------------------------------------------------------------------------
    14. Event Bindings & Bootstrapping
    -------------------------------------------------------------------------- */
+
+function initHomeTopCarousel() {
+  const root = $('homeTopCarousel');
+  if (!root || root.dataset.ready === 'true') return;
+  root.dataset.ready = 'true';
+  const slides = Array.from(root.querySelectorAll('.home-hero-slide'));
+  const dots = Array.from(root.querySelectorAll('[data-hero-go]'));
+  if (slides.length < 2) return;
+  let active = 0, timer = null;
+  const show = index => { active=(index+slides.length)%slides.length; slides.forEach((s,i)=>s.classList.toggle('is-active',i===active)); dots.forEach((d,i)=>d.classList.toggle('is-active',i===active)); };
+  const stop = () => { if(timer) window.clearInterval(timer); timer=null; };
+  const start = () => { stop(); timer=window.setInterval(()=>{if(!document.hidden)show(active+1);},4000); };
+  root.addEventListener('click',event=>{const step=event.target.closest('[data-hero-step]'),dot=event.target.closest('[data-hero-go]');if(step){show(active+Number(step.dataset.heroStep||1));start();}if(dot){show(Number(dot.dataset.heroGo||0));start();}});
+  root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start();});start();
+}
+
 function initNavIcons(root = document) {
   root.querySelectorAll('[data-nav-icon]').forEach(node => {
     const name = String(node.dataset.navIcon || '');
@@ -7385,6 +7402,7 @@ function startSitePresence() {
 
 async function boot() {
   initIcons();
+  initHomeTopCarousel();
   bindEvents();
   startSitePresence();
 
