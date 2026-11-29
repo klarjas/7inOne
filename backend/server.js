@@ -1295,6 +1295,7 @@ app.get('/api/vendors/:id/categories', async (req, res) => {
 app.get('/api/marketplace/listings', async (req, res) => {
   if (!db(res)) return;
   const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 30));
+  const offset = Math.min(4950, Math.max(0, Number.parseInt(req.query.offset, 10) || 0));
   const q = clean(req.query.q, 100).replace(/[%_,()]/g, '').trim();
   const type = clean(req.query.type || 'all', 20).toLowerCase();
   const category = clean(req.query.category, 80);
@@ -1312,7 +1313,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
       const runProducts = (legacy = false) => {
         let query = supabase.from('products').select(legacy ? legacyFields : productFields)
           .eq('status', 'active').in('vendors.status', ['approved','pending','rejected']).gt('stock', 0)
-          .order('created_at', { ascending: false }).limit(limit);
+          .order('created_at', { ascending: false }).range(offset, offset + limit - 1);
         const filters = [legacy ? `created_at.gte.${cutoff}` : `or(renewed_at.gte.${cutoff},and(renewed_at.is.null,created_at.gte.${cutoff}))`];
         if (q) filters.push(`or(title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%)`);
         query = query.or(`and(${filters.join(',')})`);
