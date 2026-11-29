@@ -685,9 +685,9 @@ html[data-theme] #view-product .listing-mobile-save {
   color: var(--theme-accent);
   border-color: var(--theme-border);
 }
-html[data-theme] #view-product .text-slate-500,
-html[data-theme] #view-product .text-slate-600,
-html[data-theme] #view-product .text-slate-400 {
+html[data-theme="dark"] #view-product .text-slate-500,
+html[data-theme="dark"] #view-product .text-slate-600,
+html[data-theme="dark"] #view-product .text-slate-400 {
   color: var(--theme-muted);
 }
 html[data-theme] #view-product .product-detail-skeleton-page .skeleton,
