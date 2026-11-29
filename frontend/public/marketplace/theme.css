@@ -43,12 +43,6 @@ html[data-theme="colorful"] {
 }
 
 /* Global surfaces and typography */
-html[data-theme] body,
-html[data-theme] body > main,
-html[data-theme] #view-home {
-  background: var(--theme-page);
-  color: var(--theme-text);
-}
 html[data-theme] body > header,
 html[data-theme] .hd {
   background: var(--theme-header);
@@ -516,17 +510,19 @@ html[data-theme] #view-home #skeletonGrid .skeleton::after {
 html[data-theme] #view-product,
 html[data-theme] #view-product #productDetail,
 html[data-theme] #view-product .product-detail-page {
-  background: transparent;
   color: var(--theme-text);
 }
-html[data-theme] #view-product .product-hero-card,
+html[data-theme] #view-product .product-detail-gallery,
 html[data-theme] #view-product .product-detail-info,
 html[data-theme] #view-product .product-seller-card,
 html[data-theme] #view-product .product-detail-description,
+html[data-theme] #view-product .product-spec-section,
 html[data-theme] #view-product .product-safety-note,
 html[data-theme] #view-product .product-reviews,
 html[data-theme] #view-product .product-related-section,
-html[data-theme] #view-product .product-detail-skeleton-panel {
+html[data-theme] #view-product .product-review-form,
+html[data-theme] #view-product .product-detail-skeleton-panel,
+html[data-theme] #view-product .listing-poster-detail {
   background: var(--theme-surface);
   color: var(--theme-text);
   border-color: var(--theme-border);
@@ -535,67 +531,167 @@ html[data-theme] #view-product .product-detail-skeleton-panel {
 html[data-theme] #view-product .product-detail-title,
 html[data-theme] #view-product .product-section-heading h2,
 html[data-theme] #view-product .product-detail-description h2,
-html[data-theme] #view-product .product-seller-identity>b {
+html[data-theme] #view-product .product-spec-section h2,
+html[data-theme] #view-product .product-spec-section h3,
+html[data-theme] #view-product .product-seller-identity>b,
+html[data-theme] #view-product .listing-poster-detail-copy b,
+html[data-theme] #view-product .product-review-form h3 {
   color: var(--theme-heading);
 }
 html[data-theme] #view-product .product-meta-item,
+html[data-theme] #view-product .product-top-meta,
+html[data-theme] #view-product .product-detail-id,
 html[data-theme] #view-product .product-facts-list li>span,
-html[data-theme] #view-product .product-detail-seller small,
-html[data-theme] #view-product .product-review small {
+html[data-theme] #view-product .product-seller-identity>span,
+html[data-theme] #view-product .product-seller-metrics small,
+html[data-theme] #view-product .product-review small,
+html[data-theme] #view-product .listing-poster-detail-copy small,
+html[data-theme] #view-product .listing-poster-detail-copy time,
+html[data-theme] #view-product .product-review-form label>span {
   color: var(--theme-muted);
 }
-html[data-theme] #view-product .product-detail-gallery,
 html[data-theme] #view-product .product-gallery-stage,
 html[data-theme] #view-product .product-gallery-thumb,
-html[data-theme] #view-product .product-facts-list,
-html[data-theme] #view-product .product-facts-list li,
-html[data-theme] #view-product .product-spec-grid>div,
+html[data-theme] #view-product .product-spec-list li,
+html[data-theme] #view-product .product-spec-primary,
+html[data-theme] #view-product .product-rating-summary,
+html[data-theme] #view-product .product-review,
+html[data-theme] #view-product .product-review-gate,
+html[data-theme] #view-product .product-variant-picker,
+html[data-theme] #view-product .product-variant-options button,
+html[data-theme] #view-product .product-short-caption-offers,
+html[data-theme] #view-product .product-short-offer,
+html[data-theme] #view-product .product-seller-metrics>div,
 html[data-theme] #view-product .product-utility-actions button,
 html[data-theme] #view-product .product-chat-primary,
 html[data-theme] #view-product .product-store-button,
+html[data-theme] #view-product .product-review-form .field,
+html[data-theme] #view-product .listing-poster-chat,
 html[data-theme] #view-product .product-mobile-actions button {
-  background-color: var(--theme-surface-raised);
+  background: var(--theme-surface-raised);
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
 html[data-theme] #view-product .product-category-badge,
-html[data-theme] #view-product .product-seller-verified {
-  background-color: var(--theme-accent-soft);
+html[data-theme] #view-product .product-seller-verified,
+html[data-theme] #view-product .product-detail-id-icon,
+html[data-theme] #view-product .product-variant-options button.is-selected {
+  background: var(--theme-accent-soft);
   color: var(--theme-accent);
+  border-color: var(--theme-accent);
 }
 html[data-theme] #view-product .product-facts-price,
 html[data-theme] #view-product .product-store-button,
-html[data-theme] #view-product .product-seller-verified {
+html[data-theme] #view-product .product-seller-verified,
+html[data-theme] #view-product .product-spec-list strong,
+html[data-theme] #view-product .product-rating-summary strong {
   color: var(--theme-accent);
 }
 html[data-theme] #view-product .product-full-description,
-html[data-theme] #view-product .product-fact-description p,
+html[data-theme] #view-product .product-short-summary-text,
+html[data-theme] #view-product .product-narrative-description,
 html[data-theme] #view-product .product-detail-description,
 html[data-theme] #view-product .product-review,
-html[data-theme] #view-product .product-safety-note {
+html[data-theme] #view-product .product-safety-note,
+html[data-theme] #view-product .product-spec-list,
+html[data-theme] #view-product .product-spec-primary,
+html[data-theme] #view-product .listing-poster-detail {
   color: var(--theme-text);
 }
-html[data-theme] #view-product .product-review,
-html[data-theme] #view-product .product-seller-metrics {
+html[data-theme] #view-product .product-detail-id code {
+  color: var(--theme-control-text);
+  background: var(--theme-control);
   border-color: var(--theme-border);
 }
-html[data-theme] #view-product .product-gallery-condition,
-html[data-theme] #view-product .product-gallery-counter,
-html[data-theme] #view-product .product-gallery-save {
-  background: color-mix(in srgb,var(--theme-surface) 94%,transparent);
+html[data-theme] #view-product .product-detail-id button,
+html[data-theme] #view-product .product-gallery-save,
+html[data-theme] #view-product .product-gallery-arrow {
   color: var(--theme-text);
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border);
+}
+html[data-theme] #view-product .product-stock-badge {
+  color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-border);
+}
+html[data-theme] #view-product .product-stock-badge.is-out {
+  color: #F07878;
+  background: rgba(240,120,120,.12);
+  border-color: rgba(240,120,120,.4);
+}
+html[data-theme] #view-product .product-variant-options button:disabled {
+  color: var(--theme-muted);
+  opacity: .55;
+}
+html[data-theme] #view-product .product-short-caption-offers,
+html[data-theme] #view-product .product-short-offer {
+  border-color: var(--theme-border);
+}
+html[data-theme] #view-product .product-seller-card,
+html[data-theme] #view-product .product-seller-metrics,
+html[data-theme] #view-product .product-reviews,
+html[data-theme] #view-product .product-review,
+html[data-theme] #view-product .product-review-form,
+html[data-theme] #view-product .product-spec-section,
+html[data-theme] #view-product .product-detail-description {
   border-color: var(--theme-border);
 }
 html[data-theme] #view-product .product-buy-primary,
 html[data-theme] #view-product .product-mobile-actions button.brand-gradient {
   background: linear-gradient(135deg,var(--theme-accent-strong),var(--theme-accent));
   color: #FFFFFF;
+  border-color: transparent;
+}
+html[data-theme] #view-product .product-buy-primary:hover,
+html[data-theme] #view-product .product-chat-primary:hover,
+html[data-theme] #view-product .product-store-button:hover,
+html[data-theme] #view-product .product-mobile-actions button:hover {
+  filter: brightness(1.08);
+}
+html[data-theme] #view-product .product-gallery-condition,
+html[data-theme] #view-product .product-gallery-counter {
+  background: color-mix(in srgb,var(--theme-surface) 94%,transparent);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
 }
 html[data-theme] #view-product .product-mobile-actions {
   background: color-mix(in srgb,var(--theme-header) 96%,transparent);
   border-color: var(--theme-border);
 }
+html[data-theme] #view-product .product-review-star-picker button {
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border);
+  color: var(--theme-muted);
+}
+html[data-theme] #view-product .product-review-star-picker button.active,
+html[data-theme] #view-product .product-review-star-picker button.preview {
+  background: rgba(217,154,24,.14);
+  border-color: #D99A18;
+  color: #D99A18;
+}
+html[data-theme] #view-product .product-review-form .field::placeholder {
+  color: var(--theme-muted);
+}
+html[data-theme] #view-product .product-review-form .field:focus {
+  outline-color: var(--theme-accent);
+  border-color: var(--theme-accent);
+}
+html[data-theme] #view-product .listing-poster-chat,
+html[data-theme] #view-product .listing-mobile-chat,
+html[data-theme] #view-product .listing-mobile-save {
+  color: var(--theme-accent);
+  border-color: var(--theme-border);
+}
+html[data-theme] #view-product .text-slate-500,
+html[data-theme] #view-product .text-slate-600,
+html[data-theme] #view-product .text-slate-400 {
+  color: var(--theme-muted);
+}
 html[data-theme] #view-product .product-detail-skeleton-page .skeleton,
 html[data-theme] #view-product .product-detail-skeleton-page [class*="skeleton"] {
   background-color: var(--theme-surface-raised);
+}
+html[data-theme] #view-product .product-detail-skeleton-page .skeleton::after {
+  background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--theme-heading) 15%,transparent),transparent);
 }
