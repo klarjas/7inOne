@@ -18,3 +18,7 @@ ANANTA-Local/
 *.key
 *.secret
 ananta-local.env
+
+# editor/manual backups
+*.backup*
+*.bak
