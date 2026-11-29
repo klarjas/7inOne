@@ -4482,7 +4482,7 @@ function fitShortDescriptionLines(value, maxWidth) {
   const context = canvas.getContext('2d');
   const cardDescription = document.querySelector('.cd .cd-description');
   const cardStyle = cardDescription ? getComputedStyle(cardDescription) : null;
-  context.font = cardStyle?.font || '11px "Kantumruy Pro", sans-serif';
+  context.font = cardStyle?.font || '11px "Kantumruy Pro", "Noto Sans Khmer", "Hanuman", sans-serif';
   const lines = String(value || '').replace(/\r/g, '').split('\n').slice(0, 3);
   return lines.map((line) => {
     const parts = shortDescriptionGraphemes(line);
