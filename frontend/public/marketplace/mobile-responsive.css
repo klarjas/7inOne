@@ -107,19 +107,18 @@
 /* Mobile UI polish — isolated from desktop and existing application behavior. */
 @media (max-width: 700px) {
   :root {
-    color-scheme: dark;
-    --mobile-bg: #101822;
-    --mobile-surface: #16202D;
-    --mobile-surface-raised: #1B2838;
-    --mobile-line: rgba(102, 192, 244, .18);
-    --mobile-text: #C7D5E0;
-    --mobile-muted: #8F98A0;
-    --mobile-accent: #66C0F4;
+    --mobile-bg: var(--theme-page);
+    --mobile-surface: var(--theme-surface);
+    --mobile-surface-raised: var(--theme-surface-raised);
+    --mobile-line: var(--theme-border);
+    --mobile-text: var(--theme-text);
+    --mobile-muted: var(--theme-muted);
+    --mobile-accent: var(--theme-accent);
   }
 
   html, body {
-    background: var(--mobile-bg);
-    color: var(--mobile-text);
+    background: var(--theme-page);
+    color: var(--theme-text);
     overscroll-behavior-x: none;
   }
 
