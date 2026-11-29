@@ -399,3 +399,5 @@
 .home-category-cell{min-height:112px;padding:10px 4px;gap:7px}.home-category-cell:nth-child(5n){border-right:1px solid rgba(42,71,94,.75)}.home-category-cell:nth-child(3n){border-right:0}.home-category-image{width:58px;height:58px;flex-basis:58px;font-size:26px}.home-category-name{font-size:10px}
 }
 
+
+@media(max-width:700px){.category-page-heading h1{font-size:23px}.category-page-heading p{font-size:12px}.category-page-breadcrumb{margin-bottom:12px}}

@@ -2284,6 +2284,61 @@ function syncHomeHeroImagesFromProducts() {
   }
 }
 
+const MARKETPLACE_CATEGORY_META = {
+ computers:{title:'កុំព្យូទ័រ (Computers)',description:'Laptop, Desktop, Monitor និង Computer Hardware',icon:'💻'},
+ computer_accessories:{title:'គ្រឿងបន្លាស់កុំព្យូទ័រ (Accessories)',description:'Keyboard, Mouse, Chargers និង Accessories',icon:'⌨️'},
+ phones:{title:'ទូរស័ព្ទ និង អេឡិចត្រូនិក',description:'Smartphones, Tablets, Cameras និង Electronics',icon:'📱'},
+ vehicles:{title:'រថយន្ត និង ម៉ូតូ',description:'Cars, Motorcycles និង Vehicle Accessories',icon:'🚗'},
+ property:{title:'អចលនទ្រព្យ (Property)',description:'ផ្ទះ ដី ខុនដូ និងអចលនទ្រព្យផ្សេងៗ',icon:'🏠'},
+ fashion:{title:'សម្លៀកបំពាក់ (Fashion)',description:'សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងតុបតែង',icon:'👔'},
+ furniture:{title:'គ្រឿងសង្ហារិម (Furniture)',description:'គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ',icon:'🛋️'}
+};
+function renderCategoryPage(category) {
+ const root=$('marketplaceCategoryPage');
+ if(!root) return;
+ const meta=MARKETPLACE_CATEGORY_META[category];
+ if(!meta){root.hidden=true;document.querySelector('.home-top-sections')?.classList.remove('is-category-hidden');return;}
+ root.hidden=false;
+ $('categoryPageTitle').textContent=meta.title;
+ $('categoryPageBreadcrumb').textContent=meta.title;
+ $('categoryPageDescription').textContent=meta.description;
+ const subs=category==='property'
+   ? Object.entries(LISTING_TAXONOMY.properties).map(([key,value])=>({key,label:key.split('_').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ')+' · '+(value.subs?.[0]||'')}))
+   : (PRODUCT_TAXONOMY[category]?.subs||[]).map(value=>({key:value,label:value}));
+ const selected=category==='property'?state.activePropertyType:state.activeSubcategory;
+ $('categoryPageSubcategories').innerHTML='<button type="button" class="category-subcategory-chip'+(selected==='all'?' is-active':'')+'" data-category-sub="all">All</button>'+subs.map(item=>'<button type="button" class="category-subcategory-chip'+(selected===item.key?' is-active':'')+'" data-category-sub="'+esc(item.key)+'">'+esc(item.label)+'</button>').join('');
+ document.querySelector('.home-top-sections')?.classList.add('is-category-hidden');
+ document.querySelector('.home-layout-shell')?.classList.add('is-category-results');
+}
+function openCategoryPage(category, subcategory='all', options={}) {
+ const allowed=Object.keys(MARKETPLACE_CATEGORY_META);
+ if(!allowed.includes(category)){toast('Category មិនទាន់មានក្នុងប្រព័ន្ធទេ។','warning');return;}
+ state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
+ state.activeCategory=category;
+ state.activeSubcategory=category==='property'?'all':(subcategory||'all');
+ state.activeCondition='all';
+ state.activeListingType=category==='property'?'real_estate':'product';
+ state.activePropertyType=category==='property'?(subcategory||'all'):'all';
+ state.searchTerm='';
+ if($('searchInput')) $('searchInput').value='';
+ if($('searchCategory')) $('searchCategory').value=category;
+ updateMarketplaceCategoryHeading();
+ document.querySelectorAll('[data-listing-type]').forEach(b=>b.classList.toggle('active',b.dataset.listingType===state.activeListingType));
+ document.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',b.dataset.category===category));
+ renderCategoryPage(category);
+ void showView('home',{fromHistory:true,preserveScroll:options.preserveScroll===true});
+ if(!options.fromHistory) window.location.hash='category/'+encodeURIComponent(category)+(category==='property'&&state.activePropertyType!=='all'?'/'+encodeURIComponent(state.activePropertyType):'');
+ if(category==='property') state.activePropertyType='all';
+ void loadProducts();
+}
+function leaveCategoryPage(options={}) {
+ state.activeCategory='all'; state.activeSubcategory='all';
+ document.querySelector('.home-top-sections')?.classList.remove('is-category-hidden');
+ document.querySelector('.home-layout-shell')?.classList.remove('is-category-results');
+ $('marketplaceCategoryPage')?.setAttribute('hidden','');
+ if(!options.fromHistory) window.location.hash='home';
+ setCategory('all');
+}
 function updateMarketplaceCategoryHeading() {
   const titles = {
     all: 'ប្រភេទទាំងអស់',
@@ -2306,6 +2361,9 @@ function setCategory(category) {
   state.specPriceMax = '';
   state.activeCategory = category;
   if (category !== 'all') state.activeListingType = 'product';
+  document.querySelector('.home-top-sections')?.classList.remove('is-category-hidden');
+  document.querySelector('.home-layout-shell')?.classList.remove('is-category-results');
+  $('marketplaceCategoryPage')?.setAttribute('hidden','');
   updateMarketplaceCategoryHeading();
   $('searchCategory').value = category;
   document.querySelectorAll('[data-category]').forEach((b) => b.classList.toggle('active', b.dataset.category === category));
@@ -6277,6 +6335,29 @@ function bindEvents() {
   });
   $('searchCategory').addEventListener('change', (e) => setCategory(e.target.value));
   document.addEventListener('click', (e) => {
+  const homeLanding = e.target.closest('[data-home-nav="home"]');
+  if (homeLanding) { leaveCategoryPage(); return; }
+  const homeCategory = e.target.closest('[data-home-category]');
+  if (homeCategory) { openCategoryPage(homeCategory.dataset.category, homeCategory.dataset.homeSubcategory || 'all'); return; }
+  const homeNav = e.target.closest('[data-category-page="true"]');
+  if (homeNav) { openCategoryPage(homeNav.dataset.category); return; }
+  const homeBack = e.target.closest('[data-category-home]');
+  if (homeBack) { leaveCategoryPage(); return; }
+  const subCategory = e.target.closest('[data-category-sub]');
+  if (subCategory) {
+    const selectedSubcategory=subCategory.dataset.categorySub||'all';
+    if(state.activeCategory==='property'){
+      state.activePropertyType=selectedSubcategory;
+      window.location.hash='category/property'+(selectedSubcategory!=='all'?'/'+encodeURIComponent(selectedSubcategory):'');
+      renderCategoryPage(state.activeCategory);
+      void loadProducts();
+    } else {
+      state.activeSubcategory=selectedSubcategory;
+      renderCategoryPage(state.activeCategory);
+      renderProducts();
+    }
+    return;
+  }
   const b = e.target.closest('[data-category]');
   if (b) { setCategory(b.dataset.category); return; }
   const subcategory = e.target.closest('[data-marketplace-subcategory]');
@@ -6392,6 +6473,21 @@ function bindEvents() {
     try { routeId = routeParts[1] ? decodeURIComponent(routeParts[1]) : ''; } catch {}
 
     const activeView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
+    if (routeName === 'category' && routeId) {
+      let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
+      const currentCategorySelection=routeId==='property'?state.activePropertyType:state.activeSubcategory;
+      if(activeView==='home' && state.activeCategory===routeId && (currentCategorySelection||'all')===categorySubroute) return;
+      openCategoryPage(routeId, categorySubroute, {fromHistory:true,preserveScroll:true}); return;
+    }
+    if (routeName === 'home') {
+      if (document.querySelector('.home-top-sections')?.classList.contains('is-category-hidden')) leaveCategoryPage({fromHistory:true});
+      else {
+        document.querySelector('.home-layout-shell')?.classList.remove('is-category-results');
+        $('marketplaceCategoryPage')?.setAttribute('hidden','');
+        if (activeView !== 'home') void showView('home',{fromHistory:true,preserveScroll:true});
+      }
+      return;
+    }
     if (routeName === 'product' && ['job', 'real_estate'].includes(routeParts[1]) && routeParts[2]) {
       let listingId = '';
       try { listingId = decodeURIComponent(routeParts[2]); } catch {}
@@ -7406,13 +7502,16 @@ async function boot() {
   bindEvents();
   startSitePresence();
 
-  const initialView = document.documentElement.dataset.initialView || 'home';
+  const bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
+  const initialCategory = bootRouteParts[0] === 'category' ? decodeURIComponent(bootRouteParts[1] || '') : '';
+  const initialCategorySubroute = bootRouteParts[0] === 'category' && bootRouteParts[2] ? decodeURIComponent(bootRouteParts[2]) : 'all';
+  const initialView = initialCategory && MARKETPLACE_CATEGORY_META[initialCategory] ? 'home' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
   const initialListingId = document.documentElement.dataset.initialListingId || '';
   const initialStoreId = document.documentElement.dataset.initialStoreId || '';
 
-  void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true });
+  void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
 
   try {
     let cfg = {};
@@ -7467,14 +7566,16 @@ async function boot() {
     state.routeAccessReady = true;
 
     // Always load the public storefront even if session restoration or profile lookup fails.
-    const tasks = [loadProducts(), loadJobs()];
-    if (initialView === 'product' && initialListingType && initialListingId) {
+    const tasks = initialCategory && MARKETPLACE_CATEGORY_META[initialCategory]
+      ? (openCategoryPage(initialCategory, initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
+      : [loadProducts(), loadJobs()];
+    if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
       tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true }));
-    } else if (initialView === 'product' && initialProductId) {
+    } else if (!initialCategory && initialView === 'product' && initialProductId) {
       tasks.push(openProduct(initialProductId, { preserveScroll: true }));
-    } else if (initialView === 'store' && initialStoreId) {
+    } else if (!initialCategory && initialView === 'store' && initialStoreId) {
       tasks.push(openStorefront(initialStoreId, { preserveScroll: true }));
-    } else {
+    } else if (!initialCategory) {
       tasks.push(showView(initialView, { preserveScroll: true }));
     }
 
