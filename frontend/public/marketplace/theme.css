@@ -1107,8 +1107,9 @@ html[data-theme] #notificationBtn .notification-indicator {
 }
 
 /* Khmer readability: retain Tailwind layout while lifting micro-copy sizes. */
-html[lang="km"] [class~="text-[9px]"] { font-size: 11px; }
-html[lang="km"] [class~="text-[10px]"] { font-size: 12px; }
+html[lang="km"] [class~="text-[9px]"],
+html[lang="km"] [class~="text-[9.5px]"],
+html[lang="km"] [class~="text-[10px]"],
 html[lang="km"] [class~="text-[11px]"] { font-size: 12px; }
 
 /* Legacy emerald utility labels now follow the active blue/purple theme accent. */
@@ -1798,10 +1799,6 @@ html[data-theme] .category-tree-children button.active {
   color: var(--theme-accent);
 }
 html[lang="km"] body { font-family: "Kantumruy Pro","Noto Sans Khmer",sans-serif; }
-html[lang="km"] [class~="text-[9px]"],
-html[lang="km"] [class~="text-[9.5px]"],
-html[lang="km"] [class~="text-[10px]"],
-html[lang="km"] [class~="text-[11px]"] { font-size: 12px; }
 @media (max-width: 700px) {
   .theme-toggle { display: inline-flex; width: 36px; min-width: 36px; min-height: 36px; visibility: visible; opacity: 1; }
 }
