@@ -482,3 +482,31 @@ html[data-theme] body > header.hd #searchBtn {
     color: var(--theme-control-text);
   }
 }
+
+/* Home product section surfaces — override legacy transparent declarations by theme. */
+html[data-theme="dark"] {
+  --theme-product-section: transparent;
+}
+html[data-theme="colorful"] {
+  --theme-product-section: #EEF1FF;
+}
+html[data-theme] #view-home .home-main-content,
+html[data-theme] #view-home #productGrid,
+html[data-theme] #view-home #skeletonGrid {
+  background: var(--theme-product-section);
+  background-color: var(--theme-product-section);
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-theme] #view-home #skeletonGrid .skeleton {
+  background: var(--theme-surface-raised);
+}
+html[data-theme] #view-home #skeletonGrid .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--theme-heading) 16%, transparent),
+    transparent
+  );
+}
