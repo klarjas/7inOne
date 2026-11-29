@@ -1473,6 +1473,8 @@ function syncHeader() {
     accountAction.textContent = logged ? 'ចាកចេញ' : 'ចូលគណនី';
     accountAction.dataset.action = logged ? 'logout' : 'login';
   }
+
+  syncInlinePageEditorAccess();
 }
 
 function applyMaintenanceUI() {
@@ -1544,6 +1546,7 @@ function applySiteBranding(data = {}) {
 
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
 
+  renderInlineHeroBranding();
   renderHomeSidePosters();
 
 }
@@ -5982,6 +5985,216 @@ async function syncVendorPresence() {
 /* --------------------------------------------------------------------------
    14. Event Bindings & Bootstrapping
    -------------------------------------------------------------------------- */
+
+
+const inlineCategoryOriginals = new WeakMap();
+let inlineEditorCategoryTarget = null;
+
+function syncInlinePageEditorAccess() {
+  const existing = $('inlinePageEditorToggle');
+  if (!isAdmin()) {
+    existing?.remove();
+    $('inlinePageEditorModal')?.remove();
+    document.body.classList.remove('inline-page-edit-mode');
+    return;
+  }
+  if (existing) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.id = 'inlinePageEditorToggle';
+  toggle.className = 'inline-page-editor-toggle';
+  toggle.innerHTML = '<span aria-hidden="true">✎</span><span>Edit Page</span>';
+  toggle.addEventListener('click', () => {
+    document.body.classList.toggle('inline-page-edit-mode');
+    const active = document.body.classList.contains('inline-page-edit-mode');
+    toggle.classList.toggle('is-active', active);
+    toggle.querySelector('span:last-child').textContent = active ? 'Exit Edit' : 'Edit Page';
+    toast(active ? 'Edit Mode បានបើក។ ចុច Logo, Banner ឬ Category ដើម្បីកែ។' : 'បានបិទ Edit Mode។');
+  });
+  document.body.appendChild(toggle);
+
+  const modal = document.createElement('div');
+  modal.id = 'inlinePageEditorModal';
+  modal.className = 'inline-page-editor-modal';
+  modal.hidden = true;
+  modal.innerHTML =
+    '<div class="inline-page-editor-backdrop" data-inline-editor-close></div>' +
+    '<section class="inline-page-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="inlineEditorTitle">' +
+      '<header class="inline-page-editor-header"><div><small>7INONE ADMIN</small><h2 id="inlineEditorTitle">កែប្រែទំព័រផ្ទាល់</h2></div>' +
+      '<button type="button" class="inline-page-editor-close" data-inline-editor-close aria-label="Close">×</button></header>' +
+      '<div class="inline-page-editor-tabs"><button type="button" class="is-active" data-inline-tab="branding">Logo & Banner</button>' +
+      '<button type="button" data-inline-tab="category">Category</button></div>' +
+      '<form id="inlineBrandingForm" class="inline-page-editor-panel" data-inline-panel="branding">' +
+        '<label>Brand name<input name="siteTitle" maxlength="80"></label>' +
+        '<label>Subtitle<input name="siteSubtitle" maxlength="120"></label>' +
+        '<label>Logo image<input name="logo" type="file" accept="image/jpeg,image/png,image/webp"></label>' +
+        '<div class="inline-page-editor-divider"></div>' +
+        '<label>Banner badge<input name="heroBadge" maxlength="100"></label>' +
+        '<label>Banner title<input name="heroTitle" maxlength="160"></label>' +
+        '<label>Banner description<textarea name="heroSubtitle" maxlength="600" rows="3"></textarea></label>' +
+        '<label>Banner images (up to 3)<input name="heroImages" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>' +
+        '<p class="inline-page-editor-note">រក្សាទុក Logo និង Banner តាម Admin API ដែលមានស្រាប់។ រូបភាពនៅតែប្រើ Telegram upload flow ដដែល។</p>' +
+        '<footer><button type="button" class="inline-editor-secondary" data-inline-editor-close>Cancel</button><button type="submit" class="inline-editor-primary">Save changes</button></footer>' +
+      '</form>' +
+      '<section class="inline-page-editor-panel" data-inline-panel="category" hidden>' +
+        '<label>ជ្រើស Category<select id="inlineCategorySelect"></select></label>' +
+        '<label>Category name<input id="inlineCategoryName" maxlength="80"></label>' +
+        '<label>Icon / Emoji<input id="inlineCategoryIcon" maxlength="8"></label>' +
+        '<div class="inline-category-preview" id="inlineCategoryPreview"></div>' +
+        '<p class="inline-page-editor-note is-warning">Category អាចកែ Preview បានប៉ុណ្ណោះ។ មិនទាន់អាច Save ជាអចិន្ត្រៃយ៍ទេ ព្រោះត្រូវការប្រព័ន្ធរក្សាទុក Category ដែលមិនទាន់មាន។</p>' +
+        '<footer><button type="button" class="inline-editor-secondary" id="inlineCategoryReset">Reset preview</button><button type="button" class="inline-editor-primary" id="inlineCategoryApply">Apply preview</button></footer>' +
+      '</section><p class="inline-page-editor-status" id="inlineEditorStatus" aria-live="polite"></p></section>';
+  document.body.appendChild(modal);
+
+  const openEditor = (tab) => {
+    if (!isAdmin()) return;
+    modal.hidden = false;
+    modal.querySelectorAll('[data-inline-tab]').forEach(button => button.classList.toggle('is-active', button.dataset.inlineTab === tab));
+    modal.querySelectorAll('[data-inline-panel]').forEach(panel => { panel.hidden = panel.dataset.inlinePanel !== tab; });
+    if (tab === 'branding') {
+      const form = $('inlineBrandingForm');
+      const b = state.siteBranding || {};
+      form.elements.siteTitle.value = b.siteTitle || '';
+      form.elements.siteSubtitle.value = b.siteSubtitle || '';
+      form.elements.heroBadge.value = b.heroBadge || '';
+      form.elements.heroTitle.value = b.heroTitle || '';
+      form.elements.heroSubtitle.value = b.heroSubtitle || '';
+      form.elements.logo.value = '';
+      form.elements.heroImages.value = '';
+    } else {
+      populateInlineCategoryEditor(inlineEditorCategoryTarget);
+    }
+  };
+  modal.addEventListener('click', event => {
+    if (event.target.closest('[data-inline-editor-close]')) modal.hidden = true;
+    const tab = event.target.closest('[data-inline-tab]');
+    if (tab) openEditor(tab.dataset.inlineTab);
+  });
+  document.addEventListener('click', event => {
+    if (!document.body.classList.contains('inline-page-edit-mode') || !isAdmin()) return;
+    const category = event.target.closest('.home-category-cell');
+    if (category) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      inlineEditorCategoryTarget = category;
+      openEditor('category');
+      return;
+    }
+    const logo = event.target.closest('.site-brand-lockup');
+    if (logo) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openEditor('branding');
+      return;
+    }
+    const banner = event.target.closest('#homeTopCarousel, .home-hero-side');
+    if (banner) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openEditor('branding');
+    }
+  }, true);
+
+  $('inlineBrandingForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!isAdmin()) return;
+    const form = event.currentTarget;
+    const submit = form.querySelector('[type="submit"]');
+    const status = $('inlineEditorStatus');
+    const payload = new FormData();
+    ['siteTitle','siteSubtitle','heroBadge','heroTitle','heroSubtitle'].forEach(key => payload.append(key, form.elements[key].value || ''));
+    const logo = form.elements.logo.files?.[0];
+    if (logo) payload.append('logo', logo);
+    Array.from(form.elements.heroImages.files || []).slice(0,3).forEach(file => payload.append('heroImages', file));
+    submit.disabled = true;
+    submit.textContent = 'Saving…';
+    status.textContent = 'កំពុងរក្សាទុក…';
+    try {
+      const response = await api('/api/admin/branding', { method:'PATCH', body:payload });
+      applySiteBranding(response.data || {});
+      status.textContent = 'បានរក្សាទុក Logo និង Banner ជោគជ័យ។';
+      toast('បានរក្សាទុក Logo និង Banner ជោគជ័យ!');
+      modal.hidden = true;
+    } catch (error) {
+      status.textContent = error.message || 'មិនអាចរក្សាទុកបានទេ។';
+      toast(error.message || 'មិនអាចរក្សាទុកបានទេ។', 'error');
+    } finally {
+      submit.disabled = false;
+      submit.textContent = 'Save changes';
+    }
+  });
+
+  $('inlineCategorySelect').addEventListener('change', () => {
+    const index = Number($('inlineCategorySelect').value);
+    inlineEditorCategoryTarget = document.querySelectorAll('.home-category-cell')[index] || null;
+    populateInlineCategoryEditor(inlineEditorCategoryTarget);
+  });
+  $('inlineCategoryApply').addEventListener('click', () => {
+    const target = inlineEditorCategoryTarget;
+    if (!target) return;
+    const name = $('inlineCategoryName').value.trim();
+    const icon = $('inlineCategoryIcon').value.trim();
+    if (name) target.querySelector('.home-category-name').textContent = name;
+    if (icon) target.querySelector('.home-category-image').textContent = icon;
+    $('inlineCategoryPreview').textContent = (icon || '—') + '  ' + (name || '—');
+    $('inlineEditorStatus').textContent = 'បានអនុវត្ត Preview ប៉ុណ្ណោះ។ មិនទាន់រក្សាទុកលើ Server ទេ។';
+  });
+  $('inlineCategoryReset').addEventListener('click', () => {
+    document.querySelectorAll('.home-category-cell').forEach(target => {
+      const original = inlineCategoryOriginals.get(target);
+      if (!original) return;
+      target.querySelector('.home-category-name').textContent = original.name;
+      target.querySelector('.home-category-image').textContent = original.icon;
+    });
+    populateInlineCategoryEditor(inlineEditorCategoryTarget);
+    $('inlineEditorStatus').textContent = 'បានស្ដារ Category ទៅតម្លៃដើម។';
+  });
+  document.querySelectorAll('.home-category-cell').forEach((target,index) => {
+    inlineCategoryOriginals.set(target, {
+      name: target.querySelector('.home-category-name')?.textContent || '',
+      icon: target.querySelector('.home-category-image')?.textContent || ''
+    });
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = (index + 1) + '. ' + (target.querySelector('.home-category-name')?.textContent || 'Category');
+    $('inlineCategorySelect').appendChild(option);
+  });
+}
+
+function populateInlineCategoryEditor(target) {
+  if (!target) return;
+  const cells = Array.from(document.querySelectorAll('.home-category-cell'));
+  const index = cells.indexOf(target);
+  if (index >= 0) $('inlineCategorySelect').value = String(index);
+  $('inlineCategoryName').value = target.querySelector('.home-category-name')?.textContent || '';
+  $('inlineCategoryIcon').value = target.querySelector('.home-category-image')?.textContent || '';
+  $('inlineCategoryPreview').textContent = $('inlineCategoryIcon').value + '  ' + $('inlineCategoryName').value;
+}
+
+function renderInlineHeroBranding() {
+  const root = $('homeTopCarousel');
+  if (!root) return;
+  const branding = state.siteBranding || {};
+  const slides = Array.from(root.querySelectorAll('.home-hero-slide'));
+  const images = Array.isArray(branding.heroImages) ? branding.heroImages : [];
+  slides.forEach((slide,index) => {
+    const image = images[index]?.url || images[index]?.image_url;
+    const img = slide.querySelector('img');
+    if (image && img) img.src = image;
+  });
+  const first = slides[0];
+  if (first) {
+    const copy = first.querySelector('.home-hero-copy');
+    if (copy) {
+      const badge = copy.querySelector('span');
+      const title = copy.querySelector('h1');
+      const description = copy.querySelector('p');
+      if (badge && branding.heroBadge) badge.textContent = branding.heroBadge;
+      if (title && branding.heroTitle) title.textContent = branding.heroTitle;
+      if (description && branding.heroSubtitle) description.textContent = branding.heroSubtitle;
+    }
+  }
+}
 
 function initHomeTopCarousel() {
   const root = $('homeTopCarousel');
