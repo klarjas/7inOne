@@ -1718,20 +1718,21 @@ html[data-theme] .home-category-cell {
 
 
 /* Semantic Tailwind bridge: keep legacy utility markup theme-aware in both modes. */
-html[data-theme] :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-gray-50,.bg-gray-100,.bg-emerald-50,.bg-indigo-50,.bg-blue-50,.bg-stone-50) {
+html[data-theme] :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-slate-300,.bg-slate-400,.bg-slate-500,.bg-slate-600,.bg-slate-700,.bg-slate-800,.bg-slate-900,.bg-slate-950,.bg-gray-50,.bg-gray-100,.bg-emerald-50,.bg-indigo-50,.bg-blue-50,.bg-stone-50) {
   background-color: var(--theme-surface);
   color: var(--theme-text);
 }
-html[data-theme] :is(.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-emerald-50,.bg-indigo-50,.bg-blue-50,.bg-stone-50) {
+html[data-theme] :is(.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-slate-300,.bg-slate-400,.bg-slate-500,.bg-slate-600,.bg-slate-700,.bg-slate-800,.bg-slate-900,.bg-slate-950,.bg-emerald-50,.bg-indigo-50,.bg-blue-50,.bg-stone-50) {
   background-color: var(--theme-surface-raised);
 }
 html[data-theme] :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-gray-900,.text-gray-800) { color: var(--theme-heading); }
 html[data-theme] :is(.text-slate-600,.text-slate-500,.text-slate-400,.text-gray-600,.text-gray-500,.text-gray-400) { color: var(--theme-muted); }
 html[data-theme] :is(.text-slate-300,.text-slate-200) { color: var(--theme-text); }
 html[data-theme] :is(.text-emerald-900,.text-emerald-800,.text-emerald-700,.text-emerald-600,.text-emerald-500,.text-emerald-400) { color: var(--theme-accent); }
-html[data-theme] :is(.border-slate-50,.border-slate-100,.border-slate-200,.border-slate-300,.border-gray-100,.border-gray-200,.border-emerald-100,.border-white) { border-color: var(--theme-border); }
+html[data-theme] :is(.border-slate-50,.border-slate-100,.border-slate-200,.border-slate-300,.border-slate-400,.border-slate-500,.border-slate-600,.border-slate-700,.border-gray-100,.border-gray-200,.border-emerald-100,.border-white) { border-color: var(--theme-border); }
 html[data-theme] .soft-shadow { box-shadow: var(--theme-shadow); }
 html[data-theme] .theme-accent-text { color: var(--theme-accent); }
+html[data-theme] .theme-accent-strong-bg { background: var(--theme-accent-strong); color: var(--theme-on-accent); }
 html[data-theme] .theme-accent-hover:hover { color: var(--theme-accent); }
 html[data-theme] .theme-accent-border-hover:hover { border-color: var(--theme-accent); }
 html[data-theme] .theme-control-bg { background-color: var(--theme-control); }
@@ -1804,3 +1805,7 @@ html[lang="km"] [class~="text-[11px]"] { font-size: 12px; }
 @media (max-width: 700px) {
   .theme-toggle { display: inline-flex; width: 36px; min-width: 36px; min-height: 36px; visibility: visible; opacity: 1; }
 }
+
+html[data-theme] .seller-kpi-grid > div { background: var(--theme-surface); border: 1px solid var(--theme-border); color: var(--theme-text); box-shadow: var(--theme-shadow); }
+html[data-theme] .seller-kpi-grid > div > div > span[id^="kpi"] { background: var(--theme-accent-soft); color: var(--theme-accent); }
+html[data-theme] .seller-kpi-grid > div > p { color: var(--theme-heading); }

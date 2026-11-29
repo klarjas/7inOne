@@ -2378,7 +2378,9 @@ function openCategoryPage(category, subcategory='all', options={}) {
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
  renderCategoryPage(category);
  void showView('category',{fromHistory:true,preserveScroll:options.preserveScroll===true});
- if(!options.fromHistory) window.location.hash=categoryRoute(category,selected.value);
+ const canonicalRoute=categoryRoute(category,selected.value);
+ if(!options.fromHistory) window.location.hash=canonicalRoute;
+ else if(String(window.location.hash||'').replace(/^#/,'')!==canonicalRoute) history.replaceState(null,'','#'+canonicalRoute);
  void loadProducts();
 }
 function leaveCategoryPage(options={}) {
@@ -6547,6 +6549,10 @@ function bindEvents() {
     void loadProducts();
   }));
   $('clearCategoryFilters')?.addEventListener('click', () => {
+    document.querySelectorAll('[data-spec-filter]').forEach(input => { input.checked = false; });
+    document.querySelectorAll('[data-price-filter]').forEach(input => { input.value = ''; });
+    const allCondition=document.querySelector('[data-condition-filter][value="all"]');
+    if(allCondition) allCondition.checked=true;
     if(state.activeCategory && state.activeCategory!=='all') openCategoryPage(state.activeCategory,'all');
   });
   $('clearFilters').addEventListener('click', () => {
