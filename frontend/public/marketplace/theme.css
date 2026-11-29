@@ -1709,3 +1709,7 @@ html[data-theme] .home-category-cell {
     font-size: 11px;
   }
 }
+
+#marketplaceTaxonomyDock {
+  display: contents;
+}
