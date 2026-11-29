@@ -2302,8 +2302,11 @@ function renderCategoryPage(category) {
  $('categoryPageTitle').textContent=meta.title;
  $('categoryPageBreadcrumb').textContent=meta.title;
  $('categoryPageDescription').textContent=meta.description;
- const subs=PRODUCT_TAXONOMY[category]?.subs||[];
- $('categoryPageSubcategories').innerHTML='<button type="button" class="category-subcategory-chip'+(state.activeSubcategory==='all'?' is-active':'')+'" data-category-sub="all">All</button>'+subs.map(value=>'<button type="button" class="category-subcategory-chip'+(state.activeSubcategory===value?' is-active':'')+'" data-category-sub="'+esc(value)+'">'+esc(value)+'</button>').join('');
+ const subs=category==='property'
+   ? Object.entries(LISTING_TAXONOMY.properties).map(([key,value])=>({key,label:key.replaceAll('_',' ').replace(/\\b\\w/g,char=>char.toUpperCase())+' · '+(value.subs?.[0]||'')}))
+   : (PRODUCT_TAXONOMY[category]?.subs||[]).map(value=>({key:value,label:value}));
+ const selected=category==='property'?state.activePropertyType:state.activeSubcategory;
+ $('categoryPageSubcategories').innerHTML='<button type="button" class="category-subcategory-chip'+(selected==='all'?' is-active':'')+'" data-category-sub="all">All</button>'+subs.map(item=>'<button type="button" class="category-subcategory-chip'+(selected===item.key?' is-active':'')+'" data-category-sub="'+esc(item.key)+'">'+esc(item.label)+'</button>').join('');
  document.querySelector('.home-top-sections')?.classList.add('is-category-hidden');
  document.querySelector('.home-layout-shell')?.classList.add('is-category-results');
 }
@@ -2311,10 +2314,11 @@ function openCategoryPage(category, subcategory='all', options={}) {
  const allowed=Object.keys(MARKETPLACE_CATEGORY_META);
  if(!allowed.includes(category)){toast('Category មិនទាន់មានក្នុងប្រព័ន្ធទេ។','warning');return;}
  state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
- state.activeCategory=category; state.activeSubcategory=subcategory||'all';
+ state.activeCategory=category;
+ state.activeSubcategory=category==='property'?'all':(subcategory||'all');
  state.activeCondition='all';
  state.activeListingType=category==='property'?'real_estate':'product';
- state.activePropertyType='all';
+ state.activePropertyType=category==='property'?(subcategory||'all'):'all';
  state.searchTerm='';
  if($('searchInput')) $('searchInput').value='';
  if($('searchCategory')) $('searchCategory').value=category;
@@ -2323,7 +2327,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  document.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',b.dataset.category===category));
  renderCategoryPage(category);
  void showView('home',{fromHistory:true,preserveScroll:options.preserveScroll===true});
- if(!options.fromHistory) window.location.hash='category/'+encodeURIComponent(category);
+ if(!options.fromHistory) window.location.hash='category/'+encodeURIComponent(category)+(category==='property'&&state.activePropertyType!=='all'?'/'+encodeURIComponent(state.activePropertyType):'');
  if(category==='property') state.activePropertyType='all';
  void loadProducts();
 }
@@ -6331,6 +6335,8 @@ function bindEvents() {
   });
   $('searchCategory').addEventListener('change', (e) => setCategory(e.target.value));
   document.addEventListener('click', (e) => {
+  const homeLanding = e.target.closest('[data-home-nav="home"]');
+  if (homeLanding) { leaveCategoryPage(); return; }
   const homeCategory = e.target.closest('[data-home-category]');
   if (homeCategory) { openCategoryPage(homeCategory.dataset.category, homeCategory.dataset.homeSubcategory || 'all'); return; }
   const homeNav = e.target.closest('[data-category-page="true"]');
@@ -6339,9 +6345,17 @@ function bindEvents() {
   if (homeBack) { leaveCategoryPage(); return; }
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
-    state.activeSubcategory = subCategory.dataset.categorySub || 'all';
-    renderCategoryPage(state.activeCategory);
-    renderProducts();
+    const selectedSubcategory=subCategory.dataset.categorySub||'all';
+    if(state.activeCategory==='property'){
+      state.activePropertyType=selectedSubcategory;
+      if(!options?.fromHistory) window.location.hash='category/property'+(selectedSubcategory!=='all'?'/'+encodeURIComponent(selectedSubcategory):'');
+      renderCategoryPage(state.activeCategory);
+      void loadProducts();
+    } else {
+      state.activeSubcategory=selectedSubcategory;
+      renderCategoryPage(state.activeCategory);
+      renderProducts();
+    }
     return;
   }
   const b = e.target.closest('[data-category]');
@@ -6459,12 +6473,17 @@ function bindEvents() {
     try { routeId = routeParts[1] ? decodeURIComponent(routeParts[1]) : ''; } catch {}
 
     const activeView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
-    if (routeName === 'category' && routeId) { openCategoryPage(routeId, 'all', {fromHistory:true,preserveScroll:true}); return; }
+    if (routeName === 'category' && routeId) {
+      let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
+      openCategoryPage(routeId, categorySubroute, {fromHistory:true,preserveScroll:true}); return;
+    }
     if (routeName === 'home') {
-      document.querySelector('.home-top-sections')?.classList.remove('is-category-hidden');
-      document.querySelector('.home-layout-shell')?.classList.remove('is-category-results');
-      $('marketplaceCategoryPage')?.setAttribute('hidden','');
-      if (activeView !== 'home') void showView('home',{fromHistory:true,preserveScroll:true});
+      if (document.querySelector('.home-top-sections')?.classList.contains('is-category-hidden')) leaveCategoryPage({fromHistory:true});
+      else {
+        document.querySelector('.home-layout-shell')?.classList.remove('is-category-results');
+        $('marketplaceCategoryPage')?.setAttribute('hidden','');
+        if (activeView !== 'home') void showView('home',{fromHistory:true,preserveScroll:true});
+      }
       return;
     }
     if (routeName === 'product' && ['job', 'real_estate'].includes(routeParts[1]) && routeParts[2]) {
