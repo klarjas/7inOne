@@ -295,7 +295,7 @@
   #view-product .product-detail-meta { color: var(--mobile-muted); }
   #view-product .product-price-card {
     border-color: var(--mobile-line);
-    background: var(--theme-control);
+    background: var(--mobile-surface-raised);
   }
   #view-product .product-price-card strong { color: var(--mobile-accent); }
 
