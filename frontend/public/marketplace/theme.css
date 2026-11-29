@@ -391,3 +391,94 @@ html[data-theme] #view-home .shell {
   background-image: none;
   box-shadow: none;
 }
+
+
+/* Global header — consistent Dark and Colorful theme surfaces */
+html[data-theme] body > header.hd {
+  background: var(--theme-header);
+  background-color: var(--theme-header);
+  background-image: none;
+  color: var(--theme-heading);
+  border-color: var(--theme-border);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme] body > header.hd .shell {
+  background: transparent;
+  color: inherit;
+}
+html[data-theme] body > header.hd .site-title,
+html[data-theme] body > header.hd #navName,
+html[data-theme] body > header.hd #navRole,
+html[data-theme] body > header.hd .delivery-location,
+html[data-theme] body > header.hd .site-online-counter,
+html[data-theme] body > header.hd .header-shortcuts button,
+html[data-theme] body > header.hd #notificationBtn,
+html[data-theme] body > header.hd #profileMenuBtn {
+  color: var(--theme-heading);
+}
+html[data-theme] body > header.hd .site-subtitle,
+html[data-theme] body > header.hd .site-online-copy small,
+html[data-theme] body > header.hd .delivery-location small {
+  color: var(--theme-muted);
+}
+html[data-theme] body > header.hd .delivery-pin,
+html[data-theme] body > header.hd .site-online-icon {
+  color: var(--theme-accent);
+}
+html[data-theme] body > header.hd #searchForm {
+  background: var(--theme-control);
+  border-color: var(--theme-border);
+  box-shadow: none;
+}
+html[data-theme] body > header.hd #searchForm:focus-within {
+  background: var(--theme-surface);
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px var(--theme-accent-soft);
+}
+html[data-theme] body > header.hd #searchCategory {
+  background: var(--theme-surface-raised);
+  color: var(--theme-control-text);
+  border-color: var(--theme-border);
+}
+html[data-theme] body > header.hd #searchInput,
+html[data-theme] body > header.hd #searchForm input::placeholder {
+  color: var(--theme-control-text);
+}
+html[data-theme] body > header.hd #searchInput::placeholder {
+  color: var(--theme-muted);
+}
+html[data-theme] body > header.hd #searchIcon {
+  color: var(--theme-muted);
+}
+html[data-theme] body > header.hd .header-shortcuts button:hover,
+html[data-theme] body > header.hd #profileMenuBtn:hover,
+html[data-theme] body > header.hd #notificationBtn:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+html[data-theme] body > header.hd #notificationBtn i {
+  border-color: var(--theme-header);
+}
+html[data-theme] body > header.hd #profileMenuBtn .nav-avatar {
+  border-color: var(--theme-border);
+}
+html[data-theme] body > header.hd #postAdBtn,
+html[data-theme] body > header.hd #mobilePostBtn,
+html[data-theme] body > header.hd #searchBtn {
+  color: #FFFFFF;
+}
+@media (max-width: 700px) {
+  html[data-theme] body > header.hd.glass {
+    background: var(--theme-header);
+    background-color: var(--theme-header);
+    border-bottom-color: var(--theme-border);
+    box-shadow: var(--theme-shadow);
+  }
+  html[data-theme] body > header.hd #searchForm {
+    background: var(--theme-control);
+    border-color: var(--theme-border);
+  }
+  html[data-theme] body > header.hd #searchInput {
+    color: var(--theme-control-text);
+  }
+}
