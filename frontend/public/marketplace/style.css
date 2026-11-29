@@ -2143,8 +2143,8 @@ body > footer{
   background:var(--theme-surface);
   color:var(--theme-text);
 }
-body > footer .text-slate-400,
-body > footer .text-slate-500{color:var(--theme-muted)}
+html[data-theme="dark"] body > footer .text-slate-400,
+html[data-theme="dark"] body > footer .text-slate-500{color:var(--theme-muted)}
 body > footer button{color:var(--theme-text)}
 body > footer .brand-gradient{background:#316282;box-shadow:none}
 .mobile-market-nav{grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(23,26,33,.94);border-top:1px solid var(--theme-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -3px 18px rgba(0,0,0,.28)}
@@ -3547,23 +3547,23 @@ body > footer {
 .account-shortcut b,.product-detail-title,.product-fact-description p,
 .storefront-section-heading h2,.storefront-review-top strong
 ){color:var(--theme-text)}
-:is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
+html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
 .bg-white,.bg-slate-50,.bg-gray-50,.bg-emerald-50,.bg-indigo-50,.bg-blue-50,.bg-stone-50
 ){background-color:var(--theme-surface)}
 
 /* Use the requested dark surface for white utility backgrounds. */
-.bg-white {
+html[data-theme="dark"] .bg-white {
   --tw-bg-opacity: 1;
   background-color: rgba(16, 24, 34, .96);
 }
 
-:is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
+html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
 .border-slate-100,.border-slate-200,.border-gray-100,.border-gray-200,.border-emerald-100
 ){border-color:var(--theme-border)}
-:is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
+html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
 .text-slate-900,.text-slate-800,.text-gray-900,.text-gray-800
 ){color:#FFFFFF}
-:is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
+html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
 .text-slate-600,.text-slate-500,.text-gray-600,.text-gray-500
 ){color:var(--theme-muted)}
 
@@ -3737,8 +3737,8 @@ body > footer {
 #view-profile .account-panel:has(#profileForm) .label{
   color:var(--theme-text);
 }
-#view-profile .account-panel:has(#profileForm) .text-emerald-700,
-#view-profile .account-panel:has(#profileForm) .text-slate-500{
+html[data-theme="dark"] #view-profile .account-panel:has(#profileForm) .text-emerald-700,
+html[data-theme="dark"] #view-profile .account-panel:has(#profileForm) .text-slate-500{
   color:var(--theme-muted);
 }
 #profileForm label{
@@ -3988,7 +3988,7 @@ body > footer {
 
 
 /* Seller Center — Steam Dark Slate & Steel Blue */
-#view-seller .overflow-hidden.rounded-3xl.bg-white.soft-shadow{
+html[data-theme="dark"] #view-seller .overflow-hidden.rounded-3xl.bg-white.soft-shadow{
   overflow:hidden;
   border:1px solid var(--theme-border);
   border-radius:20px;
@@ -7323,7 +7323,7 @@ body > footer {
   background: var(--theme-surface);
   color: var(--theme-text);
 }
-#view-admin #siteBrandingPanel .bg-white {
+html[data-theme="dark"] #view-admin #siteBrandingPanel .bg-white {
   border-color: var(--theme-border);
   background: var(--theme-page);
   color: var(--theme-text);
@@ -8980,11 +8980,11 @@ body.admin-official-shop-modal-open{overflow:hidden}
 #view-admin .admin-branding-card .grid.xl\\:grid-cols-2{grid-template-columns:minmax(0,1fr)}
 #view-admin .admin-branding-card .grid.lg\\:grid-cols-3{grid-template-columns:minmax(0,1fr)}
 #view-admin .admin-branding-card .rounded-2xl.bg-slate-50{border:1px solid rgba(102,192,244,.13);background:rgba(8,17,27,.38)}
-#view-admin .admin-branding-card .rounded-2xl.bg-white{background:rgba(255,255,255,.06);color:#E5EDF6}
+html[data-theme="dark"] #view-admin .admin-branding-card .rounded-2xl.bg-white{background:rgba(255,255,255,.06);color:#E5EDF6}
 #view-admin .admin-branding-card .label{color:#AFC0D0}
 #view-admin .admin-branding-card .field{border-color:rgba(116,145,170,.3);background:#101B28;color:#E5EDF6}
 #view-admin .admin-branding-card h3{color:#EAF4FC}
-#view-admin .admin-branding-card .text-slate-500{color:#9FB2C3}
+html[data-theme="dark"] #view-admin .admin-branding-card .text-slate-500{color:#9FB2C3}
 #view-admin .admin-branding-card .border-slate-100{border-color:rgba(42,71,94,.5)}
 #view-admin .admin-branding-card .hero-admin-preview{min-width:0}
 #view-admin .admin-official-shop-panel{display:flex;flex-direction:column;gap:0}
@@ -9001,8 +9001,8 @@ body.admin-official-shop-modal-open{overflow:hidden}
 #view-admin .admin-applications-heading p{margin:0;color:#BEEE11;font-size:9px;font-weight:800;letter-spacing:1px}
 #view-admin .admin-applications-heading h2{margin:3px 0;color:#F0F6FC;font-size:16px;font-weight:800}
 #view-admin .admin-applications-heading small{color:#91A6BA;font-size:10px;line-height:1.5}
-#view-admin .admin-applications-card .rounded-2xl.bg-white{border:1px solid rgba(148,163,184,.12);background:rgba(8,17,27,.45);box-shadow:none}
-#view-admin .admin-applications-card .text-slate-500{color:#9FB2C3}
+html[data-theme="dark"] #view-admin .admin-applications-card .rounded-2xl.bg-white{border:1px solid rgba(148,163,184,.12);background:rgba(8,17,27,.45);box-shadow:none}
+html[data-theme="dark"] #view-admin .admin-applications-card .text-slate-500{color:#9FB2C3}
 #view-admin .admin-applications-card #adminPendingCount{color:#F2C879}
 #view-admin .admin-applications-card #adminApprovedCount{color:#BEEE11}
 #view-admin .admin-applications-card #adminRejectedCount{color:#FDA4AF}
