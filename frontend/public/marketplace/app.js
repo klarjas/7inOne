@@ -6348,7 +6348,7 @@ function bindEvents() {
     const selectedSubcategory=subCategory.dataset.categorySub||'all';
     if(state.activeCategory==='property'){
       state.activePropertyType=selectedSubcategory;
-      if(!options?.fromHistory) window.location.hash='category/property'+(selectedSubcategory!=='all'?'/'+encodeURIComponent(selectedSubcategory):'');
+      window.location.hash='category/property'+(selectedSubcategory!=='all'?'/'+encodeURIComponent(selectedSubcategory):'');
       renderCategoryPage(state.activeCategory);
       void loadProducts();
     } else {
