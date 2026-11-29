@@ -6178,12 +6178,6 @@ function initIcons() {
   $('menuLoginIcon').innerHTML = ic('logout', 15);
   if ($('heroShield')) $('heroShield').innerHTML = ic('shield', 15);
   if ($('heroUsers')) $('heroUsers').innerHTML = ic('users', 15);
-  $('catAll').innerHTML = ic('grid', 22);
-  $('catPhone').innerHTML = ic('phone', 22);
-  $('catCar').innerHTML = ic('car', 22);
-  $('catHome').innerHTML = ic('home', 22);
-  $('catFashion').innerHTML = ic('shirt', 22);
-  $('catFurniture').innerHTML = ic('sofa', 22);
   $('emptyIcon').innerHTML = ic('search', 24);
   $('coverCam').innerHTML = ic('camera', 14);
   $('avatarCam').insertAdjacentHTML('afterbegin', ic('camera', 13));
