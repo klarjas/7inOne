@@ -4074,10 +4074,10 @@ MARKETPLACE_TAXONOMY.property.types = {
 };
 function initializeMarketplaceTaxonomy() {
   Object.entries(MARKETPLACE_TAXONOMY).forEach(([id, meta]) => {
-    const english = String(meta.title || '').match(/\\(([^)]+)\\)/)?.[1] || String(meta.title || '');
+    const english = String(meta.title || '').match(/\(([^)]+)\)/)?.[1] || String(meta.title || '');
     meta.id = id;
     meta.slug = id;
-    meta.label_km = String(meta.title || '').replace(/\\s*\\([^)]*\\)\\s*$/, '');
+    meta.label_km = String(meta.title || '').replace(/\s*\([^)]*\)\s*$/, '');
     meta.label_en = english;
     const sourceChildren = id === 'property'
       ? Object.entries(meta.types || {}).map(([value, label]) => ({ value, label, slug: value.replace(/_/g, '-') }))
@@ -4247,10 +4247,17 @@ function renderListingSpecFields(kind, category) {
 }
 
 function normalizeListingFormTaxonomy() {
+  const jobLabels={it:'IT & Technology',office:'ការិយាល័យ និងរដ្ឋបាល',sales:'លក់ និងទីផ្សារ',transport:'ដឹកជញ្ជូន',hospitality:'ភោជនីយដ្ឋាន និងសណ្ឋាគារ',construction:'សំណង់ និងវិស្វកម្ម',education:'អប់រំ',healthcare:'សុខាភិបាល',factory:'រោងចក្រ និងផលិតកម្ម',agriculture:'កសិកម្ម',services:'សម្រស់ និងសេវាកម្ម',other:'ការងារផ្សេងៗ'};
+  const propertyLabels={house_sale:'ផ្ទះលក់',house_rent:'ផ្ទះជួល',condo_sale:'ខុនដូសម្រាប់លក់',apartment_rent:'អាផាតមិនសម្រាប់ជួល',land:'ដីលក់',land_rent:'ដីសម្រាប់ជួល',commercial_sale:'អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់លក់',commercial_rent:'អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់ជួល',room_rent:'បន្ទប់ជួល',properties_wanted:'ត្រូវការអចលនទ្រព្យ',agent_services:'សេវាកម្មភ្នាក់ងារ',others_properties:'ផ្សេងៗ'};
   ['jobs','properties'].forEach(group => Object.entries(LISTING_TAXONOMY[group] || {}).forEach(([id,entry]) => {
-    entry.id=id; entry.slug=id; entry.label_km=id; entry.label_en=id;
+    entry.id=id; entry.slug=id; entry.label_km=(group==='jobs'?jobLabels:propertyLabels)[id] || id; entry.label_en=id;
     entry.children=(entry.subs || []).map((label,index)=>({id:String(index+1),slug:String(index+1),value:label,label_km:label,label_en:label}));
   }));
+  MARKETPLACE_TAXONOMY.property.types=Object.fromEntries(Object.entries(LISTING_TAXONOMY.properties).map(([id,entry])=>[id,entry.label_km]));
+  initializeMarketplaceTaxonomy();
+  const populate=(id,registry,placeholder)=>{const select=$(id);if(select)select.innerHTML='<option value="">'+placeholder+'</option>'+Object.entries(registry).map(([key,entry])=>'<option value="'+esc(key)+'">'+esc(entry.label_km || key)+'</option>').join('');};
+  populate('jobCategory',LISTING_TAXONOMY.jobs,'ជ្រើសរើសប្រភេទ');
+  populate('propertyCategory',LISTING_TAXONOMY.properties,'ជ្រើសរើសប្រភេទ');
 }
 normalizeListingFormTaxonomy();
 function fillTaxonomySelect(categorySelect, subSelect, detailSelect, registry) {
