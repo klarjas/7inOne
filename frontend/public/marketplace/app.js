@@ -1404,7 +1404,7 @@ function showView(name, options = {}) {
    -------------------------------------------------------------------------- */
 function avatarFallbackMarkup(name = '') {
   const initial = Array.from(String(name || '').trim())[0] || '7';
-  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="themeAvatarGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--theme-accent-strong)"/><stop offset="1" stop-color="var(--theme-accent)"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#themeAvatarGradient)"/><circle cx="50" cy="36" r="17" fill="#D1FAE5"/><path d="M16 94c3-21 16-32 34-32s31 11 34 32" fill="#A7F3D0"/><text x="50" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">${esc(initial)}</text></svg>`;
+  return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="themeAvatarGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--theme-accent-strong)"/><stop offset="1" stop-color="var(--theme-accent)"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#themeAvatarGradient)"/><circle cx="50" cy="36" r="17" fill="var(--theme-surface-raised)"/><path d="M16 94c3-21 16-32 34-32s31 11 34 32" fill="var(--theme-surface-soft)"/><text x="50" y="91" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="var(--theme-on-accent)">${esc(initial)}</text></svg>`;
 }
 
 function setAvatar(target, url, name = '') {

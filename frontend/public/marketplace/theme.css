@@ -1733,6 +1733,7 @@ html[data-theme] :is(.border-slate-50,.border-slate-100,.border-slate-200,.borde
 html[data-theme] .soft-shadow { box-shadow: var(--theme-shadow); }
 html[data-theme] .theme-accent-text { color: var(--theme-accent); }
 html[data-theme] .theme-accent-hover:hover { color: var(--theme-accent); }
+html[data-theme] .theme-accent-border-hover:hover { border-color: var(--theme-accent); }
 html[data-theme] .theme-control-bg { background-color: var(--theme-control); }
 html[data-theme] .theme-border-color { border-color: var(--theme-border); }
 html[data-theme] .theme-surface-soft-bg { background-color: var(--theme-surface-soft); }
