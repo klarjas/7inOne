@@ -6373,7 +6373,12 @@ function bindEvents() {
     clearTimeout(window.searchWait);
     window.searchWait = setTimeout(() => void loadProducts(), 350);
   });
-  $('searchCategory').addEventListener('change', (e) => setCategory(e.target.value));
+  $('searchCategory').addEventListener('change', (e) => {
+    const category=e.target.value;
+    if(category!=='all') openCategoryPage(category);
+    else if(document.querySelector('.view.active')?.id==='view-category') leaveCategoryPage();
+    else setCategory('all');
+  });
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');
   if (homeLanding) { leaveCategoryPage(); return; }
@@ -6403,6 +6408,7 @@ function bindEvents() {
      const activeView=document.querySelector('.view.active')?.id;
      if(activeView==='view-category' && b.dataset.category!=='all') openCategoryPage(b.dataset.category);
      else if(activeView==='view-category' && b.dataset.category==='all') leaveCategoryPage();
+     else if(activeView==='view-home' && b.closest('#categoryStrip') && b.dataset.category!=='all') openCategoryPage(b.dataset.category);
      else setCategory(b.dataset.category);
      return;
    }
