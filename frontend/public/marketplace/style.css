@@ -9365,3 +9365,21 @@ body.admin-management-popup-open{overflow:hidden}
 .home-layout-shell.is-category-results{padding-top:4px}
 .home-layout-shell.is-category-results .home-main-content{min-width:0}
 @media(max-width:700px){.marketplace-category-page{padding:12px 0 6px}.category-page-heading{align-items:flex-start;padding:17px;flex-direction:column}.category-back-home{width:100%}.category-page-subcategories{flex-wrap:nowrap;overflow-x:auto;padding:12px 0 16px;scrollbar-width:none}.category-page-subcategories::-webkit-scrollbar{display:none}.category-subcategory-chip{flex:0 0 auto}.home-layout-shell.is-category-results{padding-top:0}}
+
+
+/* Header alignment: use the same centered content frame as the marketplace body. */
+.hd>.shell{
+  width:min(1440px,calc(100% - 32px))!important;
+  max-width:1440px!important;
+  margin-inline:auto!important;
+  padding-inline:0!important;
+}
+@media(max-width:700px){
+  .hd>.shell,
+  .home-top-nav-inner{
+    width:calc(100% - 26px)!important;
+    max-width:none!important;
+    margin-inline:auto!important;
+    padding-inline:0!important;
+  }
+}
