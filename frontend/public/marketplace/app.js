@@ -2258,6 +2258,7 @@ async function loadProducts() {
   
 
   const params = new URLSearchParams({ limit: '50', type: state.activeListingType || 'all' });
+  const pageSize = 50;
   if (state.searchTerm) params.set('q', state.searchTerm);
   if (state.activeListingType === 'product' && state.activeCategory !== 'all') params.set('category', state.activeCategory);
   if (state.activeListingType === 'real_estate') params.set('property_type', state.activeSubcategory || 'all');
@@ -2276,9 +2277,23 @@ async function loadProducts() {
   }
 
   try {
-    const res = await api('/api/marketplace/listings?' + cacheKey);
-    if (requestId !== state.productsRequestId) return;
-    state.products = Array.isArray(res.data) ? res.data : [];
+    let loadedListings = [];
+    if (state.activeListingType === 'product') {
+      for (let offset = 0; offset < 5000; offset += pageSize) {
+        const pageParams = new URLSearchParams(params);
+        pageParams.set('offset', String(offset));
+        const page = await api('/api/marketplace/listings?' + pageParams.toString());
+        if (requestId !== state.productsRequestId) return;
+        const rows = Array.isArray(page.data) ? page.data : [];
+        loadedListings.push(...rows);
+        if (rows.length < pageSize) break;
+      }
+    } else {
+      const res = await api('/api/marketplace/listings?' + cacheKey);
+      if (requestId !== state.productsRequestId) return;
+      loadedListings = Array.isArray(res.data) ? res.data : [];
+    }
+    state.products = loadedListings;
     try {
       sessionStorage.setItem('7inone.marketplace.products.v1', JSON.stringify({
         key: cacheKey,
