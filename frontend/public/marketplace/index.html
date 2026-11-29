@@ -25,11 +25,11 @@
       var rawHash = String(window.location.hash || '').replace(/^#/, '');
       var parts = rawHash.split('/');
       var hashView = parts[0] || '';
-      var categoryId = hashView === 'category' ? decodeRouteId(parts[1] || '') : '';
       var fromStorage = '';
       var decodeRouteId = function (val) {
         try { return decodeURIComponent(val); } catch (e) { return val; }
       };
+      var categoryId = hashView === 'category' ? decodeRouteId(parts[1] || '') : '';
       var listingType = hashView === 'product' && ['job', 'real_estate'].includes(parts[1]) ? parts[1] : '';
       var listingId = listingType ? decodeRouteId(parts[2] || '') : '';
       var productId = hashView === 'product' && !listingType ? decodeRouteId(parts.slice(1).join('/')) : '';
