@@ -9385,7 +9385,7 @@ body.admin-management-popup-open{overflow:hidden}
 }
 
 
-/* Marketplace full-width Steam Dark layout — remove legacy side rails. */
+/* Marketplace layout correction: centered product frame, no legacy side rails. */
 :root {
   --market-bg: #101822;
   --market-surface: #16202D;
@@ -9393,21 +9393,18 @@ body.admin-management-popup-open{overflow:hidden}
   --market-ink: #C7D5E0;
 }
 html,
-body {
-  background: #101822 !important;
-}
+body,
 body > main,
 #view-home {
   background: #101822 !important;
 }
 #view-home > .home-layout-shell.amazon-store-body.shell {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
+  display: block !important;
+  box-sizing: border-box;
   width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
   padding: 16px 24px 36px !important;
-  gap: 14px !important;
 }
 #view-home .home-sidebar,
 #view-home .amazon-filter-sidebar,
@@ -9416,7 +9413,10 @@ body > main,
   display: none !important;
 }
 #view-home .home-main-content {
-  display: contents !important;
+  display: block !important;
+  width: min(100%, 1440px);
+  min-width: 0;
+  margin-inline: auto;
 }
 #view-home #categoryStrip,
 #view-home #homeVendorMediaSection,
@@ -9424,14 +9424,18 @@ body > main,
 #view-home #skeletonGrid,
 #view-home #productGrid,
 #view-home #emptyHome {
-  grid-column: 1 / -1 !important;
   width: 100%;
   min-width: 0;
 }
-#view-home #skeletonGrid,
-#view-home #productGrid {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 14px;
+#view-home #skeletonGrid:not(.hidden),
+#view-home #productGrid:not(.hidden) {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  align-content: start;
+}
+#view-home #productGrid .cd {
+  min-width: 0;
 }
 #view-home .home-top-sections,
 #view-home .marketplace-category-page {
@@ -9447,26 +9451,25 @@ body > main,
   box-shadow: none !important;
 }
 @media (max-width: 1359px) {
-  #view-home #skeletonGrid,
-  #view-home #productGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  #view-home #skeletonGrid:not(.hidden),
+  #view-home #productGrid:not(.hidden) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 @media (max-width: 1023px) {
-  #view-home #skeletonGrid,
-  #view-home #productGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  #view-home #skeletonGrid:not(.hidden),
+  #view-home #productGrid:not(.hidden) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
 @media (max-width: 700px) {
   #view-home > .home-layout-shell.amazon-store-body.shell {
     padding: 8px 13px 32px !important;
-    gap: 10px !important;
   }
-  #view-home #skeletonGrid,
-  #view-home #productGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 9px;
+  #view-home #skeletonGrid:not(.hidden),
+  #view-home #productGrid:not(.hidden) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
   }
 }
 @media (max-width: 380px) {
