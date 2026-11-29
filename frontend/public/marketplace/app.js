@@ -4090,6 +4090,16 @@ function categoryRoute(category, value='all') {
   const item = resolveMarketplaceSubcategory(category,value);
   return 'category/' + encodeURIComponent(category) + (item.value !== 'all' ? '/' + encodeURIComponent(item.slug) : '');
 }
+function renderMarketplaceTaxonomyNavigation() {
+  const categories=Object.entries(MARKETPLACE_CATEGORY_META);
+  const option=$('searchCategory');
+  if(option) option.innerHTML='<option value="all">ប្រភេទទាំងអស់</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.title)+'</option>').join('');
+  const dock=$('marketplaceTaxonomyDock');
+  if(dock) dock.innerHTML=categories.map(([id,meta])=>'<button type="button" class="dk" data-category="'+esc(id)+'"><span class="ico">'+meta.icon+'</span><span class="lb">'+esc(meta.title)+'</span></button>').join('');
+  const sidebar=$('marketplaceTaxonomySidebar');
+  if(sidebar) sidebar.innerHTML=categories.map(([id,meta])=>'<button class="store-filter-link" type="button" data-category="'+esc(id)+'">'+esc(meta.title)+'</button>').join('');
+  renderHomeTaxonomyTiles();
+}
 function renderHomeTaxonomyTiles() {
   const root = document.querySelector('.home-categories-grid');
   if (!root) return;
@@ -7669,7 +7679,7 @@ function startSitePresence() {
 }
 
 async function boot() {
-  renderHomeTaxonomyTiles();
+  renderMarketplaceTaxonomyNavigation();
   initIcons();
   initHomeTopCarousel();
   bindEvents();
