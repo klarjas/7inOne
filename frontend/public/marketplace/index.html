@@ -12,7 +12,8 @@
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = hasSavedTheme ? savedTheme : (prefersDark ? 'dark' : 'colorful');
       } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
+        var fallbackPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = fallbackPrefersDark ? 'dark' : 'colorful';
       }
     })();
   </script>
