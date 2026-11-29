@@ -2240,22 +2240,11 @@ function mountProductDetailPage() {
 }
 
 async function loadProducts() {
-  const requestId = ++state.productsRequestId;
   const grid = $('productGrid');
+  const emptyHome = $('emptyHome');
+  const skeleton = $('skeletonGrid');
   const isInitialRefreshLoad = document.documentElement.classList.contains('document-refresh') && !window.__7inoneRefreshProductLoadHandled;
   if (isInitialRefreshLoad) window.__7inoneRefreshProductLoadHandled = true;
-
-  grid.setAttribute('aria-busy', 'true');
-  if (isInitialRefreshLoad) {
-    $('skeletonGrid').classList.add('hidden');
-  } else {
-    grid.classList.add('hidden');
-    $('emptyHome').classList.add('hidden');
-    $('skeletonGrid').classList.remove('hidden');
-  }
-
-  // Load verified-seller Shorts independently of marketplace listing/banner loading.
-  
 
   const params = new URLSearchParams({ limit: '50', type: state.activeListingType || 'all' });
   const pageSize = 50;
@@ -2264,6 +2253,42 @@ async function loadProducts() {
   if (state.activeListingType === 'real_estate') params.set('property_type', state.activeSubcategory || 'all');
 
   const cacheKey = params.toString();
+
+  // Ignore duplicate route-triggered calls while the same listing request is pending.
+  if (state.productsPendingCacheKey === cacheKey) return;
+  state.productsPendingCacheKey = cacheKey;
+  const requestId = ++state.productsRequestId;
+
+  const requestWithTimeout = (url) => {
+    let timeoutId;
+    const timeoutPromise = new Promise((_, reject) => {
+      timeoutId = window.setTimeout(() => {
+        const error = new Error('Marketplace listings request timed out after 20 seconds');
+        error.code = 'MARKETPLACE_TIMEOUT';
+        reject(error);
+      }, 20000);
+    });
+    return Promise.race([api(url), timeoutPromise]).finally(() => window.clearTimeout(timeoutId));
+  };
+
+  const ensureCurrentRequest = () => {
+    if (requestId !== state.productsRequestId) {
+      const error = new Error('Marketplace listings request was superseded');
+      error.code = 'REQUEST_SUPERSEDED';
+      throw error;
+    }
+  };
+
+  grid.setAttribute('aria-busy', 'true');
+  if (isInitialRefreshLoad) {
+    skeleton.classList.add('hidden');
+  } else {
+    grid.classList.add('hidden');
+    emptyHome.classList.add('hidden');
+    skeleton.classList.remove('hidden');
+  }
+
+  // Load verified-seller Shorts independently of marketplace listing/banner loading.
   if (isInitialRefreshLoad) {
     try {
       const cached = JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
@@ -2276,23 +2301,25 @@ async function loadProducts() {
     }
   }
 
+  let hasError = false;
   try {
     let loadedListings = [];
     if (state.activeListingType === 'product') {
       for (let offset = 0; offset < 5000; offset += pageSize) {
         const pageParams = new URLSearchParams(params);
         pageParams.set('offset', String(offset));
-        const page = await api('/api/marketplace/listings?' + pageParams.toString());
-        if (requestId !== state.productsRequestId) return;
+        const page = await requestWithTimeout('/api/marketplace/listings?' + pageParams.toString());
+        ensureCurrentRequest();
         const rows = Array.isArray(page.data) ? page.data : [];
         loadedListings.push(...rows);
         if (rows.length < pageSize) break;
       }
     } else {
-      const res = await api('/api/marketplace/listings?' + cacheKey);
-      if (requestId !== state.productsRequestId) return;
+      const res = await requestWithTimeout('/api/marketplace/listings?' + cacheKey);
+      ensureCurrentRequest();
       loadedListings = Array.isArray(res.data) ? res.data : [];
     }
+
     state.products = loadedListings;
     try {
       sessionStorage.setItem('7inone.marketplace.products.v1', JSON.stringify({
@@ -2303,20 +2330,49 @@ async function loadProducts() {
     } catch (cacheError) {
       console.warn('Could not cache marketplace listings:', cacheError);
     }
+
+    if (typeof state.productsEmptyHomeOriginal === 'string') {
+      emptyHome.innerHTML = state.productsEmptyHomeOriginal;
+    }
     renderProducts();
     syncHomeHeroImagesFromProducts();
   } catch (error) {
-    if (requestId !== state.productsRequestId) return;
-    renderProducts();
-    toast('មិនអាចទាញយកប្រកាសបានទេ៖ ' + error.message, 'error');
+    if (requestId !== state.productsRequestId || error?.code === 'REQUEST_SUPERSEDED') {
+      console.debug('Marketplace listings request superseded:', requestId);
+    } else {
+      hasError = true;
+      if (typeof state.productsEmptyHomeOriginal !== 'string') {
+        state.productsEmptyHomeOriginal = emptyHome.innerHTML;
+      }
+      emptyHome.innerHTML = '<div class="marketplace-load-error" role="alert"><h3>មិនអាចទាញយកផលិតផលបានទេ</h3><p></p><button type="button" class="btn btn-primary" data-marketplace-retry>ព្យាយាមម្តងទៀត</button></div>';
+      const message = error?.code === 'MARKETPLACE_TIMEOUT'
+        ? 'ការភ្ជាប់ចំណាយពេលលើស 20 វិនាទី។ សូមពិនិត្យអ៊ីនធឺណិត រួចព្យាយាមម្តងទៀត។'
+        : 'មានបញ្ហាក្នុងការទាញយកទិន្នន័យ។ សូមព្យាយាមម្តងទៀត។';
+      const errorMessage = emptyHome.querySelector('.marketplace-load-error p');
+      if (errorMessage) errorMessage.textContent = message;
+      emptyHome.querySelector('[data-marketplace-retry]')?.addEventListener('click', () => {
+        void loadProducts();
+      }, { once: true });
+      grid.classList.add('hidden');
+      emptyHome.classList.remove('hidden');
+    }
   } finally {
+    // Only the newest request may change loading UI or release the pending cache key.
     if (requestId === state.productsRequestId) {
-      $('skeletonGrid').classList.add('hidden');
+      skeleton.classList.add('hidden');
       grid.setAttribute('aria-busy', 'false');
+      if (hasError) {
+        grid.classList.add('hidden');
+        emptyHome.classList.remove('hidden');
+      } else if (!state.products.length) {
+        emptyHome.classList.remove('hidden');
+      }
+      if (state.productsPendingCacheKey === cacheKey) {
+        state.productsPendingCacheKey = null;
+      }
     }
   }
 }
-
 function syncHomeHeroImagesFromProducts() {
   const configured = Array.isArray(state.siteBranding.heroImages) && state.siteBranding.heroImages.some((item) => item?.url || item?.image_url);
   if (configured) return;
