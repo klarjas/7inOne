@@ -2349,6 +2349,8 @@ function renderCategoryPage(category) {
  $('categoryPageBreadcrumb').textContent=meta.title;
  const crumbSub=$('categoryPageBreadcrumbSub');
  if(crumbSub){ crumbSub.textContent=selected.value==='all'?'':selected.label; crumbSub.hidden=selected.value==='all'; }
+ const crumbSeparator=$('categoryPageBreadcrumbSeparator');
+ if(crumbSeparator) crumbSeparator.hidden=selected.value==='all';
  $('categoryPageDescription').textContent=selected.value==='all'?meta.description:'Browse '+selected.label+' listings';
  const tiles=$('categorySubcategoryTiles');
  if(tiles){
