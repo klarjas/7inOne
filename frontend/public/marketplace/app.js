@@ -2303,7 +2303,7 @@ function renderCategoryPage(category) {
  $('categoryPageBreadcrumb').textContent=meta.title;
  $('categoryPageDescription').textContent=meta.description;
  const subs=category==='property'
-   ? Object.entries(LISTING_TAXONOMY.properties).map(([key,value])=>({key,label:key.replaceAll('_',' ').replace(/\\b\\w/g,char=>char.toUpperCase())+' · '+(value.subs?.[0]||'')}))
+   ? Object.entries(LISTING_TAXONOMY.properties).map(([key,value])=>({key,label:key.split('_').map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(' ')+' · '+(value.subs?.[0]||'')}))
    : (PRODUCT_TAXONOMY[category]?.subs||[]).map(value=>({key:value,label:value}));
  const selected=category==='property'?state.activePropertyType:state.activeSubcategory;
  $('categoryPageSubcategories').innerHTML='<button type="button" class="category-subcategory-chip'+(selected==='all'?' is-active':'')+'" data-category-sub="all">All</button>'+subs.map(item=>'<button type="button" class="category-subcategory-chip'+(selected===item.key?' is-active':'')+'" data-category-sub="'+esc(item.key)+'">'+esc(item.label)+'</button>').join('');
@@ -6475,6 +6475,8 @@ function bindEvents() {
     const activeView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
     if (routeName === 'category' && routeId) {
       let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
+      const currentCategorySelection=routeId==='property'?state.activePropertyType:state.activeSubcategory;
+      if(activeView==='home' && state.activeCategory===routeId && (currentCategorySelection||'all')===categorySubroute) return;
       openCategoryPage(routeId, categorySubroute, {fromHistory:true,preserveScroll:true}); return;
     }
     if (routeName === 'home') {
