@@ -2149,13 +2149,7 @@ function marketplaceCard(item, index) {
 function renderMarketplaceSubcategoryFilters() {
   const root = $('marketplaceSubcategoryFilters');
   if (!root) return;
-  const productSubcategories = [...new Set(state.products
-    .filter(item => item.listing_type === 'product' && String(item.category || '') === state.activeCategory)
-    .map(item => String(item.subcategory || '').trim())
-    .filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const options = productSubcategories.length
-    ? productSubcategories
-    : (LISTING_TAXONOMY.marketplace[state.activeCategory]?.subs || []);
+  const options = getMarketplaceSubcategories(state.activeCategory);
   if (state.activeListingType !== 'product' || !options.length) {
     root.innerHTML = '';
     root.hidden = true;
@@ -2163,8 +2157,8 @@ function renderMarketplaceSubcategoryFilters() {
   }
   root.hidden = false;
   root.innerHTML = '<span class="marketplace-subcategory-label">ផ្នែករង</span>' +
-    [['all','ទាំងអស់'], ...options.map(value => [value,value])].map(([key,label]) =>
-      '<button type="button" class="store-filter-link' + (state.activeSubcategory === key ? ' active' : '') + '" data-marketplace-subcategory="' + esc(key) + '">' + esc(label) + '</button>'
+    [{value:'all',label:'ទាំងអស់'}, ...options].map(item =>
+      '<button type="button" class="store-filter-link' + (state.activeSubcategory === item.value ? ' active' : '') + '" data-marketplace-subcategory="' + esc(item.value) + '">' + esc(item.label) + '</button>'
     ).join('');
 }
 
@@ -2213,6 +2207,8 @@ function renderProducts() {
     return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
   });
   $('productGrid').innerHTML = list.map(marketplaceCard).join('');
+  const categoryCount=$('categoryResultCount');
+  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+' ផលិតផល';
   renderMarketplaceSubcategoryFilters();
   renderCategorySpecFilters();
   $('emptyHome').classList.toggle('hidden', list.length > 0);
@@ -2330,46 +2326,54 @@ function syncHomeHeroImagesFromProducts() {
 }
 
 
+function renderCategoryNotFound(category, subcategory='') {
+ const root=$('marketplaceCategoryPage');
+ const mount=$('categoryViewMount');
+ const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
+ if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
+ if(!root) return;
+ root.querySelector('.category-page-breadcrumb')?.setAttribute('hidden','');
+ root.querySelector('.category-page-heading')?.setAttribute('hidden','');
+ $('categorySubcategoryTiles')?.setAttribute('hidden','');
+ const error=$('categoryNotFound');
+ if(error){ error.hidden=false; error.textContent='រកមិនឃើញប្រភេទ ឬផ្នែករងនេះទេ ('+[category,subcategory].filter(Boolean).join(' / ')+')។ សូមពិនិត្យតំណភ្ជាប់ ឬត្រឡប់ទៅទំព័រដើម។'; }
+ void showView('category',{fromHistory:true,preserveScroll:true});
+}
 function renderCategoryPage(category) {
  const root=$('marketplaceCategoryPage');
  if(!root) return;
  const meta=MARKETPLACE_TAXONOMY[category];
- if(!meta) return;
  const selected=resolveMarketplaceSubcategory(category,state.activeSubcategory);
+ if(!meta || !selected){ renderCategoryNotFound(category,state.activeSubcategory); return; }
  root.hidden=false;
+ root.querySelector('.category-page-breadcrumb')?.removeAttribute('hidden');
+ root.querySelector('.category-page-heading')?.removeAttribute('hidden');
+ const error=$('categoryNotFound'); if(error) error.hidden=true;
  $('categoryPageTitle').textContent=selected.value==='all'?meta.title:selected.label;
- $('categoryPageBreadcrumb').textContent=meta.title;
+ const crumbCategory=$('categoryPageBreadcrumb');
+ crumbCategory.textContent=meta.label_km || meta.title; crumbCategory.dataset.category=category;
+ crumbCategory.setAttribute('aria-current',selected.value==='all'?'page':'false');
  const crumbSub=$('categoryPageBreadcrumbSub');
- if(crumbSub){ crumbSub.textContent=selected.value==='all'?'':selected.label; crumbSub.hidden=selected.value==='all'; }
- const crumbSeparator=$('categoryPageBreadcrumbSeparator');
- if(crumbSeparator) crumbSeparator.hidden=selected.value==='all';
+ if(crumbSub){ crumbSub.textContent=selected.value==='all'?'':selected.label; crumbSub.hidden=selected.value==='all'; crumbSub.dataset.category=category; crumbSub.dataset.categorySub=selected.value; crumbSub.setAttribute('aria-current',selected.value!=='all'?'page':'false'); }
+ const crumbSeparator=$('categoryPageBreadcrumbSeparator'); if(crumbSeparator) crumbSeparator.hidden=selected.value==='all';
  $('categoryPageDescription').textContent=selected.value==='all'?meta.description:'Browse '+selected.label+' listings';
  const tiles=$('categorySubcategoryTiles');
- if(tiles){
-   const items=getMarketplaceSubcategories(category);
-   tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category-sub="'+esc(item.value)+'"><span class="category-subcategory-icon">'+item.icon+'</span><span>'+esc(item.label)+'</span></button>').join('');
-   tiles.hidden=selected.value!=='all';
- }
+ if(tiles){ const items=getMarketplaceSubcategories(category); tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category-sub="'+esc(item.value)+'"><span class="category-subcategory-icon">'+item.icon+'</span><span>'+esc(item.label)+'</span></button>').join(''); tiles.hidden=selected.value!=='all'; }
+ const count=$('categoryResultCount'); if(count) count.hidden=selected.value==='all';
  updateMarketplaceCategoryHeading();
  document.querySelectorAll('[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.category===category));
  document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activePropertyType:'all')));
  renderMarketplaceSubcategoryFilters();
 }
 function openCategoryPage(category, subcategory='all', options={}) {
- const allowed=Object.keys(MARKETPLACE_TAXONOMY);
- if(!allowed.includes(category)){toast('Category មិនទាន់មានក្នុងប្រព័ន្ធទេ។','warning');return;}
  const selected=resolveMarketplaceSubcategory(category,subcategory);
+ if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
  state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
- state.activeCategory=category;
- state.activeSubcategory=selected.value;
+ state.activeCategory=category; state.activeSubcategory=selected.value;
  state.activePropertyType=category==='property'?selected.value:'all';
- state.activeCondition='all';
- state.activeListingType=category==='property'?'real_estate':'product';
- state.searchTerm='';
- if($('searchInput')) $('searchInput').value='';
- if($('searchCategory')) $('searchCategory').value=category;
- const root=$('marketplaceCategoryPage');
- const mount=$('categoryViewMount');
+ state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
+ if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category;
+ const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
  renderCategoryPage(category);
@@ -4068,35 +4072,48 @@ MARKETPLACE_TAXONOMY.property.types = {
   room_rent:'បន្ទប់ជួល', properties_wanted:'ត្រូវការទិញ/ជួល',
   agent_services:'សេវាភ្នាក់ងារ', others_properties:'អចលនទ្រព្យផ្សេងៗ'
 };
+function initializeMarketplaceTaxonomy() {
+  Object.entries(MARKETPLACE_TAXONOMY).forEach(([id, meta]) => {
+    const english = String(meta.title || '').match(/\\(([^)]+)\\)/)?.[1] || String(meta.title || '');
+    meta.id = id;
+    meta.slug = id;
+    meta.label_km = String(meta.title || '').replace(/\\s*\\([^)]*\\)\\s*$/, '');
+    meta.label_en = english;
+    const sourceChildren = id === 'property'
+      ? Object.entries(meta.types || {}).map(([value, label]) => ({ value, label, slug: value.replace(/_/g, '-') }))
+      : (meta.subs || []).map((label, index) => ({ value: label, label, slug: (MARKETPLACE_SUBCATEGORY_SLUGS[id] || [])[index] || ('subcategory-' + (index + 1)) }));
+    const icons = {computers:['💻','🖥️','🖥️','🖥️','🧩'],computer_accessories:['🎒','⌨️','🖱️','🔌','🔗','📷','🎧','🧩'],phones:['📱','📲','💻','🧩','📱','📷','🎧','🎮','🌐','🖨️','💿','🔌'],vehicles:['🚗','🏍️','🛺','🚚','🚲','⚙️'],property:['🏠','🏘️','🏢','🏬','🏡','🌳','🏢','🏬','🚪','🔎','🤝','🏠'],fashion:['👔','👗','🧒','👟','👜','⌚'],furniture:['🛏️','🛋️','🍽️','🪑','🖼️']}[id] || [];
+    meta.children = sourceChildren.map((child, index) => ({ id: child.slug, slug: child.slug, value: child.value, label_km: child.label, label_en: child.label, icon: icons[index] || meta.icon || '▦' }));
+  });
+}
+initializeMarketplaceTaxonomy();
 function getMarketplaceSubcategories(category) {
-  if (category === 'property') return Object.entries(MARKETPLACE_TAXONOMY.property.types).map(([value,label]) => ({value,label,slug:value.replace(/_/g,'-'),icon:'🏠'}));
-  const entry = MARKETPLACE_TAXONOMY[category];
-  const labels = entry?.subs || [];
-  const slugs = MARKETPLACE_SUBCATEGORY_SLUGS[category] || [];
-  const icons = {computers:['💻','🖥️','🖥️','🖥️','🧩'],computer_accessories:['🎒','⌨️','🖱️','🔌','🔗','📷','🎧','🧩'],phones:['📱','📲','💻','🧩','📱','📷','🎧','🎮','🌐','🖨️','💿','🔌'],vehicles:['🚗','🏍️','🛺','🚚','🚲','⚙️'],fashion:['👔','👗','🧒','👟','👜','⌚'],furniture:['🛏️','🛋️','🍽️','🪑','🖼️']}[category] || [];
-  return labels.map((label,index)=>({value:label,label,slug:slugs[index] || ('subcategory-'+(index+1)),icon:icons[index] || '▦'}));
+  return (MARKETPLACE_TAXONOMY[category]?.children || []).map(child => ({ value: child.value, label: child.label_km, label_km: child.label_km, label_en: child.label_en, slug: child.slug, icon: child.icon }));
 }
 function resolveMarketplaceSubcategory(category, routeValue='all') {
-  if (!routeValue || routeValue === 'all') return {value:'all',slug:'all'};
+  if (!MARKETPLACE_TAXONOMY[category]) return null;
+  if (!routeValue || routeValue === 'all') return {value:'all',slug:'all',label:'ទាំងអស់'};
   const items = getMarketplaceSubcategories(category);
   const match = items.find(item => item.slug === routeValue || item.value === routeValue || item.label === routeValue);
   if (match) return match;
-  // Legacy property routes and old Khmer/English label routes remain valid.
   if (category === 'property' && MARKETPLACE_TAXONOMY.property.types[routeValue]) return {value:routeValue,label:MARKETPLACE_TAXONOMY.property.types[routeValue],slug:routeValue.replace(/_/g,'-')};
-  return {value:'all',slug:'all'};
+  return null;
 }
 function categoryRoute(category, value='all') {
   const item = resolveMarketplaceSubcategory(category,value);
+  if (!item) return 'category/' + encodeURIComponent(category);
   return 'category/' + encodeURIComponent(category) + (item.value !== 'all' ? '/' + encodeURIComponent(item.slug) : '');
 }
 function renderMarketplaceTaxonomyNavigation() {
   const categories=Object.entries(MARKETPLACE_TAXONOMY);
   const option=$('searchCategory');
-  if(option) option.innerHTML='<option value="all">ប្រភេទទាំងអស់</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.title)+'</option>').join('');
+  if(option) option.innerHTML='<option value="all">ប្រភេទទាំងអស់</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</option>').join('');
+  const productCategory=$('productCategory');
+  if(productCategory) productCategory.innerHTML='<option value="">ជ្រើសរើសប្រភេទ</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</option>').join('');
   const dock=$('marketplaceTaxonomyDock');
   if(dock) dock.innerHTML=categories.map(([id,meta])=>'<button type="button" class="dk" data-category="'+esc(id)+'"><span class="ico">'+meta.icon+'</span><span class="lb">'+esc(meta.title)+'</span></button>').join('');
   const sidebar=$('marketplaceTaxonomySidebar');
-  if(sidebar) sidebar.innerHTML=categories.map(([id,meta])=>'<button class="store-filter-link" type="button" data-category="'+esc(id)+'">'+esc(meta.title)+'</button>').join('');
+  if(sidebar) sidebar.innerHTML=categories.map(([id,meta])=>'<div class="category-tree-group"><button class="store-filter-link" type="button" data-category="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</button><div class="category-tree-children">'+getMarketplaceSubcategories(id).map(child=>'<button type="button" data-category="'+esc(id)+'" data-category-sub="'+esc(child.value)+'">'+esc(child.label_km)+'</button>').join('')+'</div></div>').join('');
   renderHomeTaxonomyTiles();
 }
 function renderHomeTaxonomyTiles() {
@@ -4229,12 +4246,19 @@ function renderListingSpecFields(kind, category) {
     : '';
 }
 
+function normalizeListingFormTaxonomy() {
+  ['jobs','properties'].forEach(group => Object.entries(LISTING_TAXONOMY[group] || {}).forEach(([id,entry]) => {
+    entry.id=id; entry.slug=id; entry.label_km=id; entry.label_en=id;
+    entry.children=(entry.subs || []).map((label,index)=>({id:String(index+1),slug:String(index+1),value:label,label_km:label,label_en:label}));
+  }));
+}
+normalizeListingFormTaxonomy();
 function fillTaxonomySelect(categorySelect, subSelect, detailSelect, registry) {
   const entry = registry[categorySelect.value];
   const setOptions = (select, placeholder, values) => {
     select.innerHTML = '<option value="">' + placeholder + '</option>' + (values || []).map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
   };
-  setOptions(subSelect, 'ជ្រើសរើសផ្នែករង', entry?.subs || []);
+  setOptions(subSelect, 'ជ្រើសរើសផ្នែករង', entry?.children?.map(child => child.value) || entry?.subs || []);
   setOptions(detailSelect, 'ជ្រើសរើសប្រភេទលម្អិត', entry?.details || []);
 }
 // Official Cambodia administrative geography (MEF DataEF / MLMUPC, 2025).
@@ -6295,14 +6319,14 @@ function applySiteTheme(theme, persist = true) {
   if (button) {
     const isColorful = selected === 'colorful';
     button.setAttribute('aria-pressed', String(isColorful));
-    button.setAttribute('aria-label', isColorful ? 'ប្ដូរទៅពណ៌ងងឹត' : 'ប្ដូរទៅពណ៌ភ្លឺ');
-    button.title = isColorful ? 'ប្ដូរទៅពណ៌ងងឹត' : 'ប្ដូរទៅពណ៌ភ្លឺ';
+    button.setAttribute('aria-label', isColorful ? 'ប្ដូរទៅងងឹត' : 'ប្ដូរទៅពណ៌ស្រស់');
+    button.title = isColorful ? 'ប្ដូរទៅងងឹត' : 'ប្ដូរទៅពណ៌ស្រស់';
     const icon = button.querySelector('.theme-toggle-icon');
     const label = button.querySelector('.theme-toggle-label');
     if (icon) icon.innerHTML = isColorful
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
-    if (label) label.textContent = isColorful ? 'ពណ៌ងងឹត' : 'ពណ៌ភ្លឺ';
+    if (label) label.textContent = isColorful ? 'ងងឹត' : 'ពណ៌ស្រស់';
   }
   const themeColor = document.querySelector('meta[name="theme-color"]');
   if (themeColor) themeColor.setAttribute('content', selected === 'colorful' ? '#F5F7FF' : '#1B2838');
@@ -6489,15 +6513,8 @@ function bindEvents() {
   if (homeBack) { leaveCategoryPage(); return; }
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
-    const selectedSubcategory=subCategory.dataset.categorySub||'all';
-    state.activeSubcategory=resolveMarketplaceSubcategory(state.activeCategory,selectedSubcategory).value;
-    if(state.activeCategory==='property') state.activePropertyType=state.activeSubcategory;
-    state.activeDetailType='all';
-    state.activeSpecFilters={};
-    window.location.hash=categoryRoute(state.activeCategory,state.activeSubcategory);
-    renderCategoryPage(state.activeCategory);
-    if(state.activeCategory==='property') void loadProducts();
-    else renderProducts();
+    const category=subCategory.dataset.category || state.activeCategory;
+    openCategoryPage(category,subCategory.dataset.categorySub||'all');
     return;
   }
   const b = e.target.closest('[data-category]');
@@ -6522,6 +6539,9 @@ function bindEvents() {
     $('searchInput').value = state.searchTerm;
     void loadProducts();
   }));
+  $('clearCategoryFilters')?.addEventListener('click', () => {
+    if(state.activeCategory && state.activeCategory!=='all') openCategoryPage(state.activeCategory,'all');
+  });
   $('clearFilters').addEventListener('click', () => {
     state.searchTerm = '';
     state.activeCondition = 'all';
@@ -6622,9 +6642,10 @@ function bindEvents() {
     try { routeId = routeParts[1] ? decodeURIComponent(routeParts[1]) : ''; } catch {}
 
     const activeView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
-    if (routeName === 'category' && routeId) {
+    if (routeName === 'category') {
       let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       const resolved=resolveMarketplaceSubcategory(routeId,categorySubroute);
+      if(!MARKETPLACE_TAXONOMY[routeId] || !resolved){ renderCategoryNotFound(routeId,categorySubroute); return; }
       const currentCategorySelection=state.activeSubcategory;
       if(activeView==='category' && state.activeCategory===routeId && (currentCategorySelection||'all')===resolved.value) return;
       openCategoryPage(routeId, resolved.value, {fromHistory:true,preserveScroll:true});
@@ -7692,7 +7713,7 @@ async function boot() {
   } catch (routeError) {
     console.warn('Invalid category route encoding:', routeError);
   }
-  const initialView = initialCategory && MARKETPLACE_TAXONOMY[initialCategory] ? 'category' : (document.documentElement.dataset.initialView || 'home');
+  const initialView = bootRouteParts[0] === 'category' ? 'category' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
   const initialListingId = document.documentElement.dataset.initialListingId || '';
@@ -7768,8 +7789,8 @@ async function boot() {
     state.routeAccessReady = true;
 
     // Always load the public storefront even if session restoration or profile lookup fails.
-    const tasks = initialCategory && MARKETPLACE_TAXONOMY[initialCategory]
-      ? (openCategoryPage(initialCategory, initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
+    const tasks = bootRouteParts[0] === 'category'
+      ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
       : [loadProducts(), loadJobs()];
     if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
       tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true }));
