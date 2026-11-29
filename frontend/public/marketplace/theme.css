@@ -795,7 +795,7 @@ html[data-theme="colorful"] .hero-bg {
   background:
     radial-gradient(circle at 88% 12%, rgba(98,91,219,.13), transparent 34%),
     radial-gradient(circle at 8% 100%, rgba(244,114,182,.10), transparent 35%),
-    linear-gradient(115deg, var(--theme-surface-raised) 0%, #FFFFFF 58%, var(--theme-surface-raised) 100%);
+    linear-gradient(115deg, var(--theme-surface-raised) 0%, var(--theme-surface) 58%, var(--theme-surface-raised) 100%);
 }
 html[data-theme="colorful"] .hero-copy-card {
   border-color: color-mix(in srgb,var(--theme-accent) 18%,transparent);
@@ -1530,7 +1530,7 @@ html[data-theme="colorful"] .maintenance-overlay {
   background:
     radial-gradient(circle at 15% 15%,color-mix(in srgb,var(--theme-accent) 16%,transparent),transparent 34%),
     radial-gradient(circle at 88% 82%,color-mix(in srgb,var(--theme-accent) 13%,transparent),transparent 32%),
-    linear-gradient(135deg,#EEF1FF 0%,#FFFFFF 52%,var(--theme-surface-raised) 100%);
+    linear-gradient(135deg,var(--theme-surface-soft) 0%,var(--theme-surface) 52%,var(--theme-surface-raised) 100%);
   color: var(--theme-heading);
 }
 html[data-theme="colorful"] .maintenance-glass-card {
