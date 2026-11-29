@@ -15,7 +15,7 @@ Full-stack marketplace for Cambodia and international customers. One Render Web 
 - Telegram image proxy; Telegram bot token is never sent to the browser.
 - Role escalation protection: customer accounts cannot update their own profile role; Admin role is read from the protected database profile.
 - Public product views, persistent wishlists, buyer-to-seller offers, and reviews restricted to buyers with a completed order.
-- Private seller verification documents are delivered to Admins as short-lived signed URLs; they are not exposed through public product or profile responses.
+- Private seller verification documents are stored in the Telegram channel and streamed to Admins only through an authenticated backend endpoint.
 - Products with order history are archived instead of physically deleted.
 
 ## Stack
@@ -64,6 +64,10 @@ Set these environment variables in Render. Never commit real secrets to GitHub.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser publishable/anon key |
 | `TELEGRAM_BOT_TOKEN` | Backend only; keep secret |
 | `TELEGRAM_STORAGE_CHAT_ID` | Private Telegram storage channel ID (the bot must be an administrator with posting permission) |
+| `TELEGRAM_WEBHOOK_SECRET` | Random 32–256 character secret used to authenticate Telegram webhook updates |
+| `ADMIN_TELEGRAM_BOOTSTRAP_KEY` | Temporary bootstrap key for first-time Admin Telegram linking; remove after Admin has linked Telegram |
+| `PUBLIC_APP_URL` | Optional public HTTPS base URL; if omitted, the backend uses the incoming Render host |
+| `TELEGRAM_BOT_USERNAME` | Optional public bot username for Telegram Login Widget; if omitted, backend resolves it with getMe |
 | `AUTO_APPROVE_PRODUCTS` | Keep `false` so admins review new products |
 
 Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_STORAGE_CHAT_ID` in the backend hosting environment. The bot must be an administrator in the private channel with permission to post messages. Render supplies `PORT` automatically. `FRONTEND_ORIGIN` is optional because the app and API share the same origin.
@@ -94,7 +98,8 @@ Checkout currently supports cash on delivery and a bank-transfer option that rec
 ## Storage and authentication
 
 - Product photos continue to use the configured private Telegram channel and are served through the backend image proxy.
-- Avatar and cover uploads use the public Supabase `profile-media` bucket. Seller ID/business documents use the private `seller-verification` bucket.
+- Avatar and cover uploads, like product photos, are stored in the configured private Telegram channel and served through the backend media proxy. Legacy avatar/cover paths may still resolve through the public Supabase `profile-media` bucket; new uploads do not use that bucket.
+- Seller ID/business verification documents are also stored in the private Telegram channel and streamed to Admins only through the authenticated `/api/admin/vendors/:id/document` endpoint.
 - Email/password sign-in uses Supabase Auth. Phone/password sign-in and phone registration require the phone provider and SMS delivery to be enabled in Supabase Auth settings; email sign-up may require email confirmation depending on your Supabase settings.
 - The marketplace frontend no longer includes a demo role switcher or localStorage-based mock seller/admin approvals. The role shown in the UI is read from `/api/me` and privileged actions are checked again by the backend.
 

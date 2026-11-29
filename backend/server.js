@@ -130,7 +130,14 @@ function assertTelegramStorageConfig() {
 }
 async function telegram(method, payload) {
   assertTelegramBotConfig();
-  const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, payload);
+  const init = { ...(payload || {}) };
+  if (!init.signal) init.signal = AbortSignal.timeout(init.body instanceof FormData ? 90_000 : 30_000);
+  let response;
+  try { response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, init); }
+  catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw new Error(`Telegram API ${method} timed out. Please try again.`);
+    throw error;
+  }
   let json;
   try { json = await response.json(); } catch { throw new Error('Telegram returned an invalid response.'); }
   if (!response.ok || !json.ok) {
@@ -3498,10 +3505,22 @@ async function galleryFetchImage(rawUrl) {
     if (!response.ok) throw new Error('Image source HTTP ' + response.status);
     const mimeType = String(response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
     if (!['image/jpeg','image/png','image/webp'].includes(mimeType)) throw new Error('Only JPG, PNG or WEBP are accepted.');
+    const MAX_REMOTE_IMAGE_BYTES = 20 * 1024 * 1024;
     const length = Number(response.headers.get('content-length') || 0);
-    if (length > 20 * 1024 * 1024) throw new Error('Image is larger than 20MB.');
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (!buffer.length || buffer.length > 20 * 1024 * 1024) throw new Error('Image size is invalid.');
+    if (length > MAX_REMOTE_IMAGE_BYTES) throw new Error('Image is larger than 20MB.');
+    let buffer;
+    if (response.body?.getReader) {
+      const reader = response.body.getReader(), chunks = []; let received = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        received += value.byteLength;
+        if (received > MAX_REMOTE_IMAGE_BYTES) { await reader.cancel().catch(() => {}); throw new Error('Image is larger than 20MB.'); }
+        chunks.push(value);
+      }
+      buffer = Buffer.concat(chunks);
+    } else buffer = Buffer.from(await response.arrayBuffer());
+    if (!buffer.length || buffer.length > MAX_REMOTE_IMAGE_BYTES) throw new Error('Image size is invalid.');
     const signatureOk = mimeType === 'image/jpeg' ? buffer[0] === 0xff && buffer[1] === 0xd8
       : mimeType === 'image/png' ? buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
       : buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
@@ -5233,6 +5252,8 @@ app.use('/api', (req, res) => fail(res, 404, `API route not found: ${req.method}
 
 app.use((error, _req, res, _next) => {
   if (error instanceof multer.MulterError) return fail(res, 400, error.message);
+  if (error?.type === 'entity.too.large') return fail(res, 413, 'Request body is too large.');
+  if (error?.type === 'entity.parse.failed') return fail(res, 400, 'Invalid JSON request body.');
   console.error('7inOne request error:', error);
   return fail(res, 500, 'Internal server error');
 });
@@ -5241,6 +5262,12 @@ await nextApp.prepare();
 app.use((req, res) => nextHandler(req, res));
 const server = app.listen(port, '0.0.0.0', () => console.log(`7inOne full-stack service listening on 0.0.0.0:${port}`));
 server.on('error', error => console.error('7inOne HTTP server failed to bind:', error));
+process.on('unhandledRejection', reason => console.error('Unhandled promise rejection:', reason));
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully.');
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 10_000).unref();
+});
 
 const productLifecycleTimer=setInterval(()=>{void cleanupExpiredProducts()},60*60*1000);
 const vendorShortCleanupTimer=setInterval(()=>{void cleanupExpiredVendorShorts()},5*60*1000);
