@@ -5240,6 +5240,8 @@ app.use('/api', (req, res) => fail(res, 404, `API route not found: ${req.method}
 
 app.use((error, _req, res, _next) => {
   if (error instanceof multer.MulterError) return fail(res, 400, error.message);
+  if (error?.type === 'entity.too.large') return fail(res, 413, 'Request body is too large.');
+  if (error?.type === 'entity.parse.failed') return fail(res, 400, 'Invalid JSON request body.');
   console.error('7inOne request error:', error);
   return fail(res, 500, 'Internal server error');
 });
