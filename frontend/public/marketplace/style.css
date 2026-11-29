@@ -2,9 +2,9 @@
  * Kept separate from index.html and app.js for easy editing and AI handoff.
  */
 :root {
-  --brand: var(--theme-accent-strong);
+  --brand: var(--theme-accent);
   --brand2: var(--theme-brand-mid);
-  --green: var(--theme-accent);
+  --green: var(--theme-accent-strong);
   --amber: #BEEE11;
   --ink: var(--theme-text);
   --muted: var(--theme-muted);
