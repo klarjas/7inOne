@@ -95,7 +95,9 @@ body.maintenance-active{overflow:hidden}
 .account-page-heading h1{letter-spacing:-.025em}
 .account-hero{box-shadow:0 12px 36px rgba(30,41,59,.055)}
 .account-cover{background-position:center;background-size:cover}
-.account-cover-shade{background:linear-gradient(48px;position:relative;z-index:2}
+.account-cover-shade{background:linear-gradient(100deg,rgba(15,23,42,.28),rgba(49,46,129,.10) 55%,rgba(15,23,42,.18))}
+.account-identity-wrap{position:relative}
+.account-identity{margin-top:-48px;position:relative;z-index:2}
 .account-avatar{border-radius:26px}
 .account-role-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:10px;font-weight:800}
 .account-shortcut{display:flex;min-width:0;align-items:center;gap:11px;border:1px solid #E8ECF4;border-radius:16px;background:#fff;padding:12px;text-align:left;transition:border-color .2s,transform .2s,box-shadow .2s}
@@ -116,7 +118,7 @@ body.maintenance-active{overflow:hidden}
 
 
 /* 7inOne premium interaction + stable page layout */
-:root{color-scheme:dark;--motion-ease:cubic-bezier(.22,1,.36,1);--surface-shadow:0 10px 30px rgba(15,23,42,.055),0 2px 8px rgba(15,23,42,.035)}
+
 html{scrollbar-gutter:stable}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#f8faff 0%,#f7f8fc 48%,#f8fafc 100%)}
 body>header{flex:0 0 auto}
@@ -167,7 +169,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* 7inOne Website Support Chat */
 .support-chat-panel{height:min(590px,calc(100dvh - 125px));flex-direction:column}.support-chat-panel:not(.hidden){display:flex}.support-chat-panel.hidden{display:none}
-.support-chat-messages{height:310px;min-height:180px;ovin{margin-right:auto;background:#fff;color:#1e293b;border:1px solid #e2e8f0;border-bottom-left-radius:5px}
+.support-chat-messages{height:310px;min-height:180px;overflow-y:auto;overscroll-behavior:contain}
+#adminChatMessages{height:320px;min-height:220px}
+.support-chat-bubble{max-width:88%;border-radius:15px;padding:9px 11px;font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.support-chat-bubble.user{margin-left:auto;background:#312e81;color:#fff;border-bottom-right-radius:5px}
+.support-chat-bubble.admin{margin-right:auto;background:#fff;color:#1e293b;border:1px solid #e2e8f0;border-bottom-left-radius:5px}
 .support-chat-time{display:block;margin-top:4px;font-size:8px;opacity:.65}
 .support-chat-archive{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;border-radius:9px;background:#f1f5f9;padding:7px 9px;text-align:left;font-size:9px;color:#475569}
 .support-chat-archive:hover{background:#e2e8f0}
@@ -182,23 +188,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 /* --------------------------------------------------------------------------
    7inOne · Luxury Emerald & Bento Editorial design system
    -------------------------------------------------------------------------- */
-:root{
-  color-scheme:dark;
-  --brand:#2B74B8;
-  --brand-deep:#171A21;
-  --brand-mid:#316282;
-  --brand-rich:#66C0F4;
-  --brand-soft:#203244;
-  --gold:#BEEE11;
-  --gold-bright:#66C0F4;
-  --ink:#C7D5E0;
-  --muted:#8F98A0;
-  --line:#2A475E;
-  --page:#1B2838;
-  --surface:#16202D;
-  --surface-shadow:0 18px 48px rgba(0,0,0,.28);
-  --motion-ease:cubic-bezier(.22,1,.36,1);
-}
+
 html{scrollbar-gutter:stable;scroll-behavior:smooth}
 body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#F8FAFC 0%,#F8FBF9 50%,#F7FAF8 100%);color:var(--ink)}
 body>header{background:var(--theme-header);color:#FFFFFF;border-bottom:1px solid var(--theme-border);box-shadow:0 4px 18px rgba(0,0,0,.22)}
@@ -369,7 +359,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* Product inquiry cards stay inside the Alibaba-style conversation timeline. */
-.seller-chat-product-card{display:flex;align-items:center;gap:11px;max-width:min(100%,340px);ovn:border-color .16s ease,box-shadow .16s ease,transform .16s ease}.seller-chat-product-link:hover,.seller-chat-product-link:focus-visible{border-color:#10B981;box-shadow:0 4px 14px rgba(16,185,129,.12);outline:none}.seller-chat-product-link:active{transform:scale(.99)}
+.seller-chat-product-card{display:flex;align-items:center;gap:11px;max-width:min(100%,340px);overflow:hidden;border:1px solid #D8E9DF;border-radius:14px;background:#fff;padding:9px;color:#173B2D;white-space:normal}
+.seller-chat-product-link{cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}.seller-chat-product-link:hover,.seller-chat-product-link:focus-visible{border-color:#10B981;box-shadow:0 4px 14px rgba(16,185,129,.12);outline:none}.seller-chat-product-link:active{transform:scale(.99)}
 .seller-chat-product-card>img,.seller-chat-product-placeholder{display:grid;width:76px;height:76px;flex:0 0 76px;place-items:center;overflow:hidden;border-radius:10px;background:#ECFDF5;object-fit:cover;font-size:25px}
 .seller-chat-product-info{display:flex;min-width:0;flex:1;flex-direction:column;align-items:flex-start;gap:4px}
 .seller-chat-product-info small{color:#0B8A5A;font-size:8px;font-weight:800}
@@ -382,7 +373,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* 7inOne clean marketplace refresh · Emerald & Warm Gold */
-:root{--market-bg:#1B2838;--market-border:#2A475E;--market-ink:#C7D5E0;--market-emerald:#171A21;--market-emerald-mid:#16202D;--market-green:#2B74B8;--market-gold:#66C0F4}
+
 body{background:var(--market-bg);color:var(--market-ink)}.shell{width:min(1440px,calc(100% - 32px));max-width:1440px}.glass{background:rgba(23,26,33,.94);border-color:var(--theme-border);backdrop-filter:blur(14px)}
 .product-card{border-color:var(--market-border);box-shadow:0 4px 18px rgba(6,78,59,.055);transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .34s cubic-bezier(.22,1,.36,1),border-color .28s ease}.product-card:hover{transform:translate3d(0,-5px,0);box-shadow:0 18px 38px rgba(6,78,59,.12);border-color:#A7D8C1}
 .product-card-media .product-img{transition:opacity .3s ease,transform .55s cubic-bezier(.22,1,.36,1)}.product-img-secondary{position:absolute;inset:0;opacity:0}.product-card:hover .product-img-primary:has(~.product-img-secondary){opacity:0}.product-card:hover .product-img-secondary{opacity:1}.product-image-count{position:absolute;bottom:9px;right:9px;z-index:2;border-radius:7px;background:rgba(6,46,37,.78);padding:4px 7px;color:#fff;font-size:9px;font-weight:700}.product-card-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:60px}
@@ -1020,7 +1011,15 @@ body {
   display: grid;
   place-items: center;
   color: #059669;
-  border: 1px solid #D: 0;
+  border: 1px solid #D1FAE5;
+}
+.seller-chat-draft-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.seller-chat-draft-meta {
+  min-width: 0;
   flex: 1;
 }
 .seller-chat-draft-meta small {
@@ -1088,7 +1087,7 @@ body {
 
 
 /* 7inOne live marketplace home and product UI */
-:root{--brand:#2B74B8;--brand2:#316282;--green:#66C0F4;--amber:#BEEE11;--ink:#C7D5E0;--muted:#8F98A0;--line:#2A475E;--page:#1B2838}
+
 body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-ui,sans-serif;line-height:1.6}
 .hd{background:var(--theme-header);border-bottom:1px solid var(--theme-border);color:#FFFFFF}
 .market-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;padding-top:16px}
@@ -1922,7 +1921,14 @@ body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-
 #view-product .product-mobile-actions button.brand-gradient{background:var(--theme-accent-strong);color:#FFFFFF}
 @media(max-width:1100px){
   #view-product .product-detail-layout-top{grid-template-columns:minmax(0,1fr) minmax(360px,.95fr);gap:22px}
-  #view-product .product-related-grid{grid-template-coldetail-info{padding:4px 0}
+  #view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  #view-product #productDetail{width:min(100% - 28px,760px);padding-top:18px}
+  #view-product .product-detail-layout-top{grid-template-columns:minmax(0,1fr);padding:18px}
+  #view-product .product-detail-gallery{position:static}
+  #view-product .product-gallery-stage{max-height:540px}
+  #view-product .product-detail-info{padding:4px 0}
   #view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:639px){
@@ -1945,23 +1951,7 @@ body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-
 
  
 /* Apple Store redesign — design tokens and neutral foundation */
-:root{
-  --bg:#1B2838;
-  --card:#16202D;
-  --text:#C7D5E0;
-  --muted:#8F98A0;
-  --line:#2A475E;
-  --accent:#66C0F4;
-  --accent-bright:#2B74B8;
-  --radius-lg:24px;
-  --shadow-sm:0 2px 12px rgba(0,0,0,.06);
-  --brand:var(--accent);
-  --brand2:#316282;
-  --green:var(--accent-bright);
-  --ink:var(--text);
-  --page:var(--bg);
-  --motion-ease:cubic-bezier(.22,1,.36,1);
-}
+
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:'Kantumruy Pro',sans-serif;line-height:1.7;letter-spacing:0}
 body,button,input,select,textarea{letter-spacing:0}
@@ -2382,7 +2372,8 @@ textarea,
 }
 
 /* Product image fallback also applies to marketplace cards outside the store view. */
-.cd-image-wrap.ier{animation:none;content:"▧";display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#E4F2E9;color:#0B7655;font-size:24px}
+.cd-image-wrap.image-failed{display:grid;place-items:center;min-height:70px;background:#F1F7F3}
+.cd-image-wrap.image-failed:after{animation:none;content:"▧";display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#E4F2E9;color:#0B7655;font-size:24px}
 
 
 /* Amazon-inspired secondary navigation */
@@ -2403,7 +2394,7 @@ textarea,
 
 
 /* 7inOne Amazon-style storefront refresh (keeps existing DOM and actions intact) */
-:root{--az-emerald:#171A21;--az-emerald-deep:#16202D;--az-yellow:#66C0F4;--az-border:#2A475E;--az-text:#C7D5E0}
+
 .hd{background:var(--theme-header);color:#FFFFFF;border:0;border-bottom:1px solid var(--theme-border);box-shadow:0 4px 18px rgba(0,0,0,.22)}
 .hd>.shell{width:100%;max-width:100%;min-height:68px;flex-wrap:nowrap;gap:14px;padding-inline:24px}
 .site-brand-lockup{color:#fff;min-width:max-content}
@@ -2953,7 +2944,16 @@ body > header.hd.glass{
 .product-related-grid .cd .sh .sp img{
   display:block;
   width:100%;
-  heightnset:0;
+  height:100%;
+  max-width:none;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+}
+.cd .sh .sp .sp-fallback,
+.product-related-grid .cd .sh .sp .sp-fallback{
+  position:absolute;
+  inset:0;
   display:grid;
   width:100%;
   height:100%;
@@ -3011,16 +3011,7 @@ body > header.hd.glass{
    7inOne user area — Steam Dark theme tokens
    Applied consistently to customer and admin views.
    ========================================================== */
-:root{
-  --gpt-bg:#1B2838;
-  --gpt-panel:#16202D;
-  --gpt-panel-2:#171A21;
-  --gpt-input:#101822;
-  --gpt-border:#2A475E;
-  --gpt-text:#C7D5E0;
-  --gpt-muted:#8F98A0;
-  --gpt-accent:#66C0F4;
-}
+
 :is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin){
   color:var(--gpt-text);
   color-scheme:dark;
@@ -9419,7 +9410,8 @@ body.admin-management-popup-open{overflow:hidden}
 #view-category #emptyHome{margin-top:12px;background:var(--theme-surface);color:var(--theme-text)}
 #view-category #skeletonGrid:not(.hidden){display:block}
 @media(max-width:760px){
- .marketplace-cx;flex-direction:column}
+ .marketplace-category-page{width:calc(100% - 26px);padding:12px 0 8px}
+ .category-page-heading{align-items:flex-start;padding:15px;flex-direction:column}
  .category-back-home{width:100%}
  #view-category > #categoryViewMount > .home-layout-shell{grid-template-columns:minmax(0,1fr);gap:12px;width:calc(100% - 26px);padding:4px 0 28px}
  #view-category .home-sidebar,#view-category .amazon-filter-sidebar{position:static;max-height:none;padding:10px}
@@ -9456,12 +9448,7 @@ body.admin-management-popup-open{overflow:hidden}
 
 
 /* Marketplace layout correction: centered product frame, no legacy side rails. */
-:root {
-  --market-bg: #101822;
-  --market-surface: #16202D;
-  --market-border: #2A475E;
-  --market-ink: #C7D5E0;
-}
+
 html,
 body,
 body > main,
