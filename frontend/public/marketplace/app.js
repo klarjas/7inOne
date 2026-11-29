@@ -1316,7 +1316,17 @@ async function refreshSession() {
 /* --------------------------------------------------------------------------
    5. Navigation & Routing
    -------------------------------------------------------------------------- */
+function restoreCategoryLayoutToHome() {
+  const root=$('marketplaceCategoryPage');
+  const mount=$('categoryViewMount');
+  const layout=mount?.querySelector('.home-layout-shell');
+  const anchor=$('homeCategoryReturnPoint');
+  if(root && layout && anchor?.parentElement){ anchor.after(root); root.after(layout); root.hidden=true; }
+  state.activeCategory='all'; state.activeSubcategory='all'; state.activePropertyType='all';
+}
+
 function showView(name, options = {}) {
+  if(name==='home' && document.querySelector('.view.active')?.id==='view-category') restoreCategoryLayoutToHome();
   const allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category'];
   if (!allowed.includes(name)) name = 'home';
 
@@ -2361,12 +2371,6 @@ function openCategoryPage(category, subcategory='all', options={}) {
  void loadProducts();
 }
 function leaveCategoryPage(options={}) {
- const root=$('marketplaceCategoryPage');
- const mount=$('categoryViewMount');
- const layout=mount?.querySelector('.home-layout-shell');
- const anchor=$('homeCategoryReturnPoint');
- if(root && layout && anchor?.parentElement){ anchor.after(root); root.after(layout); root.hidden=true; }
- state.activeCategory='all'; state.activeSubcategory='all'; state.activePropertyType='all';
  if(!options.fromHistory) window.location.hash='home';
  void showView('home',{fromHistory:true,preserveScroll:options.preserveScroll===true});
  setCategory('all');
