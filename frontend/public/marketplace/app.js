@@ -4252,11 +4252,13 @@ function renderListingSpecFields(kind, category) {
 }
 
 function normalizeListingFormTaxonomy() {
-  const jobLabels={it:'IT & Technology',office:'ការិយាល័យ និងរដ្ឋបាល',sales:'លក់ និងទីផ្សារ',transport:'ដឹកជញ្ជូន',hospitality:'ភោជនីយដ្ឋាន និងសណ្ឋាគារ',construction:'សំណង់ និងវិស្វកម្ម',education:'អប់រំ',healthcare:'សុខាភិបាល',factory:'រោងចក្រ និងផលិតកម្ម',agriculture:'កសិកម្ម',services:'សម្រស់ និងសេវាកម្ម',other:'ការងារផ្សេងៗ'};
+  const jobLabels={it:'បច្ចេកវិទ្យាព័ត៌មាន',office:'ការិយាល័យ និងរដ្ឋបាល',sales:'លក់ និងទីផ្សារ',transport:'ដឹកជញ្ជូន',hospitality:'ភោជនីយដ្ឋាន និងសណ្ឋាគារ',construction:'សំណង់ និងវិស្វកម្ម',education:'អប់រំ',healthcare:'សុខាភិបាល',factory:'រោងចក្រ និងផលិតកម្ម',agriculture:'កសិកម្ម',services:'សម្រស់ និងសេវាកម្ម',other:'ការងារផ្សេងៗ'};
+  const jobEnglish={it:'IT & Technology',office:'Office & Administration',sales:'Sales & Marketing',transport:'Transportation',hospitality:'Hospitality',construction:'Construction & Engineering',education:'Education',healthcare:'Healthcare',factory:'Factory & Manufacturing',agriculture:'Agriculture',services:'Beauty & Services',other:'Other Jobs'};
   const propertyLabels={house_sale:'ផ្ទះលក់',house_rent:'ផ្ទះជួល',condo_sale:'ខុនដូសម្រាប់លក់',apartment_rent:'អាផាតមិនសម្រាប់ជួល',land:'ដីលក់',land_rent:'ដីសម្រាប់ជួល',commercial_sale:'អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់លក់',commercial_rent:'អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់ជួល',room_rent:'បន្ទប់ជួល',properties_wanted:'ត្រូវការអចលនទ្រព្យ',agent_services:'សេវាកម្មភ្នាក់ងារ',others_properties:'ផ្សេងៗ'};
+  const propertyEnglish={house_sale:'House for Sale',house_rent:'House for Rent',condo_sale:'Condo for Sale',apartment_rent:'Apartment for Rent',land:'Land for Sale',land_rent:'Land for Rent',commercial_sale:'Commercial Property for Sale',commercial_rent:'Commercial Property for Rent',room_rent:'Room for Rent',properties_wanted:'Property Wanted',agent_services:'Agent Services',others_properties:'Other Properties'};
   ['jobs','properties'].forEach(group => Object.entries(LISTING_TAXONOMY[group] || {}).forEach(([id,entry]) => {
-    entry.id=id; entry.slug=id; entry.label_km=(group==='jobs'?jobLabels:propertyLabels)[id] || id; entry.label_en=id;
-    entry.children=(entry.subs || []).map((label,index)=>({id:String(index+1),slug:String(index+1),value:label,label_km:label,label_en:label}));
+    entry.id=id; entry.slug=id; entry.label_km=(group==='jobs'?jobLabels:propertyLabels)[id] || id; entry.label_en=(group==='jobs'?jobEnglish:propertyEnglish)[id] || id;
+    entry.children=(entry.subs || []).map((label,index)=>({id:id+'-subcategory-'+(index+1),slug:id+'-subcategory-'+(index+1),value:label,label_km:label,label_en:label}));
   }));
   MARKETPLACE_TAXONOMY.property.types=Object.fromEntries(Object.entries(LISTING_TAXONOMY.properties).map(([id,entry])=>[id,entry.label_km]));
   initializeMarketplaceTaxonomy();
