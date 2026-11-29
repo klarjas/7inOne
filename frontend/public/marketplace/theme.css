@@ -44,6 +44,21 @@ html[data-theme="colorful"] {
   --theme-shadow: 0 12px 32px rgba(49,65,120,.10);
 }
 
+/* One source of truth for the document canvas and native browser controls. */
+html[data-theme] {
+  background: var(--theme-page);
+}
+html[data-theme] body {
+  background: var(--theme-page);
+  background-image: none;
+  color: var(--theme-text);
+}
+html[data-theme] body > main {
+  background: transparent;
+  background-image: none;
+  color: var(--theme-text);
+}
+
 /* Global surfaces and typography */
 html[data-theme] body > header,
 html[data-theme] .hd {
