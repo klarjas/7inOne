@@ -2208,7 +2208,7 @@ function renderProducts() {
   });
   $('productGrid').innerHTML = list.map(marketplaceCard).join('');
   const categoryCount=$('categoryResultCount');
-  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+' ផលិតផល';
+  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+(state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
   renderMarketplaceSubcategoryFilters();
   renderCategorySpecFilters();
   $('emptyHome').classList.toggle('hidden', list.length > 0);
@@ -4084,8 +4084,11 @@ function initializeMarketplaceTaxonomy() {
     const sourceChildren = id === 'property'
       ? Object.entries(meta.types || {}).map(([value, label]) => ({ value, label, slug: value.replace(/_/g, '-') }))
       : (meta.subs || []).map((label, index) => ({ value: label, label, slug: (MARKETPLACE_SUBCATEGORY_SLUGS[id] || [])[index] || ('subcategory-' + (index + 1)) }));
+    const categoryEnglishLabels={computers:'Computers',computer_accessories:'Computer Accessories',phones:'Phones & Electronics',vehicles:'Vehicles',property:'Property',fashion:'Fashion',furniture:'Furniture'};
+    const childEnglishLabels={computers:['Laptops','Desktop PCs','All-in-One PCs','Monitors','Computer Hardware'],computer_accessories:['Laptop Bags','Keyboards','Computer Mice','Chargers','Cables & Adapters','Webcams','Headphones & Speakers','Other Accessories'],phones:['Smartphones','Tablets & iPad','Computers & Laptops','Computer Hardware','Phone Accessories','Cameras','Audio','Gaming','Network & Internet','Printers & Scanners','Software & Licenses','Other Electronics'],vehicles:['Cars','Motorcycles','Tuk-Tuks','Trucks','Bicycles','Vehicle Parts & Accessories'],property:['Houses for Sale','Houses for Rent','Condos for Sale','Apartments for Rent','Land for Sale','Land for Rent','Commercial Property for Sale','Commercial Property for Rent','Rooms for Rent','Property Wanted','Agent Services','Other Properties'],fashion:['Men’s Clothing','Women’s Clothing','Kids’ Clothing','Shoes','Bags','Watches & Jewelry'],furniture:['Bedroom','Living Room','Kitchen','Office','Home Decor']};
+    meta.label_en=categoryEnglishLabels[id] || meta.label_en;
     const icons = {computers:['💻','🖥️','🖥️','🖥️','🧩'],computer_accessories:['🎒','⌨️','🖱️','🔌','🔗','📷','🎧','🧩'],phones:['📱','📲','💻','🧩','📱','📷','🎧','🎮','🌐','🖨️','💿','🔌'],vehicles:['🚗','🏍️','🛺','🚚','🚲','⚙️'],property:['🏠','🏘️','🏢','🏬','🏡','🌳','🏢','🏬','🚪','🔎','🤝','🏠'],fashion:['👔','👗','🧒','👟','👜','⌚'],furniture:['🛏️','🛋️','🍽️','🪑','🖼️']}[id] || [];
-    meta.children = sourceChildren.map((child, index) => ({ id: child.slug, slug: child.slug, value: child.value, label_km: child.label, label_en: child.label, icon: icons[index] || meta.icon || '▦' }));
+    meta.children = sourceChildren.map((child, index) => ({ id: child.slug, slug: child.slug, value: child.value, label_km: child.label, label_en: childEnglishLabels[id]?.[index] || child.label, icon: icons[index] || meta.icon || '▦' }));
   });
 }
 initializeMarketplaceTaxonomy();
@@ -6659,11 +6662,11 @@ function bindEvents() {
       let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       const resolved=resolveMarketplaceSubcategory(routeId,categorySubroute);
       if(!MARKETPLACE_TAXONOMY[routeId] || !resolved){ renderCategoryNotFound(routeId,categorySubroute); return; }
+      const canonical=categoryRoute(routeId,resolved.value);
+      if(window.location.hash.replace(/^#/,'')!==canonical) history.replaceState(null,'','#'+canonical);
       const currentCategorySelection=state.activeSubcategory;
       if(activeView==='category' && state.activeCategory===routeId && (currentCategorySelection||'all')===resolved.value) return;
       openCategoryPage(routeId, resolved.value, {fromHistory:true,preserveScroll:true});
-      const canonical=categoryRoute(routeId,resolved.value);
-      if(window.location.hash.replace(/^#/,'')!==canonical) history.replaceState(null,'','#'+canonical);
       return;
     }
     if (routeName === 'home') {

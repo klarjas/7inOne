@@ -25,7 +25,7 @@ html[data-theme="dark"] {
   --theme-success: #4ADE80;
   --theme-warning: #FBBF24;
   --theme-danger: #FB7185;
-  --theme-on-accent: #101822;
+  --theme-on-accent: #FFFFFF;
 }
 html[data-theme="colorful"] {
   color-scheme: light;
@@ -380,7 +380,7 @@ html[data-theme] #view-home #emptyHome #clearFilters {
   color: var(--theme-accent);
 }
 html[data-theme] #view-home #emptyHome #clearFilters:hover {
-  background: var(--theme-accent);
+  background: var(--theme-accent-strong);
   color: var(--theme-on-accent);
 }
 
@@ -1727,7 +1727,7 @@ html[data-theme] :is(.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-slate-300,.bg-
 }
 html[data-theme] :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-gray-900,.text-gray-800) { color: var(--theme-heading); }
 html[data-theme] :is(.text-slate-600,.text-slate-500,.text-slate-400,.text-gray-600,.text-gray-500,.text-gray-400) { color: var(--theme-muted); }
-html[data-theme] :is(.text-slate-300,.text-slate-200) { color: var(--theme-text); }
+html[data-theme] :is(.text-slate-50,.text-slate-100,.text-slate-300,.text-slate-200) { color: var(--theme-text); }
 html[data-theme] :is(.text-emerald-900,.text-emerald-800,.text-emerald-700,.text-emerald-600,.text-emerald-500,.text-emerald-400) { color: var(--theme-accent); }
 html[data-theme] :is(.border-slate-50,.border-slate-100,.border-slate-200,.border-slate-300,.border-slate-400,.border-slate-500,.border-slate-600,.border-slate-700,.border-gray-100,.border-gray-200,.border-emerald-100,.border-white) { border-color: var(--theme-border); }
 html[data-theme] .soft-shadow { box-shadow: var(--theme-shadow); }
@@ -1809,3 +1809,5 @@ html[lang="km"] [class~="text-[11px]"] { font-size: 12px; }
 html[data-theme] .seller-kpi-grid > div { background: var(--theme-surface); border: 1px solid var(--theme-border); color: var(--theme-text); box-shadow: var(--theme-shadow); }
 html[data-theme] .seller-kpi-grid > div > div > span[id^="kpi"] { background: var(--theme-accent-soft); color: var(--theme-accent); }
 html[data-theme] .seller-kpi-grid > div > p { color: var(--theme-heading); }
+
+html[data-theme] [class~="bg-slate-950/35"] { background: color-mix(in srgb,var(--theme-heading) 35%,transparent); }
