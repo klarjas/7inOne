@@ -4124,11 +4124,9 @@ function renderMarketplaceTaxonomyNavigation() {
 function renderHomeTaxonomyTiles() {
   const root = document.querySelector('.home-categories-grid');
   if (!root) return;
-  root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).flatMap(([category,meta]) =>
-    getMarketplaceSubcategories(category).slice(0, category === 'property' ? 6 : undefined).map(item =>
-      '<button type="button" class="home-category-cell" data-home-category data-category="' + esc(category) + '" data-home-subcategory="' + esc(item.value) + '">' +
-      '<span class="home-category-image">' + item.icon + '</span><span class="home-category-name">' + esc(item.label) + '</span></button>'
-    )
+  root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).map(([category, meta]) =>
+    '<button type="button" class="home-category-cell" data-home-category data-category="' + esc(category) + '">' +
+    '<span class="home-category-image">' + (meta.icon || '▦') + '</span><span class="home-category-name">' + esc(meta.label_km || meta.title) + '</span></button>'
   ).join('');
 }
 const PRODUCT_SPEC_FIELDS = {
