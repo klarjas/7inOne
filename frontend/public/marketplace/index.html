@@ -173,7 +173,7 @@
 
       <form class="order-3 flex w-full items-center md:order-none md:ml-5 md:flex-1" id="searchForm">
         <select class="hidden h-9 max-w-[145px] cursor-pointer bg-transparent px-3 text-[11px] font-semibold text-slate-600 outline-none sm:block" id="searchCategory">
-          <option value="all">ប្រភេទទាំងអស់</option><option value="computers">កុំព្យូទ័រ</option><option value="computer_accessories">គ្រឿងបន្លាស់កុំព្យូទ័រ</option><option value="phones">ទូរស័ព្ទ និង អេឡិចត្រូនិក</option><option value="vehicles">រថយន្ត និង ម៉ូតូ</option><option value="property">អចលនទ្រព្យ</option><option value="fashion">សម្លៀកបំពាក់</option><option value="furniture">គ្រឿងសង្ហារិម</option></select>
+          <option value="all">ប្រភេទទាំងអស់</option></select>
         <span class="hidden h-5 w-px bg-slate-200 sm:block"></span>
         <span class="ml-2 text-slate-400" id="searchIcon"></span>
         <input class="min-w-0 flex-1 bg-transparent px-2.5 outline-none" id="searchInput" placeholder="ស្វែងរកទំនិញដែលអ្នកចង់បាន..." data-i18n-attr="placeholder:ស្វែងរកទំនិញដែលអ្នកចង់បាន..." type="search" />
@@ -279,7 +279,7 @@
       </section>
 
       <div id="homeCategoryReturnPoint" hidden></div>
-      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><div class="category-page-breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><strong id="categoryPageBreadcrumb">Category</strong></div><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div></section>
+      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="Breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><strong id="categoryPageBreadcrumb">Category</strong><span id="categoryPageBreadcrumbSeparator" hidden>›</span><span id="categoryPageBreadcrumbSub" hidden></span></nav><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div><div id="categorySubcategoryTiles" class="category-subcategory-grid" hidden aria-label="Subcategories"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
@@ -298,13 +298,7 @@
             <div class="marketplace-category-group" data-marketplace-category-group="product" hidden>
               <h3 data-i18n="ប្រភេទផលិតផល">ប្រភេទផលិតផល</h3>
               <button class="store-filter-link active" type="button" data-category="all" data-i18n="ទំនិញទាំងអស់">ទំនិញទាំងអស់</button>
-              <button class="store-filter-link" type="button" data-category="computers">កុំព្យូទ័រ</button>
-              <button class="store-filter-link" type="button" data-category="computer_accessories">គ្រឿងបន្លាស់កុំព្យូទ័រ</button>
-              <button class="store-filter-link" type="button" data-category="phones">ទូរស័ព្ទ និង អេឡិចត្រូនិក</button>
-              <button class="store-filter-link" type="button" data-category="vehicles">រថយន្ត និង ម៉ូតូ</button>
-              <button class="store-filter-link" type="button" data-category="fashion">សម្លៀកបំពាក់</button>
-              <button class="store-filter-link" type="button" data-category="furniture">គ្រឿងសង្ហារិម</button>
-              <button class="store-filter-link" type="button" data-category="property">អចលនទ្រព្យ</button>
+              <div id="marketplaceTaxonomySidebar"></div>
               <div id="marketplaceSubcategoryFilters" class="marketplace-subcategory-filters" hidden></div>
             </div>
             <div class="marketplace-category-group" data-marketplace-category-group="job" hidden>
@@ -361,40 +355,7 @@
         <!-- Center Content -->
         <div class="home-main-content">
           <!-- Category Dock -->
-          <nav class="dock" id="categoryStrip" aria-label="ប្រភេទទំនិញ">
-            <button type="button" class="dk active" data-category="all">
-              <span class="ico"><span id="catAll"></span></span>
-              <span class="lb">ទាំងអស់</span>
-            </button>
-            <button type="button" class="dk" data-category="computers">
-              <span class="ico"><span data-icon="monitor"></span></span>
-              <span class="lb">កុំព្យូទ័រ</span>
-            </button>
-            <button type="button" class="dk" data-category="computer_accessories">
-              <span class="ico"><span data-icon="keyboard"></span></span>
-              <span class="lb">គ្រឿងបន្លាស់កុំព្យូទ័រ</span>
-            </button>
-            <button type="button" class="dk" data-category="phones">
-              <span class="ico"><span id="catPhone"></span></span>
-              <span class="lb">ទូរស័ព្ទ &amp; អេឡិចត្រូនិក</span>
-            </button>
-            <button type="button" class="dk" data-category="vehicles">
-              <span class="ico"><span id="catCar"></span></span>
-              <span class="lb">រថយន្ត &amp; ម៉ូតូ</span>
-            </button>
-            <button type="button" class="dk" data-category="property">
-              <span class="ico"><span id="catHome"></span></span>
-              <span class="lb">អចលនទ្រព្យ</span>
-            </button>
-            <button type="button" class="dk" data-category="fashion">
-              <span class="ico"><span id="catFashion"></span></span>
-              <span class="lb">សម្លៀកបំពាក់</span>
-            </button>
-            <button type="button" class="dk" data-category="furniture">
-              <span class="ico"><span id="catFurniture"></span></span>
-              <span class="lb">គ្រឿងសង្ហារិម</span>
-            </button>
-          </nav>
+          <nav class="dock" id="categoryStrip" aria-label="ប្រភេទទំនិញ"><button type="button" class="dk active" data-category="all"><span class="ico">▦</span><span class="lb">ទាំងអស់</span></button><div id="marketplaceTaxonomyDock" class="marketplace-taxonomy-dock"></div></nav>
 
           <!-- Listing Header -->
                     <!-- Skeleton & Product Grid -->

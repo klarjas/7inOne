@@ -1637,3 +1637,79 @@ html[data-theme="colorful"] .telegram-widget-panel>p {
   color: var(--theme-muted);
 }
 
+
+
+/* Canonical category and subcategory navigation */
+html[data-theme] .marketplace-category-page {
+  color: var(--theme-text);
+}
+html[data-theme] .category-page-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--theme-muted);
+}
+html[data-theme] .category-page-breadcrumb strong,
+html[data-theme] .category-page-breadcrumb span:last-child {
+  color: var(--theme-heading);
+}
+html[data-theme] .category-subcategory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+html[data-theme] .category-subcategory-tile {
+  display: flex;
+  min-height: 104px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: 14px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+html[data-theme] .category-subcategory-tile:hover,
+html[data-theme] .category-subcategory-tile.active {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+html[data-theme] .category-subcategory-tile:hover {
+  transform: translateY(-2px);
+}
+html[data-theme] .category-subcategory-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--theme-surface-raised);
+  font-size: 23px;
+}
+html[data-theme] .home-category-cell {
+  background: var(--theme-surface);
+}
+@media (max-width: 640px) {
+  html[data-theme] .category-subcategory-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html[data-theme] .category-subcategory-tile {
+    min-height: 92px;
+    padding: 10px 6px;
+    font-size: 11px;
+  }
+}
+
+#marketplaceTaxonomyDock {
+  display: contents;
+}
