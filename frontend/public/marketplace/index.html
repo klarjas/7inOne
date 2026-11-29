@@ -24,7 +24,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700&family=Kantumruy+Pro:wght@300..700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700&family=Kantumruy+Pro:wght@400;500;700&family=Noto+Sans+Khmer:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./tailwind.css" />
   <link rel="stylesheet" href="./style.css" />
@@ -106,8 +106,8 @@
       border-radius: 50%;
       background: repeating-conic-gradient(
         #0000 0 5%,
-        #1A9FFF 10%,
-        #66C0F4 16%,
+        var(--theme-accent-strong) 10%,
+        var(--theme-accent) 16%,
         #0000 22% 50%
       );
       -webkit-mask: conic-gradient(#000 0 0) content-box exclude, conic-gradient(#000 0 0);
@@ -126,7 +126,7 @@
       margin-top: 45px;
       transform: translateX(-50%);
       color: var(--theme-loading-text);
-      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Hanuman', sans-serif;
+      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
@@ -190,11 +190,11 @@
           <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="clipboard" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
 
-        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅពណ៌ភ្លឺ" aria-pressed="false" title="ប្ដូរទៅពណ៌ភ្លឺ"><span class="theme-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span class="theme-toggle-label">ពណ៌ភ្លឺ</span></button>
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅពណ៌ភ្លឺ" aria-pressed="false" title="ប្ដូរទៅពណ៌ភ្លឺ"><span class="theme-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span class="theme-toggle-label">ពណ៌ស្រស់</span></button>
 
         <!-- Notifications -->
         <div class="relative">
-          <button aria-label="ការជូនដំណឹង" data-i18n-attr="aria-label:ការជូនដំណឹង" class="relative grid h-10 w-10 place-items-center text-slate-600 hover:text-emerald-700" id="notificationBtn">
+          <button aria-label="ការជូនដំណឹង" data-i18n-attr="aria-label:ការជូនដំណឹង" class="relative grid h-10 w-10 place-items-center text-slate-600 theme-accent-hover" id="notificationBtn">
             <span id="bellIcon"></span>
             <i class="notification-indicator absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 bg-rose-500"></i>
           </button>
@@ -207,7 +207,7 @@
         <!-- Account Menu -->
         <div class="relative">
           <button class="flex items-center gap-2 p-1" id="profileMenuBtn">
-            <div aria-label="រូបអ្នកប្រើ" class="nav-avatar h-9 w-9 overflow-hidden rounded-full border-2 bg-emerald-50 shadow-sm" id="navAvatar" role="img"></div>
+            <div aria-label="រូបអ្នកប្រើ" class="nav-avatar h-9 w-9 overflow-hidden rounded-full border-2 theme-surface-soft-bg shadow-sm" id="navAvatar" role="img"></div>
             <span class="hidden text-left leading-tight lg:block">
               <b class="block text-[11px]" id="navName" data-i18n="ភ្ញៀវ">ភ្ញៀវ</b>
               <small class="block text-[9px] text-slate-400" id="navRole" data-i18n="មិនទាន់ចូលគណនី">មិនទាន់ចូលគណនី</small>
@@ -254,32 +254,11 @@
         <nav class="home-quick-links" aria-label="Quick links">
           <button type="button" data-category="all"><span>♡</span><b>Favorite Deals</b></button><button type="button" data-category="all"><span>▣</span><b>Brand Store</b></button><button type="button" data-category="all"><span>◷</span><b>Limited Offers</b></button><button type="button" data-category="all"><span>♧</span><b>Grocery Mart</b></button><button type="button" data-category="all"><span>⌘</span><b>By Platform</b></button><button type="button" data-category="all"><span>✧</span><b>Style 25% Off</b></button><button type="button" data-category="all"><span>♧</span><b>Delivery &amp; Coupons</b></button><button type="button" data-category="all"><span>★</span><b>Special Offers</b></button>
         </nav>
-        <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid">
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Laptop / កុំព្យូទ័រយួរដៃ"><span class="home-category-image">💻</span><span class="home-category-name">Laptops</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Desktop PC"><span class="home-category-image">🖥️</span><span class="home-category-name">Desktop PCs</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Monitor"><span class="home-category-image">🖥</span><span class="home-category-name">Monitors</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Computer Hardware"><span class="home-category-image">🧩</span><span class="home-category-name">Computer Hardware</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Keyboards"><span class="home-category-image">⌨️</span><span class="home-category-name">Keyboards</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Computer Mouse"><span class="home-category-image">🖱️</span><span class="home-category-name">Computer Mouse</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Chargers"><span class="home-category-image">🔌</span><span class="home-category-name">Chargers</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Headphones &amp; Speakers"><span class="home-category-image">🎧</span><span class="home-category-name">Headphones &amp; Speakers</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="ស្មាតហ្វូន"><span class="home-category-image">📱</span><span class="home-category-name">Smartphones</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="Tablet &amp; iPad"><span class="home-category-image">📲</span><span class="home-category-name">Tablets &amp; iPad</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="កាមេរ៉ា"><span class="home-category-image">📷</span><span class="home-category-name">Cameras</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="vehicles" data-home-subcategory="រថយន្ត"><span class="home-category-image">🚗</span><span class="home-category-name">Cars</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="vehicles" data-home-subcategory="ម៉ូតូ"><span class="home-category-image">🏍️</span><span class="home-category-name">Motorcycles</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="property" data-home-subcategory="house_sale"><span class="home-category-image">🏠</span><span class="home-category-name">Houses</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="property" data-home-subcategory="land"><span class="home-category-image">🌳</span><span class="home-category-name">Land</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="សម្លៀកបំពាក់បុរស"><span class="home-category-image">👔</span><span class="home-category-name">Men's Fashion</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="សម្លៀកបំពាក់នារី"><span class="home-category-image">👗</span><span class="home-category-name">Women's Fashion</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="ស្បែកជើង"><span class="home-category-image">👟</span><span class="home-category-name">Shoes</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="furniture" data-home-subcategory="បន្ទប់គេង"><span class="home-category-image">🛏️</span><span class="home-category-name">Bedroom</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="furniture" data-home-subcategory="បន្ទប់ទទួលភ្ញៀវ"><span class="home-category-image">🛋️</span><span class="home-category-name">Living Room</span></button>
-</div></section>
+        <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid"></div></section>
       </section>
 
       <div id="homeCategoryReturnPoint" hidden></div>
-      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="Breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><strong id="categoryPageBreadcrumb">Category</strong><span id="categoryPageBreadcrumbSeparator" hidden>›</span><span id="categoryPageBreadcrumbSub" hidden></span></nav><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div><div id="categorySubcategoryTiles" class="category-subcategory-grid" hidden aria-label="Subcategories"></div></section>
+      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="Breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div><p id="categoryResultCount" class="category-result-count" hidden></p><div id="categorySubcategoryTiles" class="category-subcategory-grid" hidden aria-label="Subcategories"></div><div id="categoryNotFound" class="category-not-found" hidden role="status"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
@@ -298,7 +277,7 @@
             <div class="marketplace-category-group" data-marketplace-category-group="product" hidden>
               <h3 data-i18n="ប្រភេទផលិតផល">ប្រភេទផលិតផល</h3>
               <button class="store-filter-link active" type="button" data-category="all" data-i18n="ទំនិញទាំងអស់">ទំនិញទាំងអស់</button>
-              <div id="marketplaceTaxonomySidebar"></div>
+              <div id="marketplaceTaxonomySidebar"></div><button type="button" id="clearCategoryFilters" class="store-filter-link">សម្អាតតម្រងទាំងអស់</button>
               <div id="marketplaceSubcategoryFilters" class="marketplace-subcategory-filters" hidden></div>
             </div>
             <div class="marketplace-category-group" data-marketplace-category-group="job" hidden>
@@ -462,7 +441,7 @@
       <div class="shell account-shell py-7 sm:py-9">
         <section class="account-hero overflow-hidden bg-white">
           <div class="cover relative h-44 sm:h-56">
-            <div class="absolute left-5 top-5 z-10 rounded-full border border-white/30 bg-slate-950/35 px-3 py-1.5 text-[9px] font-bold tracking-wide text-white backdrop-blur">7INONE MEMBER</div>
+            <div class="absolute left-5 top-5 z-10 rounded-full border theme-border-color bg-slate-950/35 px-3 py-1.5 text-[9px] font-bold tracking-wide text-white backdrop-blur">7INONE MEMBER</div>
             <label class="absolute right-4 top-4 z-10 flex cursor-pointer items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-[10px] font-bold text-slate-700 shadow">
               <span id="coverCam"></span> កែរូប Cover
               <input accept="image/jpeg,image/png,image/webp" class="hidden" id="coverUpload" type="file" />
@@ -494,7 +473,7 @@
                 <span class="account-shortcut-arrow" data-icon="arrow"></span>
               </button>
               <button class="account-shortcut" data-profile-jump="history">
-                <span class="account-shortcut-icon bg-emerald-50 text-emerald-700" data-icon="clipboard"></span>
+                <span class="account-shortcut-icon bg-emerald-50 theme-accent-text" data-icon="clipboard"></span>
                 <span><b>ការទិញ និងសំណើតថ្លៃ</b><small>តាមដានប្រតិបត្តិការរបស់អ្នក</small></span>
                 <span class="account-shortcut-arrow" data-icon="arrow"></span>
               </button>
@@ -1138,16 +1117,7 @@
           <label class="sm:col-span-2"><span class="label">ឈ្មោះទំនិញ *</span><input class="field" id="productTitle" maxlength="90" placeholder="ឧ. iPhone 14 Pro Max 256GB" required /></label>
           <label><span class="label">តម្លៃ (USD) *</span><input class="field" id="productPrice" min="0.01" placeholder="0.00" required step="0.01" type="number" /></label>
           <label><span class="label">ប្រភេទ *</span>
-            <select class="field" id="productCategory" required>
-              <option value="">ជ្រើសរើសប្រភេទ</option>
-              <option value="computers">កុំព្យូទ័រ (Computers)</option>
-              <option value="computer_accessories">គ្រឿងបន្លាស់កុំព្យូទ័រ (Computer Accessories)</option>
-              <option value="phones">ទូរស័ព្ទ &amp; អេឡិចត្រូនិក</option>
-              <option value="vehicles">រថយន្ត &amp; ម៉ូតូ</option>
-              <option value="property">អចលនទ្រព្យ</option>
-              <option value="fashion">សម្លៀកបំពាក់</option>
-              <option value="furniture">គ្រឿងសង្ហារិម</option>
-            </select>
+            <select class="field" id="productCategory" required><option value="">ជ្រើសរើសប្រភេទ</option></select>
           </label>
 
           <label><span class="label">ផ្នែករង / Subcategory</span><select class="field" id="productSubcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>
@@ -1233,7 +1203,7 @@
       <div class="mb-5 flex items-start justify-between"><div><p class="text-[10px] font-bold text-sky-400">JOB LISTING</p><h2 class="mt-1 text-xl font-bold">បង្ហោះប្រកាសការងារ</h2><p class="mt-1 text-xs text-slate-400">បំពេញព័ត៌មានការងារ និងលក្ខខណ្ឌជ្រើសរើស</p></div><button class="close-btn" data-close="jobFormModal" type="button"></button></div>
       <form id="jobListingForm" class="space-y-3">
         <div class="grid gap-3 sm:grid-cols-2">
-          <label><span class="label">ប្រភេទការងារ *</span><select class="field" id="jobCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option><option value="it">IT & Technology</option><option value="office">ការិយាល័យ និងរដ្ឋបាល</option><option value="sales">លក់ និងទីផ្សារ</option><option value="transport">ដឹកជញ្ជូន</option><option value="hospitality">ភោជនីយដ្ឋាន និងសណ្ឋាគារ</option><option value="construction">សំណង់ និងវិស្វកម្ម</option><option value="education">អប់រំ</option><option value="healthcare">សុខាភិបាល</option><option value="factory">រោងចក្រ និងផលិតកម្ម</option><option value="agriculture">កសិកម្ម</option><option value="services">សម្រស់ និងសេវាកម្ម</option><option value="other">ការងារផ្សេងៗ</option></select></label>
+          <label><span class="label">ប្រភេទការងារ *</span><select class="field" id="jobCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option></select></label>
           <label><span class="label">មុខតំណែង / Job Title *</span><input class="field" name="title" maxlength="160" placeholder="ឧ. IT Support" required></label>
           <label><span class="label">ក្រុមហ៊ុន / អ្នកជ្រើសរើស</span><input class="field" name="company_name" maxlength="160" placeholder="ឈ្មោះក្រុមហ៊ុន"></label>
           <div class="sm:col-span-2 cambodia-location-picker" data-location-picker="job">
@@ -1292,7 +1262,7 @@
       <div class="mb-5 flex items-start justify-between"><div><p class="text-[10px] font-bold text-sky-400">REAL ESTATE LISTING</p><h2 class="mt-1 text-xl font-bold">បង្ហោះអចលនទ្រព្យ</h2><p class="mt-1 text-xs text-slate-400">ព័ត៌មានលក់ ជួល និងលក្ខណៈសម្បត្តិអចលនទ្រព្យ</p></div><button class="close-btn" data-close="propertyFormModal" type="button"></button></div>
       <form id="propertyListingForm" class="space-y-3">
         <div class="grid gap-3 sm:grid-cols-2">
-          <label><span class="label">ប្រភេទអចលនទ្រព្យ *</span><select class="field" id="propertyCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option><option value="house_sale">ផ្ទះលក់</option><option value="house_rent">ផ្ទះជួល</option><option value="condo_sale">ខុនដូសម្រាប់លក់</option><option value="apartment_rent">អាផាតមិនសម្រាប់ជួល</option><option value="land">ដីលក់</option><option value="land_rent">ដីសម្រាប់ជួល</option><option value="commercial_sale">អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់លក់</option><option value="commercial_rent">អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់ជួល</option><option value="room_rent">បន្ទប់ជួល</option><option value="properties_wanted">ត្រូវការអចលនទ្រព្យ</option><option value="agent_services">សេវាកម្មភ្នាក់ងារ</option><option value="others_properties">ផ្សេងៗ</option></select></label>
+          <label><span class="label">ប្រភេទអចលនទ្រព្យ *</span><select class="field" id="propertyCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option></select></label>
           <label><span class="label">ចំណងជើងប្រកាស *</span><input class="field" name="title" maxlength="160" placeholder="ឧ. ផ្ទះវីឡាលក់នៅបុរី..." required></label>
           <label><span class="label">ផ្នែករង</span><select class="field" id="propertySubcategory" name="subcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>
           <label><span class="label">ប្រភេទលម្អិត</span><select class="field" id="propertyDetailType" name="detail_type"><option value="">ជ្រើសរើសប្រភេទលម្អិត</option></select></label>
