@@ -4,6 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1B2838" />
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('7inone.theme');
+        document.documentElement.dataset.theme = savedTheme === 'colorful' ? 'colorful' : 'dark';
+      } catch (error) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+
   <title>7inOne — ផ្សារទិញលក់អនឡាញនៅកម្ពុជា</title>
   <meta name="description" content="7inOne — ផ្សារទិញលក់ពិតប្រាកដនៅកម្ពុជា ដំណើរការដោយគណនី និងទិន្នន័យ Supabase។" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B74B8'/%3E%3Ctext x='32' y='47' font-family='Arial,sans-serif' font-size='44' font-weight='700' text-anchor='middle' fill='%23fff'%3E7%3C/text%3E%3C/svg%3E" data-site-favicon="true" />
@@ -15,6 +26,7 @@
   <link rel="stylesheet" href="./tailwind.css" />
   <link rel="stylesheet" href="./style.css" />
   <link rel="stylesheet" href="./mobile-responsive.css" />
+  <link rel="stylesheet" href="./theme.css" />
 
   <!-- Instant Route Restoration (Prevents Flash of Wrong Page) -->
   <script>
@@ -174,6 +186,8 @@
           <button type="button" data-home-side="saved" aria-label="ទំនិញដែលបានរក្សាទុក"><span data-icon="heart" data-icon-size="16"></span><span data-i18n="រក្សាទុក">រក្សាទុក</span></button>
           <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="clipboard" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
+
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅ Colorful theme" aria-pressed="false" title="ប្ដូរ Theme"><span class="theme-toggle-icon" aria-hidden="true">☀</span><span class="theme-toggle-label">Colorful</span></button>
 
         <!-- Notifications -->
         <div class="relative">

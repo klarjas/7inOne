@@ -6223,6 +6223,29 @@ function renderJobSubcategories() {
   }).join('');
 }
 
+function applySiteTheme(theme, persist = true) {
+  const selected = theme === 'colorful' ? 'colorful' : 'dark';
+  document.documentElement.dataset.theme = selected;
+  const button = $('themeToggleBtn');
+  if (button) {
+    const isColorful = selected === 'colorful';
+    button.setAttribute('aria-pressed', String(isColorful));
+    button.setAttribute('aria-label', isColorful ? 'ប្ដូរទៅ Dark theme' : 'ប្ដូរទៅ Colorful theme');
+    button.title = isColorful ? 'ប្ដូរទៅ Dark theme' : 'ប្ដូរទៅ Colorful theme';
+    const icon = button.querySelector('.theme-toggle-icon');
+    const label = button.querySelector('.theme-toggle-label');
+    if (icon) icon.textContent = isColorful ? '◐' : '☀';
+    if (label) label.textContent = isColorful ? 'Dark' : 'Colorful';
+  }
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute('content', selected === 'colorful' ? '#F5F7FF' : '#1B2838');
+  if (persist) {
+    try { localStorage.setItem('7inone.theme', selected); } catch (error) {
+      console.warn('Could not save theme preference:', error.message);
+    }
+  }
+}
+
 function bindEvents() {
   // Jobs category, subcategory, keyword and salary sorting filters.
   const jobsSearch = $('jobsSearchInput');
@@ -6600,6 +6623,11 @@ function bindEvents() {
   bindListingImageAlbums();
   $('jobListingForm').addEventListener('submit', (event) => { event.preventDefault(); void submitNewListing(event.currentTarget, '/api/jobs', 'job'); });
   $('propertyListingForm').addEventListener('submit', (event) => { event.preventDefault(); void submitNewListing(event.currentTarget, '/api/real-estate', 'property'); });
+  applySiteTheme(document.documentElement.dataset.theme, false);
+  $('themeToggleBtn')?.addEventListener('click', () => {
+    const nextTheme = document.documentElement.dataset.theme === 'colorful' ? 'dark' : 'colorful';
+    applySiteTheme(nextTheme);
+  });
   $('notificationBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDrop('notificationMenu'); });
   $('profileMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDrop('profileMenu'); });
   document.addEventListener('click', (e) => {
