@@ -1821,7 +1821,7 @@ body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-
   width:76px;height:76px;flex:0 0 76px;border:1px solid var(--theme-border);
   border-radius:13px;background:var(--theme-surface)
 }
-#view-product .product-gallery-thumb.active{border:2px solid #b98524;box-shadow:0 0 0 2px rgba(185,133,36,.12)}
+#view-product .product-gallery-thumb.active{border:2px solid var(--theme-accent);box-shadow:0 0 0 2px rgba(185,133,36,.12)}
 #view-product .product-detail-info{
   gap:20px;padding:8px 4px 8px 0;min-width:0;
   border:0;background:transparent;box-shadow:none
@@ -1865,7 +1865,7 @@ body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-
 #view-product .product-seller-card{padding:17px}
 #view-product .product-seller-logo{width:60px;height:60px;flex-basis:60px;border:1px solid var(--theme-border)}
 #view-product .product-seller-identity>b{font-size:13px;color:var(--theme-heading)}
-#view-product .product-seller-verified{color:#a87920}
+#view-product .product-seller-verified{color:var(--theme-accent)}
 #view-product .product-store-button{border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface-soft);color:var(--theme-accent)}
 #view-product .product-seller-metrics{border-top:1px solid var(--theme-border)}
 #view-product .product-detail-description{padding:20px;background:var(--theme-surface);color:var(--theme-text)}
@@ -1882,11 +1882,11 @@ body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-
 #view-product .product-safety-note{padding:22px}
 #view-product .product-reviews{padding:26px}
 #view-product .product-section-heading h2{color:var(--theme-heading);font-size:21px;letter-spacing:-.02em}
-#view-product .product-review{border-color:#2A475E}
+#view-product .product-review{border-color:var(--theme-border)}
 #view-product .product-related-section{padding:26px}
 #view-product .product-related-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-#view-product .product-mobile-actions{background:color-mix(in srgb,var(--theme-header) 96%,transparent);border-color:#2A475E}
-#view-product .product-mobile-actions button{border-color:#2A475E;background:var(--theme-surface-soft);color:var(--theme-text)}
+#view-product .product-mobile-actions{background:color-mix(in srgb,var(--theme-header) 96%,transparent);border-color:var(--theme-border)}
+#view-product .product-mobile-actions button{border-color:var(--theme-border);background:var(--theme-surface-soft);color:var(--theme-text)}
 #view-product .product-mobile-actions button.brand-gradient{background:var(--theme-accent-strong);color:#FFFFFF}
 @media(max-width:1100px){
   #view-product .product-detail-layout-top{grid-template-columns:minmax(0,1fr) minmax(360px,.95fr);gap:22px}
