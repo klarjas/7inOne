@@ -9,10 +9,10 @@
   --ink: var(--theme-text);
   --muted: var(--theme-muted);
   --line: var(--theme-border);
-  --page: var(--theme-page);
+  --page: var(--theme-surface-raised);
   color-scheme: dark;
   --motion-ease: cubic-bezier(.22,1,.36,1);
-  --surface-shadow: var(--theme-shadow);
+  --surface-shadow: 0 18px 48px rgba(0,0,0,.28);
   --brand-deep: var(--theme-header);
   --brand-mid: var(--theme-brand-mid);
   --brand-rich: var(--theme-accent);
@@ -27,7 +27,7 @@
   --market-emerald-mid: var(--theme-surface);
   --market-green: var(--theme-accent-strong);
   --market-gold: var(--theme-accent);
-  --bg: var(--theme-page);
+  --bg: var(--theme-surface-raised);
   --card: var(--theme-surface);
   --text: var(--theme-text);
   --accent: var(--theme-accent);
@@ -39,7 +39,7 @@
   --az-yellow: var(--theme-accent);
   --az-border: var(--theme-border);
   --az-text: var(--theme-text);
-  --gpt-bg: var(--theme-page);
+  --gpt-bg: var(--theme-surface-raised);
   --gpt-panel: var(--theme-surface);
   --gpt-panel-2: var(--theme-header);
   --gpt-input: var(--theme-control);
