@@ -375,3 +375,19 @@ html[data-theme] .skeleton {
 html[data-theme] .skeleton::after {
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-heading) 16%, transparent), transparent);
 }
+
+/* Home layout wrapper surfaces — theme-aware without changing layout geometry */
+html[data-theme="dark"] {
+  --theme-layout-shell: transparent;
+}
+html[data-theme="colorful"] {
+  --theme-layout-shell: #EEF1FF;
+}
+html[data-theme] #view-home .home-layout-shell,
+html[data-theme] #view-home .amazon-store-body,
+html[data-theme] #view-home .shell {
+  background: var(--theme-layout-shell);
+  background-color: var(--theme-layout-shell);
+  background-image: none;
+  box-shadow: none;
+}
