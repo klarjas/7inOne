@@ -17,6 +17,7 @@ html[data-theme="dark"] {
   --theme-border: #2A475E;
   --theme-accent: #66C0F4;
   --theme-accent-strong: #2B74B8;
+  --theme-brand-mid: #316282;
   --theme-accent-soft: rgba(102,192,244,.13);
   --theme-control: #101822;
   --theme-control-text: #EAF5FC;
@@ -36,6 +37,7 @@ html[data-theme="colorful"] {
   --theme-border: #DCE3F5;
   --theme-accent: #635BFF;
   --theme-accent-strong: #5145E5;
+  --theme-brand-mid: #8179EE;
   --theme-accent-soft: rgba(99,91,255,.10);
   --theme-control: #FFFFFF;
   --theme-control-text: #263451;
