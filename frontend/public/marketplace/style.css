@@ -10,7 +10,6 @@
   --muted: var(--theme-muted);
   --line: var(--theme-border);
   --page: var(--theme-surface-raised);
-  color-scheme: dark;
   --motion-ease: cubic-bezier(.22,1,.36,1);
   --surface-shadow: 0 18px 48px rgba(0,0,0,.28);
   --brand-deep: var(--theme-header);
@@ -120,7 +119,7 @@ body.maintenance-active{overflow:hidden}
 /* 7inOne premium interaction + stable page layout */
 
 html{scrollbar-gutter:stable}
-body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#f8faff 0%,#f7f8fc 48%,#f8fafc 100%)}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 body>header{flex:0 0 auto}
 body>main{flex:1 0 auto;width:100%}
 body>footer{flex:0 0 auto;margin-top:auto}
@@ -190,7 +189,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    -------------------------------------------------------------------------- */
 
 html{scrollbar-gutter:stable;scroll-behavior:smooth}
-body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#F8FAFC 0%,#F8FBF9 50%,#F7FAF8 100%);color:var(--ink)}
+body{min-height:100vh;min-height:100dvh;color:var(--ink)}
 body>header{background:var(--theme-header);color:#FFFFFF;border-bottom:1px solid var(--theme-border);box-shadow:0 4px 18px rgba(0,0,0,.22)}
 body>main{flex:1 0 auto;width:100%}
 body>footer{flex:0 0 auto;margin-top:auto;background:var(--theme-surface);color:var(--theme-text);border-top:1px solid var(--theme-border)}
@@ -374,7 +373,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* 7inOne clean marketplace refresh · Emerald & Warm Gold */
 
-body{background:var(--market-bg);color:var(--market-ink)}.shell{width:min(1440px,calc(100% - 32px));max-width:1440px}.glass{background:rgba(23,26,33,.94);border-color:var(--theme-border);backdrop-filter:blur(14px)}
+body{color:var(--market-ink)}.shell{width:min(1440px,calc(100% - 32px));max-width:1440px}.glass{background:rgba(23,26,33,.94);border-color:var(--theme-border);backdrop-filter:blur(14px)}
 .product-card{border-color:var(--market-border);box-shadow:0 4px 18px rgba(6,78,59,.055);transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .34s cubic-bezier(.22,1,.36,1),border-color .28s ease}.product-card:hover{transform:translate3d(0,-5px,0);box-shadow:0 18px 38px rgba(6,78,59,.12);border-color:#A7D8C1}
 .product-card-media .product-img{transition:opacity .3s ease,transform .55s cubic-bezier(.22,1,.36,1)}.product-img-secondary{position:absolute;inset:0;opacity:0}.product-card:hover .product-img-primary:has(~.product-img-secondary){opacity:0}.product-card:hover .product-img-secondary{opacity:1}.product-image-count{position:absolute;bottom:9px;right:9px;z-index:2;border-radius:7px;background:rgba(6,46,37,.78);padding:4px 7px;color:#fff;font-size:9px;font-weight:700}.product-card-description{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:60px}
 .heart.saved,.heart[aria-pressed="true"]{color:#064E3B}.heart.saved svg,.heart[aria-pressed="true"] svg{fill:#064E3B;stroke:#064E3B}.verified,.verified-mark{color:#064E3B}.verified{background:#ECFDF5;border-color:#CDEBDD}.verified-mark{display:inline-grid;width:17px;height:17px;place-items:center;border-radius:50%;background:#ECFDF5}
@@ -1088,7 +1087,7 @@ body {
 
 /* 7inOne live marketplace home and product UI */
 
-body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-ui,sans-serif;line-height:1.6}
+body{color:var(--ink);font-family:"Kantumruy Pro",system-ui,sans-serif;line-height:1.6}
 .hd{background:var(--theme-header);border-bottom:1px solid var(--theme-border);color:#FFFFFF}
 .market-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;padding-top:16px}
 .market-hero .hc{background:var(--brand);color:#fff;border-radius:28px;padding:24px 32px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -1953,7 +1952,7 @@ body{background:var(--page);color:var(--ink);font-family:"Kantumruy Pro",system-
 /* Apple Store redesign — design tokens and neutral foundation */
 
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Kantumruy Pro',sans-serif;line-height:1.7;letter-spacing:0}
+body{color:var(--text);font-family:'Kantumruy Pro',sans-serif;line-height:1.7;letter-spacing:0}
 body,button,input,select,textarea{letter-spacing:0}
 h1,h2,h3,h4,p,li,small{letter-spacing:0}
 button,a{ -webkit-tap-highlight-color:transparent}
@@ -3014,10 +3013,6 @@ body > header.hd.glass{
 
 :is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin){
   color:var(--gpt-text);
-  color-scheme:dark;
-}
-body:has(#view-home) {
-  background:var(--gpt-bg);
 }
 :is(#view-home,#view-product,#view-store,#view-profile,#view-seller,#view-admin) :is(
   h1,h2,h3,h4,h5,h6,p,label,small,strong,span,li,dt,dd
@@ -3119,9 +3114,6 @@ body:has(#view-home) {
 
 /* 1. Page surfaces and Product Detail layout */
 html, body, body > main {
-  background-color: #1B2838;
-  background-image: radial-gradient(circle at 50% 0%, #2A475E 0%, #1B2838 55%, #171A21 100%);
-  background-attachment: fixed;
   color: var(--theme-text);
 }
 
@@ -3762,9 +3754,6 @@ html[data-theme="dark"] #view-profile .account-panel:has(#profileForm) .text-sla
 #profileForm textarea{
   min-height:90px;
   resize:vertical;
-}
-#profileForm select{
-  color-scheme:dark;
 }
 #profileForm button.brand-gradient{
   min-height:44px;
