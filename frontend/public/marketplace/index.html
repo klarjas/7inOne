@@ -8,9 +8,12 @@
     (function () {
       try {
         var savedTheme = localStorage.getItem('7inone.theme');
-        document.documentElement.dataset.theme = savedTheme === 'colorful' ? 'colorful' : 'dark';
+        var hasSavedTheme = savedTheme === 'dark' || savedTheme === 'colorful';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = hasSavedTheme ? savedTheme : (prefersDark ? 'dark' : 'colorful');
       } catch (error) {
-        document.documentElement.dataset.theme = 'dark';
+        var fallbackPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = fallbackPrefersDark ? 'dark' : 'colorful';
       }
     })();
   </script>
@@ -21,7 +24,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300&family=Kantumruy+Pro:wght@400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700&family=Kantumruy+Pro:wght@300..700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./tailwind.css" />
   <link rel="stylesheet" href="./style.css" />
@@ -123,7 +126,7 @@
       margin-top: 45px;
       transform: translateX(-50%);
       color: var(--theme-loading-text);
-      font-family: 'Kantumruy Pro', sans-serif;
+      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Hanuman', sans-serif;
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
@@ -187,7 +190,7 @@
           <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="clipboard" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
 
-        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅ Colorful theme" aria-pressed="false" title="ប្ដូរ Theme"><span class="theme-toggle-icon" aria-hidden="true">☀</span><span class="theme-toggle-label">Colorful</span></button>
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅពណ៌ភ្លឺ" aria-pressed="false" title="ប្ដូរទៅពណ៌ភ្លឺ"><span class="theme-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span class="theme-toggle-label">ពណ៌ភ្លឺ</span></button>
 
         <!-- Notifications -->
         <div class="relative">

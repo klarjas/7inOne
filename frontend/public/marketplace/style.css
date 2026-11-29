@@ -48,11 +48,11 @@
   --gpt-accent: var(--theme-accent);
   --market-surface: var(--theme-surface);
 }
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--page);color:var(--ink);font-family:'Kantumruy Pro',sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}.hidden{display:none}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--page);color:var(--ink);font-family:'Kantumruy Pro','Noto Sans Khmer','Hanuman',sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}.hidden{display:none}
     .shell{width:min(1320px,calc(100% - 36px));margin:auto}.glass{background:rgba(23,26,33,.88);border:1px solid var(--theme-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.brand-gradient{background:linear-gradient(135deg,var(--theme-accent-strong),#316282 60%,var(--theme-accent));color:#FFFFFF}
     .hero-bg{background:radial-gradient(circle at 82% 20%,rgba(102,192,244,.16),transparent 30%),radial-gradient(circle at 8% 100%,rgba(49,98,130,.16),transparent 34%),linear-gradient(115deg,var(--theme-header),var(--theme-surface-soft) 58%,#1B2838)}
     .soft-shadow{box-shadow:0 8px 28px rgba(0,0,0,.24)}.lift{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s}.lift:hover{transform:translateY(-5px);box-shadow:0 18px 40px rgba(0,0,0,.34)}
-    .post-glow{animation:postGlow 3s ease-in-out infinite}@keyframes postGlow{0%,100%{box-shadow:0 8px 24px rgba(6,78,59,.22),0 0 0 0 rgba(99,102,241,.12)}50%{box-shadow:0 10px 30px rgba(6,78,59,.31),0 0 0 7px rgba(99,102,241,.06)}}
+    
     .view{display:none;animation:viewIn .48s cubic-bezier(.22,1,.36,1) both}.view.active{display:block}@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
     .cat-strip{scrollbar-width:none}.cat-strip::-webkit-scrollbar{display:none}.cat-pill{white-space:nowrap;border:1px solid #E6EAF2;background:white;color:#647087;transition:transform .24s cubic-bezier(.22,1,.36,1),background-color .24s,border-color .24s,color .24s,box-shadow .24s}.cat-pill:hover{border-color:#C7D2FE;color:var(--brand);transform:translateY(-1px)}.cat-pill.active{background:#EEF2FF;border-color:#C7D2FE;color:#4338CA;box-shadow:0 3px 12px rgba(6,78,59,.08)}
     .product-card{animation:cardIn .58s cubic-bezier(.22,1,.36,1) both;transition:transform .3s,box-shadow .3s,border-color .3s}.product-card:hover{transform:translateY(-6px);box-shadow:0 18px 38px rgba(30,41,59,.11);border-color:#D9DDFB}.product-img{transition:transform .55s cubic-bezier(.22,1,.36,1)}.product-card:hover .product-img{transform:scale(1.055)}@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -194,8 +194,8 @@ body>header{background:var(--theme-header);color:#FFFFFF;border-bottom:1px solid
 body>main{flex:1 0 auto;width:100%}
 body>footer{flex:0 0 auto;margin-top:auto;background:var(--theme-surface);color:var(--theme-text);border-top:1px solid var(--theme-border)}
 .brand-gradient{background:linear-gradient(135deg,var(--theme-accent-strong) 0%,#316282 55%,var(--theme-accent) 100%);color:#FFFFFF}
-.post-glow{animation:emeraldPulse 3.3s ease-in-out infinite}
-@keyframes emeraldPulse{0%,100%{box-shadow:0 8px 22px rgba(6,78,59,.18),0 0 0 0 rgba(16,185,129,.10)}50%{box-shadow:0 12px 28px rgba(6,78,59,.27),0 0 0 7px rgba(16,185,129,.06)}}
+.post-glow{animation:bluePulse 3.3s ease-in-out infinite}
+@keyframes bluePulse{0%,100%{box-shadow:0 8px 22px rgba(43,116,184,.18),0 0 0 0 rgba(102,192,244,.10)}50%{box-shadow:0 12px 28px rgba(43,116,184,.27),0 0 0 7px rgba(102,192,244,.06)}}
 .site-brand-lockup{min-width:168px}
 .site-logo-mark{overflow:hidden;flex:0 0 44px;border:1px solid rgba(16,185,129,.18);box-shadow:0 8px 22px rgba(6,78,59,.16)}
 .site-logo-mark img{width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
@@ -1087,7 +1087,7 @@ body {
 
 /* 7inOne live marketplace home and product UI */
 
-body{color:var(--ink);font-family:"Kantumruy Pro",system-ui,sans-serif;line-height:1.6}
+body{color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer","Hanuman",sans-serif;line-height:1.6}
 .hd{background:var(--theme-header);border-bottom:1px solid var(--theme-border);color:#FFFFFF}
 .market-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;padding-top:16px}
 .market-hero .hc{background:var(--brand);color:#fff;border-radius:28px;padding:24px 32px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -1952,7 +1952,7 @@ body{color:var(--ink);font-family:"Kantumruy Pro",system-ui,sans-serif;line-heig
 /* Apple Store redesign — design tokens and neutral foundation */
 
 html{scroll-behavior:smooth}
-body{color:var(--text);font-family:'Kantumruy Pro',sans-serif;line-height:1.7;letter-spacing:0}
+body{color:var(--text);font-family:'Kantumruy Pro','Noto Sans Khmer','Hanuman',sans-serif;line-height:1.7;letter-spacing:0}
 body,button,input,select,textarea{letter-spacing:0}
 h1,h2,h3,h4,p,li,small{letter-spacing:0}
 button,a{ -webkit-tap-highlight-color:transparent}
@@ -3503,20 +3503,20 @@ body > footer {
   width: 100%;
 }
 
-/* Typography: titles use Kantumruy Pro Regular; subtitles use Hanuman Light. */
+/* Khmer typography: load real weights and avoid synthetic bold or light strokes. */
 :is(h1,h2,h3,h4,h5,h6,.site-title,.hero-title,.product-title,
 .product-detail-title,.storefront-name,.storefront-title-line h1,
 .profile-name,.seller-name,.account-title,.panel-title,#listingTitle,
 .cd .cb h3) {
-  font-family: "Kantumruy Pro", sans-serif;
-  font-weight: 400;
+  font-family: "Kantumruy Pro", "Noto Sans Khmer", "Hanuman", sans-serif;
+  font-weight: 700;
 }
 
 :is(.site-subtitle,.hero-subtitle,.hero-copy .sub,#listingSub,
 .subtitle,.section-subtitle,.storefront-description,.profile-meta,
 .seller-meta) {
-  font-family: "Hanuman", serif;
-  font-weight: 300;
+  font-family: "Kantumruy Pro", "Noto Sans Khmer", "Hanuman", sans-serif;
+  font-weight: 400;
 }
 
 

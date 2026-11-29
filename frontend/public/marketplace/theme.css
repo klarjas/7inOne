@@ -225,7 +225,7 @@ html[data-theme] textarea:focus-visible {
 }
 html[data-theme] .brand-gradient,
 html[data-theme] #searchBtn {
-  background: linear-gradient(135deg,var(--theme-accent-strong),var(--theme-accent));
+  background: linear-gradient(135deg,var(--theme-accent-strong),color-mix(in srgb,var(--theme-accent-strong) 82%,#101822));
   color: #FFFFFF;
 }
 
@@ -241,7 +241,7 @@ html[data-theme] #searchBtn {
   border-radius: 999px;
   background: var(--theme-surface-raised);
   color: var(--theme-text);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   transition: background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
@@ -257,8 +257,12 @@ html[data-theme] #searchBtn {
   width: 18px;
   height: 18px;
   place-items: center;
-  font-size: 15px;
   line-height: 1;
+}
+.theme-toggle-icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
 }
 @media (max-width: 700px) {
   .theme-toggle {
@@ -656,7 +660,7 @@ html[data-theme] #view-product .product-detail-description {
 }
 html[data-theme] #view-product .product-buy-primary,
 html[data-theme] #view-product .product-mobile-actions button.brand-gradient {
-  background: linear-gradient(135deg,var(--theme-accent-strong),var(--theme-accent));
+  background: linear-gradient(135deg,var(--theme-accent-strong),color-mix(in srgb,var(--theme-accent-strong) 82%,#101822));
   color: #FFFFFF;
   border-color: transparent;
 }
@@ -1108,4 +1112,15 @@ html[data-theme] #avatarCam {
 }
 html[data-theme] #notificationBtn .notification-indicator {
   border-color: var(--theme-header);
+}
+
+/* Khmer readability: retain Tailwind layout while lifting micro-copy sizes. */
+html[lang="km"] [class~="text-[9px]"] { font-size: 11px; }
+html[lang="km"] [class~="text-[10px]"] { font-size: 12px; }
+html[lang="km"] [class~="text-[11px]"] { font-size: 12px; }
+
+/* Legacy emerald utility labels now follow the active blue/purple theme accent. */
+html[data-theme] .text-emerald-700,
+html[data-theme] [class~="hover:text-emerald-700"]:hover {
+  color: var(--theme-accent);
 }
