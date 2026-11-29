@@ -6159,6 +6159,7 @@ function syncInlinePageEditorAccess() {
     option.textContent = (index + 1) + '. ' + (target.querySelector('.home-category-name')?.textContent || 'Category');
     $('inlineCategorySelect').appendChild(option);
   });
+  inlineEditorCategoryTarget = document.querySelector('.home-category-cell');
 }
 
 function populateInlineCategoryEditor(target) {
