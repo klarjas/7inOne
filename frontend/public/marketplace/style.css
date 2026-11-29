@@ -9477,3 +9477,15 @@ body > main,
     padding-inline: 8px !important;
   }
 }
+
+
+/* Product section: remove the surrounding surface while preserving each product card. */
+#view-home .home-main-content,
+#view-home #productGrid,
+#view-home #skeletonGrid {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
