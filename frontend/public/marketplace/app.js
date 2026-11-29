@@ -2230,10 +2230,17 @@ function mountProductDetailPage() {
 async function loadProducts() {
   const requestId = ++state.productsRequestId;
   const grid = $('productGrid');
+  const isInitialRefreshLoad = document.documentElement.classList.contains('document-refresh') && !window.__7inoneRefreshProductLoadHandled;
+  if (isInitialRefreshLoad) window.__7inoneRefreshProductLoadHandled = true;
+
   grid.setAttribute('aria-busy', 'true');
-  grid.classList.add('hidden');
-  $('emptyHome').classList.add('hidden');
-  $('skeletonGrid').classList.remove('hidden');
+  if (isInitialRefreshLoad) {
+    $('skeletonGrid').classList.add('hidden');
+  } else {
+    grid.classList.add('hidden');
+    $('emptyHome').classList.add('hidden');
+    $('skeletonGrid').classList.remove('hidden');
+  }
 
   // Load verified-seller Shorts independently of marketplace listing/banner loading.
   
@@ -2243,10 +2250,32 @@ async function loadProducts() {
   if (state.activeListingType === 'product' && state.activeCategory !== 'all') params.set('category', state.activeCategory);
   if (state.activeListingType === 'real_estate') params.set('property_type', state.activePropertyType || 'all');
 
+  const cacheKey = params.toString();
+  if (isInitialRefreshLoad) {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
+      if (cached && cached.key === cacheKey && Array.isArray(cached.data) && Date.now() - cached.savedAt < 15 * 60 * 1000) {
+        state.products = cached.data;
+        renderProducts();
+      }
+    } catch (cacheError) {
+      console.warn('Could not restore cached marketplace listings:', cacheError);
+    }
+  }
+
   try {
-    const res = await api('/api/marketplace/listings?' + params.toString());
+    const res = await api('/api/marketplace/listings?' + cacheKey);
     if (requestId !== state.productsRequestId) return;
     state.products = Array.isArray(res.data) ? res.data : [];
+    try {
+      sessionStorage.setItem('7inone.marketplace.products.v1', JSON.stringify({
+        key: cacheKey,
+        savedAt: Date.now(),
+        data: state.products
+      }));
+    } catch (cacheError) {
+      console.warn('Could not cache marketplace listings:', cacheError);
+    }
     renderProducts();
     syncHomeHeroImagesFromProducts();
   } catch (error) {
