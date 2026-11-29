@@ -1326,7 +1326,11 @@ function restoreCategoryLayoutToHome() {
 }
 
 function showView(name, options = {}) {
-  if(name==='home' && document.querySelector('.view.active')?.id==='view-category') restoreCategoryLayoutToHome();
+  const leavingCategoryPage = name === 'home' && document.querySelector('.view.active')?.id === 'view-category';
+  if (leavingCategoryPage) {
+    restoreCategoryLayoutToHome();
+    setListingType('all');
+  }
   const allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category'];
   if (!allowed.includes(name)) name = 'home';
 
@@ -1361,7 +1365,11 @@ function showView(name, options = {}) {
 
   document.documentElement.dataset.initialView = name;
   const routeHash = name === 'category'
-    ? 'category/' + encodeURIComponent(state.activeCategory) + (state.activeCategory === 'property' && state.activePropertyType !== 'all' ? '/' + encodeURIComponent(state.activePropertyType) : '')
+    ? 'category/' + encodeURIComponent(state.activeCategory) + (
+        state.activeCategory === 'property'
+          ? (state.activePropertyType !== 'all' ? '/' + encodeURIComponent(state.activePropertyType) : '')
+          : (state.activeSubcategory !== 'all' ? '/' + encodeURIComponent(state.activeSubcategory) : '')
+      )
     : name === 'product'
     ? (state.currentProduct?.listing_type && ['job', 'real_estate'].includes(state.currentProduct.listing_type)
       ? 'product/' + encodeURIComponent(state.currentProduct.listing_type) + '/' + encodeURIComponent(state.currentProduct.id)
@@ -2298,7 +2306,6 @@ async function loadProducts() {
   } finally {
     if (requestId === state.productsRequestId) {
       $('skeletonGrid').classList.add('hidden');
-      grid.classList.toggle('hidden', state.products.length === 0);
       grid.setAttribute('aria-busy', 'false');
     }
   }
@@ -2367,13 +2374,15 @@ function openCategoryPage(category, subcategory='all', options={}) {
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
  renderCategoryPage(category);
  void showView('category',{fromHistory:true,preserveScroll:options.preserveScroll===true});
- if(!options.fromHistory) window.location.hash='category/'+encodeURIComponent(category)+(category==='property'&&state.activePropertyType!=='all'?'/'+encodeURIComponent(state.activePropertyType):'');
+ if(!options.fromHistory) {
+   const subroute=category==='property'?state.activePropertyType:state.activeSubcategory;
+   window.location.hash='category/'+encodeURIComponent(category)+(subroute!=='all'?'/'+encodeURIComponent(subroute):'');
+ }
  void loadProducts();
 }
 function leaveCategoryPage(options={}) {
  if(!options.fromHistory) window.location.hash='home';
  void showView('home',{fromHistory:true,preserveScroll:options.preserveScroll===true});
- setCategory('all');
 }
 function updateMarketplaceCategoryHeading() {
   const titles = {
@@ -6398,6 +6407,7 @@ function bindEvents() {
       void loadProducts();
     } else {
       state.activeSubcategory=selectedSubcategory;
+      window.location.hash='category/'+encodeURIComponent(state.activeCategory)+(selectedSubcategory!=='all'?'/'+encodeURIComponent(selectedSubcategory):'');
       renderCategoryPage(state.activeCategory);
       renderProducts();
     }
@@ -7555,8 +7565,14 @@ async function boot() {
   startSitePresence();
 
   const bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
-  const initialCategory = bootRouteParts[0] === 'category' ? decodeURIComponent(bootRouteParts[1] || '') : '';
-  const initialCategorySubroute = bootRouteParts[0] === 'category' && bootRouteParts[2] ? decodeURIComponent(bootRouteParts[2]) : 'all';
+  let initialCategory = '';
+  let initialCategorySubroute = 'all';
+  try {
+    initialCategory = bootRouteParts[0] === 'category' ? decodeURIComponent(bootRouteParts[1] || '') : '';
+    initialCategorySubroute = bootRouteParts[0] === 'category' && bootRouteParts[2] ? decodeURIComponent(bootRouteParts[2]) : 'all';
+  } catch (routeError) {
+    console.warn('Invalid category route encoding:', routeError);
+  }
   const initialView = initialCategory && MARKETPLACE_CATEGORY_META[initialCategory] ? 'category' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
