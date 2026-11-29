@@ -8,6 +8,7 @@ html[data-theme="dark"] {
   --theme-page: #101822;
   --theme-header: #171A21;
   --theme-surface: #16202D;
+  --theme-product-card: transparent;
   --theme-surface-raised: #1B2838;
   --theme-surface-soft: #203244;
   --theme-text: #C7D5E0;
@@ -26,6 +27,7 @@ html[data-theme="colorful"] {
   --theme-page: #F5F7FF;
   --theme-header: #FFFFFF;
   --theme-surface: #FFFFFF;
+  --theme-product-card: #EEF1FF;
   --theme-surface-raised: #F0F4FF;
   --theme-surface-soft: #E9EEFF;
   --theme-text: #34415C;
@@ -127,7 +129,11 @@ html[data-theme] .home-category-image {
 
 /* Product cards and category pages */
 html[data-theme] .cd,
-html[data-theme] #view-category #productGrid .cd,
+html[data-theme] #view-category #productGrid .cd {
+  background: var(--theme-product-card);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
 html[data-theme] #view-category .home-sidebar,
 html[data-theme] #view-category .amazon-filter-sidebar {
   background: var(--theme-surface);
@@ -295,7 +301,7 @@ html[data-theme] #view-home #categoryStrip .dk.active .lb {
 
 html[data-theme] #view-home #productGrid .cd,
 html[data-theme] #view-home #productGrid .cd:focus-within {
-  background: var(--theme-surface);
+  background: var(--theme-product-card);
   border-color: var(--theme-border);
   color: var(--theme-text);
 }
