@@ -1075,11 +1075,11 @@ html[data-theme="colorful"] .maintenance-admin-pill {
 /* Theme-aware colors for the initial route loader and remaining inline components. */
 :root,
 html[data-theme="dark"] {
-  --theme-loading-background: radial-gradient(circle at 50% 0%, #2A475E 0%, #1B2838 55%, #171A21 100%);
+  --theme-loading-background: radial-gradient(circle at 50% 0%, var(--theme-border) 0%, var(--theme-surface-raised) 55%, var(--theme-header) 100%);
   --theme-loading-text: var(--theme-muted);
 }
 html[data-theme="colorful"] {
-  --theme-loading-background: radial-gradient(circle at 50% 0%, #E4E8FF 0%, #F1F3FF 55%, #F6F7FC 100%);
+  --theme-loading-background: radial-gradient(circle at 50% 0%, var(--theme-surface-soft) 0%, var(--theme-surface-raised) 55%, var(--theme-page) 100%);
   --theme-loading-text: var(--theme-muted);
 }
 html[data-theme] #telegramLoginWidgetWrap {
