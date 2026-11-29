@@ -7500,13 +7500,16 @@ async function boot() {
   bindEvents();
   startSitePresence();
 
-  const initialView = document.documentElement.dataset.initialView || 'home';
+  const bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
+  const initialCategory = bootRouteParts[0] === 'category' ? decodeURIComponent(bootRouteParts[1] || '') : '';
+  const initialCategorySubroute = bootRouteParts[0] === 'category' && bootRouteParts[2] ? decodeURIComponent(bootRouteParts[2]) : 'all';
+  const initialView = initialCategory && MARKETPLACE_CATEGORY_META[initialCategory] ? 'home' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
   const initialListingId = document.documentElement.dataset.initialListingId || '';
   const initialStoreId = document.documentElement.dataset.initialStoreId || '';
 
-  void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true });
+  void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
 
   try {
     let cfg = {};
@@ -7561,14 +7564,16 @@ async function boot() {
     state.routeAccessReady = true;
 
     // Always load the public storefront even if session restoration or profile lookup fails.
-    const tasks = [loadProducts(), loadJobs()];
-    if (initialView === 'product' && initialListingType && initialListingId) {
+    const tasks = initialCategory && MARKETPLACE_CATEGORY_META[initialCategory]
+      ? (openCategoryPage(initialCategory, initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
+      : [loadProducts(), loadJobs()];
+    if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
       tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true }));
-    } else if (initialView === 'product' && initialProductId) {
+    } else if (!initialCategory && initialView === 'product' && initialProductId) {
       tasks.push(openProduct(initialProductId, { preserveScroll: true }));
-    } else if (initialView === 'store' && initialStoreId) {
+    } else if (!initialCategory && initialView === 'store' && initialStoreId) {
       tasks.push(openStorefront(initialStoreId, { preserveScroll: true }));
-    } else {
+    } else if (!initialCategory) {
       tasks.push(showView(initialView, { preserveScroll: true }));
     }
 
