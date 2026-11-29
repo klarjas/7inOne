@@ -2404,7 +2404,7 @@ function renderCategoryNotFound(category, subcategory='') {
  if(!root) return;
  if(layout) layout.hidden=true;
  root.querySelector('.category-page-breadcrumb')?.setAttribute('hidden','');
- root.querySelector('.category-page-heading')?.setAttribute('hidden','');
+ 
  $('categorySubcategoryTiles')?.setAttribute('hidden','');
  const error=$('categoryNotFound');
  if(error){ error.hidden=false; error.textContent='រកមិនឃើញប្រភេទ ឬផ្នែករងនេះទេ ('+[category,subcategory].filter(Boolean).join(' / ')+')។ សូមពិនិត្យតំណភ្ជាប់ ឬត្រឡប់ទៅទំព័រដើម។'; }
@@ -2418,16 +2418,16 @@ function renderCategoryPage(category) {
  if(!meta || !selected){ renderCategoryNotFound(category,state.activeSubcategory); return; }
  root.hidden=false;
  root.querySelector('.category-page-breadcrumb')?.removeAttribute('hidden');
- root.querySelector('.category-page-heading')?.removeAttribute('hidden');
+ 
  const error=$('categoryNotFound'); if(error) error.hidden=true;
- $('categoryPageTitle').textContent=selected.value==='all'?meta.title:selected.label;
+ 
  const crumbCategory=$('categoryPageBreadcrumb');
  crumbCategory.textContent=meta.label_km || meta.title; crumbCategory.dataset.category=category;
  crumbCategory.setAttribute('aria-current',selected.value==='all'?'page':'false');
  const crumbSub=$('categoryPageBreadcrumbSub');
  if(crumbSub){ crumbSub.textContent=selected.value==='all'?'':selected.label; crumbSub.hidden=selected.value==='all'; crumbSub.dataset.category=category; crumbSub.dataset.categorySub=selected.value; crumbSub.setAttribute('aria-current',selected.value!=='all'?'page':'false'); }
  const crumbSeparator=$('categoryPageBreadcrumbSeparator'); if(crumbSeparator) crumbSeparator.hidden=selected.value==='all';
- $('categoryPageDescription').textContent=selected.value==='all'?meta.description:'Browse '+selected.label+' listings';
+ 
  const tiles=$('categorySubcategoryTiles');
  if(tiles){ const items=getMarketplaceSubcategories(category); tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category-sub="'+esc(item.value)+'"><span class="category-subcategory-icon">'+item.icon+'</span><span>'+esc(item.label)+'</span></button>').join(''); tiles.hidden=selected.value!=='all'; }
  const count=$('categoryResultCount'); if(count) count.hidden=selected.value==='all';
