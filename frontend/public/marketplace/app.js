@@ -1365,11 +1365,7 @@ function showView(name, options = {}) {
 
   document.documentElement.dataset.initialView = name;
   const routeHash = name === 'category'
-    ? 'category/' + encodeURIComponent(state.activeCategory) + (
-        state.activeCategory === 'property'
-          ? (state.activePropertyType !== 'all' ? '/' + encodeURIComponent(state.activePropertyType) : '')
-          : (state.activeSubcategory !== 'all' ? '/' + encodeURIComponent(state.activeSubcategory) : '')
-      )
+    ? categoryRoute(state.activeCategory, state.activeCategory === 'property' ? state.activePropertyType : state.activeSubcategory)
     : name === 'product'
     ? (state.currentProduct?.listing_type && ['job', 'real_estate'].includes(state.currentProduct.listing_type)
       ? 'product/' + encodeURIComponent(state.currentProduct.listing_type) + '/' + encodeURIComponent(state.currentProduct.id)
@@ -2159,7 +2155,7 @@ function renderMarketplaceSubcategoryFilters() {
     .filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const options = productSubcategories.length
     ? productSubcategories
-    : (PRODUCT_TAXONOMY[state.activeCategory]?.subs || []);
+    : (LISTING_TAXONOMY.marketplace[state.activeCategory]?.subs || []);
   if (state.activeListingType !== 'product' || !options.length) {
     root.innerHTML = '';
     root.hidden = true;
@@ -2347,10 +2343,19 @@ function renderCategoryPage(category) {
  if(!root) return;
  const meta=MARKETPLACE_CATEGORY_META[category];
  if(!meta) return;
+ const selected=category==='property' ? resolveMarketplaceSubcategory(category,state.activePropertyType) : resolveMarketplaceSubcategory(category,state.activeSubcategory);
  root.hidden=false;
- $('categoryPageTitle').textContent=meta.title;
+ $('categoryPageTitle').textContent=selected.value==='all'?meta.title:selected.label;
  $('categoryPageBreadcrumb').textContent=meta.title;
- $('categoryPageDescription').textContent=meta.description;
+ const crumbSub=$('categoryPageBreadcrumbSub');
+ if(crumbSub){ crumbSub.textContent=selected.value==='all'?'':selected.label; crumbSub.hidden=selected.value==='all'; }
+ $('categoryPageDescription').textContent=selected.value==='all'?meta.description:'Browse '+selected.label+' listings';
+ const tiles=$('categorySubcategoryTiles');
+ if(tiles){
+   const items=getMarketplaceSubcategories(category);
+   tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category-sub="'+esc(item.value)+'"><span class="category-subcategory-icon">'+item.icon+'</span><span>'+esc(item.label)+'</span></button>').join('');
+   tiles.hidden=selected.value!=='all';
+ }
  updateMarketplaceCategoryHeading();
  document.querySelectorAll('[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.category===category));
  document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activePropertyType:'all')));
@@ -2359,12 +2364,13 @@ function renderCategoryPage(category) {
 function openCategoryPage(category, subcategory='all', options={}) {
  const allowed=Object.keys(MARKETPLACE_CATEGORY_META);
  if(!allowed.includes(category)){toast('Category មិនទាន់មានក្នុងប្រព័ន្ធទេ។','warning');return;}
+ const selected=resolveMarketplaceSubcategory(category,subcategory);
  state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
  state.activeCategory=category;
- state.activeSubcategory=category==='property'?'all':(subcategory||'all');
+ state.activeSubcategory=category==='property'?'all':selected.value;
+ state.activePropertyType=category==='property'?selected.value:'all';
  state.activeCondition='all';
  state.activeListingType=category==='property'?'real_estate':'product';
- state.activePropertyType=category==='property'?(subcategory||'all'):'all';
  state.searchTerm='';
  if($('searchInput')) $('searchInput').value='';
  if($('searchCategory')) $('searchCategory').value=category;
@@ -2374,10 +2380,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
  renderCategoryPage(category);
  void showView('category',{fromHistory:true,preserveScroll:options.preserveScroll===true});
- if(!options.fromHistory) {
-   const subroute=category==='property'?state.activePropertyType:state.activeSubcategory;
-   window.location.hash='category/'+encodeURIComponent(category)+(subroute!=='all'?'/'+encodeURIComponent(subroute):'');
- }
+ if(!options.fromHistory) window.location.hash=categoryRoute(category,selected.value);
  void loadProducts();
 }
 function leaveCategoryPage(options={}) {
@@ -2434,10 +2437,12 @@ function setListingType(type) {
 }
 
 function setPropertyType(type) {
-  state.activePropertyType = ['all','house_sale','house_rent','condo_sale','apartment_rent','land','land_rent','commercial_sale','commercial_rent','room_rent','properties_wanted','agent_services','others_properties'].includes(type) ? type : 'all';
+  const selected=resolveMarketplaceSubcategory('property',type);
+  state.activePropertyType=selected.value;
+  state.activeSubcategory='all';
   document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activePropertyType));
   if (document.querySelector('.view.active')?.id === 'view-category' && state.activeCategory === 'property') {
-    window.location.hash = 'category/property' + (state.activePropertyType !== 'all' ? '/' + encodeURIComponent(state.activePropertyType) : '');
+    window.location.hash=categoryRoute('property',state.activePropertyType);
     renderCategoryPage('property');
   }
   void loadProducts();
@@ -4015,7 +4020,7 @@ function bindListingImageAlbums() {
    Extend this registry as new marketplace categories are introduced.
    -------------------------------------------------------------------------- */
 
-const PRODUCT_TAXONOMY = {
+const MARKETPLACE_TAXONOMY = {
   computers: {
     subs: ['Laptop / កុំព្យូទ័រយួរដៃ','Desktop PC','All-in-One PC','Monitor','Computer Hardware'],
     details: ['Laptop','Desktop PC','All-in-One','Monitor','CPU','RAM','GPU / VGA','Motherboard','HDD','SATA SSD','NVMe / M.2 SSD','External SSD','USB Flash Drive','Power Supply']
@@ -4045,6 +4050,54 @@ const PRODUCT_TAXONOMY = {
     details: ['គ្រែ','ពូក','ទូខោអាវ','សាឡុង','តុ','កៅអី','ទូដាក់ឥវ៉ាន់','តុបាយ','ទូរទស្សន៍','ភ្លើងបំភ្លឺ','វាំងនន','គ្រឿងតុបតែង']
   }
 };
+
+const MARKETPLACE_SUBCATEGORY_SLUGS = {
+  computers: ['laptops','desktop-pcs','all-in-one-pcs','monitors','computer-hardware'],
+  computer_accessories: ['laptop-bags','keyboards','computer-mice','chargers','cables-adapters','webcams','headphones-speakers','other-accessories'],
+  phones: ['smartphones','tablets-ipad','computers-laptops','computer-hardware','phone-accessories','cameras','audio','gaming','network-internet','printers-scanners','software-licenses','other-electronics'],
+  vehicles: ['cars','motorcycles','tuk-tuks','trucks','bicycles','vehicle-parts-accessories'],
+  property: ['houses','land','condos','apartments','commercial-buildings'],
+  fashion: ['mens-clothing','womens-clothing','kids-clothing','shoes','bags','watches-jewelry'],
+  furniture: ['bedroom','living-room','kitchen','office','home-decor']
+};
+const PROPERTY_TYPE_LABELS = {
+  house_sale:'ផ្ទះលក់', house_rent:'ផ្ទះជួល', condo_sale:'ខុនដូលក់',
+  apartment_rent:'អាផាតមិនជួល', land:'ដីលក់', land_rent:'ដីជួល',
+  commercial_sale:'អគារពាណិជ្ជកម្មលក់', commercial_rent:'អគារពាណិជ្ជកម្មជួល',
+  room_rent:'បន្ទប់ជួល', properties_wanted:'ត្រូវការទិញ/ជួល',
+  agent_services:'សេវាភ្នាក់ងារ', others_properties:'អចលនទ្រព្យផ្សេងៗ'
+};
+function getMarketplaceSubcategories(category) {
+  if (category === 'property') return Object.entries(PROPERTY_TYPE_LABELS).map(([value,label]) => ({value,label,slug:value.replace(/_/g,'-'),icon:'🏠'}));
+  const entry = MARKETPLACE_TAXONOMY[category];
+  const labels = entry?.subs || [];
+  const slugs = MARKETPLACE_SUBCATEGORY_SLUGS[category] || [];
+  const icons = {computers:['💻','🖥️','🖥️','🖥️','🧩'],computer_accessories:['🎒','⌨️','🖱️','🔌','🔗','📷','🎧','🧩'],phones:['📱','📲','💻','🧩','📱','📷','🎧','🎮','🌐','🖨️','💿','🔌'],vehicles:['🚗','🏍️','🛺','🚚','🚲','⚙️'],fashion:['👔','👗','🧒','👟','👜','⌚'],furniture:['🛏️','🛋️','🍽️','🪑','🖼️']}[category] || [];
+  return labels.map((label,index)=>({value:label,label,slug:slugs[index] || ('subcategory-'+(index+1)),icon:icons[index] || '▦'}));
+}
+function resolveMarketplaceSubcategory(category, routeValue='all') {
+  if (!routeValue || routeValue === 'all') return {value:'all',slug:'all'};
+  const items = getMarketplaceSubcategories(category);
+  const match = items.find(item => item.slug === routeValue || item.value === routeValue || item.label === routeValue);
+  if (match) return match;
+  // Legacy property routes and old Khmer/English label routes remain valid.
+  if (category === 'property' && PROPERTY_TYPE_LABELS[routeValue]) return {value:routeValue,label:PROPERTY_TYPE_LABELS[routeValue],slug:routeValue.replace(/_/g,'-')};
+  return {value:'all',slug:'all'};
+}
+function categoryRoute(category, value='all') {
+  const item = resolveMarketplaceSubcategory(category,value);
+  return 'category/' + encodeURIComponent(category) + (item.value !== 'all' ? '/' + encodeURIComponent(item.slug) : '');
+}
+function renderHomeTaxonomyTiles() {
+  const root = document.querySelector('.home-categories-grid');
+  if (!root) return;
+  root.innerHTML = Object.entries(MARKETPLACE_CATEGORY_META).flatMap(([category,meta]) =>
+    getMarketplaceSubcategories(category).slice(0, category === 'property' ? 6 : undefined).map(item =>
+      '<button type="button" class="home-category-cell" data-home-category data-category="' + esc(category) + '" data-home-subcategory="' + esc(item.value) + '">' +
+      '<span class="home-category-image">' + item.icon + '</span><span class="home-category-name">' + esc(item.label) + '</span></button>'
+    )
+  ).join('');
+}
 const PRODUCT_SPEC_FIELDS = {
   computers: ['ម៉ាក / Brand','ម៉ូដែល / Model','CPU','RAM','Storage','GPU','ទំហំអេក្រង់','Operating System','ពណ៌','ទម្ងន់','Battery'],
   computer_accessories: ['ម៉ាក / Brand','ម៉ូដែល / Model','ប្រភេទ Connection','ពណ៌','Compatibility','Warranty'],
@@ -4070,7 +4123,7 @@ const PRODUCT_DETAIL_SPEC_FIELDS = {
   'Desktop PC': ['CPU Model','RAM Type & Capacity','GPU Model & VRAM','Storage Type & Capacity','Motherboard','Power Supply Wattage']
 };
 function renderProductTaxonomy(category) {
-  const entry = PRODUCT_TAXONOMY[category];
+  const entry = LISTING_TAXONOMY.marketplace[category];
   const setOptions = (select, placeholder, values) => {
     select.innerHTML = '<option value="">' + placeholder + '</option>' + (values || []).map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
   };
@@ -4094,6 +4147,7 @@ function renderProductSpecFields(category) {
 }
 
 const LISTING_TAXONOMY = {
+  marketplace: MARKETPLACE_TAXONOMY,
   jobs: {
     it: { subs: ['Software & Development','IT Support & Networking','Design & Multimedia','Data & AI','Cybersecurity'], details: ['Frontend Developer','Backend Developer','Full Stack Developer','Mobile App Developer','UI/UX Designer','Graphic Designer','IT Support','Network Engineer','System Administrator','Data Analyst','AI Engineer','QA Tester','Cybersecurity Specialist'] },
     office: { subs: ['រដ្ឋបាល','គណនេយ្យ និងហិរញ្ញវត្ថុ','ធនធានមនុស្ស','សេវាអតិថិជន'], details: ['Admin Officer','Receptionist','Accountant','Cashier','HR Officer','Data Entry','Customer Service'] },
@@ -6425,14 +6479,12 @@ function bindEvents() {
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
     const selectedSubcategory=subCategory.dataset.categorySub||'all';
-    if(state.activeCategory==='property'){
-      state.activePropertyType=selectedSubcategory;
-      window.location.hash='category/property'+(selectedSubcategory!=='all'?'/'+encodeURIComponent(selectedSubcategory):'');
-      renderCategoryPage(state.activeCategory);
-      void loadProducts();
-    } else {
-      state.activeSubcategory=selectedSubcategory;
-      window.location.hash='category/'+encodeURIComponent(state.activeCategory)+(selectedSubcategory!=='all'?'/'+encodeURIComponent(selectedSubcategory):'');
+    if(state.activeCategory==='property') setPropertyType(selectedSubcategory);
+    else {
+      state.activeSubcategory=resolveMarketplaceSubcategory(state.activeCategory,selectedSubcategory).value;
+      state.activeDetailType='all';
+      state.activeSpecFilters={};
+      window.location.hash=categoryRoute(state.activeCategory,state.activeSubcategory);
       renderCategoryPage(state.activeCategory);
       renderProducts();
     }
@@ -6562,9 +6614,13 @@ function bindEvents() {
     const activeView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
     if (routeName === 'category' && routeId) {
       let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
+      const resolved=resolveMarketplaceSubcategory(routeId,categorySubroute);
       const currentCategorySelection=routeId==='property'?state.activePropertyType:state.activeSubcategory;
-      if(activeView==='category' && state.activeCategory===routeId && (currentCategorySelection||'all')===categorySubroute) return;
-      openCategoryPage(routeId, categorySubroute, {fromHistory:true,preserveScroll:true}); return;
+      if(activeView==='category' && state.activeCategory===routeId && (currentCategorySelection||'all')===resolved.value) return;
+      openCategoryPage(routeId, resolved.value, {fromHistory:true,preserveScroll:true});
+      const canonical=categoryRoute(routeId,resolved.value);
+      if(window.location.hash.replace(/^#/,'')!==canonical) history.replaceState(null,'','#'+canonical);
+      return;
     }
     if (routeName === 'home') {
       if (activeView === 'category') leaveCategoryPage({fromHistory:true,preserveScroll:true});
@@ -7611,6 +7667,7 @@ function startSitePresence() {
 }
 
 async function boot() {
+  renderHomeTaxonomyTiles();
   initIcons();
   initHomeTopCarousel();
   bindEvents();
