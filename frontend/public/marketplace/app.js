@@ -779,7 +779,6 @@ const state = {
   favoritePending: new Set(),
   activeCategory: 'all',
   activeListingType: 'all',
-  activePropertyType: 'all',
   activeCondition: 'all',
   marketplaceSort: 'newest',
   searchTerm: '',
@@ -1322,7 +1321,7 @@ function restoreCategoryLayoutToHome() {
   const layout=mount?.querySelector('.home-layout-shell');
   const anchor=$('homeCategoryReturnPoint');
   if(root && layout && anchor?.parentElement){ anchor.after(root); root.after(layout); root.hidden=true; }
-  state.activeCategory='all'; state.activeSubcategory='all'; state.activePropertyType='all';
+  state.activeCategory='all'; state.activeSubcategory='all'; state.activeSubcategory='all';
 }
 
 function showView(name, options = {}) {
@@ -2261,7 +2260,7 @@ async function loadProducts() {
   const params = new URLSearchParams({ limit: '50', type: state.activeListingType || 'all' });
   if (state.searchTerm) params.set('q', state.searchTerm);
   if (state.activeListingType === 'product' && state.activeCategory !== 'all') params.set('category', state.activeCategory);
-  if (state.activeListingType === 'real_estate') params.set('property_type', state.activePropertyType || 'all');
+  if (state.activeListingType === 'real_estate') params.set('property_type', state.activeSubcategory || 'all');
 
   const cacheKey = params.toString();
   if (isInitialRefreshLoad) {
@@ -2363,7 +2362,7 @@ function renderCategoryPage(category) {
  const count=$('categoryResultCount'); if(count) count.hidden=selected.value==='all';
  updateMarketplaceCategoryHeading();
  document.querySelectorAll('[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.category===category));
- document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activePropertyType:'all')));
+ document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activeSubcategory:'all')));
  renderMarketplaceSubcategoryFilters();
 }
 function openCategoryPage(category, subcategory='all', options={}) {
@@ -2371,8 +2370,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
  state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
  state.activeCategory=category; state.activeSubcategory=selected.value;
- state.activePropertyType=category==='property'?selected.value:'all';
- state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
+  state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
  if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category;
  const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
@@ -2428,20 +2426,21 @@ function setListingType(type) {
   state.specPriceMax = '';
   state.activeListingType = ['all','product','job','real_estate'].includes(type) ? type : 'all';
   state.activeCategory = 'all';
-  state.activePropertyType = 'all';
+  state.activeSubcategory = 'all';
   updateMarketplaceCategoryHeading();
   $('searchCategory').value = 'all';
   document.querySelectorAll('[data-category]').forEach((b) => b.classList.toggle('active', b.dataset.category === 'all'));
   document.querySelectorAll('[data-listing-type]').forEach((b) => b.classList.toggle('active', b.dataset.listingType === state.activeListingType));
-  document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activePropertyType));
+  document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activeSubcategory));
   void loadProducts();
 }
 
 function setPropertyType(type) {
   const selected=resolveMarketplaceSubcategory('property',type);
+  if(!selected) return;
   state.activeSubcategory=selected.value;
-  state.activePropertyType=selected.value;
-  document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activePropertyType));
+  state.activeSubcategory=selected.value;
+  document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activeSubcategory));
   if (document.querySelector('.view.active')?.id === 'view-category' && state.activeCategory === 'property') {
     window.location.hash=categoryRoute('property',state.activeSubcategory);
     renderCategoryPage('property');
@@ -4505,7 +4504,7 @@ async function submitNewListing(form, endpoint, kind) {
     closeModal(kind === 'job' ? 'jobFormModal' : 'propertyFormModal');
     toast(kind === 'job' ? 'បានបង្ហោះប្រកាសការងារជោគជ័យ!' : 'បានបង្ហោះអចលនទ្រព្យជោគជ័យ!');
     state.activeListingType = kind === 'job' ? 'job' : 'real_estate';
-    state.activeCategory = 'all'; state.activePropertyType = 'all';
+    state.activeCategory = 'all'; state.activeSubcategory = 'all';
     updateMarketplaceCategoryHeading();
     document.querySelectorAll('[data-listing-type]').forEach((button) => button.classList.toggle('active', button.dataset.listingType === state.activeListingType));
     document.querySelectorAll('[data-property-type]').forEach((button) => button.classList.toggle('active', button.dataset.propertyType === 'all'));
