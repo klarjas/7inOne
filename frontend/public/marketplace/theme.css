@@ -258,3 +258,114 @@ html[data-theme] #searchBtn {
     transition: none;
   }
 }
+
+
+/* Home category dock, product metadata, empty state and loading */
+html[data-theme] #view-home #categoryStrip .dk {
+  color: var(--theme-text);
+  border-color: transparent;
+  background: transparent;
+}
+html[data-theme] #view-home #categoryStrip .dk .ico {
+  color: var(--theme-accent);
+  background: var(--theme-surface-raised);
+  border-color: var(--theme-border);
+}
+html[data-theme] #view-home #categoryStrip .dk .ico svg,
+html[data-theme] #view-home #categoryStrip .dk .ico img {
+  color: inherit;
+}
+html[data-theme] #view-home #categoryStrip .dk .lb {
+  color: var(--theme-text);
+}
+html[data-theme] #view-home #categoryStrip .dk:hover,
+html[data-theme] #view-home #categoryStrip .dk.active {
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+html[data-theme] #view-home #categoryStrip .dk.active .ico {
+  color: var(--theme-accent);
+  background: var(--theme-surface-soft);
+  outline-color: var(--theme-accent);
+}
+html[data-theme] #view-home #categoryStrip .dk.active .lb {
+  color: var(--theme-accent);
+}
+
+html[data-theme] #view-home #productGrid .cd,
+html[data-theme] #view-home #productGrid .cd:focus-within {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+html[data-theme] #view-home #productGrid .cd .im {
+  background: var(--theme-surface-raised);
+  color: var(--theme-muted);
+}
+html[data-theme] #view-home #productGrid .cd .cb h3 {
+  color: var(--theme-heading);
+}
+html[data-theme] #view-home #productGrid .cd .pr {
+  color: var(--theme-accent);
+}
+html[data-theme] #view-home #productGrid .cd .cd-description,
+html[data-theme] #view-home #productGrid .cd .sn,
+html[data-theme] #view-home #productGrid .cd .mt {
+  color: var(--theme-muted);
+}
+html[data-theme] #view-home #productGrid .cd .sh {
+  border-color: var(--theme-border);
+}
+html[data-theme] #view-home #productGrid .cd .sp {
+  background: var(--theme-surface-soft);
+  color: var(--theme-accent);
+}
+html[data-theme] #view-home #productGrid .cd .hv {
+  background: var(--theme-surface-raised);
+  color: var(--theme-muted);
+}
+html[data-theme] #view-home #productGrid .cd .hv.saved {
+  color: #F43F5E;
+}
+
+html[data-theme] #view-home #emptyHome,
+html[data-theme] #view-category #emptyHome {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+html[data-theme] #view-home #emptyHome #emptyIcon {
+  background: var(--theme-surface-raised);
+  color: var(--theme-accent);
+}
+html[data-theme] #view-home #emptyHome h3 {
+  color: var(--theme-heading);
+}
+html[data-theme] #view-home #emptyHome p {
+  color: var(--theme-muted);
+}
+html[data-theme] #view-home #emptyHome #clearFilters {
+  background: var(--theme-accent-soft);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-accent);
+}
+html[data-theme] #view-home #emptyHome #clearFilters:hover {
+  background: var(--theme-accent);
+  color: #FFFFFF;
+}
+
+html[data-theme] #view-home #skeletonGrid,
+html[data-theme] .global-loading {
+  color: var(--theme-muted);
+}
+html[data-theme] #view-home #skeletonGrid .loader,
+html[data-theme] .global-loading .loader {
+  background: var(--theme-accent);
+}
+html[data-theme] .skeleton {
+  background: var(--theme-surface-raised);
+}
+html[data-theme] .skeleton::after {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--theme-heading) 16%, transparent), transparent);
+}
