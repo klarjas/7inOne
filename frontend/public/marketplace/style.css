@@ -9349,7 +9349,7 @@ body.admin-management-popup-open{overflow:hidden}
 
 
 /* Amazon-style category landing pages */
-.home-top-sections.is-category-hidden{display:none!important}
+.home-top-sections.is-category-hidden{display:none}
 .marketplace-category-page{padding:18px 0 10px;color:#e7f0f7}
 .marketplace-category-page[hidden]{display:none}
 .category-page-breadcrumb{display:flex;align-items:center;gap:9px;color:#8fa6b8;font-size:12px;margin:2px 0 18px}
