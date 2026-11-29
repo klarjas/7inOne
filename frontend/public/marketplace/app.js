@@ -2332,6 +2332,7 @@ function renderCategoryNotFound(category, subcategory='') {
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
  if(!root) return;
+ if(layout) layout.hidden=true;
  root.querySelector('.category-page-breadcrumb')?.setAttribute('hidden','');
  root.querySelector('.category-page-heading')?.setAttribute('hidden','');
  $('categorySubcategoryTiles')?.setAttribute('hidden','');
@@ -2375,7 +2376,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category;
  const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
- if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
+ if(root && layout && mount){ mount.append(root,layout); root.hidden=false; layout.hidden=false; }
  renderCategoryPage(category);
  void showView('category',{fromHistory:true,preserveScroll:options.preserveScroll===true});
  const canonicalRoute=categoryRoute(category,selected.value);

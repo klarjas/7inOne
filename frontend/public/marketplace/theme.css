@@ -793,8 +793,8 @@ html[data-theme="colorful"] .seller-empty-state {
 /* Home hero and promotional artwork */
 html[data-theme="colorful"] .hero-bg {
   background:
-    radial-gradient(circle at 88% 12%, rgba(98,91,219,.13), transparent 34%),
-    radial-gradient(circle at 8% 100%, rgba(244,114,182,.10), transparent 35%),
+    radial-gradient(circle at 88% 12%, color-mix(in srgb,var(--theme-accent) 13%,transparent), transparent 34%),
+    radial-gradient(circle at 8% 100%, color-mix(in srgb,var(--theme-accent) 10%,transparent), transparent 35%),
     linear-gradient(115deg, var(--theme-surface-raised) 0%, var(--theme-surface) 58%, var(--theme-surface-raised) 100%);
 }
 html[data-theme="colorful"] .hero-copy-card {
@@ -891,7 +891,7 @@ html[data-theme="colorful"] .product-safety-note {
   border-color: var(--theme-border);
 }
 html[data-theme="colorful"] .product-price-card {
-  background: linear-gradient(120deg, #F0F1FF, var(--theme-surface-raised));
+  background: linear-gradient(120deg, var(--theme-surface-soft), var(--theme-surface-raised));
 }
 html[data-theme="colorful"] .product-action-secondary,
 html[data-theme="colorful"] .product-chat-primary,
