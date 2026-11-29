@@ -5250,6 +5250,12 @@ await nextApp.prepare();
 app.use((req, res) => nextHandler(req, res));
 const server = app.listen(port, '0.0.0.0', () => console.log(`7inOne full-stack service listening on 0.0.0.0:${port}`));
 server.on('error', error => console.error('7inOne HTTP server failed to bind:', error));
+process.on('unhandledRejection', reason => console.error('Unhandled promise rejection:', reason));
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully.');
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 10_000).unref();
+});
 
 const productLifecycleTimer=setInterval(()=>{void cleanupExpiredProducts()},60*60*1000);
 const vendorShortCleanupTimer=setInterval(()=>{void cleanupExpiredVendorShorts()},5*60*1000);
