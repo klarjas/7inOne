@@ -695,3 +695,365 @@ html[data-theme] #view-product .product-detail-skeleton-page [class*="skeleton"]
 html[data-theme] #view-product .product-detail-skeleton-page .skeleton::after {
   background: linear-gradient(90deg,transparent,color-mix(in srgb,var(--theme-heading) 15%,transparent),transparent);
 }
+
+
+/* Site-wide Colorful theme reconciliation.
+   Keep legacy component geometry and behavior; centralize their colors here. */
+html[data-theme="colorful"] {
+  --theme-page: #F6F7FC;
+  --theme-header: #FFFFFF;
+  --theme-surface: #FFFFFF;
+  --theme-product-card: #FFFFFF;
+  --theme-surface-raised: #F1F3FF;
+  --theme-surface-soft: #E9ECFF;
+  --theme-text: #35415C;
+  --theme-heading: #202A45;
+  --theme-muted: #74809A;
+  --theme-border: #DFE4F2;
+  --theme-accent: #625BDB;
+  --theme-accent-strong: #4F46C8;
+  --theme-accent-soft: rgba(98,91,219,.10);
+  --theme-control: #FFFFFF;
+  --theme-control-text: #293550;
+  --theme-shadow: 0 10px 28px rgba(46,56,105,.08);
+  --theme-layout-shell: transparent;
+  --theme-product-section: transparent;
+}
+
+/* Shared cards, page panels and account surfaces */
+html[data-theme="colorful"] .account-hero,
+html[data-theme="colorful"] .account-panel,
+html[data-theme="colorful"] .account-shortcut,
+html[data-theme="colorful"] .account-summary-card,
+html[data-theme="colorful"] .account-settings-card,
+html[data-theme="colorful"] .storefront-profile,
+html[data-theme="colorful"] .storefront-skeleton-card,
+html[data-theme="colorful"] .product-card,
+html[data-theme="colorful"] .product-hero-card,
+html[data-theme="colorful"] .product-description-card,
+html[data-theme="colorful"] .product-reviews,
+html[data-theme="colorful"] .product-seller-card,
+html[data-theme="colorful"] .product-related-section,
+html[data-theme="colorful"] .product-review-form,
+html[data-theme="colorful"] .seller-panel,
+html[data-theme="colorful"] .seller-card,
+html[data-theme="colorful"] .admin-branding-card,
+html[data-theme="colorful"] .support-chat-panel,
+html[data-theme="colorful"] .modal-box {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme="colorful"] .account-hero h1,
+html[data-theme="colorful"] .account-panel h2,
+html[data-theme="colorful"] .account-shortcut b,
+html[data-theme="colorful"] .storefront-profile h1,
+html[data-theme="colorful"] .product-detail-title,
+html[data-theme="colorful"] .product-description-card h2,
+html[data-theme="colorful"] .product-section-heading h2,
+html[data-theme="colorful"] .product-seller-identity>b,
+html[data-theme="colorful"] .seller-list-heading h3,
+html[data-theme="colorful"] .seller-product-copy b,
+html[data-theme="colorful"] .seller-transaction-main b,
+html[data-theme="colorful"] #view-admin h1,
+html[data-theme="colorful"] #view-admin h2,
+html[data-theme="colorful"] #view-admin h3 {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .account-shortcut small,
+html[data-theme="colorful"] .account-shortcut-arrow,
+html[data-theme="colorful"] .product-detail-meta,
+html[data-theme="colorful"] .product-meta-item,
+html[data-theme="colorful"] .product-full-description,
+html[data-theme="colorful"] .product-description-card p,
+html[data-theme="colorful"] .product-review p,
+html[data-theme="colorful"] .seller-list-heading p,
+html[data-theme="colorful"] .seller-product-copy small,
+html[data-theme="colorful"] .seller-product-metrics,
+html[data-theme="colorful"] .seller-transaction-main small,
+html[data-theme="colorful"] .seller-transaction-contact,
+html[data-theme="colorful"] .seller-empty-state {
+  color: var(--theme-muted);
+}
+
+/* Home hero and promotional artwork */
+html[data-theme="colorful"] .hero-bg {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(98,91,219,.13), transparent 34%),
+    radial-gradient(circle at 8% 100%, rgba(244,114,182,.10), transparent 35%),
+    linear-gradient(115deg, #F1F2FF 0%, #FFFFFF 58%, #FDF1F7 100%);
+}
+html[data-theme="colorful"] .hero-copy-card {
+  border-color: rgba(98,91,219,.18);
+  background:
+    radial-gradient(circle at 88% 10%, rgba(255,255,255,.25), transparent 34%),
+    linear-gradient(145deg, #5148C9 0%, #7068E8 55%, #8A80ED 100%);
+  color: #FFFFFF;
+  box-shadow: 0 20px 48px rgba(81,72,201,.16);
+}
+html[data-theme="colorful"] .hero-copy-card .hero-title,
+html[data-theme="colorful"] .hero-copy-card .hero-description,
+html[data-theme="colorful"] .hero-copy-card .hero-trust-points,
+html[data-theme="colorful"] .hero-copy-card .hero-kicker,
+html[data-theme="colorful"] .hero-copy-card .hero-copy-topline,
+html[data-theme="colorful"] .hero-copy-card .hero-tags > span {
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] .hero-copy-card .hero-copy-topline,
+html[data-theme="colorful"] .hero-copy-card .hero-tags .tag-btn {
+  border-color: rgba(255,255,255,.30);
+  background: rgba(255,255,255,.13);
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] .hero-copy-card .hero-live-dot,
+html[data-theme="colorful"] .hero-copy-card .hero-trust-points i {
+  color: #FFE08A;
+  background-color: #FFE08A;
+}
+html[data-theme="colorful"] .hero-primary-action,
+html[data-theme="colorful"] #view-seller .brand-gradient,
+html[data-theme="colorful"] #view-admin .brand-gradient {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] .hero-image-tile,
+html[data-theme="colorful"] .hero-image-secondary,
+html[data-theme="colorful"] .hero-image-tertiary,
+html[data-theme="colorful"] .hero-tile,
+html[data-theme="colorful"] .hero-admin-preview-empty {
+  background: linear-gradient(145deg, #E8E9FF, #FCE7F3 58%, #FFF1D6);
+  color: #5148C9;
+}
+html[data-theme="colorful"] .hero-image-placeholder,
+html[data-theme="colorful"] .hero-image-monogram {
+  color: #5148C9;
+}
+html[data-theme="colorful"] .hero-image-caption {
+  border-color: rgba(255,255,255,.7);
+  background: rgba(65,59,150,.78);
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] .hero-admin-preview {
+  border-color: var(--theme-border);
+  background: linear-gradient(135deg, #5148C9, #8A80ED);
+}
+
+/* Product listings and detail content */
+html[data-theme="colorful"] .product-card,
+html[data-theme="colorful"] .cd,
+html[data-theme="colorful"] #view-home #productGrid .cd {
+  background: var(--theme-product-card);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+  box-shadow: 0 5px 18px rgba(46,56,105,.055);
+}
+html[data-theme="colorful"] .product-card:hover,
+html[data-theme="colorful"] .cd:hover {
+  border-color: #C7C9F4;
+  box-shadow: 0 14px 30px rgba(72,67,160,.11);
+}
+html[data-theme="colorful"] .product-card .text-indigo-500,
+html[data-theme="colorful"] .product-card .text-emerald-600,
+html[data-theme="colorful"] .product-card .cd .pr,
+html[data-theme="colorful"] .seller-product-price,
+html[data-theme="colorful"] .product-price-card strong,
+html[data-theme="colorful"] .product-seller-verified,
+html[data-theme="colorful"] .product-spec-grid b {
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .product-gallery-stage,
+html[data-theme="colorful"] .product-gallery-thumb,
+html[data-theme="colorful"] .product-price-card,
+html[data-theme="colorful"] .product-short-summary,
+html[data-theme="colorful"] .product-rating-summary,
+html[data-theme="colorful"] .product-spec-grid > div,
+html[data-theme="colorful"] .product-seller-metrics > div,
+html[data-theme="colorful"] .product-review,
+html[data-theme="colorful"] .product-review-form,
+html[data-theme="colorful"] .product-safety-note {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .product-price-card {
+  background: linear-gradient(120deg, #F0F1FF, #FFF2F8);
+}
+html[data-theme="colorful"] .product-action-secondary,
+html[data-theme="colorful"] .product-chat-primary,
+html[data-theme="colorful"] .product-utility-actions button,
+html[data-theme="colorful"] .product-store-button,
+html[data-theme="colorful"] .product-save-action,
+html[data-theme="colorful"] .product-gallery-arrow,
+html[data-theme="colorful"] .product-gallery-save,
+html[data-theme="colorful"] .product-review-star-picker button {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .product-category-badge,
+html[data-theme="colorful"] .product-stock-badge,
+html[data-theme="colorful"] .product-verified-badge,
+html[data-theme="colorful"] .product-seller-verified {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+  border-color: rgba(98,91,219,.22);
+}
+html[data-theme="colorful"] .product-buy-primary,
+html[data-theme="colorful"] .product-mobile-actions button.brand-gradient {
+  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] .product-mobile-actions {
+  background: rgba(255,255,255,.96);
+  border-color: var(--theme-border);
+  box-shadow: 0 -8px 24px rgba(46,56,105,.08);
+}
+html[data-theme="colorful"] .product-mobile-actions button {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+
+/* Storefront and seller workspace */
+html[data-theme="colorful"] .storefront-profile,
+html[data-theme="colorful"] .storefront-skeleton-card,
+html[data-theme="colorful"] .seller-tabs,
+html[data-theme="colorful"] .seller-search,
+html[data-theme="colorful"] .seller-filter,
+html[data-theme="colorful"] .seller-action-button,
+html[data-theme="colorful"] .seller-product-thumb,
+html[data-theme="colorful"] .seller-table-head,
+html[data-theme="colorful"] .seller-transaction-card {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .store-filter,
+html[data-theme="colorful"] .store-filter-link,
+html[data-theme="colorful"] .seller-tab,
+html[data-theme="colorful"] .seller-search input,
+html[data-theme="colorful"] .seller-filter,
+html[data-theme="colorful"] .seller-action-button {
+  color: var(--theme-text);
+}
+html[data-theme="colorful"] .store-filter.active,
+html[data-theme="colorful"] .store-filter-link.active,
+html[data-theme="colorful"] .seller-tab.is-active,
+html[data-theme="colorful"] .seller-filter.is-active,
+html[data-theme="colorful"] .seller-action-button.is-renew,
+html[data-theme="colorful"] .seller-action-button.is-complete {
+  background: var(--theme-accent-soft);
+  border-color: var(--theme-accent);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .seller-add-button,
+html[data-theme="colorful"] .seller-primary-action {
+  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  color: #FFFFFF;
+}
+
+/* Messaging surfaces across buyer, seller and support conversations */
+html[data-theme="colorful"] .support-chat-panel,
+html[data-theme="colorful"] .support-chat-panel > header,
+html[data-theme="colorful"] .seller-chat-shell,
+html[data-theme="colorful"] .seller-chat-layout,
+html[data-theme="colorful"] .seller-chat-thread,
+html[data-theme="colorful"] .seller-chat-inbox-pane,
+html[data-theme="colorful"] .seller-chat-inbox-pane > div:first-child,
+html[data-theme="colorful"] #sellerChatProductContext,
+html[data-theme="colorful"] #sellerChatForm,
+html[data-theme="colorful"] #sellerChatMessages {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .seller-chat-inbox-item,
+html[data-theme="colorful"] .seller-chat-bubble.other,
+html[data-theme="colorful"] .seller-chat-product-card,
+html[data-theme="colorful"] .seller-chat-location,
+html[data-theme="colorful"] .seller-chat-header-icon,
+html[data-theme="colorful"] .seller-chat-attach,
+html[data-theme="colorful"] .seller-chat-draft-product,
+html[data-theme="colorful"] .support-chat-bubble.admin,
+html[data-theme="colorful"] .support-chat-archive,
+html[data-theme="colorful"] .admin-chat-item {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .seller-chat-inbox-item:hover,
+html[data-theme="colorful"] .seller-chat-inbox-item.active,
+html[data-theme="colorful"] .seller-chat-inbox-item.unread,
+html[data-theme="colorful"] .admin-chat-item.active,
+html[data-theme="colorful"] .support-chat-archive:hover {
+  background: var(--theme-accent-soft);
+  border-color: rgba(98,91,219,.25);
+}
+html[data-theme="colorful"] .seller-chat-product-info small,
+html[data-theme="colorful"] .seller-chat-product-info strong,
+html[data-theme="colorful"] .seller-chat-location em,
+html[data-theme="colorful"] .seller-chat-draft-meta small,
+html[data-theme="colorful"] .seller-chat-draft-meta strong {
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .seller-chat-draft-meta b {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .seller-chat-product-card > img,
+html[data-theme="colorful"] .seller-chat-product-placeholder,
+html[data-theme="colorful"] .seller-chat-location-icon,
+html[data-theme="colorful"] .seller-chat-draft-thumb {
+  background: var(--theme-surface-soft);
+  color: var(--theme-accent-strong);
+  border-color: var(--theme-border);
+}
+
+/* Admin, profile, dialogs, controls and mobile navigation */
+html[data-theme="colorful"] #view-admin .rounded-2xl.border,
+html[data-theme="colorful"] #view-admin .rounded-2xl.border-slate-100,
+html[data-theme="colorful"] #view-admin .admin-branding-card,
+html[data-theme="colorful"] #view-profile .account-shortcut,
+html[data-theme="colorful"] .modal-box,
+html[data-theme="colorful"] .dropdown,
+html[data-theme="colorful"] #notificationMenu,
+html[data-theme="colorful"] #profileMenu {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .field,
+html[data-theme="colorful"] .seller-search input,
+html[data-theme="colorful"] #view-admin input,
+html[data-theme="colorful"] #view-admin select,
+html[data-theme="colorful"] #view-admin textarea {
+  background: var(--theme-control);
+  color: var(--theme-control-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .field:focus,
+html[data-theme="colorful"] #view-admin input:focus,
+html[data-theme="colorful"] #view-admin select:focus,
+html[data-theme="colorful"] #view-admin textarea:focus {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px var(--theme-accent-soft);
+}
+html[data-theme="colorful"] .mobile-market-nav {
+  background: rgba(255,255,255,.97);
+  border-color: var(--theme-border);
+  box-shadow: 0 -6px 22px rgba(46,56,105,.07);
+}
+html[data-theme="colorful"] .mobile-market-item,
+html[data-theme="colorful"] .mobile-market-item.active {
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .mobile-market-post span {
+  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] .maintenance-admin-pill {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-accent-strong);
+}
