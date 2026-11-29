@@ -1124,3 +1124,526 @@ html[data-theme] .text-emerald-700,
 html[data-theme] [class~="hover:text-emerald-700"]:hover {
   color: var(--theme-accent);
 }
+
+/* Colorful coverage for legacy dark-only panels and popups.
+   These rules are intentionally scoped to Colorful; Dark keeps its existing palette. */
+
+/* Home jobs rail, filters and result cards */
+html[data-theme="colorful"] #view-home .jobs-panel,
+html[data-theme="colorful"] #view-home .jobs-empty-state {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme="colorful"] #view-home .jobs-panel-heading h2,
+html[data-theme="colorful"] #view-home .jobs-filter-heading b,
+html[data-theme="colorful"] #view-home .jobs-results-heading b,
+html[data-theme="colorful"] #view-home .jobs-empty-state>b,
+html[data-theme="colorful"] #view-home .jobs-result-content b {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] #view-home .jobs-panel-heading p,
+html[data-theme="colorful"] #view-home .jobs-results-heading small,
+html[data-theme="colorful"] #view-home .jobs-results-heading>span,
+html[data-theme="colorful"] #view-home .jobs-empty-state>p,
+html[data-theme="colorful"] #view-home .jobs-result-content small,
+html[data-theme="colorful"] #view-home .jobs-result-arrow,
+html[data-theme="colorful"] #view-home .jobs-result-poster b,
+html[data-theme="colorful"] #view-home .jobs-result-poster time {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] #view-home .jobs-search,
+html[data-theme="colorful"] #view-home .jobs-search input,
+html[data-theme="colorful"] #view-home .jobs-category-list button,
+html[data-theme="colorful"] #view-home .jobs-subcategory-list button,
+html[data-theme="colorful"] #view-home .jobs-results-heading select,
+html[data-theme="colorful"] #view-home .jobs-result-card {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #view-home .jobs-search input::placeholder {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] #view-home .jobs-category-list button:hover,
+html[data-theme="colorful"] #view-home .jobs-category-list button.is-active,
+html[data-theme="colorful"] #view-home .jobs-subcategory-list button.is-active,
+html[data-theme="colorful"] #view-home .jobs-result-card:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+  border-color: var(--theme-accent);
+}
+html[data-theme="colorful"] #view-home .jobs-panel-icon,
+html[data-theme="colorful"] #view-home .jobs-result-image {
+  background: var(--theme-surface-soft);
+  color: var(--theme-accent-strong);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #view-home .jobs-category-list {
+  scrollbar-color: var(--theme-border) transparent;
+}
+
+/* Home hero/banner copy and controls */
+html[data-theme="colorful"] .home-hero-copy {
+  color: var(--theme-heading);
+  background: linear-gradient(90deg,rgba(255,255,255,.96),rgba(255,255,255,.84) 52%,rgba(255,255,255,.08));
+}
+html[data-theme="colorful"] .home-hero-copy h1,
+html[data-theme="colorful"] .home-hero-copy p,
+html[data-theme="colorful"] .home-hero-small {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .home-hero-copy>span,
+html[data-theme="colorful"] .home-hero-small small {
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .home-hero-small:after {
+  background: linear-gradient(90deg,rgba(255,255,255,.94),rgba(255,255,255,.68) 62%,rgba(255,255,255,.08));
+}
+html[data-theme="colorful"] .home-hero-arrow {
+  border-color: var(--theme-border);
+  background: rgba(255,255,255,.9);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .home-hero-arrow:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .home-hero-dots button {
+  background: rgba(81,69,229,.25);
+}
+html[data-theme="colorful"] .home-hero-dots button.is-active {
+  background: var(--theme-accent-strong);
+}
+
+/* Product image lightbox */
+html[data-theme="colorful"] .product-lightbox {
+  background: rgba(20,28,52,.82);
+  backdrop-filter: blur(14px);
+}
+html[data-theme="colorful"] .product-lightbox-close,
+html[data-theme="colorful"] .product-lightbox-nav {
+  border-color: rgba(255,255,255,.58);
+  background: rgba(255,255,255,.94);
+  color: var(--theme-accent-strong);
+  box-shadow: 0 8px 24px rgba(15,23,42,.18);
+}
+html[data-theme="colorful"] .product-lightbox-count {
+  padding: 7px 12px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 999px;
+  background: rgba(255,255,255,.94);
+  color: var(--theme-heading);
+}
+
+/* Listing type chooser, job/property forms, location picker and image album */
+html[data-theme="colorful"] .listing-type-option,
+html[data-theme="colorful"] .cambodia-location-picker,
+html[data-theme="colorful"] .listing-image-album {
+  color: var(--theme-text);
+}
+html[data-theme="colorful"] .listing-type-option {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  box-shadow: 0 6px 20px rgba(49,65,120,.06);
+}
+html[data-theme="colorful"] .listing-type-option:hover {
+  border-color: var(--theme-accent);
+  background: var(--theme-surface-raised);
+}
+html[data-theme="colorful"] .listing-type-option b {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .listing-type-option small {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] .listing-type-option>span {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .cambodia-location-picker select,
+html[data-theme="colorful"] .cambodia-location-picker input:not([type="hidden"]),
+html[data-theme="colorful"] .listing-type-box .field,
+html[data-theme="colorful"] #jobFormModal .field,
+html[data-theme="colorful"] #propertyFormModal .field {
+  background: var(--theme-control);
+  color: var(--theme-control-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .cambodia-location-picker select:focus,
+html[data-theme="colorful"] #jobFormModal .field:focus,
+html[data-theme="colorful"] #propertyFormModal .field:focus {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px var(--theme-accent-soft);
+}
+html[data-theme="colorful"] .cambodia-location-picker .location-default-option,
+html[data-theme="colorful"] .cambodia-location-picker .location-default-option span,
+html[data-theme="colorful"] .cambodia-location-picker [data-location-summary] {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] .cambodia-location-picker .location-default-option input {
+  accent-color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .product-album-picker,
+html[data-theme="colorful"] .product-album-empty,
+html[data-theme="colorful"] .product-album-item {
+  border-color: var(--theme-border);
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+}
+html[data-theme="colorful"] .product-album-picker:hover {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+}
+html[data-theme="colorful"] .product-album-picker-icon,
+html[data-theme="colorful"] .product-album-item>img {
+  background: var(--theme-surface-soft);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .product-album-add {
+  border-color: var(--theme-border);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .product-album-main-badge {
+  background: var(--theme-accent-strong);
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] .product-album-index,
+html[data-theme="colorful"] .product-album-set-main,
+html[data-theme="colorful"] .product-album-main-label {
+  border-color: var(--theme-border);
+  background: rgba(255,255,255,.94);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .product-album-remove {
+  border-color: #F2B8C3;
+  background: #FFF1F4;
+  color: #B42345;
+}
+html[data-theme="colorful"] .product-album-empty b {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .product-album-empty small,
+html[data-theme="colorful"] .product-album-hint {
+  color: var(--theme-muted);
+}
+
+/* Seller/buyer chat modal: every pane, message, control and hover state */
+html[data-theme="colorful"] #sellerChatModal .seller-chat-shell,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-layout,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-pane,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-pane>div:first-child,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-thread,
+html[data-theme="colorful"] #sellerChatModal #sellerChatMessages,
+html[data-theme="colorful"] #sellerChatModal #sellerChatProductContext,
+html[data-theme="colorful"] #sellerChatModal #sellerChatForm {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-shell {
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme="colorful"] #sellerChatModal>section>header {
+  background: var(--theme-header);
+  color: var(--theme-heading);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #sellerChatModal>section>header b,
+html[data-theme="colorful"] #sellerChatModal #sellerChatHeaderTitle {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] #sellerChatModal>section>header span,
+html[data-theme="colorful"] #sellerChatModal #sellerChatHeaderSubtitle {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-bubble.other,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-product-card,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-location,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-draft-product {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item:hover,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item.active,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item.unread {
+  background: var(--theme-accent-soft);
+  color: var(--theme-heading);
+  border-color: var(--theme-accent);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-bubble.own {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg,var(--theme-accent-strong),var(--theme-brand-mid));
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-bubble.own small,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-bubble.own>div:first-child {
+  color: rgba(255,255,255,.82);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-composer .field,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-composer textarea,
+html[data-theme="colorful"] #sellerChatModal #sellerChatForm input,
+html[data-theme="colorful"] #sellerChatModal #sellerChatForm textarea {
+  background: var(--theme-control);
+  color: var(--theme-control-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-header-icon,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-header-back,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-mute,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-attach {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-header-icon:hover,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-header-back:hover,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-mute:hover,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-attach:hover,
+html[data-theme="colorful"] #sellerChatModal #sellerChatProductContext button:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+  border-color: var(--theme-accent);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-product-info small,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-product-info strong,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-location em,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-draft-meta small,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-draft-meta strong {
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-message-avatar {
+  background: var(--theme-surface-soft);
+  color: var(--theme-muted);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-voice-play,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-bubble.own .seller-chat-voice-play {
+  background: var(--theme-accent-strong);
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-voice-wave i,
+html[data-theme="colorful"] #sellerChatModal .seller-chat-bubble.own .seller-chat-voice-wave i {
+  background: #B9C2D7;
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-voice-wave i.played {
+  background: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] #sellerChatModal .seller-chat-record.is-locked {
+  background: var(--theme-accent-strong);
+}
+
+/* Admin cards, launchers, management popups and Official Shop editor */
+html[data-theme="colorful"] #view-admin .admin-control-card,
+html[data-theme="colorful"] #view-admin .admin-branding-card,
+html[data-theme="colorful"] #view-admin .admin-applications-card,
+html[data-theme="colorful"] #view-admin .admin-official-shop-card,
+html[data-theme="colorful"] #view-admin .admin-management-launcher,
+html[data-theme="colorful"] #view-admin .admin-management-popup>.admin-management-dialog {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme="colorful"] #view-admin .admin-management-popup {
+  background: rgba(30,41,72,.48);
+}
+html[data-theme="colorful"] #view-admin .admin-management-popup .admin-management-popup-close {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #view-admin .admin-management-popup .admin-management-popup-close:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] #view-admin .admin-management-launcher {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+}
+html[data-theme="colorful"] #view-admin .admin-management-launcher>span:last-child,
+html[data-theme="colorful"] #view-admin .admin-applications-heading small,
+html[data-theme="colorful"] #view-admin .admin-official-shop-description,
+html[data-theme="colorful"] #view-admin .admin-official-shop-preview,
+html[data-theme="colorful"] #view-admin .admin-official-shop-modal-header p:last-child {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] #view-admin .admin-branding-card>h2,
+html[data-theme="colorful"] #view-admin .admin-branding-card h3,
+html[data-theme="colorful"] #view-admin .admin-applications-heading h2,
+html[data-theme="colorful"] #view-admin .admin-official-shop-title,
+html[data-theme="colorful"] #view-admin .admin-official-shop-modal-header h2,
+html[data-theme="colorful"] #view-admin .admin-official-shop-id-row strong {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] #view-admin .admin-branding-card .label,
+html[data-theme="colorful"] #view-admin .admin-official-shop-form .label,
+html[data-theme="colorful"] #view-admin .admin-official-shop-field-label {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] #view-admin .admin-branding-card .rounded-2xl.bg-slate-50,
+html[data-theme="colorful"] #view-admin .admin-branding-card .rounded-2xl.bg-white,
+html[data-theme="colorful"] #view-admin .admin-applications-card .rounded-2xl.bg-white,
+html[data-theme="colorful"] #view-admin .admin-official-shop-summary,
+html[data-theme="colorful"] #view-admin .admin-official-shop-id-row,
+html[data-theme="colorful"] #view-admin .admin-official-shop-dialog {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #view-admin .admin-branding-card .field,
+html[data-theme="colorful"] #view-admin .admin-applications-card .field,
+html[data-theme="colorful"] #view-admin .admin-official-shop-form .field,
+html[data-theme="colorful"] #view-admin .admin-management-popup input,
+html[data-theme="colorful"] #view-admin .admin-management-popup select,
+html[data-theme="colorful"] #view-admin .admin-management-popup textarea {
+  background: var(--theme-control);
+  color: var(--theme-control-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #view-admin .admin-official-shop-edit,
+html[data-theme="colorful"] #view-admin .admin-official-shop-view,
+html[data-theme="colorful"] #view-admin .admin-official-shop-reload,
+html[data-theme="colorful"] #view-admin .admin-official-shop-cancel {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #view-admin .admin-official-shop-edit:hover,
+html[data-theme="colorful"] #view-admin .admin-official-shop-view:hover,
+html[data-theme="colorful"] #view-admin .admin-official-shop-reload:hover,
+html[data-theme="colorful"] #view-admin .admin-official-shop-cancel:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+  border-color: var(--theme-accent);
+}
+html[data-theme="colorful"] #view-admin .admin-official-shop-fixed {
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] #view-admin .admin-official-shop-save {
+  border-color: transparent;
+  background: linear-gradient(135deg,var(--theme-accent-strong),var(--theme-brand-mid));
+  color: #FFFFFF;
+}
+html[data-theme="colorful"] #view-admin .admin-official-shop-modal-header,
+html[data-theme="colorful"] #view-admin .admin-official-shop-modal-footer {
+  border-color: var(--theme-border);
+}
+
+/* Maintenance screen: replace the inherited dark glass treatment in Colorful. */
+html[data-theme="colorful"] .maintenance-overlay {
+  background:
+    radial-gradient(circle at 15% 15%,rgba(99,91,255,.16),transparent 34%),
+    radial-gradient(circle at 88% 82%,rgba(244,114,182,.13),transparent 32%),
+    linear-gradient(135deg,#EEF1FF 0%,#FFFFFF 52%,#FFF2F8 100%);
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .maintenance-glass-card {
+  border-color: var(--theme-border);
+  background: rgba(255,255,255,.88);
+  color: var(--theme-text);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme="colorful"] .maintenance-gear-wrap {
+  border-color: var(--theme-border);
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .maintenance-eyebrow,
+html[data-theme="colorful"] .maintenance-english,
+html[data-theme="colorful"] .maintenance-message,
+html[data-theme="colorful"] .maintenance-glass-card h1 {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .maintenance-glass-card .text-white\/80,
+html[data-theme="colorful"] .maintenance-glass-card a {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] .maintenance-glass-card a:hover {
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .maintenance-progress {
+  background: var(--theme-surface-soft);
+}
+html[data-theme="colorful"] .maintenance-progress span {
+  background: linear-gradient(90deg,var(--theme-accent-strong),#B56BD8);
+}
+
+/* YouTube/Shorts popup shell and custom controls; keep the video canvas black. */
+html[data-theme="colorful"] .home-shorts-popup {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme="colorful"] .home-shorts-popup::backdrop {
+  background: rgba(30,41,72,.48);
+}
+html[data-theme="colorful"] .home-shorts-popup-head {
+  background: var(--theme-surface);
+  color: var(--theme-heading);
+  border-bottom: 1px solid var(--theme-border);
+}
+html[data-theme="colorful"] .home-shorts-popup-head strong,
+html[data-theme="colorful"] .home-shorts-popup-meta,
+html[data-theme="colorful"] .home-shorts-popup-context {
+  color: var(--theme-text);
+}
+html[data-theme="colorful"] .home-shorts-popup-head button,
+html[data-theme="colorful"] #homeShortsPopup .home-shorts-popup-head>button,
+html[data-theme="colorful"] #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close {
+  border-color: var(--theme-border);
+  background: var(--theme-surface-raised);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .home-shorts-popup-head button:hover,
+html[data-theme="colorful"] #homeShortsPopup .home-shorts-popup-head>button:hover,
+html[data-theme="colorful"] #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close:hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .custom-youtube-controls {
+  background: linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,244,255,.99));
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .custom-youtube-progress-row,
+html[data-theme="colorful"] .custom-youtube-control-row button,
+html[data-theme="colorful"] .custom-youtube-settings label {
+  color: var(--theme-text);
+}
+html[data-theme="colorful"] .custom-youtube-control-row button:hover,
+html[data-theme="colorful"] .custom-youtube-control-row button.is-active {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .custom-youtube-seek,
+html[data-theme="colorful"] .custom-youtube-volume {
+  accent-color: var(--theme-accent-strong);
+}
+html[data-theme="colorful"] .custom-youtube-settings {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme="colorful"] .custom-youtube-settings select {
+  border-color: var(--theme-border);
+  background: var(--theme-control);
+  color: var(--theme-control-text);
+}
+
+/* Telegram login panel wrapper follows the same Colorful surface tokens. */
+html[data-theme="colorful"] #telegramLoginWidgetWrap,
+html[data-theme="colorful"] .telegram-widget-panel {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+}
+html[data-theme="colorful"] #telegramLoginWidgetWrap .telegram-login-label,
+html[data-theme="colorful"] .telegram-widget-panel>p {
+  color: var(--theme-muted);
+}
+
