@@ -25,6 +25,7 @@ html[data-theme="dark"] {
   --theme-success: #4ADE80;
   --theme-warning: #FBBF24;
   --theme-danger: #FB7185;
+  --theme-on-accent: #101822;
 }
 html[data-theme="colorful"] {
   color-scheme: light;
@@ -36,7 +37,7 @@ html[data-theme="colorful"] {
   --theme-surface-soft: #E9ECFF;
   --theme-text: #35415C;
   --theme-heading: #202A45;
-  --theme-muted: #596780;
+  --theme-muted: #5B6985;
   --theme-border: #DFE4F2;
   --theme-accent: #5145E5;
   --theme-accent-strong: #4338CA;
@@ -48,6 +49,7 @@ html[data-theme="colorful"] {
   --theme-success: #15803D;
   --theme-warning: #92400E;
   --theme-danger: #B42345;
+  --theme-on-accent: #FFFFFF;
 }
 
 /* One source of truth for the document canvas and native browser controls. */
@@ -232,7 +234,7 @@ html[data-theme] textarea:focus-visible {
 html[data-theme] .brand-gradient,
 html[data-theme] #searchBtn {
   background: linear-gradient(135deg,var(--theme-accent-strong),color-mix(in srgb,var(--theme-accent-strong) 82%,#101822));
-  color: #FFFFFF;
+  color: var(--theme-on-accent);
 }
 
 /* Theme selector: compact and independent of the existing header actions */
@@ -1074,11 +1076,11 @@ html[data-theme="colorful"] .maintenance-admin-pill {
 :root,
 html[data-theme="dark"] {
   --theme-loading-background: radial-gradient(circle at 50% 0%, #2A475E 0%, #1B2838 55%, #171A21 100%);
-  --theme-loading-text: #9FB2C3;
+  --theme-loading-text: var(--theme-muted);
 }
 html[data-theme="colorful"] {
   --theme-loading-background: radial-gradient(circle at 50% 0%, #E4E8FF 0%, #F1F3FF 55%, #F6F7FC 100%);
-  --theme-loading-text: #74809A;
+  --theme-loading-text: var(--theme-muted);
 }
 html[data-theme] #telegramLoginWidgetWrap {
   background: var(--theme-surface);
@@ -1712,4 +1714,92 @@ html[data-theme] .home-category-cell {
 
 #marketplaceTaxonomyDock {
   display: contents;
+}
+
+
+/* Semantic Tailwind bridge: keep legacy utility markup theme-aware in both modes. */
+html[data-theme] :is(.bg-white,.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-gray-50,.bg-gray-100,.bg-emerald-50,.bg-indigo-50,.bg-blue-50,.bg-stone-50) {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+html[data-theme] :is(.bg-slate-50,.bg-slate-100,.bg-slate-200,.bg-emerald-50,.bg-indigo-50,.bg-blue-50,.bg-stone-50) {
+  background-color: var(--theme-surface-raised);
+}
+html[data-theme] :is(.text-slate-900,.text-slate-800,.text-slate-700,.text-gray-900,.text-gray-800) { color: var(--theme-heading); }
+html[data-theme] :is(.text-slate-600,.text-slate-500,.text-slate-400,.text-gray-600,.text-gray-500,.text-gray-400) { color: var(--theme-muted); }
+html[data-theme] :is(.text-slate-300,.text-slate-200) { color: var(--theme-text); }
+html[data-theme] :is(.text-emerald-900,.text-emerald-800,.text-emerald-700,.text-emerald-600,.text-emerald-500,.text-emerald-400) { color: var(--theme-accent); }
+html[data-theme] :is(.border-slate-50,.border-slate-100,.border-slate-200,.border-slate-300,.border-gray-100,.border-gray-200,.border-emerald-100,.border-white) { border-color: var(--theme-border); }
+html[data-theme] .soft-shadow { box-shadow: var(--theme-shadow); }
+html[data-theme] .theme-accent-text { color: var(--theme-accent); }
+html[data-theme] .theme-accent-hover:hover { color: var(--theme-accent); }
+html[data-theme] .theme-control-bg { background-color: var(--theme-control); }
+html[data-theme] .theme-border-color { border-color: var(--theme-border); }
+html[data-theme] .theme-surface-soft-bg { background-color: var(--theme-surface-soft); }
+html[data-theme] .theme-text-color { color: var(--theme-text); }
+
+/* Shared component surfaces and semantic states across Dark and Colorful. */
+html[data-theme] :is(.jobs-panel,.jobs-empty-state,.jobs-result-card,.home-sidebar,.store-filter-group,.modal-box,.listing-type-option,.cambodia-location-picker,.listing-image-album,.seller-kpi,.seller-kpi-card) {
+  border-color: var(--theme-border);
+  color: var(--theme-text);
+  background-color: var(--theme-surface);
+}
+html[data-theme] :is(.jobs-panel-heading h2,.jobs-filter-heading b,.jobs-results-heading b,.jobs-result-content b,.listing-type-option b,.seller-kpi strong,.seller-kpi-card strong) { color: var(--theme-heading); }
+html[data-theme] :is(.jobs-panel-heading p,.jobs-results-heading small,.jobs-empty-state p,.jobs-result-content small,.listing-type-option small,.seller-kpi small,.seller-kpi-card small) { color: var(--theme-muted); }
+html[data-theme] :is(.jobs-search,.jobs-category-list button,.jobs-subcategory-list button,.jobs-results-heading select,.listing-type-option .field,.cambodia-location-picker .field) {
+  background: var(--theme-control);
+  color: var(--theme-control-text);
+  border-color: var(--theme-border);
+}
+html[data-theme] :is(.store-filter-link:hover,.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active) {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
+}
+html[data-theme] .category-page-heading {
+  background: linear-gradient(110deg,var(--theme-surface-raised),var(--theme-surface));
+  border-color: var(--theme-border);
+  color: var(--theme-heading);
+}
+html[data-theme] .category-page-heading p,
+html[data-theme] .category-page-breadcrumb { color: var(--theme-muted); }
+html[data-theme] .category-page-breadcrumb button { color: var(--theme-accent); }
+html[data-theme] .category-page-breadcrumb button[aria-current="page"] { color: var(--theme-heading); font-weight: 700; }
+html[data-theme] .category-result-count { color: var(--theme-muted); font-size: 12px; }
+html[data-theme] .category-not-found {
+  border: 1px solid var(--theme-border);
+  border-radius: 14px;
+  padding: 24px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+}
+html[data-theme] .category-tree-children {
+  display: grid;
+  gap: 3px;
+  margin: 3px 0 8px 12px;
+  padding-left: 10px;
+  border-left: 1px solid var(--theme-border);
+}
+html[data-theme] .category-tree-children button {
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--theme-muted);
+  text-align: left;
+  font-size: 12px;
+}
+html[data-theme] .category-tree-children button:hover,
+html[data-theme] .category-tree-children button.active {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+html[lang="km"] body { font-family: "Kantumruy Pro","Noto Sans Khmer",sans-serif; }
+html[lang="km"] [class~="text-[9px]"],
+html[lang="km"] [class~="text-[9.5px]"],
+html[lang="km"] [class~="text-[10px]"],
+html[lang="km"] [class~="text-[11px]"] { font-size: 12px; }
+@media (max-width: 700px) {
+  .theme-toggle { display: inline-flex; width: 36px; min-width: 36px; min-height: 36px; visibility: visible; opacity: 1; }
 }
