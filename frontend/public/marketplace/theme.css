@@ -839,11 +839,11 @@ html[data-theme="colorful"] .hero-admin-preview-empty {
 }
 html[data-theme="colorful"] .hero-image-placeholder,
 html[data-theme="colorful"] .hero-image-monogram {
-  color: #5148C9;
+  color: var(--theme-accent-strong);
 }
 html[data-theme="colorful"] .hero-image-caption {
   border-color: rgba(255,255,255,.7);
-  background: rgba(65,59,150,.78);
+  background: color-mix(in srgb, var(--theme-accent-strong) 78%, transparent);
   color: #FFFFFF;
 }
 html[data-theme="colorful"] .hero-admin-preview {
@@ -913,7 +913,7 @@ html[data-theme="colorful"] .product-seller-verified {
 }
 html[data-theme="colorful"] .product-buy-primary,
 html[data-theme="colorful"] .product-mobile-actions button.brand-gradient {
-  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: #FFFFFF;
 }
 html[data-theme="colorful"] .product-mobile-actions {
@@ -961,7 +961,7 @@ html[data-theme="colorful"] .seller-action-button.is-complete {
 }
 html[data-theme="colorful"] .seller-add-button,
 html[data-theme="colorful"] .seller-primary-action {
-  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: #FFFFFF;
 }
 
@@ -1060,7 +1060,7 @@ html[data-theme="colorful"] .mobile-market-item.active {
   color: var(--theme-accent-strong);
 }
 html[data-theme="colorful"] .mobile-market-post span {
-  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: #FFFFFF;
 }
 html[data-theme="colorful"] .maintenance-admin-pill {
