@@ -215,6 +215,12 @@
       </div>
     </div>
 
+
+    <nav class="home-top-nav" aria-label="Main navigation">
+      <div class="shell home-top-nav-inner">
+        <button type="button" data-category="all" class="is-active">Home</button><button type="button" data-category="all">Shop</button><button type="button" data-category="appliances">Appliances</button><button type="button" data-category="beauty">Beauty</button><button type="button" data-category="home-living">Home Living</button><button type="button" data-category="mens-wear">Men's Wear</button><button type="button" data-category="kids-care">Kids Care</button><button type="button" data-category="women-shoes">Women Shoes</button><button type="button" data-category="all">About Us</button><button type="button" data-category="all">Contact Us</button>
+      </div>
+    </nav>
   </header>
 
   <!-- ========================================================================
@@ -223,6 +229,46 @@
   <main class="bottom-pad">
     <!-- 1. HOME VIEW -->
     <section class="view" id="view-home">
+
+      <section class="home-top-sections shell" aria-label="Marketplace highlights">
+        <section class="home-hero-grid" aria-label="Featured banners">
+          <div class="home-hero-carousel" id="homeTopCarousel">
+            <div class="home-hero-slide is-active"><img src="./banner-placeholder-1.svg" alt="Featured promotion placeholder"><div class="home-hero-copy"><span>7INONE MARKETPLACE</span><h1>Discover something<br>you’ll love.</h1><p>Explore trusted shops and great finds.</p></div></div>
+            <div class="home-hero-slide"><img src="./banner-placeholder-2.svg" alt="New arrivals placeholder"><div class="home-hero-copy"><span>NEW ARRIVALS</span><h1>Find your next<br>favorite thing.</h1><p>Browse new products from local sellers.</p></div></div>
+            <div class="home-hero-slide"><img src="./banner-placeholder-3.svg" alt="Special offers placeholder"><div class="home-hero-copy"><span>7INONE PICKS</span><h1>Good finds.<br>One marketplace.</h1><p>Shop across categories in one place.</p></div></div>
+            <button type="button" class="home-hero-arrow prev" data-hero-step="-1" aria-label="Previous banner">‹</button><button type="button" class="home-hero-arrow next" data-hero-step="1" aria-label="Next banner">›</button>
+            <div class="home-hero-dots"><button type="button" data-hero-go="0" class="is-active" aria-label="Banner 1"></button><button type="button" data-hero-go="1" aria-label="Banner 2"></button><button type="button" data-hero-go="2" aria-label="Banner 3"></button></div>
+          </div>
+          <div class="home-hero-side">
+            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-2.svg" alt="Shop new arrivals placeholder"><span><small>EXPLORE MORE</small><b>New arrivals</b></span></a>
+            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-3.svg" alt="Featured deals placeholder"><span><small>7INONE PICKS</small><b>Featured finds</b></span></a>
+          </div>
+        </section>
+        <nav class="home-quick-links" aria-label="Quick links">
+          <button type="button" data-category="all"><span>♡</span><b>Favorite Deals</b></button><button type="button" data-category="all"><span>▣</span><b>Brand Store</b></button><button type="button" data-category="all"><span>◷</span><b>Limited Offers</b></button><button type="button" data-category="beverages"><span>♧</span><b>Grocery Mart</b></button><button type="button" data-category="all"><span>⌘</span><b>By Platform</b></button><button type="button" data-category="fashion"><span>✧</span><b>Style 25% Off</b></button><button type="button" data-category="all"><span>♧</span><b>Delivery &amp; Coupons</b></button><button type="button" data-category="all"><span>★</span><b>Special Offers</b></button>
+        </nav>
+        <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid"><button type="button" class="home-category-cell" data-category="beauty" aria-label="Browse Beauty"><span class="home-category-image" aria-hidden="true">✨</span><span class="home-category-name">Beauty</span></button>
+<button type="button" class="home-category-cell" data-category="computer" aria-label="Browse Computer"><span class="home-category-image" aria-hidden="true">💻</span><span class="home-category-name">Computer</span></button>
+<button type="button" class="home-category-cell" data-category="beverages" aria-label="Browse Beverages"><span class="home-category-image" aria-hidden="true">🥤</span><span class="home-category-name">Beverages</span></button>
+<button type="button" class="home-category-cell" data-category="healthcare" aria-label="Browse Healthcare"><span class="home-category-image" aria-hidden="true">🩺</span><span class="home-category-name">Healthcare</span></button>
+<button type="button" class="home-category-cell" data-category="helmet" aria-label="Browse Helmet"><span class="home-category-image" aria-hidden="true">⛑️</span><span class="home-category-name">Helmet</span></button>
+<button type="button" class="home-category-cell" data-category="home-living" aria-label="Browse Home Living"><span class="home-category-image" aria-hidden="true">🛋️</span><span class="home-category-name">Home Living</span></button>
+<button type="button" class="home-category-cell" data-category="appliances" aria-label="Browse Appliances"><span class="home-category-image" aria-hidden="true">🧺</span><span class="home-category-name">Appliances</span></button>
+<button type="button" class="home-category-cell" data-category="kids-care" aria-label="Browse Kids Care"><span class="home-category-image" aria-hidden="true">🧸</span><span class="home-category-name">Kids Care</span></button>
+<button type="button" class="home-category-cell" data-category="kids-fashion" aria-label="Browse Kids Fashion"><span class="home-category-image" aria-hidden="true">👕</span><span class="home-category-name">Kids Fashion</span></button>
+<button type="button" class="home-category-cell" data-category="men-shoes" aria-label="Browse Men Shoes"><span class="home-category-image" aria-hidden="true">👟</span><span class="home-category-name">Men Shoes</span></button>
+<button type="button" class="home-category-cell" data-category="guitar" aria-label="Browse Guitar"><span class="home-category-image" aria-hidden="true">🎸</span><span class="home-category-name">Guitar</span></button>
+<button type="button" class="home-category-cell" data-category="mens-bag" aria-label="Browse Men's Bag"><span class="home-category-image" aria-hidden="true">🎒</span><span class="home-category-name">Men's Bag</span></button>
+<button type="button" class="home-category-cell" data-category="mens-wear" aria-label="Browse Men's Wear"><span class="home-category-image" aria-hidden="true">👔</span><span class="home-category-name">Men's Wear</span></button>
+<button type="button" class="home-category-cell" data-category="games" aria-label="Browse Games"><span class="home-category-image" aria-hidden="true">🎮</span><span class="home-category-name">Games</span></button>
+<button type="button" class="home-category-cell" data-category="sunglasses" aria-label="Browse Sunglasses"><span class="home-category-image" aria-hidden="true">🕶️</span><span class="home-category-name">Sunglasses</span></button>
+<button type="button" class="home-category-cell" data-category="video-games" aria-label="Browse Video Games"><span class="home-category-image" aria-hidden="true">🕹️</span><span class="home-category-name">Video Games</span></button>
+<button type="button" class="home-category-cell" data-category="watches" aria-label="Browse Watches"><span class="home-category-image" aria-hidden="true">⌚</span><span class="home-category-name">Watches</span></button>
+<button type="button" class="home-category-cell" data-category="women" aria-label="Browse Women"><span class="home-category-image" aria-hidden="true">👗</span><span class="home-category-name">Women</span></button>
+<button type="button" class="home-category-cell" data-category="women-shoes" aria-label="Browse Women Shoes"><span class="home-category-image" aria-hidden="true">👠</span><span class="home-category-name">Women Shoes</span></button>
+<button type="button" class="home-category-cell" data-category="womens-bag" aria-label="Browse Women's Bag"><span class="home-category-image" aria-hidden="true">👜</span><span class="home-category-name">Women's Bag</span></button></div></section>
+      </section>
+
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
