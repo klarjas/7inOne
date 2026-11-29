@@ -22,26 +22,32 @@ html[data-theme="dark"] {
   --theme-control: #101822;
   --theme-control-text: #EAF5FC;
   --theme-shadow: 0 12px 32px rgba(0,0,0,.24);
+  --theme-success: #4ADE80;
+  --theme-warning: #FBBF24;
+  --theme-danger: #FB7185;
 }
 html[data-theme="colorful"] {
   color-scheme: light;
-  --theme-page: #F5F7FF;
+  --theme-page: #F6F7FC;
   --theme-header: #FFFFFF;
   --theme-surface: #FFFFFF;
-  --theme-product-card: #EEF1FF;
-  --theme-surface-raised: #F0F4FF;
-  --theme-surface-soft: #E9EEFF;
-  --theme-text: #34415C;
-  --theme-heading: #18233D;
-  --theme-muted: #71809B;
-  --theme-border: #DCE3F5;
-  --theme-accent: #635BFF;
-  --theme-accent-strong: #5145E5;
-  --theme-brand-mid: #8179EE;
-  --theme-accent-soft: rgba(99,91,255,.10);
+  --theme-product-card: #FFFFFF;
+  --theme-surface-raised: #F1F3FF;
+  --theme-surface-soft: #E9ECFF;
+  --theme-text: #35415C;
+  --theme-heading: #202A45;
+  --theme-muted: #596780;
+  --theme-border: #DFE4F2;
+  --theme-accent: #5145E5;
+  --theme-accent-strong: #4338CA;
+  --theme-brand-mid: #3730A3;
+  --theme-accent-soft: rgba(81,69,229,.10);
   --theme-control: #FFFFFF;
-  --theme-control-text: #263451;
-  --theme-shadow: 0 12px 32px rgba(49,65,120,.10);
+  --theme-control-text: #293550;
+  --theme-shadow: 0 10px 28px rgba(46,56,105,.08);
+  --theme-success: #15803D;
+  --theme-warning: #92400E;
+  --theme-danger: #B42345;
 }
 
 /* One source of truth for the document canvas and native browser controls. */
@@ -347,7 +353,7 @@ html[data-theme] #view-home #productGrid .cd .hv {
   color: var(--theme-muted);
 }
 html[data-theme] #view-home #productGrid .cd .hv.saved {
-  color: #F43F5E;
+  color: var(--theme-danger);
 }
 
 html[data-theme] #view-home #emptyHome,
@@ -637,9 +643,9 @@ html[data-theme] #view-product .product-stock-badge {
   border-color: var(--theme-border);
 }
 html[data-theme] #view-product .product-stock-badge.is-out {
-  color: #F07878;
-  background: rgba(240,120,120,.12);
-  border-color: rgba(240,120,120,.4);
+  color: var(--theme-danger);
+  background: color-mix(in srgb, var(--theme-danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--theme-danger) 40%, transparent);
 }
 html[data-theme] #view-product .product-variant-options button:disabled {
   color: var(--theme-muted);
@@ -687,9 +693,9 @@ html[data-theme] #view-product .product-review-star-picker button {
 }
 html[data-theme] #view-product .product-review-star-picker button.active,
 html[data-theme] #view-product .product-review-star-picker button.preview {
-  background: rgba(217,154,24,.14);
-  border-color: #D99A18;
-  color: #D99A18;
+  background: color-mix(in srgb, var(--theme-warning) 14%, transparent);
+  border-color: var(--theme-warning);
+  color: var(--theme-warning);
 }
 html[data-theme] #view-product .product-review-form .field::placeholder {
   color: var(--theme-muted);
@@ -721,22 +727,6 @@ html[data-theme] #view-product .product-detail-skeleton-page .skeleton::after {
 /* Site-wide Colorful theme reconciliation.
    Keep legacy component geometry and behavior; centralize their colors here. */
 html[data-theme="colorful"] {
-  --theme-page: #F6F7FC;
-  --theme-header: #FFFFFF;
-  --theme-surface: #FFFFFF;
-  --theme-product-card: #FFFFFF;
-  --theme-surface-raised: #F1F3FF;
-  --theme-surface-soft: #E9ECFF;
-  --theme-text: #35415C;
-  --theme-heading: #202A45;
-  --theme-muted: #74809A;
-  --theme-border: #DFE4F2;
-  --theme-accent: #625BDB;
-  --theme-accent-strong: #4F46C8;
-  --theme-accent-soft: rgba(98,91,219,.10);
-  --theme-control: #FFFFFF;
-  --theme-control-text: #293550;
-  --theme-shadow: 0 10px 28px rgba(46,56,105,.08);
   --theme-layout-shell: transparent;
   --theme-product-section: transparent;
 }
@@ -809,7 +799,7 @@ html[data-theme="colorful"] .hero-copy-card {
   border-color: rgba(98,91,219,.18);
   background:
     radial-gradient(circle at 88% 10%, rgba(255,255,255,.25), transparent 34%),
-    linear-gradient(145deg, #5148C9 0%, #7068E8 55%, #8A80ED 100%);
+    linear-gradient(145deg, var(--theme-accent-strong) 0%, var(--theme-accent) 55%, var(--theme-brand-mid) 100%);
   color: #FFFFFF;
   box-shadow: 0 20px 48px rgba(81,72,201,.16);
 }
@@ -829,14 +819,14 @@ html[data-theme="colorful"] .hero-copy-card .hero-tags .tag-btn {
 }
 html[data-theme="colorful"] .hero-copy-card .hero-live-dot,
 html[data-theme="colorful"] .hero-copy-card .hero-trust-points i {
-  color: #FFE08A;
-  background-color: #FFE08A;
+  color: var(--theme-warning);
+  background-color: var(--theme-warning);
 }
 html[data-theme="colorful"] .hero-primary-action,
 html[data-theme="colorful"] #view-seller .brand-gradient,
 html[data-theme="colorful"] #view-admin .brand-gradient {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: #FFFFFF;
 }
 html[data-theme="colorful"] .hero-image-tile,
@@ -845,20 +835,20 @@ html[data-theme="colorful"] .hero-image-tertiary,
 html[data-theme="colorful"] .hero-tile,
 html[data-theme="colorful"] .hero-admin-preview-empty {
   background: linear-gradient(145deg, #E8E9FF, #FCE7F3 58%, #FFF1D6);
-  color: #5148C9;
+  color: var(--theme-accent-strong);
 }
 html[data-theme="colorful"] .hero-image-placeholder,
 html[data-theme="colorful"] .hero-image-monogram {
-  color: #5148C9;
+  color: var(--theme-accent-strong);
 }
 html[data-theme="colorful"] .hero-image-caption {
   border-color: rgba(255,255,255,.7);
-  background: rgba(65,59,150,.78);
+  background: color-mix(in srgb, var(--theme-accent-strong) 78%, transparent);
   color: #FFFFFF;
 }
 html[data-theme="colorful"] .hero-admin-preview {
   border-color: var(--theme-border);
-  background: linear-gradient(135deg, #5148C9, #8A80ED);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
 }
 
 /* Product listings and detail content */
@@ -872,7 +862,7 @@ html[data-theme="colorful"] #view-home #productGrid .cd {
 }
 html[data-theme="colorful"] .product-card:hover,
 html[data-theme="colorful"] .cd:hover {
-  border-color: #C7C9F4;
+  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-border));
   box-shadow: 0 14px 30px rgba(72,67,160,.11);
 }
 html[data-theme="colorful"] .product-card .text-indigo-500,
@@ -923,7 +913,7 @@ html[data-theme="colorful"] .product-seller-verified {
 }
 html[data-theme="colorful"] .product-buy-primary,
 html[data-theme="colorful"] .product-mobile-actions button.brand-gradient {
-  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: #FFFFFF;
 }
 html[data-theme="colorful"] .product-mobile-actions {
@@ -971,7 +961,7 @@ html[data-theme="colorful"] .seller-action-button.is-complete {
 }
 html[data-theme="colorful"] .seller-add-button,
 html[data-theme="colorful"] .seller-primary-action {
-  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: #FFFFFF;
 }
 
@@ -1070,7 +1060,7 @@ html[data-theme="colorful"] .mobile-market-item.active {
   color: var(--theme-accent-strong);
 }
 html[data-theme="colorful"] .mobile-market-post span {
-  background: linear-gradient(135deg, var(--theme-accent-strong), #8179EE);
+  background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: #FFFFFF;
 }
 html[data-theme="colorful"] .maintenance-admin-pill {
@@ -1317,9 +1307,9 @@ html[data-theme="colorful"] .product-album-main-label {
   color: var(--theme-accent-strong);
 }
 html[data-theme="colorful"] .product-album-remove {
-  border-color: #F2B8C3;
-  background: #FFF1F4;
-  color: #B42345;
+  border-color: color-mix(in srgb, var(--theme-danger) 35%, var(--theme-border));
+  background: color-mix(in srgb, var(--theme-danger) 8%, var(--theme-surface));
+  color: var(--theme-danger);
 }
 html[data-theme="colorful"] .product-album-empty b {
   color: var(--theme-heading);
@@ -1569,7 +1559,7 @@ html[data-theme="colorful"] .maintenance-progress {
   background: var(--theme-surface-soft);
 }
 html[data-theme="colorful"] .maintenance-progress span {
-  background: linear-gradient(90deg,var(--theme-accent-strong),#B56BD8);
+  background: linear-gradient(90deg,var(--theme-accent-strong),var(--theme-brand-mid));
 }
 
 /* YouTube/Shorts popup shell and custom controls; keep the video canvas black. */
