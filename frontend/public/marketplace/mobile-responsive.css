@@ -389,3 +389,13 @@
     min-height: 300px;
   }
 }
+
+
+@media(max-width:700px){
+.home-top-nav-inner{width:100%;padding:0 13px;gap:22px}.home-top-nav button{font-size:11px}
+.home-top-sections{width:100%;gap:10px;padding:10px 11px 15px}.home-hero-grid{display:block}.home-hero-carousel{height:210px;border-radius:13px}.home-hero-side{display:none}.home-hero-copy{padding:22px 34px}.home-hero-copy h1{font-size:25px}.home-hero-copy p{font-size:10px}
+.home-quick-links{justify-content:flex-start;gap:13px;padding:11px 12px;border-radius:12px}.home-quick-links button{flex:0 0 82px}.home-quick-links button>span{width:38px;height:38px}.home-quick-links button b{font-size:9px}
+.home-categories-card{border-radius:12px}.home-categories-card h2{padding:12px 13px 10px;font-size:11px}.home-categories-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-category-cell{min-height:112px;padding:10px 4px;gap:7px}.home-category-cell:nth-child(5n){border-right:1px solid rgba(42,71,94,.75)}.home-category-cell:nth-child(3n){border-right:0}.home-category-image{width:58px;height:58px;flex-basis:58px;font-size:26px}.home-category-name{font-size:10px}
+}
+
