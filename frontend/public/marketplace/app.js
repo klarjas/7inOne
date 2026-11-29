@@ -1369,7 +1369,7 @@ function showView(name, options = {}) {
   }
 
   closeDropdowns();
-  if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: name === 'store' ? 'instant' : 'smooth' });
 
   const tasks = [];
   if (!options.deferLoad) {
@@ -3135,7 +3135,7 @@ async function openStorefront(vendorId, options = {}) {
   Object.assign(state, {
     currentStoreId: storeId, currentStoreCategory: 'all', currentStoreSubcategory: 'all', currentStoreSearch: '',
     currentStoreProducts: [], currentStoreCategoryData: [], currentStorePage: 1, currentStoreLimit: 50,
-    currentStoreTotal: 0, currentStoreLoading: true, currentStoreSkeletonVisible: false, currentStoreLoadError: false,
+    currentStoreTotal: 0, currentStoreLoading: true, currentStoreSkeletonVisible: true, currentStoreLoadError: false,
     currentStoreMoreLoading: false, currentStoreMoreError: false
   });
   try {
@@ -3143,11 +3143,6 @@ async function openStorefront(vendorId, options = {}) {
     sessionStorage.setItem('ecomstore.activeView', 'store');
     await showView('store', { preserveScroll: Boolean(options.preserveScroll) });
     if (!isCurrent()) return false;
-    const cancelSkeleton = scheduleSkeleton(() => {
-      if (!isCurrent() || !state.currentStoreLoading) return;
-      state.currentStoreSkeletonVisible = true;
-      renderStorefront();
-    });
     const [result, catalogue, taxonomy] = await Promise.all([
       api('/api/vendors/' + encodeURIComponent(storeId) + '/ratings').catch(error => {
         console.warn('Could not load storefront ratings:', error.message);
@@ -3156,8 +3151,7 @@ async function openStorefront(vendorId, options = {}) {
       api('/api/products?page=1&limit=' + state.currentStoreLimit + '&vendor_id=' + encodeURIComponent(storeId) + '&include_out_of_stock=true'),
       api('/api/vendors/' + encodeURIComponent(storeId) + '/categories').catch(() => ({ data: [] }))
     ]);
-    if (!isCurrent()) { cancelSkeleton(); return false; }
-    cancelSkeleton();
+    if (!isCurrent()) return false;
     state.currentStoreSkeletonVisible = false;
     state.currentStoreData = result.data || null;
     state.currentStoreProducts = catalogue.data || [];
