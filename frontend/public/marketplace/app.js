@@ -1365,7 +1365,7 @@ function showView(name, options = {}) {
 
   document.documentElement.dataset.initialView = name;
   const routeHash = name === 'category'
-    ? categoryRoute(state.activeCategory, state.activeCategory === 'property' ? state.activePropertyType : state.activeSubcategory)
+    ? categoryRoute(state.activeCategory, state.activeSubcategory)
     : name === 'product'
     ? (state.currentProduct?.listing_type && ['job', 'real_estate'].includes(state.currentProduct.listing_type)
       ? 'product/' + encodeURIComponent(state.currentProduct.listing_type) + '/' + encodeURIComponent(state.currentProduct.id)
@@ -2335,7 +2335,7 @@ function renderCategoryPage(category) {
  if(!root) return;
  const meta=MARKETPLACE_TAXONOMY[category];
  if(!meta) return;
- const selected=category==='property' ? resolveMarketplaceSubcategory(category,state.activePropertyType) : resolveMarketplaceSubcategory(category,state.activeSubcategory);
+ const selected=resolveMarketplaceSubcategory(category,state.activeSubcategory);
  root.hidden=false;
  $('categoryPageTitle').textContent=selected.value==='all'?meta.title:selected.label;
  $('categoryPageBreadcrumb').textContent=meta.title;
@@ -2361,7 +2361,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
  state.activeCategory=category;
- state.activeSubcategory=category==='property'?'all':selected.value;
+ state.activeSubcategory=selected.value;
  state.activePropertyType=category==='property'?selected.value:'all';
  state.activeCondition='all';
  state.activeListingType=category==='property'?'real_estate':'product';
@@ -4061,7 +4061,7 @@ const MARKETPLACE_SUBCATEGORY_SLUGS = {
   fashion: ['mens-clothing','womens-clothing','kids-clothing','shoes','bags','watches-jewelry'],
   furniture: ['bedroom','living-room','kitchen','office','home-decor']
 };
-const PROPERTY_TYPE_LABELS = {
+MARKETPLACE_TAXONOMY.property.types = {
   house_sale:'ផ្ទះលក់', house_rent:'ផ្ទះជួល', condo_sale:'ខុនដូលក់',
   apartment_rent:'អាផាតមិនជួល', land:'ដីលក់', land_rent:'ដីជួល',
   commercial_sale:'អគារពាណិជ្ជកម្មលក់', commercial_rent:'អគារពាណិជ្ជកម្មជួល',
@@ -4069,7 +4069,7 @@ const PROPERTY_TYPE_LABELS = {
   agent_services:'សេវាភ្នាក់ងារ', others_properties:'អចលនទ្រព្យផ្សេងៗ'
 };
 function getMarketplaceSubcategories(category) {
-  if (category === 'property') return Object.entries(PROPERTY_TYPE_LABELS).map(([value,label]) => ({value,label,slug:value.replace(/_/g,'-'),icon:'🏠'}));
+  if (category === 'property') return Object.entries(MARKETPLACE_TAXONOMY.property.types).map(([value,label]) => ({value,label,slug:value.replace(/_/g,'-'),icon:'🏠'}));
   const entry = MARKETPLACE_TAXONOMY[category];
   const labels = entry?.subs || [];
   const slugs = MARKETPLACE_SUBCATEGORY_SLUGS[category] || [];
@@ -4082,7 +4082,7 @@ function resolveMarketplaceSubcategory(category, routeValue='all') {
   const match = items.find(item => item.slug === routeValue || item.value === routeValue || item.label === routeValue);
   if (match) return match;
   // Legacy property routes and old Khmer/English label routes remain valid.
-  if (category === 'property' && PROPERTY_TYPE_LABELS[routeValue]) return {value:routeValue,label:PROPERTY_TYPE_LABELS[routeValue],slug:routeValue.replace(/_/g,'-')};
+  if (category === 'property' && MARKETPLACE_TAXONOMY.property.types[routeValue]) return {value:routeValue,label:MARKETPLACE_TAXONOMY.property.types[routeValue],slug:routeValue.replace(/_/g,'-')};
   return {value:'all',slug:'all'};
 }
 function categoryRoute(category, value='all') {
@@ -6490,15 +6490,14 @@ function bindEvents() {
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
     const selectedSubcategory=subCategory.dataset.categorySub||'all';
-    if(state.activeCategory==='property') setPropertyType(selectedSubcategory);
-    else {
-      state.activeSubcategory=resolveMarketplaceSubcategory(state.activeCategory,selectedSubcategory).value;
-      state.activeDetailType='all';
-      state.activeSpecFilters={};
-      window.location.hash=categoryRoute(state.activeCategory,state.activeSubcategory);
-      renderCategoryPage(state.activeCategory);
-      renderProducts();
-    }
+    state.activeSubcategory=resolveMarketplaceSubcategory(state.activeCategory,selectedSubcategory).value;
+    if(state.activeCategory==='property') state.activePropertyType=state.activeSubcategory;
+    state.activeDetailType='all';
+    state.activeSpecFilters={};
+    window.location.hash=categoryRoute(state.activeCategory,state.activeSubcategory);
+    renderCategoryPage(state.activeCategory);
+    if(state.activeCategory==='property') void loadProducts();
+    else renderProducts();
     return;
   }
   const b = e.target.closest('[data-category]');
@@ -6626,7 +6625,7 @@ function bindEvents() {
     if (routeName === 'category' && routeId) {
       let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       const resolved=resolveMarketplaceSubcategory(routeId,categorySubroute);
-      const currentCategorySelection=routeId==='property'?state.activePropertyType:state.activeSubcategory;
+      const currentCategorySelection=state.activeSubcategory;
       if(activeView==='category' && state.activeCategory===routeId && (currentCategorySelection||'all')===resolved.value) return;
       openCategoryPage(routeId, resolved.value, {fromHistory:true,preserveScroll:true});
       const canonical=categoryRoute(routeId,resolved.value);
