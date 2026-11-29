@@ -9383,3 +9383,94 @@ body.admin-management-popup-open{overflow:hidden}
     padding-inline:0!important;
   }
 }
+
+
+/* Marketplace full-width Steam Dark layout — remove legacy side rails. */
+:root {
+  --market-bg: #101822;
+  --market-surface: #16202D;
+  --market-border: #2A475E;
+  --market-ink: #C7D5E0;
+}
+html,
+body {
+  background: #101822 !important;
+}
+body > main,
+#view-home {
+  background: #101822 !important;
+}
+#view-home > .home-layout-shell.amazon-store-body.shell {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 16px 24px 36px !important;
+  gap: 14px !important;
+}
+#view-home .home-sidebar,
+#view-home .amazon-filter-sidebar,
+#view-home .home-promo-rail,
+#view-home aside.home-social-rail {
+  display: none !important;
+}
+#view-home .home-main-content {
+  display: contents !important;
+}
+#view-home #categoryStrip,
+#view-home #homeVendorMediaSection,
+#view-home .market-listing-header,
+#view-home #skeletonGrid,
+#view-home #productGrid,
+#view-home #emptyHome {
+  grid-column: 1 / -1 !important;
+  width: 100%;
+  min-width: 0;
+}
+#view-home #skeletonGrid,
+#view-home #productGrid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+#view-home .home-top-sections,
+#view-home .marketplace-category-page {
+  width: min(100%, 1440px);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+#view-home .home-layout-shell,
+#view-home .amazon-store-body,
+#view-home .shell {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+@media (max-width: 1359px) {
+  #view-home #skeletonGrid,
+  #view-home #productGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  #view-home #skeletonGrid,
+  #view-home #productGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  #view-home > .home-layout-shell.amazon-store-body.shell {
+    padding: 8px 13px 32px !important;
+    gap: 10px !important;
+  }
+  #view-home #skeletonGrid,
+  #view-home #productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
+@media (max-width: 380px) {
+  #view-home > .home-layout-shell.amazon-store-body.shell {
+    padding-inline: 8px !important;
+  }
+}
