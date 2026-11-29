@@ -2432,11 +2432,11 @@ function setListingType(type) {
 
 function setPropertyType(type) {
   const selected=resolveMarketplaceSubcategory('property',type);
+  state.activeSubcategory=selected.value;
   state.activePropertyType=selected.value;
-  state.activeSubcategory='all';
   document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activePropertyType));
   if (document.querySelector('.view.active')?.id === 'view-category' && state.activeCategory === 'property') {
-    window.location.hash=categoryRoute('property',state.activePropertyType);
+    window.location.hash=categoryRoute('property',state.activeSubcategory);
     renderCategoryPage('property');
   }
   void loadProducts();
