@@ -154,15 +154,7 @@
 
       <form class="order-3 flex w-full items-center md:order-none md:ml-5 md:flex-1" id="searchForm">
         <select class="hidden h-9 max-w-[145px] cursor-pointer bg-transparent px-3 text-[11px] font-semibold text-slate-600 outline-none sm:block" id="searchCategory">
-          <option value="all" data-i18n="គ្រប់ប្រភេទ">គ្រប់ប្រភេទ</option>
-          <option value="computers">កុំព្យូទ័រ (Computers)</option>
-          <option value="computer_accessories">គ្រឿងបន្លាស់កុំព្យូទ័រ (Computer Accessories)</option>
-          <option value="phones">ទូរស័ព្ទ &amp; អេឡិចត្រូនិក</option>
-          <option value="vehicles">រថយន្ត &amp; ម៉ូតូ</option>
-          <option value="fashion">សម្លៀកបំពាក់</option>
-          <option value="furniture">គ្រឿងសង្ហារិម</option>
-          <option value="beauty">Beauty</option><option value="computer">Computer</option><option value="beverages">Beverages</option><option value="healthcare">Healthcare</option><option value="helmet">Helmet</option><option value="home-living">Home Living</option><option value="appliances">Appliances</option><option value="kids-care">Kids Care</option><option value="kids-fashion">Kids Fashion</option><option value="men-shoes">Men Shoes</option><option value="guitar">Guitar</option><option value="mens-bag">Men's Bag</option><option value="mens-wear">Men's Wear</option><option value="games">Games</option><option value="sunglasses">Sunglasses</option><option value="video-games">Video Games</option><option value="watches">Watches</option><option value="women">Women</option><option value="women-shoes">Women Shoes</option><option value="womens-bag">Women's Bag</option>
-        </select>
+          <option value="all">ប្រភេទទាំងអស់</option><option value="computers">កុំព្យូទ័រ</option><option value="computer_accessories">គ្រឿងបន្លាស់កុំព្យូទ័រ</option><option value="phones">ទូរស័ព្ទ និង អេឡិចត្រូនិក</option><option value="vehicles">រថយន្ត និង ម៉ូតូ</option><option value="property">អចលនទ្រព្យ</option><option value="fashion">សម្លៀកបំពាក់</option><option value="furniture">គ្រឿងសង្ហារិម</option></select>
         <span class="hidden h-5 w-px bg-slate-200 sm:block"></span>
         <span class="ml-2 text-slate-400" id="searchIcon"></span>
         <input class="min-w-0 flex-1 bg-transparent px-2.5 outline-none" id="searchInput" placeholder="ស្វែងរកទំនិញដែលអ្នកចង់បាន..." data-i18n-attr="placeholder:ស្វែងរកទំនិញដែលអ្នកចង់បាន..." type="search" />
@@ -219,7 +211,7 @@
 
     <nav class="home-top-nav" aria-label="Main navigation">
       <div class="shell home-top-nav-inner">
-        <button type="button" data-category="all" class="is-active">Home</button><button type="button" data-category="all">Shop</button><button type="button" data-category="appliances">Appliances</button><button type="button" data-category="beauty">Beauty</button><button type="button" data-category="home-living">Home Living</button><button type="button" data-category="mens-wear">Men's Wear</button><button type="button" data-category="kids-care">Kids Care</button><button type="button" data-category="women-shoes">Women Shoes</button><button type="button" data-category="all">About Us</button><button type="button" data-category="all">Contact Us</button>
+        <button type="button" data-category="all" data-home-nav="home" class="is-active">Home</button><button type="button" data-category="computers" data-category-page="true">Computers</button><button type="button" data-category="computer_accessories" data-category-page="true">Accessories</button><button type="button" data-category="phones" data-category-page="true">Phones &amp; Electronics</button><button type="button" data-category="vehicles" data-category-page="true">Vehicles</button><button type="button" data-category="property" data-category-page="true">Property</button><button type="button" data-category="fashion" data-category-page="true">Fashion</button><button type="button" data-category="furniture" data-category-page="true">Furniture</button>
       </div>
     </nav>
   </header>
@@ -248,28 +240,31 @@
         <nav class="home-quick-links" aria-label="Quick links">
           <button type="button" data-category="all"><span>♡</span><b>Favorite Deals</b></button><button type="button" data-category="all"><span>▣</span><b>Brand Store</b></button><button type="button" data-category="all"><span>◷</span><b>Limited Offers</b></button><button type="button" data-category="beverages"><span>♧</span><b>Grocery Mart</b></button><button type="button" data-category="all"><span>⌘</span><b>By Platform</b></button><button type="button" data-category="fashion"><span>✧</span><b>Style 25% Off</b></button><button type="button" data-category="all"><span>♧</span><b>Delivery &amp; Coupons</b></button><button type="button" data-category="all"><span>★</span><b>Special Offers</b></button>
         </nav>
-        <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid"><button type="button" class="home-category-cell" data-category="beauty" aria-label="Browse Beauty"><span class="home-category-image" aria-hidden="true">✨</span><span class="home-category-name">Beauty</span></button>
-<button type="button" class="home-category-cell" data-category="computer" aria-label="Browse Computer"><span class="home-category-image" aria-hidden="true">💻</span><span class="home-category-name">Computer</span></button>
-<button type="button" class="home-category-cell" data-category="beverages" aria-label="Browse Beverages"><span class="home-category-image" aria-hidden="true">🥤</span><span class="home-category-name">Beverages</span></button>
-<button type="button" class="home-category-cell" data-category="healthcare" aria-label="Browse Healthcare"><span class="home-category-image" aria-hidden="true">🩺</span><span class="home-category-name">Healthcare</span></button>
-<button type="button" class="home-category-cell" data-category="helmet" aria-label="Browse Helmet"><span class="home-category-image" aria-hidden="true">⛑️</span><span class="home-category-name">Helmet</span></button>
-<button type="button" class="home-category-cell" data-category="home-living" aria-label="Browse Home Living"><span class="home-category-image" aria-hidden="true">🛋️</span><span class="home-category-name">Home Living</span></button>
-<button type="button" class="home-category-cell" data-category="appliances" aria-label="Browse Appliances"><span class="home-category-image" aria-hidden="true">🧺</span><span class="home-category-name">Appliances</span></button>
-<button type="button" class="home-category-cell" data-category="kids-care" aria-label="Browse Kids Care"><span class="home-category-image" aria-hidden="true">🧸</span><span class="home-category-name">Kids Care</span></button>
-<button type="button" class="home-category-cell" data-category="kids-fashion" aria-label="Browse Kids Fashion"><span class="home-category-image" aria-hidden="true">👕</span><span class="home-category-name">Kids Fashion</span></button>
-<button type="button" class="home-category-cell" data-category="men-shoes" aria-label="Browse Men Shoes"><span class="home-category-image" aria-hidden="true">👟</span><span class="home-category-name">Men Shoes</span></button>
-<button type="button" class="home-category-cell" data-category="guitar" aria-label="Browse Guitar"><span class="home-category-image" aria-hidden="true">🎸</span><span class="home-category-name">Guitar</span></button>
-<button type="button" class="home-category-cell" data-category="mens-bag" aria-label="Browse Men's Bag"><span class="home-category-image" aria-hidden="true">🎒</span><span class="home-category-name">Men's Bag</span></button>
-<button type="button" class="home-category-cell" data-category="mens-wear" aria-label="Browse Men's Wear"><span class="home-category-image" aria-hidden="true">👔</span><span class="home-category-name">Men's Wear</span></button>
-<button type="button" class="home-category-cell" data-category="games" aria-label="Browse Games"><span class="home-category-image" aria-hidden="true">🎮</span><span class="home-category-name">Games</span></button>
-<button type="button" class="home-category-cell" data-category="sunglasses" aria-label="Browse Sunglasses"><span class="home-category-image" aria-hidden="true">🕶️</span><span class="home-category-name">Sunglasses</span></button>
-<button type="button" class="home-category-cell" data-category="video-games" aria-label="Browse Video Games"><span class="home-category-image" aria-hidden="true">🕹️</span><span class="home-category-name">Video Games</span></button>
-<button type="button" class="home-category-cell" data-category="watches" aria-label="Browse Watches"><span class="home-category-image" aria-hidden="true">⌚</span><span class="home-category-name">Watches</span></button>
-<button type="button" class="home-category-cell" data-category="women" aria-label="Browse Women"><span class="home-category-image" aria-hidden="true">👗</span><span class="home-category-name">Women</span></button>
-<button type="button" class="home-category-cell" data-category="women-shoes" aria-label="Browse Women Shoes"><span class="home-category-image" aria-hidden="true">👠</span><span class="home-category-name">Women Shoes</span></button>
-<button type="button" class="home-category-cell" data-category="womens-bag" aria-label="Browse Women's Bag"><span class="home-category-image" aria-hidden="true">👜</span><span class="home-category-name">Women's Bag</span></button></div></section>
+        <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid">
+<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Laptop / កុំព្យូទ័រយួរដៃ"><span class="home-category-image">💻</span><span class="home-category-name">Laptops</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Desktop PC"><span class="home-category-image">🖥️</span><span class="home-category-name">Desktop PCs</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Monitor"><span class="home-category-image">🖥</span><span class="home-category-name">Monitors</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Computer Hardware"><span class="home-category-image">🧩</span><span class="home-category-name">Computer Hardware</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Keyboards"><span class="home-category-image">⌨️</span><span class="home-category-name">Keyboards</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Computer Mouse"><span class="home-category-image">🖱️</span><span class="home-category-name">Computer Mouse</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Chargers"><span class="home-category-image">🔌</span><span class="home-category-name">Chargers</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Headphones &amp; Speakers"><span class="home-category-image">🎧</span><span class="home-category-name">Headphones &amp; Speakers</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="ស្មាតហ្វូន"><span class="home-category-image">📱</span><span class="home-category-name">Smartphones</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="Tablet &amp; iPad"><span class="home-category-image">📲</span><span class="home-category-name">Tablets &amp; iPad</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="កាមេរ៉ា"><span class="home-category-image">📷</span><span class="home-category-name">Cameras</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="vehicles" data-home-subcategory="រថយន្ត"><span class="home-category-image">🚗</span><span class="home-category-name">Cars</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="vehicles" data-home-subcategory="ម៉ូតូ"><span class="home-category-image">🏍️</span><span class="home-category-name">Motorcycles</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="property" data-home-subcategory="ផ្ទះ"><span class="home-category-image">🏠</span><span class="home-category-name">Houses</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="property" data-home-subcategory="ដី"><span class="home-category-image">🌳</span><span class="home-category-name">Land</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="សម្លៀកបំពាក់បុរស"><span class="home-category-image">👔</span><span class="home-category-name">Men's Fashion</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="សម្លៀកបំពាក់នារី"><span class="home-category-image">👗</span><span class="home-category-name">Women's Fashion</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="ស្បែកជើង"><span class="home-category-image">👟</span><span class="home-category-name">Shoes</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="furniture" data-home-subcategory="បន្ទប់គេង"><span class="home-category-image">🛏️</span><span class="home-category-name">Bedroom</span></button>
+<button type="button" class="home-category-cell" data-home-category data-category="furniture" data-home-subcategory="បន្ទប់ទទួលភ្ញៀវ"><span class="home-category-image">🛋️</span><span class="home-category-name">Living Room</span></button>
+</div></section>
       </section>
 
+      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><div class="category-page-breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><strong id="categoryPageBreadcrumb">Category</strong></div><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div><div id="categoryPageSubcategories" class="category-page-subcategories" aria-label="Subcategories"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
