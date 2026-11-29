@@ -24,7 +24,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700&family=Kantumruy+Pro:wght@300..700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;700&family=Noto+Sans+Khmer:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="./tailwind.css" />
   <link rel="stylesheet" href="./style.css" />
@@ -106,8 +106,8 @@
       border-radius: 50%;
       background: repeating-conic-gradient(
         #0000 0 5%,
-        #1A9FFF 10%,
-        #66C0F4 16%,
+        var(--theme-accent-strong) 10%,
+        var(--theme-accent) 16%,
         #0000 22% 50%
       );
       -webkit-mask: conic-gradient(#000 0 0) content-box exclude, conic-gradient(#000 0 0);
@@ -126,7 +126,7 @@
       margin-top: 45px;
       transform: translateX(-50%);
       color: var(--theme-loading-text);
-      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', 'Hanuman', sans-serif;
+      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
@@ -190,11 +190,11 @@
           <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="clipboard" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
 
-        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅពណ៌ភ្លឺ" aria-pressed="false" title="ប្ដូរទៅពណ៌ភ្លឺ"><span class="theme-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span class="theme-toggle-label">ពណ៌ភ្លឺ</span></button>
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅពណ៌ស្រស់" aria-pressed="false" title="ប្ដូរទៅពណ៌ស្រស់"><span class="theme-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span class="theme-toggle-label">ពណ៌ស្រស់</span></button>
 
         <!-- Notifications -->
         <div class="relative">
-          <button aria-label="ការជូនដំណឹង" data-i18n-attr="aria-label:ការជូនដំណឹង" class="relative grid h-10 w-10 place-items-center text-slate-600 hover:text-emerald-700" id="notificationBtn">
+          <button aria-label="ការជូនដំណឹង" data-i18n-attr="aria-label:ការជូនដំណឹង" class="relative grid h-10 w-10 place-items-center text-slate-600 theme-accent-hover" id="notificationBtn">
             <span id="bellIcon"></span>
             <i class="notification-indicator absolute right-2.5 top-2.5 h-2 w-2 rounded-full border-2 bg-rose-500"></i>
           </button>
@@ -207,7 +207,7 @@
         <!-- Account Menu -->
         <div class="relative">
           <button class="flex items-center gap-2 p-1" id="profileMenuBtn">
-            <div aria-label="រូបអ្នកប្រើ" class="nav-avatar h-9 w-9 overflow-hidden rounded-full border-2 bg-emerald-50 shadow-sm" id="navAvatar" role="img"></div>
+            <div aria-label="រូបអ្នកប្រើ" class="nav-avatar h-9 w-9 overflow-hidden rounded-full border-2 theme-surface-soft-bg shadow-sm" id="navAvatar" role="img"></div>
             <span class="hidden text-left leading-tight lg:block">
               <b class="block text-[11px]" id="navName" data-i18n="ភ្ញៀវ">ភ្ញៀវ</b>
               <small class="block text-[9px] text-slate-400" id="navRole" data-i18n="មិនទាន់ចូលគណនី">មិនទាន់ចូលគណនី</small>
@@ -254,32 +254,11 @@
         <nav class="home-quick-links" aria-label="Quick links">
           <button type="button" data-category="all"><span>♡</span><b>Favorite Deals</b></button><button type="button" data-category="all"><span>▣</span><b>Brand Store</b></button><button type="button" data-category="all"><span>◷</span><b>Limited Offers</b></button><button type="button" data-category="all"><span>♧</span><b>Grocery Mart</b></button><button type="button" data-category="all"><span>⌘</span><b>By Platform</b></button><button type="button" data-category="all"><span>✧</span><b>Style 25% Off</b></button><button type="button" data-category="all"><span>♧</span><b>Delivery &amp; Coupons</b></button><button type="button" data-category="all"><span>★</span><b>Special Offers</b></button>
         </nav>
-        <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid">
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Laptop / កុំព្យូទ័រយួរដៃ"><span class="home-category-image">💻</span><span class="home-category-name">Laptops</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Desktop PC"><span class="home-category-image">🖥️</span><span class="home-category-name">Desktop PCs</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Monitor"><span class="home-category-image">🖥</span><span class="home-category-name">Monitors</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computers" data-home-subcategory="Computer Hardware"><span class="home-category-image">🧩</span><span class="home-category-name">Computer Hardware</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Keyboards"><span class="home-category-image">⌨️</span><span class="home-category-name">Keyboards</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Computer Mouse"><span class="home-category-image">🖱️</span><span class="home-category-name">Computer Mouse</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Chargers"><span class="home-category-image">🔌</span><span class="home-category-name">Chargers</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="computer_accessories" data-home-subcategory="Headphones &amp; Speakers"><span class="home-category-image">🎧</span><span class="home-category-name">Headphones &amp; Speakers</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="ស្មាតហ្វូន"><span class="home-category-image">📱</span><span class="home-category-name">Smartphones</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="Tablet &amp; iPad"><span class="home-category-image">📲</span><span class="home-category-name">Tablets &amp; iPad</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="phones" data-home-subcategory="កាមេរ៉ា"><span class="home-category-image">📷</span><span class="home-category-name">Cameras</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="vehicles" data-home-subcategory="រថយន្ត"><span class="home-category-image">🚗</span><span class="home-category-name">Cars</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="vehicles" data-home-subcategory="ម៉ូតូ"><span class="home-category-image">🏍️</span><span class="home-category-name">Motorcycles</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="property" data-home-subcategory="house_sale"><span class="home-category-image">🏠</span><span class="home-category-name">Houses</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="property" data-home-subcategory="land"><span class="home-category-image">🌳</span><span class="home-category-name">Land</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="សម្លៀកបំពាក់បុរស"><span class="home-category-image">👔</span><span class="home-category-name">Men's Fashion</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="សម្លៀកបំពាក់នារី"><span class="home-category-image">👗</span><span class="home-category-name">Women's Fashion</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="fashion" data-home-subcategory="ស្បែកជើង"><span class="home-category-image">👟</span><span class="home-category-name">Shoes</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="furniture" data-home-subcategory="បន្ទប់គេង"><span class="home-category-image">🛏️</span><span class="home-category-name">Bedroom</span></button>
-<button type="button" class="home-category-cell" data-home-category data-category="furniture" data-home-subcategory="បន្ទប់ទទួលភ្ញៀវ"><span class="home-category-image">🛋️</span><span class="home-category-name">Living Room</span></button>
-</div></section>
+        <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid"></div></section>
       </section>
 
       <div id="homeCategoryReturnPoint" hidden></div>
-      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="Breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><strong id="categoryPageBreadcrumb">Category</strong><span id="categoryPageBreadcrumbSeparator" hidden>›</span><span id="categoryPageBreadcrumbSub" hidden></span></nav><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div><div id="categorySubcategoryTiles" class="category-subcategory-grid" hidden aria-label="Subcategories"></div></section>
+      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="Breadcrumb"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><div class="category-page-heading"><div><span class="category-page-eyebrow">7INONE MARKETPLACE</span><h1 id="categoryPageTitle">Category</h1><p id="categoryPageDescription">Browse products by category</p></div><button type="button" class="category-back-home" data-category-home>← Back to Home</button></div><p id="categoryResultCount" class="category-result-count" hidden></p><div id="categorySubcategoryTiles" class="category-subcategory-grid" hidden aria-label="Subcategories"></div><div id="categoryNotFound" class="category-not-found" hidden role="status"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
@@ -334,6 +313,7 @@
               <button class="store-filter-link" type="button" data-property-type="others_properties">ផ្សេងទៀត</button>
             </div>
           </section>
+          <button type="button" id="clearCategoryFilters" class="store-filter-link">សម្អាតតម្រងទាំងអស់</button>
           <section class="store-filter-group">
             <h3>ស្ថានភាព</h3>
             <label class="store-filter-radio"><input type="radio" name="conditionFilter" value="all" data-condition-filter checked /> ទាំងអស់</label>
@@ -367,10 +347,10 @@
 
           <!-- Empty State -->
           <div class="hidden rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center" id="emptyHome">
-            <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-800" id="emptyIcon"></div>
+            <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl theme-surface-soft-bg theme-accent-text" id="emptyIcon"></div>
             <h3 class="mt-4 font-bold">រកមិនឃើញទំនិញទេ</h3>
             <p class="mt-1 text-[12px] text-slate-500">សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។</p>
-            <button class="mt-4 rounded-full bg-emerald-50 px-5 py-2 text-[12px] font-bold text-emerald-800" id="clearFilters">បង្ហាញទំនិញទាំងអស់</button>
+            <button class="mt-4 rounded-full theme-surface-soft-bg px-5 py-2 text-[12px] font-bold theme-accent-text" id="clearFilters">បង្ហាញទំនិញទាំងអស់</button>
           </div>
         </div>
 
@@ -462,7 +442,7 @@
       <div class="shell account-shell py-7 sm:py-9">
         <section class="account-hero overflow-hidden bg-white">
           <div class="cover relative h-44 sm:h-56">
-            <div class="absolute left-5 top-5 z-10 rounded-full border border-white/30 bg-slate-950/35 px-3 py-1.5 text-[9px] font-bold tracking-wide text-white backdrop-blur">7INONE MEMBER</div>
+            <div class="absolute left-5 top-5 z-10 rounded-full border theme-border-color bg-slate-950/35 px-3 py-1.5 text-[9px] font-bold tracking-wide text-white backdrop-blur">7INONE MEMBER</div>
             <label class="absolute right-4 top-4 z-10 flex cursor-pointer items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-[10px] font-bold text-slate-700 shadow">
               <span id="coverCam"></span> កែរូប Cover
               <input accept="image/jpeg,image/png,image/webp" class="hidden" id="coverUpload" type="file" />
@@ -472,8 +452,8 @@
             <div class="account-identity flex flex-wrap items-end justify-between gap-4">
               <div class="flex min-w-0 items-end gap-4">
                 <div class="relative shrink-0">
-                  <div aria-label="រូប Profile" class="account-avatar h-24 w-24 overflow-hidden border-4 bg-emerald-50 shadow-xl sm:h-32 sm:w-32" id="profileAvatar" role="img"></div>
-                  <label class="absolute bottom-1 right-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 bg-emerald-700 text-white shadow" id="avatarCam">
+                  <div aria-label="រូប Profile" class="account-avatar h-24 w-24 overflow-hidden border-4 theme-surface-soft-bg shadow-xl sm:h-32 sm:w-32" id="profileAvatar" role="img"></div>
+                  <label class="absolute bottom-1 right-1 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-2 theme-accent-strong-bg text-white shadow" id="avatarCam">
                     <input accept="image/jpeg,image/png,image/webp" class="hidden" id="avatarUpload" type="file" />
                   </label>
                 </div>
@@ -494,7 +474,7 @@
                 <span class="account-shortcut-arrow" data-icon="arrow"></span>
               </button>
               <button class="account-shortcut" data-profile-jump="history">
-                <span class="account-shortcut-icon bg-emerald-50 text-emerald-700" data-icon="clipboard"></span>
+                <span class="account-shortcut-icon theme-surface-soft-bg theme-accent-text" data-icon="clipboard"></span>
                 <span><b>ការទិញ និងសំណើតថ្លៃ</b><small>តាមដានប្រតិបត្តិការរបស់អ្នក</small></span>
                 <span class="account-shortcut-arrow" data-icon="arrow"></span>
               </button>
@@ -511,13 +491,13 @@
           <!-- Profile settings launchers: keep forms in dedicated dialogs. -->
           <section class="account-panel bg-white p-5 sm:p-6">
             <div class="mb-4">
-              <p class="text-[9px] font-bold tracking-wider text-emerald-700">ACCOUNT SETTINGS</p>
+              <p class="text-[9px] font-bold tracking-wider theme-accent-text">ACCOUNT SETTINGS</p>
               <h3 class="mt-1 text-base font-bold">ការកំណត់គណនី</h3>
               <p class="mt-1 text-[11px] text-slate-500">ជ្រើសរើសផ្នែកដែលអ្នកចង់កែប្រែ។</p>
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
-              <button type="button" data-open-profile-modal="profileInfoModal" class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-300 hover:bg-emerald-50/40">
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700" data-icon="user" data-icon-size="20"></span>
+              <button type="button" data-open-profile-modal="profileInfoModal" class="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition theme-accent-border-hover hover:theme-surface-soft-bg">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl theme-surface-soft-bg theme-accent-text" data-icon="user" data-icon-size="20"></span>
                 <span class="min-w-0 flex-1"><b class="block text-[12px]">ព័ត៌មានផ្ទាល់ខ្លួន</b><small class="mt-1 block text-[10px] text-slate-500">កែឈ្មោះ លេខទូរស័ព្ទ ទីតាំង និងអំពីខ្ញុំ</small></span>
                 <span class="text-slate-400" data-icon="arrow"></span>
               </button>
@@ -537,7 +517,7 @@
               </div>
                           <div class="mb-5 flex items-center justify-between gap-3">
               <div>
-                <p class="text-[9px] font-bold tracking-wider text-emerald-700">PERSONAL INFORMATION</p>
+                <p class="text-[9px] font-bold tracking-wider theme-accent-text">PERSONAL INFORMATION</p>
                 <h3 class="mt-1 text-base font-bold">ព័ត៌មានផ្ទាល់ខ្លួន</h3>
               </div>
               <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-semibold text-slate-500">កែប្រែបាន</span>
@@ -565,16 +545,16 @@
               </div>
                           <!-- Telegram Account Security -->
             <div class="mt-6 border-t border-slate-100 pt-5">
-              <p class="text-[9px] font-bold tracking-wider text-emerald-700">ACCOUNT SECURITY</p>
+              <p class="text-[9px] font-bold tracking-wider theme-accent-text">ACCOUNT SECURITY</p>
               <h3 class="mt-1 text-base font-bold">ភ្ជាប់ Telegram និងប្ដូរ Password</h3>
 
-              <div class="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
+              <div class="mt-4 rounded-2xl border theme-border-color theme-surface-soft-bg p-4">
                 <div class="flex items-center justify-between gap-2">
                   <div>
                     <b class="text-[11px]" id="telegramLoginLinkStatus">Telegram Login មិនទាន់ភ្ជាប់</b>
                     <p class="mt-1 text-[9px] text-slate-500" id="telegramLoginLinkHint">ភ្ជាប់ Telegram ID ដើម្បីចូលគណនី 7inOne នៅពេលក្រោយ។</p>
                   </div>
-                  <span class="rounded-full bg-white px-2.5 py-1 text-[9px] font-bold text-emerald-700">LOGIN</span>
+                  <span class="rounded-full bg-white px-2.5 py-1 text-[9px] font-bold theme-accent-text">LOGIN</span>
                 </div>
                 <div class="mt-3 flex justify-center" id="telegramProfileWidgetWrap"><div id="telegramProfileWidget"></div></div>
               </div>
@@ -588,11 +568,11 @@
                   <button class="rounded-full bg-sky-600 px-4 py-2 text-[10px] font-bold text-white" id="connectTelegramBtn" type="button">Connect Bot</button>
                 </div>
                 <a class="mt-3 hidden block rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" href="#" id="telegramConnectLink" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ដើម្បីចុច Start</a>
-                <button class="mt-2 hidden text-[10px] font-bold text-emerald-700" id="refreshTelegramStatusBtn" type="button">ពិនិត្យស្ថានភាពឡើងវិញ</button>
+                <button class="mt-2 hidden text-[10px] font-bold theme-accent-text" id="refreshTelegramStatusBtn" type="button">ពិនិត្យស្ថានភាពឡើងវិញ</button>
               </div>
 
               <form class="mt-4 space-y-3" id="telegramPasswordForm">
-                <button class="w-full rounded-full border border-emerald-200 bg-emerald-50 py-2.5 text-[10px] font-bold text-emerald-800" id="sendTelegramOtpBtn" type="button" disabled>ផ្ញើ OTP តាម Telegram</button>
+                <button class="w-full rounded-full border theme-border-color theme-surface-soft-bg py-2.5 text-[10px] font-bold theme-accent-text" id="sendTelegramOtpBtn" type="button" disabled>ផ្ញើ OTP តាម Telegram</button>
                 <label class="block"><span class="label">OTP ៦ ខ្ទង់</span><input class="field" id="telegramPasswordOtp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="បញ្ចូលលេខកូដពី Telegram" required /></label>
                 <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="telegramNewPassword" type="password" minlength="8" maxlength="72" placeholder="យ៉ាងតិច ៨ តួអក្សរ" required /></label>
                 <button class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white" id="changeTelegramPasswordBtn" type="submit" disabled>ផ្ទៀងផ្ទាត់ និងប្ដូរ Password</button>
@@ -605,7 +585,7 @@
           <section class="account-panel min-w-0 bg-white p-5 sm:p-6">
             <div class="flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p class="text-[9px] font-bold tracking-wider text-emerald-700">ACCOUNT ACTIVITY</p>
+                <p class="text-[9px] font-bold tracking-wider theme-accent-text">ACCOUNT ACTIVITY</p>
                 <h3 class="mt-1 text-base font-bold">សកម្មភាព និងការគ្រប់គ្រង</h3>
               </div>
               <span class="text-[10px] font-semibold text-slate-400" id="profileActivityCount"></span>
@@ -627,7 +607,7 @@
       <div class="shell py-7 sm:py-9">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-[10px] font-bold text-emerald-700">SELLER CENTER</p>
+            <p class="text-[10px] font-bold theme-accent-text">SELLER CENTER</p>
             <h1 class="mt-1 text-2xl font-bold">គ្រប់គ្រងហាង &amp; ទំនិញ</h1>
             <p class="mt-1 text-[11px] text-slate-500">គ្រប់គ្រងការផ្សាយ និងតាមដានលទ្ធផលហាងរបស់អ្នក</p>
           </div>
@@ -652,9 +632,9 @@
           </div>
 
           <!-- KPI Cards -->
-          <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div class="seller-kpi-grid mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div class="rounded-2xl bg-white p-4 soft-shadow">
-              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">ទំនិញកំពុងលក់</span><span class="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-700" id="kpiListingsIcon"></span></div>
+              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">ទំនិញកំពុងលក់</span><span class="grid h-8 w-8 place-items-center rounded-xl theme-surface-soft-bg theme-accent-text" id="kpiListingsIcon"></span></div>
               <p class="mt-3 text-2xl font-bold" id="kpiListings">0</p>
             </div>
             <div class="rounded-2xl bg-white p-4 soft-shadow">
@@ -666,7 +646,7 @@
               <p class="mt-3 text-2xl font-bold" id="kpiRating">—</p>
             </div>
             <div class="rounded-2xl bg-white p-4 soft-shadow">
-              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">លក់បានជោគជ័យ</span><span class="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-600" id="kpiSalesIcon"></span></div>
+              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">លក់បានជោគជ័យ</span><span class="grid h-8 w-8 place-items-center rounded-xl theme-surface-soft-bg theme-accent-text" id="kpiSalesIcon"></span></div>
               <p class="mt-3 text-2xl font-bold" id="kpiSales">0</p>
             </div>
           </div>
@@ -896,7 +876,7 @@
                     </header>
                     <div class="mb-5 grid grid-cols-3 gap-3">
                       <div class="rounded-2xl bg-white p-4 soft-shadow"><p class="text-[10px] text-slate-500">កំពុងរង់ចាំ</p><b class="mt-1 block text-2xl" id="adminPendingCount">0</b></div>
-                      <div class="rounded-2xl bg-white p-4 soft-shadow"><p class="text-[10px] text-slate-500">បានអនុម័ត</p><b class="mt-1 block text-2xl text-emerald-700" id="adminApprovedCount">0</b></div>
+                      <div class="rounded-2xl bg-white p-4 soft-shadow"><p class="text-[10px] text-slate-500">បានអនុម័ត</p><b class="mt-1 block text-2xl theme-accent-text" id="adminApprovedCount">0</b></div>
                       <div class="rounded-2xl bg-white p-4 soft-shadow"><p class="text-[10px] text-slate-500">បានបដិសេធ</p><b class="mt-1 block text-2xl text-rose-600" id="adminRejectedCount">0</b></div>
                     </div>
                     <div class="admin-applications-list">
@@ -921,7 +901,7 @@
         <!-- Admin Supplier Product Management -->
         <section class="mb-6 rounded-3xl bg-white p-5 soft-shadow sm:p-6" id="adminSupplierProductsPanel">
           <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div><p class="text-[10px] font-bold text-emerald-700">AURORA COMPUTER · PRODUCT MANAGEMENT</p><h2 class="mt-1 text-xl font-bold">គ្រប់គ្រងផលិតផល AURORA Computer</h2><p class="mt-1 text-[10px] text-slate-500">បែងចែកផលិតផលបានផុសរួច និងផលិតផលទើបស្កេន។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មាន Supplier បង្ហាញតែ Admin។</p></div>
+            <div><p class="text-[10px] font-bold theme-accent-text">AURORA COMPUTER · PRODUCT MANAGEMENT</p><h2 class="mt-1 text-xl font-bold">គ្រប់គ្រងផលិតផល AURORA Computer</h2><p class="mt-1 text-[10px] text-slate-500">បែងចែកផលិតផលបានផុសរួច និងផលិតផលទើបស្កេន។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មាន Supplier បង្ហាញតែ Admin។</p></div>
             <button type="button" id="adminSupplierRefresh" class="rounded-full border border-slate-200 px-4 py-2 text-[11px] font-bold">ផ្ទុកឡើងវិញ</button>
           </div>
           <section class="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4" id="adminSupplierRegistryPanel">
@@ -936,7 +916,7 @@
             </form>
             <p id="adminSupplierRegistryMessage" class="mt-2 text-[10px] text-slate-500" aria-live="polite"></p>
           </section>
-          <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
+          <div class="mb-5 rounded-2xl border theme-border-color theme-surface-soft-bg p-4">
             <div class="mb-3"><b class="text-[12px]">នាំចូលផលិតផលពី Supplier តាម URL</b><p class="mt-1 text-[10px] text-slate-600">Link Catalog បង្ហាញ ១០ ផលិតផលក្នុងមួយលើក ហើយអាចបង្ហាញ ១០ បន្ទាប់។ Link ផលិតផលផ្ទាល់យកតែ ១ មុខ។ ប្រព័ន្ធស្វែងរកប្រភពវេបសាយខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/ភាពជឿជាក់។ ប្រភេទដែលមិនមានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យ Admin ជ្រើស Category និងប្រភេទលម្អិតមុននាំចូល។ Admin ពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = Supplier + $5។</p></div>
             <form id="adminSupplierImportForm" class="flex flex-col gap-2 sm:flex-row">
               <input class="field min-w-0 flex-1 bg-white" name="url" type="url" required value="https://cccomputerkh.com/" placeholder="https://supplier-website.com/">
@@ -1037,7 +1017,7 @@
     <section class="modal-box max-w-[440px] p-6 sm:p-7">
       <div class="mb-5 flex items-start justify-between">
         <div>
-          <p class="text-[10px] font-bold text-emerald-700">7INONE ACCOUNT</p>
+          <p class="text-[10px] font-bold theme-accent-text">7INONE ACCOUNT</p>
           <h2 class="mt-1 text-xl font-bold" id="authTitle">សូមស្វាគមន៍មកកាន់ 7inOne</h2>
         </div>
         <button class="close-btn" data-close="authModal"></button>
@@ -1072,7 +1052,7 @@
         <p class="text-center text-[10px] text-slate-400" id="authHint">ប្រើលេខទូរស័ព្ទ ឬអ៊ីមែលដែលភ្ជាប់ជាមួយគណនី 7inOne របស់អ្នក។</p>
       </form>
 
-      <div class="mt-4 text-center"><button class="text-[10px] font-bold text-emerald-700" id="forgotPasswordBtn" type="button">ភ្លេច Password? សង្គ្រោះតាម Telegram</button></div>
+      <div class="mt-4 text-center"><button class="text-[10px] font-bold theme-accent-text" id="forgotPasswordBtn" type="button">ភ្លេច Password? សង្គ្រោះតាម Telegram</button></div>
 
       <!-- Telegram Password Recovery -->
       <form class="hidden mt-4 space-y-3" id="telegramRecoveryForm">
@@ -1097,7 +1077,7 @@
     <section class="modal-box max-w-[560px] p-6 sm:p-7">
       <div class="mb-5 flex items-start justify-between">
         <div>
-          <p class="text-[10px] font-bold text-emerald-700">SELLER REGISTRATION</p>
+          <p class="text-[10px] font-bold theme-accent-text">SELLER REGISTRATION</p>
           <h2 class="mt-1 text-xl font-bold" id="sellerModalTitle">ចុះឈ្មោះក្លាយជាអ្នកលក់</h2>
         </div>
         <button class="close-btn" data-close="sellerModal"></button>
@@ -1111,7 +1091,7 @@
         <div>
           <span class="label" id="sellerDocumentLabel">ឯកសារផ្ទៀងផ្ទាត់ (ជាជម្រើសសម្រាប់អ្នកចុះឈ្មោះថ្មី)</span>
           <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-3" for="sellerDocument">
-            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white text-emerald-700" id="sellerDocThumb"></span>
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white theme-accent-text" id="sellerDocThumb"></span>
             <span class="min-w-0 flex-1"><b class="block truncate text-[11px]" id="sellerDocName">ចុចដើម្បី Upload ឯកសារ</b><small class="text-[9px] text-slate-400">JPG, PNG ឬ WEBP · ទំហំអតិបរមា 8MB</small></span>
           </label>
           <input accept="image/jpeg,image/png,image/webp" class="hidden" id="sellerDocument" type="file" />
@@ -1127,7 +1107,7 @@
     <section class="modal-box max-w-[600px] p-6 sm:p-7">
       <div class="mb-5 flex items-start justify-between">
         <div>
-          <p class="text-[10px] font-bold text-emerald-700">SELLER STUDIO</p>
+          <p class="text-[10px] font-bold theme-accent-text">SELLER STUDIO</p>
           <h2 class="mt-1 text-xl font-bold" id="productFormTitle">បន្ថែមទំនិញថ្មី</h2>
         </div>
         <button class="close-btn" data-close="productFormModal"></button>
@@ -1138,16 +1118,7 @@
           <label class="sm:col-span-2"><span class="label">ឈ្មោះទំនិញ *</span><input class="field" id="productTitle" maxlength="90" placeholder="ឧ. iPhone 14 Pro Max 256GB" required /></label>
           <label><span class="label">តម្លៃ (USD) *</span><input class="field" id="productPrice" min="0.01" placeholder="0.00" required step="0.01" type="number" /></label>
           <label><span class="label">ប្រភេទ *</span>
-            <select class="field" id="productCategory" required>
-              <option value="">ជ្រើសរើសប្រភេទ</option>
-              <option value="computers">កុំព្យូទ័រ (Computers)</option>
-              <option value="computer_accessories">គ្រឿងបន្លាស់កុំព្យូទ័រ (Computer Accessories)</option>
-              <option value="phones">ទូរស័ព្ទ &amp; អេឡិចត្រូនិក</option>
-              <option value="vehicles">រថយន្ត &amp; ម៉ូតូ</option>
-              <option value="property">អចលនទ្រព្យ</option>
-              <option value="fashion">សម្លៀកបំពាក់</option>
-              <option value="furniture">គ្រឿងសង្ហារិម</option>
-            </select>
+            <select class="field" id="productCategory" required><option value="">ជ្រើសរើសប្រភេទ</option></select>
           </label>
 
           <label><span class="label">ផ្នែករង / Subcategory</span><select class="field" id="productSubcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>
@@ -1233,7 +1204,7 @@
       <div class="mb-5 flex items-start justify-between"><div><p class="text-[10px] font-bold text-sky-400">JOB LISTING</p><h2 class="mt-1 text-xl font-bold">បង្ហោះប្រកាសការងារ</h2><p class="mt-1 text-xs text-slate-400">បំពេញព័ត៌មានការងារ និងលក្ខខណ្ឌជ្រើសរើស</p></div><button class="close-btn" data-close="jobFormModal" type="button"></button></div>
       <form id="jobListingForm" class="space-y-3">
         <div class="grid gap-3 sm:grid-cols-2">
-          <label><span class="label">ប្រភេទការងារ *</span><select class="field" id="jobCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option><option value="it">IT & Technology</option><option value="office">ការិយាល័យ និងរដ្ឋបាល</option><option value="sales">លក់ និងទីផ្សារ</option><option value="transport">ដឹកជញ្ជូន</option><option value="hospitality">ភោជនីយដ្ឋាន និងសណ្ឋាគារ</option><option value="construction">សំណង់ និងវិស្វកម្ម</option><option value="education">អប់រំ</option><option value="healthcare">សុខាភិបាល</option><option value="factory">រោងចក្រ និងផលិតកម្ម</option><option value="agriculture">កសិកម្ម</option><option value="services">សម្រស់ និងសេវាកម្ម</option><option value="other">ការងារផ្សេងៗ</option></select></label>
+          <label><span class="label">ប្រភេទការងារ *</span><select class="field" id="jobCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option></select></label>
           <label><span class="label">មុខតំណែង / Job Title *</span><input class="field" name="title" maxlength="160" placeholder="ឧ. IT Support" required></label>
           <label><span class="label">ក្រុមហ៊ុន / អ្នកជ្រើសរើស</span><input class="field" name="company_name" maxlength="160" placeholder="ឈ្មោះក្រុមហ៊ុន"></label>
           <div class="sm:col-span-2 cambodia-location-picker" data-location-picker="job">
@@ -1292,7 +1263,7 @@
       <div class="mb-5 flex items-start justify-between"><div><p class="text-[10px] font-bold text-sky-400">REAL ESTATE LISTING</p><h2 class="mt-1 text-xl font-bold">បង្ហោះអចលនទ្រព្យ</h2><p class="mt-1 text-xs text-slate-400">ព័ត៌មានលក់ ជួល និងលក្ខណៈសម្បត្តិអចលនទ្រព្យ</p></div><button class="close-btn" data-close="propertyFormModal" type="button"></button></div>
       <form id="propertyListingForm" class="space-y-3">
         <div class="grid gap-3 sm:grid-cols-2">
-          <label><span class="label">ប្រភេទអចលនទ្រព្យ *</span><select class="field" id="propertyCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option><option value="house_sale">ផ្ទះលក់</option><option value="house_rent">ផ្ទះជួល</option><option value="condo_sale">ខុនដូសម្រាប់លក់</option><option value="apartment_rent">អាផាតមិនសម្រាប់ជួល</option><option value="land">ដីលក់</option><option value="land_rent">ដីសម្រាប់ជួល</option><option value="commercial_sale">អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់លក់</option><option value="commercial_rent">អចលនទ្រព្យពាណិជ្ជកម្មសម្រាប់ជួល</option><option value="room_rent">បន្ទប់ជួល</option><option value="properties_wanted">ត្រូវការអចលនទ្រព្យ</option><option value="agent_services">សេវាកម្មភ្នាក់ងារ</option><option value="others_properties">ផ្សេងៗ</option></select></label>
+          <label><span class="label">ប្រភេទអចលនទ្រព្យ *</span><select class="field" id="propertyCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option></select></label>
           <label><span class="label">ចំណងជើងប្រកាស *</span><input class="field" name="title" maxlength="160" placeholder="ឧ. ផ្ទះវីឡាលក់នៅបុរី..." required></label>
           <label><span class="label">ផ្នែករង</span><select class="field" id="propertySubcategory" name="subcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>
           <label><span class="label">ប្រភេទលម្អិត</span><select class="field" id="propertyDetailType" name="detail_type"><option value="">ជ្រើសរើសប្រភេទលម្អិត</option></select></label>
@@ -1344,7 +1315,7 @@
     <section class="modal-box max-w-[420px] p-6">
       <div class="mb-5 flex items-start justify-between">
         <div>
-          <p class="text-[10px] font-bold text-emerald-700">PRICE OFFER</p>
+          <p class="text-[10px] font-bold theme-accent-text">PRICE OFFER</p>
           <h2 class="mt-1 text-xl font-bold">ស្នើសុំតម្លៃរបស់អ្នក</h2>
           <p class="mt-1 text-[10px] text-slate-400" id="offerProductName"></p>
         </div>
@@ -1386,7 +1357,7 @@
         <aside id="sellerChatInboxPane" class="seller-chat-inbox-pane overflow-y-auto bg-white p-3">
           <div class="mb-2 flex items-center justify-between px-1">
             <b class="text-[11px]">ប្រអប់សារ</b>
-            <button id="sellerChatInboxRefresh" class="text-[10px] font-bold text-emerald-700" type="button">ធ្វើបច្ចុប្បន្នភាព</button>
+            <button id="sellerChatInboxRefresh" class="text-[10px] font-bold theme-accent-text" type="button">ធ្វើបច្ចុប្បន្នភាព</button>
           </div>
           <div id="sellerChatInboxList"><div class="global-loading" role="status" aria-label="កំពុងផ្ទុកសារ"><div class="loader" aria-hidden="true"></div><span>កំពុងផ្ទុកសារ...</span></div></div>
         </aside>
@@ -1455,7 +1426,7 @@
   <div aria-hidden="true" class="maintenance-overlay hidden" id="maintenanceOverlay">
     <div class="maintenance-glass-card">
       <div class="maintenance-gear-wrap" data-icon="settings" data-icon-size="34"></div>
-      <p class="text-[10px] font-bold tracking-widest text-emerald-300">7INONE · SYSTEM UPDATE</p>
+      <p class="text-[10px] font-bold tracking-widest theme-accent-text">7INONE · SYSTEM UPDATE</p>
       <h1 class="mt-2 text-2xl font-bold">ប្រព័ន្ធកំពុងអភិវឌ្ឍន៍</h1>
       <p class="mt-3 text-xs leading-6 text-white/80" id="maintenanceOverlayMessage"></p>
       <a class="mt-6 inline-block text-[10px] text-white/60 underline" href="#" id="maintenanceAdminLogin">Admin Login</a>
