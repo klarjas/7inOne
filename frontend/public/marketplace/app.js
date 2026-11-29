@@ -2352,8 +2352,8 @@ function openCategoryPage(category, subcategory='all', options={}) {
  if($('searchInput')) $('searchInput').value='';
  if($('searchCategory')) $('searchCategory').value=category;
  const root=$('marketplaceCategoryPage');
- const layout=document.querySelector('#view-home > .home-layout-shell');
  const mount=$('categoryViewMount');
+ const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; }
  renderCategoryPage(category);
  void showView('category',{fromHistory:true,preserveScroll:options.preserveScroll===true});
@@ -2423,6 +2423,10 @@ function setListingType(type) {
 function setPropertyType(type) {
   state.activePropertyType = ['all','house_sale','house_rent','condo_sale','apartment_rent','land','land_rent','commercial_sale','commercial_rent','room_rent','properties_wanted','agent_services','others_properties'].includes(type) ? type : 'all';
   document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activePropertyType));
+  if (document.querySelector('.view.active')?.id === 'view-category' && state.activeCategory === 'property') {
+    window.location.hash = 'category/property' + (state.activePropertyType !== 'all' ? '/' + encodeURIComponent(state.activePropertyType) : '');
+    renderCategoryPage('property');
+  }
   void loadProducts();
 }
 
