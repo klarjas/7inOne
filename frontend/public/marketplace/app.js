@@ -5740,6 +5740,8 @@ function setAuthMode(mode) {
   const reg = mode === 'register';
   $('authNameWrap').classList.toggle('hidden', !reg);
   $('authName').required = reg;
+  $('authPassword').minLength = reg ? 8 : 6;
+  $('authPassword').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
   $('authTitle').textContent = reg ? 'បង្កើតគណនី 7inOne' : 'សូមស្វាគមន៍មកកាន់ 7inOne';
   $('authSubmit').textContent = reg ? 'បង្កើតគណនី' : 'ចូលគណនី';
   document.querySelectorAll('[data-auth-mode]').forEach((b) => {
