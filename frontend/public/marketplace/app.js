@@ -1349,7 +1349,7 @@ function restoreCategoryLayoutToHome() {
   const layout=mount?.querySelector('.home-layout-shell');
   const anchor=$('homeCategoryReturnPoint');
   if(root && layout && anchor?.parentElement){ anchor.after(root); root.after(layout); root.hidden=true; }
-  state.activeCategory='all'; state.activeSubcategory='all'; state.activeSubcategory='all';
+  state.activeCategory='all'; state.activeSubcategory='all';
 }
 
 function showView(name, options = {}) {
@@ -2438,7 +2438,7 @@ function renderCategoryNotFound(category, subcategory='') {
  if(!root) return;
  if(layout) layout.hidden=true;
  root.querySelector('.category-page-breadcrumb')?.setAttribute('hidden','');
- 
+ $('categoryResultsBar')?.setAttribute('hidden','');
  $('categorySubcategoryTiles')?.setAttribute('hidden','');
  const error=$('categoryNotFound');
  if(error){ error.hidden=false; error.textContent='រកមិនឃើញប្រភេទ ឬផ្នែករងនេះទេ ('+[category,subcategory].filter(Boolean).join(' / ')+')។ សូមពិនិត្យតំណភ្ជាប់ ឬត្រឡប់ទៅទំព័រដើម។'; }
@@ -2464,9 +2464,15 @@ function renderCategoryPage(category) {
  
  const tiles=$('categorySubcategoryTiles');
  if(tiles){ const items=getMarketplaceSubcategories(category); tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category-sub="'+esc(item.value)+'"><span class="category-subcategory-icon">'+item.icon+'</span><span>'+esc(item.label)+'</span></button>').join(''); tiles.hidden=selected.value!=='all'; }
- const count=$('categoryResultCount'); if(count) count.hidden=selected.value==='all';
+ const resultsBar=$('categoryResultsBar'); if(resultsBar) resultsBar.hidden=false;
+ const resultsTitle=$('categoryResultsTitle'); if(resultsTitle) resultsTitle.textContent=(meta.label_km||meta.title)+(selected.value==='all'?'':' › '+selected.label);
+ const sortSelect=$('categorySortSelect'); if(sortSelect) sortSelect.value=state.marketplaceSort||'newest';
  updateMarketplaceCategoryHeading();
- document.querySelectorAll('[data-category]').forEach(button=>button.classList.toggle('active',button.dataset.category===category));
+ document.querySelectorAll('[data-category]').forEach(button=>{
+   const sameCategory=button.dataset.category===category;
+   const isSub=button.hasAttribute('data-category-sub');
+   button.classList.toggle('active', isSub ? (sameCategory && button.dataset.categorySub===selected.value) : sameCategory);
+ });
  document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activeSubcategory:'all')));
  renderMarketplaceSubcategoryFilters();
 }
@@ -2531,7 +2537,6 @@ function setListingType(type) {
   state.specPriceMax = '';
   state.activeListingType = ['all','product','job','real_estate'].includes(type) ? type : 'all';
   state.activeCategory = 'all';
-  state.activeSubcategory = 'all';
   updateMarketplaceCategoryHeading();
   $('searchCategory').value = 'all';
   document.querySelectorAll('[data-category]').forEach((b) => b.classList.toggle('active', b.dataset.category === 'all'));
@@ -2543,7 +2548,6 @@ function setListingType(type) {
 function setPropertyType(type) {
   const selected=resolveMarketplaceSubcategory('property',type);
   if(!selected) return;
-  state.activeSubcategory=selected.value;
   state.activeSubcategory=selected.value;
   document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activeSubcategory));
   if (document.querySelector('.view.active')?.id === 'view-category' && state.activeCategory === 'property') {
@@ -6659,8 +6663,21 @@ function bindEvents() {
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
+    const categorySortSelect = $('categorySortSelect');
+    if (categorySortSelect) categorySortSelect.value = state.marketplaceSort;
   };
   syncMarketplaceSortState();
+  $('categorySortSelect')?.addEventListener('change', (event) => {
+    const sortValue = event.target.value;
+    if (!['low', 'high', 'newest'].includes(sortValue)) return;
+    state.marketplaceSort = sortValue;
+    syncMarketplaceSortState();
+    renderProducts();
+  });
+  $('categoryFilterToggle')?.addEventListener('click', (event) => {
+    const open = $('view-category').classList.toggle('category-filters-open');
+    event.currentTarget.setAttribute('aria-expanded', String(open));
+  });
   $('specificationFilters')?.addEventListener('change', event => {
     const subcategoryInput = event.target.closest('[data-subcategory-filter]');
     if (subcategoryInput) {
