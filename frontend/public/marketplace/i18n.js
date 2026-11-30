@@ -136,6 +136,8 @@
     "ស្វែងរក": "ស្វែងរក",
     "ប្រកាស": "ប្រកាស",
     "រក្សាទុក": "រក្សាទុក",
+    "ទំនិញដែលបានរក្សាទុក": "ទំនិញដែលបានរក្សាទុក",
+    "ផលិតផលដែលអ្នកចាប់អារម្មណ៍": "ផលិតផលដែលអ្នកចាប់អារម្មណ៍",
     "ការបញ្ជាទិញ": "ការបញ្ជាទិញ",
     "ការជូនដំណឹង": "ការជូនដំណឹង",
     "ភ្ញៀវ": "ភ្ញៀវ",
@@ -194,6 +196,8 @@
     "ស្វែងរក": "搜索",
     "ប្រកាស": "发布",
     "រក្សាទុក": "收藏",
+    "ទំនិញដែលបានរក្សាទុក": "已收藏的商品",
+    "ផលិតផលដែលអ្នកចាប់អារម្មណ៍": "您感兴趣的商品",
     "ការបញ្ជាទិញ": "订单",
     "ការជូនដំណឹង": "通知",
     "ភ្ញៀវ": "访客",
@@ -252,6 +256,8 @@
     "ស្វែងរក": "Search",
     "ប្រកាស": "Post",
     "រក្សាទុក": "Saved",
+    "ទំនិញដែលបានរក្សាទុក": "Saved products",
+    "ផលិតផលដែលអ្នកចាប់អារម្មណ៍": "Products you’re interested in",
     "ការបញ្ជាទិញ": "Orders",
     "ការជូនដំណឹង": "Notifications",
     "ភ្ញៀវ": "Guest",
@@ -297,10 +303,10 @@
     "Featured deals placeholder": "Featured deals placeholder",
     "EXPLORE MORE": "EXPLORE MORE",
     "New arrivals": "New arrivals",
-    "Featured finds": "Featured finds",,
+    "Featured finds": "Featured finds",
     }
   };
-  const marketplaceKeys = ["ផ្សារទិញលក់កម្ពុជា","ទីតាំងរបស់អ្នក","ប្រទេសកម្ពុជា","អ្នកតាមដាន","នាក់ Online","គ្រប់ប្រភេទ","ស្វែងរកទំនិញដែលអ្នកចង់បាន...","ស្វែងរក","ប្រកាស","រក្សាទុក","ការបញ្ជាទិញ","ការជូនដំណឹង","ភ្ញៀវ","មិនទាន់ចូលគណនី","សួស្តី!","សូមស្វាគមន៍មកកាន់ 7inOne","គណនីរបស់ខ្ញុំ","គ្រប់គ្រងហាង","ផ្ទាំង Admin","ចូល / ប្តូរគណនី","ប្រភេទប្រកាស","ទាំងអស់","ផលិតផល","ការងារ","អចលនទ្រព្យ","ប្រភេទទាំងអស់","ប្រកាសទាំងអស់","ប្រភេទផលិតផល","ទំនិញទាំងអស់","កំពុងផ្ទុកទំនិញ...","រកមិនឃើញទំនិញទេ","សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។"];
+  const marketplaceKeys = ["ផ្សារទិញលក់កម្ពុជា","ទីតាំងរបស់អ្នក","ប្រទេសកម្ពុជា","អ្នកតាមដាន","នាក់ Online","គ្រប់ប្រភេទ","ស្វែងរកទំនិញដែលអ្នកចង់បាន...","ស្វែងរក","ប្រកាស","រក្សាទុក","ទំនិញដែលបានរក្សាទុក","ផលិតផលដែលអ្នកចាប់អារម្មណ៍","ការបញ្ជាទិញ","ការជូនដំណឹង","ភ្ញៀវ","មិនទាន់ចូលគណនី","សួស្តី!","សូមស្វាគមន៍មកកាន់ 7inOne","គណនីរបស់ខ្ញុំ","គ្រប់គ្រងហាង","ផ្ទាំង Admin","ចូល / ប្តូរគណនី","ប្រភេទប្រកាស","ទាំងអស់","ផលិតផល","ការងារ","អចលនទ្រព្យ","ប្រភេទទាំងអស់","ប្រកាសទាំងអស់","ប្រភេទផលិតផល","ទំនិញទាំងអស់","កំពុងផ្ទុកទំនិញ...","រកមិនឃើញទំនិញទេ","សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។"];
   marketplaceKeys.push("7INONE MARKETPLACE","Discover something you’ll love.","Explore trusted shops and great finds.","NEW ARRIVALS","Find your next favorite thing.","Browse new products from local sellers.","7INONE PICKS","Good finds. One marketplace.","Shop across categories in one place.");
   marketplaceKeys.push("Marketplace highlights","Featured banners","Featured promotion placeholder","New arrivals placeholder","Special offers placeholder","Previous banner","Next banner","Banner 1","Banner 2","Banner 3","Shop new arrivals placeholder","Featured deals placeholder","EXPLORE MORE","New arrivals","Featured finds");
   registerRequiredKeys(marketplaceKeys);
