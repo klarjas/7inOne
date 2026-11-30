@@ -2430,3 +2430,31 @@ html[data-theme] .home-quick-links button:hover > span {
   color: var(--theme-heading);
 }
 html[data-theme] .custom-youtube-controls svg { display: block; }
+
+/* Header search: one clean field. The category picker is no longer part of
+   the search box (categories are chosen from the home tiles / category page),
+   and the field has no nested borders; a border appears only on focus. */
+html[data-theme] body > header.hd .search-category-picker { display: none !important; }
+html[data-theme] body > header.hd #searchForm,
+html[data-theme="colorful"] body > header.hd #searchForm {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-header));
+  box-shadow: none;
+  padding-left: 14px;
+}
+html[data-theme] body > header.hd #searchForm:focus-within {
+  border-color: var(--theme-accent);
+  background: var(--theme-surface);
+  box-shadow: 0 0 0 3px var(--theme-accent-soft);
+}
+html[data-theme] body > header.hd #searchForm #searchInput { border: 0; background: transparent; box-shadow: none; }
+html[data-theme] body > header.hd .site-language-select {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-header));
+}
+@media (max-width: 700px) {
+  html[data-theme] body > header.hd #searchForm {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-header));
+  }
+}
