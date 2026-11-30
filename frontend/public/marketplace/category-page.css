@@ -141,7 +141,7 @@ html #view-category #categoryViewMount aside.amazon-filter-sidebar{gap:0;padding
 #view-category .spec-price-filter input{height:38px;border-radius:10px;background:var(--theme-surface)}
 
 /* Product grid and cards */
-html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+html #view-category #categoryViewMount :is(#productGrid,#skeletonGrid):not(.hidden):not(.is-list){grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 #view-category #productGrid .cd{border:1px solid var(--theme-border);border-radius:16px;overflow:hidden;background:var(--theme-surface);box-shadow:none;transition:box-shadow .2s,transform .2s}
 #view-category #productGrid .cd:hover{box-shadow:0 10px 28px rgba(15,23,42,.08);transform:translateY(-2px)}
 #view-category #productGrid .cd .ph{position:relative;aspect-ratio:4/3;background:var(--theme-surface-raised)}
@@ -161,7 +161,8 @@ html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-c
 #view-category #productGrid .cd .cb:not(:has(.cd-spec-line)) .cd-description{display:block;margin:4px 0 0;overflow:hidden;color:var(--theme-muted);font-size:12px;white-space:nowrap;text-overflow:ellipsis}
 #view-category #productGrid .cd .cd-description .cd-caption-line:not(:first-child){display:none}
 
-@media (max-width:1279px){html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1199px){html #view-category #categoryViewMount :is(#productGrid,#skeletonGrid):not(.hidden):not(.is-list){grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+@media (max-width:1023px){html #view-category #categoryViewMount :is(#productGrid,#skeletonGrid):not(.hidden):not(.is-list){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1023px){
   #view-category .category-filter-toggle{display:inline-flex}
   html #view-category #categoryViewMount aside.amazon-filter-sidebar{border-radius:16px}
@@ -171,7 +172,7 @@ html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-c
   #view-category .category-toolbar{flex-direction:row;align-items:center}
   #view-category .category-results-controls{gap:8px}
   #view-category .category-sort select{min-width:0;width:auto}
-  html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html #view-category #categoryViewMount :is(#productGrid,#skeletonGrid):not(.hidden):not(.is-list){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #view-category #productGrid .cd .cb{padding:10px 10px 12px}
   #view-category #productGrid .cd h3{min-height:36px;font-size:13px}
   #view-category #productGrid .cd .pr{font-size:16px}
