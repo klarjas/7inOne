@@ -210,8 +210,12 @@ html #view-category #categoryViewMount :is(#productGrid,#skeletonGrid):not(.hidd
 .category-show-more button[hidden]{display:none}
 
 /* List view */
-html #view-category #categoryViewMount #productGrid.is-list:not(.hidden){grid-template-columns:minmax(0,1fr)}
-#view-category #productGrid.is-list .cd{display:grid;grid-template-columns:240px minmax(0,1fr)}
+html #view-category #categoryViewMount #productGrid.is-list:not(.hidden){grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#view-category #productGrid.is-list .cd{display:grid;grid-template-columns:190px minmax(0,1fr)}
+@media (max-width:1023px){
+  html #view-category #categoryViewMount #productGrid.is-list:not(.hidden){grid-template-columns:minmax(0,1fr)}
+  #view-category #productGrid.is-list .cd{grid-template-columns:220px minmax(0,1fr)}
+}
 #view-category #productGrid.is-list .cd .ph{aspect-ratio:auto;min-height:170px}
 #view-category #productGrid.is-list .cd h3{min-height:0}
 @media (max-width:700px){
