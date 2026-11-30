@@ -10065,3 +10065,10 @@ html[data-theme] body > header.hd .site-language-select:is(:focus,:focus-visible
   border-color: var(--theme-accent);
 }
 html[data-theme] .site-language-select option{background:var(--theme-surface);color:var(--theme-heading)}
+
+/* Saved count on the header heart and the mobile-nav heart */
+.header-shortcuts [data-home-side="saved"],#mobileMarketNav [data-action="saved"]{position:relative}
+.saved-count-badge{position:absolute;display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border:2px solid var(--theme-header,#fff);border-radius:999px;background:var(--theme-danger,#dc2626);color:#fff;font-size:10px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none}
+.saved-count-badge[hidden]{display:none}
+.header-shortcuts .saved-count-badge{top:-2px;left:calc(50% + 4px)}
+#mobileMarketNav .saved-count-badge{top:2px;left:calc(50% + 6px)}

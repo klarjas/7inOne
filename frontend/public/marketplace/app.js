@@ -4345,7 +4345,21 @@ function handleStorefrontAction(event) {
    10. Profile, Orders & Saved Items
    -------------------------------------------------------------------------- */
 
+/* Real number of saved items (products + posts) on the header and mobile-nav hearts. */
+function updateSavedCount() {
+  const count = state.session ? state.savedIds.size + (state.savedListingKeys?.size || 0) : 0;
+  document.querySelectorAll('[data-saved-count]').forEach((badge) => {
+    badge.hidden = count < 1;
+    badge.textContent = count > 99 ? '99+' : String(count);
+  });
+  document.querySelectorAll('[data-home-side="saved"], #mobileMarketNav [data-action="saved"]').forEach((button) => {
+    const label = marketplaceUiText('ទំនិញដែលបានរក្សាទុក');
+    button.setAttribute('aria-label', count ? label + ' (' + count + ')' : label);
+  });
+}
+
 function syncProductSaveButtons(productId, isSaved) {
+  queueMicrotask(updateSavedCount);
   const id = String(productId || '');
   const currentDetailId = String(state.currentProduct?.id || '');
   document.querySelectorAll('[data-action="save"][data-id], [data-product-action="save"]').forEach(node => {
@@ -4419,6 +4433,7 @@ function saveHeartButton(type, id) {
 }
 
 function syncListingSaveButtons(type, id, isSaved) {
+  queueMicrotask(updateSavedCount);
   document.querySelectorAll('[data-save-type][data-save-id]').forEach(node => {
     if (node.dataset.saveType !== type || String(node.dataset.saveId) !== String(id)) return;
     node.classList.toggle('is-saved', Boolean(isSaved));
@@ -4462,6 +4477,7 @@ async function loadSavedListings() {
   const r = await api('/api/listing-saves');
   state.savedListings = r.data || [];
   state.savedListingKeys = new Set(state.savedListings.map(item => saveKey(item.listing_type, item.id)));
+  updateSavedCount();
   document.querySelectorAll('[data-save-type][data-save-id]').forEach(node => syncListingSaveButtons(node.dataset.saveType, node.dataset.saveId, state.savedListingKeys.has(saveKey(node.dataset.saveType, node.dataset.saveId))));
   return state.savedListings;
 }
@@ -4513,6 +4529,7 @@ async function refreshSavedSection() {
 async function loadSaved() {
   const r = await api('/api/saved');
   state.savedIds = new Set((r.data || []).map((x) => String(x.products?.id || '')).filter(Boolean));
+  updateSavedCount();
 
   // Saved data can arrive after the homepage cards have already rendered.
   // Sync every visible save control so the bookmark reflects the server state.
@@ -7939,6 +7956,7 @@ function bindEvents() {
       state.savedIds.clear();
       state.savedListingKeys.clear();
       state.savedListings = [];
+      updateSavedCount();
       
       syncHeader();
       showView('home');
