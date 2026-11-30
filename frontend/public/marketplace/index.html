@@ -213,7 +213,7 @@
       </section>
 
       <div id="homeCategoryReturnPoint" hidden></div>
-      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="ទីតាំងទំព័រ"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><div id="categoryNotFound" class="category-not-found" hidden role="status"></div></section>
+      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="ទីតាំងទំព័រ"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><div class="category-hero-title"><span class="category-hero-icon" id="categoryPageIcon" aria-hidden="true"></span><div class="category-hero-copy"><h1 id="categoryResultsTitle"></h1><p id="categoryPageDescription"></p></div></div><div id="categorySubcategoryTiles" class="category-subcategory-chips" aria-label="ប្រភេទរង"></div><div id="categoryNotFound" class="category-not-found" hidden role="status"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
@@ -271,9 +271,11 @@
           <button type="button" id="clearCategoryFilters" class="store-filter-link">សម្អាតតម្រងទាំងអស់</button>
           <section class="store-filter-group">
             <h3>ស្ថានភាព</h3>
+            <div class="condition-segment">
             <label class="store-filter-radio"><input type="radio" name="conditionFilter" value="all" data-condition-filter checked /> ទាំងអស់</label>
             <label class="store-filter-radio"><input type="radio" name="conditionFilter" value="new" data-condition-filter /> ថ្មី</label>
-            <label class="store-filter-radio"><input type="radio" name="conditionFilter" value="used" data-condition-filter /> មួយទឹក / ប្រើរួច</label>
+            <label class="store-filter-radio"><input type="radio" name="conditionFilter" value="used" data-condition-filter /> ប្រើរួច</label>
+            </div>
           </section>
           <section class="store-filter-group" id="specificationFilterGroup" hidden>
             <h3>តម្រងលក្ខណៈបច្ចេកទេស</h3>
@@ -292,6 +294,16 @@
           <!-- Category Dock -->
           <nav class="dock" id="categoryStrip" aria-label="ប្រភេទទំនិញ"><button type="button" class="dk active" data-category="all"><span class="ico">▦</span><span class="lb">ទាំងអស់</span></button><div id="marketplaceTaxonomyDock" class="marketplace-taxonomy-dock"></div></nav>
 
+          <!-- Category toolbar (shown on category pages only) -->
+          <div class="category-results-bar category-toolbar" id="categoryResultsBar" hidden>
+            <p class="category-result-count" id="categoryResultCount"></p>
+            <div class="category-results-controls">
+              <button type="button" id="categoryFilterToggle" class="category-filter-toggle" aria-expanded="false"><span data-icon="sliders" data-icon-size="15"></span><span>តម្រង</span><b id="categoryFilterBadge" hidden></b></button>
+              <label class="category-sort"><span class="sr-only">តម្រៀប</span><select id="categorySortSelect" aria-label="តម្រៀប"><option value="newest">ថ្មីបំផុត</option><option value="low">តម្លៃទាបទៅខ្ពស់</option><option value="high">តម្លៃខ្ពស់ទៅទាប</option></select></label>
+              <span class="category-view-toggle" role="group" aria-label="របៀបបង្ហាញ"><button type="button" class="is-active" data-category-grid-mode="grid" aria-pressed="true" aria-label="បង្ហាញជាក្រឡា"><span data-icon="grid" data-icon-size="16"></span></button><button type="button" data-category-grid-mode="list" aria-pressed="false" aria-label="បង្ហាញជាបញ្ជី"><span data-icon="file" data-icon-size="16"></span></button></span>
+            </div>
+          </div>
+          <div class="category-active-filters" id="categoryActiveFilters" hidden></div>
           <!-- Listing Header -->
                     <!-- Skeleton & Product Grid -->
           <div id="skeletonGrid" class="steam-loader-wrap global-loading" role="status" aria-live="polite">
@@ -299,6 +311,7 @@
             <span data-i18n="កំពុងផ្ទុកទំនិញ...">កំពុងផ្ទុកទំនិញ...</span>
           </div>
           <div class="hidden pb-10" id="productGrid"></div>
+          <div class="category-show-more"><button type="button" id="categoryShowMore" hidden>បង្ហាញបន្ថែម</button></div>
 
           <!-- Empty State -->
           <div class="hidden rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center" id="emptyHome">

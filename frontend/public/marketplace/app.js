@@ -979,7 +979,83 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ចម្លងលេខសម្គាល់ទំនិញ": { en: "Copy product ID", 'zh-CN': "复制商品编号" },
   "នាក់អនឡាញ": { en: "online", 'zh-CN': "人在线" },
   "ត្រូវការបន្តសុពលភាព": { en: "Needs renewal", 'zh-CN': "需要续期" },
-  "លេខកូដអ្នកផ្គត់ផ្គង់": { en: "Supplier key", 'zh-CN': "供应商代码" }
+  "លេខកូដអ្នកផ្គត់ផ្គង់": { en: "Supplier key", 'zh-CN': "供应商代码" },
+  "ប្រភេទទំនិញ": { en: "Product categories", 'zh-CN': "商品分类" },
+  "ការងារ 7inOne": { en: "7inOne jobs", 'zh-CN': "7inOne 招聘" },
+  "បញ្ជីការងារ": { en: "Job listings", 'zh-CN': "职位列表" },
+  "សរសេរព័ត៌មានខ្លីៗអំពីខ្លួនអ្នក...": { en: "Write a short bio about yourself...", 'zh-CN': "简单介绍一下自己..." },
+  "បិទ Popup": { en: "Close", 'zh-CN': "关闭" },
+  "បញ្ចូលរូប Poster ផ្ដេក ១": { en: "Upload horizontal poster 1", 'zh-CN': "上传横幅海报 1" },
+  "តំណភ្ជាប់ Poster ផ្ដេក ១": { en: "Horizontal poster 1 link", 'zh-CN': "横幅海报 1 链接" },
+  "បញ្ចូលរូប Poster ផ្ដេក ២": { en: "Upload horizontal poster 2", 'zh-CN': "上传横幅海报 2" },
+  "តំណភ្ជាប់ Poster ផ្ដេក ២": { en: "Horizontal poster 2 link", 'zh-CN': "横幅海报 2 链接" },
+  "បញ្ចូលរូប Poster បញ្ឈរ": { en: "Upload vertical poster", 'zh-CN': "上传竖版海报" },
+  "តំណភ្ជាប់ Poster បញ្ឈរ": { en: "Vertical poster link", 'zh-CN': "竖版海报链接" },
+  "ផ្ទុកព័ត៌មានហាងឡើងវិញ": { en: "Reload shop information", 'zh-CN': "重新加载店铺信息" },
+  "ម៉ឺនុយ": { en: "Menu", 'zh-CN': "菜单" },
+  "012 345 678 ឬ name@email.com": { en: "012 345 678 or name@email.com", 'zh-CN': "012 345 678 或 name@email.com" },
+  "ឧ. ហាងទូរស័ព្ទ សុភា": { en: "e.g. Sophea Phone Shop", 'zh-CN': "例如：Sophea 手机店" },
+  "ផ្ទះលេខ... ផ្លូវ... ខណ្ឌ... រាជធានី/ខេត្ត": { en: "House no... Street... District... City/Province", 'zh-CN': "门牌号... 街道... 区... 城市/省" },
+  "ឧ. iPhone 14 Pro Max 256GB": { en: "e.g. iPhone 14 Pro Max 256GB", 'zh-CN': "例如：iPhone 14 Pro Max 256GB" },
+  "ជ្រើសរើសរាជធានី ឬខេត្ត": { en: "Choose city or province", 'zh-CN': "选择城市或省份" },
+  "ជ្រើសរើសស្រុក ឬខណ្ឌ": { en: "Choose district", 'zh-CN': "选择区县" },
+  "ជ្រើសរើសឃុំ ឬសង្កាត់": { en: "Choose commune", 'zh-CN': "选择乡镇" },
+  "https://maps.app.goo.gl/... ឬ https://www.google.com/maps/...": { en: "https://maps.app.goo.gl/... or https://www.google.com/maps/...", 'zh-CN': "https://maps.app.goo.gl/... 或 https://www.google.com/maps/..." },
+  "ឧ. IT Support": { en: "e.g. IT Support", 'zh-CN': "例如：IT 支持" },
+  "ឧ. Computer, Excel, Communication": { en: "e.g. Computer, Excel, Communication", 'zh-CN': "例如：电脑、Excel、沟通" },
+  "ឧ. ប្រាក់ខែបន្ថែម, ធានារ៉ាប់រង": { en: "e.g. Bonus, insurance", 'zh-CN': "例如：奖金、保险" },
+  "ជ្រើសរើសរូបភាពសម្រាប់ប្រកាស": { en: "Choose images for the post", 'zh-CN': "选择帖子图片" },
+  "ឧ. ផ្ទះវីឡាលក់នៅបុរី...": { en: "e.g. Villa for sale in Borey...", 'zh-CN': "例如：Borey 别墅出售..." },
+  "ទំហំផ្ទៃក្រឡា": { en: "Area size", 'zh-CN': "面积" },
+  "ចំនួន": { en: "Quantity", 'zh-CN': "数量" },
+  "ជ្រើសរើសរូបភាពសម្រាប់ផ្ញើក្នុងសារ": { en: "Choose an image to send", 'zh-CN': "选择要发送的图片" },
+  "ថែមកាដូសម្រាប់អ្នក": { en: "Free gift for you", 'zh-CN': "赠品" },
+  "កំពុងផ្ទុកព័ត៌មានលម្អិត": { en: "Loading details", 'zh-CN': "正在加载详情" },
+  "ផែនទីទីតាំងផលិតផល": { en: "Product location map", 'zh-CN': "商品位置地图" },
+  "ការណែនាំសុវត្ថិភាពអ្នកទិញ": { en: "Buyer safety tips", 'zh-CN': "买家安全提示" },
+  "សកម្មភាពប្រកាស": { en: "Post actions", 'zh-CN': "帖子操作" },
+  "ប្រូម៉ូសិន": { en: "Promotions", 'zh-CN': "促销" },
+  "លុបរូបភាព": { en: "Remove image", 'zh-CN': "删除图片" },
+  "ឧ. monitor_arm": { en: "e.g. monitor_arm", 'zh-CN': "例如：monitor_arm" },
+  "ឧ. Monitor Arm": { en: "e.g. Monitor Arm", 'zh-CN': "例如：Monitor Arm" },
+  "លុបផលិតផល": { en: "Delete product", 'zh-CN': "删除商品" },
+  "ទំព័រផលិតផល": { en: "Product page", 'zh-CN': "商品页面" },
+  "ដកផលិតផលចេញ": { en: "Remove product", 'zh-CN': "移除商品" },
+  "មើលរូបភាពធំ": { en: "View large image", 'zh-CN': "查看大图" },
+  "កំពុងផ្ទុកសន្ទនា": { en: "Loading conversation", 'zh-CN': "正在加载对话" },
+  "ឈ្មោះអ្នកទទួល": { en: "Recipient name", 'zh-CN': "收件人姓名" },
+  "អាសយដ្ឋានដឹកជញ្ជូន": { en: "Delivery address", 'zh-CN': "收货地址" },
+  "ចាក់វីដេអូ": { en: "Play video", 'zh-CN': "播放视频" },
+  "ទីតាំងវីដេអូ": { en: "Video position", 'zh-CN': "视频进度" },
+  "ចាក់ / ផ្អាក": { en: "Play / pause", 'zh-CN': "播放 / 暂停" },
+  "ថយក្រោយ 10 វិនាទី": { en: "Back 10 seconds", 'zh-CN': "后退 10 秒" },
+  "ទៅមុខ 10 វិនាទី": { en: "Forward 10 seconds", 'zh-CN': "前进 10 秒" },
+  "បើក/បិទ Caption": { en: "Captions on/off", 'zh-CN': "字幕开/关" },
+  "កម្រិតសំឡេង": { en: "Volume", 'zh-CN': "音量" },
+  "ការកំណត់": { en: "Settings", 'zh-CN': "设置" },
+  "ពេញអេក្រង់": { en: "Full screen", 'zh-CN': "全屏" },
+  "ល្បឿនចាក់": { en: "Playback speed", 'zh-CN': "播放速度" },
+  "គ្រប់ទីតាំង": { en: "All locations", 'zh-CN': "所有地点" },
+  "ទីតាំង": { en: "Location", 'zh-CN': "地点" },
+  "បង្ហាញបន្ថែម": { en: "Show more", 'zh-CN': "显示更多" },
+  "ថ្មីបំផុត": { en: "Newest", 'zh-CN': "最新" },
+  "តម្រង": { en: "Filters", 'zh-CN': "筛选" },
+  "តម្រៀប": { en: "Sort", 'zh-CN': "排序" },
+  "តម្លៃ ($)": { en: "Price ($)", 'zh-CN': "价格（$）" },
+  "ប្រភេទរង": { en: "Sub-categories", 'zh-CN': "子分类" },
+  "របៀបបង្ហាញ": { en: "View mode", 'zh-CN': "显示方式" },
+  "បង្ហាញជាក្រឡា": { en: "Grid view", 'zh-CN': "网格视图" },
+  "បង្ហាញជាបញ្ជី": { en: "List view", 'zh-CN': "列表视图" },
+  "សម្អាតទាំងអស់": { en: "Clear all", 'zh-CN': "全部清除" },
+  "តម្លៃតិចបំផុត": { en: "Minimum price", 'zh-CN': "最低价格" },
+  "តម្លៃច្រើនបំផុត": { en: "Maximum price", 'zh-CN': "最高价格" },
+  "Laptop, Desktop, Monitor និង Computer Hardware": { en: "Laptops, desktops, monitors and computer hardware", 'zh-CN': "笔记本、台式机、显示器和电脑硬件" },
+  "Keyboard, Mouse, Chargers និង Accessories": { en: "Keyboards, mice, chargers and accessories", 'zh-CN': "键盘、鼠标、充电器和配件" },
+  "Smartphones, Tablets, Cameras និង Electronics": { en: "Smartphones, tablets, cameras and electronics", 'zh-CN': "智能手机、平板、相机和电子产品" },
+  "Cars, Motorcycles និង Vehicle Accessories": { en: "Cars, motorcycles and vehicle accessories", 'zh-CN': "汽车、摩托车和汽车配件" },
+  "ផ្ទះ ដី ខុនដូ និងអចលនទ្រព្យផ្សេងៗ": { en: "Houses, land, condos and other property", 'zh-CN': "房屋、土地、公寓及其他房产" },
+  "សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងតុបតែង": { en: "Clothing, shoes and accessories", 'zh-CN': "服装、鞋类和配饰" },
+  "គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ": { en: "Furniture for home and office", 'zh-CN': "家居和办公家具" }
 });
 
 // Taxonomy labels (categories / sub-categories) are registered at startup from
@@ -1013,6 +1089,10 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^ផ្អែកលើ (\d+) នាក់$/, (m, l) => l === 'en' ? `Based on ${m[1]} ${m[1] === '1' ? 'review' : 'reviews'}` : `基于 ${m[1]} 条评价`],
   [/^បង្ហាញ (\d+) ក្នុង (\d+) ផលិតផល$/, (m, l) => l === 'en' ? `Showing ${m[1]} of ${m[2]} products` : `显示 ${m[1]} / ${m[2]} 件商品`],
   [/^↻ បន្តសុពលភាព · ([០-៩\d]+) ថ្ងៃ$/, (m, l) => { const n = m[1].replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d)); return l === 'en' ? `↻ Renew · ${n} days` : `↻ 续期 · ${n} 天`; }],
+  [/^(\d[\d,]*) (ផលិតផល|ប្រកាស)$/, (m, l) => l === 'en' ? `${m[1]} ${m[2] === 'ប្រកាស' ? 'listings' : (m[1] === '1' ? 'product' : 'products')}` : `${m[1]} ${m[2] === 'ប្រកាស' ? '条信息' : '件商品'}`],
+  [/^(.+) · (\d[\d,]*) (ផលិតផល|ប្រកាស)$/, (m, l) => marketplaceUiTextForLocale(m[1], l) + ' · ' + marketplaceUiTextForLocale(m[2] + ' ' + m[3], l)],
+  [/^\+ (\d+) ទៀត$/, (m, l) => l === 'en' ? `+ ${m[1]} more` : `+ 还有 ${m[1]} 个`],
+  [/^ជ្រើសរើស (.+)$/, (m, l) => (l === 'en' ? 'Choose ' : '选择 ') + marketplaceUiTextForLocale(m[1], l)],
   [/^ការបញ្ជាទិញ #(.+)$/, (m, l) => (l === 'en' ? 'Order #' : '订单 #') + m[1]],
   [/^មើល (.+)$/, (m, l) => (l === 'en' ? 'View ' : '查看 ') + m[1]]
 ];
@@ -1026,7 +1106,11 @@ function marketplaceUiText(value) {
 /* --------------------------------------------------------------------------
    2. Application State
    -------------------------------------------------------------------------- */
+const CATEGORY_PAGE_SIZE = 24;
 const state = {
+  activeLocation: '',
+  categoryVisibleCount: 24,
+  categoryGridMode: 'grid',
   supabase: null,
   session: null,
   sessionRefreshPromise: null,
@@ -2325,8 +2409,8 @@ function renderCategorySpecFilters() {
   const group = $('specificationFilterGroup');
   if (!root || !group) return;
   const definitions = [
-    ['brand','ម៉ាក',['brand','manufacturer']],['cpu','CPU',['cpu','processor','cpu_model','processor_model']],
-    ['ram','RAM',['ram','memory','memory_ram','ram_type_capacity']],['storage','Storage',['storage','ssd','hard_drive','capacity','storage_type_capacity']],
+    ['brand','ម៉ាក',['brand','manufacturer']],['ram','RAM',['ram','memory','memory_ram','ram_type_capacity']],
+    ['storage','Storage',['storage','ssd','hard_drive','capacity','storage_type_capacity']],['cpu','CPU',['cpu','processor','cpu_model','processor_model']],
     ['display','Display Size',['display','display_size','screen','screen_size']],['gpu','GPU',['gpu','graphics','graphics_card','graphics_processor','gpu_model_vram']],
     ['color','Color',['color','colour']],['resolution','Resolution',['resolution','display_resolution']],['os','Operating System',['operating_system','os']]
   ];
@@ -2335,15 +2419,26 @@ function renderCategorySpecFilters() {
   const detailTypes = [...new Set(subcategoryProducts.map(item => String(item.detail_type || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   const scopedProducts = state.activeDetailType === 'all' ? subcategoryProducts : subcategoryProducts.filter(item => String(item.detail_type || '') === state.activeDetailType);
   const sections = definitions.map(([key,label,aliases]) => {
-    const values = [...new Set(scopedProducts.map(item => specFilterValue(item,aliases)).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+    const counts = new Map();
+    scopedProducts.forEach(item => { const value = specFilterValue(item,aliases); if (value) counts.set(value, (counts.get(value) || 0) + 1); });
+    const values = [...counts.keys()].sort((a,b) => a.localeCompare(b));
     if (!values.length) return '';
     const selected = new Set(state.activeSpecFilters[key] || []);
-    return `<div class="spec-filter-field"><b>${label}</b><div>${values.map(value => `<label><input type="checkbox" data-spec-filter="${key}" value="${esc(value)}" ${selected.has(value) ? 'checked' : ''}><span>${esc(value)}</span></label>`).join('')}</div></div>`;
+    const option = value => `<label><input type="checkbox" data-spec-filter="${key}" value="${esc(value)}" ${selected.has(value) ? 'checked' : ''}><span>${esc(value)}</span><small>${counts.get(value).toLocaleString('km-KH')}</small></label>`;
+    const visible = values.slice(0, 6), hidden = values.slice(6);
+    const more = hidden.length ? `<details class="spec-filter-more"${hidden.some(v => selected.has(v)) ? ' open' : ''}><summary>+ ${hidden.length.toLocaleString('km-KH')} ទៀត</summary>${hidden.map(option).join('')}</details>` : '';
+    return `<div class="spec-filter-field"><b>${label}</b><div>${visible.map(option).join('')}${more}</div></div>`;
   }).join('');
   const hasPrice = scopedProducts.some(item => Number.isFinite(Number(item.display_price ?? item.price)) && Number(item.display_price ?? item.price) > 0);
   const detailTypeSelect = detailTypes.length ? '<div class="spec-filter-field"><b>ប្រភេទលម្អិត / Detailed Type</b><div><select data-detail-type-filter><option value="all">ទាំងអស់</option>' + detailTypes.map(value => '<option value="' + esc(value) + '"' + (state.activeDetailType === value ? ' selected' : '') + '>' + esc(value) + '</option>').join('') + '</select></div></div>' : '';
-  group.hidden = !sections && !hasPrice && !detailTypeSelect;
-  root.innerHTML = detailTypeSelect + (sections || '') + (hasPrice ? '<div class="spec-filter-field spec-price-filter"><b>ចន្លោះតម្លៃ ($)</b><div><input type="number" min="0" step="1" data-price-filter="min" placeholder="តិចបំផុត" value="' + esc(state.specPriceMin) + '"><input type="number" min="0" step="1" data-price-filter="max" placeholder="ច្រើនបំផុត" value="' + esc(state.specPriceMax) + '"></div></div>' : '');
+  group.hidden = !sections && !hasPrice && !detailTypeSelect && !(products.length && [...new Set(products.map(item => String(item.location || '').trim()).filter(Boolean))].length > 1);
+  const prices = scopedProducts.map(item => Number(item.display_price ?? item.price)).filter(value => Number.isFinite(value) && value > 0);
+  const priceFloor = prices.length ? Math.floor(Math.min(...prices)) : 0, priceCeil = prices.length ? Math.ceil(Math.max(...prices)) : 0;
+  const priceBlock = hasPrice ? '<div class="spec-filter-field spec-price-filter"><b>តម្លៃ ($)</b><div class="spec-price-inputs"><input type="number" min="0" step="1" data-price-filter="min" placeholder="' + priceFloor + '" value="' + esc(state.specPriceMin) + '"><span>–</span><input type="number" min="0" step="1" data-price-filter="max" placeholder="' + priceCeil + '" value="' + esc(state.specPriceMax) + '"></div>' +
+    (priceCeil > priceFloor ? '<div class="spec-price-range"><input type="range" data-price-range="min" min="' + priceFloor + '" max="' + priceCeil + '" step="1" value="' + esc(state.specPriceMin || priceFloor) + '" aria-label="តម្លៃតិចបំផុត"><input type="range" data-price-range="max" min="' + priceFloor + '" max="' + priceCeil + '" step="1" value="' + esc(state.specPriceMax || priceCeil) + '" aria-label="តម្លៃច្រើនបំផុត"></div>' : '') + '</div>' : '';
+  const locations = [...new Set(products.map(item => String(item.location || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+  const locationBlock = locations.length > 1 || state.activeLocation ? '<div class="spec-filter-field spec-location-filter"><b>ទីតាំង</b><div><select data-location-filter><option value="">គ្រប់ទីតាំង</option>' + locations.map(value => '<option value="' + esc(value) + '"' + (state.activeLocation === value ? ' selected' : '') + '>' + esc(value) + '</option>').join('') + '</select></div></div>' : '';
+  root.innerHTML = priceBlock + detailTypeSelect + (sections || '') + locationBlock;
 }
 function verifiedStoreBadge(vendorId, showKhmerLabel = false) {
   const id = String(vendorId || '');
@@ -2425,6 +2520,9 @@ function productCard(p, index) {
   const cardPrice = p.display_price ?? p.price;
 
   const location = p.location || 'ភ្នំពេញ';
+  const conditionText = String(p.condition || '').toLowerCase();
+  const conditionLabel = !conditionText ? '' : (/new|ថ្មី/.test(conditionText) && !/ប្រើ|used|មួយទឹក/.test(conditionText) ? 'ថ្មី' : 'ប្រើរួច');
+  const specLine = cardSpecs.slice(0, 3).map(([, value]) => String(value).trim()).filter(Boolean).join(' · ');
   return `
   <article class="cd" style="animation-delay:${Math.min(index, 12) * 30}ms">
     <div class="ph im">
@@ -2432,12 +2530,14 @@ function productCard(p, index) {
       ${image
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
+      ${conditionLabel ? `<span class="cd-condition-badge">${conditionLabel}</span>` : ''}
       <button class="hv heart ${saved ? 'saved' : ''}" type="button" data-action="save" data-id="${esc(p.id)}" aria-label="រក្សាទុក" aria-pressed="${saved ? 'true' : 'false'}">
-        ${ic('bookmark', 18)}
+        ${ic('heart', 18)}
       </button>
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
+      ${specLine ? `<p class="cd-spec-line">${esc(specLine)}</p>` : ''}
       <p class="pr"><span>${money(cardPrice)}</span></p>
       ${description ? `<p class="cd-description">${esc(description)}</p>` : ''}
       <div class="sh">
@@ -2560,7 +2660,18 @@ function updateMarketplaceSubcategoryCounts() {
     const inferred = inferMarketplaceSubcategory(item);
     if (inferred) counts.set(item.category + '::' + inferred, (counts.get(item.category + '::' + inferred) || 0) + 1);
   });
+  const chipRoot = $('categorySubcategoryTiles');
+  if (chipRoot) {
+    const inCategory = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory).length;
+    chipRoot.querySelectorAll('[data-chip-count]').forEach(badge => {
+      const value = badge.dataset.chipCount;
+      const count = value === 'all' ? inCategory : (counts.get(state.activeCategory + '::' + value) || 0);
+      badge.textContent = count.toLocaleString('km-KH');
+      badge.closest('.category-subcategory-tile')?.classList.toggle('is-empty', count === 0 && value !== 'all');
+    });
+  }
   document.querySelectorAll('[data-category-sub]').forEach(input => {
+    if (input.classList.contains('category-subcategory-tile')) return;
     const key = input.dataset.category + '::' + input.dataset.categorySub;
     const count = counts.get(key) || 0;
     const wrapper = input.closest('.checkbox-wrapper-4');
@@ -2597,6 +2708,60 @@ function renderMarketplaceSubcategoryFilters() {
     ).join('');
 }
 
+// Category page: result count in the header, removable "active filter" tags and the
+// filter-count badge on the mobile filter button.
+function renderCategoryActiveFilters(resultCount) {
+  const inCategory = document.querySelector('.view.active')?.id === 'view-category';
+  const root = $('categoryActiveFilters');
+  const description = $('categoryPageDescription');
+  if (description && inCategory) {
+    const base = description.dataset.base || '';
+    // Header shows the size of the whole category; the toolbar shows the filtered result count.
+    const categoryTotal = state.products.filter(item => item.category === state.activeCategory || (state.activeCategory === 'property' && item.listing_type === 'real_estate')).length || Number(resultCount || 0);
+    const countText = categoryTotal.toLocaleString('km-KH') + (state.activeCategory === 'property' ? ' ប្រកាស' : ' ផលិតផល');
+    description.textContent = base ? base + ' · ' + countText : countText;
+  }
+  if (!root) return;
+  const tags = [];
+  Object.entries(state.activeSpecFilters || {}).forEach(([key, values]) => (values || []).forEach(value => tags.push({ type: 'spec', key, value, label: value })));
+  if (state.activeCondition && state.activeCondition !== 'all') tags.push({ type: 'condition', label: state.activeCondition === 'new' ? 'ថ្មី' : 'មួយទឹក / ប្រើរួច' });
+  if (state.activeLocation) tags.push({ type: 'location', label: state.activeLocation });
+  if (state.specPriceMin || state.specPriceMax) tags.push({ type: 'price', label: '$' + (state.specPriceMin || '0') + ' – ' + (state.specPriceMax ? '$' + state.specPriceMax : '…') });
+  const badge = $('categoryFilterBadge');
+  if (badge) { badge.textContent = String(tags.length); badge.hidden = tags.length === 0; }
+  root.hidden = !inCategory || tags.length === 0;
+  root.innerHTML = tags.map(tag => '<button type="button" class="category-filter-tag" data-remove-filter="' + tag.type + '"' + (tag.key ? ' data-key="' + esc(tag.key) + '"' : '') + (tag.type === 'spec' ? ' data-value="' + esc(tag.value) + '"' : '') + '><span>' + esc(tag.label) + '</span>' + ic('x', 12) + '</button>').join('') +
+    (tags.length ? '<button type="button" class="category-filter-clear" data-remove-filter="all">សម្អាតទាំងអស់</button>' : '');
+}
+function removeCategoryFilter(button) {
+  const type = button.dataset.removeFilter;
+  if (type === 'spec' || type === 'all') {
+    const selector = type === 'spec'
+      ? '[data-spec-filter="' + CSS.escape(button.dataset.key || '') + '"]'
+      : '[data-spec-filter]';
+    document.querySelectorAll(selector).forEach(input => {
+      if (type === 'spec' && input.value !== button.dataset.value) return;
+      input.checked = false;
+    });
+    if (type === 'spec') {
+      const values = new Set(state.activeSpecFilters[button.dataset.key] || []);
+      values.delete(button.dataset.value);
+      state.activeSpecFilters[button.dataset.key] = [...values];
+    } else state.activeSpecFilters = {};
+  }
+  if (type === 'condition' || type === 'all') {
+    state.activeCondition = 'all';
+    const allCondition = document.querySelector('[data-condition-filter][value="all"]');
+    if (allCondition) allCondition.checked = true;
+  }
+  if (type === 'location' || type === 'all') state.activeLocation = '';
+  if (type === 'price' || type === 'all') {
+    state.specPriceMin = ''; state.specPriceMax = '';
+    document.querySelectorAll('[data-price-filter]').forEach(input => { input.value = ''; });
+  }
+  renderProducts();
+}
+
 function renderProducts() {
   const list = state.products.filter((item) => {
     if (item.listing_type === 'product' && state.activeCondition !== 'all') {
@@ -2618,6 +2783,7 @@ function renderProducts() {
         }[key] || [key];
         if (!selected.includes(specFilterValue(item,aliases))) return false;
       }
+      if (state.activeLocation && String(item.location || '').trim() !== state.activeLocation) return false;
       const price = Number(item.display_price ?? item.price);
       if (state.specPriceMin !== '' && price < Number(state.specPriceMin)) return false;
       if (state.specPriceMax !== '' && price > Number(state.specPriceMax)) return false;
@@ -2643,7 +2809,13 @@ function renderProducts() {
   });
   // Refresh renders cached listings first, then fresh ones. Only touch the DOM when
   // the markup actually changed so cards and images do not flash or jump.
-  const productGridHtml = list.map(marketplaceCard).join('');
+  // Category pages show the results in pages of CATEGORY_PAGE_SIZE with a "show more" button.
+  const inCategoryView = document.querySelector('.view.active')?.id === 'view-category';
+  const visibleList = inCategoryView ? list.slice(0, state.categoryVisibleCount || CATEGORY_PAGE_SIZE) : list;
+  const moreButton = $('categoryShowMore');
+  if (moreButton) { moreButton.hidden = !inCategoryView || visibleList.length >= list.length; }
+  $('productGrid').classList.toggle('is-list', inCategoryView && state.categoryGridMode === 'list');
+  const productGridHtml = visibleList.map(marketplaceCard).join('');
   if (productGridHtml !== state.lastProductGridHtml) {
     $('productGrid').innerHTML = productGridHtml;
     state.lastProductGridHtml = productGridHtml;
@@ -2653,6 +2825,7 @@ function renderProducts() {
   updateMarketplaceSubcategoryCounts();
   renderMarketplaceSubcategoryFilters();
   renderCategorySpecFilters();
+  renderCategoryActiveFilters(list.length);
   $('emptyHome').classList.toggle('hidden', list.length > 0);
   $('productGrid').classList.toggle('hidden', list.length === 0);
 
@@ -2923,9 +3096,11 @@ function renderCategoryPage(category) {
  const crumbSeparator=$('categoryPageBreadcrumbSeparator'); if(crumbSeparator) crumbSeparator.hidden=selected.value==='all';
  
  const tiles=$('categorySubcategoryTiles');
- if(tiles){ const items=getMarketplaceSubcategories(category); tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category-sub="'+esc(item.value)+'"><span class="category-subcategory-icon">'+item.icon+'</span><span>'+esc(item.label)+'</span></button>').join(''); tiles.hidden=selected.value!=='all'; }
+ if(tiles){ const items=[{value:'all',label:'ទាំងអស់',icon:''},...getMarketplaceSubcategories(category)]; tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category="'+esc(category)+'" data-category-sub="'+esc(item.value)+'" aria-pressed="'+(item.value===selected.value)+'">'+(item.icon?'<span class="category-subcategory-icon">'+item.icon+'</span>':'')+'<span>'+esc(item.label)+'</span><b class="chip-count" data-chip-count="'+esc(item.value)+'"></b></button>').join(''); tiles.hidden=false; }
+ const pageIcon=$('categoryPageIcon'); if(pageIcon) pageIcon.innerHTML=meta.icon||'';
+ const pageDescription=$('categoryPageDescription'); if(pageDescription){ pageDescription.dataset.base=String(meta.description||''); pageDescription.textContent=pageDescription.dataset.base; }
  const resultsBar=$('categoryResultsBar'); if(resultsBar) resultsBar.hidden=false;
- const resultsTitle=$('categoryResultsTitle'); if(resultsTitle) resultsTitle.textContent=(meta.label_km||meta.title)+(selected.value==='all'?'':' › '+selected.label);
+ const resultsTitle=$('categoryResultsTitle'); if(resultsTitle) resultsTitle.textContent=selected.value==='all'?(meta.label_km||meta.title):selected.label;
  const sortSelect=$('categorySortSelect'); if(sortSelect) sortSelect.value=state.marketplaceSort||'newest';
  updateMarketplaceCategoryHeading();
  document.querySelectorAll('[data-category]').forEach(button=>{
@@ -2942,7 +3117,7 @@ function renderCategoryPage(category) {
 function openCategoryPage(category, subcategory='all', options={}) {
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
- state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
+ state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
  state.activeCategory=category; state.activeSubcategory=selected.value;
   state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
  if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
@@ -7334,9 +7509,36 @@ function bindEvents() {
     syncMarketplaceSortState();
     renderProducts();
   });
+  $('categoryShowMore')?.addEventListener('click', () => {
+    state.categoryVisibleCount = (state.categoryVisibleCount || CATEGORY_PAGE_SIZE) + CATEGORY_PAGE_SIZE;
+    renderProducts();
+  });
+  document.querySelectorAll('[data-category-grid-mode]').forEach(button => button.addEventListener('click', () => {
+    state.categoryGridMode = button.dataset.categoryGridMode === 'list' ? 'list' : 'grid';
+    document.querySelectorAll('[data-category-grid-mode]').forEach(item => {
+      const active = item.dataset.categoryGridMode === state.categoryGridMode;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    renderProducts();
+  }));
+  $('categoryActiveFilters')?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-remove-filter]');
+    if (button) removeCategoryFilter(button);
+  });
   $('categoryFilterToggle')?.addEventListener('click', (event) => {
     const open = $('view-category').classList.toggle('category-filters-open');
     event.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+  $('specificationFilters')?.addEventListener('input', event => {
+    const priceRange = event.target.closest('[data-price-range]');
+    if (!priceRange) return;
+    const box = $('specificationFilters');
+    const ranges = box.querySelectorAll('[data-price-range]');
+    const [low, high] = [Number(ranges[0].value), Number(ranges[1].value)].sort((a, b) => a - b);
+    const minInput = box.querySelector('[data-price-filter="min"]'), maxInput = box.querySelector('[data-price-filter="max"]');
+    if (minInput) minInput.value = String(low);
+    if (maxInput) maxInput.value = String(high);
   });
   $('specificationFilters')?.addEventListener('change', event => {
     const subcategoryInput = event.target.closest('[data-subcategory-filter]');
@@ -7360,6 +7562,17 @@ function bindEvents() {
       const selected = new Set(state.activeSpecFilters[key] || []);
       if (input.checked) selected.add(input.value); else selected.delete(input.value);
       state.activeSpecFilters[key] = [...selected];
+      renderProducts();
+      return;
+    }
+    const locationSelect = event.target.closest('[data-location-filter]');
+    if (locationSelect) { state.activeLocation = locationSelect.value || ''; renderProducts(); return; }
+    const priceRange = event.target.closest('[data-price-range]');
+    if (priceRange) {
+      const ranges = $('specificationFilters').querySelectorAll('[data-price-range]');
+      const [low, high] = [Number(ranges[0].value), Number(ranges[1].value)].sort((a, b) => a - b);
+      state.specPriceMin = low <= Number(ranges[0].min) ? '' : String(low);
+      state.specPriceMax = high >= Number(ranges[0].max) ? '' : String(high);
       renderProducts();
       return;
     }
