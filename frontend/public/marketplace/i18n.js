@@ -64,11 +64,12 @@
     return { locale: normalized, ready: requiredKeys.size > 0 && Object.keys(catalog).length > 0 && missing.length === 0, missing };
   }
 
-  function t(key, values) {
-    const catalog = catalogs[currentLocale] || {};
+  function t(key, values, locale) {
+    const targetLocale = normalizeLocale(locale) || currentLocale;
+    const catalog = catalogs[targetLocale] || {};
     const template = catalog[key];
     if (typeof template !== 'string' || !template.trim()) {
-      throw new Error('Missing translation "' + key + '" for locale "' + currentLocale + '".');
+      throw new Error('Missing translation "' + key + '" for locale "' + targetLocale + '".');
     }
     if (!values || typeof values !== 'object') return template;
     return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
