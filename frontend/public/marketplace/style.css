@@ -9700,7 +9700,7 @@ body > main,
 .floating-post-action {
   position: fixed;
   right: 22px;
-  bottom: 22px;
+  bottom: 90px;
   z-index: 84;
   display: grid;
   place-items: center;
@@ -9723,9 +9723,19 @@ body > main,
 @media (max-width: 768px) {
   .floating-post-action {
     right: 16px;
-    bottom: 82px;
+    bottom: 92px;
     width: 44px;
     height: 44px;
     background: #fff;
+  }
+}
+
+@media (max-width: 639px) {
+  .floating-post-action {
+    bottom: 138px;
+  }
+
+  body:has(#view-product.active) .floating-post-action {
+    bottom: 142px;
   }
 }
