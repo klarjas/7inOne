@@ -116,8 +116,8 @@ function scanHtml(html, i18n) {
     candidates.push({ line, text: text.slice(0, 140) });
   }
 
-  const attributePattern = /\b(title|placeholder|aria-label|alt)\s*=\s*(["'])(.*?)\2/gs;
-  for (const match of html.matchAll(attributePattern)) {
+  const rawAttributePattern = /\b(title|placeholder|aria-label|alt)\s*=\s*(["'])(.*?)\2/gs;
+  for (const match of html.matchAll(rawAttributePattern)) {
     if (!hasKhmer(match[3])) continue;
     const offset = match.index ?? 0;
     const tagStart = html.lastIndexOf('<', offset);
