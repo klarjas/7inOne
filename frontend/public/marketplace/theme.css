@@ -2221,3 +2221,139 @@ html[data-theme] #view-product .product-variant-options button small.product-var
   font-size: 10px;
   font-weight: 650;
 }
+
+
+/* Modern search category picker — shared structure, theme-token surfaces. */
+html[data-theme] body > header.hd #searchForm {
+  position: relative;
+  z-index: 20;
+  overflow: visible;
+}
+html[data-theme] body > header.hd .search-category-picker {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 100%;
+  z-index: 30;
+}
+html[data-theme] body > header.hd #searchCategory.search-category-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+html[data-theme] body > header.hd .search-category-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 116px;
+  max-width: 158px;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--theme-surface-raised);
+  color: var(--theme-control-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+html[data-theme] body > header.hd .search-category-trigger:hover,
+html[data-theme] body > header.hd .search-category-picker.is-open .search-category-trigger {
+  border-color: var(--theme-accent);
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+html[data-theme] body > header.hd .search-category-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme] body > header.hd .search-category-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .16s ease;
+}
+html[data-theme] body > header.hd .search-category-picker.is-open .search-category-trigger svg {
+  transform: rotate(180deg);
+}
+html[data-theme] body > header.hd .search-category-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  display: none;
+  width: min(248px, calc(100vw - 32px));
+  max-height: min(320px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--theme-border);
+  border-radius: 14px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  box-shadow: var(--theme-shadow);
+}
+html[data-theme] body > header.hd .search-category-picker.is-open .search-category-menu {
+  display: grid;
+  gap: 2px;
+}
+html[data-theme] body > header.hd .search-category-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease;
+}
+html[data-theme] body > header.hd .search-category-menu button:hover,
+html[data-theme] body > header.hd .search-category-menu button.is-selected {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+html[data-theme] body > header.hd .search-category-menu button.is-selected {
+  font-weight: 700;
+}
+html[data-theme] body > header.hd .search-category-check {
+  flex: 0 0 16px;
+  color: var(--theme-accent);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+@media (max-width: 639px) {
+  html[data-theme] body > header.hd .search-category-trigger {
+    min-width: 104px;
+    max-width: 132px;
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+}
