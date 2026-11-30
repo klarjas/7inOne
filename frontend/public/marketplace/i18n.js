@@ -158,6 +158,15 @@
     "កំពុងផ្ទុកទំនិញ...": "កំពុងផ្ទុកទំនិញ...",
     "រកមិនឃើញទំនិញទេ": "រកមិនឃើញទំនិញទេ",
     "សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។": "សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។",
+    "7INONE MARKETPLACE": "7INONE MARKETPLACE",
+    "Discover something you’ll love.": "Discover something you’ll love.",
+    "Explore trusted shops and great finds.": "Explore trusted shops and great finds.",
+    "NEW ARRIVALS": "NEW ARRIVALS",
+    "Find your next favorite thing.": "Find your next favorite thing.",
+    "Browse new products from local sellers.": "Browse new products from local sellers.",
+    "7INONE PICKS": "7INONE PICKS",
+    "Good finds. One marketplace.": "Good finds. One marketplace.",
+    "Shop across categories in one place.": "Shop across categories in one place.",
     },
     'zh-CN': {
     "ផ្សារទិញលក់កម្ពុជា": "柬埔寨线上交易市场",
@@ -192,6 +201,15 @@
     "កំពុងផ្ទុកទំនិញ...": "正在加载商品...",
     "រកមិនឃើញទំនិញទេ": "未找到商品",
     "សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។": "请尝试其他搜索词或类别。",
+    "7INONE MARKETPLACE": "ទីផ្សារអនឡាញ 7INONE",
+    "Discover something you’ll love.": "ស្វែងរកអ្វីដែលអ្នកនឹងពេញចិត្ត។",
+    "Explore trusted shops and great finds.": "ស្វែងរកហាងដែលគួរឱ្យទុកចិត្ត និងទំនិញល្អៗ។",
+    "NEW ARRIVALS": "ទំនិញថ្មីៗ",
+    "Find your next favorite thing.": "ស្វែងរកទំនិញដែលអ្នកចូលចិត្តបន្ទាប់។",
+    "Browse new products from local sellers.": "មើលទំនិញថ្មីៗពីអ្នកលក់ក្នុងស្រុក។",
+    "7INONE PICKS": "ជម្រើសពិសេសពី 7INONE",
+    "Good finds. One marketplace.": "ទំនិញល្អៗ នៅក្នុងផ្សារតែមួយ។",
+    "Shop across categories in one place.": "ទិញទំនិញគ្រប់ប្រភេទនៅកន្លែងតែមួយ។",
     },
     en: {
     "ផ្សារទិញលក់កម្ពុជា": "Cambodia Marketplace",
@@ -226,9 +244,19 @@
     "កំពុងផ្ទុកទំនិញ...": "Loading products...",
     "រកមិនឃើញទំនិញទេ": "No products found",
     "សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។": "Try another search term or category.",
+    "7INONE MARKETPLACE": "7INONE 网上商城",
+    "Discover something you’ll love.": "发现心仪好物。",
+    "Explore trusted shops and great finds.": "探索值得信赖的店铺与精选好物。",
+    "NEW ARRIVALS": "新品上架",
+    "Find your next favorite thing.": "发现下一件心仪好物。",
+    "Browse new products from local sellers.": "浏览本地卖家的新品。",
+    "7INONE PICKS": "7INONE 精选",
+    "Good finds. One marketplace.": "好物汇聚，一站购齐。",
+    "Shop across categories in one place.": "一个平台，选购多个品类。",
     }
   };
   const marketplaceKeys = ["ផ្សារទិញលក់កម្ពុជា","ទីតាំងរបស់អ្នក","ប្រទេសកម្ពុជា","អ្នកតាមដាន","នាក់ Online","គ្រប់ប្រភេទ","ស្វែងរកទំនិញដែលអ្នកចង់បាន...","ស្វែងរក","ប្រកាស","រក្សាទុក","ការបញ្ជាទិញ","ការជូនដំណឹង","ភ្ញៀវ","មិនទាន់ចូលគណនី","សួស្តី!","សូមស្វាគមន៍មកកាន់ 7inOne","គណនីរបស់ខ្ញុំ","គ្រប់គ្រងហាង","ផ្ទាំង Admin","ចូល / ប្តូរគណនី","ប្រភេទប្រកាស","ទាំងអស់","ផលិតផល","ការងារ","អចលនទ្រព្យ","ប្រភេទទាំងអស់","ប្រកាសទាំងអស់","ប្រភេទផលិតផល","ទំនិញទាំងអស់","កំពុងផ្ទុកទំនិញ...","រកមិនឃើញទំនិញទេ","សាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេងទៀត។"];
+  marketplaceKeys.push("7INONE MARKETPLACE","Discover something you’ll love.","Explore trusted shops and great finds.","NEW ARRIVALS","Find your next favorite thing.","Browse new products from local sellers.","7INONE PICKS","Good finds. One marketplace.","Shop across categories in one place.");
   registerRequiredKeys(marketplaceKeys);
   Object.keys(marketplaceCatalogs).forEach((locale) => registerCatalog(locale, marketplaceCatalogs[locale]));
 
