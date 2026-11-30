@@ -529,6 +529,15 @@ html[data-theme] #view-category #skeletonGrid:not(.hidden) {
   justify-content: center;
 }
 
+/* Colorful product detail uses the existing dark product surfaces.
+   Keep text roles consistent and readable without changing page backgrounds. */
+html[data-theme="colorful"] #view-product .product-detail-page:has(.product-primary-actions) {
+  --theme-text: #C7D5E0;
+  --theme-heading: #F2F7FB;
+  --theme-muted: #A8B8C7;
+  --product-detail-accent-text: #8FD0F5;
+}
+
 /* Product detail page — complete Dark and Colorful theme coverage */
 html[data-theme] #view-product,
 html[data-theme] #view-product #productDetail,
