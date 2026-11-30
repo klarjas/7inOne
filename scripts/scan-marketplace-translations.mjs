@@ -116,15 +116,15 @@ function scanHtml(html, i18n) {
     candidates.push({ line, text: text.slice(0, 140) });
   }
 
-  const attributePattern = /\\b(title|placeholder|aria-label|alt)\\s*=\\s*(["'])(.*?)\\2/gs;
+  const attributePattern = /\b(title|placeholder|aria-label|alt)\s*=\s*(["'])(.*?)\\2/gs;
   for (const match of html.matchAll(attributePattern)) {
     if (!hasKhmer(match[3])) continue;
     const offset = match.index ?? 0;
     const tagStart = html.lastIndexOf('<', offset);
     const tag = html.slice(tagStart, offset);
-    if (/data-i18n-attr\\s*=/.test(tag)) continue;
+    if (/data-i18n-attr\s*=/.test(tag)) continue;
     candidates.push({
-      line: html.slice(0, offset).split('\\n').length,
+      line: html.slice(0, offset).split('\n').length,
       text: `@${match[1]}: ${clean(match[3]).slice(0, 120)}`
     });
   }
@@ -155,11 +155,11 @@ function scanMessages(messages) {
 
 function scanJavaScriptUiCandidates(appSource) {
   const candidates = [];
-  const callPattern = /\\b(alert|confirm|prompt|showToast|showNotification|notify|toast)\\s*\\(\\s*(["'])(.*?)\\2/gs;
+  const callPattern = /\b(alert|confirm|prompt|showToast|showNotification|notify|toast)\s*\(\s*(["'])(.*?)\\2/gs;
   for (const match of appSource.matchAll(callPattern)) {
     if (!hasKhmer(match[3])) continue;
     candidates.push({
-      line: appSource.slice(0, match.index ?? 0).split('\\n').length,
+      line: appSource.slice(0, match.index ?? 0).split('\n').length,
       function: match[1],
       text: clean(match[3]).slice(0, 140)
     });
