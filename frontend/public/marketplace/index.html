@@ -135,7 +135,7 @@
         <button aria-label="ប្រកាស" data-i18n-attr="aria-label:ប្រកាស" class="grid h-10 w-10 place-items-center brand-gradient text-white sm:hidden" id="mobilePostBtn"></button>
         <div class="header-shortcuts">
           <button type="button" data-home-side="saved" aria-label="ទំនិញដែលបានរក្សាទុក" data-i18n-attr="aria-label"><span data-icon="heart" data-icon-size="16"></span><span data-i18n="រក្សាទុក">រក្សាទុក</span></button>
-          <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="clipboard" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
+          <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="package" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
 
         <label class="site-language-control">
@@ -158,6 +158,7 @@
           <div class="dropdown absolute right-0 top-[calc(100%+10px)] z-[70] w-[min(320px,calc(100vw-24px))] bg-white p-4" id="notificationMenu">
             <p class="mb-3 text-sm font-bold" data-i18n="ការជូនដំណឹង">ការជូនដំណឹង</p>
             <div class="space-y-2" id="notificationList"></div>
+            <p class="notification-empty">មិនទាន់មានការជូនដំណឹងថ្មីទេ។</p>
           </div>
         </div>
 
@@ -426,10 +427,10 @@
         <div class="acc-layout">
           <aside class="acc-nav" aria-label="ម៉ឺនុយគណនី">
             <button type="button" class="acc-nav-item" data-profile-tab="overview"><span class="acc-nav-icon" data-icon="user" data-icon-size="17"></span><span class="acc-nav-label">ទិដ្ឋភាពទូទៅ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
-            <button type="button" class="acc-nav-item" data-profile-tab="history"><span class="acc-nav-icon" data-icon="clipboard" data-icon-size="17"></span><span class="acc-nav-label">ការបញ្ជាទិញ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
+            <button type="button" class="acc-nav-item" data-profile-tab="history"><span class="acc-nav-icon" data-icon="package" data-icon-size="17"></span><span class="acc-nav-label">ការបញ្ជាទិញ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item" data-profile-tab="saved"><span class="acc-nav-icon" data-icon="heart" data-icon-size="17"></span><span class="acc-nav-label">បានរក្សាទុក</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item" data-action="open-chat"><span class="acc-nav-icon" data-icon="chat" data-icon-size="17"></span><span class="acc-nav-label">សារ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
-            <button type="button" class="acc-nav-item" data-profile-tab="my-posts"><span class="acc-nav-icon" data-icon="package" data-icon-size="17"></span><span class="acc-nav-label">ប្រកាសរបស់ខ្ញុំ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
+            <button type="button" class="acc-nav-item" data-profile-tab="my-posts"><span class="acc-nav-icon" data-icon="layers" data-icon-size="17"></span><span class="acc-nav-label">ប្រកាសរបស់ខ្ញុំ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item" data-profile-tab="seller"><span class="acc-nav-icon" data-icon="store" data-icon-size="17"></span><span class="acc-nav-label">ហាងរបស់ខ្ញុំ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <div class="acc-nav-divider" role="separator"></div>
             <button type="button" class="acc-nav-item" data-open-profile-modal="telegramSecurityModal"><span class="acc-nav-icon" data-icon="shield" data-icon-size="17"></span><span class="acc-nav-label">សុវត្ថិភាព</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
