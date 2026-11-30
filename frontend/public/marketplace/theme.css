@@ -529,6 +529,22 @@ html[data-theme] #view-category #skeletonGrid:not(.hidden) {
   justify-content: center;
 }
 
+/* Colorful product detail uses the existing dark product surfaces.
+   Keep text roles consistent and readable without changing page backgrounds. */
+html[data-theme="colorful"] #view-product .product-detail-page:has(.product-primary-actions) {
+  --theme-text: #C7D5E0;
+  --theme-heading: #F2F7FB;
+  --theme-muted: #A8B8C7;
+  --theme-accent: #8FD0F5;
+  --theme-accent-strong: #2B74B8;
+  --theme-accent-soft: rgba(102,192,244,.13);
+  --theme-on-accent: #FFFFFF;
+  --theme-warning: #FBBF24;
+  --theme-success: #4ADE80;
+  --theme-danger: #FB7185;
+  --theme-border: #2A475E;
+}
+
 /* Product detail page — complete Dark and Colorful theme coverage */
 html[data-theme] #view-product,
 html[data-theme] #view-product #productDetail,
