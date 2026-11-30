@@ -770,6 +770,7 @@ const state = {
   // Marketplace
   products: [],
   productsRequestId: 0,
+  productsAbortController: null,
   jobs: [],
   jobsRequestId: 0,
   activeJobCategory: 'all',
@@ -2256,6 +2257,11 @@ async function loadProducts() {
 
   // Ignore duplicate route-triggered calls while the same listing request is pending.
   if (state.productsPendingCacheKey === cacheKey) return;
+
+  // Stop an older listing request as soon as a newer filter or route replaces it.
+  state.productsAbortController?.abort();
+  const controller = new AbortController();
+  state.productsAbortController = controller;
   state.productsPendingCacheKey = cacheKey;
   const requestId = ++state.productsRequestId;
 
@@ -2266,9 +2272,11 @@ async function loadProducts() {
         const error = new Error('Marketplace listings request timed out after 20 seconds');
         error.code = 'MARKETPLACE_TIMEOUT';
         reject(error);
+        controller.abort();
       }, 20000);
     });
-    return Promise.race([api(url), timeoutPromise]).finally(() => window.clearTimeout(timeoutId));
+    return Promise.race([api(url, { signal: controller.signal }), timeoutPromise])
+      .finally(() => window.clearTimeout(timeoutId));
   };
 
   const ensureCurrentRequest = () => {
@@ -2369,6 +2377,9 @@ async function loadProducts() {
       }
       if (state.productsPendingCacheKey === cacheKey) {
         state.productsPendingCacheKey = null;
+      }
+      if (state.productsAbortController === controller) {
+        state.productsAbortController = null;
       }
     }
   }
