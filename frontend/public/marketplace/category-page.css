@@ -64,12 +64,8 @@ html #view-category #categoryViewMount .home-main-content{grid-column:2;grid-row
 
 /* Product grid beside the sidebar */
 html #view-category #categoryViewMount #skeletonGrid:not(.hidden),
-html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-columns:repeat(4,minmax(0,1fr))}
+html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-columns:repeat(5,minmax(0,1fr))}
 html #view-category #categoryViewMount #skeletonGrid:not(.hidden){display:flex;min-height:240px}
-
-@media (max-width:1359px){
-  html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-columns:repeat(3,minmax(0,1fr))}
-}
 @media (max-width:1023px){
   html #view-category > #categoryViewMount > .home-layout-shell.amazon-store-body{grid-template-columns:minmax(0,1fr)}
   html #view-category #categoryViewMount .home-main-content{grid-column:1;grid-row:2}
