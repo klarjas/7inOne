@@ -3357,7 +3357,7 @@ select:focus-visible,
 .field:focus-visible {
   background: var(--theme-page);
   background-color: var(--theme-page);
-  color: #FFFFFF;
+  color: var(--theme-heading);
   border-color: var(--theme-border);
   outline: none;
   box-shadow: none;
@@ -3640,7 +3640,7 @@ html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#
   width:100%;
   background:var(--theme-page);
   background-color:var(--theme-page);
-  color:#FFFFFF;
+  color:var(--theme-heading);
   border:1px solid var(--theme-border);
   border-radius:12px;
   caret-color:var(--theme-accent);
@@ -3658,13 +3658,13 @@ html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#
 #profileForm textarea:focus{
   background:var(--theme-page);
   border-color:var(--theme-accent);
-  color:#FFFFFF;
+  color:var(--theme-heading);
   outline:none;
   box-shadow:none;
 }
 #profileForm select option{
   background:var(--theme-surface);
-  color:#FFFFFF;
+  color:var(--theme-heading);
 }
 #profileForm button[type="submit"],
 #profileForm button.brand-gradient{
@@ -3672,7 +3672,7 @@ html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#
   border:1px solid #3D6687;
   border-radius:999px;
   background:linear-gradient(135deg,var(--theme-accent-strong),var(--theme-brand-mid));
-  color:#FFFFFF;
+  color:var(--theme-heading);
   box-shadow:0 6px 18px rgba(43,116,184,.2);
   transition:background .2s ease,border-color .2s ease,transform .2s ease;
 }
@@ -3680,7 +3680,7 @@ html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#
 #profileForm button.brand-gradient:hover{
   background:linear-gradient(135deg,var(--theme-brand-mid),#3D83B5);
   border-color:var(--theme-accent);
-  color:#FFFFFF;
+  color:var(--theme-heading);
 }
 #profileForm button[type="submit"]:active,
 #profileForm button.brand-gradient:active{
@@ -3731,7 +3731,7 @@ html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#
   box-shadow:0 8px 24px rgba(0,0,0,.22);
 }
 #view-profile .account-panel:has(#profileForm) h3{
-  color:#FFFFFF;
+  color:var(--theme-heading);
 }
 #view-profile .account-panel:has(#profileForm) p,
 #view-profile .account-panel:has(#profileForm) .label{
@@ -3847,7 +3847,7 @@ html[data-theme="dark"] #view-profile .account-panel:has(#profileForm) .text-sla
   border: 1px solid var(--theme-border);
   border-radius: 12px;
   background: var(--theme-page);
-  color: #FFFFFF;
+  color:var(--theme-heading);
   caret-color: var(--theme-accent);
   outline: none;
   transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
@@ -3855,7 +3855,7 @@ html[data-theme="dark"] #view-profile .account-panel:has(#profileForm) .text-sla
 #profileForm #profileName:focus {
   background: var(--theme-page);
   border-color: var(--theme-accent);
-  color: #FFFFFF;
+  color:var(--theme-heading);
   box-shadow: 0 0 0 3px rgba(102,192,244,.13);
 }
 
@@ -6604,7 +6604,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 #view-product .product-mobile-actions button.brand-gradient,
 #profileForm button.brand-gradient {
   background: #1e5575;
-  color: #FFFFFF;
+  color:var(--theme-heading);
 }
 
 /* 7inOne Product Detail — reference-inspired navy layout.
@@ -10057,3 +10057,11 @@ body:has(#notificationList > *) #notificationBtn .notification-indicator{display
   html[data-theme] body > header.hd .header-search-group .search-category-picker,
   html[data-theme] body > header.hd .header-search-group #searchCategory{display:none}
 }
+
+/* Language picker keeps its own look while open/focused (text stays readable in both themes). */
+html[data-theme] body > header.hd .site-language-select:is(:focus,:focus-visible,:hover){
+  color: var(--theme-heading);
+  background: color-mix(in srgb, var(--theme-text) 10%, var(--theme-header));
+  border-color: var(--theme-accent);
+}
+html[data-theme] .site-language-select option{background:var(--theme-surface);color:var(--theme-heading)}
