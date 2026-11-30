@@ -528,7 +528,7 @@
             </div>
             <form class="space-y-3" id="profileForm">
               <label class="block"><span class="label">ឈ្មោះពេញ</span><input class="field" id="profileName" maxlength="60" required /></label>
-              <label class="block"><span class="label">លេខទូរស័ព្ទ</span><input class="field" id="profilePhone" placeholder="012 345 678" /></label>
+              <label class="block"><span class="label">លេខទូរស័ព្ទ</span><input class="field" id="profilePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="012 345 678" /></label>
               <label class="block"><span class="label">ទីតាំង / ខេត្ត</span>
                 <select class="field" id="profileLocation">
                   <option>ភ្នំពេញ</option><option>សៀមរាប</option><option>បាត់ដំបង</option><option>ព្រះសីហនុ</option>
@@ -578,7 +578,7 @@
               <form class="mt-4 space-y-3" id="telegramPasswordForm">
                 <button class="w-full rounded-full border theme-border-color theme-surface-soft-bg py-2.5 text-[10px] font-bold theme-accent-text" id="sendTelegramOtpBtn" type="button" disabled>ផ្ញើ OTP តាម Telegram</button>
                 <label class="block"><span class="label">OTP ៦ ខ្ទង់</span><input class="field" id="telegramPasswordOtp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="បញ្ចូលលេខកូដពី Telegram" required /></label>
-                <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="telegramNewPassword" type="password" minlength="8" maxlength="72" placeholder="យ៉ាងតិច ៨ តួអក្សរ" required /></label>
+                <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="telegramNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="យ៉ាងតិច ៨ តួអក្សរ" required /></label>
                 <button class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white" id="changeTelegramPasswordBtn" type="submit" disabled>ផ្ទៀងផ្ទាត់ និងប្ដូរ Password</button>
               </form>
             </div>
@@ -1045,7 +1045,7 @@
         <div class="flex items-center gap-3 py-1 text-[10px] text-slate-400"><span class="h-px flex-1 bg-slate-200"></span><span>ឬ ប្រើអ៊ីមែល / លេខទូរស័ព្ទ</span><span class="h-px flex-1 bg-slate-200"></span></div>
         <label class="hidden block" id="authNameWrap"><span class="label">ឈ្មោះពេញ</span><input class="field" id="authName" placeholder="ឈ្មោះរបស់អ្នក" /></label>
         <label class="block"><span class="label">លេខទូរស័ព្ទ ឬ អ៊ីមែល</span><input class="field" id="authIdentity" placeholder="012 345 678 ឬ name@email.com" required /></label>
-        <label class="block"><span class="label">ពាក្យសម្ងាត់</span><input class="field" id="authPassword" minlength="6" placeholder="បញ្ចូលពាក្យសម្ងាត់" required type="password" /></label>
+        <label class="block"><span class="label">ពាក្យសម្ងាត់</span><input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="បញ្ចូលពាក្យសម្ងាត់" required /></label>
         <label class="hidden block" id="authOtpWrap"><span class="label">លេខកូដផ្ទៀងផ្ទាត់ SMS</span><input class="field" id="authOtp" inputmode="numeric" maxlength="8" placeholder="បញ្ចូលលេខកូដ SMS" type="text" /></label>
         <button type="submit" class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white" id="authSubmit">ចូលគណនី</button>
 
@@ -1060,16 +1060,16 @@
 
       <!-- Telegram Password Recovery -->
       <form class="hidden mt-4 space-y-3" id="telegramRecoveryForm">
-        <label class="block"><span class="label">Email គណនី 7inOne</span><input class="field" id="recoveryEmail" type="email" required placeholder="name@email.com" /></label>
+        <label class="block"><span class="label">Email គណនី 7inOne</span><input class="field" id="recoveryEmail" type="email" autocomplete="email" required placeholder="name@email.com" /></label>
         <div class="rounded-xl border border-amber-200 bg-amber-50 p-3">
           <b class="block text-[10px] text-amber-800">Admin មិនទាន់ភ្ជាប់ Telegram?</b>
-          <input class="field mt-2 bg-white" id="adminBootstrapKey" type="password" placeholder="Admin Recovery Key" />
+          <input class="field mt-2 bg-white" id="adminBootstrapKey" type="password" autocomplete="current-password" placeholder="Admin Recovery Key" />
           <button class="mt-2 w-full rounded-full border border-amber-300 bg-white py-2 text-[10px] font-bold text-amber-800" id="bootstrapAdminTelegramBtn" type="button">ភ្ជាប់ Telegram ទៅ Admin</button>
           <a class="mt-2 hidden block rounded-lg bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" id="adminTelegramStartLink" href="#" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ហើយចុច Start</a>
         </div>
         <button class="w-full rounded-full border border-sky-200 bg-sky-50 py-2.5 text-[10px] font-bold text-sky-700" id="requestRecoveryOtpBtn" type="button">ផ្ញើ OTP ទៅ Telegram</button>
         <label class="block"><span class="label">OTP ៦ ខ្ទង់</span><input class="field" id="recoveryOtp" inputmode="numeric" maxlength="6" required placeholder="បញ្ចូលលេខកូដ Telegram" /></label>
-        <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="recoveryNewPassword" type="password" minlength="8" maxlength="72" required placeholder="យ៉ាងតិច ៨ តួអក្សរ" /></label>
+        <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="យ៉ាងតិច ៨ តួអក្សរ" /></label>
         <button class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white" id="confirmRecoveryBtn" type="submit">ផ្ទៀងផ្ទាត់ និងសង្គ្រោះគណនី</button>
         <button class="w-full py-1.5 text-[10px] font-bold text-slate-500" id="backToLoginBtn" type="button">ត្រឡប់ទៅចូលគណនី</button>
       </form>
