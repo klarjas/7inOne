@@ -3077,8 +3077,7 @@ function renderProductDetail(options = {}) {
           <div class="product-seller-heading">
             <div class="product-seller-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="${esc(v.store_name)}" loading="lazy" decoding="async">` : `<span class="product-seller-logo-fallback">${ic('store', 22)}</span>`}</div>
             <div class="product-seller-identity">
-              <b>${esc(v.store_name || 'ហាងអ្នកលក់')}</b>
-              <span class="product-seller-verified">${v.status === 'approved' ? ic('checkcircle', 13) + ' អ្នកលក់បានផ្ទៀងផ្ទាត់' : 'អ្នកលក់'}</span>
+              <b>${esc(v.store_name || 'ហាងអ្នកលក់')}${v.status === 'approved' ? verifiedStoreBadge('') : ''}</b>
             </div>
             <button type="button" class="product-store-button" data-product-action="store">${ic('store', 15)} មើលហាង</button>
           </div>
