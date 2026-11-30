@@ -82,6 +82,7 @@
       // Fail open if the application bundle is delayed or fails to initialize.
       window.__7inoneRouteRestoreSafetyTimer = window.setTimeout(function () {
         document.documentElement.classList.remove('route-restoring');
+        if (document.body) document.body.classList.add('maintenance-ready');
       }, 8000);
     })();
   </script>

@@ -71,7 +71,11 @@
 .menu-action.hidden{display:none}.menu-action{display:flex;width:100%;align-items:center;gap:11px;border-radius:11px;padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:#647087}.menu-action:hover{background:var(--theme-accent-soft);color:var(--theme-accent-strong)}.tag-btn{border:1px solid #CDEBDD;background:rgba(255,255,255,.72);border-radius:999px;padding:6px 12px;font-size:10px;font-weight:700;color:#065F46}.tag-btn:hover{background:white}.close-btn{display:grid;height:34px;width:34px;place-items:center;border-radius:999px;background:#F1F5F9;color:#64748B}.close-btn:hover{background:#E2E8F0}
 
 /* Database-controlled maintenance mode */
-body:not(.maintenance-ready)>header,body:not(.maintenance-ready)>main,body:not(.maintenance-ready)>footer{visibility:hidden}
+/* Hide the whole app until the first config/branding pass is applied. visibility alone
+   let children with visibility:visible (the active banner slide, floating buttons,
+   theme toggle) appear before the header on refresh; opacity hides every descendant. */
+body:not(.maintenance-ready)>:not(script):not(style){visibility:hidden;opacity:0}
+body.maintenance-ready>:is(header,main,footer,nav){transition:opacity .16s ease-out}
 body.maintenance-active{overflow:hidden}
 .maintenance-overlay.hidden{display:none}
 .maintenance-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 18% 16%,rgba(129,140,248,.32),transparent 34%),radial-gradient(circle at 85% 82%,rgba(45,212,191,.18),transparent 30%),linear-gradient(135deg,#111827 0%,#1e1b4b 52%,#0f172a 100%);color:#fff}

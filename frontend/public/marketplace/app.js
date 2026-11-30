@@ -2459,7 +2459,13 @@ function renderProducts() {
     }
     return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
   });
-  $('productGrid').innerHTML = list.map(marketplaceCard).join('');
+  // Refresh renders cached listings first, then fresh ones. Only touch the DOM when
+  // the markup actually changed so cards and images do not flash or jump.
+  const productGridHtml = list.map(marketplaceCard).join('');
+  if (productGridHtml !== state.lastProductGridHtml) {
+    $('productGrid').innerHTML = productGridHtml;
+    state.lastProductGridHtml = productGridHtml;
+  }
   const categoryCount=$('categoryResultCount');
   if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+(state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
   updateMarketplaceSubcategoryCounts();
@@ -2666,6 +2672,7 @@ function syncHomeHeroImagesFromProducts() {
     product.product_images?.some((image) => image.image_url)
   ).slice(0, 3);
   const slides = Array.from(root.querySelectorAll('.home-hero-slide'));
+  const resolved = [];
 
   slides.forEach((slide, index) => {
     const target = slide.querySelector('img');
@@ -2677,10 +2684,27 @@ function syncHomeHeroImagesFromProducts() {
     const imageUrl = configuredUrl || productImage;
     if (!imageUrl) return;
 
-    target.src = imageUrl;
+    // Re-assigning the same URL restarts decoding and makes the banner blink.
+    if (target.getAttribute('src') !== imageUrl) target.src = imageUrl;
+    resolved[index] = imageUrl;
     if (item && typeof item === 'object' && item.alt) target.alt = String(item.alt);
   });
+  try { localStorage.setItem(HERO_CACHE_KEY, JSON.stringify(resolved)); } catch {}
 }
+
+// Show the last banner images immediately on refresh instead of flashing the
+// placeholder artwork and then swapping to the real banner a moment later.
+const HERO_CACHE_KEY = '7inone.hero.images.v1';
+(function restoreCachedHeroImages() {
+  try {
+    const urls = JSON.parse(localStorage.getItem(HERO_CACHE_KEY) || '[]');
+    if (!Array.isArray(urls)) return;
+    document.querySelectorAll('#homeTopCarousel .home-hero-slide img').forEach((img, index) => {
+      const url = urls[index];
+      if (typeof url === 'string' && /^(https?:|\/|data:image\/)/.test(url) && img.getAttribute('src') !== url) img.src = url;
+    });
+  } catch {}
+})();
 
 
 function renderCategoryNotFound(category, subcategory='') {
