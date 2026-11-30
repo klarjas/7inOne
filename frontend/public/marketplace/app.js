@@ -2267,10 +2267,14 @@ function renderMarketplaceSubcategoryFilters() {
     root.hidden = true;
     return;
   }
+  const populated = options.map(item => ({
+    ...item,
+    count: state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory && inferMarketplaceSubcategory(product) === item.value).length
+  })).filter(item => item.count > 0);
   root.hidden = false;
   root.innerHTML = '<span class="marketplace-subcategory-label">ផ្នែករង</span>' +
-    [{value:'all',label:'ទាំងអស់'}, ...options].map(item =>
-      '<button type="button" class="store-filter-link' + (state.activeSubcategory === item.value ? ' active' : '') + '" data-marketplace-subcategory="' + esc(item.value) + '">' + esc(item.label) + '</button>'
+    [{value:'all',label:'ទាំងអស់',count:state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory).length}, ...populated].map(item =>
+      '<button type="button" class="store-filter-link' + (state.activeSubcategory === item.value ? ' active' : '') + '" data-marketplace-subcategory="' + esc(item.value) + '">' + esc(item.label) + ' <span class="category-subcategory-count">' + Number(item.count || 0).toLocaleString('km-KH') + '</span></button>'
     ).join('');
 }
 
