@@ -2173,7 +2173,7 @@ function marketplaceCard(item, index) {
 }
 
 function normalizeTaxonomyText(value) {
-  return String(value || '').normalize('NFKC').toLowerCase().replace(/[\s\\-_./]+/g, ' ').trim();
+  return String(value || '').normalize('NFKC').toLowerCase().replace(/[\s_.\/-]+/g, ' ').trim();
 }
 function inferMarketplaceSubcategory(item) {
   const category = String(item.category || '').trim();
