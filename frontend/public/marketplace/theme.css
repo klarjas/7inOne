@@ -584,8 +584,6 @@ html[data-theme] #view-product .product-spec-list li,
 html[data-theme] #view-product .product-rating-summary,
 html[data-theme] #view-product .product-review,
 html[data-theme] #view-product .product-review-gate,
-html[data-theme] #view-product .product-variant-picker,
-html[data-theme] #view-product .product-variant-options button,
 html[data-theme] #view-product .product-short-caption-offers,
 html[data-theme] #view-product .product-short-offer,
 html[data-theme] #view-product .product-utility-actions button,
@@ -600,10 +598,20 @@ html[data-theme] #view-product .product-mobile-actions button {
 }
 html[data-theme] #view-product .product-category-badge,
 html[data-theme] #view-product .product-detail-id-icon,
-html[data-theme] #view-product .product-variant-options button.is-selected {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent);
-  border-color: var(--theme-accent);
+html[data-theme] #view-product .product-variant-options button {
+  background: transparent;
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #view-product .product-variant-options button.is-selected {
+  background: #F5F9FF;
+  color: var(--theme-text);
+  border-color: #BFDBFE;
+}
+html[data-theme="dark"] #view-product .product-variant-options button.is-selected {
+  background: #202F3D;
+  color: #E1F2FF;
+  border-color: #426B8C;
 }
 html[data-theme] #view-product .product-facts-price,
 html[data-theme] #view-product .product-store-button,
