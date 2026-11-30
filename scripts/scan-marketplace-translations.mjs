@@ -9,7 +9,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
 
 const ROOT = process.cwd();
 const FILES = {
@@ -117,6 +116,19 @@ function scanHtml(html, i18n) {
     candidates.push({ line, text: text.slice(0, 140) });
   }
 
+  const attributePattern = /\\b(title|placeholder|aria-label|alt)\\s*=\\s*(["'])(.*?)\\2/gs;
+  for (const match of html.matchAll(attributePattern)) {
+    if (!hasKhmer(match[3])) continue;
+    const offset = match.index ?? 0;
+    const tagStart = html.lastIndexOf('<', offset);
+    const tag = html.slice(tagStart, offset);
+    if (/data-i18n-attr\\s*=/.test(tag)) continue;
+    candidates.push({
+      line: html.slice(0, offset).split('\\n').length,
+      text: `@${match[1]}: ${clean(match[3]).slice(0, 120)}`
+    });
+  }
+
   const missingReferences = references.filter(({ key }) =>
     key && LOCALES.some((locale) => {
       try { i18n.t(key, undefined, locale); return false; } catch { return true; }
@@ -141,6 +153,20 @@ function scanMessages(messages) {
   return { count: Object.keys(messages).length, missing, sameAsSource };
 }
 
+function scanJavaScriptUiCandidates(appSource) {
+  const candidates = [];
+  const callPattern = /\\b(alert|confirm|prompt|showToast|showNotification|notify|toast)\\s*\\(\\s*(["'])(.*?)\\2/gs;
+  for (const match of appSource.matchAll(callPattern)) {
+    if (!hasKhmer(match[3])) continue;
+    candidates.push({
+      line: appSource.slice(0, match.index ?? 0).split('\\n').length,
+      function: match[1],
+      text: clean(match[3]).slice(0, 140)
+    });
+  }
+  return candidates;
+}
+
 function main() {
   const i18nSource = readRequired(FILES.i18n);
   const appSource = readRequired(FILES.app);
@@ -149,6 +175,7 @@ function main() {
   const messages = readMessageDictionary(appSource);
   const messageReport = scanMessages(messages);
   const htmlReport = scanHtml(htmlSource, i18n);
+  const javascriptCandidates = scanJavaScriptUiCandidates(appSource);
   const catalogReport = Object.fromEntries(LOCALES.map((locale) => {
     const status = i18n.getCatalogStatus(locale);
     return [locale, { ready: status.ready, missingRequiredKeys: status.missing.length, missing: status.missing }];
@@ -164,6 +191,10 @@ function main() {
       missingTranslationReferences: htmlReport.missingReferences,
       untranslatedKhmerCandidates: htmlReport.candidates.length,
       candidateSamples: htmlReport.candidates.slice(0, 30)
+    },
+    javascript: {
+      untranslatedKhmerUiCandidates: javascriptCandidates.length,
+      candidateSamples: javascriptCandidates.slice(0, 30)
     }
   };
 
@@ -178,7 +209,8 @@ function main() {
   console.log(`  Values identical to Khmer source (review candidates): ${messageReport.sameAsSource.length}`);
   console.log(`\nHTML translation references: ${htmlReport.references.length}`);
   console.log(`  References missing from one or more catalogs: ${htmlReport.missingReferences.length}`);
-  console.log(`  Untranslated Khmer text candidates: ${htmlReport.candidates.length}`);
+  console.log(`  Untranslated Khmer text/attribute candidates: ${htmlReport.candidates.length}`);
+  console.log(`\\nJavaScript UI message candidates (alert/toast/confirm): ${javascriptCandidates.length}`);
 
   if (htmlReport.missingReferences.length) {
     console.log('\nMissing HTML references:');
