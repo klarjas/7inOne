@@ -2172,6 +2172,92 @@ function marketplaceCard(item, index) {
   </article>`;
 }
 
+function normalizeTaxonomyText(value) {
+  return String(value || '').normalize('NFKC').toLowerCase().replace(/[\\s\\-_./]+/g, ' ').trim();
+}
+function inferMarketplaceSubcategory(item) {
+  const category = String(item.category || '').trim();
+  const options = getMarketplaceSubcategories(category);
+  if (!options.length) return '';
+  const saved = String(item.subcategory || '').trim();
+  const savedMatch = options.find(option => normalizeTaxonomyText(option.value) === normalizeTaxonomyText(saved));
+  if (savedMatch) return savedMatch.value;
+
+  const detail = normalizeTaxonomyText(item.detail_type || item.listing_details?.detail_type);
+  const title = normalizeTaxonomyText([item.title, item.description, item.short_description].filter(Boolean).join(' '));
+  const detailRules = {
+    computers: [
+      [/^laptop$|notebook|chromebook/, 0], [/desktop pc|desktop computer|tower pc/, 1],
+      [/all in one|aio/, 2], [/^monitor$|display/, 3],
+      [/cpu|ram|gpu|vga|motherboard|hdd|ssd|flash drive|power supply/, 4]
+    ],
+    computer_accessories: [
+      [/computer bag|laptop bag/, 0], [/keyboard/, 1], [/mouse/, 2], [/charger|power adapter/, 3],
+      [/cable|adapter/, 4], [/webcam/, 5], [/headphone|speaker/, 6]
+    ],
+    phones: [
+      [/iphone|smartphone|samsung galaxy|xiaomi|redmi|oppo|vivo|huawei/, 0],
+      [/ipad|tablet/, 1], [/laptop|notebook|desktop pc|all in one|computer/, 2],
+      [/cpu|ram|gpu|vga|motherboard|hdd|ssd|flash drive/, 3],
+      [/phone accessory|phone case|screen protector|phone charger/, 4],
+      [/camera|lens/, 5], [/audio|headphone|speaker|earbud/, 6], [/gaming|console|playstation|xbox/, 7],
+      [/router|switch|network/, 8], [/printer|scanner/, 9], [/software|license/, 10]
+    ],
+    vehicles: [
+      [/sedan|suv|crossover|pickup|van|luxury car|electric car|hybrid car/, 0],
+      [/motorcycle|scooter|underbone/, 1], [/tuk tuk|tuk-tuk/, 2], [/truck|bus/, 3],
+      [/bicycle|bike/, 4], [/engine part|tire|wheel|vehicle accessory|battery/, 5]
+    ],
+    fashion: [
+      [/men clothing|shirt|trouser|menswear/, 0], [/women clothing|dress|skirt|womenswear/, 1],
+      [/kids clothing|children clothing/, 2], [/shoe|sneaker|footwear/, 3], [/bag|handbag|backpack/, 4],
+      [/watch|jewelry|jewellery|glasses/, 5]
+    ],
+    furniture: [
+      [/bed|mattress|wardrobe/, 0], [/sofa|couch|living room/, 1], [/kitchen|dining table/, 2],
+      [/office desk|office chair|office furniture/, 3], [/decor|lighting|curtain/, 4]
+    ]
+  };
+  const rules = detailRules[category] || [];
+  for (const [pattern, index] of rules) {
+    if (pattern.test(detail)) return options[index]?.value || '';
+  }
+  // Use conservative title/description clues only when the detailed type is missing.
+  if (!detail) {
+    const titleRules = {
+      computers: [[/\\b(laptop|notebook|chromebook)\\b|កុំព្យូទ័រយួរដៃ/,0],[/\\b(desktop|tower pc)\\b/,1],[/all in one|\\baio\\b/,2],[/\\bmonitor\\b/,3],[/\\b(cpu|ram|gpu|vga|ssd|hdd|motherboard)\\b/,4]],
+      computer_accessories: [[/laptop bag|computer bag/,0],[/keyboard/,1],[/mouse/,2],[/charger|adapter/,3],[/cable/,4],[/webcam/,5],[/headphone|speaker/,6]],
+      phones: [[/iphone|smartphone|galaxy|redmi|\\boppo\\b|\\bvivo\\b/,0],[/ipad|tablet/,1],[/laptop|notebook|desktop pc/,2],[/cpu|ram|gpu|ssd|hdd|motherboard/,3],[/phone case|screen protector/,4],[/camera|lens/,5],[/headphone|speaker|earbud/,6],[/playstation|xbox|gaming/,7],[/router|switch/,8],[/printer|scanner/,9],[/software|license/,10]]
+    };
+    for (const [pattern, index] of titleRules[category] || []) {
+      if (pattern.test(title)) return options[index]?.value || '';
+    }
+  }
+  return '';
+}
+function updateMarketplaceSubcategoryCounts() {
+  const counts = new Map();
+  state.products.filter(item => item.listing_type === 'product').forEach(item => {
+    const inferred = inferMarketplaceSubcategory(item);
+    if (inferred) counts.set(item.category + '::' + inferred, (counts.get(item.category + '::' + inferred) || 0) + 1);
+  });
+  document.querySelectorAll('[data-category-sub]').forEach(input => {
+    const key = input.dataset.category + '::' + input.dataset.categorySub;
+    const count = counts.get(key) || 0;
+    const wrapper = input.closest('.checkbox-wrapper-4');
+    if (wrapper) wrapper.hidden = count === 0;
+    const label = wrapper?.querySelector('.category-checkbox-option');
+    if (label) {
+      let badge = label.querySelector('.category-subcategory-count');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'category-subcategory-count';
+        label.appendChild(badge);
+      }
+      badge.textContent = count.toLocaleString('km-KH');
+    }
+  });
+}
 function renderMarketplaceSubcategoryFilters() {
   const root = $('marketplaceSubcategoryFilters');
   if (!root) return;
@@ -2197,7 +2283,7 @@ function renderProducts() {
       if (!(state.activeCondition === 'new' ? isNew : isUsed)) return false;
     }
     if (item.listing_type === 'product') {
-      if (state.activeSubcategory !== 'all' && String(item.subcategory || '') !== state.activeSubcategory) return false;
+      if (state.activeSubcategory !== 'all' && inferMarketplaceSubcategory(item) !== state.activeSubcategory) return false;
       if (state.activeDetailType !== 'all' && String(item.detail_type || '') !== state.activeDetailType) return false;
       for (const [key, selected] of Object.entries(state.activeSpecFilters || {})) {
         if (!selected?.length) continue;
@@ -2235,6 +2321,7 @@ function renderProducts() {
   $('productGrid').innerHTML = list.map(marketplaceCard).join('');
   const categoryCount=$('categoryResultCount');
   if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+(state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
+  updateMarketplaceSubcategoryCounts();
   renderMarketplaceSubcategoryFilters();
   renderCategorySpecFilters();
   $('emptyHome').classList.toggle('hidden', list.length > 0);
