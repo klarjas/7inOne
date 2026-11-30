@@ -9691,3 +9691,41 @@ body > main,
   font-size: 10px;
   white-space: nowrap;
 }
+
+
+/* Floating post action: line icon only */
+#postAdBtn,
+#mobilePostBtn { display: none; }
+
+.floating-post-action {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 84;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface, #fff);
+  color: var(--brand2);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, .12);
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, transform .18s ease;
+}
+.floating-post-action:hover {
+  border-color: currentColor;
+  transform: translateY(-2px);
+}
+.floating-post-action svg { display: block; }
+@media (max-width: 768px) {
+  .floating-post-action {
+    right: 16px;
+    bottom: 82px;
+    width: 44px;
+    height: 44px;
+    background: #fff;
+  }
+}
