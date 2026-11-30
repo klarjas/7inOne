@@ -2400,7 +2400,7 @@ async function loadProducts() {
 
   // Restore a fresh matching cache before deciding which loading state to show.
   let hasFreshCachedProducts = false;
-  if (isInitialRefreshLoad) {
+  if (!state.products.length) {
     try {
       const cached = JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
       if (
