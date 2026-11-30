@@ -51,6 +51,8 @@ html[data-theme="colorful"] {
   --theme-success: #15803D;
   --theme-warning: #92400E;
   --theme-danger: #B42345;
+  --theme-product-title: #2563EB;
+  --theme-product-price: #DC2626;
   --theme-on-accent: #FFFFFF;
 }
 
@@ -2114,4 +2116,22 @@ html[data-theme="colorful"] #view-admin .admin-official-shop-dialog .field {
   background: var(--aurora-control);
   color: var(--aurora-heading);
   border-color: var(--aurora-border);
+}
+
+
+/* Colorful theme: standardized product title and price colors. */
+html[data-theme="colorful"] .cd .cb h3,
+html[data-theme="colorful"] #view-home #productGrid .cd .cb h3,
+html[data-theme="colorful"] #view-category #productGrid .cd .cb h3,
+html[data-theme="colorful"] .product-detail-title,
+html[data-theme="colorful"] .seller-product-copy b {
+  color: var(--theme-product-title);
+}
+html[data-theme="colorful"] .cd .pr,
+html[data-theme="colorful"] #view-home #productGrid .cd .pr,
+html[data-theme="colorful"] #view-category #productGrid .cd .pr,
+html[data-theme="colorful"] .seller-product-price,
+html[data-theme="colorful"] .product-price-card strong,
+html[data-theme="colorful"] #view-product .product-facts-price {
+  color: var(--theme-product-price);
 }
