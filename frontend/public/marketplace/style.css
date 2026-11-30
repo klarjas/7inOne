@@ -6911,7 +6911,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-detail-title {
   margin: 0;
-  color: var(--theme-on-accent);
+  color: var(--theme-heading);
   font-size: 26px;
   font-weight: 700;
   line-height: 1.4;
@@ -6925,7 +6925,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 }
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-facts-price {
-  color: var(--theme-warning);
+  color: var(--product-detail-accent-text);
   font-size: clamp(25px, 2.5vw, 32px);
   font-weight: 800;
   line-height: 1.2;
