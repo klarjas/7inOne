@@ -26,6 +26,7 @@ html[data-theme="dark"] {
   --theme-warning: #FBBF24;
   --theme-danger: #FB7185;
   --theme-on-accent: #FFFFFF;
+  --product-detail-accent-text: #8FD0F5;
 }
 html[data-theme="colorful"] {
   color-scheme: light;
@@ -529,17 +530,9 @@ html[data-theme] #view-category #skeletonGrid:not(.hidden) {
   justify-content: center;
 }
 
-/* Colorful product detail uses the existing dark product surfaces.
-   Keep text roles consistent and readable without changing page backgrounds. */
+/* Product-detail highlights inherit the active theme accent. */
 html[data-theme="colorful"] #view-product .product-detail-page:has(.product-primary-actions) {
-  /* Keep this product-detail design blue/black while preserving readable theme roles. */
-  --theme-surface: #162638;
-  --theme-surface-raised: #203244;
-  --theme-text: #C7D5E0;
-  --theme-heading: #F2F7FB;
-  --theme-muted: #A8B8C7;
-  --theme-border: #2A475E;
-  --product-detail-accent-text: #8FD0F5;
+  --product-detail-accent-text: var(--theme-accent);
 }
 
 /* Product detail page — complete Dark and Colorful theme coverage */
