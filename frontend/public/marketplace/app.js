@@ -75,7 +75,16 @@ const ICON_PATHS = {
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   wrench: '<path d="m14.7 6.3 3 3M4 20l6.5-6.5m-1.2-1.2 4.8-4.8a4 4 0 0 0 5.3-5.3l-2.2 2.2-2.8-.7-.7-2.8L16 0.7a4 4 0 0 0-5.3 5.3L5.9 10.8a2.8 2.8 0 0 0 0 4L9.2 18a2.8 2.8 0 0 0 4 0l1.1-1.1"/>',
   flag: '<path d="M4 21V5"/><path d="M4 5c5-4 8 4 16 0v10c-8 4-11-4-16 0"/>',
-  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>'
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+  'external-link': '<path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
+  pencil: '<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>',
+  'refresh-cw': '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  'shield-check': '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+  'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21M7 3v-1h14v14h-1"/>',
+  'trash-2': '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>'
 };
 
 const CATEGORIES = {
@@ -1579,30 +1588,34 @@ function applySiteBranding(data = {}) {
 
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
 
+  syncHomeHeroImagesFromProducts();
   renderHomeSidePosters();
-
 }
 
 function renderHomeSidePosters() {
   const rail = $('homeJobsRail');
-  const target = rail?.querySelector('[data-promo-slot="tall"]');
-  if (!target) return;
+  if (!rail) return;
 
-  const item = state.siteBranding.sidePosters?.tall;
-  if (!item?.url || item.enabled === false) {
-    target.hidden = true;
-    target.replaceChildren();
-    return;
-  }
+  ['top', 'middle', 'tall'].forEach((slot) => {
+    const target = rail.querySelector('[data-promo-slot="' + slot + '"]');
+    if (!target) return;
 
-  const content = `<img src="${esc(item.url)}" alt="${esc(item.alt || '7inOne promotion')}" loading="lazy" />`;
-  target.innerHTML = item.link
-    ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${content}</a>`
-    : content;
-  target.hidden = false;
-  target.querySelector('img')?.addEventListener('error', () => {
-    target.hidden = true;
-  }, { once: true });
+    const item = state.siteBranding.sidePosters?.[slot];
+    if (!item?.url || item.enabled === false) {
+      target.hidden = true;
+      target.replaceChildren();
+      return;
+    }
+
+    const content = `<img src="${esc(item.url)}" alt="${esc(item.alt || '7inOne promotion')}" loading="lazy" />`;
+    target.innerHTML = item.link
+      ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${content}</a>`
+      : content;
+    target.hidden = false;
+    target.querySelector('img')?.addEventListener('error', () => {
+      target.hidden = true;
+    }, { once: true });
+  });
 }
 
 /* --------------------------------------------------------------------------
@@ -2403,25 +2416,28 @@ async function loadProducts() {
   }
 }
 function syncHomeHeroImagesFromProducts() {
-  const configured = Array.isArray(state.siteBranding.heroImages) && state.siteBranding.heroImages.some((item) => item?.url || item?.image_url);
-  if (configured) return;
-  const candidates = state.products.filter((p) => p.product_images?.some((img) => img.image_url)).slice(0, 3);
-  for (let i = 1; i <= 3; i++) {
-    const target = $('heroImage' + i);
-    const placeholder = target?.parentElement?.querySelector('.hero-placeholder');
-    const product = candidates[i - 1];
-    const image = product?.product_images?.find((item) => item.image_url);
-    if (!target) continue;
-    if (!image) {
-      target.removeAttribute('src');
-      target.classList.add('hidden');
-      placeholder?.classList.remove('hidden');
-      continue;
-    }
-    target.src = image.image_url;
-    target.classList.remove('hidden');
-    placeholder?.classList.add('hidden');
-  }
+  const root = $('homeTopCarousel');
+  if (!root) return;
+
+  const configured = Array.isArray(state.siteBranding.heroImages) ? state.siteBranding.heroImages : [];
+  const candidates = state.products.filter((product) =>
+    product.product_images?.some((image) => image.image_url)
+  ).slice(0, 3);
+  const slides = Array.from(root.querySelectorAll('.home-hero-slide'));
+
+  slides.forEach((slide, index) => {
+    const target = slide.querySelector('img');
+    if (!target) return;
+
+    const item = configured[index];
+    const configuredUrl = typeof item === 'string' ? item : (item?.url || item?.image_url || '');
+    const productImage = candidates[index]?.product_images?.find((image) => image.image_url)?.image_url;
+    const imageUrl = configuredUrl || productImage;
+    if (!imageUrl) return;
+
+    target.src = imageUrl;
+    if (item && typeof item === 'object' && item.alt) target.alt = String(item.alt);
+  });
 }
 
 
@@ -6455,6 +6471,24 @@ function bindEvents() {
     state.activeJobCategory = button.dataset.jobCategory || 'all';
     state.activeJobSubcategory = 'all';
     jobsCategories.querySelectorAll('[data-job-category]').forEach(item => item.classList.toggle('is-active', item === button));
+    document.querySelectorAll('[data-marketplace-job-category]').forEach(item => {
+      const selected = item.dataset.marketplaceJobCategory === state.activeJobCategory;
+      item.classList.toggle('active', selected);
+    });
+    renderJobSubcategories();
+    void loadJobs();
+  });
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-marketplace-job-category]');
+    if (!button) return;
+    state.activeJobCategory = button.dataset.marketplaceJobCategory || 'all';
+    state.activeJobSubcategory = 'all';
+    document.querySelectorAll('[data-marketplace-job-category]').forEach(item => {
+      item.classList.toggle('active', item === button);
+    });
+    jobsCategories?.querySelectorAll('[data-job-category]').forEach(item => {
+      item.classList.toggle('is-active', item.dataset.jobCategory === state.activeJobCategory);
+    });
     renderJobSubcategories();
     void loadJobs();
   });
