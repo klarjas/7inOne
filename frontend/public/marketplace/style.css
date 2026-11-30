@@ -6665,7 +6665,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-gallery-thumb:hover,
 #view-product .product-detail-page:has(.product-primary-actions) .product-gallery-thumb.active {
-  border-color: var(--product-detail-accent-text);
+  border-color: var(--theme-accent);
   opacity: 1;
 }
 
@@ -7034,7 +7034,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
   font-weight: 700;
 }
 #view-product .product-detail-page:has(.product-primary-actions) .product-chat-primary:hover {
-  border-color: var(--product-detail-accent-text);
+  border-color: var(--theme-accent);
   color: var(--product-detail-accent-text);
 }
 
