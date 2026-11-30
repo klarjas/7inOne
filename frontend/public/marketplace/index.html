@@ -190,7 +190,7 @@
         </button>
         <button aria-label="ប្រកាស" data-i18n-attr="aria-label:ប្រកាស" class="grid h-10 w-10 place-items-center brand-gradient text-white sm:hidden" id="mobilePostBtn"></button>
         <div class="header-shortcuts">
-          <button type="button" data-home-side="saved" aria-label="ទំនិញដែលបានរក្សាទុក"><span data-icon="heart" data-icon-size="16"></span><span data-i18n="រក្សាទុក">រក្សាទុក</span></button>
+          <button type="button" data-home-side="saved" aria-label="ទំនិញដែលបានរក្សាទុក" data-i18n-attr="aria-label"><span data-icon="heart" data-icon-size="16"></span><span data-i18n="រក្សាទុក">រក្សាទុក</span></button>
           <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="clipboard" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
 
@@ -226,7 +226,7 @@
             <button class="menu-action" data-action="profile"><span id="menuUserIcon"></span><span data-i18n="គណនីរបស់ខ្ញុំ">គណនីរបស់ខ្ញុំ</span></button>
             <button class="menu-action" data-action="seller-dashboard"><span id="menuStoreIcon"></span><span data-i18n="គ្រប់គ្រងហាង">គ្រប់គ្រងហាង</span></button>
             <button class="menu-action" data-action="admin"><span id="menuAdminIcon"></span><span data-i18n="ផ្ទាំង Admin">ផ្ទាំង Admin</span></button>
-            <button class="menu-action" data-action="saved"><span id="menuSaveIcon"></span>ទំនិញដែលបានរក្សាទុក</button>
+            <button class="menu-action" data-action="saved"><span id="menuSaveIcon"></span><span data-i18n="ទំនិញដែលបានរក្សាទុក">ទំនិញដែលបានរក្សាទុក</span></button>
             <button class="menu-action" data-action="login"><span id="menuLoginIcon"></span><span data-i18n="ចូល / ប្តូរគណនី">ចូល / ប្តូរគណនី</span></button>
           </div>
         </div>
@@ -474,7 +474,7 @@
             <div class="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button class="account-shortcut" data-profile-jump="saved">
                 <span class="account-shortcut-icon bg-rose-50 text-rose-600" data-icon="heart"></span>
-                <span><b>ទំនិញដែលបានរក្សាទុក</b><small>ផលិតផលដែលអ្នកចាប់អារម្មណ៍</small></span>
+                <span><b data-i18n="ទំនិញដែលបានរក្សាទុក">ទំនិញដែលបានរក្សាទុក</b><small data-i18n="ផលិតផលដែលអ្នកចាប់អារម្មណ៍">ផលិតផលដែលអ្នកចាប់អារម្មណ៍</small></span>
                 <span class="account-shortcut-arrow" data-icon="arrow"></span>
               </button>
               <button class="account-shortcut" data-profile-jump="history">
@@ -571,7 +571,7 @@
                   </div>
                   <button class="rounded-full bg-sky-600 px-4 py-2 text-[10px] font-bold text-white" id="connectTelegramBtn" type="button">Connect Bot</button>
                 </div>
-                <a class="mt-3 hidden block rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" href="#" id="telegramConnectLink" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ដើម្បីចុច Start</a>
+                <a class="mt-3 hidden block rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" id="telegramConnectLink" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ដើម្បីចុច Start</a>
                 <button class="mt-2 hidden text-[10px] font-bold theme-accent-text" id="refreshTelegramStatusBtn" type="button">ពិនិត្យស្ថានភាពឡើងវិញ</button>
               </div>
 
@@ -1065,7 +1065,6 @@
           <b class="block text-[10px] text-amber-800">Admin មិនទាន់ភ្ជាប់ Telegram?</b>
           <input class="field mt-2 bg-white" id="adminBootstrapKey" aria-label="Admin Recovery Key" type="password" autocomplete="current-password" placeholder="Admin Recovery Key" />
           <button class="mt-2 w-full rounded-full border border-amber-300 bg-white py-2 text-[10px] font-bold text-amber-800" id="bootstrapAdminTelegramBtn" type="button">ភ្ជាប់ Telegram ទៅ Admin</button>
-          <a class="mt-2 hidden block rounded-lg bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" id="adminTelegramStartLink" href="#" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ហើយចុច Start</a>
         </div>
         <button class="w-full rounded-full border border-sky-200 bg-sky-50 py-2.5 text-[10px] font-bold text-sky-700" id="requestRecoveryOtpBtn" type="button">ផ្ញើ OTP ទៅ Telegram</button>
         <label class="block"><span class="label">OTP ៦ ខ្ទង់</span><input class="field" id="recoveryOtp" inputmode="numeric" maxlength="6" required placeholder="បញ្ចូលលេខកូដ Telegram" /></label>
@@ -1433,7 +1432,7 @@
       <p class="text-[10px] font-bold tracking-widest theme-accent-text">7INONE · SYSTEM UPDATE</p>
       <h2 class="mt-2 text-2xl font-bold">ប្រព័ន្ធកំពុងអភិវឌ្ឍន៍</h2>
       <p class="mt-3 text-xs leading-6 text-white/80" id="maintenanceOverlayMessage"></p>
-      <a class="mt-6 inline-block text-[10px] text-white/60 underline" href="#" id="maintenanceAdminLogin">Admin Login</a>
+      <button type="button" class="mt-6 inline-block text-[10px] text-white/60 underline" id="maintenanceAdminLogin">Admin Login</button>
     </div>
   </div>
   <div class="maintenance-admin-pill hidden" id="maintenanceAdminPill"><span data-icon="wrench" data-icon-size="14"></span> កំពុងស្ថិតក្នុងទម្រង់អភិវឌ្ឍន៍ (Admin Preview)</div>
@@ -1442,7 +1441,7 @@
   <div class="fixed bottom-5 right-5 z-[150] flex w-[min(92vw,360px)] flex-col gap-2 pointer-events-none" id="toastArea"></div>
 
   <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" crossorigin="anonymous"></script>
   <script src="./i18n.js" defer></script>
   <script src="./app.js" defer></script>
   </body>
