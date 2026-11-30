@@ -91,13 +91,6 @@ html #view-category #categoryViewMount #skeletonGrid:not(.hidden){display:flex;m
 #view-category .category-page-breadcrumb{display:flex;align-items:center;gap:6px;margin:14px 0 8px;font-size:12px;color:var(--theme-muted)}
 #view-category .category-page-breadcrumb button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 #view-category .category-page-breadcrumb button[aria-current="page"],#view-category #categoryPageBreadcrumbSub{color:var(--theme-heading);font-weight:600}
-.category-hero-title{display:flex;align-items:center;gap:14px;margin:2px 0 14px}
-.category-hero-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface-raised);color:var(--theme-accent)}
-.category-hero-icon:empty{display:none}
-.category-hero-icon svg{width:24px;height:24px}
-.category-hero-copy{min-width:0}
-.category-hero-copy h1{margin:0;color:var(--theme-heading);font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.25}
-.category-hero-copy p{margin:3px 0 0;color:var(--theme-muted);font-size:13px}
 
 /* Sub-category chips */
 .category-subcategory-chips{display:flex;gap:8px;margin:0 0 18px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
@@ -174,8 +167,6 @@ html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-c
   html #view-category #categoryViewMount aside.amazon-filter-sidebar{border-radius:16px}
 }
 @media (max-width:700px){
-  .category-hero-title{gap:12px;margin-bottom:12px}
-  .category-hero-icon{flex-basis:42px;width:42px;height:42px;border-radius:12px}
   .category-subcategory-chips{margin-bottom:14px}
   #view-category .category-toolbar{flex-direction:row;align-items:center}
   #view-category .category-results-controls{gap:8px}
