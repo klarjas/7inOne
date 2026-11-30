@@ -3573,9 +3573,9 @@ html[data-theme="dark"] :is(#view-home,#view-product,#view-store,#view-profile,#
 #sellerChatForm button[type=submit]::after{color:#FFFFFF}
 #sellerChatRecordingStatus{background:var(--theme-surface-soft);color:var(--theme-text);border-top-color:var(--theme-border)}
 .seller-chat-product-card{box-shadow:none}
-.seller-chat-product-info b{color:#FFFFFF}
+.seller-chat-product-info b{color:var(--theme-heading,#FFFFFF)}
 .seller-chat-product-info strong{color:var(--theme-accent)}
-.seller-chat-location b{color:#FFFFFF}
+.seller-chat-location b{color:var(--theme-heading,#FFFFFF)}
 
 /* Profile dropdown: Steam Dark Slate & Steel Blue */
 #profileMenu{
@@ -3824,7 +3824,7 @@ html[data-theme="dark"] #view-profile .account-panel:has(#profileForm) .text-sla
   border-color: #326082;
 }
 #sellerChatInboxList .seller-chat-inbox-item b {
-  color: #FFFFFF;
+  color: var(--theme-heading, #FFFFFF);
 }
 #sellerChatInboxList .seller-chat-inbox-item small {
   color: var(--theme-muted);
@@ -9840,3 +9840,6 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):disabled {
     top: auto;
   }
 }
+
+/* The draft-product banner kept an empty 18px bar above the message box when hidden. */
+#sellerChatProductBanner.hidden{display:none!important}

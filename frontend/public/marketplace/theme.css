@@ -2357,3 +2357,54 @@ html[data-theme] body > header.hd .search-category-check {
     font-size: 11px;
   }
 }
+
+/* Contrast fixes found by an automated scan of the seller and Admin views. */
+
+/* Dark "bg-slate-900 text-white" buttons were turned into light surfaces by the
+   Tailwind bridge above while keeping white text, which made them unreadable. */
+html[data-theme] :is(.bg-slate-800,.bg-slate-900,.bg-slate-950).text-white {
+  background-color: var(--theme-accent-strong);
+  color: var(--theme-on-accent);
+}
+
+/* AURORA panel (dark by design in the Colorful theme): inner light boxes,
+   labels and dark buttons now follow the panel palette. */
+html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .theme-surface-soft-bg {
+  background-color: var(--aurora-raised);
+  color: var(--aurora-text);
+}
+html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(.label,label > span,.text-slate-600,.text-slate-700) {
+  color: var(--aurora-muted);
+}
+html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(.bg-slate-800,.bg-slate-900,.bg-slate-950) {
+  background-color: var(--aurora-blue-strong);
+  color: #FFFFFF;
+}
+
+/* Seller dashboard badges/buttons used lime and coral tuned for the dark theme
+   in every theme; give the light theme readable colours. */
+html[data-theme="colorful"] #view-seller .seller-status-badge.is-active { background: #E7F6EE; color: #047857; }
+html[data-theme="colorful"] #view-seller .seller-status-badge.is-expired { background: #FFF1F0; color: #B42318; }
+html[data-theme="colorful"] #view-seller .seller-status-badge.is-pending { background: #FFF8E6; color: #92400E; }
+html[data-theme="colorful"] #view-seller :is(.seller-action-button.is-renew,.seller-action-button.is-complete) {
+  background: #E7F6EE; border-color: #A7D7BC; color: #047857;
+}
+html[data-theme="colorful"] #view-seller .seller-action-button.is-delete {
+  background: #FFF5F5; border-color: #FECACA; color: #B42318;
+}
+
+html[data-theme="dark"] .text-violet-700 { color: #C4B5FD; }
+html[data-theme="dark"] .bg-violet-50 { background-color: rgba(139,92,246,.18); }
+
+/* Dark theme: the user's own chat messages had no bubble (transparent), unlike
+   the Colorful theme; give them the accent bubble so sides are distinguishable. */
+html[data-theme="dark"] #sellerChatModal .seller-chat-bubble.own:not(:has(.seller-chat-product-card)) {
+  background: var(--theme-accent-strong);
+  color: #FFFFFF;
+}
+html[data-theme="dark"] #sellerChatModal .seller-chat-bubble.own:not(:has(.seller-chat-product-card)) small {
+  color: rgba(255,255,255,.75);
+}
+
+/* Maintenance switch: the off state was a pale track with a white knob on a white card. */
+html[data-theme="colorful"] .maintenance-switch:not(:checked) { background: #94A3B8; box-shadow: inset 0 0 0 1px #64748B; }
