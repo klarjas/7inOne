@@ -84,7 +84,36 @@ const ICON_PATHS = {
   'shield-check': '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
   'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
   images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21M7 3v-1h14v14h-1"/>',
-  'trash-2': '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>'
+  'trash-2': '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
+  laptop: '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20l-1.5-4h-17Z"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/>',
+  backpack: '<path d="M6 9a6 6 0 0 1 12 0v11a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1Z"/><path d="M9 4.5V3h6v1.5M9 14h6v4H9z"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',
+  gamepad: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3m-1.5-1.5h3M15 12h.01M18 13h.01"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  printer: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+  motorbike: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9 10h5l4.5 6.5M14 10l-1.5-4H15M9 10l3 6.5h3"/>',
+  tuktuk: '<path d="M3 16V9a3 3 0 0 1 3-3h7l3 5h4v5"/><path d="M3 9h10v7"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>',
+  bike: '<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5 9 9h6l3.5 7.5M12 16.5 9 9m6 0-1.5-3H11"/>',
+  building: '<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h.01M15 7h.01M9 11h.01M15 11h.01M9 15h.01M15 15h.01M10 21v-3h4v3"/>',
+  land: '<path d="M3 20h18"/><path d="M8 20v-5M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM17 20v-3M17 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>',
+  door: '<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12h.01"/>',
+  handshake: '<path d="m11 17 2 2a1.5 1.5 0 0 0 2-2l-2-2m2 2 1 1a1.5 1.5 0 0 0 2-2l-4-4-1.5 1.5a2 2 0 0 1-3-3L12 9l2-1 3 1 4 4M3 13l4-4 3-1"/><path d="m7 15 2 2a1.5 1.5 0 0 0 2-2"/>',
+  dress: '<path d="M9 3h6l-1 5 5 13H5l5-13Z"/><path d="M10 8h4"/>',
+  baby: '<circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1M10.5 8h.01M13.5 8h.01"/>',
+  shoe: '<path d="M3 17V8l4 1 2 3 7 2a4 4 0 0 1 4 3v1Z"/><path d="M3 20h18"/>',
+  handbag: '<path d="M5 9h14l-1 12H6Z"/><path d="M9 9a3 3 0 0 1 6 0"/>',
+  watch: '<circle cx="12" cy="12" r="5"/><path d="M12 10v2l1.5 1M9 7.5 9.5 3h5l.5 4.5M9 16.5l.5 4.5h5l.5-4.5"/>',
+  bed: '<path d="M3 20v-9h18v9M3 16h18M7 11V8h4v3"/>',
+  utensils: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2 1-3 4-3 7h3"/>',
+  chair: '<path d="M7 3h10v9H7zM5 12h14M7 12v9m10-9v9M7 17h10"/>',
+  frame: '<rect x="3" y="3" width="18" height="18" rx="1"/><path d="m3 17 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+  percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  basket: '<path d="M3 10h18l-2 10H5Z"/><path d="m8 10 4-6 4 6M9 14v3m6-3v3"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
+  searchHome: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'
 };
 
 const CATEGORIES = {
@@ -1035,6 +1064,21 @@ const $ = (id) => document.getElementById(id);
 
 const ic = (name, size = 17, extra = '') =>
   `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${extra}">${ICON_PATHS[name] || ICON_PATHS.spark}</svg>`;
+
+// Category/sub-category emoji are kept in the data for readability but rendered
+// as monochrome line icons (same style as the notification bell).
+const EMOJI_LINE_ICONS = {
+  '💻':'laptop','🖥️':'monitor','🧩':'cpu','🎒':'backpack','⌨️':'keyboard','🖱️':'mouse','🔌':'charger','🔗':'link',
+  '📷':'camera','🎧':'headphones','📱':'phone','📲':'tablet','🎮':'gamepad','🌐':'globe','🖨️':'printer','💿':'disc',
+  '🚗':'car','🏍️':'motorbike','🛺':'tuktuk','🚚':'truck','🚲':'bike','⚙️':'settings',
+  '🏠':'home','🏘️':'home','🏢':'building','🏬':'store','🏡':'home','🌳':'land','🚪':'door','🔎':'searchHome','🤝':'handshake',
+  '👔':'shirt','👗':'dress','🧒':'baby','👟':'shoe','👜':'handbag','⌚':'watch',
+  '🛏️':'bed','🛋️':'sofa','🍽️':'utensils','🪑':'chair','🖼️':'frame'
+};
+const lineIcon = (glyph, size = 22) => {
+  const name = EMOJI_LINE_ICONS[glyph] || (ICON_PATHS[glyph] ? glyph : 'grid');
+  return ic(name, size);
+};
 
 const esc = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (c) => ({
@@ -4480,7 +4524,8 @@ function initializeMarketplaceTaxonomy() {
     const childEnglishLabels={computers:['Laptops','Desktop PCs','All-in-One PCs','Monitors','Computer Hardware'],computer_accessories:['Laptop Bags','Keyboards','Computer Mice','Chargers','Cables & Adapters','Webcams','Headphones & Speakers','Other Accessories'],phones:['Smartphones','Tablets & iPad','Computers & Laptops','Computer Hardware','Phone Accessories','Cameras','Audio','Gaming','Network & Internet','Printers & Scanners','Software & Licenses','Other Electronics'],vehicles:['Cars','Motorcycles','Tuk-Tuks','Trucks','Bicycles','Vehicle Parts & Accessories'],property:['Houses for Sale','Houses for Rent','Condos for Sale','Apartments for Rent','Land for Sale','Land for Rent','Commercial Property for Sale','Commercial Property for Rent','Rooms for Rent','Property Wanted','Agent Services','Other Properties'],fashion:['Men’s Clothing','Women’s Clothing','Kids’ Clothing','Shoes','Bags','Watches & Jewelry'],furniture:['Bedroom','Living Room','Kitchen','Office','Home Decor']};
     meta.label_en=categoryEnglishLabels[id] || meta.label_en;
     const icons = {computers:['💻','🖥️','🖥️','🖥️','🧩'],computer_accessories:['🎒','⌨️','🖱️','🔌','🔗','📷','🎧','🧩'],phones:['📱','📲','💻','🧩','📱','📷','🎧','🎮','🌐','🖨️','💿','🔌'],vehicles:['🚗','🏍️','🛺','🚚','🚲','⚙️'],property:['🏠','🏘️','🏢','🏬','🏡','🌳','🏢','🏬','🚪','🔎','🤝','🏠'],fashion:['👔','👗','🧒','👟','👜','⌚'],furniture:['🛏️','🛋️','🍽️','🪑','🖼️']}[id] || [];
-    meta.children = sourceChildren.map((child, index) => ({ id: child.slug, slug: child.slug, value: child.value, label_km: child.label, label_en: childEnglishLabels[id]?.[index] || child.label, icon: icons[index] || meta.icon || '▦' }));
+    if (!String(meta.icon || '').startsWith('<svg')) { meta.iconGlyph = meta.icon; meta.icon = lineIcon(meta.icon, 24); }
+    meta.children = sourceChildren.map((child, index) => ({ id: child.slug, slug: child.slug, value: child.value, label_km: child.label, label_en: childEnglishLabels[id]?.[index] || child.label, icon: lineIcon(icons[index] || meta.iconGlyph || '▦', 22)}));
   });
 }
 initializeMarketplaceTaxonomy();
@@ -6448,11 +6493,11 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
         '<button type="button" data-video-action="back" aria-label="ថយក្រោយ 10 វិនាទី">−10</button>' +
         '<button type="button" data-video-action="forward" aria-label="ទៅមុខ 10 វិនាទី">+10</button>' +
         '<button type="button" data-video-action="captions" aria-label="បើក/បិទ Caption" aria-pressed="false" title="បើក/បិទ Caption">CC</button>' +
-        '<button type="button" data-video-action="mute" aria-label="បិទសំឡេង"><span data-video-volume-icon>🔊</span></button>' +
+        '<button type="button" data-video-action="mute" aria-label="បិទសំឡេង"><span data-video-volume-icon>' + ic('volume', 18) + '</span></button>' +
         '<input class="custom-youtube-volume" data-video-volume type="range" min="0" max="100" value="85" aria-label="កម្រិតសំឡេង">' +
         '<span class="custom-youtube-spacer"></span>' +
-        '<button type="button" data-video-action="settings" aria-label="ការកំណត់">⚙</button>' +
-        '<button type="button" data-video-action="fullscreen" aria-label="ពេញអេក្រង់">⛶</button>' +
+        '<button type="button" data-video-action="settings" aria-label="ការកំណត់">' + ic('settings', 18) + '</button>' +
+        '<button type="button" data-video-action="fullscreen" aria-label="ពេញអេក្រង់">' + ic('maximize', 18) + '</button>' +
       '</div>' +
       '<div class="custom-youtube-settings" hidden><label>ល្បឿនចាក់<select data-video-speed aria-label="ល្បឿនចាក់"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>ធម្មតា 1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label></div>' +
       '</div>' +
@@ -6551,7 +6596,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
       } else if (action === 'mute') {
         if (listingVideoPlayer.isMuted()) listingVideoPlayer.unMute();
         else listingVideoPlayer.mute();
-        playerShell.querySelector('[data-video-volume-icon]').textContent = listingVideoPlayer.isMuted() ? '🔇' : '🔊';
+        playerShell.querySelector('[data-video-volume-icon]').innerHTML = ic(listingVideoPlayer.isMuted() ? 'volumeOff' : 'volume', 18);
       } else if (action === 'settings') {
         settings.hidden = !settings.hidden;
       } else if (action === 'fullscreen') {
@@ -6587,7 +6632,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
     const level = Number(volume.value);
     listingVideoPlayer.setVolume(level);
     if (level > 0 && listingVideoPlayer.isMuted()) listingVideoPlayer.unMute();
-    playerShell.querySelector('[data-video-volume-icon]').textContent = level === 0 ? '🔇' : '🔊';
+    playerShell.querySelector('[data-video-volume-icon]').innerHTML = ic(level === 0 ? 'volumeOff' : 'volume', 18);
   });
   playerShell.querySelector('[data-video-speed]').addEventListener('change', event => {
     try { listingVideoPlayer?.setPlaybackRate(Number(event.target.value)); } catch {}

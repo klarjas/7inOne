@@ -1966,7 +1966,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .site-subtitle{font-size:9px;color:var(--theme-muted)}
 #searchForm{max-width:460px;min-height:38px;border:1px solid var(--theme-border);border-radius:980px;background:var(--theme-page);box-shadow:none;padding:2px 5px}
 #searchForm input{height:34px;font-size:12px}
-#searchForm button{width:34px;height:34px;border-radius:50%;box-shadow:none}
+/* Only the round submit button; this used to hit the category picker and its menu items too. */
+#searchForm #searchBtn{width:34px;height:34px;border-radius:50%;box-shadow:none}
 #postAdBtn,#mobilePostBtn{border-radius:980px;box-shadow:none;min-height:40px}
 #notificationBtn{border:0;background:transparent;border-radius:50%}
 #profileMenuBtn{border-radius:980px}
