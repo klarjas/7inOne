@@ -9700,3 +9700,22 @@ body > main,
     width: calc(100% - 16px);
   }
 }
+
+
+/* Child category pages: show five product cards per row on desktop. */
+#view-category.is-subcategory-page #skeletonGrid:not(.hidden),
+#view-category.is-subcategory-page #productGrid:not(.hidden){
+  grid-template-columns:repeat(5,minmax(0,1fr));
+}
+@media(max-width:1023px){
+  #view-category.is-subcategory-page #skeletonGrid:not(.hidden),
+  #view-category.is-subcategory-page #productGrid:not(.hidden){
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-width:700px){
+  #view-category.is-subcategory-page #skeletonGrid:not(.hidden),
+  #view-category.is-subcategory-page #productGrid:not(.hidden){
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
