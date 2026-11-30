@@ -2173,3 +2173,44 @@ html[data-theme="colorful"] .admin-chat-item.active {
   border-color: #60A5FA;
   background: #EFF6FF;
 }
+
+
+/* Product detail and storefront title/price colors follow the active theme. */
+html[data-theme="dark"] #view-product .product-detail-page:has(.product-primary-actions) .product-detail-title,
+html[data-theme="dark"] #view-store .storefront-title-line h1,
+html[data-theme="dark"] #view-store #storeProductGrid .cd .cb h3,
+html[data-theme="dark"] #view-seller .seller-product-copy b {
+  color: var(--theme-heading);
+}
+html[data-theme="dark"] #view-product .product-detail-page:has(.product-primary-actions) .product-facts-price {
+  color: var(--product-detail-accent-text);
+}
+html[data-theme="dark"] #view-store #storeProductGrid .cd .pr,
+html[data-theme="dark"] #view-seller .seller-product-price {
+  color: var(--theme-accent);
+}
+
+html[data-theme="colorful"] #view-product .product-detail-page:has(.product-primary-actions) .product-detail-title,
+html[data-theme="colorful"] #view-store .storefront-title-line h1,
+html[data-theme="colorful"] #view-store #storeProductGrid .cd .cb h3,
+html[data-theme="colorful"] #view-seller .seller-product-copy b {
+  color: var(--theme-product-title);
+}
+html[data-theme="colorful"] #view-product .product-detail-page:has(.product-primary-actions) .product-facts-price,
+html[data-theme="colorful"] #view-store #storeProductGrid .cd .pr,
+html[data-theme="colorful"] #view-seller .seller-product-price {
+  color: var(--theme-product-price);
+}
+
+/* Variant choices show labels and stock state; the selected total price stays above. */
+html[data-theme] #view-product .product-variant-picker > b {
+  color: var(--theme-heading);
+}
+html[data-theme] #view-product .product-variant-options button > span {
+  color: inherit;
+}
+html[data-theme] #view-product .product-variant-options button small.product-variant-stock {
+  color: var(--theme-danger);
+  font-size: 10px;
+  font-weight: 650;
+}
