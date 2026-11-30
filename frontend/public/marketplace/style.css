@@ -10037,3 +10037,17 @@ html body:has(#supportChatLauncher.hidden) .floating-post-action{bottom:var(--fa
 html body:has(#view-product.active) #supportChatLauncher{bottom:var(--fab-bottom)}
 html body:has(#view-product.active) .floating-post-action{bottom:calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap))}
 html body:has(#view-product.active):has(#supportChatLauncher.hidden) .floating-post-action{bottom:var(--fab-bottom)}
+
+/* ===== App-like feel on the web ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,.menu-action,.mobile-market-item,.acc-nav-item,.cd .hv,.dk,.home-category-cell{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.menu-action[hidden],.acc-nav-item[hidden]{display:none}
+/* Opened from the home screen (installed): respect the notch, no site footer, no rubber-band bounce. */
+@media (display-mode: standalone){
+  html,body{overscroll-behavior-y:none}
+  body>header.hd{padding-top:env(safe-area-inset-top)}
+}
+@media (display-mode: standalone) and (max-width:639px){
+  body>footer{display:none}
+}
+html.is-standalone-app body>header.hd{padding-top:env(safe-area-inset-top)}

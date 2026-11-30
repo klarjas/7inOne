@@ -131,6 +131,9 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ដំឡើងកម្មវិធី": { 'zh-CN': "安装应用", en: "Install app" },
+  "នៅលើ iPhone៖ ចុចប៊ូតុង Share រួចជ្រើស \"Add to Home Screen\"។": { 'zh-CN': "在 iPhone 上：点击分享按钮，然后选择“添加到主屏幕”。", en: "On iPhone: tap Share, then choose \"Add to Home Screen\"." },
+  "បានដំឡើង 7inOne រួចរាល់។": { 'zh-CN': "7inOne 已安装。", en: "7inOne is installed." },
   "ដកចេញពីបញ្ជីរក្សាទុក": { 'zh-CN': "从收藏中移除", en: "Remove from saved" },
   "បានដកចេញពីបញ្ជីរក្សាទុក": { 'zh-CN': "已从收藏中移除", en: "Removed from saved" },
   "មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្តងទៀត។": { 'zh-CN': "无法收藏，请重试。", en: "Couldn't save. Try again." },
@@ -9067,3 +9070,54 @@ async function boot() {
 }
 
 void boot();
+
+/* --------------------------------------------------------------------------
+   Installable web app (PWA): service worker + "Install app" buttons.
+   Android/desktop Chrome fire beforeinstallprompt; iPhone Safari has no
+   prompt, so the button explains Share → Add to Home Screen instead.
+   -------------------------------------------------------------------------- */
+const isStandaloneApp = () => window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIosSafari = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+let deferredInstallPrompt = null;
+
+function syncInstallButtons() {
+  const canInstall = !isStandaloneApp() && (Boolean(deferredInstallPrompt) || isIosSafari());
+  document.querySelectorAll('[data-install-app]').forEach((button) => { button.hidden = !canInstall; });
+  document.documentElement.classList.toggle('is-standalone-app', isStandaloneApp());
+}
+
+async function installWebApp() {
+  if (deferredInstallPrompt) {
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    promptEvent.prompt();
+    try { await promptEvent.userChoice; } catch {}
+    syncInstallButtons();
+    return;
+  }
+  if (isIosSafari()) toast('នៅលើ iPhone៖ ចុចប៊ូតុង Share រួចជ្រើស "Add to Home Screen"។');
+}
+
+function initInstallableApp() {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    syncInstallButtons();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    syncInstallButtons();
+    toast('បានដំឡើង 7inOne រួចរាល់។');
+  });
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-install-app]')) return;
+    event.preventDefault();
+    void installWebApp();
+  });
+  syncInstallButtons();
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    const register = () => navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((error) => console.warn('Service worker registration failed:', error.message));
+    if (document.readyState === 'complete') register(); else window.addEventListener('load', register, { once: true });
+  }
+}
+initInstallableApp();
