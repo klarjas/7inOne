@@ -552,10 +552,7 @@ html[data-theme] #view-product .product-related-section,
 html[data-theme] #view-product .product-review-form,
 html[data-theme] #view-product .product-detail-skeleton-panel,
 html[data-theme] #view-product .listing-poster-detail {
-  background: var(--theme-surface);
   color: var(--theme-text);
-  border-color: var(--theme-border);
-  box-shadow: var(--theme-shadow);
 }
 html[data-theme] #view-product .product-detail-title,
 html[data-theme] #view-product .product-section-heading h2,
