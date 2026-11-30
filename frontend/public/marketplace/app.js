@@ -2471,7 +2471,10 @@ function renderCategoryPage(category) {
  document.querySelectorAll('[data-category]').forEach(button=>{
    const sameCategory=button.dataset.category===category;
    const isSub=button.hasAttribute('data-category-sub');
-   button.classList.toggle('active', isSub ? (sameCategory && button.dataset.categorySub===selected.value) : sameCategory);
+   const isSelected=isSub ? (sameCategory && button.dataset.categorySub===selected.value) : sameCategory;
+   button.classList.toggle('active',isSelected);
+   const checkbox=button.querySelector('input[type="checkbox"]');
+   if(checkbox) checkbox.checked=isSelected;
  });
  document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activeSubcategory:'all')));
  renderMarketplaceSubcategoryFilters();
@@ -4194,7 +4197,7 @@ function renderMarketplaceTaxonomyNavigation() {
   const dock=$('marketplaceTaxonomyDock');
   if(dock) dock.innerHTML=categories.map(([id,meta])=>'<button type="button" class="dk" data-category="'+esc(id)+'"><span class="ico">'+meta.icon+'</span><span class="lb">'+esc(meta.title)+'</span></button>').join('');
   const sidebar=$('marketplaceTaxonomySidebar');
-  if(sidebar) sidebar.innerHTML=categories.map(([id,meta])=>'<div class="category-tree-group"><button class="store-filter-link" type="button" data-category="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</button><div class="category-tree-children">'+getMarketplaceSubcategories(id).map(child=>'<button type="button" data-category="'+esc(id)+'" data-category-sub="'+esc(child.value)+'">'+esc(child.label_km)+'</button>').join('')+'</div></div>').join('');
+  if(sidebar) sidebar.innerHTML=categories.map(([id,meta])=>'<div class="category-tree-group"><label class="store-filter-link category-checkbox-option" data-category="'+esc(id)+'"><input type="checkbox" tabindex="-1" aria-label="'+esc(meta.label_km || meta.title)+'"><span>'+esc(meta.label_km || meta.title)+'</span></label><div class="category-tree-children">'+getMarketplaceSubcategories(id).map(child=>'<label class="category-checkbox-option" data-category="'+esc(id)+'" data-category-sub="'+esc(child.value)+'"><input type="checkbox" tabindex="-1" aria-label="'+esc(child.label_km)+'"><span>'+esc(child.label_km)+'</span></label>').join('')+'</div></div>').join('');
   renderHomeTaxonomyTiles();
 }
 function renderHomeTaxonomyTiles() {
