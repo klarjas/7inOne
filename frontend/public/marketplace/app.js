@@ -4546,6 +4546,7 @@ function enhanceSearchCategoryPicker() {
       }
     });
     select.addEventListener('change', syncSearchCategoryPicker);
+    window.addEventListener('7inone:locale-change', enhanceSearchCategoryPicker);
   }
 
   const menu = picker.querySelector('.search-category-menu');
