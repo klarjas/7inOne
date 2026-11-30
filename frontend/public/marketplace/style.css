@@ -9968,3 +9968,41 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):disabled {
   #view-profile.is-section-open .acc-back{display:grid}
   #view-profile .acc-saved-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ===== Product grid loader: skeleton cards that use the same grid as real product cards ===== */
+html #skeletonGrid.sk-grid:not(.hidden),
+html #view-home #skeletonGrid.sk-grid:not(.hidden),
+html #view-category #categoryViewMount #skeletonGrid.sk-grid:not(.hidden){
+  display:grid;
+  flex-direction:initial;
+  align-items:start;
+  justify-content:initial;
+  align-content:start;
+  min-height:0;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+#skeletonGrid.sk-grid.hidden{display:none}
+#skeletonGrid .sk-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-product-card,var(--theme-surface))}
+#skeletonGrid .sk-body{display:flex;flex-direction:column;gap:7px;padding:12px}
+#skeletonGrid .sk-card .skeleton{display:block;border-radius:5px;background:linear-gradient(100deg,var(--theme-surface-raised) 30%,color-mix(in srgb,var(--theme-surface-raised) 55%,var(--theme-heading) 12%) 50%,var(--theme-surface-raised) 70%);background-size:220% 100%;animation:skCardShimmer 1.3s linear infinite;box-shadow:none}
+#skeletonGrid .sk-card .skeleton::after,#skeletonGrid .sk-card .skeleton::before{display:none}
+#skeletonGrid .sk-card .skeleton.sk-img{width:100%;aspect-ratio:1/1;border-radius:0}
+#skeletonGrid .sk-line{width:92%;height:11px}
+#skeletonGrid .sk-line.is-short{width:62%}
+#skeletonGrid .sk-price{width:40%;height:16px;margin-top:3px}
+#skeletonGrid .sk-shop{display:flex;align-items:center;gap:7px;margin-top:4px}
+#skeletonGrid .sk-card .skeleton.sk-avatar{flex:0 0 22px;width:22px;height:22px;border-radius:50%}
+#skeletonGrid .sk-line.is-shop{width:48%;height:9px}
+@keyframes skCardShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (max-width:700px){
+  html #view-home #skeletonGrid.sk-grid:not(.hidden),
+  html #view-category #categoryViewMount #skeletonGrid.sk-grid:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #skeletonGrid .sk-card:nth-child(n+8){display:none}
+  #skeletonGrid .sk-body{padding:10px}
+}
+@media (min-width:1200px){
+  html #view-home .home-main-content #skeletonGrid.sk-grid:not(.hidden){grid-template-columns:repeat(auto-fill,minmax(max(172px,calc((100% - 70px) / 6)),1fr));gap:14px}
+}
+@media (prefers-reduced-motion:reduce){#skeletonGrid .sk-card .skeleton{animation:none}}
