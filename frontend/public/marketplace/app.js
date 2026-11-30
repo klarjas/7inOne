@@ -131,19 +131,19 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
-  "មុខងារនេះសម្រាប់ Admin ប៉ុណ្ណោះ។": { 'zh-CN': "此功能仅限管理员使用。", en: "This feature is for Admins only." },
-  "មិនអាចចម្លង Product ID បានទេ។": { 'zh-CN': "无法复制商品 ID。", en: "Could not copy Product ID." },
+  "មុខងារនេះសម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ។": { 'zh-CN': "此功能仅限管理员使用。", en: "This feature is for Admins only." },
+  "មិនអាចចម្លងលេខសម្គាល់ទំនិញបានទេ។": { 'zh-CN': "无法复制商品 ID。", en: "Could not copy Product ID." },
   "សូមជ្រើសរើសរូបភាព Story។": { 'zh-CN': "请选择动态图片。", en: "Please select a Story image." },
   "សូមប្រើរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 8MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG、PNG 或 WEBP 图片。", en: "Use a JPG, PNG, or WEBP image no larger than 8MB." },
   "បានផុស Story ជោគជ័យ! Story នឹងបាត់ក្រោយ 24 ម៉ោង។": { 'zh-CN': "动态发布成功！动态将在 24 小时后消失。", en: "Story posted successfully! It will disappear after 24 hours." },
   "សូមជ្រើសរើសរូបភាពជាមុនសិន។": { 'zh-CN': "请先选择图片。", en: "Please select an image first." },
   "បានផុសរូបភាពជោគជ័យ!": { 'zh-CN': "图片发布成功！", en: "Image posted successfully!" },
   "មិនមានលេខសម្គាល់ទំនិញទេ។": { 'zh-CN': "缺少商品 ID。", en: "Product ID is missing." },
-  "Google Maps Link មិនត្រឹមត្រូវ។": { 'zh-CN': "Google Maps 链接无效。", en: "The Google Maps link is invalid." },
-  "បានចម្លង Link រួចរាល់!": { 'zh-CN': "链接已复制！", en: "Link copied!" },
-  "មិនអាចចម្លង Link បានទេ។": { 'zh-CN': "无法复制链接。", en: "Could not copy the link." },
+  "Google Maps តំណ មិនត្រឹមត្រូវ។": { 'zh-CN': "Google Maps 链接无效。", en: "The Google Maps link is invalid." },
+  "បានចម្លង តំណ រួចរាល់!": { 'zh-CN': "链接已复制！", en: "Link copied!" },
+  "មិនអាចចម្លង តំណ បានទេ។": { 'zh-CN': "无法复制链接。", en: "Could not copy the link." },
   "បានរក្សាទុកប្រកាស!": { 'zh-CN': "帖子已保存！", en: "Post saved!" },
-  "បានផ្ញើរបាយការណ៍ទៅ Admin រួចរាល់។": { 'zh-CN': "举报已发送给管理员。", en: "Report sent to Admin." },
+  "បានផ្ញើរបាយការណ៍ទៅអ្នកគ្រប់គ្រងរួចរាល់។": { 'zh-CN': "举报已发送给管理员。", en: "Report sent to Admin." },
   "បានផ្ញើការវាយតម្លៃរួចរាល់។": { 'zh-CN': "评价已提交。", en: "Review submitted." },
   "មិនមានព័ត៌មានហាងនេះទេ។": { 'zh-CN': "未找到该店铺信息。", en: "Shop information is unavailable." },
   "រកមិនឃើញផលិតផលនេះទេ។": { 'zh-CN': "未找到该商品。", en: "Product not found." },
@@ -151,17 +151,17 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សូមប្រើ JPG / PNG / WEBP មិនលើស ២០MB ក្នុងមួយរូប។": { 'zh-CN': "请使用 JPG、PNG 或 WEBP 图片，每张不超过 20MB。", en: "Use JPG, PNG, or WEBP images up to 20MB each." },
   "បានរក្សាទុកការកែប្រែផលិតផល។": { 'zh-CN': "商品修改已保存。", en: "Product changes saved." },
   "ហាងរបស់អ្នកបានផ្ទៀងផ្ទាត់រួចហើយ។": { 'zh-CN': "您的店铺已通过验证。", en: "Your shop is already verified." },
-  "ហាងនេះត្រូវបានបិទដោយ Admin។": { 'zh-CN': "该店铺已被管理员停用。", en: "This shop has been disabled by Admin." },
+  "ហាងនេះត្រូវបានបិទដោយអ្នកគ្រប់គ្រង។": { 'zh-CN': "该店铺已被管理员停用。", en: "This shop has been disabled by Admin." },
   "សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។": { 'zh-CN': "仅支持 JPG、PNG 或 WEBP 格式。", en: "Only JPG, PNG, or WEBP files are allowed." },
   "រូបភាពនីមួយៗមិនអាចធំជាង 8MB បានទេ។": { 'zh-CN': "每张图片不能超过 8MB。", en: "Each image must be no larger than 8MB." },
   "អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។": { 'zh-CN': "最多可上传 10 张图片。", en: "You can upload up to 10 images." },
   "បានដកទីតាំងលំនាំដើមចេញ។": { 'zh-CN': "默认位置已移除。", en: "Default location removed." },
   "សូមជ្រើសរើសទីតាំងដល់កម្រិតភូមិជាមុនសិន។": { 'zh-CN': "请先选择到村级的位置。", en: "Please select a location down to the village level first." },
   "បានរក្សាទុកទីតាំងលំនាំដើមជោគជ័យ!": { 'zh-CN': "默认位置保存成功！", en: "Default location saved successfully!" },
-  "បានលុប Variant។": { 'zh-CN': "变体已删除。", en: "Variant deleted." },
-  "បានរក្សាទុក Variant។": { 'zh-CN': "变体已保存。", en: "Variant saved." },
-  "សូមបញ្ចូលឈ្មោះ Variant និងតម្លៃលក់។": { 'zh-CN': "请输入变体名称和售价。", en: "Enter the variant name and selling price." },
-  "បានបន្ថែម Variant។": { 'zh-CN': "变体已添加。", en: "Variant added." },
+  "បានលុប ជម្រើស។": { 'zh-CN': "变体已删除。", en: "Variant deleted." },
+  "បានរក្សាទុក ជម្រើស។": { 'zh-CN': "变体已保存。", en: "Variant saved." },
+  "សូមបញ្ចូលឈ្មោះ ជម្រើស និងតម្លៃលក់។": { 'zh-CN': "请输入变体名称和售价。", en: "Enter the variant name and selling price." },
+  "បានបន្ថែម ជម្រើស។": { 'zh-CN': "变体已添加。", en: "Variant added." },
   "បានរក្សាទុកព័ត៌មានផលិតផល AURORA។": { 'zh-CN': "AURORA 商品信息已保存。", en: "AURORA product information saved." },
   "មិនទាន់រកឃើញហាង AURORA Computer។": { 'zh-CN': "尚未找到 AURORA Computer 店铺。", en: "AURORA Computer shop was not found." },
   "បានរក្សាទុកព័ត៌មាន AURORA Computer។": { 'zh-CN': "AURORA Computer 信息已保存。", en: "AURORA Computer information saved." },
@@ -173,26 +173,26 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បានលុបទំនិញរួចរាល់។": { 'zh-CN': "商品已删除。", en: "Product deleted." },
   "បានផ្ញើសំណើតម្លៃជោគជ័យ!": { 'zh-CN': "报价请求已发送！", en: "Price request sent successfully!" },
   "បានដាក់ពាក្យស្នើសុំអ្នកលក់ជោគជ័យ!": { 'zh-CN': "卖家申请已提交！", en: "Seller application submitted successfully!" },
-  "បានរក្សាទុកព័ត៌មាន Profile ជោគជ័យ!": { 'zh-CN': "个人资料保存成功！", en: "Profile saved successfully!" },
-  "បានប្ដូររូបភាព Profile ជោគជ័យ!": { 'zh-CN': "头像更换成功！", en: "Profile photo updated successfully!" },
+  "បានរក្សាទុកព័ត៌មានប្រវត្តិរូបជោគជ័យ!": { 'zh-CN': "个人资料保存成功！", en: "Profile saved successfully!" },
+  "បានប្ដូររូបភាពប្រវត្តិរូបជោគជ័យ!": { 'zh-CN': "头像更换成功！", en: "Profile photo updated successfully!" },
   "ព័ត៌មានបន្ថែមមិនត្រឹមត្រូវទេ។": { 'zh-CN': "补充信息无效。", en: "Additional information is invalid." },
   "បានកែប្រែប្រកាសជោគជ័យ។": { 'zh-CN': "帖子更新成功。", en: "Post updated successfully." },
   "បានផ្ញើ OTP តាម Telegram។": { 'zh-CN': "验证码已通过 Telegram 发送。", en: "OTP sent via Telegram." },
-  "បានប្ដូរ Password ជោគជ័យ!": { 'zh-CN': "密码修改成功！", en: "Password changed successfully!" },
-  "បានសង្គ្រោះ Password ជោគជ័យ។ សូមចូលគណនីម្ដងទៀត។": { 'zh-CN': "密码重置成功。请重新登录。", en: "Password reset successfully. Please sign in again." },
+  "បានប្ដូរពាក្យសម្ងាត់ជោគជ័យ!": { 'zh-CN': "密码修改成功！", en: "Password changed successfully!" },
+  "បានសង្គ្រោះពាក្យសម្ងាត់ជោគជ័យ។ សូមចូលគណនីម្ដងទៀត។": { 'zh-CN': "密码重置成功。请重新登录。", en: "Password reset successfully. Please sign in again." },
   "បានធ្វើបច្ចុប្បន្នភាពសំណើតម្លៃ។": { 'zh-CN': "报价请求已更新。", en: "Price request updated." },
   "បានធ្វើបច្ចុប្បន្នភាពការបញ្ជាទិញ។": { 'zh-CN': "订单已更新。", en: "Order updated." },
   "បានរក្សាទុកព័ត៌មានហាង។": { 'zh-CN': "店铺信息已保存。", en: "Shop information saved." },
   "បានរក្សាទុក Brand ជោគជ័យ!": { 'zh-CN': "品牌保存成功！", en: "Brand saved successfully!" },
-  "បានអនុម័ត និង Upload រូបទៅ Telegram រួចរាល់។": { 'zh-CN': "已批准并将图片上传至 Telegram。", en: "Image approved and uploaded to Telegram." },
+  "បានអនុម័ត និងបង្ហោះរូបទៅ Telegram រួចរាល់។": { 'zh-CN': "已批准并将图片上传至 Telegram。", en: "Image approved and uploaded to Telegram." },
   "បានបដិសេធរូបភាព។": { 'zh-CN': "图片已拒绝。", en: "Image rejected." },
-  "បានបញ្ចប់ Auto Sync។": { 'zh-CN': "自动同步已完成。", en: "Auto Sync completed." },
-  "បានបង្កើតផលិតផល Supplier ជោគជ័យ។": { 'zh-CN': "供应商商品创建成功。", en: "Supplier product created successfully." },
+  "បានបញ្ចប់ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិ។": { 'zh-CN': "自动同步已完成。", en: "Auto Sync completed." },
+  "បានបង្កើតផលិតផលអ្នកផ្គត់ផ្គង់ជោគជ័យ។": { 'zh-CN': "供应商商品创建成功。", en: "Supplier product created successfully." },
   "បានធ្វើបច្ចុប្បន្នភាពពាក្យស្នើសុំ។": { 'zh-CN': "申请已更新。", en: "Application updated." },
   "មិនអាចភ្ជាប់ប្រព័ន្ធបានទេ៖ ": { 'zh-CN': "系统连接失败：", en: "Could not connect to the system: " },
   "មិនអាចទាញការកំណត់ប្រព័ន្ធបានទេ៖ ": { 'zh-CN': "无法加载系统设置：", en: "Could not load system settings: " },
   "មិនអាចផ្ទុក Dashboard៖ ": { 'zh-CN': "无法加载控制面板：", en: "Could not load dashboard: " },
-  "មិនអាចផ្ទុក Admin៖ ": { 'zh-CN': "无法加载管理后台：", en: "Could not load Admin: " },
+  "មិនអាចផ្ទុកអ្នកគ្រប់គ្រង៖ ": { 'zh-CN': "无法加载管理后台：", en: "Could not load Admin: " },
   "មិនអាចទាញយកការងារបានទេ៖ ": { 'zh-CN': "无法加载职位：", en: "Could not load jobs: " },
   "មិនអាចទាញយកប្រកាសបានទេ៖ ": { 'zh-CN': "无法加载帖子：", en: "Could not load posts: " },
   "បោះបង់": { 'zh-CN': "取消", en: "Cancel" },
@@ -226,7 +226,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ស្តុក ": { 'zh-CN': "库存 ", en: "In stock " },
   "អស់ស្តុក": { 'zh-CN': "缺货", en: "Out of stock" },
   "កែប្រែ": { 'zh-CN': "编辑", en: "Edit" },
-  "រូបថ្មី Upload តាម Telegram ដើម។ រូបចាស់មិនត្រូវបានលុបដោយស្វ័យប្រវត្តិទេ។": { 'zh-CN': "新图片将通过原有 Telegram 流程上传。旧图片不会自动删除。", en: "New images use the existing Telegram upload flow. Old images are not automatically deleted." },
+  "រូបថ្មីបង្ហោះតាម Telegram ដើម។ រូបចាស់មិនត្រូវបានលុបដោយស្វ័យប្រវត្តិទេ។": { 'zh-CN': "新图片将通过原有 Telegram 流程上传。旧图片不会自动删除。", en: "New images use the existing Telegram upload flow. Old images are not automatically deleted." },
   "បង្ហាញផលិតផលនៅលើហាង": { 'zh-CN': "在店铺中显示商品", en: "Show product in shop" },
   "រក្សាទុក": { 'zh-CN': "保存", en: "Save" },
   "កំពុងផ្ទុកព័ត៌មានហាង": { 'zh-CN': "正在加载店铺信息", en: "Loading shop information" },
@@ -294,12 +294,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចកំណត់ទំនិញសម្រាប់សំណើតម្លៃបានទេ។": { 'zh-CN': "无法为报价请求指定商品。", en: "Could not select a product for the price offer." },
   "សូមជ្រើសរើសឯកសាររូបភាព។": { 'zh-CN': "请选择图片文件。", en: "Please select an image file." },
   "បានបង្កើតគណនី។ សូមពិនិត្យ Email ឬ SMS ដើម្បីផ្ទៀងផ្ទាត់ មុនចូលប្រើ។": { 'zh-CN': "账户创建成功。请先检查电子邮件或短信并完成验证，然后再登录。", en: "Account created. Check your email or SMS and verify before signing in." },
-  "បានចូលគណនី ប៉ុន្តែព័ត៌មាន Profile មិនទាន់អាចទាញបានទេ។": { 'zh-CN': "登录成功，但暂时无法加载个人资料。", en: "Signed in, but profile information could not be loaded yet." },
+  "បានចូលគណនី ប៉ុន្តែព័ត៌មានប្រវត្តិរូបមិនទាន់អាចទាញបានទេ។": { 'zh-CN': "登录成功，但暂时无法加载个人资料。", en: "Signed in, but profile information could not be loaded yet." },
   "រូបភាពនីមួយៗមិនអាចធំជាង ២០MB បានទេ។": { 'zh-CN': "每张图片不能超过 20MB。", en: "Each image must not exceed 20MB." },
   "អាចដាក់រូបភាពបានអតិបរមា ១០ រូបប៉ុណ្ណោះ។": { 'zh-CN': "最多只能上传 10 张图片。", en: "You can upload a maximum of 10 images." },
   "សូមប្រើ JPG / PNG / WEBP ហើយរូបនីមួយៗមិនលើស ២០MB។": { 'zh-CN': "请使用 JPG、PNG 或 WEBP 格式，每张图片不超过 20MB。", en: "Use JPG, PNG, or WEBP images up to 20MB each." },
   "បានភ្ជាប់ Telegram Login ជាមួយគណនីនេះរួចរាល់។": { 'zh-CN': "Telegram 登录已成功关联到此账户。", en: "Telegram Login is now linked to this account." },
-  "YouTube Video Link មិនត្រឹមត្រូវទេ។": { 'zh-CN': "YouTube 视频链接无效。", en: "The YouTube video link is invalid." },
+  "YouTube Video តំណ មិនត្រឹមត្រូវទេ។": { 'zh-CN': "YouTube 视频链接无效。", en: "The YouTube video link is invalid." },
   "បានបង្កើតតំណភ្ជាប់ Telegram។": { 'zh-CN': "Telegram 链接已创建。", en: "Telegram link created." },
   "បានស្នើសុំ OTP សង្គ្រោះតាម Telegram។": { 'zh-CN': "已通过 Telegram 请求恢复验证码。", en: "Recovery OTP requested via Telegram." },
   "កំពុងផ្ទុកទំនិញ...": { 'zh-CN': "正在加载商品...", en: "Loading products..." },
@@ -313,7 +313,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បានរក្សាទុក": { 'zh-CN': "已收藏", en: "Saved" },
   "មិនអាចរក្សាទុកបានទេ។": { 'zh-CN': "无法收藏。", en: "Could not save." },
   "រាយការណ៍ប្រកាស": { 'zh-CN': "举报帖子", en: "Report post" },
-  "សូមបញ្ជាក់មូលហេតុដែលអ្នកចង់រាយការណ៍ ដើម្បីឱ្យ Admin អាចពិនិត្យបានត្រឹមត្រូវ។": { 'zh-CN': "请说明举报原因，以便管理员准确审核。", en: "Explain why you are reporting this so Admin can review it properly." },
+  "សូមបញ្ជាក់មូលហេតុដែលអ្នកចង់រាយការណ៍ ដើម្បីឱ្យអ្នកគ្រប់គ្រងអាចពិនិត្យបានត្រឹមត្រូវ។": { 'zh-CN': "请说明举报原因，以便管理员准确审核。", en: "Explain why you are reporting this so Admin can review it properly." },
   "ឧ. ព័ត៌មានមិនត្រឹមត្រូវ ឬសង្ស័យថាបោកប្រាស់...": { 'zh-CN': "例如：信息不实或疑似诈骗...", en: "E.g. incorrect information or suspected fraud..." },
   "មិនអាចរាយការណ៍បានទេ។": { 'zh-CN': "无法提交举报。", en: "Could not submit the report." },
   "មិនអាចផ្ញើការវាយតម្លៃបានទេ។": { 'zh-CN': "无法提交评价。", en: "Could not submit the review." },
@@ -326,11 +326,11 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចបង្ហោះប្រកាសបានទេ។": { 'zh-CN': "无法发布帖子。", en: "Could not publish the listing." },
   "មិនអាចផ្ទុកផលិតផលបានទេ។": { 'zh-CN': "无法加载商品。", en: "Could not load products." },
   " រូបក្នុង Telegram។": { 'zh-CN': " 张图片已上传至 Telegram。", en: " images uploaded to Telegram." },
-  "មិនអាចទាញរូបពី Supplier បានទេ។": { 'zh-CN': "无法从供应商获取图片。", en: "Could not fetch images from the supplier." },
+  "មិនអាចទាញរូបពីអ្នកផ្គត់ផ្គង់បានទេ។": { 'zh-CN': "无法从供应商获取图片。", en: "Could not fetch images from the supplier." },
   "ទាញរូបពី CC COMPUTER → Telegram": { 'zh-CN': "从 CC COMPUTER 获取图片 → Telegram", en: "Fetch images from CC COMPUTER → Telegram" },
-  "មិនអាចលុប Variant បានទេ។": { 'zh-CN': "无法删除变体。", en: "Could not delete the variant." },
-  "មិនអាចរក្សាទុក Variant បានទេ។": { 'zh-CN': "无法保存变体。", en: "Could not save the variant." },
-  "មិនអាចបន្ថែម Variant បានទេ។": { 'zh-CN': "无法添加变体。", en: "Could not add the variant." },
+  "មិនអាចលុប ជម្រើស បានទេ។": { 'zh-CN': "无法删除变体。", en: "Could not delete the variant." },
+  "មិនអាចរក្សាទុក ជម្រើស បានទេ។": { 'zh-CN': "无法保存变体。", en: "Could not save the variant." },
+  "មិនអាចបន្ថែម ជម្រើស បានទេ។": { 'zh-CN': "无法添加变体。", en: "Could not add the variant." },
   "រក្សាទុកផលិតផល": { 'zh-CN': "保存商品", en: "Save product" },
   "មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។": { 'zh-CN': "无法保存店铺信息。", en: "Could not save shop information." },
   "មិនអាចឆាតជាមួយអ្នកផុសបានទេ។": { 'zh-CN': "无法与发布者聊天。", en: "Could not chat with the poster." },
@@ -345,8 +345,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "តើអ្នកពិតជាចង់លុបទំនិញនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។": { 'zh-CN': "确定要删除此商品吗？此操作无法撤销。", en: "Are you sure you want to delete this product? This action cannot be undone." },
   "មិនអាចផ្ញើសំណើតម្លៃបានទេ។": { 'zh-CN': "无法发送报价请求。", en: "Could not send the price offer." },
   "មិនអាចដាក់ពាក្យបានទេ។": { 'zh-CN': "无法提交申请。", en: "Could not submit the application." },
-  "មិនអាចរក្សាទុក Profile បានទេ។": { 'zh-CN': "无法保存个人资料。", en: "Could not save the profile." },
-  "មិនអាច Upload រូបភាពបានទេ។": { 'zh-CN': "无法上传图片。", en: "Could not upload the image." },
+  "មិនអាចរក្សាទុកប្រវត្តិរូបបានទេ។": { 'zh-CN': "无法保存个人资料。", en: "Could not save the profile." },
+  "មិនអាចបង្ហោះរូបភាពបានទេ។": { 'zh-CN': "无法上传图片。", en: "Could not upload the image." },
   "លុបប្រកាស": { 'zh-CN': "删除帖子", en: "Delete listing" },
   "បន្តសុពលភាពប្រកាស": { 'zh-CN': "续期帖子", en: "Renew listing" },
   "បញ្ចប់សុពលភាពប្រកាស": { 'zh-CN': "结束帖子有效期", en: "End listing" },
@@ -354,21 +354,21 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បញ្ជាក់": { 'zh-CN': "确认", en: "Confirm" },
   "ប្រកាសនេះមានប្រវត្តិលក់ ដូច្នេះបានដាក់ Archive។": { 'zh-CN': "此帖子有销售记录，因此已归档。", en: "This listing has sales history, so it was archived." },
   "បានលុបប្រកាសរួចរាល់។": { 'zh-CN': "帖子已删除。", en: "Listing deleted." },
-  "បាន Renew ប្រកាសជោគជ័យ។": { 'zh-CN': "帖子续期成功。", en: "Listing renewed successfully." },
+  "បានបន្តសុពលភាពប្រកាសជោគជ័យ។": { 'zh-CN': "帖子续期成功。", en: "Listing renewed successfully." },
   "បានបញ្ចប់សុពលភាពប្រកាស។": { 'zh-CN': "帖子有效期已结束。", en: "Listing has expired." },
   "មិនអាចធ្វើសកម្មភាពបានទេ។": { 'zh-CN': "无法执行此操作。", en: "Could not complete the action." },
   "មិនអាចកែប្រែប្រកាសបានទេ។": { 'zh-CN': "无法编辑帖子。", en: "Could not edit the listing." },
   "មិនអាចផ្ញើ OTP បានទេ។": { 'zh-CN': "无法发送验证码。", en: "Could not send the OTP." },
   "មិនអាចកែស្ថានភាពសំណើបានទេ។": { 'zh-CN': "无法更新请求状态。", en: "Could not update the request status." },
   "មិនអាចកែស្ថានភាពការបញ្ជាទិញបានទេ។": { 'zh-CN': "无法更新订单状态。", en: "Could not update the order status." },
-  "ស្ថានភាពបច្ចុប្បន្ន៖ Maintenance": { 'zh-CN': "当前状态：维护中", en: "Current status: Maintenance" },
+  "ស្ថានភាពបច្ចុប្បន្ន៖ការថែទាំ": { 'zh-CN': "当前状态：维护中", en: "Current status: Maintenance" },
   "ស្ថានភាពបច្ចុប្បន្ន៖ កំពុងដំណើរការ": { 'zh-CN': "当前状态：运行中", en: "Current status: Operational" },
-  "បានរក្សាទុក Maintenance Settings។": { 'zh-CN': "维护设置已保存。", en: "Maintenance settings saved." },
-  "មិនអាចរក្សាទុក Maintenance Settings បានទេ។": { 'zh-CN': "无法保存维护设置。", en: "Could not save maintenance settings." },
+  "បានរក្សាទុកការកំណត់ការថែទាំ។": { 'zh-CN': "维护设置已保存。", en: "Maintenance settings saved." },
+  "មិនអាចរក្សាទុកការកំណត់ការថែទាំបានទេ។": { 'zh-CN': "无法保存维护设置。", en: "Could not save maintenance settings." },
   "មិនអាចនាំចូលផលិតផលបានទេ។": { 'zh-CN': "无法导入商品。", en: "Could not import products." },
   "មិនអាចស្វែងរករូបបានទេ។": { 'zh-CN': "无法搜索图片。", en: "Could not search for images." },
   "មិនអាចរក្សាទុកការសម្រេចបានទេ។": { 'zh-CN': "无法保存审核决定。", en: "Could not save the decision." },
-  "Auto Sync បរាជ័យ។": { 'zh-CN': "自动同步失败。", en: "Auto Sync failed." },
+  "ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិបរាជ័យ។": { 'zh-CN': "自动同步失败。", en: "Auto Sync failed." },
   "បានអនុម័តការផ្លាស់ប្តូរ។": { 'zh-CN': "更改已获批准。", en: "Changes approved." },
   "បានបដិសេធការផ្លាស់ប្តូរ។": { 'zh-CN': "更改已被拒绝。", en: "Changes rejected." },
   "មិនអាចបង្កើតផលិតផលបានទេ។": { 'zh-CN': "无法创建商品。", en: "Could not create the product." },
@@ -421,7 +421,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទំព័រដើម": { 'zh-CN': "首页", en: "Home" },
   "ព័ត៌មានលម្អិត": { 'zh-CN': "详情", en: "Details" },
   "ហាង": { 'zh-CN': "店铺", en: "Shop" },
-  "កែរូប Cover": { 'zh-CN': "编辑封面图片", en: "Edit cover photo" },
+  "កែរូបគម្រប": { 'zh-CN': "编辑封面图片", en: "Edit cover photo" },
   "គណនីអ្នកប្រើប្រាស់": { 'zh-CN': "用户账户", en: "User account" },
   "ចុះឈ្មោះក្លាយជាអ្នកលក់": { 'zh-CN': "注册成为卖家", en: "Register as a seller" },
   "ផលិតផលដែលអ្នកចាប់អារម្មណ៍": { 'zh-CN': "您感兴趣的商品", en: "Products you're interested in" },
@@ -434,7 +434,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ព័ត៌មានផ្ទាល់ខ្លួន": { 'zh-CN': "个人资料", en: "Personal information" },
   "កែឈ្មោះ លេខទូរស័ព្ទ ទីតាំង និងអំពីខ្ញុំ": { 'zh-CN': "编辑姓名、电话号码、位置和个人简介", en: "Edit name, phone, location and about me" },
   "សុវត្ថិភាពគណនី": { 'zh-CN': "账户安全", en: "Account security" },
-  "ភ្ជាប់ Telegram, ទទួល OTP និងប្ដូរ Password": { 'zh-CN': "关联 Telegram、接收验证码并更改密码", en: "Connect Telegram, receive OTP and change password" },
+  "ភ្ជាប់ Telegram, ទទួល OTP និងប្ដូរពាក្យសម្ងាត់": { 'zh-CN': "关联 Telegram、接收验证码并更改密码", en: "Connect Telegram, receive OTP and change password" },
   "កែប្រែបាន": { 'zh-CN': "可编辑", en: "Editable" },
   "ឈ្មោះពេញ": { 'zh-CN': "姓名", en: "Full name" },
   "លេខទូរស័ព្ទ": { 'zh-CN': "电话号码", en: "Phone number" },
@@ -442,25 +442,25 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ACCOUNT SECURITY": { km: "សុវត្ថិភាពគណនី", 'zh-CN': "账户安全", en: "ACCOUNT SECURITY" },
   "ACCOUNT ACTIVITY": { km: "សកម្មភាពគណនី", 'zh-CN': "账户活动", en: "ACCOUNT ACTIVITY" },
   "SELLER CENTER": { km: "មជ្ឈមណ្ឌលអ្នកលក់", 'zh-CN': "卖家中心", en: "SELLER CENTER" },
-  "ADMIN CONTROL CENTER": { km: "មជ្ឈមណ្ឌលគ្រប់គ្រង Admin", 'zh-CN': "管理控制中心", en: "ADMIN CONTROL CENTER" },
+  "ADMIN CONTROL CENTER": { km: "មជ្ឈមណ្ឌលគ្រប់គ្រងអ្នកគ្រប់គ្រង", 'zh-CN': "管理控制中心", en: "ADMIN CONTROL CENTER" },
   "AURORA COMPUTER · PRODUCT MANAGEMENT": { km: "AURORA COMPUTER · ការគ្រប់គ្រងផលិតផល", 'zh-CN': "AURORA COMPUTER · 商品管理", en: "AURORA COMPUTER · PRODUCT MANAGEMENT" },
   "SMART PRODUCT GALLERY": { km: "វិចិត្រសាលផលិតផលឆ្លាតវៃ", 'zh-CN': "智能商品图库", en: "SMART PRODUCT GALLERY" },
   "OFFICIAL SHOP MANAGEMENT": { km: "ការគ្រប់គ្រងហាងផ្លូវការ", 'zh-CN': "官方店铺管理", en: "OFFICIAL SHOP MANAGEMENT" },
   "SELLER REGISTRATION": { km: "ការចុះឈ្មោះអ្នកលក់", 'zh-CN': "卖家注册", en: "SELLER REGISTRATION" },
   "SELLER STUDIO": { km: "ផ្ទាំងការងារអ្នកលក់", 'zh-CN': "卖家工作室", en: "SELLER STUDIO" },
-  "ភ្ជាប់ Telegram និងប្ដូរ Password": { 'zh-CN': "关联 Telegram 并更改密码", en: "Connect Telegram & change password" },
+  "ភ្ជាប់ Telegram និងប្ដូរពាក្យសម្ងាត់": { 'zh-CN': "关联 Telegram 并更改密码", en: "Connect Telegram & change password" },
   "Telegram Login មិនទាន់ភ្ជាប់": { 'zh-CN': "Telegram 登录尚未关联", en: "Telegram Login not connected" },
   "ភ្ជាប់ Telegram ID ដើម្បីចូលគណនី 7inOne នៅពេលក្រោយ។": { 'zh-CN': "关联 Telegram ID，以便日后登录 7inOne 账户。", en: "Connect your Telegram ID to sign in to 7inOne later." },
-  "Telegram Bot មិនទាន់ភ្ជាប់": { 'zh-CN': "Telegram 机器人尚未连接", en: "Telegram Bot not connected" },
-  "ភ្ជាប់ Bot Chat ដើម្បីទទួល OTP និងសារសុវត្ថិភាព។": { 'zh-CN': "连接机器人聊天以接收验证码和安全通知。", en: "Connect the Bot chat to receive OTPs and security messages." },
-  "បើក Telegram Bot ដើម្បីចុច Start": { 'zh-CN': "打开 Telegram Bot 并点击 Start", en: "Open the Telegram Bot and press Start" },
+  "Telegram បូតមិនទាន់ភ្ជាប់": { 'zh-CN': "Telegram 机器人尚未连接", en: "Telegram Bot not connected" },
+  "ភ្ជាប់បូត Chat ដើម្បីទទួល OTP និងសារសុវត្ថិភាព។": { 'zh-CN': "连接机器人聊天以接收验证码和安全通知。", en: "Connect the Bot chat to receive OTPs and security messages." },
+  "បើក Telegram បូតដើម្បីចុច Start": { 'zh-CN': "打开 Telegram Bot 并点击 Start", en: "Open the Telegram Bot and press Start" },
   "ពិនិត្យស្ថានភាពឡើងវិញ": { 'zh-CN': "重新检查状态", en: "Refresh status" },
   "ផ្ញើ OTP តាម Telegram": { 'zh-CN': "通过 Telegram 发送验证码", en: "Send OTP via Telegram" },
   "OTP ៦ ខ្ទង់": { 'zh-CN': "6 位验证码", en: "6-digit OTP" },
   "បញ្ចូលលេខកូដពី Telegram": { 'zh-CN': "输入 Telegram 中的验证码", en: "Enter the code from Telegram" },
-  "Password ថ្មី": { 'zh-CN': "新密码", en: "New password" },
+  "ពាក្យសម្ងាត់ថ្មី": { 'zh-CN': "新密码", en: "New password" },
   "យ៉ាងតិច ៨ តួអក្សរ": { 'zh-CN': "至少 8 个字符", en: "At least 8 characters" },
-  "ផ្ទៀងផ្ទាត់ និងប្ដូរ Password": { 'zh-CN': "验证并更改密码", en: "Verify & change password" },
+  "ផ្ទៀងផ្ទាត់ និងប្ដូរពាក្យសម្ងាត់": { 'zh-CN': "验证并更改密码", en: "Verify & change password" },
   "សកម្មភាព និងការគ្រប់គ្រង": { 'zh-CN': "活动与管理", en: "Activity & management" },
   "ប្រវត្តិទិញ/តថ្លៃ": { 'zh-CN': "购买/议价记录", en: "Purchase/offer history" },
   "ប្រកាសរបស់ខ្ញុំ": { 'zh-CN': "我的帖子", en: "My listings" },
@@ -469,7 +469,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "គ្រប់គ្រងការផ្សាយ និងតាមដានលទ្ធផលហាងរបស់អ្នក": { 'zh-CN': "管理商品发布并跟踪店铺表现", en: "Manage listings and track your shop performance" },
   "មើលផ្សារ": { 'zh-CN': "查看商城", en: "View marketplace" },
   "ហាងរបស់អ្នកមិនទាន់បានផ្ទៀងផ្ទាត់ទេ": { 'zh-CN': "您的店铺尚未通过验证", en: "Your shop is not verified yet" },
-  "សូមដាក់ពាក្យស្នើសុំ ហើយរង់ចាំ Admin ពិនិត្យឯកសារ។": { 'zh-CN': "请提交申请并等待管理员审核文件。", en: "Please submit an application and wait for Admin to review your documents." },
+  "សូមដាក់ពាក្យស្នើសុំ ហើយរង់ចាំអ្នកគ្រប់គ្រងពិនិត្យឯកសារ។": { 'zh-CN': "请提交申请并等待管理员审核文件。", en: "Please submit an application and wait for Admin to review your documents." },
   "ចុះឈ្មោះអ្នកលក់": { 'zh-CN': "注册卖家", en: "Register as seller" },
   "ហាងរបស់អ្នកមិនទាន់បានផ្ទៀងផ្ទាត់": { 'zh-CN': "您的店铺尚未验证", en: "Your shop is not verified" },
   "អ្នកអាចបន្តដាក់លក់បានធម្មតា។ ផ្ទៀងផ្ទាត់ដោយស្ម័គ្រចិត្ត ដើម្បីបង្កើនទំនុកចិត្ត។": { 'zh-CN': "您可以继续正常销售。自愿完成验证可提升买家信任。", en: "You can continue selling as usual. Voluntary verification can increase buyer trust." },
@@ -483,7 +483,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ព័ត៌មានហាង": { 'zh-CN': "店铺信息", en: "Shop information" },
   "ស្វែងរកតាមឈ្មោះទំនិញ...": { 'zh-CN': "按商品名称搜索...", en: "Search by product name..." },
   "កំពុងលក់": { 'zh-CN': "在售", en: "Active" },
-  "ត្រូវការ Renew": { 'zh-CN': "需要续期", en: "Needs renewal" },
+  "ត្រូវការបន្តសុពលភាព": { 'zh-CN': "需要续期", en: "Needs renewal" },
   "លក់រួច": { 'zh-CN': "已售出", en: "Sold" },
   "បន្ថែមទំនិញ": { 'zh-CN': "添加商品", en: "Add product" },
   "តម្លៃ": { 'zh-CN': "价格", en: "Price" },
@@ -492,50 +492,50 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សកម្មភាព": { 'zh-CN': "操作", en: "Actions" },
   "ការបញ្ជាទិញ និងការដឹកជញ្ជូន": { 'zh-CN': "订单与配送", en: "Orders & delivery" },
   "សំណើតថ្លៃពីអ្នកទិញ": { 'zh-CN': "买家的议价请求", en: "Offers from buyers" },
-  "រូប Cover ហាង": { 'zh-CN': "店铺封面", en: "Shop cover" },
-  "រូប Cover ហាង (JPG / PNG / WEBP)": { 'zh-CN': "店铺封面图片（JPG / PNG / WEBP）", en: "Shop cover image (JPG / PNG / WEBP)" },
-  "Logo ហាង (JPG / PNG / WEBP)": { 'zh-CN': "店铺 Logo（JPG / PNG / WEBP）", en: "Shop logo (JPG / PNG / WEBP)" },
+  "រូបគម្របហាង": { 'zh-CN': "店铺封面", en: "Shop cover" },
+  "រូបគម្របហាង (JPG / PNG / WEBP)": { 'zh-CN': "店铺封面图片（JPG / PNG / WEBP）", en: "Shop cover image (JPG / PNG / WEBP)" },
+  "រូបសញ្ញាហាង (JPG / PNG / WEBP)": { 'zh-CN': "店铺 Logo（JPG / PNG / WEBP）", en: "Shop logo (JPG / PNG / WEBP)" },
   "ឈ្មោះហាង *": { 'zh-CN': "店铺名称 *", en: "Shop name *" },
   "ទីតាំងហាង": { 'zh-CN': "店铺位置", en: "Shop location" },
   "ឧ. បឹងកេងកង ភ្នំពេញ": { 'zh-CN': "例如：金边 BKK 区", en: "e.g. BKK, Phnom Penh" },
-  "Bio ហាង / ណែនាំអំពីហាង": { 'zh-CN': "店铺简介 / 店铺介绍", en: "Shop bio / About the shop" },
+  "ការណែនាំហាង / ណែនាំអំពីហាង": { 'zh-CN': "店铺简介 / 店铺介绍", en: "Shop bio / About the shop" },
   "សរសេរអំពីហាងរបស់អ្នក ទំនិញដែលមានលក់ សេវាកម្ម និងអ្វីដែលអតិថិជនគួរដឹង...": { 'zh-CN': "介绍您的店铺、在售商品、服务以及客户需要了解的信息...", en: "Describe your shop, products, services, and what customers should know..." },
-  "Bio នេះនឹងបង្ហាញជាសាធារណៈនៅលើទំព័រហាងរបស់អ្នក (អតិបរមា 1,000 តួអក្សរ)។": { 'zh-CN': "此简介将公开显示在您的店铺页面（最多 1,000 个字符）。", en: "This bio will be public on your shop page (maximum 1,000 characters)." },
+  "ការណែនាំនេះនឹងបង្ហាញជាសាធារណៈនៅលើទំព័រហាងរបស់អ្នក (អតិបរមា 1,000 តួអក្សរ)។": { 'zh-CN': "此简介将公开显示在您的店铺页面（最多 1,000 个字符）。", en: "This bio will be public on your shop page (maximum 1,000 characters)." },
   "រក្សាទុកព័ត៌មានហាង": { 'zh-CN': "保存店铺信息", en: "Save shop information" },
   "ផ្ទាំងគ្រប់គ្រងប្រព័ន្ធ & អ្នកលក់": { 'zh-CN': "系统与卖家管理面板", en: "System & seller dashboard" },
   "សិទ្ធិអ្នកគ្រប់គ្រង": { 'zh-CN': "管理员权限", en: "Administrator access" },
-  "ស្ថានភាពប្រព័ន្ធ (Maintenance Mode)": { 'zh-CN': "系统状态（维护模式）", en: "System status (Maintenance Mode)" },
+  "ស្ថានភាពប្រព័ន្ធ (របៀបថែទាំ)": { 'zh-CN': "系统状态（维护模式）", en: "System status (Maintenance Mode)" },
   "បើកមុខងារកំពុងអភិវឌ្ឍន៍": { 'zh-CN': "启用维护模式", en: "Enable maintenance mode" },
-  "ពេលបើក អ្នកទិញ និងអ្នកលក់មិនអាចប្រើ Marketplace បានទេ។": { 'zh-CN': "启用后，买家和卖家将无法使用 Marketplace。", en: "When enabled, buyers and sellers cannot use the Marketplace." },
+  "ពេលបើក អ្នកទិញ និងអ្នកលក់មិនអាចប្រើផ្សារបានទេ។": { 'zh-CN': "启用后，买家和卖家将无法使用 Marketplace。", en: "When enabled, buyers and sellers cannot use the Marketplace." },
   "សារជូនដំណឹង": { 'zh-CN': "通知消息", en: "Notice message" },
   "រក្សាទុកស្ថានភាព": { 'zh-CN': "保存状态", en: "Save status" },
-  "ការកំណត់ Brand & Hero Banner": { 'zh-CN': "品牌与主视觉横幅设置", en: "Brand & Hero Banner settings" },
+  "ការកំណត់ Brand & Hero បដា": { 'zh-CN': "品牌与主视觉横幅设置", en: "Brand & Hero Banner settings" },
   "ផ្សារអនឡាញ": { 'zh-CN': "网上商城", en: "Online marketplace" },
   "ទិញលក់ងាយៗ នៅជិតអ្នក": { 'zh-CN': "轻松买卖，就在您身边", en: "Easy buying and selling near you" },
   "ស្វែងរកទំនិញ...": { 'zh-CN': "搜索商品...", en: "Find products..." },
   "Hero Images (1-3 រូប)": { 'zh-CN': "主视觉图片（1-3 张）", en: "Hero images (1–3 images)" },
-  "ចំណងជើង Banner": { 'zh-CN': "横幅标题", en: "Banner title" },
-  "អត្ថបទពិពណ៌នា Banner": { 'zh-CN': "横幅描述", en: "Banner description" },
-  "លុបរូប Banner ចាស់ទាំងអស់": { 'zh-CN': "删除所有旧横幅图片", en: "Remove all previous banner images" },
+  "ចំណងជើងបដា": { 'zh-CN': "横幅标题", en: "Banner title" },
+  "អត្ថបទពិពណ៌នាបដា": { 'zh-CN': "横幅描述", en: "Banner description" },
+  "លុបរូបបដាចាស់ទាំងអស់": { 'zh-CN': "删除所有旧横幅图片", en: "Remove all previous banner images" },
   "គ្រប់គ្រង Poster ខាងស្ដាំ": { 'zh-CN': "管理右侧海报", en: "Manage right-side posters" },
   "Poster ផ្ដេក ១": { 'zh-CN': "横向海报 1", en: "Horizontal poster 1" },
   "Poster ផ្ដេក ២": { 'zh-CN': "横向海报 2", en: "Horizontal poster 2" },
   "Poster បញ្ឈរ": { 'zh-CN': "竖版海报", en: "Vertical poster" },
-  "Link ពេលចុច https://...": { 'zh-CN': "点击时打开的链接 https://...", en: "Link to open when clicked https://..." },
+  "តំណ ពេលចុច https://...": { 'zh-CN': "点击时打开的链接 https://...", en: "Link to open when clicked https://..." },
   "បង្ហាញ Poster": { 'zh-CN': "显示海报", en: "Show poster" },
   "លុប Poster": { 'zh-CN': "删除海报", en: "Remove poster" },
-  "រក្សាទុកការកំណត់ Brand & Banner": { 'zh-CN': "保存品牌和横幅设置", en: "Save brand & banner settings" },
-  "ស្ថានភាព Telegram Bot": { 'zh-CN': "Telegram Bot 状态", en: "Telegram Bot status" },
-  "ពិនិត្យ Bot, Channel និងសិទ្ធិផ្ទុករូបភាព។": { 'zh-CN': "检查 Bot、频道和图片上传权限。", en: "Check the Bot, channel, and image upload permissions." },
+  "រក្សាទុកការកំណត់ Brand & បដា": { 'zh-CN': "保存品牌和横幅设置", en: "Save brand & banner settings" },
+  "ស្ថានភាព Telegram បូត": { 'zh-CN': "Telegram Bot 状态", en: "Telegram Bot status" },
+  "ពិនិត្យបូត, ឆានែលនិងសិទ្ធិផ្ទុករូបភាព។": { 'zh-CN': "检查 Bot、频道和图片上传权限。", en: "Check the Bot, channel, and image upload permissions." },
   "ពិនិត្យស្ថានភាព": { 'zh-CN': "检查状态", en: "Check status" },
   "ចុច «ពិនិត្យស្ថានភាព» ដើម្បីពិនិត្យការភ្ជាប់ Telegram។": { 'zh-CN': "点击“检查状态”以检查 Telegram 连接。", en: "Click “Check status” to test the Telegram connection." },
   "គ្រប់គ្រងផលិតផល AURORA Computer": { 'zh-CN': "管理 AURORA Computer 商品", en: "Manage AURORA Computer products" },
-  "បញ្ជីផលិតផល ASUS ទាំងអស់រៀបជា List។ ចុចលើផលិតផលដើម្បីបើក Popup កែប្រែ។ ព័ត៌មាន Supplier បង្ហាញតែ Admin។": { 'zh-CN': "所有 ASUS 商品以列表显示。点击商品打开编辑弹窗。供应商信息仅管理员可见。", en: "All ASUS products are listed. Select a product to open the edit popup. Supplier details are Admin-only." },
+  "បញ្ជីផលិតផល ASUS ទាំងអស់រៀបជា List។ ចុចលើផលិតផលដើម្បីបើក Popup កែប្រែ។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រង។": { 'zh-CN': "所有 ASUS 商品以列表显示。点击商品打开编辑弹窗。供应商信息仅管理员可见。", en: "All ASUS products are listed. Select a product to open the edit popup. Supplier details are Admin-only." },
   "ផ្ទុកឡើងវិញ": { 'zh-CN': "刷新", en: "Refresh" },
-  "នាំចូលផលិតផលពី Supplier តាម URL": { 'zh-CN': "通过 URL 从供应商导入商品", en: "Import products from supplier URL" },
+  "នាំចូលផលិតផលពីអ្នកផ្គត់ផ្គង់តាម URL": { 'zh-CN': "通过 URL 从供应商导入商品", en: "Import products from supplier URL" },
   "ស្កេនផលិតផល": { 'zh-CN': "扫描商品", en: "Scan products" },
   "ស្កេនឥឡូវនេះ": { 'zh-CN': "立即扫描", en: "Scan now" },
-  "ការផ្លាស់ប្តូរដែលត្រូវការ Admin ពិនិត្យ": { 'zh-CN': "需要管理员审核的变更", en: "Changes requiring Admin review" },
+  "ការផ្លាស់ប្តូរដែលត្រូវការអ្នកគ្រប់គ្រងពិនិត្យ": { 'zh-CN': "需要管理员审核的变更", en: "Changes requiring Admin review" },
   "កំពុងផ្ទុក...": { 'zh-CN': "加载中...", en: "Loading..." },
   "＋ បន្ថែមផលិតផលថ្មី": { 'zh-CN': "＋ 添加新商品", en: "＋ Add new product" },
   "បង្កើតផលិតផលថ្មី": { 'zh-CN': "创建新商品", en: "Create new product" },
@@ -543,22 +543,22 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "តម្លៃលក់ដំបូង ($) *": { 'zh-CN': "初始售价 ($) *", en: "Initial sale price ($) *" },
   "ស្តុកដំបូង": { 'zh-CN': "初始库存", en: "Initial stock" },
   "ពិពណ៌នា": { 'zh-CN': "描述", en: "Description" },
-  "ឈ្មោះ Supplier": { 'zh-CN': "供应商名称", en: "Supplier name" },
+  "ឈ្មោះអ្នកផ្គត់ផ្គង់": { 'zh-CN': "供应商名称", en: "Supplier name" },
   "បង្កើតផលិតផល": { 'zh-CN': "创建商品", en: "Create product" },
   "ស្វែងរកផលិតផល": { 'zh-CN': "搜索商品", en: "Search products" },
-  "ស្វែងរកតាមឈ្មោះ ឬ Category...": { 'zh-CN': "按名称或类别搜索...", en: "Search by name or category..." },
+  "ស្វែងរកតាមឈ្មោះ ឬប្រភេទ...": { 'zh-CN': "按名称或类别搜索...", en: "Search by name or category..." },
   "ស្វែងរករូបផលិតផលបន្ថែម": { 'zh-CN': "搜索更多商品图片", en: "Find more product images" },
-  "ស្វែងរកតាមឈ្មោះផលិតផល រួចពិនិត្យម៉ូដែល និងរូបភាពមុនអនុម័ត។ រូបដែលអនុម័តនឹង Upload ទៅ Telegram មុនបង្ហាញក្នុង Gallery។": { 'zh-CN': "按商品名称搜索，然后在批准前核对型号和图片。获批图片会先上传到 Telegram，再显示在图库中。", en: "Search by product name, then verify the model and image before approval. Approved images are uploaded to Telegram before appearing in the gallery." },
+  "ស្វែងរកតាមឈ្មោះផលិតផល រួចពិនិត្យម៉ូដែល និងរូបភាពមុនអនុម័ត។ រូបដែលអនុម័តនឹងបង្ហោះទៅ Telegram មុនបង្ហាញក្នុងវិចិត្រសាលរូបភាព។": { 'zh-CN': "按商品名称搜索，然后在批准前核对型号和图片。获批图片会先上传到 Telegram，再显示在图库中。", en: "Search by product name, then verify the model and image before approval. Approved images are uploaded to Telegram before appearing in the gallery." },
   "ស្វែងរកឈ្មោះផលិតផល...": { 'zh-CN': "搜索商品名称...", en: "Search product name..." },
   "វាយឈ្មោះផលិតផលដើម្បីចាប់ផ្តើម។": { 'zh-CN': "输入商品名称以开始。", en: "Enter a product name to begin." },
-  "រូបភាពរង់ចាំ Admin អនុម័ត": { 'zh-CN': "等待管理员批准的图片", en: "Images awaiting Admin approval" },
+  "រូបភាពរង់ចាំអ្នកគ្រប់គ្រងអនុម័ត": { 'zh-CN': "等待管理员批准的图片", en: "Images awaiting Admin approval" },
   "គ្រប់គ្រងហាងផ្លូវការ": { 'zh-CN': "管理官方店铺", en: "Manage official shop" },
   "គ្រប់គ្រង AURORA Computer ដាច់ដោយឡែកពីហាងអ្នកលក់ធម្មតា។": { 'zh-CN': "将 AURORA Computer 与普通卖家店铺分开管理。", en: "Manage AURORA Computer separately from regular seller shops." },
   "មើលទំព័រហាង": { 'zh-CN': "查看店铺页面", en: "View shop page" },
   "កំពុងផ្ទុកព័ត៌មានហាង...": { 'zh-CN': "正在加载店铺信息...", en: "Loading shop information..." },
   "ការពិពណ៌នាហាង": { 'zh-CN': "店铺描述", en: "Shop description" },
-  "មិនទាន់មាន Logo": { 'zh-CN': "尚无 Logo", en: "No logo yet" },
-  "មិនទាន់មាន Cover": { 'zh-CN': "尚无封面", en: "No cover yet" },
+  "មិនទាន់មានរូបសញ្ញា": { 'zh-CN': "尚无 Logo", en: "No logo yet" },
+  "មិនទាន់មានគម្រប": { 'zh-CN': "尚无封面", en: "No cover yet" },
   "កំពុងរង់ចាំ": { 'zh-CN': "待处理", en: "Pending" },
   "បានអនុម័ត": { 'zh-CN': "已批准", en: "Approved" },
   "បានបដិសេធ": { 'zh-CN': "已拒绝", en: "Rejected" },
@@ -573,12 +573,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បញ្ចូលលេខកូដ SMS": { 'zh-CN': "输入短信验证码", en: "Enter SMS code" },
   "ឬ ចូលគណនីតាម Telegram": { 'zh-CN': "或使用 Telegram 登录", en: "Or sign in with Telegram" },
   "ប្រើលេខទូរស័ព្ទ ឬអ៊ីមែលដែលភ្ជាប់ជាមួយគណនី 7inOne របស់អ្នក។": { 'zh-CN': "使用与您的 7inOne 账户关联的电话号码或电子邮件。", en: "Use the phone number or email linked to your 7inOne account." },
-  "ភ្លេច Password? សង្គ្រោះតាម Telegram": { 'zh-CN': "忘记密码？通过 Telegram 找回", en: "Forgot password? Recover via Telegram" },
+  "ភ្លេចពាក្យសម្ងាត់? សង្គ្រោះតាម Telegram": { 'zh-CN': "忘记密码？通过 Telegram 找回", en: "Forgot password? Recover via Telegram" },
   "Email គណនី 7inOne": { 'zh-CN': "7inOne 账户邮箱", en: "7inOne account email" },
-  "Admin មិនទាន់ភ្ជាប់ Telegram?": { 'zh-CN': "管理员尚未连接 Telegram？", en: "Admin Telegram not connected yet?" },
-  "Admin Recovery Key": { km: "សោសង្គ្រោះ Admin", 'zh-CN': "管理员恢复密钥", en: "Admin recovery key" },
-  "ភ្ជាប់ Telegram ទៅ Admin": { 'zh-CN': "将 Telegram 连接到管理员", en: "Connect Telegram to Admin" },
-  "បើក Telegram Bot ហើយចុច Start": { 'zh-CN': "打开 Telegram Bot 并点击 Start", en: "Open Telegram Bot and press Start" },
+  "អ្នកគ្រប់គ្រងមិនទាន់ភ្ជាប់ Telegram?": { 'zh-CN': "管理员尚未连接 Telegram？", en: "Admin Telegram not connected yet?" },
+  "Admin Recovery Key": { km: "សោសង្គ្រោះអ្នកគ្រប់គ្រង", 'zh-CN': "管理员恢复密钥", en: "Admin recovery key" },
+  "ភ្ជាប់ Telegram ទៅអ្នកគ្រប់គ្រង": { 'zh-CN': "将 Telegram 连接到管理员", en: "Connect Telegram to Admin" },
+  "បើក Telegram បូតហើយចុច Start": { 'zh-CN': "打开 Telegram Bot 并点击 Start", en: "Open Telegram Bot and press Start" },
   "ផ្ញើ OTP ទៅ Telegram": { 'zh-CN': "将验证码发送到 Telegram", en: "Send OTP to Telegram" },
   "បញ្ចូលលេខកូដ Telegram": { 'zh-CN': "输入 Telegram 验证码", en: "Enter Telegram code" },
   "ផ្ទៀងផ្ទាត់ និងសង្គ្រោះគណនី": { 'zh-CN': "验证并恢复账户", en: "Verify & recover account" },
@@ -586,7 +586,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "លេខទូរស័ព្ទ / Telegram *": { 'zh-CN': "电话号码 / Telegram *", en: "Phone number / Telegram *" },
   "អាសយដ្ឋានហាង *": { 'zh-CN': "店铺地址 *", en: "Shop address *" },
   "ឯកសារផ្ទៀងផ្ទាត់ (ជាជម្រើសសម្រាប់អ្នកចុះឈ្មោះថ្មី)": { 'zh-CN': "验证文件（新注册用户可选）", en: "Verification document (optional for new sellers)" },
-  "ចុចដើម្បី Upload ឯកសារ": { 'zh-CN': "点击上传文件", en: "Click to upload document" },
+  "ចុចដើម្បីបង្ហោះឯកសារ": { 'zh-CN': "点击上传文件", en: "Click to upload document" },
   "បង្កើតហាង / ដាក់ស្នើផ្ទៀងផ្ទាត់": { 'zh-CN': "创建店铺 / 提交验证", en: "Create shop / submit verification" },
   "បន្ថែមទំនិញថ្មី": { 'zh-CN': "添加新商品", en: "Add new product" },
   "ឈ្មោះទំនិញ *": { 'zh-CN': "商品名称 *", en: "Product name *" },
@@ -603,9 +603,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ជ្រើសរើសឃុំ/សង្កាត់": { 'zh-CN': "选择乡/分区", en: "Select commune" },
   "ជ្រើសរើសភូមិ": { 'zh-CN': "选择村", en: "Select village" },
   "កំណត់ទីតាំងនេះជាលំនាំដើម": { 'zh-CN': "将此位置设为默认位置", en: "Set this as the default location" },
-  "Google Maps Link (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "Google Maps 链接（选填）", en: "Google Maps link (optional)" },
-  "YouTube Video Link (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "YouTube 视频链接（选填）", en: "YouTube video link (optional)" },
-  "ភ្ជាប់វីដេអូ ១ ក្នុង Gallery · គាំទ្រ YouTube Video និង Shorts": { 'zh-CN': "在图库中添加 1 个视频 · 支持 YouTube 视频和 Shorts", en: "Add 1 video to the gallery · YouTube videos and Shorts supported" },
+  "Google Maps តំណ (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "Google Maps 链接（选填）", en: "Google Maps link (optional)" },
+  "YouTube Video តំណ (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "YouTube 视频链接（选填）", en: "YouTube video link (optional)" },
+  "ភ្ជាប់វីដេអូ ១ ក្នុងវិចិត្រសាលរូបភាព · គាំទ្រ YouTube Video និង Shorts": { 'zh-CN': "在图库中添加 1 个视频 · 支持 YouTube 视频和 Shorts", en: "Add 1 video to the gallery · YouTube videos and Shorts supported" },
   "ប្រើរួចស្អាត": { 'zh-CN': "二手，状态良好", en: "Used, in good condition" },
   "ថ្មី ១០០%": { 'zh-CN': "全新 100%", en: "Brand new" },
   "ល្អដូចថ្មី": { 'zh-CN': "近乎全新", en: "Like new" },
@@ -617,7 +617,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ជ្រើសរើសរូបភាពផលិតផល": { 'zh-CN': "选择商品图片", en: "Choose product images" },
   "JPG / PNG / WEBP · រូបនីមួយៗមិនលើស ២០MB": { 'zh-CN': "JPG / PNG / WEBP · 每张图片不超过 20MB", en: "JPG / PNG / WEBP · Each image up to 20MB" },
   "បន្ថែមរូប": { 'zh-CN': "添加图片", en: "Add image" },
-  "កំពុង Upload រូបភាព...": { 'zh-CN': "正在上传图片...", en: "Uploading images..." },
+  "កំពុងបង្ហោះរូបភាព...": { 'zh-CN': "正在上传图片...", en: "Uploading images..." },
   "ចុច «កំណត់ជារូបមេ» លើរូបដែលអ្នកចង់ឲ្យបង្ហាញមុនគេ។ អាចដាក់បានអតិបរមា ១០ រូប។": { 'zh-CN': "点击“设为主图”以选择首先显示的图片。最多可上传 10 张。", en: "Click “Set as main image” to choose the first image shown. Up to 10 images allowed." },
   "រក្សាទុកទំនិញ": { 'zh-CN': "保存商品", en: "Save product" },
   "តើអ្នកចង់បង្ហោះអ្វី?": { 'zh-CN': "您想发布什么？", en: "What would you like to post?" },
@@ -656,7 +656,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ពិពណ៌នាអំពីតួនាទី ភារកិច្ច និងលក្ខខណ្ឌ...": { 'zh-CN': "描述职位、职责和要求...", en: "Describe the role, responsibilities and requirements..." },
   "ជំនាញដែលត្រូវការ (បំបែកដោយសញ្ញាក្បៀស)": { 'zh-CN': "所需技能（用逗号分隔）", en: "Required skills (comma-separated)" },
   "អត្ថប្រយោជន៍ (បំបែកដោយសញ្ញាក្បៀស)": { 'zh-CN': "福利待遇（用逗号分隔）", en: "Benefits (comma-separated)" },
-  "រូបភាពការងារ / Logo (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 8MB/រូប)": { 'zh-CN': "职位图片 / Logo（JPG/PNG/WEBP · 最多 10 张 · 每张 8MB）", en: "Job images / Logo (JPG/PNG/WEBP · up to 10 · 8MB each)" },
+  "រូបភាពការងារ / រូបសញ្ញា (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 8MB/រូប)": { 'zh-CN': "职位图片 / Logo（JPG/PNG/WEBP · 最多 10 张 · 每张 8MB）", en: "Job images / Logo (JPG/PNG/WEBP · up to 10 · 8MB each)" },
   "ជ្រើសរើសរូបភាពច្រើន": { 'zh-CN': "选择多张图片", en: "Select multiple images" },
   "0 / ១០ រូបបានជ្រើសរើស": { 'zh-CN': "已选择 0 / 10 张图片", en: "0 / 10 images selected" },
   "មិនទាន់មានរូបភាពទេ": { 'zh-CN': "暂无图片", en: "No images yet" },
@@ -707,7 +707,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "រូបបន្ទាប់": { 'zh-CN': "下一张", en: "Next image" },
   "រូបភាពទំនិញពង្រីក": { 'zh-CN': "放大的商品图片", en: "Enlarged product image" },
   "ប្រព័ន្ធកំពុងអភិវឌ្ឍន៍": { 'zh-CN': "系统正在维护", en: "System under maintenance" },
-  "ទម្រង់អភិវឌ្ឍន៍ (Admin Preview)": { 'zh-CN': "维护模式（管理员预览）", en: "Maintenance mode (Admin preview)" },
+  "ទម្រង់អភិវឌ្ឍន៍ (មើលជាមុនសម្រាប់អ្នកគ្រប់គ្រង)": { 'zh-CN': "维护模式（管理员预览）", en: "Maintenance mode (Admin preview)" },
   "ម៉ាក / Brand": { 'zh-CN': "品牌", en: "Brand" },
   "ពណ៌": { 'zh-CN': "颜色", en: "Color" },
   "ម៉ូដែល / Model": { 'zh-CN': "型号", en: "Model" },
@@ -731,7 +731,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ប្រភេទរង": { 'zh-CN': "子类别", en: "Subcategory" },
   "ទំហំ": { 'zh-CN': "尺寸", en: "Size" },
   "មិនទាន់មានការពិពណ៌នាលម្អិតទេ។": { 'zh-CN': "暂无详细说明。", en: "No detailed description yet." },
-  "ចម្លង Product ID": { 'zh-CN': "复制商品 ID", en: "Copy Product ID" },
+  "ចម្លងលេខសម្គាល់ទំនិញ": { 'zh-CN': "复制商品 ID", en: "Copy Product ID" },
   "ផ្សេងៗ": { 'zh-CN': "其他", en: "Other" },
   "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存...", en: "Saving..." },
   "ផ្ទះ": { 'zh-CN': "房屋", en: "House" },
@@ -755,9 +755,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ចំណត": { 'zh-CN': "停车位", en: "Parking" },
   "មិនអាចបើកសន្ទនាបានទេ។": { 'zh-CN': "无法打开聊天。", en: "Could not open the chat." },
   "ផលិតផលស្រដៀង": { 'zh-CN': "相似商品", en: "Similar products" },
-  "ការតភ្ជាប់ Upload ត្រូវបានផ្អាក។": { 'zh-CN': "上传连接已暂停。", en: "The upload connection has been paused." },
+  "ការតភ្ជាប់បង្ហោះត្រូវបានផ្អាក។": { 'zh-CN': "上传连接已暂停。", en: "The upload connection has been paused." },
   "ការបញ្ចូលរូបភាពត្រូវបានបោះបង់។": { 'zh-CN': "图片上传已取消。", en: "Image upload was cancelled." },
-  "Cover របស់គណនី": { 'zh-CN': "账户封面", en: "Account cover" },
+  "គម្របរបស់គណនី": { 'zh-CN': "账户封面", en: "Account cover" },
   "អ្នកលក់ផ្ទៀងផ្ទាត់": { 'zh-CN': "已认证卖家", en: "Verified seller" },
   "អ្នកលក់ទូទៅ · អាចផ្ទៀងផ្ទាត់ដោយស្ម័គ្រចិត្ត": { 'zh-CN': "普通卖家 · 可自愿申请认证", en: "Regular seller · Verification is optional" },
   "មិនទាន់មានការផុសទេ។ ចាប់ផ្ដើមចែករំលែកមុនគេ!": { 'zh-CN': "还没有帖子。来分享第一条吧！", en: "No posts yet. Be the first to share!" },
@@ -808,14 +808,14 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អំពីខ្ញុំ": { km: "អំពីខ្ញុំ", en: "About me", 'zh-CN': "关于我" },
   "រក្សាទុកការកែប្រែ": { km: "រក្សាទុកការកែប្រែ", en: "Save changes", 'zh-CN': "保存更改" },
   "LOGIN": { km: "ចូលគណនី", en: "LOGIN", 'zh-CN': "登录" },
-  "Connect Bot": { km: "ភ្ជាប់ Bot", en: "Connect Bot", 'zh-CN': "连接机器人" },
+  "Connect Bot": { km: "ភ្ជាប់បូត", en: "Connect Bot", 'zh-CN': "连接机器人" },
   "Brand & Hero Banner": { km: "ម៉ាកយីហោ និងបដាមេ", en: "Brand & Hero Banner", 'zh-CN': "品牌与主横幅" },
   "Official Shop Management": { km: "ការគ្រប់គ្រងហាងផ្លូវការ", en: "Official Shop Management", 'zh-CN': "官方店铺管理" },
   "Seller Verification": { km: "ការផ្ទៀងផ្ទាត់អ្នកលក់", en: "Seller Verification", 'zh-CN': "卖家认证" },
   "Header Logo": { km: "រូបសញ្ញា Header", en: "Header Logo", 'zh-CN': "页眉标志" },
   "Browser Favicon": { km: "រូបសញ្ញា Browser", en: "Browser Favicon", 'zh-CN': "浏览器图标" },
   "ឈ្មោះ Brand": { km: "ឈ្មោះម៉ាក", en: "Brand name", 'zh-CN': "品牌名称" },
-  "អក្សរតូចក្រោម Logo": { km: "អក្សររងក្រោម Logo", en: "Logo subtitle", 'zh-CN': "标志副标题" },
+  "អក្សរតូចក្រោមរូបសញ្ញា": { km: "អក្សររងក្រោមរូបសញ្ញា", en: "Logo subtitle", 'zh-CN': "标志副标题" },
   "Hero Badge": { km: "ស្លាកបដាមេ", en: "Hero Badge", 'zh-CN': "主横幅标签" },
   "Preview": { km: "មើលជាមុន", en: "Preview", 'zh-CN': "预览" },
   "ការកំណត់ Brand បច្ចុប្បន្ន": { km: "ការកំណត់ម៉ាកបច្ចុប្បន្ន", en: "Current brand settings", 'zh-CN': "当前品牌设置" },
@@ -825,25 +825,25 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Shop ID": { km: "លេខសម្គាល់ហាង", en: "Shop ID", 'zh-CN': "店铺 ID" },
   "Official Shop": { km: "ហាងផ្លូវការ", en: "Official Shop", 'zh-CN': "官方店铺" },
   "ឈ្មោះហាង": { km: "ឈ្មោះហាង", en: "Shop name", 'zh-CN': "店铺名称" },
-  "Logo ហាង": { km: "រូបសញ្ញាហាង", en: "Shop logo", 'zh-CN': "店铺标志" },
-  "Cover ហាង": { km: "រូបភាពគម្របហាង", en: "Shop cover", 'zh-CN': "店铺封面" },
+  "រូបសញ្ញាហាង": { km: "រូបសញ្ញាហាង", en: "Shop logo", 'zh-CN': "店铺标志" },
+  "គម្របហាង": { km: "រូបភាពគម្របហាង", en: "Shop cover", 'zh-CN': "店铺封面" },
   "SELLER VERIFICATION": { km: "ការផ្ទៀងផ្ទាត់អ្នកលក់", en: "SELLER VERIFICATION", 'zh-CN': "卖家认证" },
   "ពិនិត្យ និងគ្រប់គ្រងសំណើចុះឈ្មោះអ្នកលក់": { km: "ពិនិត្យ និងគ្រប់គ្រងសំណើចុះឈ្មោះអ្នកលក់", en: "Review and manage seller registration requests", 'zh-CN': "审核和管理卖家注册申请" },
-  "បែងចែកផលិតផលបានផុសរួច និងផលិតផលទើបស្កេន។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មាន Supplier បង្ហាញតែ Admin។": { km: "បែងចែកផលិតផលដែលបានផុស និងផលិតផលដែលទើបស្កេន។ បង្ហាញ ១០ មុខក្នុងមួយទំព័រ និងកែតាមផ្ទាំង Drawer។ ព័ត៌មាន Supplier បង្ហាញតែ Admin ប៉ុណ្ណោះ។", en: "Separate published products from newly scanned products. Show 10 per page and edit in the drawer. Supplier details are Admin-only.", 'zh-CN': "区分已发布商品和新扫描商品。每页显示 10 件，并通过侧边编辑面板修改。供应商信息仅管理员可见。" },
-  "SUPPLIER REGISTRY · គ្រប់គ្រងប្រភព Supplier": { km: "បញ្ជី Supplier · គ្រប់គ្រងប្រភពផ្គត់ផ្គង់", en: "SUPPLIER REGISTRY · Manage supplier sources", 'zh-CN': "供应商目录 · 管理供应来源" },
-  "បន្ថែម និងផ្ទៀងផ្ទាត់ Domain ជាមុន។ Supplier ដែលមិនទាន់មាន Adapter រួចរាល់ នឹងមិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែ Admin។": { km: "បន្ថែម និងផ្ទៀងផ្ទាត់ Domain ជាមុន។ Supplier ដែលមិនទាន់មាន Adapter មិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែ Admin ប៉ុណ្ណោះ។", en: "Add and verify the domain first. Suppliers without a ready adapter cannot use the scanner. Admin-only information.", 'zh-CN': "请先添加并验证域名。尚未配置可用适配器的供应商无法启用扫描器。此信息仅管理员可见。" },
-  "កំពុងផ្ទុកបញ្ជី Supplier...": { km: "កំពុងផ្ទុកបញ្ជី Supplier...", en: "Loading supplier registry...", 'zh-CN': "正在加载供应商目录..." },
+  "បែងចែកផលិតផលបានផុសរួច និងផលិតផលទើបស្កេន។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រង។": { km: "បែងចែកផលិតផលដែលបានផុស និងផលិតផលដែលទើបស្កេន។ បង្ហាញ ១០ មុខក្នុងមួយទំព័រ និងកែតាមផ្ទាំង Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ។", en: "Separate published products from newly scanned products. Show 10 per page and edit in the drawer. Supplier details are Admin-only.", 'zh-CN': "区分已发布商品和新扫描商品。每页显示 10 件，并通过侧边编辑面板修改。供应商信息仅管理员可见。" },
+  "SUPPLIER REGISTRY · គ្រប់គ្រងប្រភពអ្នកផ្គត់ផ្គង់": { km: "បញ្ជីអ្នកផ្គត់ផ្គង់ · គ្រប់គ្រងប្រភពផ្គត់ផ្គង់", en: "SUPPLIER REGISTRY · Manage supplier sources", 'zh-CN': "供应商目录 · 管理供应来源" },
+  "បន្ថែម និងផ្ទៀងផ្ទាត់ដែនជាមុន។ អ្នកផ្គត់ផ្គង់ដែលមិនទាន់មានកម្មវិធីភ្ជាប់រួចរាល់ នឹងមិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែអ្នកគ្រប់គ្រង។": { km: "បន្ថែម និងផ្ទៀងផ្ទាត់ដែនជាមុន។ អ្នកផ្គត់ផ្គង់ដែលមិនទាន់មានកម្មវិធីភ្ជាប់មិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ។", en: "Add and verify the domain first. Suppliers without a ready adapter cannot use the scanner. Admin-only information.", 'zh-CN': "请先添加并验证域名。尚未配置可用适配器的供应商无法启用扫描器。此信息仅管理员可见。" },
+  "កំពុងផ្ទុកបញ្ជីអ្នកផ្គត់ផ្គង់...": { km: "កំពុងផ្ទុកបញ្ជីអ្នកផ្គត់ផ្គង់...", en: "Loading supplier registry...", 'zh-CN': "正在加载供应商目录..." },
   "OpenCart Adapter": { km: "អាដាប់ទ័រ OpenCart", en: "OpenCart Adapter", 'zh-CN': "OpenCart 适配器" },
   "CC COMPUTER Adapter": { km: "អាដាប់ទ័រ CC COMPUTER", en: "CC COMPUTER Adapter", 'zh-CN': "CC COMPUTER 适配器" },
-  "＋ បន្ថែម Supplier": { km: "＋ បន្ថែម Supplier", en: "＋ Add Supplier", 'zh-CN': "＋ 添加供应商" },
-  "Link Catalog បង្ហាញ ១០ ផលិតផលក្នុងមួយលើក ហើយអាចបង្ហាញ ១០ បន្ទាប់។ Link ផលិតផលផ្ទាល់យកតែ ១ មុខ។ ប្រព័ន្ធស្វែងរកប្រភពវេបសាយខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/ភាពជឿជាក់។ ប្រភេទដែលមិនមានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យ Admin ជ្រើស Category និងប្រភេទលម្អិតមុននាំចូល។ Admin ពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = Supplier + $5។": { km: "Link Catalog នាំចូលផលិតផល ១០ មុខក្នុងមួយលើក ហើយអាចបន្ត ១០ មុខទៀត។ Link ផលិតផលផ្ទាល់នាំចូលតែមួយមុខ។ ប្រព័ន្ធស្វែងរកប្រភពខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/កម្រិតជឿជាក់។ ប្រភេទដែលគ្មានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យ Admin ជ្រើស Category និងប្រភេទលម្អិតមុននាំចូល។ Admin ត្រូវពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = តម្លៃ Supplier + $5។", en: "A catalog link imports 10 products at a time, with another 10 available on the next page. A direct product link imports one item only. The system checks external sources to verify product categories and provide reference URLs and confidence. If evidence is insufficient, an Admin must select the category and subcategory before import. Admin review is required. Duplicates and unclear records are skipped. Selling price = supplier price + $5.", 'zh-CN': "目录链接每次导入 10 件商品，并可继续加载下一批 10 件。单个商品链接仅导入一件。系统会查询外部网站以核实商品分类，并提供参考网址和可信度。证据不足时，管理员必须在导入前选择分类和子分类。所有商品均需管理员审核。重复或信息不明确的记录将被跳过。售价 = 供应商价格 + 5 美元。" },
-  "CC COMPUTER · AUTO PRODUCT UPDATE": { km: "CC COMPUTER · 自动更新商品", en: "CC COMPUTER · AUTO PRODUCT UPDATE", 'zh-CN': "CC COMPUTER · 商品自动更新" },
+  "＋ បន្ថែមអ្នកផ្គត់ផ្គង់": { km: "＋ បន្ថែមអ្នកផ្គត់ផ្គង់", en: "＋ Add Supplier", 'zh-CN': "＋ 添加供应商" },
+  "តំណកាតាឡុកបង្ហាញ ១០ ផលិតផលក្នុងមួយលើក ហើយអាចបង្ហាញ ១០ បន្ទាប់។ តំណ ផលិតផលផ្ទាល់យកតែ ១ មុខ។ ប្រព័ន្ធស្វែងរកប្រភពវេបសាយខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/ភាពជឿជាក់។ ប្រភេទដែលមិនមានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យអ្នកគ្រប់គ្រងជ្រើសប្រភេទនិងប្រភេទលម្អិតមុននាំចូល។ អ្នកគ្រប់គ្រងពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = អ្នកផ្គត់ផ្គង់ + $5។": { km: "តំណកាតាឡុកនាំចូលផលិតផល ១០ មុខក្នុងមួយលើក ហើយអាចបន្ត ១០ មុខទៀត។ តំណ ផលិតផលផ្ទាល់នាំចូលតែមួយមុខ។ ប្រព័ន្ធស្វែងរកប្រភពខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/កម្រិតជឿជាក់។ ប្រភេទដែលគ្មានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យអ្នកគ្រប់គ្រងជ្រើសប្រភេទនិងប្រភេទលម្អិតមុននាំចូល។ អ្នកគ្រប់គ្រងត្រូវពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = តម្លៃអ្នកផ្គត់ផ្គង់ + $5។", en: "A catalog link imports 10 products at a time, with another 10 available on the next page. A direct product link imports one item only. The system checks external sources to verify product categories and provide reference URLs and confidence. If evidence is insufficient, an Admin must select the category and subcategory before import. Admin review is required. Duplicates and unclear records are skipped. Selling price = supplier price + $5.", 'zh-CN': "目录链接每次导入 10 件商品，并可继续加载下一批 10 件。单个商品链接仅导入一件。系统会查询外部网站以核实商品分类，并提供参考网址和可信度。证据不足时，管理员必须在导入前选择分类和子分类。所有商品均需管理员审核。重复或信息不明确的记录将被跳过。售价 = 供应商价格 + 5 美元。" },
+  "CC COMPUTER · AUTO PRODUCT UPDATE": { km: "CC COMPUTER · ធ្វើបច្ចុប្បន្នភាពផលិតផលស្វ័យប្រវត្តិ", en: "CC COMPUTER · AUTO PRODUCT UPDATE", 'zh-CN': "CC COMPUTER · 商品自动更新" },
   "ស្កេន MSI, Dell និង Lenovo រៀងរាល់ ១២ ម៉ោង។ ផ្ទៀងផ្ទាត់ ៣ ដំណាក់កាល មុន Update តម្លៃ/ស្តុក។ ផលិតផលបាត់ជាប់គ្នា ១៤ ថ្ងៃ នឹងលាក់ចេញពីហាង។": { km: "ស្កេន MSI, Dell និង Lenovo រៀងរាល់ ១២ ម៉ោង។ ផ្ទៀងផ្ទាត់ ៣ ដំណាក់កាល មុនធ្វើបច្ចុប្បន្នភាពតម្លៃ/ស្តុក។ ផលិតផលដែលបាត់ជាប់គ្នា ១៤ ថ្ងៃ នឹងត្រូវលាក់ពីហាង។", en: "Scan MSI, Dell, and Lenovo every 12 hours. Verify through three stages before updating prices or stock. Products missing for 14 consecutive days will be hidden from the shop.", 'zh-CN': "每 12 小时扫描 MSI、Dell 和 Lenovo。更新价格或库存前需经过三阶段验证。连续 14 天未找到的商品将从店铺隐藏。" },
-  "Auto Sync កំណត់ពេលរៀងរាល់ ១២ ម៉ោង។": { km: "Auto Sync កំណត់ពេលរៀងរាល់ ១២ ម៉ោង។", en: "Auto Sync runs every 12 hours.", 'zh-CN': "自动同步每 12 小时运行一次。" },
+  "ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិកំណត់ពេលរៀងរាល់ ១២ ម៉ោង។": { km: "ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិកំណត់ពេលរៀងរាល់ ១២ ម៉ោង។", en: "Auto Sync runs every 12 hours.", 'zh-CN': "自动同步每 12 小时运行一次。" },
   "Category *": { km: "ប្រភេទទំនិញ *", en: "Category *", 'zh-CN': "商品分类 *" },
-  "Supplier URL (Admin only)": { km: "URL របស់ Supplier (សម្រាប់ Admin ប៉ុណ្ណោះ)", en: "Supplier URL (Admin only)", 'zh-CN': "供应商网址（仅管理员）" },
-  "Supplier Price ($)": { km: "តម្លៃ Supplier ($)", en: "Supplier Price ($)", 'zh-CN': "供应商价格（美元）" },
-  "Supplier Product Code": { km: "លេខកូដផលិតផលរបស់ Supplier", en: "Supplier Product Code", 'zh-CN': "供应商商品编号" },
+  "Supplier URL (Admin only)": { km: "URL របស់អ្នកផ្គត់ផ្គង់ (សម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ)", en: "Supplier URL (Admin only)", 'zh-CN': "供应商网址（仅管理员）" },
+  "Supplier Price ($)": { km: "តម្លៃអ្នកផ្គត់ផ្គង់ ($)", en: "Supplier Price ($)", 'zh-CN': "供应商价格（美元）" },
+  "Supplier Product Code": { km: "លេខកូដផលិតផលរបស់អ្នកផ្គត់ផ្គង់", en: "Supplier Product Code", 'zh-CN': "供应商商品编号" },
   "ផលិតផលបានផុសរួច": { km: "ផលិតផលដែលបានផុសរួច", en: "Published products", 'zh-CN': "已发布商品" },
   "ផលិតផលទើបស្កេន": { km: "ផលិតផលដែលទើបស្កេន", en: "Newly scanned products", 'zh-CN': "新扫描商品" },
   "កំពុងផ្ទុកផលិតផល...": { km: "កំពុងផ្ទុកផលិតផល...", en: "Loading products...", 'zh-CN': "正在加载商品..." },
@@ -868,8 +868,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "PRICE OFFER": { km: "ការស្នើសុំតម្លៃ", en: "PRICE OFFER", 'zh-CN': "价格报价" },
   "កំពុងផ្ទុកសារ...": { km: "កំពុងផ្ទុកសារ...", en: "Loading messages...", 'zh-CN': "正在加载消息..." },
   "7INONE · SYSTEM UPDATE": { km: "7INONE · ការធ្វើបច្ចុប្បន្នភាពប្រព័ន្ធ", en: "7INONE · SYSTEM UPDATE", 'zh-CN': "7INONE · 系统更新" },
-  "Admin Login": { km: "ចូលគណនី Admin", en: "Admin Login", 'zh-CN': "管理员登录" },
-  "កំពុងស្ថិតក្នុងទម្រង់អភិវឌ្ឍន៍ (Admin Preview)": { km: "កំពុងស្ថិតក្នុងទម្រង់សាកល្បងសម្រាប់ Admin", en: "Development mode (Admin Preview)", 'zh-CN': "当前处于开发模式（管理员预览）" },
+  "Admin Login": { km: "ចូលគណនីអ្នកគ្រប់គ្រង", en: "Admin Login", 'zh-CN': "管理员登录" },
+  "កំពុងស្ថិតក្នុងទម្រង់អភិវឌ្ឍន៍ (មើលជាមុនសម្រាប់អ្នកគ្រប់គ្រង)": { km: "កំពុងស្ថិតក្នុងទម្រង់សាកល្បងសម្រាប់អ្នកគ្រប់គ្រង", en: "Development mode (Admin Preview)", 'zh-CN': "当前处于开发模式（管理员预览）" },
   "7INONE PICKS": { km: "ជម្រើសពិសេសពី 7INONE", en: "7INONE PICKS", 'zh-CN': "7INONE 精选" },
   "Marketplace highlights": { km: "ចំណុចពិសេសនៃផ្សារ", en: "Marketplace highlights", 'zh-CN': "市场亮点" },
   "Featured banners": { km: "បដាពិសេស", en: "Featured banners", 'zh-CN': "精选横幅" },
@@ -878,9 +878,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Special offers placeholder": { km: "រូបភាពជំនួសសម្រាប់ការផ្តល់ជូនពិសេស", en: "Special offers placeholder", 'zh-CN': "特惠占位图" },
   "Previous banner": { km: "បដាមុន", en: "Previous banner", 'zh-CN': "上一个横幅" },
   "Next banner": { km: "បដាបន្ទាប់", en: "Next banner", 'zh-CN': "下一个横幅" },
-  "Banner 1": { km: "បដា ១", en: "Banner 1", 'zh-CN': "横幅 1" },
-  "Banner 2": { km: "បដា ២", en: "Banner 2", 'zh-CN': "横幅 2" },
-  "Banner 3": { km: "បដា ៣", en: "Banner 3", 'zh-CN': "横幅 3" },
+  "Banner 1": { km: "បដា១", en: "Banner 1", 'zh-CN': "横幅 1" },
+  "Banner 2": { km: "បដា២", en: "Banner 2", 'zh-CN': "横幅 2" },
+  "Banner 3": { km: "បដា៣", en: "Banner 3", 'zh-CN': "横幅 3" },
   "Shop new arrivals placeholder": { km: "រូបភាពជំនួសសម្រាប់ទំនិញថ្មី", en: "Shop new arrivals placeholder", 'zh-CN': "新品店铺占位图" },
   "Featured deals placeholder": { km: "រូបភាពជំនួសសម្រាប់ការផ្តល់ជូន", en: "Featured deals placeholder", 'zh-CN': "精选优惠占位图" },
   "New arrivals": { km: "ទំនិញថ្មីៗ", en: "New arrivals", 'zh-CN': "新品上架" },
@@ -909,6 +909,113 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
     window.SiteI18n.registerRequiredKeys(Object.keys(MARKETPLACE_UI_MESSAGES));
   }
 })();
+
+// Extra UI strings found by scanning every view in English/Chinese. Keys are the
+// exact Khmer source text; user content (titles, names, messages) is never listed.
+const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ចែករំលែក": { en: "Share", 'zh-CN': "分享" },
+  "ការពិពណ៌នា": { en: "Description", 'zh-CN': "描述" },
+  "លុប": { en: "Delete", 'zh-CN': "删除" },
+  "ងងឹត": { en: "Dark", 'zh-CN': "深色" },
+  "ពណ៌ស្រស់": { en: "Light", 'zh-CN': "浅色" },
+  "ប្ដូរទៅងងឹត": { en: "Switch to dark theme", 'zh-CN': "切换到深色主题" },
+  "ប្ដូរទៅពណ៌ស្រស់": { en: "Switch to light theme", 'zh-CN': "切换到浅色主题" },
+  "ការវាយតម្លៃពីអ្នកទិញ": { en: "Buyer reviews", 'zh-CN': "买家评价" },
+  "ការវាយតម្លៃ": { en: "Reviews", 'zh-CN': "评价" },
+  "វាយតម្លៃ": { en: "Rate", 'zh-CN': "评价" },
+  "ឆាតជាមួយអ្នកលក់": { en: "Chat with seller", 'zh-CN': "联系卖家" },
+  "ទំនិញស្រដៀងគ្នា": { en: "Similar items", 'zh-CN': "相似商品" },
+  "ផលិតផលដែលបានសួរ": { en: "Product asked about", 'zh-CN': "咨询的商品" },
+  "ព័ត៌មានបច្ចេកទេសសំខាន់ៗ": { en: "Key specifications", 'zh-CN': "主要规格" },
+  "លក្ខណៈបច្ចេកទេស": { en: "Specifications", 'zh-CN': "规格参数" },
+  "មានទំនិញក្នុងស្តុក": { en: "In stock", 'zh-CN': "有货" },
+  "អស់ពីស្តុក": { en: "Out of stock", 'zh-CN': "缺货" },
+  "មើលហាង": { en: "View shop", 'zh-CN': "查看店铺" },
+  "ម៉ាក": { en: "Brand", 'zh-CN': "品牌" },
+  "ម៉ាក :": { en: "Brand:", 'zh-CN': "品牌：" },
+  "រាយការណ៍": { en: "Report", 'zh-CN': "举报" },
+  "កំពុងលក់": { en: "On sale", 'zh-CN': "在售" },
+  "លក់ដាច់": { en: "Sold", 'zh-CN': "已售出" },
+  "រង់ចាំពិនិត្យ": { en: "Pending review", 'zh-CN': "待审核" },
+  "បានបដិសេធ": { en: "Rejected", 'zh-CN': "已拒绝" },
+  "បានរក្សាទុក": { en: "Archived", 'zh-CN': "已归档" },
+  "លាក់": { en: "Hidden", 'zh-CN': "已隐藏" },
+  "អ្នកមើល": { en: "views", 'zh-CN': "浏览" },
+  "ថ្មីៗ": { en: "Just now", 'zh-CN': "刚刚" },
+  "បានផ្ទៀងផ្ទាត់": { en: "Verified", 'zh-CN': "已认证" },
+  "ចំនួនអ្នកកំពុងអនឡាញ": { en: "People online", 'zh-CN': "在线人数" },
+  "ជ្រើសរើសប្រភេទសម្រាប់ស្វែងរក": { en: "Choose a search category", 'zh-CN': "选择搜索类别" },
+  "ទីតាំងរបស់អ្នក ប្រទេសកម្ពុជា": { en: "Your location: Cambodia", 'zh-CN': "您的位置：柬埔寨" },
+  "ប្រភេទស្វែងរក៖ ": { en: "Search category: ", 'zh-CN': "搜索类别：" },
+  "ចាប់ផ្តើម៖ ": { en: "Started: ", 'zh-CN': "开始：" },
+  "ផុតកំណត់៖ ": { en: "Expires: ", 'zh-CN': "到期：" },
+  "រូបសញ្ញាហាង": { en: "Shop logo", 'zh-CN': "店铺标志" },
+  "រូបប្រវត្តិរូប": { en: "Profile photo", 'zh-CN': "头像" },
+  "រូបអ្នកប្រើ": { en: "User photo", 'zh-CN': "用户头像" },
+  "សរសេរសារទៅអ្នកលក់": { en: "Write a message to the seller", 'zh-CN': "给卖家写消息" },
+  "ស្ថិតិហាង": { en: "Shop statistics", 'zh-CN': "店铺统计" },
+  "ស្វែងរកទំនិញ": { en: "Search products", 'zh-CN': "搜索商品" },
+  "ស្វែងរកឈ្មោះផលិតផលក្នុងវិចិត្រសាលរូបភាព": { en: "Search product names in the gallery", 'zh-CN': "在图库中搜索商品名称" },
+  "អាសយដ្ឋានវេបសាយអ្នកផ្គត់ផ្គង់": { en: "Supplier website address", 'zh-CN': "供应商网站地址" },
+  "URL សម្រាប់ស្កេនផលិតផលពីអ្នកផ្គត់ផ្គង់": { en: "Supplier URL to scan for products", 'zh-CN': "用于扫描商品的供应商网址" },
+  "ជ្រើសរើសកម្មវិធីភ្ជាប់អ្នកផ្គត់ផ្គង់": { en: "Choose supplier adapter", 'zh-CN': "选择供应商适配器" },
+  "supplier_key ឧ. new_supplier": { en: "supplier_key, e.g. new_supplier", 'zh-CN': "supplier_key，例如 new_supplier" },
+  "ឧ. ASUS ExpertBook B3605CCA": { en: "e.g. ASUS ExpertBook B3605CCA", 'zh-CN': "例如 ASUS ExpertBook B3605CCA" },
+  "មិនទាន់មានផលិតផលដែលបានផុសទេ។": { en: "No published products yet.", 'zh-CN': "暂无已发布的商品。" },
+  "មិនមានការផ្លាស់ប្តូររង់ចាំពិនិត្យទេ។": { en: "No changes waiting for review.", 'zh-CN': "没有待审核的更改。" },
+  "មិនមានរូបភាពរង់ចាំអនុម័តទេ។": { en: "No images waiting for approval.", 'zh-CN': "没有待批准的图片。" },
+  "រូបភាពមុន": { en: "Previous image", 'zh-CN': "上一张图片" },
+  "រូបភាពបន្ទាប់": { en: "Next image", 'zh-CN': "下一张图片" },
+  "លទ្ធភាព Upgrade និងពង្រីក": { en: "Upgrade & Expandability", 'zh-CN': "升级与扩展" },
+  "ចំនួនអ្នកមើល": { en: "Views", 'zh-CN': "浏览量" },
+  "ទំព័រដើម 7inOne": { en: "7inOne home", 'zh-CN': "7inOne 首页" },
+  "តំណរហ័ស": { en: "Quick links", 'zh-CN': "快捷链接" },
+  "ទីតាំងទំព័រ": { en: "Breadcrumb", 'zh-CN': "页面路径" },
+  "លទ្ធផលតាមប្រភេទ": { en: "Category results", 'zh-CN': "分类结果" },
+  "ចន្លោះតម្លៃ ($)": { en: "Price range ($)", 'zh-CN': "价格区间（$）" },
+  "តិចបំផុត": { en: "Min", 'zh-CN': "最低" },
+  "ច្រើនបំផុត": { en: "Max", 'zh-CN': "最高" },
+  "លេខសម្គាល់ទំនិញ": { en: "Product ID", 'zh-CN': "商品编号" },
+  "ចម្លងលេខសម្គាល់ទំនិញ": { en: "Copy product ID", 'zh-CN': "复制商品编号" },
+  "នាក់អនឡាញ": { en: "online", 'zh-CN': "人在线" },
+  "ត្រូវការបន្តសុពលភាព": { en: "Needs renewal", 'zh-CN': "需要续期" },
+  "លេខកូដអ្នកផ្គត់ផ្គង់": { en: "Supplier key", 'zh-CN': "供应商代码" }
+});
+
+// Taxonomy labels (categories / sub-categories) are registered at startup from
+// MARKETPLACE_TAXONOMY using its English labels and this Chinese table.
+const MARKETPLACE_DYNAMIC_MESSAGES = Object.create(null);
+const MARKETPLACE_ZH_BY_EN = {
+  'Computers':'电脑','Computer Accessories':'电脑配件','Phones & Electronics':'手机与电子产品','Vehicles':'汽车与摩托车','Property':'房地产','Fashion':'服装','Furniture':'家具',
+  'Laptops':'笔记本电脑','Desktop PCs':'台式电脑','All-in-One PCs':'一体机','Monitors':'显示器','Computer Hardware':'电脑硬件',
+  'Laptop Bags':'电脑包','Keyboards':'键盘','Computer Mice':'鼠标','Chargers':'充电器','Cables & Adapters':'线材与转接头','Webcams':'摄像头','Headphones & Speakers':'耳机与音箱','Other Accessories':'其他配件',
+  'Smartphones':'智能手机','Tablets & iPad':'平板与 iPad','Computers & Laptops':'电脑与笔记本','Phone Accessories':'手机配件','Cameras':'相机','Audio':'音频设备','Gaming':'游戏','Network & Internet':'网络设备','Printers & Scanners':'打印机与扫描仪','Software & Licenses':'软件与授权','Other Electronics':'其他电子产品',
+  'Cars':'汽车','Motorcycles':'摩托车','Tuk-Tuks':'嘟嘟车','Trucks':'卡车','Bicycles':'自行车','Vehicle Parts & Accessories':'汽车配件',
+  'Houses for Sale':'房屋出售','Houses for Rent':'房屋出租','Condos for Sale':'公寓出售','Apartments for Rent':'公寓出租','Land for Sale':'土地出售','Land for Rent':'土地出租','Commercial Property for Sale':'商业地产出售','Commercial Property for Rent':'商业地产出租','Rooms for Rent':'房间出租','Property Wanted':'求购房产','Agent Services':'中介服务','Other Properties':'其他房产',
+  'Men’s Clothing':'男装','Women’s Clothing':'女装','Kids’ Clothing':'童装','Shoes':'鞋类','Bags':'包袋','Watches & Jewelry':'手表与珠宝',
+  'Bedroom':'卧室','Living Room':'客厅','Kitchen':'厨房','Office':'办公室','Home Decor':'家居装饰'
+};
+function registerTaxonomyTranslations(label_km, label_en) {
+  const km = String(label_km || '').trim(), en = String(label_en || '').trim();
+  if (!km || !en || km === en || MARKETPLACE_DYNAMIC_MESSAGES[km]) return;
+  MARKETPLACE_DYNAMIC_MESSAGES[km] = { en, 'zh-CN': MARKETPLACE_ZH_BY_EN[en] || en };
+}
+
+// Strings built with numbers or names: translate the template, keep the values.
+const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
+  [/^(\d+) ម៉ោងមុន$/, (m, l) => l === 'en' ? `${m[1]} h ago` : `${m[1]} 小时前`],
+  [/^(\d+) ថ្ងៃមុន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'day' : 'days'} ago` : `${m[1]} 天前`],
+  [/^(\d+) សប្តាហ៍មុន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'week' : 'weeks'} ago` : `${m[1]} 周前`],
+  [/^(\d+) ស្តុក$/, (m, l) => l === 'en' ? `${m[1]} in stock` : `库存 ${m[1]}`],
+  [/^(\d+) មុខ$/, (m, l) => l === 'en' ? `${m[1]} items` : `${m[1]} 件`],
+  [/^នៅសល់ (\d+) ថ្ងៃ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'day' : 'days'} left` : `剩余 ${m[1]} 天`],
+  [/^ផ្អែកលើ (\d+) នាក់$/, (m, l) => l === 'en' ? `Based on ${m[1]} ${m[1] === '1' ? 'review' : 'reviews'}` : `基于 ${m[1]} 条评价`],
+  [/^បង្ហាញ (\d+) ក្នុង (\d+) ផលិតផល$/, (m, l) => l === 'en' ? `Showing ${m[1]} of ${m[2]} products` : `显示 ${m[1]} / ${m[2]} 件商品`],
+  [/^↻ បន្តសុពលភាព · ([០-៩\d]+) ថ្ងៃ$/, (m, l) => { const n = m[1].replace(/[០-៩]/g, d => '០១២៣៤៥៦៧៨៩'.indexOf(d)); return l === 'en' ? `↻ Renew · ${n} days` : `↻ 续期 · ${n} 天`; }],
+  [/^ការបញ្ជាទិញ #(.+)$/, (m, l) => (l === 'en' ? 'Order #' : '订单 #') + m[1]],
+  [/^មើល (.+)$/, (m, l) => (l === 'en' ? 'View ' : '查看 ') + m[1]]
+];
 
 function marketplaceUiText(value) {
   const source = String(value ?? '');
@@ -1157,6 +1264,7 @@ function formatViews(value) {
 // Preserve each UI node's original source so locale changes can move in both directions.
 const marketplaceOriginalText = new WeakMap();
 const marketplaceOriginalAttributes = new WeakMap();
+const marketplaceAppliedText = new WeakMap();
 const MARKETPLACE_USER_CONTENT_SELECTOR = '[data-user-content], [contenteditable="true"], .product-title, .product-description, .storefront-title, .profile-display-name, .chat-message, .post-user-content, .user-generated';
 
 function applyMarketplaceDynamicTranslations(root = document) {
@@ -1167,12 +1275,15 @@ function applyMarketplaceDynamicTranslations(root = document) {
   while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(node => {
     if (node.parentElement?.closest(MARKETPLACE_USER_CONTENT_SELECTOR)) return;
-    if (!marketplaceOriginalText.has(node)) marketplaceOriginalText.set(node, node.nodeValue || '');
+    // If the app rewrote this node after our last pass, its new text is the source.
+    if (!marketplaceOriginalText.has(node) || marketplaceAppliedText.get(node) !== node.nodeValue) marketplaceOriginalText.set(node, node.nodeValue || '');
     const original = marketplaceOriginalText.get(node);
     const trimmed = original.trim();
     if (!trimmed) return;
     const translated = marketplaceUiTextForLocale(trimmed, locale);
-    node.nodeValue = original.replace(trimmed, translated);
+    const next = original.replace(trimmed, translated);
+    if (node.nodeValue !== next) node.nodeValue = next; // avoid self-triggering characterData loops
+    marketplaceAppliedText.set(node, next);
   });
 
   const attributeSelector = '[placeholder], [title], [aria-label]';
@@ -1189,9 +1300,11 @@ function applyMarketplaceDynamicTranslations(root = document) {
     ['placeholder', 'title', 'aria-label'].forEach(attr => {
       const current = el.getAttribute(attr);
       if (current === null) return;
-      if (!Object.prototype.hasOwnProperty.call(originals, attr)) originals[attr] = current;
+      // A value we did not write ourselves is a new source string from the app.
+      if (!Object.prototype.hasOwnProperty.call(originals, attr) || originals['applied:' + attr] !== current) originals[attr] = current;
       const original = originals[attr];
       const translated = marketplaceUiTextForLocale(original, locale);
+      originals['applied:' + attr] = translated;
       if (translated !== current) el.setAttribute(attr, translated);
     });
   });
@@ -1201,12 +1314,26 @@ function marketplaceUiTextForLocale(value, locale) {
   const source = String(value ?? '');
   const direct = MARKETPLACE_UI_MESSAGES[source]?.[locale];
   if (typeof direct === 'string' && direct) return direct;
+  // The extra/taxonomy/pattern tables translate Khmer source text into en/zh only;
+  // Khmer itself still goes through the registered catalog below (English keys -> Khmer).
+  if (locale !== 'km') {
+    const extra = MARKETPLACE_EXTRA_MESSAGES[source]?.[locale] || MARKETPLACE_DYNAMIC_MESSAGES[source]?.[locale];
+    if (typeof extra === 'string' && extra) return extra;
+    for (const [pattern, render] of MARKETPLACE_MESSAGE_PATTERNS) {
+      const match = source.match(pattern);
+      if (match) return render(match, locale);
+    }
+  }
   try {
     const registered = window.SiteI18n?.t(source, undefined, locale);
     if (typeof registered === 'string' && registered) return registered;
   } catch (_) {}
-  const prefix = Object.keys(MARKETPLACE_UI_MESSAGES).find(key => key.endsWith('៖ ') && source.startsWith(key));
-  return prefix ? (MARKETPLACE_UI_MESSAGES[prefix][locale] || prefix) + source.slice(prefix.length) : source;
+  const prefixSources = locale === 'km' ? [MARKETPLACE_UI_MESSAGES] : [MARKETPLACE_UI_MESSAGES, MARKETPLACE_EXTRA_MESSAGES];
+  for (const dict of prefixSources) {
+    const prefix = Object.keys(dict).find(key => key.endsWith('៖ ') && source.startsWith(key));
+    if (prefix) return (dict[prefix][locale] || prefix) + marketplaceUiTextForLocale(source.slice(prefix.length), locale);
+  }
+  return source;
 }
 
 function installMarketplaceDynamicTranslations() {
@@ -1223,12 +1350,23 @@ function installMarketplaceDynamicTranslations() {
             const trimmed = original.trim();
             const locale = window.SiteI18n?.locale || 'km';
             const translated = marketplaceUiTextForLocale(trimmed, locale);
-            if (trimmed) node.nodeValue = original.replace(trimmed, translated);
+            if (trimmed) { const next = original.replace(trimmed, translated); if (node.nodeValue !== next) node.nodeValue = next; marketplaceAppliedText.set(node, next); }
           }
         });
       });
     });
     window.__7inoneLocaleObserver.observe(document.body, { childList: true, subtree: true });
+    // aria-label/title/placeholder set after render (e.g. Save toggles) and text
+    // rewritten in place must be translated too.
+    if (window.__7inoneLocaleAttrObserver) window.__7inoneLocaleAttrObserver.disconnect();
+    window.__7inoneLocaleAttrObserver = new MutationObserver(records => {
+      const seen = new Set();
+      records.forEach(record => {
+        const el = record.type === 'characterData' ? record.target.parentElement : record.target;
+        if (el && !seen.has(el)) { seen.add(el); applyMarketplaceDynamicTranslations(el); }
+      });
+    });
+    window.__7inoneLocaleAttrObserver.observe(document.body, { subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'placeholder'] });
   };
   if (document.body) run();
   else document.addEventListener('DOMContentLoaded', run, { once: true });
@@ -1406,7 +1544,7 @@ async function apiUploadWithProgress(path, formData, onProgress, allowRefresh = 
     if (state.session?.access_token) xhr.setRequestHeader('Authorization', 'Bearer ' + state.session.access_token);
     xhr.upload.addEventListener('progress', event => { if (event.lengthComputable && typeof onProgress === 'function') onProgress(Math.min(100, Math.round(event.loaded / event.total * 100))); });
     xhr.onload = () => { let payload = {}; try { payload = JSON.parse(xhr.responseText || '{}'); } catch {} resolve({ status: xhr.status, payload }); };
-    xhr.onerror = () => reject(new Error('ការតភ្ជាប់ Upload ត្រូវបានផ្អាក។'));
+    xhr.onerror = () => reject(new Error('ការតភ្ជាប់បង្ហោះត្រូវបានផ្អាក។'));
     xhr.onabort = () => reject(new Error('ការបញ្ចូលរូបភាពត្រូវបានបោះបង់។'));
     xhr.send(formData);
   });
@@ -1415,7 +1553,7 @@ async function apiUploadWithProgress(path, formData, onProgress, allowRefresh = 
     try { const { data, error } = await state.supabase.auth.refreshSession(); if (!error && data.session?.access_token) { state.session = data.session; response = await send(); } }
     catch (error) { console.warn('Upload session refresh failed:', error.message); }
   }
-  if (response.status < 200 || response.status >= 300) throw new Error(response.payload.error || `Upload មិនជោគជ័យ (${response.status})`);
+  if (response.status < 200 || response.status >= 300) throw new Error(response.payload.error || `បង្ហោះមិនជោគជ័យ (${response.status})`);
   return response.payload;
 }
 
@@ -1547,12 +1685,12 @@ function showView(name, options = {}) {
     }
     if (name === 'admin' && !isAdmin()) {
       if (options.fromHistory) name = 'home';
-      else { toast('មុខងារនេះសម្រាប់ Admin ប៉ុណ្ណោះ។', 'error'); return Promise.resolve(false); }
+      else { toast('មុខងារនេះសម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ។', 'error'); return Promise.resolve(false); }
     }
     if (name === 'seller' && !isSellerAccount()) {
       if (options.fromHistory) name = 'home';
       else {
-        toast(state.me?.vendor?.status === 'blocked' ? 'ហាងនេះត្រូវបានបិទដោយ Admin។' : 'សូមចុះឈ្មោះបង្កើតហាងជាមុនសិន។', 'warning');
+        toast(state.me?.vendor?.status === 'blocked' ? 'ហាងនេះត្រូវបានបិទដោយអ្នកគ្រប់គ្រង។' : 'សូមចុះឈ្មោះបង្កើតហាងជាមុនសិន។', 'warning');
         if (!state.me?.vendor) openSellerModal();
         return Promise.resolve(false);
       }
@@ -1649,7 +1787,7 @@ function setProfileCover(target, url = '') {
   target.classList.add('has-profile-cover');
   const img = document.createElement('img');
   img.className = 'profile-cover-image';
-  img.alt = 'Cover របស់គណនី';
+  img.alt = 'គម្របរបស់គណនី';
   img.decoding = 'async';
   img.loading = 'eager';
   img.src = String(url);
@@ -2205,7 +2343,7 @@ function renderCategorySpecFilters() {
   const hasPrice = scopedProducts.some(item => Number.isFinite(Number(item.display_price ?? item.price)) && Number(item.display_price ?? item.price) > 0);
   const detailTypeSelect = detailTypes.length ? '<div class="spec-filter-field"><b>ប្រភេទលម្អិត / Detailed Type</b><div><select data-detail-type-filter><option value="all">ទាំងអស់</option>' + detailTypes.map(value => '<option value="' + esc(value) + '"' + (state.activeDetailType === value ? ' selected' : '') + '>' + esc(value) + '</option>').join('') + '</select></div></div>' : '';
   group.hidden = !sections && !hasPrice && !detailTypeSelect;
-  root.innerHTML = detailTypeSelect + (sections || '') + (hasPrice ? '<div class="spec-filter-field spec-price-filter"><b>Price Range ($)</b><div><input type="number" min="0" step="1" data-price-filter="min" placeholder="Min" value="' + esc(state.specPriceMin) + '"><input type="number" min="0" step="1" data-price-filter="max" placeholder="Max" value="' + esc(state.specPriceMax) + '"></div></div>' : '');
+  root.innerHTML = detailTypeSelect + (sections || '') + (hasPrice ? '<div class="spec-filter-field spec-price-filter"><b>ចន្លោះតម្លៃ ($)</b><div><input type="number" min="0" step="1" data-price-filter="min" placeholder="តិចបំផុត" value="' + esc(state.specPriceMin) + '"><input type="number" min="0" step="1" data-price-filter="max" placeholder="ច្រើនបំផុត" value="' + esc(state.specPriceMax) + '"></div></div>' : '');
 }
 function verifiedStoreBadge(vendorId, showKhmerLabel = false) {
   const id = String(vendorId || '');
@@ -2239,7 +2377,7 @@ async function copyProductCode(button) {
     const originalLabel=button.getAttribute('aria-label');
     const originalTitle=button.getAttribute('title');
     button.innerHTML=ic('check',13);
-    button.setAttribute('aria-label','បានចម្លង Product ID');
+    button.setAttribute('aria-label','បានចម្លងលេខសម្គាល់ទំនិញ');
     button.setAttribute('title','បានចម្លង');
     button.classList.add('is-copied');
     setTimeout(()=>{
@@ -2249,7 +2387,7 @@ async function copyProductCode(button) {
       if(originalTitle===null)button.removeAttribute('title');else button.setAttribute('title',originalTitle);
       button.classList.remove('is-copied');
     },1200);
-  }catch{toast('មិនអាចចម្លង Product ID បានទេ។','error')}
+  }catch{toast('មិនអាចចម្លងលេខសម្គាល់ទំនិញបានទេ។','error')}
 }
 
 // Handle marketplace card image states without inline HTML event attributes.
@@ -2303,7 +2441,7 @@ function productCard(p, index) {
       <p class="pr"><span>${money(cardPrice)}</span></p>
       ${description ? `<p class="cd-description">${esc(description)}</p>` : ''}
       <div class="sh">
-        <span class="sp" role="img" aria-label="រូប Logo ហាង">
+        <span class="sp" role="img" aria-label="រូបសញ្ញាហាង">
           <span class="sp-fallback">${ic('user', 15)}</span>
           ${vendorLogo ? `<img src="${esc(vendorLogo)}" alt="${esc(vendorName)}" loading="lazy" decoding="async">` : ''}
         </span>
@@ -2762,7 +2900,7 @@ function renderCategoryNotFound(category, subcategory='') {
  $('categoryResultsBar')?.setAttribute('hidden','');
  $('categorySubcategoryTiles')?.setAttribute('hidden','');
  const error=$('categoryNotFound');
- if(error){ error.hidden=false; error.textContent='រកមិនឃើញប្រភេទ ឬផ្នែករងនេះទេ ('+[category,subcategory].filter(Boolean).join(' / ')+')។ សូមពិនិត្យតំណភ្ជាប់ ឬត្រឡប់ទៅទំព័រដើម។'; }
+ if(error){ error.hidden=false; error.textContent='រកមិនឃើញប្រភេទឬផ្នែករងនេះទេ ('+[category,subcategory].filter(Boolean).join(' / ')+')។ សូមពិនិត្យតំណភ្ជាប់ ឬត្រឡប់ទៅទំព័រដើម។'; }
  void showView('category',{fromHistory:true,preserveScroll:true});
 }
 function renderCategoryPage(category) {
@@ -3166,13 +3304,13 @@ function bindListingDetailActions(root, item) {
     const action = button.dataset.detailAction;
     if (action === 'map') {
       const url = button.dataset.mapUrl || '';
-      try { const parsed = new URL(url); if (parsed.protocol === 'https:' && (parsed.hostname.endsWith('google.com') || parsed.hostname.endsWith('goo.gl'))) window.open(url, '_blank', 'noopener,noreferrer'); else toast('Google Maps Link មិនត្រឹមត្រូវ។','warning'); } catch { toast('Google Maps Link មិនត្រឹមត្រូវ។','warning'); }
+      try { const parsed = new URL(url); if (parsed.protocol === 'https:' && (parsed.hostname.endsWith('google.com') || parsed.hostname.endsWith('goo.gl'))) window.open(url, '_blank', 'noopener,noreferrer'); else toast('Google Maps តំណ មិនត្រឹមត្រូវ។','warning'); } catch { toast('Google Maps តំណ មិនត្រឹមត្រូវ។','warning'); }
       return;
     }
     if (action === 'share') {
       const route = item.listing_type === 'product' ? '#product/' + encodeURIComponent(item.id) : '#product/' + encodeURIComponent(item.listing_type) + '/' + encodeURIComponent(item.id);
-      try { await navigator.clipboard.writeText(location.origin + location.pathname + route); toast('បានចម្លង Link រួចរាល់!'); }
-      catch { toast('មិនអាចចម្លង Link បានទេ។','error'); }
+      try { await navigator.clipboard.writeText(location.origin + location.pathname + route); toast('បានចម្លង តំណ រួចរាល់!'); }
+      catch { toast('មិនអាចចម្លង តំណ បានទេ។','error'); }
       return;
     }
     if (!requireLogin()) return;
@@ -3195,10 +3333,10 @@ function bindListingDetailActions(root, item) {
       return;
     }
     if (action === 'report') {
-      const reason = await appDialog({ mode:'prompt', title:'រាយការណ៍ប្រកាស', message:'សូមបញ្ជាក់មូលហេតុដែលអ្នកចង់រាយការណ៍ ដើម្បីឱ្យ Admin អាចពិនិត្យបានត្រឹមត្រូវ។', placeholder:'ឧ. ព័ត៌មានមិនត្រឹមត្រូវ ឬសង្ស័យថាបោកប្រាស់...' });
+      const reason = await appDialog({ mode:'prompt', title:'រាយការណ៍ប្រកាស', message:'សូមបញ្ជាក់មូលហេតុដែលអ្នកចង់រាយការណ៍ ដើម្បីឱ្យអ្នកគ្រប់គ្រងអាចពិនិត្យបានត្រឹមត្រូវ។', placeholder:'ឧ. ព័ត៌មានមិនត្រឹមត្រូវ ឬសង្ស័យថាបោកប្រាស់...' });
       if (!reason || !reason.trim()) return;
       button.disabled = true;
-      try { await api('/api/listing-reports',{method:'POST',body:JSON.stringify({listing_type:item.listing_type,id:item.id,reason:reason.trim()})}); toast('បានផ្ញើរបាយការណ៍ទៅ Admin រួចរាល់។'); }
+      try { await api('/api/listing-reports',{method:'POST',body:JSON.stringify({listing_type:item.listing_type,id:item.id,reason:reason.trim()})}); toast('បានផ្ញើរបាយការណ៍ទៅអ្នកគ្រប់គ្រងរួចរាល់។'); }
       catch(error){ toast(error.message || 'មិនអាចរាយការណ៍បានទេ។','error'); }
       finally { button.disabled = false; }
     }
@@ -3397,10 +3535,10 @@ function renderProductDetail(options = {}) {
 
         <div class="product-heading-block">
           <h1 class="product-detail-title">${esc(p.title)}</h1>
-          <div class="product-detail-id" aria-label="Product ID">
+          <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
             <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
             <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
-            <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លង Product ID" title="ចម្លង Product ID">${ic('clipboard', 13)}</button>
+            <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard', 13)}</button>
           </div>
           <div class="product-price-stock-row">
             <strong class="product-facts-price">${money(effectivePrice)}</strong>
@@ -3833,7 +3971,7 @@ function openAuroraProductEditor(productId){
   '<div class="aurora-edit-section"><strong>លក្ខណៈបច្ចេកទេស</strong><div class="aurora-edit-grid">'+
   '<label>CPU<input class="field" name="cpu_model" value="'+esc(specs.cpu_model||specs.processor||'')+'"></label><label>RAM<input class="field" name="ram_type_capacity" value="'+esc(specs.ram_type_capacity||specs.ram||'')+'"></label>'+
   '<label>Storage<input class="field" name="storage_type_capacity" value="'+esc(specs.storage_type_capacity||specs.storage||specs.ssd||'')+'"></label><label>Display<input class="field" name="screen_size" value="'+esc(specs.screen_size||specs.display||'')+'"></label><label>GPU<input class="field" name="gpu_model_vram" value="'+esc(specs.gpu_model_vram||specs.gpu||'')+'"></label></div></div>'+
-  '<div class="aurora-edit-section"><strong>រូបភាពផលិតផល</strong><div class="aurora-edit-images">'+imgs.map(x=>'<img src="'+esc(x.image_url)+'" alt="">').join('')+'</div><input class="field" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple><small>រូបថ្មី Upload តាម Telegram ដើម។ រូបចាស់មិនត្រូវបានលុបដោយស្វ័យប្រវត្តិទេ។</small></div>'+
+  '<div class="aurora-edit-section"><strong>រូបភាពផលិតផល</strong><div class="aurora-edit-images">'+imgs.map(x=>'<img src="'+esc(x.image_url)+'" alt="">').join('')+'</div><input class="field" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple><small>រូបថ្មីបង្ហោះតាម Telegram ដើម។ រូបចាស់មិនត្រូវបានលុបដោយស្វ័យប្រវត្តិទេ។</small></div>'+
   '<label class="aurora-edit-status"><input type="checkbox" name="active" '+(p.status==='active'?'checked':'')+'> បង្ហាញផលិតផលនៅលើហាង</label><footer><button type="button" data-aurora-close>បោះបង់</button><button type="submit" class="aurora-edit-save">រក្សាទុក</button></footer></form></div>';
   modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-aurora-close]'))closeAuroraProductEditor();});
   modal.addEventListener('submit',async e=>{
@@ -3918,7 +4056,7 @@ function renderStorefront() {
             <span>${rating ? '★ ' + esc(ratingLabel) : 'មិនទាន់មានពិន្ទុ'} (${reviewCount} ពិនិត្យ)</span>
           </p>
           <p class="storefront-shop-id"><span>Shop ID</span> <code>${esc(data.public_shop_id || '—')}</code></p>
-          ${data.description ? `<div class="storefront-bio"><span class="storefront-bio-label">Bio ហាង</span><p class="storefront-description">${esc(data.description)}</p></div>` : ''}
+          ${data.description ? `<div class="storefront-bio"><span class="storefront-bio-label">ការណែនាំហាង</span><p class="storefront-description">${esc(data.description)}</p></div>` : ''}
         </div>
       </div>
       <div class="storefront-stats">
@@ -4139,7 +4277,7 @@ async function renderProfileTab() {
     } else if (state.profileTab === 'history') {
       const [orders, offers] = await Promise.all([loadOrders(), loadOffers()]);
       $('profileActivityCount').textContent = `${orders.length} ការបញ្ជាទិញ · ${offers.length} សំណើ`;
-      const orderHtml = orders.map((o) => `<div class="rounded-2xl border border-slate-100 p-3"><div class="flex justify-between"><b class="text-xs">Order #${esc(o.id.slice(0, 8))}</b><span class="text-[10px] font-bold theme-accent-text">${esc(o.status)}</span></div><p class="mt-1 text-[10px] text-slate-500">${fmtDate(o.created_at)} · ${money(o.total)}</p></div>`).join('');
+      const orderHtml = orders.map((o) => `<div class="rounded-2xl border border-slate-100 p-3"><div class="flex justify-between"><b class="text-xs">ការបញ្ជាទិញ #${esc(o.id.slice(0, 8))}</b><span class="text-[10px] font-bold theme-accent-text">${esc(o.status)}</span></div><p class="mt-1 text-[10px] text-slate-500">${fmtDate(o.created_at)} · ${money(o.total)}</p></div>`).join('');
       const offerHtml = offers.map((o) => `<div class="rounded-2xl border border-slate-100 p-3"><div class="flex justify-between"><b class="text-xs">${esc(o.products?.title || 'ទំនិញ')}</b><span class="text-[10px] font-bold text-amber-600">${esc(o.status)}</span></div><p class="mt-1 text-[10px] text-slate-500">ស្នើ ${money(o.offer_price)} · ${fmtDate(o.created_at)}</p></div>`).join('');
       $('profileTabContent').innerHTML = `<div class="space-y-3"><h4 class="text-xs font-bold">ប្រវត្តិការបញ្ជាទិញ</h4>${orderHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានការបញ្ជាទិញ។</p>'}<h4 class="pt-2 text-xs font-bold">ប្រវត្តិសំណើតថ្លៃ</h4>${offerHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានសំណើតម្លៃ។</p>'}</div>`;
     } else if (state.profileTab === 'my-posts') {
@@ -4354,7 +4492,7 @@ function openSellerModal() {
   if (!requireLogin()) return;
   const vendor = state.me?.vendor;
   if (vendor?.status === 'approved') { toast('ហាងរបស់អ្នកបានផ្ទៀងផ្ទាត់រួចហើយ។'); return; }
-  if (vendor?.status === 'blocked') { toast('ហាងនេះត្រូវបានបិទដោយ Admin។', 'error'); return; }
+  if (vendor?.status === 'blocked') { toast('ហាងនេះត្រូវបានបិទដោយអ្នកគ្រប់គ្រង។', 'error'); return; }
   $('sellerApplyForm').reset();
   $('shopName').value = vendor?.store_name || '';
   $('shopContact').value = vendor?.contact_phone || '';
@@ -4382,8 +4520,8 @@ function updateProductYoutubePreview() {
   }
   preview.classList.remove('hidden');
   preview.innerHTML = videoId
-    ? `<div class="product-youtube-preview-head"><span>${ic('play',15)} YouTube Preview</span><small>បង្ហាញជាមួយ Gallery ផលិតផល</small></div><div class="product-youtube-preview-frame">${productGalleryVideoFrameMarkup(videoId, $('productTitle')?.value || 'Product video', false)}</div>`
-    : '<p class="product-youtube-preview-invalid">សូមបញ្ចូល YouTube Link ដែលមានទម្រង់ត្រឹមត្រូវ។</p>';
+    ? `<div class="product-youtube-preview-head"><span>${ic('play',15)} YouTube Preview</span><small>បង្ហាញជាមួយវិចិត្រសាលរូបភាពផលិតផល</small></div><div class="product-youtube-preview-frame">${productGalleryVideoFrameMarkup(videoId, $('productTitle')?.value || 'Product video', false)}</div>`
+    : '<p class="product-youtube-preview-invalid">សូមបញ្ចូល YouTube តំណ ដែលមានទម្រង់ត្រឹមត្រូវ។</p>';
 }
 
 function renderProductImageAlbum() {
@@ -4524,8 +4662,10 @@ function initializeMarketplaceTaxonomy() {
     const childEnglishLabels={computers:['Laptops','Desktop PCs','All-in-One PCs','Monitors','Computer Hardware'],computer_accessories:['Laptop Bags','Keyboards','Computer Mice','Chargers','Cables & Adapters','Webcams','Headphones & Speakers','Other Accessories'],phones:['Smartphones','Tablets & iPad','Computers & Laptops','Computer Hardware','Phone Accessories','Cameras','Audio','Gaming','Network & Internet','Printers & Scanners','Software & Licenses','Other Electronics'],vehicles:['Cars','Motorcycles','Tuk-Tuks','Trucks','Bicycles','Vehicle Parts & Accessories'],property:['Houses for Sale','Houses for Rent','Condos for Sale','Apartments for Rent','Land for Sale','Land for Rent','Commercial Property for Sale','Commercial Property for Rent','Rooms for Rent','Property Wanted','Agent Services','Other Properties'],fashion:['Men’s Clothing','Women’s Clothing','Kids’ Clothing','Shoes','Bags','Watches & Jewelry'],furniture:['Bedroom','Living Room','Kitchen','Office','Home Decor']};
     meta.label_en=categoryEnglishLabels[id] || meta.label_en;
     const icons = {computers:['💻','🖥️','🖥️','🖥️','🧩'],computer_accessories:['🎒','⌨️','🖱️','🔌','🔗','📷','🎧','🧩'],phones:['📱','📲','💻','🧩','📱','📷','🎧','🎮','🌐','🖨️','💿','🔌'],vehicles:['🚗','🏍️','🛺','🚚','🚲','⚙️'],property:['🏠','🏘️','🏢','🏬','🏡','🌳','🏢','🏬','🚪','🔎','🤝','🏠'],fashion:['👔','👗','🧒','👟','👜','⌚'],furniture:['🛏️','🛋️','🍽️','🪑','🖼️']}[id] || [];
+    registerTaxonomyTranslations(meta.label_km, categoryEnglishLabels[id] || meta.label_en);
     if (!String(meta.icon || '').startsWith('<svg')) { meta.iconGlyph = meta.icon; meta.icon = lineIcon(meta.icon, 24); }
     meta.children = sourceChildren.map((child, index) => ({ id: child.slug, slug: child.slug, value: child.value, label_km: child.label, label_en: childEnglishLabels[id]?.[index] || child.label, icon: lineIcon(icons[index] || meta.iconGlyph || '▦', 22)}));
+    meta.children.forEach(child => registerTaxonomyTranslations(child.label_km, child.label_en));
   });
 }
 initializeMarketplaceTaxonomy();
@@ -5216,7 +5356,7 @@ async function renderSeller() {
       const order = row.orders || {};
       const st = row.fulfillment_status || 'pending';
       return `<article class="seller-transaction-row">
-        <div><b>${esc(row.products?.title || 'ទំនិញ')} × ${Number(row.quantity || 1)}</b><small class="block text-slate-400">Order #${esc(String(row.order_id || '').slice(0, 8))}</small></div>
+        <div><b>${esc(row.products?.title || 'ទំនិញ')} × ${Number(row.quantity || 1)}</b><small class="block text-slate-400">ការបញ្ជាទិញ #${esc(String(row.order_id || '').slice(0, 8))}</small></div>
         <div class="text-xs text-slate-600">${esc(order.customer_name || 'អ្នកទិញ')} · ${esc(order.customer_phone || '')}</div>
         <div class="font-bold theme-accent-text">${money(Number(row.unit_price || 0) * Number(row.quantity || 0))}</div>
         <div class="seller-transaction-actions">
@@ -5247,7 +5387,7 @@ function renderSupplierImportResults(result, catalogUrl) {
     : '';
   target.innerHTML = '<div class="mb-3 rounded-xl bg-slate-100 p-3 text-[11px]">រកឃើញសរុប '+Number(summary.total||0)+' ម៉ូដែល · បង្ហាញ '+Number(summary.batch||items.length)+' ម៉ូដែល · អាចនាំចូល/បន្ថែម '+importable+' · ស្ទួន '+Number(summary.duplicate||0)+' · ត្រូវពិនិត្យ '+Number(summary.needs_review||0)+scanSummary+'</div>' +
     (items.length ? '<div class="space-y-2">'+items.map(item => {
-      const statusLabels = {ready:'ផលិតផលថ្មី · អាចនាំចូល',update_existing:'មានផលិតផលមេរួច · អាចបន្ថែម Variant',duplicate:'ផលិតផល និង Variants មានរួចហើយ',needs_review:'ត្រូវឱ្យ Admin ពិនិត្យ'};
+      const statusLabels = {ready:'ផលិតផលថ្មី · អាចនាំចូល',update_existing:'មានផលិតផលមេរួច · អាចបន្ថែម ជម្រើស',duplicate:'ផលិតផល និង Variants មានរួចហើយ',needs_review:'ត្រូវឱ្យអ្នកគ្រប់គ្រងពិនិត្យ'};
       const statusClasses = {ready:'theme-accent-text',update_existing:'text-blue-700',duplicate:'text-amber-700',needs_review:'text-rose-700'};
       const variants = item.variants || [item];
       const specs = item.specifications || {};
@@ -5257,12 +5397,12 @@ function renderSupplierImportResults(result, catalogUrl) {
       const variantRows = variants.map(variant => {
         const variantSpecs = variant.specifications || {};
         const label = [variantSpecs.ram_type_capacity,variantSpecs.storage_type_capacity].filter(Boolean).join(' · ') || variant.configuration_label || variant.option_value || 'ជម្រើសទូទៅ';
-        return '<li class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-2"><span><b>'+esc(label)+'</b><small class="block text-slate-500">Code: '+esc(variant.supplier_product_code||'—')+' · '+(variant.availability==='out_of_stock'?'<span class="text-rose-600">Supplier អស់ស្តុក</span>':'<span class="theme-accent-text">Supplier មានលក់</span>')+(variant.duplicate_configuration?' · Configuration ស្ទួន':variant.already_imported?' · មានរួចហើយ':'')+'</small></span><span class="text-right"><b>'+money(variant.selling_price)+'</b><small class="block text-slate-500">Supplier '+money(variant.supplier_price)+'</small></span></li>';
+        return '<li class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-2"><span><b>'+esc(label)+'</b><small class="block text-slate-500">Code: '+esc(variant.supplier_product_code||'—')+' · '+(variant.availability==='out_of_stock'?'<span class="text-rose-600">អ្នកផ្គត់ផ្គង់អស់ស្តុក</span>':'<span class="theme-accent-text">អ្នកផ្គត់ផ្គង់មានលក់</span>')+(variant.duplicate_configuration?' · Configuration ស្ទួន':variant.already_imported?' · មានរួចហើយ':'')+'</small></span><span class="text-right"><b>'+money(variant.selling_price)+'</b><small class="block text-slate-500">Supplier '+money(variant.supplier_price)+'</small></span></li>';
       }).join('');
       const status = item.status || 'needs_review';
       const research = item.external_research || {};
       const researchMarkup = '<div class="mt-2 rounded-lg border border-sky-100 bg-sky-50/70 p-2"><b class="text-sky-900">External Research · '+esc(research.confidence || 'low').toUpperCase()+'</b><p class="mt-1 text-slate-600">'+esc(research.summary || 'មិនទាន់មានលទ្ធផលស្រាវជ្រាវ')+'</p>'+(research.sources?.length ? '<ul class="mt-1 space-y-1">'+research.sources.slice(0,4).map(source=>'<li><a class="text-sky-700 underline" href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+' · '+esc(source.domain)+'</a></li>').join('')+'</ul>' : '')+'</div>';
-      const categoryReviewMarkup = item.classification_status === 'confirmed' ? '' : '<div class="mt-2 grid gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2"><b class="text-amber-800">ត្រូវការការបញ្ជាក់ Category ពី Admin</b><label>Category<select class="field bg-white" data-research-category><option value="">ជ្រើស Category...</option>'+[['computers','Computer'],['computer_accessories','Computer Accessories'],['mobile','Mobile'],['mobile_accessories','Mobile Accessories'],['audio','Audio'],['networking','Networking'],['storage','Storage'],['components','Components'],['other','Other']].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select></label><label>Subcategory<input class="field bg-white" data-research-subcategory placeholder="ឧ. monitor_arm"></label><label>ប្រភេទលម្អិត<input class="field bg-white" data-research-detail-type placeholder="ឧ. Monitor Arm"></label></div>';
+      const categoryReviewMarkup = item.classification_status === 'confirmed' ? '' : '<div class="mt-2 grid gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2"><b class="text-amber-800">ត្រូវការការបញ្ជាក់ប្រភេទពីអ្នកគ្រប់គ្រង</b><label>Category<select class="field bg-white" data-research-category><option value="">ជ្រើសប្រភេទ...</option>'+[['computers','Computer'],['computer_accessories','Computer Accessories'],['mobile','Mobile'],['mobile_accessories','Mobile Accessories'],['audio','Audio'],['networking','Networking'],['storage','Storage'],['components','Components'],['other','Other']].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select></label><label>Subcategory<input class="field bg-white" data-research-subcategory placeholder="ឧ. monitor_arm"></label><label>ប្រភេទលម្អិត<input class="field bg-white" data-research-detail-type placeholder="ឧ. Monitor Arm"></label></div>';
       const canImport = !item.import_blocked && Boolean(importVariant);
       return '<article class="rounded-xl border border-slate-200 p-3 text-[11px]"><div class="flex gap-3">'+
         (item.image_urls?.[0] ? '<img src="'+esc(item.image_urls[0])+'" alt="" class="h-16 w-16 rounded-lg object-cover">' : '<div class="grid h-16 w-16 place-items-center rounded-lg bg-slate-100">រូបភាព</div>')+
@@ -5286,33 +5426,33 @@ async function renderAdminSupplierRegistry() {
     const suppliers = result.data || [];
     target.innerHTML = suppliers.length ? suppliers.map(item => {
       const ready = item.adapter_ready === true;
-      const status = !item.is_verified ? 'មិនទាន់ផ្ទៀងផ្ទាត់' : !ready ? 'Domain ផ្ទៀងផ្ទាត់រួច · Adapter មិនទាន់រួច' : item.is_active ? 'សកម្ម' : 'បានផ្ទៀងផ្ទាត់ · បិទ Scanner';
+      const status = !item.is_verified ? 'មិនទាន់ផ្ទៀងផ្ទាត់' : !ready ? 'ដែនផ្ទៀងផ្ទាត់រួច · កម្មវិធីភ្ជាប់មិនទាន់រួច' : item.is_active ? 'សកម្ម' : 'បានផ្ទៀងផ្ទាត់ · បិទ Scanner';
       const tone = item.is_active ? 'theme-accent-text theme-surface-soft-bg' : 'text-amber-700 bg-amber-50';
       return '<article class="rounded-xl border border-slate-200 bg-white p-3">' +
         '<div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><b class="block text-[11px]">' + esc(item.supplier_name) + '</b>' +
         '<p class="mt-1 break-all text-[10px] text-slate-500">' + esc(item.base_url) + '</p><p class="mt-1 text-[9px] text-slate-400">Adapter: ' + esc(item.parser_key) + ' · Domain: ' + esc((item.allowed_domains || []).join(', ')) + '</p></div>' +
         '<span class="rounded-full px-2 py-1 text-[9px] font-bold ' + tone + '">' + status + '</span></div>' +
         '<div class="mt-3 flex flex-wrap gap-2">' +
-        '<button type="button" data-supplier-registry-verify="' + esc(item.id) + '" data-next="' + (!item.is_verified) + '" class="rounded-full border border-slate-300 px-3 py-1.5 text-[10px] font-bold">' + (item.is_verified ? 'ដកការផ្ទៀងផ្ទាត់' : 'ផ្ទៀងផ្ទាត់ Domain') + '</button>' +
+        '<button type="button" data-supplier-registry-verify="' + esc(item.id) + '" data-next="' + (!item.is_verified) + '" class="rounded-full border border-slate-300 px-3 py-1.5 text-[10px] font-bold">' + (item.is_verified ? 'ដកការផ្ទៀងផ្ទាត់' : 'ផ្ទៀងផ្ទាត់ដែន') + '</button>' +
         '<button type="button" data-supplier-registry-active="' + esc(item.id) + '" data-next="' + (!item.is_active) + '" ' + (!ready || !item.is_verified ? 'disabled' : '') + ' class="rounded-full border border-slate-300 px-3 py-1.5 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40">' + (item.is_active ? 'បិទ Scanner' : 'បើក Scanner') + '</button>' +
         '</div></article>';
-    }).join('') : '<p class="text-[10px] text-slate-400">មិនទាន់មាន Supplier ទេ។</p>';
+    }).join('') : '<p class="text-[10px] text-slate-400">មិនទាន់មានអ្នកផ្គត់ផ្គង់ទេ។</p>';
   } catch (error) {
-    target.innerHTML = '<p class="text-[10px] text-rose-600">' + esc(error.message || 'មិនអាចផ្ទុក Supplier Registry បានទេ។') + '</p>';
+    target.innerHTML = '<p class="text-[10px] text-rose-600">' + esc(error.message || 'មិនអាចផ្ទុកអ្នកផ្គត់ផ្គង់ Registry បានទេ។') + '</p>';
   }
 }
 async function updateAdminSupplierRegistry(id, payload) {
   try {
     await api('/api/admin/suppliers/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(payload) });
-    toast('បានរក្សាទុក Supplier Registry។');
+    toast('បានរក្សាទុកអ្នកផ្គត់ផ្គង់ Registry។');
     await renderAdminSupplierRegistry();
   } catch (error) {
-    toast(error.message || 'មិនអាចកែប្រែ Supplier បានទេ។', 'error');
+    toast(error.message || 'មិនអាចកែប្រែអ្នកផ្គត់ផ្គង់បានទេ។', 'error');
   }
 }
 async function scanAuroraSupplierCatalog(url, offset = 0) {
   const target = $('adminSupplierImportResults');
-  if (target) target.innerHTML = '<p class="py-5 text-center text-xs text-slate-500">កំពុងស្កេន និងផ្ទៀងផ្ទាត់ទិន្នន័យពី Supplier...</p>';
+  if (target) target.innerHTML = '<p class="py-5 text-center text-xs text-slate-500">កំពុងស្កេន និងផ្ទៀងផ្ទាត់ទិន្នន័យពីអ្នកផ្គត់ផ្គង់...</p>';
   try {
     const result = await api('/api/admin/supplier-import/scan', { method: 'POST', body: JSON.stringify({ url, offset }) });
     renderSupplierImportResults(result, url);
@@ -5349,8 +5489,8 @@ async function renderAdminGalleryCandidates() {
             '<span class="mt-1 inline-block rounded-full px-2 py-1 text-[9px] font-bold ' + verificationClass + '">' + verificationLabel + '</span>' +
             '<a class="mt-1 inline-block text-[10px] font-semibold text-violet-700 underline" href="' + esc(item.source_url) + '" target="_blank" rel="noopener noreferrer">មើល Website ប្រភព</a>' +
           '</div></div>' +
-        '<p class="mt-2 text-[10px] text-slate-500">' + esc(evidence.review_note || 'Admin ត្រូវពិនិត្យរូបភាព និងម៉ូដែលជាក់ស្តែង មុនអនុម័ត។') + '</p>' +
-        '<div class="mt-3 flex gap-2"><button type="button" class="rounded-full theme-accent-strong-bg px-3 py-1.5 text-[10px] font-bold text-white" data-gallery-approve="' + esc(item.id) + '">អនុម័ត និង Upload Telegram</button>' +
+        '<p class="mt-2 text-[10px] text-slate-500">' + esc(evidence.review_note || 'អ្នកគ្រប់គ្រងត្រូវពិនិត្យរូបភាព និងម៉ូដែលជាក់ស្តែង មុនអនុម័ត។') + '</p>' +
+        '<div class="mt-3 flex gap-2"><button type="button" class="rounded-full theme-accent-strong-bg px-3 py-1.5 text-[10px] font-bold text-white" data-gallery-approve="' + esc(item.id) + '">អនុម័ត និងបង្ហោះ Telegram</button>' +
         '<button type="button" class="rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-bold" data-gallery-reject="' + esc(item.id) + '">បដិសេធ</button></div></article>';
     }).join('');
   } catch (error) {
@@ -5446,7 +5586,7 @@ async function renderAdminSupplierProducts() {
     adminAuroraPages[adminAuroraTab] = Math.min(Math.max(1, adminAuroraPages[adminAuroraTab] || 1), pageCount);
     const page = adminAuroraPages[adminAuroraTab];
     const pageItems = filtered.slice((page - 1) * pageSize, page * pageSize);
-    const labels={active:'បានផុស',pending:'រង់ចាំ Admin',rejected:'បដិសេធ',archived:'បានលាក់',sold:'លក់រួច'};
+    const labels={active:'បានផុស',pending:'រង់ចាំអ្នកគ្រប់គ្រង',rejected:'បដិសេធ',archived:'បានលាក់',sold:'លក់រួច'};
     const selectedIds = new Set();
     target.innerHTML =
       '<div class="admin-aurora-list-toolbar"><span>បង្ហាញ '+(filtered.length ? ((page-1)*pageSize+1)+'–'+Math.min(page*pageSize,filtered.length) : '0')+' ក្នុង '+filtered.length+' ផលិតផល</span>'+
@@ -5460,7 +5600,7 @@ async function renderAdminSupplierProducts() {
           '<div class="admin-aurora-info"><strong>'+esc(p.title||'')+'</strong><span>'+esc(p.category==='computers'?'Computer':p.category||'Computer')+' · '+esc(p.listing_details?.detail_type||'Laptop')+' · '+esc(p.supplier_source?.supplier_product_code||'គ្មាន Product Code')+'</span></div>'+
           '<div class="admin-aurora-meta"><strong>'+money(p.price)+'</strong><span>'+(Number(p.stock)>0?'មានលក់':'អស់ស្តុក')+'</span><small class="admin-aurora-status is-'+esc(p.status||'pending')+'">'+esc(labels[p.status]||p.status||'—')+'</small>'+(p.status==='active'?'<small>ផុតកំណត់៖ '+esc(auroraProductExpiry(p).date)+' · '+esc(auroraProductExpiry(p).label)+'</small>':'')+'</div>'+
           '<div class="admin-aurora-actions"><button type="button" class="admin-aurora-edit" data-admin-aurora-edit="'+esc(p.id)+'">'+ic('pencil',14)+' កែប្រែ</button><button type="button" class="admin-aurora-delete" data-admin-aurora-delete="'+esc(p.id)+'" aria-label="លុបផលិតផល">'+ic('trash-2',14)+' លុប</button></div></article>';
-      }).join('')+'</div>' : '<div class="admin-aurora-empty">'+(adminAuroraTab==='published'?'មិនទាន់មានផលិតផលដែលបានផុសទេ។':'មិនមានផលិតផលទើបស្កេនរង់ចាំ Admin ទេ។')+'</div>')+
+      }).join('')+'</div>' : '<div class="admin-aurora-empty">'+(adminAuroraTab==='published'?'មិនទាន់មានផលិតផលដែលបានផុសទេ។':'មិនមានផលិតផលទើបស្កេនរង់ចាំអ្នកគ្រប់គ្រងទេ។')+'</div>')+
       (pageCount>1 ? '<nav class="admin-aurora-pagination" aria-label="ទំព័រផលិតផល"><span>ទំព័រ '+page+' / '+pageCount+'</span><div><button type="button" data-aurora-page="'+(page-1)+'" '+(page<=1?'disabled':'')+'>Previous</button><button type="button" data-aurora-page="'+(page+1)+'" '+(page>=pageCount?'disabled':'')+'>Next</button></div></nav>' : '');
     const count=$('adminAuroraScannedCount'); if(count) count.textContent=String(scanned.length);
     document.querySelectorAll('[data-aurora-tab]').forEach(button=>button.classList.toggle('is-active',button.dataset.auroraTab===adminAuroraTab));
@@ -5494,10 +5634,10 @@ function openAdminAuroraProductEditor(productId) {
       '<label>ជម្រើស<input class="field" data-variant-field="option_value" value="'+esc(v.option_value||'')+'"></label>'+
       '<label>តម្លៃលក់ ($)<input class="field" data-variant-field="price" type="number" min="0" step="0.01" value="'+Number(v.price||0)+'"></label>'+
       '<label>ស្តុក<input class="field" data-variant-field="stock" type="number" min="0" step="1" value="'+Number(v.stock||0)+'"></label>'+
-      '<label>ថ្លៃ Supplier ($)<input class="field" data-variant-field="supplier_price" type="number" min="0" step="0.01" value="'+Number(vs.supplier_price||0)+'"></label>'+
+      '<label>ថ្លៃអ្នកផ្គត់ផ្គង់ ($)<input class="field" data-variant-field="supplier_price" type="number" min="0" step="0.01" value="'+Number(vs.supplier_price||0)+'"></label>'+
       '<label>Supplier Code<input class="field" data-variant-field="supplier_product_code" value="'+esc(vs.supplier_product_code||v.sku||'')+'"></label>'+
       '<label>Supplier URL<input class="field" data-variant-field="supplier_url" type="url" value="'+esc(vs.supplier_url||source.supplier_url||'')+'"></label>'+
-      '<div class="admin-aurora-variant-actions"><button type="button" data-admin-variant-save="'+esc(v.id)+'">រក្សាទុក Variant</button><button type="button" class="is-danger" data-admin-variant-delete="'+esc(v.id)+'">លុប</button></div></div>';
+      '<div class="admin-aurora-variant-actions"><button type="button" data-admin-variant-save="'+esc(v.id)+'">រក្សាទុក ជម្រើស</button><button type="button" class="is-danger" data-admin-variant-delete="'+esc(v.id)+'">លុប</button></div></div>';
   }).join('');
   modal.innerHTML='<div class="admin-aurora-dialog"><header class="admin-aurora-dialog-head"><div><small>AURORA COMPUTER · PRODUCT MANAGEMENT</small><h2>កែប្រែផលិតផល</h2><p>'+esc(p.title||'')+'</p></div><button type="button" data-admin-aurora-close aria-label="បិទ">×</button></header>'+
     '<form id="adminAuroraProductEditForm" data-product-id="'+esc(p.id)+'">'+
@@ -5505,22 +5645,22 @@ function openAdminAuroraProductEditor(productId) {
     '<div class="admin-aurora-form-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+Number(p.price||0)+'"></label><label>ស្តុក<input class="field" name="stock" type="number" min="0" step="1" required value="'+Number(p.stock||0)+'"></label>'+
     '<label>Category<select class="field" name="category">'+categoryOptions+'</select></label><label>Subcategory<input class="field" name="subcategory" value="'+esc(details.subcategory||'laptop')+'"></label><label>ប្រភេទលម្អិត<input class="field" name="detail_type" value="'+esc(details.detail_type||'Laptop')+'"></label></div>'+
     '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(p.description||'')+'</textarea></label><label>ស្ថានភាពលក់<select class="field" name="status">'+statusOptions+'</select></label></section>'+
-    (p.status==='active'?(()=>{const expiry=auroraProductExpiry(p);const started=p.renewed_at||p.created_at;return '<section class="admin-aurora-form-section"><h3>កាលកំណត់ការផ្សាយ</h3><div class="admin-aurora-expiry-info"><p>ថ្ងៃចាប់ផ្តើម៖ <strong>'+esc(started?new Intl.DateTimeFormat('km-KH',{dateStyle:'medium',timeZone:'Asia/Phnom_Penh'}).format(new Date(started)):'—')+'</strong></p><p>ថ្ងៃផុតកំណត់៖ <strong>'+esc(expiry.date)+'</strong></p><p>'+esc(expiry.label)+'</p><button type="button" data-admin-product-renew '+(expiry.canRenew?'':'disabled')+'>↻ Renew · បន្ត ៧ ថ្ងៃ</button>'+(expiry.canRenew?'':'<small>មិនអាច Renew បានទេ ព្រោះផលិតផលលើសរយៈពេល ១៤ ថ្ងៃ ឬមិនស្ថិតក្នុងស្ថានភាព Active។</small>')+'</div></section>';})():'')+
+    (p.status==='active'?(()=>{const expiry=auroraProductExpiry(p);const started=p.renewed_at||p.created_at;return '<section class="admin-aurora-form-section"><h3>កាលកំណត់ការផ្សាយ</h3><div class="admin-aurora-expiry-info"><p>ថ្ងៃចាប់ផ្តើម៖ <strong>'+esc(started?new Intl.DateTimeFormat('km-KH',{dateStyle:'medium',timeZone:'Asia/Phnom_Penh'}).format(new Date(started)):'—')+'</strong></p><p>ថ្ងៃផុតកំណត់៖ <strong>'+esc(expiry.date)+'</strong></p><p>'+esc(expiry.label)+'</p><button type="button" data-admin-product-renew '+(expiry.canRenew?'':'disabled')+'>↻ បន្តសុពលភាព · បន្ត ៧ ថ្ងៃ</button>'+(expiry.canRenew?'':'<small>មិនអាចបន្តសុពលភាពបានទេ ព្រោះផលិតផលលើសរយៈពេល ១៤ ថ្ងៃ ឬមិនស្ថិតក្នុងស្ថានភាព Active។</small>')+'</div></section>';})():'')+
     '<section class="admin-aurora-form-section"><h3>លក្ខណៈបច្ចេកទេស</h3><div class="admin-aurora-form-grid">'+
     '<label>CPU<input class="field" name="cpu_model" value="'+esc(specs.cpu_model||specs.processor||'')+'"></label><label>RAM<input class="field" name="ram_type_capacity" value="'+esc(specs.ram_type_capacity||specs.ram||'')+'"></label>'+
     '<label>Storage<input class="field" name="storage_type_capacity" value="'+esc(specs.storage_type_capacity||specs.storage||specs.ssd||'')+'"></label><label>Display<input class="field" name="screen_size" value="'+esc(specs.screen_size||specs.display||'')+'"></label><label>GPU<input class="field" name="gpu_model_vram" value="'+esc(specs.gpu_model_vram||specs.gpu||'')+'"></label></div></section>'+
-    '<section class="admin-aurora-form-section"><h3>ព័ត៌មាន Supplier (Admin only)</h3><div class="admin-aurora-form-grid">'+
+    '<section class="admin-aurora-form-section"><h3>ព័ត៌មានអ្នកផ្គត់ផ្គង់ (សម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ)</h3><div class="admin-aurora-form-grid">'+
     '<label>Supplier<input class="field" name="supplier_name" value="'+esc(source.supplier_name||'CC COMPUTER')+'"></label><label>Supplier Price ($)<input class="field" name="supplier_price" type="number" min="0" step="0.01" value="'+Number(source.supplier_price||0)+'"></label>'+
     '<label>Supplier Product Code<input class="field" name="supplier_product_code" value="'+esc(source.supplier_product_code||'')+'"></label><label>Supplier URL<input class="field" name="supplier_url" type="url" value="'+esc(source.supplier_url||'')+'"></label></div></section>'+
     '<section class="admin-aurora-form-section"><h3>រូបភាពផលិតផល</h3><div class="admin-aurora-image-strip">'+(images.map(img=>'<img src="'+esc(img.image_url)+'" alt="">').join('')||'<span>មិនទាន់មានរូបភាព</span>')+'</div>'+
-    (source.supplier_name==='CC COMPUTER'&&!images.length?'<button type="button" class="admin-aurora-sync-images" data-admin-sync-images>ទាញរូបពី CC COMPUTER → Telegram</button><small>ប្រព័ន្ធនឹងស្វែងរកតាម Product Code រួច Upload រូបទៅ Telegram channel ដើម។</small>':'')+
-    '<input class="field" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple><small>រូបថ្មី Upload តាម Telegram channel ដើម។ អាចមានរូបសរុបមិនលើស ១០។</small></section>'+
+    (source.supplier_name==='CC COMPUTER'&&!images.length?'<button type="button" class="admin-aurora-sync-images" data-admin-sync-images>ទាញរូបពី CC COMPUTER → Telegram</button><small>ប្រព័ន្ធនឹងស្វែងរកតាម Product Code រួចបង្ហោះរូបទៅ Telegram channel ដើម។</small>':'')+
+    '<input class="field" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple><small>រូបថ្មីបង្ហោះតាម Telegram channel ដើម។ អាចមានរូបសរុបមិនលើស ១០។</small></section>'+
     '<section class="admin-aurora-form-section"><div class="admin-aurora-section-title"><h3>Variants / ជម្រើសផលិតផល</h3><span>'+variants.length+' ជម្រើស</span></div>'+
-    '<div class="admin-aurora-variants">'+(variantRows||'<p class="admin-aurora-no-variants">មិនទាន់មាន Variant ទេ។</p>')+'</div>'+
-    '<div class="admin-aurora-add-variant"><strong>បន្ថែម Variant ថ្មី</strong><div class="admin-aurora-form-grid">'+
+    '<div class="admin-aurora-variants">'+(variantRows||'<p class="admin-aurora-no-variants">មិនទាន់មាន ជម្រើស ទេ។</p>')+'</div>'+
+    '<div class="admin-aurora-add-variant"><strong>បន្ថែម ជម្រើស ថ្មី</strong><div class="admin-aurora-form-grid">'+
     '<label>ជម្រើស<input class="field" name="new_variant_value" placeholder="512GB SSD"></label><label>តម្លៃលក់ ($)<input class="field" name="new_variant_price" type="number" min="0" step="0.01"></label>'+
-    '<label>ស្តុក<input class="field" name="new_variant_stock" type="number" min="0" step="1" value="0"></label><label>ថ្លៃ Supplier ($)<input class="field" name="new_variant_supplier_price" type="number" min="0" step="0.01" value="0"></label>'+
-    '<label>Supplier Code<input class="field" name="new_variant_supplier_code"></label><label>Supplier URL<input class="field" name="new_variant_supplier_url" type="url"></label></div><button type="button" data-admin-variant-add>បន្ថែម Variant</button></div></section>'+
+    '<label>ស្តុក<input class="field" name="new_variant_stock" type="number" min="0" step="1" value="0"></label><label>ថ្លៃអ្នកផ្គត់ផ្គង់ ($)<input class="field" name="new_variant_supplier_price" type="number" min="0" step="0.01" value="0"></label>'+
+    '<label>Supplier Code<input class="field" name="new_variant_supplier_code"></label><label>Supplier URL<input class="field" name="new_variant_supplier_url" type="url"></label></div><button type="button" data-admin-variant-add>បន្ថែម ជម្រើស</button></div></section>'+
     '<footer class="admin-aurora-form-footer"><button type="button" data-admin-aurora-close>បោះបង់</button><button type="submit" class="is-primary">រក្សាទុកផលិតផល</button></footer></form></div>';
 
   modal.addEventListener('click',async event=>{
@@ -5530,27 +5670,27 @@ function openAdminAuroraProductEditor(productId) {
       renewButton.disabled=true;renewButton.textContent='កំពុងបន្តកាលកំណត់...';
       try{
         await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify({renew:true})});
-        toast('បាន Renew ផលិតផល និងបន្តការផ្សាយ ៧ ថ្ងៃទៀត។');
+        toast('បានបន្តសុពលភាពផលិតផល និងបន្តការផ្សាយ ៧ ថ្ងៃទៀត។');
         closeAdminAuroraProductEditor();await renderAdminSupplierProducts();
-      }catch(error){toast(error.message||'មិនអាច Renew ផលិតផលបានទេ។','error');renewButton.disabled=false;renewButton.textContent='↻ Renew · បន្ត ៧ ថ្ងៃ';}
+      }catch(error){toast(error.message||'មិនអាចបន្តសុពលភាពផលិតផលបានទេ។','error');renewButton.disabled=false;renewButton.textContent='↻ បន្តសុពលភាព · បន្ត ៧ ថ្ងៃ';}
       return;
     }
     const syncButton=event.target.closest('[data-admin-sync-images]');
     if(syncButton){
-      syncButton.disabled=true;syncButton.textContent='កំពុងទាញរូប និង Upload ទៅ Telegram...';
+      syncButton.disabled=true;syncButton.textContent='កំពុងទាញរូប និងបង្ហោះទៅ Telegram...';
       try{
         const result=await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/sync-images',{method:'POST',body:JSON.stringify({})});
         toast('បានទាញ និងរក្សាទុករូប '+Number(result.count||0)+' រូបក្នុង Telegram។');
         closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
-      }catch(error){toast(error.message||'មិនអាចទាញរូបពី Supplier បានទេ។','error');syncButton.disabled=false;syncButton.textContent='ទាញរូបពី CC COMPUTER → Telegram';}
+      }catch(error){toast(error.message||'មិនអាចទាញរូបពីអ្នកផ្គត់ផ្គង់បានទេ។','error');syncButton.disabled=false;syncButton.textContent='ទាញរូបពី CC COMPUTER → Telegram';}
       return;
     }
     const remove=event.target.closest('[data-admin-variant-delete]');
     if(remove){
-      const confirmed = await appDialog({ mode:'confirm', title:'លុប Variant', message:'តើអ្នកចង់លុប Variant នេះមែនទេ?', confirmLabel:'លុប Variant', danger:true });
+      const confirmed = await appDialog({ mode:'confirm', title:'លុប ជម្រើស', message:'តើអ្នកចង់លុប ជម្រើស នេះមែនទេ?', confirmLabel:'លុប ជម្រើស', danger:true });
       if(!confirmed)return;
-      try{await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/variants/'+encodeURIComponent(remove.dataset.adminVariantDelete),{method:'DELETE'});toast('បានលុប Variant។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);}
-      catch(error){toast(error.message||'មិនអាចលុប Variant បានទេ។','error');}return;
+      try{await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/variants/'+encodeURIComponent(remove.dataset.adminVariantDelete),{method:'DELETE'});toast('បានលុប ជម្រើស។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);}
+      catch(error){toast(error.message||'មិនអាចលុប ជម្រើស បានទេ។','error');}return;
     }
     const save=event.target.closest('[data-admin-variant-save]');
     if(save){
@@ -5559,19 +5699,19 @@ function openAdminAuroraProductEditor(productId) {
       save.disabled=true;
       try{await api(base,{method:'PATCH',body:JSON.stringify({option_value:get('option_value'),price:Number(get('price')),stock:Number(get('stock'))})});
         await api(base+'/source',{method:'PUT',body:JSON.stringify({supplier_price:Number(get('supplier_price')),supplier_product_code:get('supplier_product_code'),supplier_url:get('supplier_url')})});
-        toast('បានរក្សាទុក Variant។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
-      }catch(error){toast(error.message||'មិនអាចរក្សាទុក Variant បានទេ។','error');}finally{save.disabled=false;}return;
+        toast('បានរក្សាទុក ជម្រើស។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
+      }catch(error){toast(error.message||'មិនអាចរក្សាទុក ជម្រើស បានទេ។','error');}finally{save.disabled=false;}return;
     }
     if(event.target.closest('[data-admin-variant-add]')){
       const form=$('adminAuroraProductEditForm'),get=name=>form.elements[name]?.value||'',price=Number(get('new_variant_price'));
-      if(!get('new_variant_value').trim()||!Number.isFinite(price)||price<0)return toast('សូមបញ្ចូលឈ្មោះ Variant និងតម្លៃលក់។','error');
+      if(!get('new_variant_value').trim()||!Number.isFinite(price)||price<0)return toast('សូមបញ្ចូលឈ្មោះ ជម្រើស និងតម្លៃលក់។','error');
       const button=event.target.closest('[data-admin-variant-add]');button.disabled=true;
       try{const base='/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/variants';
         const created=await api(base,{method:'POST',body:JSON.stringify({option_name:'Storage',option_value:get('new_variant_value'),price,stock:Number(get('new_variant_stock')||0),sku:get('new_variant_supplier_code')})});
-        const id=created.data?.id;if(!id)throw new Error('មិនទទួលបាន Variant ID');
+        const id=created.data?.id;if(!id)throw new Error('មិនទទួលបាន ជម្រើស ID');
         await api(base+'/'+encodeURIComponent(id)+'/source',{method:'PUT',body:JSON.stringify({supplier_price:Number(get('new_variant_supplier_price')||0),supplier_product_code:get('new_variant_supplier_code'),supplier_url:get('new_variant_supplier_url')})});
-        toast('បានបន្ថែម Variant។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
-      }catch(error){toast(error.message||'មិនអាចបន្ថែម Variant បានទេ។','error');}finally{button.disabled=false;}
+        toast('បានបន្ថែម ជម្រើស។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
+      }catch(error){toast(error.message||'មិនអាចបន្ថែម ជម្រើស បានទេ។','error');}finally{button.disabled=false;}
     }
   });
   modal.addEventListener('submit',async event=>{
@@ -5618,7 +5758,7 @@ function renderSellerProductList() {
       <div class="seller-product-metrics"><span>${Number(p.stock || 0)} ស្តុក</span><span title="ចំនួនអ្នកមើល">${ic('eye', 12)} ${Number(p.view_count || 0)}</span></div>
       <div class="seller-product-validity">${(() => { const expiry = auroraProductExpiry(p); const started = p.renewed_at || p.created_at; const startDate = started ? new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(started)) : '—'; return '<span class="seller-status-badge ' + ({active:'is-active',sold:'is-sold',archived:'is-muted',pending:'is-pending',rejected:'is-expired',hidden:'is-muted'}[p.status] || 'is-muted') + '">' + esc(({active:'កំពុងលក់',sold:'លក់ដាច់',archived:'បានរក្សាទុក',pending:'រង់ចាំពិនិត្យ',rejected:'បានបដិសេធ',hidden:'លាក់'})[p.status] || p.status || '') + '</span><small>ចាប់ផ្តើម៖ ' + esc(startDate) + '</small><small>ផុតកំណត់៖ ' + esc(expiry.date) + '</small><small class="' + (expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-expired' : 'is-valid') + '">' + esc(expiry.label) + '</small>'; })()}</div>
       <div class="seller-product-actions">
-        ${(() => { const expiry = auroraProductExpiry(p); return expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ Renew · ៧ ថ្ងៃ</button>' : ''; })()}
+        ${(() => { const expiry = auroraProductExpiry(p); return expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ បន្តសុពលភាព · ៧ ថ្ងៃ</button>' : ''; })()}
         <button type="button" data-seller-action="edit" data-id="${esc(p.id)}" class="seller-action-button">${ic('edit', 13)} កែប្រែ</button>
         <button type="button" data-seller-action="delete" data-id="${esc(p.id)}" class="seller-action-button is-delete">${ic('trash', 13)} លុប</button>
       </div>
@@ -5631,7 +5771,7 @@ function renderSellerShopProfile(vendor) {
   $('sellerShopLocation').value = vendor.store_location || vendor.address || '';
   $('sellerShopDescription').value = vendor.description || '';
   $('sellerShopLogoPreview').innerHTML = vendor.store_logo_url ? `<img src="${esc(vendor.store_logo_url)}">` : ic('store', 24);
-  $('sellerShopCoverPreview').innerHTML = vendor.store_cover_url ? `<img src="${esc(vendor.store_cover_url)}">` : '<span>រូប Cover ហាង</span>';
+  $('sellerShopCoverPreview').innerHTML = vendor.store_cover_url ? `<img src="${esc(vendor.store_cover_url)}">` : '<span>រូបគម្របហាង</span>';
 }
 
 async function renderAdminManagedShop(vendors = null) {
@@ -5652,8 +5792,8 @@ async function renderAdminManagedShop(vendors = null) {
     form.elements.store_location.value = shop.store_location || shop.address || '';
     form.elements.description.value = shop.description || '';
     $('adminManagedShopId').value = shop.public_shop_id || shop.shop_code || '—';
-    $('adminManagedShopLogoPreview').innerHTML = shop.store_logo_url ? '<img class="h-16 w-16 rounded-full object-cover" src="' + esc(shop.store_logo_url) + '" alt="Shop logo">' : 'មិនទាន់មាន Logo';
-    $('adminManagedShopCoverPreview').innerHTML = shop.store_cover_url ? '<img class="h-20 w-full rounded-xl object-cover" src="' + esc(shop.store_cover_url) + '" alt="Shop cover">' : 'មិនទាន់មាន Cover';
+    $('adminManagedShopLogoPreview').innerHTML = shop.store_logo_url ? '<img class="h-16 w-16 rounded-full object-cover" src="' + esc(shop.store_logo_url) + '" alt="Shop logo">' : 'មិនទាន់មានរូបសញ្ញា';
+    $('adminManagedShopCoverPreview').innerHTML = shop.store_cover_url ? '<img class="h-20 w-full rounded-xl object-cover" src="' + esc(shop.store_cover_url) + '" alt="Shop cover">' : 'មិនទាន់មានគម្រប';
     if (status) status.textContent = shop.store_name + ' · ' + (shop.public_shop_id || 'A001') + ' · ' + shop.status;
   } catch (error) {
     const status = $('adminManagedShopStatus');
@@ -5788,7 +5928,7 @@ async function renderAdmin() {
       </div>`).join('') || '<p class="py-6 text-center text-xs text-slate-400">មិនទាន់មានពាក្យស្នើសុំអ្នកលក់។</p>';
     await Promise.all([renderAdminSupplierProducts(), renderAdminManagedShop(vendors)]);
   } catch (e) {
-    toast('មិនអាចផ្ទុក Admin៖ ' + e.message, 'error');
+    toast('មិនអាចផ្ទុកអ្នកគ្រប់គ្រង៖ ' + e.message, 'error');
   }
 }
 
@@ -6239,7 +6379,7 @@ async function renderTelegramSecurity() {
   try {
     const res = await api('/api/me/telegram');
     const connected = Boolean(res.data?.connected);
-    $('telegramAccountStatus').textContent = connected ? 'Telegram Bot Chat បានភ្ជាប់រួចរាល់ ✓' : 'Telegram Bot Chat មិនទាន់ភ្ជាប់';
+    $('telegramAccountStatus').textContent = connected ? 'Telegram បូត Chat បានភ្ជាប់រួចរាល់ ✓' : 'Telegram បូត Chat មិនទាន់ភ្ជាប់';
     $('sendTelegramOtpBtn').disabled = !connected;
     $('changeTelegramPasswordBtn').disabled = !connected;
   } catch {}
@@ -6357,7 +6497,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
   const popup = $('homeShortsPopup');
   const stage = $('homeShortsPopupStage');
   if (!videoId || !popup || !stage) {
-    toast('YouTube Video Link មិនត្រឹមត្រូវទេ។', 'error');
+    toast('YouTube Video តំណ មិនត្រឹមត្រូវទេ។', 'error');
     return;
   }
 
@@ -6679,7 +6819,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
         },
         onError: () => {
           if (session !== listingVideoSession) return;
-          loading.textContent = 'មិនអាចចាក់វីដេអូនេះបានទេ។ សូមពិនិត្យ Link YouTube។';
+          loading.textContent = 'មិនអាចចាក់វីដេអូនេះបានទេ។ សូមពិនិត្យ តំណ YouTube។';
           loading.hidden = false;
         }
       }
@@ -7379,7 +7519,7 @@ function bindEvents() {
   $('googleLoginBtn').addEventListener('click', async () => {
     const button = $('googleLoginBtn');
     if (!state.supabase) {
-      toast('ប្រព័ន្ធ Login មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមទាក់ទង Admin។', 'error');
+      toast('ប្រព័ន្ធ Login មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។', 'error');
       return;
     }
 
@@ -7406,7 +7546,7 @@ function bindEvents() {
     $('authSubmit').disabled = true;
     try {
       if (!state.supabase) {
-        throw new Error('ប្រព័ន្ធ Login មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមទាក់ទង Admin។');
+        throw new Error('ប្រព័ន្ធ Login មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។');
       }
 
       const isRegister = state.authMode === 'register';
@@ -7456,7 +7596,7 @@ function bindEvents() {
       syncHeader();
       closeModal('authModal');
       if (profileLoaded) toast('បានចូលគណនីជោគជ័យ!');
-      else toast('បានចូលគណនី ប៉ុន្តែព័ត៌មាន Profile មិនទាន់អាចទាញបានទេ។', 'warning');
+      else toast('បានចូលគណនី ប៉ុន្តែព័ត៌មានប្រវត្តិរូបមិនទាន់អាចទាញបានទេ។', 'warning');
       void syncVendorPresence();
     } catch (err) {
       toast(err.message || 'មិនអាចចូលគណនីបានទេ។', 'error');
@@ -7555,12 +7695,12 @@ function bindEvents() {
       if (newImages.length) {
         const form = new FormData();
         newImages.forEach(item => form.append('images', item.file));
-        if (uploadLabel) uploadLabel.textContent = 'កំពុង Upload រូបភាព ' + newImages.length + ' រូប · 0%';
+        if (uploadLabel) uploadLabel.textContent = 'កំពុងបង្ហោះរូបភាព ' + newImages.length + ' រូប · 0%';
         const uploaded = await apiUploadWithProgress(
           '/api/products/' + encodeURIComponent(productId) + '/images',
           form,
           percent => {
-            if (uploadLabel) uploadLabel.textContent = 'កំពុង Upload រូបភាព ' + newImages.length + ' រូប · ' + percent + '%';
+            if (uploadLabel) uploadLabel.textContent = 'កំពុងបង្ហោះរូបភាព ' + newImages.length + ' រូប · ' + percent + '%';
             if (uploadProgress) uploadProgress.style.width = percent + '%';
           }
         );
@@ -7621,15 +7761,15 @@ function bindEvents() {
       if (actionBtn.dataset.sellerAction === 'renew') {
         const product = state.sellerProductCache.find((x) => String(x.id) === String(id));
         const expiry = product ? auroraProductExpiry(product) : null;
-        if (!product || !expiry?.canRenew || product.status !== 'active') { toast('ផលិតផលនេះមិនអាច Renew បានទេ។', 'error'); return; }
-        if (!(await appDialog({ title: 'បន្តការផ្សាយផលិតផល', message: 'តើអ្នកចង់បន្តការផ្សាយ "' + product.title + '" រយៈពេល ៧ ថ្ងៃទៀតមែនទេ?', confirmLabel: 'Renew ៧ ថ្ងៃ' }))) return;
+        if (!product || !expiry?.canRenew || product.status !== 'active') { toast('ផលិតផលនេះមិនអាចបន្តសុពលភាពបានទេ។', 'error'); return; }
+        if (!(await appDialog({ title: 'បន្តការផ្សាយផលិតផល', message: 'តើអ្នកចង់បន្តការផ្សាយ "' + product.title + '" រយៈពេល ៧ ថ្ងៃទៀតមែនទេ?', confirmLabel: 'បន្តសុពលភាព៧ ថ្ងៃ' }))) return;
         actionBtn.disabled = true;
         try {
           await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ renew: true }) });
-          toast('បាន Renew ផលិតផល ៧ ថ្ងៃជោគជ័យ។');
+          toast('បានបន្តសុពលភាពផលិតផល ៧ ថ្ងៃជោគជ័យ។');
           await Promise.all([renderSeller(), loadProducts()]);
         } catch (error) {
-          toast(error.message || 'មិនអាច Renew ផលិតផលបានទេ។', 'error');
+          toast(error.message || 'មិនអាចបន្តសុពលភាពផលិតផលបានទេ។', 'error');
           actionBtn.disabled = false;
         }
       } else if (actionBtn.dataset.sellerAction === 'edit') {
@@ -7811,8 +7951,8 @@ function bindEvents() {
   $('profileApplyTop')?.addEventListener('click', () => state.me?.vendor ? showView('seller') : openSellerModal());
   $('profileForm')?.addEventListener('submit', async (e) => {
     e.preventDefault(); if (!requireLogin()) return;
-    try { await api('/api/me', { method: 'PATCH', body: JSON.stringify({ display_name: $('profileName')?.value.trim() || '', phone: $('profilePhone')?.value.trim() || '', province: $('profileLocation')?.value || '', bio: $('profileBio')?.value.trim() || '' }) }); await refreshSession(); toast('បានរក្សាទុកព័ត៌មាន Profile ជោគជ័យ!'); await renderProfileTab(); }
-    catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Profile បានទេ។', 'error'); }
+    try { await api('/api/me', { method: 'PATCH', body: JSON.stringify({ display_name: $('profileName')?.value.trim() || '', phone: $('profilePhone')?.value.trim() || '', province: $('profileLocation')?.value || '', bio: $('profileBio')?.value.trim() || '' }) }); await refreshSession(); toast('បានរក្សាទុកព័ត៌មានប្រវត្តិរូបជោគជ័យ!'); await renderProfileTab(); }
+    catch (err) { toast(err.message || 'មិនអាចរក្សាទុកប្រវត្តិរូបបានទេ។', 'error'); }
   });
   // Profile settings dialogs (forms and Telegram widget IDs remain unchanged).
   document.querySelectorAll('[data-open-profile-modal]').forEach((button) => {
@@ -7861,9 +8001,9 @@ function bindEvents() {
       }
 
       await renderProfileTab();
-      toast('បានប្ដូររូបភាព Profile ជោគជ័យ!');
+      toast('បានប្ដូររូបភាពប្រវត្តិរូបជោគជ័យ!');
     } catch (err) {
-      toast(err.message || 'មិនអាច Upload រូបភាពបានទេ។', 'error');
+      toast(err.message || 'មិនអាចបង្ហោះរូបភាពបានទេ។', 'error');
       setProfileCover($('view-profile')?.querySelector('.cover'), state.me?.profile?.cover_url || '');
     } finally {
       URL.revokeObjectURL(previewUrl);
@@ -7885,14 +8025,14 @@ function bindEvents() {
         renderMyPostsList();
         return;
       }
-      const labels = { renew:'Renew ប្រកាសនេះ?', expire:'បញ្ចប់សុពលភាពប្រកាសនេះ?', delete:'លុបប្រកាសនេះមែនទេ?' };
+      const labels = { renew:'បន្តសុពលភាពប្រកាសនេះ?', expire:'បញ្ចប់សុពលភាពប្រកាសនេះ?', delete:'លុបប្រកាសនេះមែនទេ?' };
       const verb = action.dataset.myPostAction;
       if (!(await appDialog({ title:verb === 'delete' ? 'លុបប្រកាស' : verb === 'renew' ? 'បន្តសុពលភាពប្រកាស' : 'បញ្ចប់សុពលភាពប្រកាស', message:labels[verb] || 'តើអ្នកចង់បន្តសកម្មភាពនេះមែនទេ?', confirmLabel:verb === 'delete' ? 'លុបប្រកាស' : 'បញ្ជាក់', danger:verb === 'delete' }))) return;
       try {
         let response;
         if (verb === 'delete') response = await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method:'DELETE' });
         else response = await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method:'PATCH', body:JSON.stringify({ action:verb }) });
-        toast(verb === 'delete' && response?.archived ? 'ប្រកាសនេះមានប្រវត្តិលក់ ដូច្នេះបានដាក់ Archive។' : verb === 'delete' ? 'បានលុបប្រកាសរួចរាល់។' : verb === 'renew' ? 'បាន Renew ប្រកាសជោគជ័យ។' : 'បានបញ្ចប់សុពលភាពប្រកាស។');
+        toast(verb === 'delete' && response?.archived ? 'ប្រកាសនេះមានប្រវត្តិលក់ ដូច្នេះបានដាក់ Archive។' : verb === 'delete' ? 'បានលុបប្រកាសរួចរាល់។' : verb === 'renew' ? 'បានបន្តសុពលភាពប្រកាសជោគជ័យ។' : 'បានបញ្ចប់សុពលភាពប្រកាស។');
         await renderMyPosts();
       } catch (err) { toast(err.message || 'មិនអាចធ្វើសកម្មភាពបានទេ។', 'error'); }
       return;
@@ -8005,11 +8145,11 @@ function bindEvents() {
   $('connectTelegramBtn')?.addEventListener('click', async () => { try { const res = await api('/api/me/telegram/connect', { method: 'POST', body: JSON.stringify({}) }); const url = res.data?.url || res.data?.link || res.data?.telegram_url; if (url && $('telegramConnectLink')) { $('telegramConnectLink').href = url; $('telegramConnectLink').classList.remove('hidden'); } $('refreshTelegramStatusBtn')?.classList.remove('hidden'); toast('បានបង្កើតតំណភ្ជាប់ Telegram។'); } catch (err) { toast(err.message || 'មិនអាចភ្ជាប់ Telegram បានទេ។', 'error'); } });
   $('refreshTelegramStatusBtn')?.addEventListener('click', () => void renderTelegramSecurity());
   $('sendTelegramOtpBtn')?.addEventListener('click', async () => { try { const res = await api('/api/me/telegram/password-otp', { method: 'POST', body: JSON.stringify({}) }); if (res.data?.sent === false) toast('សូមរង់ចាំបន្តិច ឬព្យាយាមម្ដងទៀតក្រោយ ១៥ នាទី មុនស្នើ OTP ថ្មី។', 'warning'); else toast('បានផ្ញើ OTP តាម Telegram។'); } catch (err) { toast(err.message || 'មិនអាចផ្ញើ OTP បានទេ។', 'error'); } });
-  $('telegramPasswordForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/me/telegram/change-password', { method: 'POST', body: JSON.stringify({ code: $('telegramPasswordOtp')?.value.trim() || '', password: $('telegramNewPassword')?.value || '' }) }); $('telegramPasswordForm').reset(); toast('បានប្ដូរ Password ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចប្ដូរ Password បានទេ។', 'error'); } });
+  $('telegramPasswordForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/me/telegram/change-password', { method: 'POST', body: JSON.stringify({ code: $('telegramPasswordOtp')?.value.trim() || '', password: $('telegramNewPassword')?.value || '' }) }); $('telegramPasswordForm').reset(); toast('បានប្ដូរពាក្យសម្ងាត់ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចប្ដូរពាក្យសម្ងាត់បានទេ។', 'error'); } });
   $('forgotPasswordBtn')?.addEventListener('click', () => { $('authForm')?.classList.add('hidden'); $('telegramRecoveryForm')?.classList.remove('hidden'); $('forgotPasswordBtn')?.classList.add('hidden'); });
   $('backToLoginBtn')?.addEventListener('click', () => { $('telegramRecoveryForm')?.classList.add('hidden'); $('authForm')?.classList.remove('hidden'); $('forgotPasswordBtn')?.classList.remove('hidden'); });
   $('requestRecoveryOtpBtn')?.addEventListener('click', async () => { try { await api('/api/auth/telegram/recovery/request', { method: 'POST', body: JSON.stringify({ email: $('recoveryEmail')?.value.trim() || '' }) }); toast('បានស្នើសុំ OTP សង្គ្រោះតាម Telegram។'); } catch (err) { toast(err.message || 'មិនអាចស្នើសុំ OTP បានទេ។', 'error'); } });
-  $('telegramRecoveryForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/auth/telegram/recovery/confirm', { method: 'POST', body: JSON.stringify({ email: $('recoveryEmail')?.value.trim() || '', code: $('recoveryOtp')?.value.trim() || '', password: $('recoveryNewPassword')?.value || '' }) }); $('telegramRecoveryForm').reset(); $('backToLoginBtn')?.click(); toast('បានសង្គ្រោះ Password ជោគជ័យ។ សូមចូលគណនីម្ដងទៀត។'); } catch (err) { toast(err.message || 'មិនអាចសង្គ្រោះ Password បានទេ។', 'error'); } });
+  $('telegramRecoveryForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/auth/telegram/recovery/confirm', { method: 'POST', body: JSON.stringify({ email: $('recoveryEmail')?.value.trim() || '', code: $('recoveryOtp')?.value.trim() || '', password: $('recoveryNewPassword')?.value || '' }) }); $('telegramRecoveryForm').reset(); $('backToLoginBtn')?.click(); toast('បានសង្គ្រោះពាក្យសម្ងាត់ជោគជ័យ។ សូមចូលគណនីម្ដងទៀត។'); } catch (err) { toast(err.message || 'មិនអាចសង្គ្រោះពាក្យសម្ងាត់បានទេ។', 'error'); } });
 
   $('sellerProductSearch')?.addEventListener('input', () => renderSellerProductList());
   document.querySelectorAll('[data-seller-filter]').forEach((b) => b.addEventListener('click', () => { state.sellerActiveFilter = b.dataset.sellerFilter; document.querySelectorAll('[data-seller-filter]').forEach((x) => x.classList.toggle('is-active', x === b)); renderSellerProductList(); }));
@@ -8017,8 +8157,8 @@ function bindEvents() {
   $('sellerOrders')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-order-status]'); if (!b) return; try { await api('/api/vendor/orders/' + encodeURIComponent(b.dataset.orderId), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.orderStatus }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពការបញ្ជាទិញ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពការបញ្ជាទិញបានទេ។', 'error'); } });
   $('sellerShopProfileForm')?.addEventListener('submit', async (e) => { e.preventDefault(); const form = new FormData(); form.append('store_name', $('sellerShopName')?.value.trim() || ''); form.append('store_location', $('sellerShopLocation')?.value.trim() || ''); form.append('description', $('sellerShopDescription')?.value.trim() || ''); const logo = $('sellerShopLogo')?.files?.[0], cover = $('sellerShopCover')?.files?.[0]; if (logo) form.append('logo', logo); if (cover) form.append('cover', cover); try { await api('/api/vendor/profile', { method: 'PATCH', body: form }); await refreshSession(); await renderSeller(); toast('បានរក្សាទុកព័ត៌មានហាង។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); } });
   $('maintenanceAdminLogin')?.addEventListener('click', (event) => { event.preventDefault(); openAuth(); });
-  $('saveMaintenanceSettings')?.addEventListener('click', async () => { try { const payload = { maintenanceMode: Boolean($('maintenanceToggle')?.checked), maintenanceMessage: $('maintenanceMessageInput')?.value || '' }; const res = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(payload) }); state.maintenanceMode = payload.maintenanceMode; state.maintenanceMessage = payload.maintenanceMessage; applyMaintenanceUI(); if ($('maintenanceStatusHint')) $('maintenanceStatusHint').textContent = state.maintenanceMode ? 'ស្ថានភាពបច្ចុប្បន្ន៖ Maintenance' : 'ស្ថានភាពបច្ចុប្បន្ន៖ កំពុងដំណើរការ'; toast(res.message || 'បានរក្សាទុក Maintenance Settings។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Maintenance Settings បានទេ។', 'error'); } });
-  $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); applySiteBranding(res.data || {}); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និង Banner ជោគជ័យ'; toast('បានរក្សាទុក Brand ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
+  $('saveMaintenanceSettings')?.addEventListener('click', async () => { try { const payload = { maintenanceMode: Boolean($('maintenanceToggle')?.checked), maintenanceMessage: $('maintenanceMessageInput')?.value || '' }; const res = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(payload) }); state.maintenanceMode = payload.maintenanceMode; state.maintenanceMessage = payload.maintenanceMessage; applyMaintenanceUI(); if ($('maintenanceStatusHint')) $('maintenanceStatusHint').textContent = state.maintenanceMode ? 'ស្ថានភាពបច្ចុប្បន្ន៖ការថែទាំ' : 'ស្ថានភាពបច្ចុប្បន្ន៖ កំពុងដំណើរការ'; toast(res.message || 'បានរក្សាទុកការកំណត់ការថែទាំ។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកការកំណត់ការថែទាំបានទេ។', 'error'); } });
+  $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); applySiteBranding(res.data || {}); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និងបដាជោគជ័យ'; toast('បានរក្សាទុក Brand ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
   $('telegramDiagnosticsBtn')?.addEventListener('click', async () => {
     const target = $('telegramDiagnosticsResult');
     const button = $('telegramDiagnosticsBtn');
@@ -8058,7 +8198,7 @@ function bindEvents() {
     const category = categoryField?.value || '';
     const subcategory = card?.querySelector('[data-research-subcategory]')?.value?.trim() || '';
     const detailType = card?.querySelector('[data-research-detail-type]')?.value?.trim() || '';
-    if (categoryField && (!category || !detailType)) { toast('សូមជ្រើស Category និងបំពេញប្រភេទលម្អិតជាមុន។','error'); return; }
+    if (categoryField && (!category || !detailType)) { toast('សូមជ្រើសប្រភេទនិងបំពេញប្រភេទលម្អិតជាមុន។','error'); return; }
     button.disabled = true; button.textContent = 'កំពុងនាំចូល...';
     try {
       const result = await api('/api/admin/supplier-import/import', { method: 'POST', body: JSON.stringify({ catalog_url: catalogUrl, supplier_product_code: code, expected_supplier_price: supplierPrice, category, subcategory, detail_type: detailType }) });
@@ -8103,7 +8243,7 @@ function bindEvents() {
     try {
       if (approve) {
         await api('/api/admin/product-gallery-candidates/' + encodeURIComponent(approve.dataset.galleryApprove) + '/approve', { method: 'POST', body: JSON.stringify({}) });
-        toast('បានអនុម័ត និង Upload រូបទៅ Telegram រួចរាល់។');
+        toast('បានអនុម័ត និងបង្ហោះរូបទៅ Telegram រួចរាល់។');
       } else {
         await api('/api/admin/product-gallery-candidates/' + encodeURIComponent(reject.dataset.galleryReject), { method: 'PATCH', body: JSON.stringify({ status: 'rejected' }) });
         toast('បានបដិសេធរូបភាព។');
@@ -8123,12 +8263,12 @@ function bindEvents() {
       const result = await api('/api/admin/supplier-auto-sync/run', { method: 'POST', body: JSON.stringify({}) });
       const data = result.data || {};
       if (status) status.textContent = 'ស្កេន '+Number(data.scanned||0)+' មុខ · Update '+Number(data.updated||0)+' · ត្រូវពិនិត្យ '+Number(data.review||0)+' · បាត់ '+Number(data.missing||0)+' · លាក់ '+Number(data.archived||0);
-      toast('បានបញ្ចប់ Auto Sync។');
+      toast('បានបញ្ចប់ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិ។');
       await renderAdminSupplierProducts();
       await renderSupplierUpdateReviews();
     } catch (error) {
-      if (status) status.textContent = error.message || 'Auto Sync បរាជ័យ។';
-      toast(error.message || 'Auto Sync បរាជ័យ។', 'error');
+      if (status) status.textContent = error.message || 'ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិបរាជ័យ។';
+      toast(error.message || 'ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិបរាជ័យ។', 'error');
     } finally {
       button.disabled = false; button.textContent = 'ស្កេនឥឡូវនេះ';
     }
@@ -8156,14 +8296,14 @@ function bindEvents() {
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
     const message = $('adminSupplierRegistryMessage');
-    if (message) message.textContent = 'កំពុងរក្សាទុក Supplier...';
+    if (message) message.textContent = 'កំពុងរក្សាទុកអ្នកផ្គត់ផ្គង់...';
     try {
       await api('/api/admin/suppliers', { method: 'POST', body: JSON.stringify(data) });
       form.reset();
-      if (message) message.textContent = 'បានបន្ថែម Supplier។ Domain ត្រូវផ្ទៀងផ្ទាត់ ហើយ Adapter ត្រូវរួចរាល់ មុនបើក Scanner។';
+      if (message) message.textContent = 'បានបន្ថែមអ្នកផ្គត់ផ្គង់។ ដែនត្រូវផ្ទៀងផ្ទាត់ ហើយកម្មវិធីភ្ជាប់ត្រូវរួចរាល់ មុនបើក Scanner។';
       await renderAdminSupplierRegistry();
     } catch (error) {
-      if (message) message.textContent = error.message || 'មិនអាចបន្ថែម Supplier បានទេ។';
+      if (message) message.textContent = error.message || 'មិនអាចបន្ថែមអ្នកផ្គត់ផ្គង់បានទេ។';
     }
   });
   $('adminSupplierRegistryList')?.addEventListener('click', event => {
@@ -8202,9 +8342,9 @@ function bindEvents() {
   });
   $('adminSupplierCreateForm')?.addEventListener('submit',async event=>{
     event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries());
-    try{const created=await api('/api/products',{method:'POST',body:JSON.stringify({title:data.title,category:data.category,description:data.description||'',price:Math.round((Number(data.supplier_price||0)+5)*100)/100,stock:Number(data.stock||0),location:'Cambodia',condition:'ថ្មី'})});const id=created.data?.id;if(!id)throw new Error('មិនទទួលបាន Product ID');
+    try{const created=await api('/api/products',{method:'POST',body:JSON.stringify({title:data.title,category:data.category,description:data.description||'',price:Math.round((Number(data.supplier_price||0)+5)*100)/100,stock:Number(data.stock||0),location:'Cambodia',condition:'ថ្មី'})});const id=created.data?.id;if(!id)throw new Error('មិនទទួលបានលេខសម្គាល់ទំនិញ');
       await api('/api/admin/supplier-products/'+encodeURIComponent(id)+'/source',{method:'PUT',body:JSON.stringify({supplier_name:data.supplier_name||'',supplier_url:data.supplier_url||'',supplier_price:Number(data.supplier_price||0),supplier_product_code:data.supplier_product_code||''})});
-      form.reset();toast('បានបង្កើតផលិតផល Supplier ជោគជ័យ។');await renderAdminSupplierProducts();
+      form.reset();toast('បានបង្កើតផលិតផលអ្នកផ្គត់ផ្គង់ជោគជ័យ។');await renderAdminSupplierProducts();
     }catch(error){toast(error.message||'មិនអាចបង្កើតផលិតផលបានទេ។','error');}
   });
   $('adminSupplierProductsList')?.addEventListener('click',async event=>{
