@@ -10006,3 +10006,22 @@ html #view-category #categoryViewMount #skeletonGrid.sk-grid:not(.hidden){
   html #view-home .home-main-content #skeletonGrid.sk-grid:not(.hidden){grid-template-columns:repeat(auto-fill,minmax(max(172px,calc((100% - 70px) / 6)),1fr));gap:14px}
 }
 @media (prefers-reduced-motion:reduce){#skeletonGrid .sk-card .skeleton{animation:none}}
+
+/* ===== One save style everywhere: outline heart = not saved, filled heart = saved ===== */
+:is(.detail-bottom-actions button,.listing-mobile-save)[data-detail-action="save"].is-saved{border-color:var(--theme-danger,#dc2626)}
+:is(.cd .hv.heart,.product-gallery-save,[data-detail-action="save"],.saved-item-remove) svg{transition:fill .15s,transform .15s}
+:is(.cd .hv.heart,.product-gallery-save,[data-detail-action="save"],.saved-item-remove):is(.saved,.is-saved) svg{fill:currentColor;stroke:currentColor}
+:is(.cd .hv.heart,.product-gallery-save,[data-detail-action="save"]):active svg{transform:scale(.88)}
+.cd .hv.heart:disabled,.product-gallery-save:disabled{opacity:1;cursor:progress}
+
+/* Saved list (account): products and posts share one row design. */
+.saved-item{display:flex;align-items:center;gap:12px;min-width:0;padding:10px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text)}
+.saved-item-thumb{display:grid;flex:0 0 72px;place-items:center;width:72px;height:72px;overflow:hidden;border:0;border-radius:10px;background:var(--theme-surface-raised);color:var(--theme-muted);cursor:pointer}
+.saved-item-thumb img{width:100%;height:100%;object-fit:cover}
+.saved-item-body{display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.saved-item-title{display:block;overflow:hidden;border:0;background:transparent;color:var(--theme-heading);font-size:13px;font-weight:600;text-align:left;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.saved-item-title:hover{color:var(--theme-accent)}
+.saved-item-body small{overflow:hidden;color:var(--theme-muted);font-size:11px;white-space:nowrap;text-overflow:ellipsis}
+.saved-item-body b{color:var(--theme-accent);font-size:14px;font-weight:700}
+.saved-item-remove{display:grid;flex:0 0 36px;place-items:center;width:36px;height:36px;border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-surface-raised);color:var(--theme-danger,#dc2626);cursor:pointer}
+.saved-item-remove:hover{border-color:var(--theme-danger,#dc2626);color:var(--theme-danger,#dc2626)}

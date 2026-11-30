@@ -131,6 +131,9 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ដកចេញពីបញ្ជីរក្សាទុក": { 'zh-CN': "从收藏中移除", en: "Remove from saved" },
+  "បានដកចេញពីបញ្ជីរក្សាទុក": { 'zh-CN': "已从收藏中移除", en: "Removed from saved" },
+  "មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្តងទៀត។": { 'zh-CN': "无法收藏，请重试。", en: "Couldn't save. Try again." },
   "ទិដ្ឋភាពទូទៅ": { 'zh-CN': "概览", en: "Overview" },
   "សុវត្ថិភាព": { 'zh-CN': "安全", en: "Security" },
   "ចាកចេញ": { 'zh-CN': "退出登录", en: "Log out" },
@@ -1151,6 +1154,8 @@ const state = {
   activeJobSubcategory: 'all',
   jobsSort: 'newest',
   savedIds: new Set(),
+  savedListingKeys: new Set(),
+  savedListings: [],
   favoritePending: new Set(),
   activeCategory: 'all',
   activeListingType: 'all',
@@ -2556,9 +2561,7 @@ function productCard(p, index) {
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
       ${conditionLabel ? `<span class="cd-condition-badge">${conditionLabel}</span>` : ''}
-      <button class="hv heart ${saved ? 'saved' : ''}" type="button" data-action="save" data-id="${esc(p.id)}" aria-label="រក្សាទុក" aria-pressed="${saved ? 'true' : 'false'}">
-        ${ic('heart', 18)}
-      </button>
+      ${saveHeartButton('product', p.id)}
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
@@ -2601,6 +2604,7 @@ function marketplaceCard(item, index) {
       <button class="absolute inset-0 z-[1] h-full w-full" type="button" data-action="view-listing" data-id="${esc(item.id)}" data-type="${esc(item.listing_type)}" aria-label="មើល ${esc(item.title)}"></button>
       ${image ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(item.title)}" loading="lazy" decoding="async" class="cd-main"></span>` : ic('image', 36)}
       <span class="marketplace-type-badge">${labels[item.listing_type] || 'ផ្សារ'}</span>
+      ${saveHeartButton(item.listing_type, item.id)}
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view-listing" data-id="${esc(item.id)}" data-type="${esc(item.listing_type)}">${esc(item.title)}</h3>
@@ -3515,21 +3519,7 @@ function bindListingDetailActions(root, item) {
     }
     if (!requireLogin()) return;
     if (action === 'save') {
-      const saveButtons = [...root.querySelectorAll('[data-detail-action="save"]')];
-      saveButtons.forEach(node => { node.disabled = true; });
-      try {
-        const result = await api('/api/listing-saves', {method:'POST',body:JSON.stringify({listing_type:item.listing_type,id:item.id})});
-        if (typeof result.data?.saved === 'boolean') {
-          saveButtons.forEach(node => {
-            node.classList.toggle('is-saved', result.data.saved);
-            node.setAttribute('aria-pressed', String(result.data.saved));
-            const label = node.querySelector('span');
-            if (label) label.textContent = result.data.saved ? 'បានរក្សាទុក' : 'រក្សាទុក';
-          });
-          toast(result.data.saved ? 'បានរក្សាទុកប្រកាស!' : 'បានដកចេញពីប្រកាសដែលបានរក្សាទុក។');
-        }
-      } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកបានទេ។','error'); }
-      finally { saveButtons.forEach(node => { node.disabled = false; }); }
+      void toggleSave(item.listing_type, item.id, button).catch(() => {});
       return;
     }
     if (action === 'report') {
@@ -3542,8 +3532,13 @@ function bindListingDetailActions(root, item) {
     }
   }));
 }
+function listingSaveButtonAttrs(item) {
+  const saved = isItemSaved(item.listing_type, item.id);
+  return `data-detail-action="save" data-save-type="${esc(item.listing_type)}" data-save-id="${esc(item.id)}" aria-pressed="${saved}" class="${saved ? 'is-saved saved' : ''}"`;
+}
 function detailBottomActions(item) {
-  return `<div class="detail-bottom-actions"><button type="button" data-detail-action="save">${ic('bookmark',16)} <span>រក្សាទុក</span></button><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>`;
+  const saved = isItemSaved(item.listing_type, item.id);
+  return `<div class="detail-bottom-actions"><button type="button" ${listingSaveButtonAttrs(item)}>${ic('heart',16)} <span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>`;
 }
 
 function renderMarketplaceListingInProductDetail(item, options = {}) {
@@ -3612,7 +3607,7 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
       </section>
       <div class="product-mobile-actions listing-mobile-actions" aria-label="សកម្មភាពប្រកាស">
         <button type="button" class="listing-mobile-chat" data-listing-chat>${ic('chat',16)}<span>ឆាត</span></button>
-        <button type="button" class="listing-mobile-save" data-detail-action="save">${ic('bookmark',16)}<span>រក្សាទុក</span></button>
+        <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="listing-mobile-save ')}>${ic('heart',16)}<span>${isItemSaved(item.listing_type, item.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>
       </div>
     </div>`, options);
   bindListingDetailActions(root, item);
@@ -3693,7 +3688,7 @@ function renderProductDetail(options = {}) {
   const related = state.products.filter((item) => String(item.id) !== String(p.id) && (item.category === p.category || String(item.vendor_id) === String(p.vendor_id))).slice(0, 6);
 
   const galleryHtml = galleryCount
-    ? `<div class="product-gallery-stage ${state.productGalleryVideoActive && hasVideo ? 'is-video' : ''}">${activeImage ? `<img id="productMainImage" src="${esc(activeImage.image_url)}" alt="${esc(p.title)}" data-gallery-zoom>` : ic('image', 48)}<span class="product-gallery-condition">${esc(p.condition || 'មិនបានបញ្ជាក់')}</span><button type="button" class="product-gallery-save" data-product-action="save" aria-label="រក្សាទុករូបភាព" title="រក្សាទុក" aria-pressed="${saved}">${ic('bookmark', 18)}</button><button type="button" class="product-gallery-zoom" data-gallery-zoom-button aria-label="ពង្រីករូបភាព" title="ពង្រីករូបភាព">${ic('maximize', 17)}</button>${galleryCount > 1 ? `<button type="button" class="product-gallery-arrow prev" data-gallery-step="-1" aria-label="រូបភាពមុន">${ic('chevronLeft', 18)}</button><button type="button" class="product-gallery-arrow next" data-gallery-step="1" aria-label="រូបភាពបន្ទាប់">${ic('chevronRight', 18)}</button>` : ''}<span class="product-gallery-counter">${state.productGalleryVideoActive && hasVideo ? galleryCount : state.productGalleryIndex + 1} / ${galleryCount}</span></div><div class="product-gallery-thumbs" id="productGalleryThumbs">${images.map((im, i) => `<button type="button" class="product-gallery-thumb ${!state.productGalleryVideoActive && i === state.productGalleryIndex ? 'active' : ''}" data-image="${i}"><img src="${esc(im.image_url)}" alt=""></button>`).join('')}${hasVideo ? `<button type="button" class="product-gallery-thumb product-gallery-video-thumb ${state.productGalleryVideoActive ? 'active' : ''}" data-gallery-video aria-label="មើលវីដេអូ YouTube"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="YouTube video"><span>${ic('play',18)}</span></button>` : ''}</div>`
+    ? `<div class="product-gallery-stage ${state.productGalleryVideoActive && hasVideo ? 'is-video' : ''}">${activeImage ? `<img id="productMainImage" src="${esc(activeImage.image_url)}" alt="${esc(p.title)}" data-gallery-zoom>` : ic('image', 48)}<span class="product-gallery-condition">${esc(p.condition || 'មិនបានបញ្ជាក់')}</span><button type="button" class="product-gallery-save ${saved ? 'is-saved saved' : ''}" data-product-action="save" aria-label="${saved ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" aria-pressed="${saved}">${ic('heart', 18)}</button><button type="button" class="product-gallery-zoom" data-gallery-zoom-button aria-label="ពង្រីករូបភាព" title="ពង្រីករូបភាព">${ic('maximize', 17)}</button>${galleryCount > 1 ? `<button type="button" class="product-gallery-arrow prev" data-gallery-step="-1" aria-label="រូបភាពមុន">${ic('chevronLeft', 18)}</button><button type="button" class="product-gallery-arrow next" data-gallery-step="1" aria-label="រូបភាពបន្ទាប់">${ic('chevronRight', 18)}</button>` : ''}<span class="product-gallery-counter">${state.productGalleryVideoActive && hasVideo ? galleryCount : state.productGalleryIndex + 1} / ${galleryCount}</span></div><div class="product-gallery-thumbs" id="productGalleryThumbs">${images.map((im, i) => `<button type="button" class="product-gallery-thumb ${!state.productGalleryVideoActive && i === state.productGalleryIndex ? 'active' : ''}" data-image="${i}"><img src="${esc(im.image_url)}" alt=""></button>`).join('')}${hasVideo ? `<button type="button" class="product-gallery-thumb product-gallery-video-thumb ${state.productGalleryVideoActive ? 'active' : ''}" data-gallery-video aria-label="មើលវីដេអូ YouTube"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="YouTube video"><span>${ic('play',18)}</span></button>` : ''}</div>`
     : `<div class="product-gallery-stage">${ic('image', 48)}</div>`;
 
   const reviewItems = (v.reviews || []).slice(0, 5);
@@ -4359,7 +4354,7 @@ function syncProductSaveButtons(productId, isSaved) {
     node.classList.toggle('is-saved', Boolean(isSaved));
     node.classList.toggle('saved', Boolean(isSaved));
     node.setAttribute('aria-pressed', String(Boolean(isSaved)));
-    node.setAttribute('aria-label', isSaved ? 'ដកចេញពីទំនិញដែលបានរក្សាទុក' : 'រក្សាទុក');
+    node.setAttribute('aria-label', isSaved ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក');
     node.setAttribute('title', isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក');
     const label = node.querySelector('span');
     if (label) label.textContent = isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក';
@@ -4389,14 +4384,15 @@ async function saveAction(productId, button) {
 
   try {
     await api('/api/saved/' + encodeURIComponent(id), { method: isSaved ? 'POST' : 'DELETE' });
-    toast(isSaved ? 'បានរក្សាទុកទំនិញ!' : 'បានដកចេញពីទំនិញដែលបានរក្សាទុក។');
+    toast(isSaved ? 'បានរក្សាទុក' : 'បានដកចេញពីបញ្ជីរក្សាទុក');
+    void refreshSavedSection();
     return isSaved;
   } catch (error) {
     // Roll back the optimistic state if the server rejects the request.
     if (wasSaved) state.savedIds.add(id);
     else state.savedIds = new Set([...state.savedIds].filter(value => String(value) !== id));
     syncProductSaveButtons(id, wasSaved);
-    toast(error.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
+    toast(error.message || 'មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្តងទៀត។', 'error');
     throw error;
   } finally {
     state.savingProductIds.delete(id);
@@ -4404,6 +4400,116 @@ async function saveAction(productId, button) {
     if (button && !matchingButtons.includes(button)) button.disabled = false;
   }
 }
+/* One save system for every post type: products use /api/saved, jobs and
+   real-estate posts use /api/listing-saves. Every button shows the same heart,
+   the same labels and the same toasts, and stays in sync across the page. */
+const saveKey = (type, id) => (type || 'product') + ':' + String(id || '');
+
+function isItemSaved(type, id) {
+  if (!type || type === 'product') return state.savedIds.has(String(id || ''));
+  return state.savedListingKeys.has(saveKey(type, id));
+}
+
+function saveHeartButton(type, id) {
+  const saved = isItemSaved(type, id);
+  const attrs = !type || type === 'product'
+    ? `data-action="save" data-id="${esc(id)}"`
+    : `data-action="save-listing" data-save-type="${esc(type)}" data-save-id="${esc(id)}"`;
+  return `<button class="hv heart ${saved ? 'saved is-saved' : ''}" type="button" ${attrs} aria-label="${saved ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" aria-pressed="${saved ? 'true' : 'false'}">${ic('heart', 18)}</button>`;
+}
+
+function syncListingSaveButtons(type, id, isSaved) {
+  document.querySelectorAll('[data-save-type][data-save-id]').forEach(node => {
+    if (node.dataset.saveType !== type || String(node.dataset.saveId) !== String(id)) return;
+    node.classList.toggle('is-saved', Boolean(isSaved));
+    node.classList.toggle('saved', Boolean(isSaved));
+    node.setAttribute('aria-pressed', String(Boolean(isSaved)));
+    node.setAttribute('aria-label', isSaved ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក');
+    node.setAttribute('title', isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក');
+    const label = node.querySelector('span');
+    if (label) label.textContent = isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក';
+  });
+}
+
+async function toggleSave(type, id, button) {
+  if (!type || type === 'product') return saveAction(id, button);
+  const key = saveKey(type, id);
+  if (!id || !requireLogin()) return false;
+  state.savingListingKeys ||= new Set();
+  if (state.savingListingKeys.has(key)) return state.savedListingKeys.has(key);
+  const wasSaved = state.savedListingKeys.has(key);
+  const isSaved = !wasSaved;
+  state.savingListingKeys.add(key);
+  if (isSaved) state.savedListingKeys.add(key); else state.savedListingKeys.delete(key);
+  syncListingSaveButtons(type, id, isSaved);
+  try {
+    if (isSaved) await api('/api/listing-saves', { method: 'POST', body: JSON.stringify({ listing_type: type, id }) });
+    else await api('/api/listing-saves/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+    toast(isSaved ? 'បានរក្សាទុក' : 'បានដកចេញពីបញ្ជីរក្សាទុក');
+    void refreshSavedSection();
+    return isSaved;
+  } catch (error) {
+    if (wasSaved) state.savedListingKeys.add(key); else state.savedListingKeys.delete(key);
+    syncListingSaveButtons(type, id, wasSaved);
+    toast(error.message || 'មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្តងទៀត។', 'error');
+    throw error;
+  } finally {
+    state.savingListingKeys.delete(key);
+  }
+}
+
+async function loadSavedListings() {
+  const r = await api('/api/listing-saves');
+  state.savedListings = r.data || [];
+  state.savedListingKeys = new Set(state.savedListings.map(item => saveKey(item.listing_type, item.id)));
+  document.querySelectorAll('[data-save-type][data-save-id]').forEach(node => syncListingSaveButtons(node.dataset.saveType, node.dataset.saveId, state.savedListingKeys.has(saveKey(node.dataset.saveType, node.dataset.saveId))));
+  return state.savedListings;
+}
+
+/* Saved products and saved posts as one list, newest first. */
+async function loadAllSaved() {
+  const products = await loadSaved();
+  const listings = await (state.savedListingsLoading || loadSavedListings()).catch(() => []);
+  const entries = [
+    ...products.filter(row => row.products).map(row => ({ type: 'product', id: row.products.id, at: row.created_at, product: row.products })),
+    ...listings.map(item => ({ type: item.listing_type, id: item.id, at: item.saved_at, listing: item }))
+  ];
+  return entries.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+}
+
+function savedEntryCard(entry) {
+  if (entry.type === 'product') {
+    const p = entry.product;
+    return savedItemMarkup({ type: 'product', id: p.id, title: p.title, image: productImage(p), price: money(p.price), subtitle: p.vendors?.store_name || '' });
+  }
+  const item = entry.listing;
+  const period = item.listing_type === 'job' ? ({hourly:' / ម៉ោង',daily:' / ថ្ងៃ',monthly:' / ខែ'}[item.salary_period] || '') : ({daily:' / ថ្ងៃ',monthly:' / ខែ',yearly:' / ឆ្នាំ'}[item.price_period] || '');
+  const price = item.listing_type === 'job'
+    ? (item.price_label === 'ចរចា' ? 'ចរចាប្រាក់ខែ' : '$' + String(item.price_label).replace(' - ', ' - $') + period)
+    : item.price_label == null ? 'ទាក់ទងសួរតម្លៃ' : money(item.price_label) + period;
+  return savedItemMarkup({ type: item.listing_type, id: item.id, title: item.title, image: item.image_url, price, subtitle: (item.listing_type === 'job' ? 'ការងារ' : 'អចលនទ្រព្យ') + (item.listing_subtitle ? ' · ' + item.listing_subtitle : '') });
+}
+
+function savedItemMarkup({ type, id, title, image, price, subtitle }) {
+  return `<div class="saved-item" data-saved-card="${esc(type)}:${esc(id)}">
+    <button type="button" class="saved-item-thumb" data-open-saved-type="${esc(type)}" data-open-saved-id="${esc(id)}" aria-label="មើល ${esc(title)}">${image ? `<img src="${esc(image)}" alt="" loading="lazy">` : ic('image', 20)}</button>
+    <div class="saved-item-body">
+      <button type="button" class="saved-item-title" data-open-saved-type="${esc(type)}" data-open-saved-id="${esc(id)}">${esc(title || '')}</button>
+      ${subtitle ? `<small>${esc(subtitle)}</small>` : ''}
+      <b>${esc(price || '')}</b>
+    </div>
+    <button type="button" class="saved-item-remove is-saved" data-remove-saved-type="${esc(type)}" data-remove-saved-id="${esc(id)}" aria-label="ដកចេញពីបញ្ជីរក្សាទុក" title="ដកចេញពីបញ្ជីរក្សាទុក" aria-pressed="true">${ic('heart', 17)}</button>
+  </div>`;
+}
+
+/* Keep the account's Saved section and counters fresh after any save change. */
+async function refreshSavedSection() {
+  if (!state.session || !$('view-profile')?.classList.contains('active')) return;
+  state.accountSnapshot = loadAccountSnapshot();
+  void renderAccountStats();
+  if (['saved', 'overview'].includes(state.profileTab)) void renderProfileTab();
+}
+
 async function loadSaved() {
   const r = await api('/api/saved');
   state.savedIds = new Set((r.data || []).map((x) => String(x.products?.id || '')).filter(Boolean));
@@ -4415,6 +4521,9 @@ async function loadSaved() {
     if (!productId) return;
     syncProductSaveButtons(productId, state.savedIds.has(productId));
   });
+  if (!state.savedListingsLoading) {
+    state.savedListingsLoading = loadSavedListings().catch(() => []).finally(() => { state.savedListingsLoading = null; });
+  }
 
   return r.data || [];
 }
@@ -4470,7 +4579,7 @@ async function loadAccountSnapshot() {
   const [orders, offers, saved] = await Promise.all([
     loadOrders().catch(() => null),
     loadOffers().catch(() => null),
-    loadSaved().catch(() => null)
+    loadAllSaved().catch(() => null)
   ]);
   return { orders, offers, saved };
 }
@@ -4478,7 +4587,9 @@ async function loadAccountSnapshot() {
 async function renderAccountStats() {
   const root = $('accountStats');
   if (!root) return;
-  const { orders, offers, saved } = await (state.accountSnapshot || loadAccountSnapshot());
+  const snapshot = await (state.accountSnapshot || loadAccountSnapshot());
+  const list = value => Array.isArray(value) ? value : null;
+  const orders = list(snapshot.orders), offers = list(snapshot.offers), saved = list(snapshot.saved);
   const set = (key, value) => { const node = root.querySelector(`[data-account-stat="${key}"]`); if (node) node.textContent = value == null ? '—' : Number(value).toLocaleString('km-KH'); };
   set('active', orders ? orders.filter((o) => ['pending', 'paid', 'processing', 'shipped'].includes(o.status)).length : null);
   set('orders', orders?.length);
@@ -4502,7 +4613,7 @@ function accountOrderRow(o) {
 async function renderAccountOverview() {
   const { orders, saved } = await (state.accountSnapshot || loadAccountSnapshot());
   const recent = (orders || []).slice(0, 4);
-  const savedPreview = (saved || []).slice(0, 4).filter((row) => row.products);
+  const savedPreview = (saved || []).slice(0, 4);
   $('profileActivityCount').textContent = '';
   $('profileTabContent').innerHTML = `
     <div class="acc-overview">
@@ -4514,7 +4625,7 @@ async function renderAccountOverview() {
       </div>
       <div class="acc-block">
         <div class="acc-block-head"><h4>បានរក្សាទុកថ្មីៗ</h4>${saved?.length ? '<button type="button" class="acc-link" data-profile-jump="saved">មើលទាំងអស់ ' + ic('arrow', 13) + '</button>' : ''}</div>
-        ${savedPreview.length ? `<div class="acc-saved-grid">${savedPreview.map((row) => savedCard(row.products)).join('')}</div>` : '<p class="acc-empty">អ្នកមិនទាន់រក្សាទុកទំនិញណាមួយទេ។</p>'}
+        ${savedPreview.length ? `<div class="acc-saved-grid">${savedPreview.map(savedEntryCard).join('')}</div>` : '<p class="acc-empty">អ្នកមិនទាន់រក្សាទុកទំនិញណាមួយទេ។</p>'}
       </div>
     </div>`;
 }
@@ -4548,10 +4659,10 @@ async function renderProfileTab() {
     if (state.profileTab === 'overview') {
       await renderAccountOverview();
     } else if (state.profileTab === 'saved') {
-      const saved = await loadSaved();
+      const saved = await loadAllSaved();
       $('profileActivityCount').textContent = `${saved.length} មុខ`;
       $('profileTabContent').innerHTML = saved.length
-        ? `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">${saved.map((row) => savedCard(row.products)).join('')}</div>`
+        ? `<div class="acc-saved-grid">${saved.map(savedEntryCard).join('')}</div>`
         : '<div class="py-10 text-center text-xs text-slate-400">អ្នកមិនទាន់រក្សាទុកទំនិញណាមួយទេ។</div>';
     } else if (state.profileTab === 'history') {
       const [orders, offers] = await Promise.all([loadOrders(), loadOffers()]);
@@ -7175,7 +7286,7 @@ function initIcons() {
   $('menuUserIcon').innerHTML = ic('user', 15);
   $('menuStoreIcon').innerHTML = ic('store', 15);
   $('menuAdminIcon').innerHTML = ic('shield', 15);
-  $('menuSaveIcon').innerHTML = ic('bookmark', 15);
+  $('menuSaveIcon').innerHTML = ic('heart', 15);
   $('menuLoginIcon').innerHTML = ic('logout', 15);
   $('emptyIcon').innerHTML = ic('search', 24);
   $('coverCam').innerHTML = ic('camera', 14);
@@ -7709,6 +7820,8 @@ function bindEvents() {
   $('productGrid').addEventListener('click', (e) => {
     const copyId=e.target.closest('[data-copy-product-code]');
     if(copyId){e.preventDefault();e.stopPropagation();void copyProductCode(copyId);return;}
+    const listingHeart = e.target.closest('[data-action="save-listing"]');
+    if (listingHeart) { e.preventDefault(); e.stopPropagation(); void toggleSave(listingHeart.dataset.saveType, listingHeart.dataset.saveId, listingHeart).catch(() => {}); return; }
     const otherListing = e.target.closest('[data-action="view-listing"]');
     if (otherListing) { openMarketplaceListing(otherListing.dataset.type, otherListing.dataset.id); return; }
     const heart = e.target.closest('[data-action="save"]');
@@ -7824,6 +7937,8 @@ function bindEvents() {
       state.session = null;
       state.me = null;
       state.savedIds.clear();
+      state.savedListingKeys.clear();
+      state.savedListings = [];
       
       syncHeader();
       showView('home');
@@ -8360,6 +8475,15 @@ function bindEvents() {
     }
     const open = e.target.closest('[data-open-product]');
     if (open) { void openProduct(open.dataset.openProduct); return; }
+    const openSaved = e.target.closest('[data-open-saved-id]');
+    if (openSaved) {
+      const type = openSaved.dataset.openSavedType;
+      if (type === 'product') void openProduct(openSaved.dataset.openSavedId);
+      else void openMarketplaceListing(type, openSaved.dataset.openSavedId);
+      return;
+    }
+    const removeSaved = e.target.closest('[data-remove-saved-id]');
+    if (removeSaved) { void toggleSave(removeSaved.dataset.removeSavedType, removeSaved.dataset.removeSavedId, removeSaved).catch(() => {}); return; }
     const remove = e.target.closest('[data-remove-saved]');
     if (remove) Promise.resolve(saveAction(remove.dataset.removeSaved, remove));
   });
