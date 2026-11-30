@@ -4205,9 +4205,38 @@ function renderMarketplaceTaxonomyNavigation() {
   const dock=$('marketplaceTaxonomyDock');
   if(dock) dock.innerHTML=categories.map(([id,meta])=>'<button type="button" class="dk" data-category="'+esc(id)+'"><span class="ico">'+meta.icon+'</span><span class="lb">'+esc(meta.title)+'</span></button>').join('');
   const sidebar=$('marketplaceTaxonomySidebar');
-  if(sidebar) sidebar.innerHTML=categories.map(([id,meta])=>'<div class="category-tree-group"><button class="store-filter-link category-parent-option" type="button" data-category="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</button><div class="category-tree-children">'+getMarketplaceSubcategories(id).map(child=>'<div class="checkbox-wrapper-4"><input class="inp-cbx" id="category-'+esc(id)+'-'+esc(child.value)+'" type="checkbox" data-category="'+esc(id)+'" data-category-sub="'+esc(child.value)+'" aria-label="'+esc(child.label_km)+'"><label class="cbx category-checkbox-option" for="category-'+esc(id)+'-'+esc(child.value)+'" data-category="'+esc(id)+'" data-category-sub="'+esc(child.value)+'"><span><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><polyline points="1.5 6 4.5 9 10.5 1"></polyline></svg></span><span>'+esc(child.label_km)+'</span></label></div>').join('')+'</div></div>').join('');
+  if(sidebar) sidebar.innerHTML=categories.map(([id,meta])=>'<div class="category-tree-group"><button class="store-filter-link category-parent-option" type="button" data-category="'+esc(id)+'">'+esc(meta.label_km || meta.title)+' <span class="category-parent-count" data-category-count="'+esc(id)+'">0</span></button><div class="category-tree-children">'+getMarketplaceSubcategories(id).map(child=>'<div class="checkbox-wrapper-4"><input class="inp-cbx" id="category-'+esc(id)+'-'+esc(child.value)+'" type="checkbox" data-category="'+esc(id)+'" data-category-sub="'+esc(child.value)+'" aria-label="'+esc(child.label_km)+'"><label class="cbx category-checkbox-option" for="category-'+esc(id)+'-'+esc(child.value)+'" data-category="'+esc(id)+'" data-category-sub="'+esc(child.value)+'"><span><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><polyline points="1.5 6 4.5 9 10.5 1"></polyline></svg></span><span>'+esc(child.label_km)+'</span></label></div>').join('')+'</div></div>').join('');
   renderHomeTaxonomyTiles();
+  void loadMarketplaceSidebarCategoryCounts();
 }
+let marketplaceSidebarCategoryCountsPromise = null;
+async function loadMarketplaceSidebarCategoryCounts() {
+  if (marketplaceSidebarCategoryCountsPromise) return marketplaceSidebarCategoryCountsPromise;
+  marketplaceSidebarCategoryCountsPromise = (async () => {
+    const counts = Object.fromEntries(Object.keys(MARKETPLACE_TAXONOMY).map(category => [category, 0]));
+    try {
+      const pageSize = 50;
+      for (let offset = 0; offset < 5000; offset += pageSize) {
+        const params = new URLSearchParams({ limit: String(pageSize), type: 'product', offset: String(offset) });
+        const response = await api('/api/marketplace/listings?' + params.toString());
+        const rows = Array.isArray(response?.data) ? response.data : [];
+        rows.forEach(item => {
+          const category = String(item.category || '').trim();
+          if (Object.prototype.hasOwnProperty.call(counts, category)) counts[category] += 1;
+        });
+        if (rows.length < pageSize) break;
+      }
+      document.querySelectorAll('[data-category-count]').forEach(node => {
+        node.textContent = Number(counts[node.dataset.categoryCount] || 0).toLocaleString('km-KH');
+      });
+    } catch (error) {
+      console.warn('Could not load marketplace sidebar category counts:', error);
+    }
+    return counts;
+  })();
+  return marketplaceSidebarCategoryCountsPromise;
+}
+
 function renderHomeTaxonomyTiles() {
   const root = document.querySelector('.home-categories-grid');
   if (!root) return;
