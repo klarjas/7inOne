@@ -3727,8 +3727,16 @@ async function saveAction(productId, button) {
 }
 async function loadSaved() {
   const r = await api('/api/saved');
-  state.savedIds = new Set((r.data || []).map((x) => x.products?.id).filter(Boolean));
-  
+  state.savedIds = new Set((r.data || []).map((x) => String(x.products?.id || '')).filter(Boolean));
+
+  // Saved data can arrive after the homepage cards have already rendered.
+  // Sync every visible save control so the bookmark reflects the server state.
+  document.querySelectorAll('[data-action="save"][data-id], [data-product-action="save"]').forEach((node) => {
+    const productId = String(node.dataset.id || (node.hasAttribute('data-product-action') ? state.currentProduct?.id || '' : ''));
+    if (!productId) return;
+    syncProductSaveButtons(productId, state.savedIds.has(productId));
+  });
+
   return r.data || [];
 }
 
