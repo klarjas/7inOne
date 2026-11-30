@@ -7921,12 +7921,6 @@ async function boot() {
 
   // Activate the requested route immediately; data and auth restoration continue in the background.
   void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
-  document.documentElement.classList.remove('route-restoring');
-  if (window.__7inoneRouteRestoreSafetyTimer) {
-    window.clearTimeout(window.__7inoneRouteRestoreSafetyTimer);
-    window.__7inoneRouteRestoreSafetyTimer = null;
-  }
-
   try {
     let cfg = {};
     try {
@@ -8026,10 +8020,8 @@ async function boot() {
 
     await Promise.allSettled(tasks);
     
-    document.documentElement.classList.remove('route-restoring');
   } catch (err) {
     console.error('Boot error:', err);
-    document.documentElement.classList.remove('route-restoring');
     applyMaintenanceUI();
     toast('មិនអាចភ្ជាប់ប្រព័ន្ធបានទេ៖ ' + err.message, 'error');
     // Last-resort public product load: do not leave the homepage empty after a session error.
