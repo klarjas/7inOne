@@ -3914,6 +3914,7 @@ function renderProductDetail(options = {}) {
     else closeListingVideoPopup();
     $('productGalleryThumbs')?.querySelectorAll('[data-image]').forEach((b) => b.classList.toggle('active', !state.productGalleryVideoActive && Number(b.dataset.image) === state.productGalleryIndex));
     $('productGalleryThumbs')?.querySelector('[data-gallery-video]')?.classList.toggle('active', state.productGalleryVideoActive);
+    $('productGalleryThumbs')?.querySelector('.product-gallery-thumb.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
     const counter = $('productDetail').querySelector('.product-gallery-counter');
     if (counter) counter.textContent = `${state.productGalleryVideoActive ? galleryCount : state.productGalleryIndex + 1} / ${galleryCount}`;
     const zoomImage = $('productDetail').querySelector('[data-gallery-zoom]');
@@ -3928,6 +3929,22 @@ function renderProductDetail(options = {}) {
     const current = state.productGalleryVideoActive ? images.length : state.productGalleryIndex;
     updateGallery(current + Number(b.dataset.galleryStep));
   }));
+  // Swipe left/right on the main image (phones and tablets) moves through the album.
+  const galleryStage = $('productDetail').querySelector('.product-gallery-stage');
+  if (galleryStage && galleryCount > 1) {
+    let touchStartX = null, touchStartY = null;
+    galleryStage.addEventListener('touchstart', (event) => { const t = event.touches[0]; touchStartX = t.clientX; touchStartY = t.clientY; }, { passive: true });
+    galleryStage.addEventListener('touchend', (event) => {
+      if (touchStartX == null) return;
+      const t = event.changedTouches[0];
+      const dx = t.clientX - touchStartX, dy = t.clientY - touchStartY;
+      touchStartX = touchStartY = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      const current = state.productGalleryVideoActive ? images.length : state.productGalleryIndex;
+      const next = current + (dx < 0 ? 1 : -1);
+      if (next >= 0 && next < images.length) updateGallery(next);
+    }, { passive: true });
+  }
   const initialZoomImage = $('productDetail').querySelector('[data-gallery-zoom]');
   if (initialZoomImage) initialZoomImage.onclick = openProductLightbox;
   $('productDetail').querySelector('[data-gallery-zoom-button]')?.addEventListener('click', openProductLightbox);
