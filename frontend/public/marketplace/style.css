@@ -6678,7 +6678,10 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 }
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info {
+  background: var(--theme-surface);
   color: var(--theme-text);
+  border: 1px solid var(--theme-border);
+  border-radius: 16px;
   padding: clamp(12px, 1.5vw, 18px);
 }
 
