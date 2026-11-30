@@ -163,9 +163,10 @@ html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-c
 #view-category #productGrid .cd .mt{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-top:8px;color:var(--theme-muted);font-size:11px;white-space:nowrap}
 #view-category #productGrid .cd .mt .cd-location-meta{display:inline-flex;align-items:center;gap:3px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #view-category #productGrid .cd .mt .vw{margin-left:auto}
-#view-home .cd-condition-badge,#view-home .cd-spec-line{display:none}
+:is(#view-home,#view-store) :is(.cd-condition-badge,.cd-spec-line){display:none}
 /* Cards without specs keep their one-line description */
 #view-category #productGrid .cd .cb:not(:has(.cd-spec-line)) .cd-description{display:block;margin:4px 0 0;overflow:hidden;color:var(--theme-muted);font-size:12px;white-space:nowrap;text-overflow:ellipsis}
+#view-category #productGrid .cd .cd-description .cd-caption-line:not(:first-child){display:none}
 
 @media (max-width:1279px){html #view-category #categoryViewMount #productGrid:not(.hidden){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1023px){
