@@ -1058,7 +1058,11 @@ function installMarketplaceDynamicTranslations() {
   if (document.body) run();
   else document.addEventListener('DOMContentLoaded', run, { once: true });
 }
-window.addEventListener('7inone:locale-change', () => applyMarketplaceDynamicTranslations(document.body));
+window.addEventListener('7inone:locale-change', () => {
+  applyMarketplaceDynamicTranslations(document.body);
+  const languageSelect = $('siteLanguageSelect');
+  if (languageSelect && window.SiteI18n) languageSelect.value = window.SiteI18n.locale;
+});
 installMarketplaceDynamicTranslations();
 
 function toast(message, type = 'success') {
@@ -6626,6 +6630,20 @@ function applySiteTheme(theme, persist = true) {
 }
 
 function bindEvents() {
+  // Keep the visible language control connected to the shared translation engine.
+  const languageSelect = $('siteLanguageSelect');
+  if (languageSelect && window.SiteI18n) {
+    languageSelect.value = window.SiteI18n.locale;
+    languageSelect.addEventListener('change', () => {
+      try {
+        window.SiteI18n.setLanguage(languageSelect.value);
+      } catch (error) {
+        languageSelect.value = window.SiteI18n.locale;
+        toast(error.message || 'មិនអាចប្ដូរភាសាបានទេ។', 'error');
+      }
+    });
+  }
+
   // Jobs category, subcategory, keyword and salary sorting filters.
   const jobsSearch = $('jobsSearchInput');
   const jobsCategories = $('jobsCategoryList');
