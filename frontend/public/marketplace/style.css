@@ -6679,6 +6679,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info {
   color: var(--theme-text);
+  padding: clamp(12px, 1.5vw, 18px);
 }
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-top-meta {
