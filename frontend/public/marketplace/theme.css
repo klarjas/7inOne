@@ -95,15 +95,13 @@ html[data-theme] .home-hero-small {
 html[data-theme] .site-title,
 html[data-theme] .market-listing-header h2,
 html[data-theme] .home-categories-card h2,
-html[data-theme] .category-page-heading h1,
 html[data-theme] .cd .cb h3,
 html[data-theme] .account-shortcut b {
   color: var(--theme-heading);
 }
 html[data-theme] .site-subtitle,
 html[data-theme] .account-shortcut small,
-html[data-theme] .cd .cd-description,
-html[data-theme] .category-page-heading p {
+html[data-theme] .cd .cd-description {
   color: var(--theme-muted);
 }
 
@@ -173,19 +171,8 @@ html[data-theme] #view-category #productGrid .cd .pr,
 html[data-theme] .category-page-breadcrumb button {
   color: var(--theme-accent);
 }
-html[data-theme] .category-page-heading {
-  background: linear-gradient(110deg,var(--theme-surface-raised),var(--theme-surface));
-  border-color: var(--theme-border);
-}
-html[data-theme] .category-page-heading h1,
-html[data-theme] .category-page-heading p,
 html[data-theme] .category-page-breadcrumb {
   color: var(--theme-heading);
-}
-html[data-theme] .category-back-home {
-  background: var(--theme-surface);
-  color: var(--theme-text);
-  border-color: var(--theme-border);
 }
 html[data-theme] .store-filter-link {
   color: var(--theme-text);
@@ -1765,12 +1752,6 @@ html[data-theme] :is(.store-filter-link:hover,.store-filter-link.active,.jobs-ca
   color: var(--theme-accent);
   border-color: var(--theme-accent);
 }
-html[data-theme] .category-page-heading {
-  background: linear-gradient(110deg,var(--theme-surface-raised),var(--theme-surface));
-  border-color: var(--theme-border);
-  color: var(--theme-heading);
-}
-html[data-theme] .category-page-heading p,
 html[data-theme] .category-page-breadcrumb { color: var(--theme-muted); }
 html[data-theme] .category-page-breadcrumb button { color: var(--theme-accent); }
 html[data-theme] .category-page-breadcrumb button[aria-current="page"] { color: var(--theme-heading); font-weight: 700; }
