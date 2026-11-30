@@ -26,6 +26,18 @@ html[data-theme="dark"] {
   --theme-warning: #FBBF24;
   --theme-danger: #FB7185;
   --theme-on-accent: #FFFFFF;
+  --theme-category-bg: rgba(102,192,244,.13);
+  --theme-category-text: #8FD0F5;
+  --theme-category-border: rgba(102,192,244,.45);
+  --theme-verified-bg: rgba(74,222,128,.12);
+  --theme-verified-text: #4ADE80;
+  --theme-verified-border: rgba(74,222,128,.42);
+  --theme-id-bg: #1B2838;
+  --theme-id-text: #C7D5E0;
+  --theme-id-border: #2A475E;
+  --theme-variant-selected-bg: #2B74B8;
+  --theme-variant-selected-text: #FFFFFF;
+  --theme-variant-selected-border: #66C0F4;
   --product-detail-accent-text: #8FD0F5;
 }
 html[data-theme="colorful"] {
@@ -52,6 +64,18 @@ html[data-theme="colorful"] {
   --theme-warning: #92400E;
   --theme-danger: #B42345;
   --theme-on-accent: #FFFFFF;
+  --theme-category-bg: rgba(81,69,229,.10);
+  --theme-category-text: #4338CA;
+  --theme-category-border: rgba(81,69,229,.26);
+  --theme-verified-bg: rgba(21,128,61,.10);
+  --theme-verified-text: #15803D;
+  --theme-verified-border: rgba(21,128,61,.28);
+  --theme-id-bg: #F1F3FF;
+  --theme-id-text: #2C3852;
+  --theme-id-border: #DFE4F2;
+  --theme-variant-selected-bg: #4338CA;
+  --theme-variant-selected-text: #FFFFFF;
+  --theme-variant-selected-border: #4338CA;
 }
 
 /* One source of truth for the document canvas and native browser controls. */
@@ -598,17 +622,28 @@ html[data-theme] #view-product .product-mobile-actions button {
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
-html[data-theme] #view-product .product-category-badge,
-html[data-theme] #view-product .product-seller-verified,
-html[data-theme] #view-product .product-detail-id-icon,
+html[data-theme] #view-product .product-category-badge {
+  background: var(--theme-category-bg);
+  color: var(--theme-category-text);
+  border-color: var(--theme-category-border);
+}
+html[data-theme] #view-product .product-seller-verified {
+  background: var(--theme-verified-bg);
+  color: var(--theme-verified-text);
+  border-color: var(--theme-verified-border);
+}
+html[data-theme] #view-product .product-detail-id-icon {
+  background: var(--theme-id-bg);
+  color: var(--theme-id-text);
+  border-color: var(--theme-id-border);
+}
 html[data-theme] #view-product .product-variant-options button.is-selected {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent);
-  border-color: var(--theme-accent);
+  background: var(--theme-variant-selected-bg);
+  color: var(--theme-variant-selected-text);
+  border-color: var(--theme-variant-selected-border);
 }
 html[data-theme] #view-product .product-facts-price,
 html[data-theme] #view-product .product-store-button,
-html[data-theme] #view-product .product-seller-verified,
 html[data-theme] #view-product .product-spec-list strong,
 html[data-theme] #view-product .product-rating-summary strong {
   color: var(--theme-accent);
