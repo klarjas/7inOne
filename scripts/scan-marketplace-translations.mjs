@@ -116,7 +116,7 @@ function scanHtml(html, i18n) {
     candidates.push({ line, text: text.slice(0, 140) });
   }
 
-  const attributePattern = /\b(title|placeholder|aria-label|alt)\s*=\s*(["'])(.*?)\\2/gs;
+  const attributePattern = /\b(title|placeholder|aria-label|alt)\s*=\s*(["'])(.*?)\2/gs;
   for (const match of html.matchAll(attributePattern)) {
     if (!hasKhmer(match[3])) continue;
     const offset = match.index ?? 0;
@@ -155,7 +155,7 @@ function scanMessages(messages) {
 
 function scanJavaScriptUiCandidates(appSource) {
   const candidates = [];
-  const callPattern = /\b(alert|confirm|prompt|showToast|showNotification|notify|toast)\s*\(\s*(["'])(.*?)\\2/gs;
+  const callPattern = /\b(alert|confirm|prompt|showToast|showNotification|notify|toast)\s*\(\s*(["'])(.*?)\2/gs;
   for (const match of appSource.matchAll(callPattern)) {
     if (!hasKhmer(match[3])) continue;
     candidates.push({
