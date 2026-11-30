@@ -9852,3 +9852,13 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):disabled {
 
 /* The draft-product banner kept an empty 18px bar above the message box when hidden. */
 #sellerChatProductBanner.hidden{display:none!important}
+
+/* Product-card short caption: one spec per line, max 3 lines, each line ends with … when too long. */
+:is(#view-home,#view-store,#view-product) .cd .cd-description{
+  display:block;min-height:0;height:auto;margin:4px 0 0;overflow:hidden;
+  -webkit-line-clamp:unset;white-space:normal;
+  font-size:11px;line-height:1.55;color:var(--theme-muted,var(--muted));
+}
+.cd .cd-description .cd-caption-line{
+  display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}

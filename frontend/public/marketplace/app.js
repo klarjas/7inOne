@@ -2058,8 +2058,14 @@ function productDescriptionParts(product = {}) {
       full: raw.slice(idx + legacyMarker.length).trim()
     };
   }
-  const legacyShort = String(product.short_description || raw.split(/\r?\n/).slice(0, 3).join('\n')).trim();
-  return { short: Array.from(legacyShort).slice(0, 140).join(''), full: raw };
+  const legacyShort = String(product.short_description || raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 3).join('\n')).trim();
+  const chars = Array.from(legacyShort);
+  if (chars.length <= 140) return { short: legacyShort, full: raw };
+  // Cut on a word/line boundary instead of mid-word, and mark the cut.
+  const clipped = chars.slice(0, 140).join('');
+  const boundary = Math.max(clipped.lastIndexOf(' '), clipped.lastIndexOf('\n'));
+  const short = (boundary > 80 ? clipped.slice(0, boundary) : clipped).replace(/[\s,;:|\-–—]+$/u, '') + '…';
+  return { short, full: raw };
 }
 
 function normalizedProductSpecs(product = {}) {
@@ -2539,7 +2545,7 @@ function productCard(p, index) {
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
       ${specLine ? `<p class="cd-spec-line">${esc(specLine)}</p>` : ''}
       <p class="pr"><span>${money(cardPrice)}</span></p>
-      ${description ? `<p class="cd-description">${esc(description)}</p>` : ''}
+      ${description ? `<p class="cd-description">${description.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 3).map(line => `<span class="cd-caption-line">${esc(line)}</span>`).join('')}</p>` : ''}
       <div class="sh">
         <span class="sp" role="img" aria-label="រូបសញ្ញាហាង">
           <span class="sp-fallback">${ic('user', 15)}</span>
