@@ -45,14 +45,14 @@ html #view-category #categoryViewMount .home-main-content{grid-column:2;grid-row
 #view-category .checkbox-wrapper-4 .inp-cbx{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 #view-category .checkbox-wrapper-4 .cbx{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:6px 8px;border-radius:6px;background:transparent;color:var(--theme-text);font-size:12px;line-height:18px;cursor:pointer;user-select:none;transition:color .2s ease}
 #view-category .checkbox-wrapper-4 .cbx:hover{background:transparent;color:var(--theme-accent)}
-#view-category .checkbox-wrapper-4 .cbx>span:first-child{position:relative;display:inline-flex;flex:0 0 18px;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--theme-border);border-radius:4px;background:transparent;box-shadow:0 1px 1px rgba(0,16,75,.05);transition:background .2s ease,border-color .2s ease;transform:scale(1)}
+#view-category .checkbox-wrapper-4 .cbx>span:first-child{position:relative;display:inline-flex;flex:0 0 18px;align-items:center;justify-content:center;width:18px;height:18px;border:1.5px solid var(--theme-border);border-radius:50%;background:transparent;box-shadow:none;transition:background .2s ease,border-color .2s ease;transform:scale(1)}
 #view-category .checkbox-wrapper-4 .cbx>span:first-child svg{position:absolute;inset:3px;width:12px;height:10px;fill:none;stroke:var(--theme-on-accent,#fff);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16px;stroke-dashoffset:16px;transition:stroke-dashoffset .3s ease .1s}
 #view-category .checkbox-wrapper-4 .cbx>span:last-child{min-width:0}
 #view-category .checkbox-wrapper-4 .cbx:hover>span:first-child{border-color:var(--theme-accent)}
-#view-category .checkbox-wrapper-4 .inp-cbx:checked+.cbx>span:first-child{background:var(--theme-accent);border-color:var(--theme-accent);animation:category-checkbox-wave .4s ease}
+#view-category .checkbox-wrapper-4 .inp-cbx:checked+.cbx>span:first-child{background:#258BE8;border-color:#258BE8;animation:category-checkbox-splash .48s ease}
 #view-category .checkbox-wrapper-4 .inp-cbx:checked+.cbx>span:first-child svg{stroke-dashoffset:0}
 #view-category .checkbox-wrapper-4 .inp-cbx:focus-visible+.cbx{outline:2px solid var(--theme-accent);outline-offset:2px}
-@keyframes category-checkbox-wave{50%{transform:scale(.9)}}
+@keyframes category-checkbox-splash{35%{box-shadow:0 -7px 0 -4px #258BE8,7px 0 0 -4px #258BE8,0 7px 0 -4px #258BE8,-7px 0 0 -4px #258BE8}100%{box-shadow:0 -15px 0 -7px transparent,15px 0 0 -7px transparent,0 15px 0 -7px transparent,-15px 0 0 -7px transparent}}
 
 /* Brand / spec filters */
 #view-category .spec-filter-field > b{display:block;margin-bottom:6px;color:var(--theme-heading);font-size:12px;font-weight:700}
