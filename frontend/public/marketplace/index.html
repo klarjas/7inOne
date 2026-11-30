@@ -78,73 +78,8 @@
       document.documentElement.dataset.initialListingId = listingId;
       document.documentElement.dataset.initialStoreId = storeId;
       document.documentElement.dataset.initialCategory = categoryId;
-      document.documentElement.classList.add('route-restoring');
-      // Fail open if the application bundle is delayed or fails to initialize.
-      window.__7inoneRouteRestoreSafetyTimer = window.setTimeout(function () {
-        document.documentElement.classList.remove('route-restoring');
-      }, 8000);
     })();
   </script>
-  <style>
-    html.route-restoring,
-    html.route-restoring body {
-      background: var(--theme-loading-background);
-      margin: 0;
-    }
-
-    html.route-restoring .view,
-    html.route-restoring footer,
-    html.route-restoring .mobile-market-nav {
-      display: none;
-    }
-
-    html.route-restoring body::before {
-      content: "";
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 80px;
-      height: 80px;
-      margin: -40px 0 0 -40px;
-      padding: 10px;
-      box-sizing: border-box;
-      border-radius: 50%;
-      background: repeating-conic-gradient(
-        #0000 0 5%,
-        var(--theme-accent-strong) 10%,
-        var(--theme-accent) 16%,
-        #0000 22% 50%
-      );
-      -webkit-mask: conic-gradient(#000 0 0) content-box exclude, conic-gradient(#000 0 0);
-      mask: conic-gradient(#000 0 0) content-box exclude, conic-gradient(#000 0 0);
-      filter: blur(8px);
-      z-index: 99999;
-      pointer-events: none;
-      animation: l2 1.5s linear infinite;
-    }
-
-    html.route-restoring body::after {
-      content: "កំពុងផ្ទុកទំនិញ...";
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      margin-top: 45px;
-      transform: translateX(-50%);
-      color: var(--theme-loading-text);
-      font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      white-space: nowrap;
-      z-index: 99999;
-      pointer-events: none;
-    }
-
-    @keyframes l2 {
-      to {
-        rotate: 1turn;
-      }
-    }
-  </style>
 </head>
 
 <body class="font-khmer">
