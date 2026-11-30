@@ -3454,18 +3454,19 @@ function renderStoreCategoryFilters() {
   return '<div class="storefront-toolbar-chips" id="storeCategoryFilters">' + categoryMarkup + '</div>' + subcategoryMarkup;
 }
 function renderAuroraProductList(products) {
-  if(!products.length) return '<div id="auroraProductList"><div class="storefront-empty"><span>'+ic('package',30)+'</span><strong>មិនមានផលិតផលដែលត្រូវនឹងការស្វែងរកទេ</strong></div></div>';
-  const groups=new Map();
-  products.forEach(p=>{const key=storeCategoryLabel(p.category)+' · '+String(p.subcategory||p.detail_type||'ផ្សេងៗ');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);});
-  return '<div id="auroraProductList">'+Array.from(groups.entries()).map(entry=>{
-    const group=entry[0],items=entry[1];
-    return '<section class="aurora-list-group"><h3>'+esc(group)+' <span>'+items.length+' មុខ</span></h3><div class="aurora-list-items">'+items.map(p=>{
-      const img=(p.product_images||[]).filter(x=>x.image_url).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0))[0]?.image_url||'';
-      const specs=productCardSpecs(p).map(x=>'<span><b>'+esc(x[0])+':</b> '+esc(x[1])+'</span>').join('');
-      const stock=Number(p.stock||0);
-      return '<article class="aurora-product-row" '+(isAdmin()?'data-aurora-edit="'+esc(p.id)+'"':'data-action="view" data-id="'+esc(p.id)+'"')+' tabindex="0" role="button"><div class="aurora-product-thumb">'+(img?'<img src="'+esc(img)+'" alt="">':ic('image',24))+'</div><div class="aurora-product-info"><strong>'+esc(p.title||'')+'</strong><div class="aurora-product-specs">'+specs+'</div></div><div class="aurora-product-side"><strong>'+money(p.display_price??p.price)+'</strong><span class="'+(stock?'is-in-stock':'is-out-stock')+'">'+(stock?'ស្តុក '+stock:'អស់ស្តុក')+'</span>'+(isAdmin()?'<button type="button" class="aurora-edit-button" data-aurora-edit="'+esc(p.id)+'">'+ic('pencil',14)+' កែប្រែ</button>':'')+'</div></article>';
-    }).join('')+'</div></section>';
-  }).join('')+'</div>';
+  if (!products.length) return '<div class="storefront-empty"><span>'+ic('package',30)+'</span><strong>មិនមានផលិតផលដែលត្រូវនឹងការស្វែងរកទេ</strong></div>';
+  return '<div id="storeProductGrid">' + products.map((p, index) => {
+    const stock = Math.max(0, Number(p.stock || 0));
+    const stockMarkup = '<p class="aurora-product-stock ' + (stock ? 'is-in-stock' : 'is-out-stock') + '">' +
+      (stock ? 'ស្តុក ' + stock : 'អស់ស្តុក') + '</p>';
+    const editMarkup = isAdmin()
+      ? '<button type="button" class="aurora-edit-button" data-aurora-edit="' + esc(p.id) + '">' + ic('pencil',12) + ' កែប្រែ</button>'
+      : '';
+    return productCard(p, index).replace(
+      '      <div class="sh">',
+      '      ' + stockMarkup + editMarkup + '\n      <div class="sh">'
+    );
+  }).join('') + '</div>';
 }
 function closeAuroraProductEditor(){const modal=$('auroraProductEditModal');if(modal)modal.remove();syncBodyScrollLock();}
 function openAuroraProductEditor(productId){
@@ -3630,7 +3631,7 @@ function updateStorefrontProductResults() {
   const visible = state.currentStoreProducts.filter(storeProductMatchesFilters);
   const aurora = isAuroraStorefront();
   if (aurora) {
-    const current = section.querySelector('#auroraProductList');
+    const current = section.querySelector('#storeProductGrid, .storefront-empty');
     const markup = renderAuroraProductList(visible);
     if (current) current.outerHTML = markup; else section.insertAdjacentHTML('beforeend', markup);
   } else {
