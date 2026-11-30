@@ -2091,8 +2091,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #view-product .product-reviews{border:1px solid var(--theme-border);border-radius:22px;background:var(--theme-surface);color:var(--theme-text);box-shadow:none}
 #view-product .product-section-heading h2{color:#FFFFFF;font-size:26px}
 #view-product .product-section-heading p{color:var(--muted)}
-#view-product .product-related-grid{display:flex;overflow-x:auto;gap:16px;padding:4px 2px 16px;scroll-snap-type:x mandatory}
-#view-product .product-related-grid>.cd{flex:0 0 min(220px,42vw);scroll-snap-align:start}
+/* Product detail recommendations use the same full-width responsive grid as the home listing. */
+#view-product .product-related-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));min-width:0;overflow:visible;gap:16px;padding:4px 2px 16px;margin-top:17px}
+#view-product .product-related-grid>.cd{width:100%;min-width:0;flex:none}
+@media(max-width:1359px){#view-product .product-related-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1023px){#view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#view-product .product-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+/* Keep the Save bookmark identical on product cards and the detail gallery. */
+.cd .hv.heart,.product-gallery-save{color:var(--theme-muted);background:var(--theme-surface-raised);border:1px solid var(--theme-border)}
+.cd .hv.heart.saved,.product-gallery-save.is-saved,.product-gallery-save.saved{color:var(--theme-accent-strong);background:var(--theme-accent-soft)}
+.cd .hv.heart.saved svg,.product-gallery-save.is-saved svg,.product-gallery-save.saved svg{fill:currentColor;stroke:currentColor}
 #view-product .product-lightbox{backdrop-filter:blur(12px)}
 /* Store and account */
 #view-store>.shell,#view-profile>.shell{width:min(1200px,calc(100% - 40px))}
