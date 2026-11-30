@@ -5143,7 +5143,7 @@ function renderSellerProductList() {
       <div class="seller-product-metrics"><span>${Number(p.stock || 0)} ស្តុក</span><span>${Number(p.view_count || 0)} Views</span></div>
       <div class="seller-product-validity">${(() => { const expiry = auroraProductExpiry(p); const started = p.renewed_at || p.created_at; const startDate = started ? new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(started)) : '—'; return '<span class="seller-status-badge is-active">' + esc(p.status) + '</span><small>ចាប់ផ្តើម៖ ' + esc(startDate) + '</small><small>ផុតកំណត់៖ ' + esc(expiry.date) + '</small><small class="' + (expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-expired' : 'is-valid') + '">' + esc(expiry.label) + '</small>'; })()}</div>
       <div class="seller-product-actions">
-        ${(() => { const expiry = auroraProductExpiry(p); return expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button">↻ Renew · ៧ ថ្ងៃ</button>' : ''; })()}
+        ${(() => { const expiry = auroraProductExpiry(p); return expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ Renew · ៧ ថ្ងៃ</button>' : ''; })()}
         <button type="button" data-seller-action="edit" data-id="${esc(p.id)}" class="seller-action-button">${ic('edit', 13)} កែប្រែ</button>
         <button type="button" data-seller-action="delete" data-id="${esc(p.id)}" class="seller-action-button is-delete">${ic('trash', 13)} លុប</button>
       </div>
