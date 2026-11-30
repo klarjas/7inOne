@@ -31,8 +31,13 @@ const nextConfig = {
         headers: revalidateHeaders,
       },
       {
-        source: '/marketplace/:path(index.html|style.css|tailwind.css|app.js|i18n.js)',
+        source: '/marketplace/:path(index.html|style.css|tailwind.css|app.js|i18n.js|theme.css|category-page.css|mobile-responsive.css|manifest.webmanifest|offline.html)',
         headers: revalidateHeaders,
+      },
+      {
+        // The service worker must always be re-checked so new deploys activate.
+        source: '/marketplace/sw.js',
+        headers: [...revalidateHeaders, { key: 'Service-Worker-Allowed', value: '/marketplace/' }],
       },
     ];
   },

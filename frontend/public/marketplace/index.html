@@ -2,8 +2,15 @@
 <html lang="km">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1B2838" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="7inOne" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script>
     (function () {
       try {
@@ -178,6 +185,7 @@
             <button class="menu-action" data-action="seller-dashboard"><span id="menuStoreIcon"></span><span data-i18n="គ្រប់គ្រងហាង">គ្រប់គ្រងហាង</span></button>
             <button class="menu-action" data-action="admin"><span id="menuAdminIcon"></span><span data-i18n="ផ្ទាំងគ្រប់គ្រង">ផ្ទាំងគ្រប់គ្រង</span></button>
             <button class="menu-action" data-action="saved"><span id="menuSaveIcon"></span><span data-i18n="ទំនិញដែលបានរក្សាទុក">ទំនិញដែលបានរក្សាទុក</span></button>
+            <button class="menu-action" type="button" data-install-app hidden><span data-icon="phone" data-icon-size="15"></span><span>ដំឡើងកម្មវិធី</span></button>
             <button class="menu-action" data-action="login"><span id="menuLoginIcon"></span><span data-i18n="ចូល / ប្តូរគណនី">ចូល / ប្តូរគណនី</span></button>
           </div>
         </div>
@@ -432,6 +440,7 @@
             <div class="acc-nav-divider" role="separator"></div>
             <button type="button" class="acc-nav-item" data-open-profile-modal="telegramSecurityModal"><span class="acc-nav-icon" data-icon="shield" data-icon-size="17"></span><span class="acc-nav-label">សុវត្ថិភាព</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item" data-open-profile-modal="profileInfoModal"><span class="acc-nav-icon" data-icon="user" data-icon-size="17"></span><span class="acc-nav-label">ព័ត៌មានផ្ទាល់ខ្លួន</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
+            <button type="button" class="acc-nav-item" data-install-app hidden><span class="acc-nav-icon" data-icon="phone" data-icon-size="17"></span><span class="acc-nav-label">ដំឡើងកម្មវិធី</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item acc-nav-logout" data-action="logout"><span class="acc-nav-icon" data-icon="logout" data-icon-size="17"></span><span class="acc-nav-label">ចាកចេញ</span></button>
           </aside>
 

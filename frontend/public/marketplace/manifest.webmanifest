@@ -1,0 +1,56 @@
+{
+  "id": "/marketplace/",
+  "name": "7inOne — ផ្សារទិញលក់អនឡាញ",
+  "short_name": "7inOne",
+  "description": "ផ្សារទិញលក់អនឡាញនៅកម្ពុជា៖ ទំនិញ ការងារ និងអចលនទ្រព្យ",
+  "lang": "km",
+  "dir": "ltr",
+  "start_url": "/marketplace/index.html#home",
+  "scope": "/marketplace/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#101822",
+  "theme_color": "#171A21",
+  "categories": [
+    "shopping",
+    "business",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "គណនីរបស់ខ្ញុំ",
+      "short_name": "គណនី",
+      "url": "/marketplace/index.html#profile",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
