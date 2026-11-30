@@ -4934,6 +4934,17 @@ async function renderSupplierUpdateReviews() {
   }
 }
 
+function auroraProductExpiry(product) {
+  const source = product?.renewed_at || product?.created_at;
+  const baseTime = Date.parse(source || '');
+  if (!Number.isFinite(baseTime)) return { label: 'មិនមានទិន្នន័យថ្ងៃចុះផ្សាយ', date: '—', daysLeft: null, canRenew: false };
+  const expiresAt = baseTime + 7 * 24 * 60 * 60 * 1000;
+  const daysLeft = Math.ceil((expiresAt - Date.now()) / (24 * 60 * 60 * 1000));
+  const date = new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(expiresAt));
+  const label = daysLeft < 0 ? 'ផុតកំណត់' : daysLeft === 0 ? 'ផុតកំណត់ថ្ងៃនេះ' : 'នៅសល់ ' + daysLeft + ' ថ្ងៃ';
+  return { label, date, daysLeft, canRenew: product?.status === 'active' && Date.now() - baseTime <= 14 * 24 * 60 * 60 * 1000 };
+}
+
 let adminAuroraTab = 'published';
 const adminAuroraPages = { published: 1, scanned: 1 };
 
@@ -4971,7 +4982,7 @@ async function renderAdminSupplierProducts() {
           (adminAuroraTab === 'scanned' ? '<label class="admin-aurora-select" aria-label="ជ្រើសរើស '+esc(p.title||'ផលិតផល')+'"><input type="checkbox" data-aurora-product-select="'+esc(p.id)+'"></label>' : '')+
           '<div class="admin-aurora-thumb">'+(image?'<img src="'+esc(image)+'" alt="">':ic('image',24))+'</div>'+
           '<div class="admin-aurora-info"><strong>'+esc(p.title||'')+'</strong><span>'+esc(p.category==='computers'?'Computer':p.category||'Computer')+' · '+esc(p.listing_details?.detail_type||'Laptop')+' · '+esc(p.supplier_source?.supplier_product_code||'គ្មាន Product Code')+'</span></div>'+
-          '<div class="admin-aurora-meta"><strong>'+money(p.price)+'</strong><span>'+(Number(p.stock)>0?'មានលក់':'អស់ស្តុក')+'</span><small class="admin-aurora-status is-'+esc(p.status||'pending')+'">'+esc(labels[p.status]||p.status||'—')+'</small></div>'+
+          '<div class="admin-aurora-meta"><strong>'+money(p.price)+'</strong><span>'+(Number(p.stock)>0?'មានលក់':'អស់ស្តុក')+'</span><small class="admin-aurora-status is-'+esc(p.status||'pending')+'">'+esc(labels[p.status]||p.status||'—')+'</small>'+(p.status==='active'?'<small>ផុតកំណត់៖ '+esc(auroraProductExpiry(p).date)+' · '+esc(auroraProductExpiry(p).label)+'</small>':'')+'</div>'+
           '<div class="admin-aurora-actions"><button type="button" class="admin-aurora-edit" data-admin-aurora-edit="'+esc(p.id)+'">'+ic('pencil',14)+' កែប្រែ</button><button type="button" class="admin-aurora-delete" data-admin-aurora-delete="'+esc(p.id)+'" aria-label="លុបផលិតផល">'+ic('trash-2',14)+' លុប</button></div></article>';
       }).join('')+'</div>' : '<div class="admin-aurora-empty">'+(adminAuroraTab==='published'?'មិនទាន់មានផលិតផលដែលបានផុសទេ។':'មិនមានផលិតផលទើបស្កេនរង់ចាំ Admin ទេ។')+'</div>')+
       (pageCount>1 ? '<nav class="admin-aurora-pagination" aria-label="ទំព័រផលិតផល"><span>ទំព័រ '+page+' / '+pageCount+'</span><div><button type="button" data-aurora-page="'+(page-1)+'" '+(page<=1?'disabled':'')+'>Previous</button><button type="button" data-aurora-page="'+(page+1)+'" '+(page>=pageCount?'disabled':'')+'>Next</button></div></nav>' : '');
@@ -5018,6 +5029,7 @@ function openAdminAuroraProductEditor(productId) {
     '<div class="admin-aurora-form-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+Number(p.price||0)+'"></label><label>ស្តុក<input class="field" name="stock" type="number" min="0" step="1" required value="'+Number(p.stock||0)+'"></label>'+
     '<label>Category<select class="field" name="category">'+categoryOptions+'</select></label><label>Subcategory<input class="field" name="subcategory" value="'+esc(details.subcategory||'laptop')+'"></label><label>ប្រភេទលម្អិត<input class="field" name="detail_type" value="'+esc(details.detail_type||'Laptop')+'"></label></div>'+
     '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(p.description||'')+'</textarea></label><label>ស្ថានភាពលក់<select class="field" name="status">'+statusOptions+'</select></label></section>'+
+    (p.status==='active'?(()=>{const expiry=auroraProductExpiry(p);const started=p.renewed_at||p.created_at;return '<section class="admin-aurora-form-section"><h3>កាលកំណត់ការផ្សាយ</h3><div class="admin-aurora-expiry-info"><p>ថ្ងៃចាប់ផ្តើម៖ <strong>'+esc(started?new Intl.DateTimeFormat('km-KH',{dateStyle:'medium',timeZone:'Asia/Phnom_Penh'}).format(new Date(started)):'—')+'</strong></p><p>ថ្ងៃផុតកំណត់៖ <strong>'+esc(expiry.date)+'</strong></p><p>'+esc(expiry.label)+'</p><button type="button" data-admin-product-renew '+(expiry.canRenew?'':'disabled')+'>↻ Renew · បន្ត ៧ ថ្ងៃ</button>'+(expiry.canRenew?'':'<small>មិនអាច Renew បានទេ ព្រោះផលិតផលលើសរយៈពេល ១៤ ថ្ងៃ ឬមិនស្ថិតក្នុងស្ថានភាព Active។</small>')+'</div></section>';})():'')+
     '<section class="admin-aurora-form-section"><h3>លក្ខណៈបច្ចេកទេស</h3><div class="admin-aurora-form-grid">'+
     '<label>CPU<input class="field" name="cpu_model" value="'+esc(specs.cpu_model||specs.processor||'')+'"></label><label>RAM<input class="field" name="ram_type_capacity" value="'+esc(specs.ram_type_capacity||specs.ram||'')+'"></label>'+
     '<label>Storage<input class="field" name="storage_type_capacity" value="'+esc(specs.storage_type_capacity||specs.storage||specs.ssd||'')+'"></label><label>Display<input class="field" name="screen_size" value="'+esc(specs.screen_size||specs.display||'')+'"></label><label>GPU<input class="field" name="gpu_model_vram" value="'+esc(specs.gpu_model_vram||specs.gpu||'')+'"></label></div></section>'+
@@ -5037,6 +5049,16 @@ function openAdminAuroraProductEditor(productId) {
 
   modal.addEventListener('click',async event=>{
     if(event.target===modal||event.target.closest('[data-admin-aurora-close]')){closeAdminAuroraProductEditor();return;}
+    const renewButton=event.target.closest('[data-admin-product-renew]');
+    if(renewButton){
+      renewButton.disabled=true;renewButton.textContent='កំពុងបន្តកាលកំណត់...';
+      try{
+        await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify({renew:true})});
+        toast('បាន Renew ផលិតផល និងបន្តការផ្សាយ ៧ ថ្ងៃទៀត។');
+        closeAdminAuroraProductEditor();await renderAdminSupplierProducts();
+      }catch(error){toast(error.message||'មិនអាច Renew ផលិតផលបានទេ។','error');renewButton.disabled=false;renewButton.textContent='↻ Renew · បន្ត ៧ ថ្ងៃ';}
+      return;
+    }
     const syncButton=event.target.closest('[data-admin-sync-images]');
     if(syncButton){
       syncButton.disabled=true;syncButton.textContent='កំពុងទាញរូប និង Upload ទៅ Telegram...';
