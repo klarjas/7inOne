@@ -736,7 +736,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ផុសរូបភាព": { 'zh-CN': "发布图片", en: "Post an image" },
   "ប្រើរួច": { 'zh-CN': "二手", en: "Used" },
   "ប្រកាសថ្មីៗទាំងអស់": { 'zh-CN': "所有最新帖子", en: "All recent posts" },
-  "7inOne — ផ្សារទិញលក់អនឡាញនៅកម្ពុជា": { km: "7inOne — Cambodia Online Marketplace", en: "7inOne — 柬埔寨在线交易市场", 'zh-CN': undefined },
+  "7inOne — ផ្សារទិញលក់អនឡាញនៅកម្ពុជា": { km: "7inOne — ផ្សារទិញលក់អនឡាញនៅកម្ពុជា", en: "7inOne — Cambodia Online Marketplace", 'zh-CN': "7inOne — 柬埔寨在线交易市场" },
   "ពណ៌ស្រស់": { km: "ពណ៌ស្រស់", en: "Colorful", 'zh-CN': "彩色模式" },
   "Favorite Deals": { km: "ការផ្តល់ជូនដែលអ្នកចូលចិត្ត", en: "Favorite Deals", 'zh-CN': "精选优惠" },
   "Brand Store": { km: "ហាងម៉ាកផ្លូវការ", en: "Brand Store", 'zh-CN': "品牌店铺" },
