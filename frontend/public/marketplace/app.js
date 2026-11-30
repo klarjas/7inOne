@@ -883,10 +883,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 function marketplaceUiText(value) {
   const source = String(value ?? '');
   const locale = window.SiteI18n?.locale || 'km';
-  if (locale === 'km') return MARKETPLACE_UI_MESSAGES[source]?.km || source;
-  if (MARKETPLACE_UI_MESSAGES[source]?.[locale]) return MARKETPLACE_UI_MESSAGES[source][locale];
-  const prefix = Object.keys(MARKETPLACE_UI_MESSAGES).find(key => key.endsWith('： ') && source.startsWith(key));
-  return prefix ? MARKETPLACE_UI_MESSAGES[prefix][locale] + source.slice(prefix.length) : source;
+  return marketplaceUiTextForLocale(source, locale);
 }
 
 /* --------------------------------------------------------------------------
@@ -1157,9 +1154,14 @@ function applyMarketplaceDynamicTranslations(root = document) {
 
 function marketplaceUiTextForLocale(value, locale) {
   const source = String(value ?? '');
-  if (MARKETPLACE_UI_MESSAGES[source]?.[locale]) return MARKETPLACE_UI_MESSAGES[source][locale];
+  const direct = MARKETPLACE_UI_MESSAGES[source]?.[locale];
+  if (typeof direct === 'string' && direct) return direct;
+  try {
+    const registered = window.SiteI18n?.t(source, undefined, locale);
+    if (typeof registered === 'string' && registered) return registered;
+  } catch (_) {}
   const prefix = Object.keys(MARKETPLACE_UI_MESSAGES).find(key => key.endsWith('៖ ') && source.startsWith(key));
-  return prefix ? MARKETPLACE_UI_MESSAGES[prefix][locale] + source.slice(prefix.length) : source;
+  return prefix ? (MARKETPLACE_UI_MESSAGES[prefix][locale] || prefix) + source.slice(prefix.length) : source;
 }
 
 function installMarketplaceDynamicTranslations() {
