@@ -2173,7 +2173,7 @@ function marketplaceCard(item, index) {
 }
 
 function normalizeTaxonomyText(value) {
-  return String(value || '').normalize('NFKC').toLowerCase().replace(/[\\s\\-_./]+/g, ' ').trim();
+  return String(value || '').normalize('NFKC').toLowerCase().replace(/[\s\\-_./]+/g, ' ').trim();
 }
 function inferMarketplaceSubcategory(item) {
   const category = String(item.category || '').trim();
@@ -2225,9 +2225,9 @@ function inferMarketplaceSubcategory(item) {
   // Use conservative title/description clues only when the detailed type is missing.
   if (!detail) {
     const titleRules = {
-      computers: [[/\\b(laptop|notebook|chromebook)\\b|កុំព្យូទ័រយួរដៃ/,0],[/\\b(desktop|tower pc)\\b/,1],[/all in one|\\baio\\b/,2],[/\\bmonitor\\b/,3],[/\\b(cpu|ram|gpu|vga|ssd|hdd|motherboard)\\b/,4]],
+      computers: [[/\b(laptop|notebook|chromebook)\b|កុំព្យូទ័រយួរដៃ/,0],[/\b(desktop|tower pc)\b/,1],[/all in one|\baio\b/,2],[/\bmonitor\b/,3],[/\b(cpu|ram|gpu|vga|ssd|hdd|motherboard)\b/,4]],
       computer_accessories: [[/laptop bag|computer bag/,0],[/keyboard/,1],[/mouse/,2],[/charger|adapter/,3],[/cable/,4],[/webcam/,5],[/headphone|speaker/,6]],
-      phones: [[/iphone|smartphone|galaxy|redmi|\\boppo\\b|\\bvivo\\b/,0],[/ipad|tablet/,1],[/laptop|notebook|desktop pc/,2],[/cpu|ram|gpu|ssd|hdd|motherboard/,3],[/phone case|screen protector/,4],[/camera|lens/,5],[/headphone|speaker|earbud/,6],[/playstation|xbox|gaming/,7],[/router|switch/,8],[/printer|scanner/,9],[/software|license/,10]]
+      phones: [[/iphone|smartphone|galaxy|redmi|\boppo\b|\bvivo\b/,0],[/ipad|tablet/,1],[/laptop|notebook|desktop pc/,2],[/cpu|ram|gpu|ssd|hdd|motherboard/,3],[/phone case|screen protector/,4],[/camera|lens/,5],[/headphone|speaker|earbud/,6],[/playstation|xbox|gaming/,7],[/router|switch/,8],[/printer|scanner/,9],[/software|license/,10]]
     };
     for (const [pattern, index] of titleRules[category] || []) {
       if (pattern.test(title)) return options[index]?.value || '';
