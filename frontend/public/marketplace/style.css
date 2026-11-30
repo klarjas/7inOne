@@ -9715,7 +9715,7 @@ body > main,
 
 .floating-post-action {
   position: fixed;
-  right: 22px;
+  right: 24px;
   bottom: 90px;
   z-index: 84;
   display: grid;
