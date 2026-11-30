@@ -2114,7 +2114,7 @@ function productCard(p, index) {
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
       <button class="hv heart ${saved ? 'saved' : ''}" type="button" data-action="save" data-id="${esc(p.id)}" aria-label="រក្សាទុក" aria-pressed="${saved ? 'true' : 'false'}">
-        ${ic('bookmark', 17)}
+        ${ic('bookmark', 18)}
       </button>
     </div>
     <div class="cb">
@@ -3671,51 +3671,58 @@ function handleStorefrontAction(event) {
    10. Profile, Orders & Saved Items
    -------------------------------------------------------------------------- */
 
-function syncProductDetailSaveButtons(productId, isSaved) {
-  const root = $('productDetail');
-  if (!root || String(state.currentProduct?.id || '') !== String(productId)) return;
-  root.querySelectorAll('[data-product-action="save"]').forEach(node => {
+function syncProductSaveButtons(productId, isSaved) {
+  const id = String(productId || '');
+  const currentDetailId = String(state.currentProduct?.id || '');
+  document.querySelectorAll('[data-action="save"][data-id], [data-product-action="save"]').forEach(node => {
+    const nodeId = String(node.dataset.id || (node.hasAttribute('data-product-action') ? currentDetailId : ''));
+    if (nodeId !== id) return;
     node.classList.toggle('is-saved', Boolean(isSaved));
     node.classList.toggle('saved', Boolean(isSaved));
     node.setAttribute('aria-pressed', String(Boolean(isSaved)));
+    node.setAttribute('aria-label', isSaved ? 'ដកចេញពីទំនិញដែលបានរក្សាទុក' : 'រក្សាទុក');
+    node.setAttribute('title', isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក');
     const label = node.querySelector('span');
     if (label) label.textContent = isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក';
-    if (node.classList.contains('product-gallery-save')) {
-      node.setAttribute('aria-label', isSaved ? 'ដកចេញពីទំនិញដែលបានរក្សាទុក' : 'រក្សាទុករូបភាព');
-      node.setAttribute('title', isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក');
-    }
   });
+}
+
+function syncProductDetailSaveButtons(productId, isSaved) {
+  syncProductSaveButtons(productId, isSaved);
 }
 
 async function saveAction(productId, button) {
   const id = String(productId || '').trim();
   if (!id || !requireLogin()) return false;
+  state.savingProductIds ||= new Set();
+  if (state.savingProductIds.has(id)) return state.savedIds.has(id);
   const wasSaved = [...state.savedIds].some(value => String(value) === id);
-  const detailRoot = $('productDetail');
-  const detailButtons = detailRoot && String(state.currentProduct?.id || '') === id
-    ? [...detailRoot.querySelectorAll('[data-product-action="save"]')]
-    : [];
-  if (button) button.disabled = true;
-  detailButtons.forEach(node => { node.disabled = true; });
+  const isSaved = !wasSaved;
+  const matchingButtons = [...document.querySelectorAll('[data-action="save"][data-id], [data-product-action="save"]')]
+    .filter(node => String(node.dataset.id || (node.hasAttribute('data-product-action') ? state.currentProduct?.id || '' : '')) === id);
+  state.savingProductIds.add(id);
+
+  // Optimistically update every instance of this product so the icon responds immediately.
+  if (isSaved) state.savedIds.add(id);
+  else state.savedIds = new Set([...state.savedIds].filter(value => String(value) !== id));
+  syncProductSaveButtons(id, isSaved);
+  matchingButtons.forEach(node => { node.disabled = true; });
+
   try {
-    if (wasSaved) {
-      await api('/api/saved/' + encodeURIComponent(id), { method: 'DELETE' });
-      state.savedIds = new Set([...state.savedIds].filter(value => String(value) !== id));
-      syncProductDetailSaveButtons(id, false);
-      toast('បានដកចេញពីទំនិញដែលបានរក្សាទុក។');
-      return false;
-    }
-    await api('/api/saved/' + encodeURIComponent(id), { method: 'POST' });
-    state.savedIds.add(id);
-    syncProductDetailSaveButtons(id, true);
-    toast('បានរក្សាទុកទំនិញ!');
-    return true;
+    await api('/api/saved/' + encodeURIComponent(id), { method: isSaved ? 'POST' : 'DELETE' });
+    toast(isSaved ? 'បានរក្សាទុកទំនិញ!' : 'បានដកចេញពីទំនិញដែលបានរក្សាទុក។');
+    return isSaved;
   } catch (error) {
+    // Roll back the optimistic state if the server rejects the request.
+    if (wasSaved) state.savedIds.add(id);
+    else state.savedIds = new Set([...state.savedIds].filter(value => String(value) !== id));
+    syncProductSaveButtons(id, wasSaved);
     toast(error.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
     throw error;
   } finally {
-    if (button) button.disabled = false;
-    detailButtons.forEach(node => { node.disabled = false; });
+    state.savingProductIds.delete(id);
+    matchingButtons.forEach(node => { node.disabled = false; });
+    if (button && !matchingButtons.includes(button)) button.disabled = false;
   }
 }
 async function loadSaved() {
