@@ -2400,7 +2400,7 @@ async function loadProducts() {
 
   // Restore a fresh matching cache before deciding which loading state to show.
   let hasFreshCachedProducts = false;
-  if (isInitialRefreshLoad) {
+  if (!state.products.length) {
     try {
       const cached = JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
       if (
@@ -2442,6 +2442,13 @@ async function loadProducts() {
         ensureCurrentRequest();
         const rows = Array.isArray(page.data) ? page.data : [];
         loadedListings.push(...rows);
+
+        // Reveal each completed page immediately instead of waiting for every page.
+        if (rows.length) {
+          state.products = loadedListings;
+          renderProducts();
+          syncHomeHeroImagesFromProducts();
+        }
         if (rows.length < pageSize) break;
       }
     } else {
@@ -2469,6 +2476,12 @@ async function loadProducts() {
   } catch (error) {
     if (requestId !== state.productsRequestId || error?.code === 'REQUEST_SUPERSEDED') {
       console.debug('Marketplace listings request superseded:', requestId);
+    } else if (loadedListings.length > 0) {
+      // Keep already-rendered products visible if a later page fails.
+      state.products = loadedListings;
+      renderProducts();
+      syncHomeHeroImagesFromProducts();
+      console.warn('Marketplace listings partially loaded:', error);
     } else {
       hasError = true;
       if (typeof state.productsEmptyHomeOriginal !== 'string') {
