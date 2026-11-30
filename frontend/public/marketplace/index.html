@@ -78,6 +78,10 @@
       document.documentElement.dataset.initialStoreId = storeId;
       document.documentElement.dataset.initialCategory = categoryId;
       document.documentElement.classList.add('route-restoring');
+      // Fail open if the application bundle is delayed or fails to initialize.
+      window.__7inoneRouteRestoreSafetyTimer = window.setTimeout(function () {
+        document.documentElement.classList.remove('route-restoring');
+      }, 8000);
     })();
   </script>
   <style>
@@ -93,7 +97,7 @@
       display: none;
     }
 
-    html.route-restoring:not(.document-refresh) body::before {
+    html.route-restoring body::before {
       content: "";
       position: fixed;
       top: 50%;
@@ -118,7 +122,7 @@
       animation: l2 1.5s linear infinite;
     }
 
-    html.route-restoring:not(.document-refresh) body::after {
+    html.route-restoring body::after {
       content: "កំពុងផ្ទុកទំនិញ...";
       position: fixed;
       top: 50%;
