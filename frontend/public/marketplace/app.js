@@ -3082,10 +3082,10 @@ function renderProductDetail(options = {}) {
             </div>
             <button type="button" class="product-store-button" data-product-action="store">${ic('store', 15)} មើលហាង</button>
           </div>
-          <div class="product-seller-metrics">
-            <div><b>${Number(v.active_listings || 0)}</b><small>ទំនិញលក់</small></div>
-            <div><b>${Number(v.total_views || 0).toLocaleString()}</b><small>អ្នកមើលហាង</small></div>
-            <div><b>${reviewTotal}</b><small>ការវាយតម្លៃ</small></div>
+          <div class="product-seller-metrics" aria-label="ស្ថិតិហាង">
+            <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('package', 12)}</span><b>${Number(v.active_listings || 0)}</b><small>ទំនិញ</small></div>
+            <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('eye', 12)}</span><b>${Number(v.total_views || 0).toLocaleString()}</b><small>អ្នកមើល</small></div>
+            <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('star', 12)}</span><b>${reviewTotal}</b><small>វាយតម្លៃ</small></div>
           </div>
         </section>
 
