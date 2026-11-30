@@ -9862,3 +9862,23 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):disabled {
 .cd .cd-description .cd-caption-line{
   display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
 }
+
+/* Account page: same full-width frame and card radius as home, store, product and seller pages. */
+#view-profile > .shell.account-shell {
+  box-sizing: border-box;
+  width: min(1440px, calc(100% - 32px));
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+#view-profile .account-hero,
+#view-profile .account-panel {
+  border: 1px solid var(--theme-border);
+  border-radius: 16px;
+}
+@media (max-width: 700px) {
+  #view-profile > .shell.account-shell { width: calc(100% - 26px); max-width: none; }
+}
+@media (max-width: 380px) {
+  #view-profile > .shell.account-shell { width: calc(100% - 16px); }
+}
