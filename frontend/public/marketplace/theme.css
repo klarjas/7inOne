@@ -35,16 +35,17 @@ html[data-theme="colorful"] {
   --theme-product-card: #FFFFFF;
   --theme-surface-raised: #F1F3FF;
   --theme-surface-soft: #E9ECFF;
-  --theme-text: #35415C;
-  --theme-heading: #202A45;
-  --theme-muted: #5B6985;
+  /* Stronger navy text keeps Colorful typography crisp on every light surface. */
+  --theme-text: #2C3852;
+  --theme-heading: #17213A;
+  --theme-muted: #4A5875;
   --theme-border: #DFE4F2;
   --theme-accent: #5145E5;
   --theme-accent-strong: #4338CA;
   --theme-brand-mid: #3730A3;
   --theme-accent-soft: rgba(81,69,229,.10);
   --theme-control: #FFFFFF;
-  --theme-control-text: #293550;
+  --theme-control-text: #26334F;
   --theme-shadow: 0 10px 28px rgba(46,56,105,.08);
   --theme-success: #15803D;
   --theme-warning: #92400E;
