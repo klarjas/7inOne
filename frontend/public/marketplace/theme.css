@@ -30,21 +30,21 @@ html[data-theme="dark"] {
 }
 html[data-theme="colorful"] {
   color-scheme: light;
-  --theme-page: #F6F7FC;
+  --theme-page: #F5F8FF;
   --theme-header: #FFFFFF;
   --theme-surface: #FFFFFF;
   --theme-product-card: #FFFFFF;
-  --theme-surface-raised: #F1F3FF;
-  --theme-surface-soft: #E9ECFF;
+  --theme-surface-raised: #EFF6FF;
+  --theme-surface-soft: #DBEAFE;
   /* Stronger navy text keeps Colorful typography crisp on every light surface. */
   --theme-text: #2C3852;
   --theme-heading: #17213A;
   --theme-muted: #4A5875;
-  --theme-border: #DFE4F2;
-  --theme-accent: #5145E5;
-  --theme-accent-strong: #4338CA;
-  --theme-brand-mid: #3730A3;
-  --theme-accent-soft: rgba(81,69,229,.10);
+  --theme-border: #DCE6F5;
+  --theme-accent: #2563EB;
+  --theme-accent-strong: #1D4ED8;
+  --theme-brand-mid: #1E40AF;
+  --theme-accent-soft: rgba(37,99,235,.10);
   --theme-control: #FFFFFF;
   --theme-control-text: #26334F;
   --theme-shadow: 0 10px 28px rgba(46,56,105,.08);
@@ -395,7 +395,7 @@ html[data-theme="dark"] {
   --theme-layout-shell: transparent;
 }
 html[data-theme="colorful"] {
-  --theme-layout-shell: #EEF1FF;
+  --theme-layout-shell: #EFF6FF;
 }
 html[data-theme] #view-home .home-layout-shell,
 html[data-theme] #view-home .amazon-store-body,
@@ -502,7 +502,7 @@ html[data-theme="dark"] {
   --theme-product-section: transparent;
 }
 html[data-theme="colorful"] {
-  --theme-product-section: #EEF1FF;
+  --theme-product-section: #EFF6FF;
 }
 html[data-theme] #view-home .home-main-content,
 html[data-theme] #view-home #productGrid,
@@ -860,7 +860,7 @@ html[data-theme="colorful"] #view-home #productGrid .cd {
 html[data-theme="colorful"] .product-card:hover,
 html[data-theme="colorful"] .cd:hover {
   border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-border));
-  box-shadow: 0 14px 30px rgba(72,67,160,.11);
+  box-shadow: 0 14px 30px rgba(37,99,235,.11);
 }
 html[data-theme="colorful"] .product-card .text-indigo-500,
 html[data-theme="colorful"] .product-card .text-emerald-600,
@@ -2134,4 +2134,41 @@ html[data-theme="colorful"] .seller-product-price,
 html[data-theme="colorful"] .product-price-card strong,
 html[data-theme="colorful"] #view-product .product-facts-price {
   color: var(--theme-product-price);
+}
+
+
+/* Colorful theme: replace remaining legacy purple accents with blue. */
+html[data-theme="colorful"] .cat-pill.active {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1D4ED8;
+  box-shadow: 0 3px 12px rgba(37,99,235,.08);
+}
+html[data-theme="colorful"] .cat-pill:hover,
+html[data-theme="colorful"] .account-shortcut:hover {
+  border-color: #93C5FD;
+  color: #1D4ED8;
+}
+html[data-theme="colorful"] .maintenance-overlay {
+  background:
+    radial-gradient(circle at 18% 16%,rgba(59,130,246,.32),transparent 34%),
+    radial-gradient(circle at 85% 82%,rgba(34,211,238,.18),transparent 30%),
+    linear-gradient(135deg,#111827 0%,#123B70 52%,#0F172A 100%);
+}
+html[data-theme="colorful"] .maintenance-gear-wrap { color: #BFDBFE; }
+html[data-theme="colorful"] .maintenance-eyebrow { color: #93C5FD; }
+html[data-theme="colorful"] .maintenance-english { color: #BFDBFE; }
+html[data-theme="colorful"] .maintenance-progress span {
+  background: linear-gradient(90deg,#60A5FA,#22D3EE);
+}
+html[data-theme="colorful"] .maintenance-admin-pill {
+  border-color: #BFDBFE;
+  background: rgba(239,246,255,.94);
+  color: #1D4ED8;
+}
+html[data-theme="colorful"] .maintenance-switch:checked { background: #2563EB; }
+html[data-theme="colorful"] .support-chat-bubble.user { background: #1E40AF; }
+html[data-theme="colorful"] .admin-chat-item.active {
+  border-color: #60A5FA;
+  background: #EFF6FF;
 }
