@@ -1385,11 +1385,6 @@ function showView(name, options = {}) {
   document.querySelectorAll('#mobileMarketNav [data-view]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
-  document.querySelectorAll('#headerPrimaryNav [data-view]').forEach((btn) => {
-    if (btn.dataset.view === name) btn.setAttribute('aria-current', 'page');
-    else btn.removeAttribute('aria-current');
-  });
-
   document.documentElement.dataset.initialView = name;
   const routeHash = name === 'category'
     ? categoryRoute(state.activeCategory, state.activeSubcategory)
@@ -2265,12 +2260,6 @@ function setSelectedMarketplaceCard(type, id) {
   });
 }
 
-function mountProductDetailPage() {
-  const mount = $('productDetailPageMount');
-  const detail = $('productDetail');
-  if (mount && detail && detail.parentElement !== mount) mount.appendChild(detail);
-}
-
 async function loadProducts() {
   const grid = $('productGrid');
   const emptyHome = $('emptyHome');
@@ -2658,7 +2647,6 @@ async function openMarketplaceListing(type, id, options = {}) {
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
 
-  mountProductDetailPage();
   await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
   if (!isCurrent()) return false;
   if (!cachedItem) renderProductDetailSkeleton();
@@ -2725,7 +2713,6 @@ async function openProduct(id, options = {}) {
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
 
-  mountProductDetailPage();
   await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
   if (!isCurrent()) return false;
   renderProductDetailSkeleton();
@@ -2890,35 +2877,6 @@ function detailBottomActions(item) {
   return `<div class="detail-bottom-actions"><button type="button" data-detail-action="save">${ic('bookmark',16)} <span>រក្សាទុក</span></button><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>`;
 }
 
-function populateDetailsPopover(root) {
-  // Product details now stay inside the right-side workspace; no floating popup.
-  if (!root) return;
-  closeDetailsPopover();
-  root.querySelectorAll('[data-open-details-popover]').forEach(button => button.remove());
-}
-function syncDetailsPopoverTriggers(isOpen) {
-  document.querySelectorAll('[data-open-details-popover]').forEach(button => {
-    button.classList.toggle('is-active', isOpen);
-    button.setAttribute('aria-expanded', String(isOpen));
-  });
-}
-function openDetailsPopover() {
-  const modal = $('detailsPopoverModal'), body = $('detailsPopoverBody');
-  if (!modal || !body?.childElementCount) return;
-  modal.classList.remove('hidden');
-  modal.classList.add('is-open');
-  modal.setAttribute('aria-hidden', 'false');
-  syncDetailsPopoverTriggers(true);
-}
-function closeDetailsPopover() {
-  const modal = $('detailsPopoverModal');
-  if (!modal) return;
-  modal.classList.remove('is-open');
-  modal.classList.add('hidden');
-  modal.setAttribute('aria-hidden', 'true');
-  syncDetailsPopoverTriggers(false);
-}
-
 function renderMarketplaceListingInProductDetail(item, options = {}) {
   const root = $('productDetail');
   if (!root) return;
@@ -2997,7 +2955,6 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
     if (main) main.src = gallery[index];
     root.querySelectorAll('[data-shared-listing-image]').forEach(node => node.classList.toggle('active', node === button));
   }));
-  populateDetailsPopover(root, options);
 }
 
 function renderProductDetail(options = {}) {
@@ -3189,7 +3146,6 @@ function renderProductDetail(options = {}) {
   </div>`, options);
 
   // Populate the adjacent details popup for product listings as well as jobs/properties.
-  populateDetailsPopover(root, options);
 
   const copyProductIdButton = $('productDetail').querySelector('[data-copy-product-code]');
   copyProductIdButton?.addEventListener('click', event => {
@@ -6292,8 +6248,6 @@ function initIcons() {
   $('menuAdminIcon').innerHTML = ic('shield', 15);
   $('menuSaveIcon').innerHTML = ic('bookmark', 15);
   $('menuLoginIcon').innerHTML = ic('logout', 15);
-  if ($('heroShield')) $('heroShield').innerHTML = ic('shield', 15);
-  if ($('heroUsers')) $('heroUsers').innerHTML = ic('users', 15);
   $('emptyIcon').innerHTML = ic('search', 24);
   $('coverCam').innerHTML = ic('camera', 14);
   $('avatarCam').insertAdjacentHTML('afterbegin', ic('camera', 13));
@@ -6521,12 +6475,6 @@ function bindEvents() {
     button.addEventListener('click', () => setListingType(button.dataset.listingType));
   });
   $('homeShortsPopupClose')?.addEventListener('click', closeListingVideoPopup);
-  $('closeDetailsPopover')?.addEventListener('click', closeDetailsPopover);
-  $('detailsPopoverModal')?.addEventListener('click', event => {
-    if (event.target === $('detailsPopoverModal')) closeDetailsPopover();
-  });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDetailsPopover(); });
-
   (() => {
     const dialog = $('homeShortsPopup');
     if (!dialog || dialog.dataset.popupControlsBound) return;
@@ -6841,7 +6789,6 @@ function bindEvents() {
   $('postAdBtn').addEventListener('click', () => { if (requireLogin()) openListingTypeChooser(); });
   $('mobilePostBtn').addEventListener('click', () => $('postAdBtn').click());
   $('mobileMarketPost')?.addEventListener('click', () => $('postAdBtn').click());
-  $('heroPostBtn')?.addEventListener('click', () => $('postAdBtn')?.click());
   document.querySelectorAll('[data-create-kind]').forEach((button) => button.addEventListener('click', () => {
     const kind = button.dataset.createKind;
     closeModal('listingTypeModal');
@@ -7219,7 +7166,6 @@ function bindEvents() {
   document.querySelectorAll('[data-home-side]').forEach((button) => button.addEventListener('click', () => {
     const action = button.dataset.homeSide;
     if (action === 'home') { state.searchTerm = ''; if ($('searchInput')) $('searchInput').value = ''; setCategory('all'); void showView('home'); }
-    else if (action === 'live') void showView('home').then(() => $('homeVendorMediaSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     else if (action === 'saved' || action === 'orders') { if (!requireLogin()) return; state.profileTab = action === 'saved' ? 'saved' : 'history'; void showView('profile').then(() => renderProfileTab()); }
   }));
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
