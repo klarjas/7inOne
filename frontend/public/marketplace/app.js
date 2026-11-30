@@ -1258,6 +1258,16 @@ async function loadIdentity(sessionSnapshot = state.session, revision = state.au
   return res.data;
 }
 
+function withTimeout(promise, timeoutMs, message) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = window.setTimeout(() => reject(new Error(message)), timeoutMs);
+  });
+  return Promise.race([Promise.resolve(promise), timeout]).finally(() => {
+    window.clearTimeout(timeoutId);
+  });
+}
+
 async function refreshSession() {
   if (!state.supabase) {
     state.session = null;
@@ -1268,7 +1278,11 @@ async function refreshSession() {
   }
 
   try {
-    const { data, error } = await state.supabase.auth.getSession();
+    const { data, error } = await withTimeout(
+      state.supabase.auth.getSession(),
+      8000,
+      'Session restoration timed out after 8 seconds'
+    );
     if (error) throw error;
     state.session = data.session || null;
   } catch (error) {
@@ -1281,7 +1295,11 @@ async function refreshSession() {
 
   if (sessionSnapshot) {
     try {
-      await loadIdentity(sessionSnapshot, revision);
+      await withTimeout(
+        loadIdentity(sessionSnapshot, revision),
+        8000,
+        'Profile restoration timed out after 8 seconds'
+      );
     } catch (error) {
       // A profile/API hiccup must not invalidate a valid Supabase login or block the storefront.
       if (revision === state.authRevision &&
@@ -7811,12 +7829,28 @@ async function boot() {
   const initialListingId = document.documentElement.dataset.initialListingId || '';
   const initialStoreId = document.documentElement.dataset.initialStoreId || '';
 
+  // Activate the requested route immediately; data and auth restoration continue in the background.
   void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
+  document.documentElement.classList.remove('route-restoring');
+  if (window.__7inoneRouteRestoreSafetyTimer) {
+    window.clearTimeout(window.__7inoneRouteRestoreSafetyTimer);
+    window.__7inoneRouteRestoreSafetyTimer = null;
+  }
 
   try {
     let cfg = {};
     try {
-      const configResponse = await fetch('/api/config', { cache: 'no-store' });
+      const configController = new AbortController();
+      const configTimeoutId = window.setTimeout(() => configController.abort(), 8000);
+      let configResponse;
+      try {
+        configResponse = await fetch('/api/config', {
+          cache: 'no-store',
+          signal: configController.signal
+        });
+      } finally {
+        window.clearTimeout(configTimeoutId);
+      }
       if (!configResponse.ok) throw new Error(`Config request failed (${configResponse.status})`);
       cfg = await configResponse.json();
       state.maintenanceMode = cfg.maintenanceMode === true;
