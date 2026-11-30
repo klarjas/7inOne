@@ -49,7 +49,8 @@
   function registerRequiredKeys(keys) {
     if (!Array.isArray(keys)) throw new TypeError('Required translation keys must be an array.');
     keys.forEach((key) => {
-      if (typeof key === 'string' && key.trim()) requiredKeys.add(key.trim());
+      // Translation keys are exact source strings; preserve intentional leading/trailing spaces.
+      if (typeof key === 'string' && key.trim()) requiredKeys.add(key);
     });
     return requiredKeys.size;
   }
