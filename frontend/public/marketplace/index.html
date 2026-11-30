@@ -78,6 +78,10 @@
       document.documentElement.dataset.initialStoreId = storeId;
       document.documentElement.dataset.initialCategory = categoryId;
       document.documentElement.classList.add('route-restoring');
+      // Fail open if the application bundle is delayed or fails to initialize.
+      window.__7inoneRouteRestoreSafetyTimer = window.setTimeout(function () {
+        document.documentElement.classList.remove('route-restoring');
+      }, 8000);
     })();
   </script>
   <style>
@@ -93,7 +97,7 @@
       display: none;
     }
 
-    html.route-restoring:not(.document-refresh) body::before {
+    html.route-restoring body::before {
       content: "";
       position: fixed;
       top: 50%;
@@ -118,7 +122,7 @@
       animation: l2 1.5s linear infinite;
     }
 
-    html.route-restoring:not(.document-refresh) body::after {
+    html.route-restoring body::after {
       content: "កំពុងផ្ទុកទំនិញ...";
       position: fixed;
       top: 50%;
@@ -172,12 +176,12 @@
       </div>
 
       <form class="order-3 flex w-full items-center md:order-none md:ml-5 md:flex-1" id="searchForm">
-        <select class="hidden h-9 max-w-[145px] cursor-pointer bg-transparent px-3 text-[11px] font-semibold text-slate-600 outline-none sm:block" id="searchCategory">
+        <select class="hidden h-9 max-w-[145px] cursor-pointer bg-transparent px-3 text-[11px] font-semibold text-slate-600 outline-none sm:block" id="searchCategory" aria-label="ជ្រើសរើសប្រភេទសម្រាប់ស្វែងរក">
           <option value="all">ប្រភេទទាំងអស់</option></select>
         <span class="hidden h-5 w-px bg-slate-200 sm:block"></span>
         <span class="ml-2 text-slate-400" id="searchIcon"></span>
-        <input class="min-w-0 flex-1 bg-transparent px-2.5 outline-none" id="searchInput" placeholder="ស្វែងរកទំនិញដែលអ្នកចង់បាន..." data-i18n-attr="placeholder:ស្វែងរកទំនិញដែលអ្នកចង់បាន..." type="search" />
-        <button aria-label="ស្វែងរក" data-i18n-attr="aria-label:ស្វែងរក" class="brand-gradient grid shrink-0 place-items-center text-white" id="searchBtn"></button>
+        <input class="min-w-0 flex-1 bg-transparent px-2.5 outline-none" id="searchInput" aria-label="ស្វែងរកទំនិញ" placeholder="ស្វែងរកទំនិញដែលអ្នកចង់បាន..." data-i18n-attr="placeholder:ស្វែងរកទំនិញដែលអ្នកចង់បាន..." type="search" />
+        <button type="submit" aria-label="ស្វែងរក" data-i18n-attr="aria-label:ស្វែងរក" class="brand-gradient grid shrink-0 place-items-center text-white" id="searchBtn"></button>
       </form>
 
       <div class="ml-auto flex shrink-0 items-center gap-2">
@@ -186,7 +190,7 @@
         </button>
         <button aria-label="ប្រកាស" data-i18n-attr="aria-label:ប្រកាស" class="grid h-10 w-10 place-items-center brand-gradient text-white sm:hidden" id="mobilePostBtn"></button>
         <div class="header-shortcuts">
-          <button type="button" data-home-side="saved" aria-label="ទំនិញដែលបានរក្សាទុក"><span data-icon="heart" data-icon-size="16"></span><span data-i18n="រក្សាទុក">រក្សាទុក</span></button>
+          <button type="button" data-home-side="saved" aria-label="ទំនិញដែលបានរក្សាទុក" data-i18n-attr="aria-label"><span data-icon="heart" data-icon-size="16"></span><span data-i18n="រក្សាទុក">រក្សាទុក</span></button>
           <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="clipboard" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
 
@@ -222,7 +226,7 @@
             <button class="menu-action" data-action="profile"><span id="menuUserIcon"></span><span data-i18n="គណនីរបស់ខ្ញុំ">គណនីរបស់ខ្ញុំ</span></button>
             <button class="menu-action" data-action="seller-dashboard"><span id="menuStoreIcon"></span><span data-i18n="គ្រប់គ្រងហាង">គ្រប់គ្រងហាង</span></button>
             <button class="menu-action" data-action="admin"><span id="menuAdminIcon"></span><span data-i18n="ផ្ទាំង Admin">ផ្ទាំង Admin</span></button>
-            <button class="menu-action" data-action="saved"><span id="menuSaveIcon"></span>ទំនិញដែលបានរក្សាទុក</button>
+            <button class="menu-action" data-action="saved"><span id="menuSaveIcon"></span><span data-i18n="ទំនិញដែលបានរក្សាទុក">ទំនិញដែលបានរក្សាទុក</span></button>
             <button class="menu-action" data-action="login"><span id="menuLoginIcon"></span><span data-i18n="ចូល / ប្តូរគណនី">ចូល / ប្តូរគណនី</span></button>
           </div>
         </div>
@@ -237,18 +241,18 @@
     <!-- 1. HOME VIEW -->
     <section class="view" id="view-home">
 
-      <section class="home-top-sections shell" aria-label="Marketplace highlights">
-        <section class="home-hero-grid" aria-label="Featured banners">
+      <section class="home-top-sections shell" aria-label="Marketplace highlights" data-i18n-attr="aria-label:Marketplace highlights">
+        <section class="home-hero-grid" aria-label="Featured banners" data-i18n-attr="aria-label:Featured banners">
           <div class="home-hero-carousel" id="homeTopCarousel">
-            <div class="home-hero-slide is-active"><img src="./banner-placeholder-1.svg" alt="Featured promotion placeholder"><div class="home-hero-copy"><span>7INONE MARKETPLACE</span><h1>Discover something<br>you’ll love.</h1><p>Explore trusted shops and great finds.</p></div></div>
-            <div class="home-hero-slide"><img src="./banner-placeholder-2.svg" alt="New arrivals placeholder"><div class="home-hero-copy"><span>NEW ARRIVALS</span><h1>Find your next<br>favorite thing.</h1><p>Browse new products from local sellers.</p></div></div>
-            <div class="home-hero-slide"><img src="./banner-placeholder-3.svg" alt="Special offers placeholder"><div class="home-hero-copy"><span>7INONE PICKS</span><h1>Good finds.<br>One marketplace.</h1><p>Shop across categories in one place.</p></div></div>
-            <button type="button" class="home-hero-arrow prev" data-hero-step="-1" aria-label="Previous banner">‹</button><button type="button" class="home-hero-arrow next" data-hero-step="1" aria-label="Next banner">›</button>
-            <div class="home-hero-dots"><button type="button" data-hero-go="0" class="is-active" aria-label="Banner 1"></button><button type="button" data-hero-go="1" aria-label="Banner 2"></button><button type="button" data-hero-go="2" aria-label="Banner 3"></button></div>
+            <div class="home-hero-slide is-active"><img src="./banner-placeholder-1.svg" alt="Featured promotion placeholder" data-i18n-attr="alt:Featured promotion placeholder"><div class="home-hero-copy"><span data-i18n="7INONE MARKETPLACE">7INONE MARKETPLACE</span><h1 data-i18n="Discover something you’ll love.">Discover something you’ll love.</h1><p data-i18n="Explore trusted shops and great finds.">Explore trusted shops and great finds.</p></div></div>
+            <div class="home-hero-slide"><img src="./banner-placeholder-2.svg" alt="New arrivals placeholder" data-i18n-attr="alt:New arrivals placeholder"><div class="home-hero-copy"><span data-i18n="NEW ARRIVALS">NEW ARRIVALS</span><h2 data-i18n="Find your next favorite thing.">Find your next favorite thing.</h2><p data-i18n="Browse new products from local sellers.">Browse new products from local sellers.</p></div></div>
+            <div class="home-hero-slide"><img src="./banner-placeholder-3.svg" alt="Special offers placeholder" data-i18n-attr="alt:Special offers placeholder"><div class="home-hero-copy"><span data-i18n="7INONE PICKS">7INONE PICKS</span><h2 data-i18n="Good finds. One marketplace.">Good finds. One marketplace.</h2><p data-i18n="Shop across categories in one place.">Shop across categories in one place.</p></div></div>
+            <button type="button" class="home-hero-arrow prev" data-hero-step="-1" aria-label="Previous banner" data-i18n-attr="aria-label:Previous banner">‹</button><button type="button" class="home-hero-arrow next" data-hero-step="1" aria-label="Next banner" data-i18n-attr="aria-label:Next banner">›</button>
+            <div class="home-hero-dots"><button type="button" data-hero-go="0" class="is-active" aria-label="Banner 1" data-i18n-attr="aria-label:Banner 1"></button><button type="button" data-hero-go="1" aria-label="Banner 2" data-i18n-attr="aria-label:Banner 2"></button><button type="button" data-hero-go="2" aria-label="Banner 3" data-i18n-attr="aria-label:Banner 3"></button></div>
           </div>
           <div class="home-hero-side">
-            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-2.svg" alt="Shop new arrivals placeholder"><span><small>EXPLORE MORE</small><b>New arrivals</b></span></a>
-            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-3.svg" alt="Featured deals placeholder"><span><small>7INONE PICKS</small><b>Featured finds</b></span></a>
+            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-2.svg" alt="Shop new arrivals placeholder" data-i18n-attr="alt:Shop new arrivals placeholder"><span><small data-i18n="EXPLORE MORE">EXPLORE MORE</small><b data-i18n="New arrivals">New arrivals</b></span></a>
+            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-3.svg" alt="Featured deals placeholder" data-i18n-attr="alt:Featured deals placeholder"><span><small>7INONE PICKS</small><b data-i18n="Featured finds">Featured finds</b></span></a>
           </div>
         </section>
         <nav class="home-quick-links" aria-label="Quick links">
@@ -356,6 +360,8 @@
 
         <!-- Jobs panel replaces the homepage Community Photo Feed UI. -->
         <aside class="home-promo-rail home-jobs-rail" id="homeJobsRail" aria-label="ការងារ 7inOne">
+          <div class="home-promo-slot horizontal" data-promo-slot="top" hidden></div>
+          <div class="home-promo-slot horizontal" data-promo-slot="middle" hidden></div>
           <section class="jobs-panel" aria-label="បញ្ជីការងារ">
             <div class="jobs-panel-heading">
               <div>
@@ -470,7 +476,7 @@
             <div class="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3">
               <button class="account-shortcut" data-profile-jump="saved">
                 <span class="account-shortcut-icon bg-rose-50 text-rose-600" data-icon="heart"></span>
-                <span><b>ទំនិញដែលបានរក្សាទុក</b><small>ផលិតផលដែលអ្នកចាប់អារម្មណ៍</small></span>
+                <span><b data-i18n="ទំនិញដែលបានរក្សាទុក">ទំនិញដែលបានរក្សាទុក</b><small data-i18n="ផលិតផលដែលអ្នកចាប់អារម្មណ៍">ផលិតផលដែលអ្នកចាប់អារម្មណ៍</small></span>
                 <span class="account-shortcut-arrow" data-icon="arrow"></span>
               </button>
               <button class="account-shortcut" data-profile-jump="history">
@@ -524,7 +530,7 @@
             </div>
             <form class="space-y-3" id="profileForm">
               <label class="block"><span class="label">ឈ្មោះពេញ</span><input class="field" id="profileName" maxlength="60" required /></label>
-              <label class="block"><span class="label">លេខទូរស័ព្ទ</span><input class="field" id="profilePhone" placeholder="012 345 678" /></label>
+              <label class="block"><span class="label">លេខទូរស័ព្ទ</span><input class="field" id="profilePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="012 345 678" /></label>
               <label class="block"><span class="label">ទីតាំង / ខេត្ត</span>
                 <select class="field" id="profileLocation">
                   <option>ភ្នំពេញ</option><option>សៀមរាប</option><option>បាត់ដំបង</option><option>ព្រះសីហនុ</option>
@@ -532,7 +538,7 @@
                 </select>
               </label>
               <label class="block"><span class="label">អំពីខ្ញុំ</span><textarea class="field min-h-[90px]" id="profileBio" maxlength="250" placeholder="សរសេរព័ត៌មានខ្លីៗអំពីខ្លួនអ្នក..."></textarea></label>
-              <button class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white">រក្សាទុកការកែប្រែ</button>
+              <button type="submit" class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white">រក្សាទុកការកែប្រែ</button>
             </form>
             </div>
           </dialog>
@@ -567,14 +573,14 @@
                   </div>
                   <button class="rounded-full bg-sky-600 px-4 py-2 text-[10px] font-bold text-white" id="connectTelegramBtn" type="button">Connect Bot</button>
                 </div>
-                <a class="mt-3 hidden block rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" href="#" id="telegramConnectLink" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ដើម្បីចុច Start</a>
+                <a class="mt-3 hidden block rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" id="telegramConnectLink" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ដើម្បីចុច Start</a>
                 <button class="mt-2 hidden text-[10px] font-bold theme-accent-text" id="refreshTelegramStatusBtn" type="button">ពិនិត្យស្ថានភាពឡើងវិញ</button>
               </div>
 
               <form class="mt-4 space-y-3" id="telegramPasswordForm">
                 <button class="w-full rounded-full border theme-border-color theme-surface-soft-bg py-2.5 text-[10px] font-bold theme-accent-text" id="sendTelegramOtpBtn" type="button" disabled>ផ្ញើ OTP តាម Telegram</button>
                 <label class="block"><span class="label">OTP ៦ ខ្ទង់</span><input class="field" id="telegramPasswordOtp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="បញ្ចូលលេខកូដពី Telegram" required /></label>
-                <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="telegramNewPassword" type="password" minlength="8" maxlength="72" placeholder="យ៉ាងតិច ៨ តួអក្សរ" required /></label>
+                <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="telegramNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="យ៉ាងតិច ៨ តួអក្សរ" required /></label>
                 <button class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white" id="changeTelegramPasswordBtn" type="submit" disabled>ផ្ទៀងផ្ទាត់ និងប្ដូរ Password</button>
               </form>
             </div>
@@ -793,24 +799,24 @@
                         <section class="rounded-2xl bg-slate-50 p-3">
                           <b class="text-xs">Poster ផ្ដេក ១</b>
                           <div class="poster-admin-preview" id="posterPreviewTop">Preview</div>
-                          <input id="posterUploadTop" class="field mt-2 bg-white" type="file" accept="image/jpeg,image/png,image/webp" />
-                          <input id="posterLinkTop" class="field mt-2 bg-white" type="url" placeholder="Link ពេលចុច https://..." />
+                          <input id="posterUploadTop" aria-label="បញ្ចូលរូប Poster ផ្ដេក ១" class="field mt-2 bg-white" type="file" accept="image/jpeg,image/png,image/webp" />
+                          <input id="posterLinkTop" aria-label="តំណភ្ជាប់ Poster ផ្ដេក ១" class="field mt-2 bg-white" type="url" placeholder="Link ពេលចុច https://..." />
                           <label class="mt-2 flex items-center gap-2 text-[10px]"><input id="posterEnabledTop" type="checkbox" checked /> បង្ហាញ Poster</label>
                           <label class="mt-1 flex items-center gap-2 text-[10px]"><input id="posterClearTop" type="checkbox" /> លុប Poster</label>
                         </section>
                         <section class="rounded-2xl bg-slate-50 p-3">
                           <b class="text-xs">Poster ផ្ដេក ២</b>
                           <div class="poster-admin-preview" id="posterPreviewMiddle">Preview</div>
-                          <input id="posterUploadMiddle" class="field mt-2 bg-white" type="file" accept="image/jpeg,image/png,image/webp" />
-                          <input id="posterLinkMiddle" class="field mt-2 bg-white" type="url" placeholder="Link ពេលចុច https://..." />
+                          <input id="posterUploadMiddle" aria-label="បញ្ចូលរូប Poster ផ្ដេក ២" class="field mt-2 bg-white" type="file" accept="image/jpeg,image/png,image/webp" />
+                          <input id="posterLinkMiddle" aria-label="តំណភ្ជាប់ Poster ផ្ដេក ២" class="field mt-2 bg-white" type="url" placeholder="Link ពេលចុច https://..." />
                           <label class="mt-2 flex items-center gap-2 text-[10px]"><input id="posterEnabledMiddle" type="checkbox" checked /> បង្ហាញ Poster</label>
                           <label class="mt-1 flex items-center gap-2 text-[10px]"><input id="posterClearMiddle" type="checkbox" /> លុប Poster</label>
                         </section>
                         <section class="rounded-2xl bg-slate-50 p-3">
                           <b class="text-xs">Poster បញ្ឈរ</b>
                           <div class="poster-admin-preview poster-admin-preview-tall" id="posterPreviewTall">Preview</div>
-                          <input id="posterUploadTall" class="field mt-2 bg-white" type="file" accept="image/jpeg,image/png,image/webp" />
-                          <input id="posterLinkTall" class="field mt-2 bg-white" type="url" placeholder="Link ពេលចុច https://..." />
+                          <input id="posterUploadTall" aria-label="បញ្ចូលរូប Poster បញ្ឈរ" class="field mt-2 bg-white" type="file" accept="image/jpeg,image/png,image/webp" />
+                          <input id="posterLinkTall" aria-label="តំណភ្ជាប់ Poster បញ្ឈរ" class="field mt-2 bg-white" type="url" placeholder="Link ពេលចុច https://..." />
                           <label class="mt-2 flex items-center gap-2 text-[10px]"><input id="posterEnabledTall" type="checkbox" checked /> បង្ហាញ Poster</label>
                           <label class="mt-1 flex items-center gap-2 text-[10px]"><input id="posterClearTall" type="checkbox" /> លុប Poster</label>
                         </section>
@@ -908,10 +914,10 @@
             <div class="mb-3"><b class="text-[12px]">SUPPLIER REGISTRY · គ្រប់គ្រងប្រភព Supplier</b><p class="mt-1 text-[10px] text-slate-500">បន្ថែម និងផ្ទៀងផ្ទាត់ Domain ជាមុន។ Supplier ដែលមិនទាន់មាន Adapter រួចរាល់ នឹងមិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែ Admin។</p></div>
             <div id="adminSupplierRegistryList" class="mb-4 space-y-2" aria-live="polite"><p class="text-[10px] text-slate-400">កំពុងផ្ទុកបញ្ជី Supplier...</p></div>
             <form id="adminSupplierRegistryForm" class="grid gap-2 sm:grid-cols-2">
-              <input class="field bg-white" name="supplier_name" required maxlength="120" placeholder="ឈ្មោះ Supplier">
-              <input class="field bg-white" name="supplier_key" required maxlength="64" pattern="[a-z0-9][a-z0-9_-]{1,63}" placeholder="supplier_key ឧ. new_supplier">
-              <input class="field bg-white sm:col-span-2" name="base_url" type="url" required placeholder="https://supplier-website.com/">
-              <select class="field bg-white" name="parser_key" required><option value="opencart">OpenCart Adapter</option><option value="cc_computer">CC COMPUTER Adapter</option></select>
+              <input class="field bg-white" name="supplier_name" aria-label="ឈ្មោះ Supplier" required maxlength="120" placeholder="ឈ្មោះ Supplier">
+              <input class="field bg-white" name="supplier_key" aria-label="Supplier Key" required maxlength="64" pattern="[a-z0-9][a-z0-9_-]{1,63}" placeholder="supplier_key ឧ. new_supplier">
+              <input class="field bg-white sm:col-span-2" name="base_url" aria-label="អាសយដ្ឋានវេបសាយ Supplier" type="url" required placeholder="https://supplier-website.com/">
+              <select class="field bg-white" name="parser_key" aria-label="ជ្រើសរើស Supplier Adapter" required><option value="opencart">OpenCart Adapter</option><option value="cc_computer">CC COMPUTER Adapter</option></select>
               <button class="rounded-full bg-slate-900 px-4 py-2 text-[11px] font-bold text-white" type="submit">＋ បន្ថែម Supplier</button>
             </form>
             <p id="adminSupplierRegistryMessage" class="mt-2 text-[10px] text-slate-500" aria-live="polite"></p>
@@ -919,7 +925,7 @@
           <div class="mb-5 rounded-2xl border theme-border-color theme-surface-soft-bg p-4">
             <div class="mb-3"><b class="text-[12px]">នាំចូលផលិតផលពី Supplier តាម URL</b><p class="mt-1 text-[10px] text-slate-600">Link Catalog បង្ហាញ ១០ ផលិតផលក្នុងមួយលើក ហើយអាចបង្ហាញ ១០ បន្ទាប់។ Link ផលិតផលផ្ទាល់យកតែ ១ មុខ។ ប្រព័ន្ធស្វែងរកប្រភពវេបសាយខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/ភាពជឿជាក់។ ប្រភេទដែលមិនមានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យ Admin ជ្រើស Category និងប្រភេទលម្អិតមុននាំចូល។ Admin ពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = Supplier + $5។</p></div>
             <form id="adminSupplierImportForm" class="flex flex-col gap-2 sm:flex-row">
-              <input class="field min-w-0 flex-1 bg-white" name="url" type="url" required value="https://cccomputerkh.com/" placeholder="https://supplier-website.com/">
+              <input class="field min-w-0 flex-1 bg-white" name="url" type="url" required value="https://cccomputerkh.com/" aria-label="URL សម្រាប់ស្កេនផលិតផលពី Supplier" placeholder="https://supplier-website.com/">
               <button class="rounded-full bg-slate-900 px-5 py-2.5 text-[11px] font-bold text-white" type="submit">ស្កេនផលិតផល</button>
             </form>
             <div id="adminSupplierImportResults" class="mt-3 space-y-2" aria-live="polite"></div>
@@ -944,7 +950,7 @@
             <label><span class="label">តម្លៃលក់ដំបូង ($) *</span><input class="field bg-white" name="price" type="number" min="0" step="0.01" required></label>
             <label><span class="label">ស្តុកដំបូង</span><input class="field bg-white" name="stock" type="number" min="0" step="1" value="0"></label>
             <label class="sm:col-span-2"><span class="label">ពិពណ៌នា</span><textarea class="field bg-white" name="description" rows="2" maxlength="5000"></textarea></label>
-            <label><span class="label">ឈ្មោះ Supplier</span><input class="field bg-white" name="supplier_name" value="CC COMPUTER"></label>
+            <label><span class="label">ឈ្មោះ Supplier</span><input class="field bg-white" name="supplier_name" aria-label="ឈ្មោះ Supplier" value="CC COMPUTER"></label>
             <label><span class="label">Supplier URL (Admin only)</span><input class="field bg-white" name="supplier_url" type="url" placeholder="https://..."></label>
             <label><span class="label">Supplier Price ($)</span><input class="field bg-white" name="supplier_price" type="number" min="0" step="0.01" value="0"></label>
             <label><span class="label">Supplier Product Code</span><input class="field bg-white" name="supplier_product_code"></label>
@@ -961,7 +967,7 @@
               <p class="mt-1 text-[10px] text-slate-500">ស្វែងរកតាមឈ្មោះផលិតផល រួចពិនិត្យម៉ូដែល និងរូបភាពមុនអនុម័ត។ រូបដែលអនុម័តនឹង Upload ទៅ Telegram មុនបង្ហាញក្នុង Gallery។</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <input class="field min-w-0 flex-1" id="adminGalleryProductSearch" placeholder="ស្វែងរកឈ្មោះផលិតផល..." autocomplete="off">
+              <input class="field min-w-0 flex-1" id="adminGalleryProductSearch" aria-label="ស្វែងរកឈ្មោះផលិតផលក្នុង Gallery" placeholder="ស្វែងរកឈ្មោះផលិតផល..." autocomplete="off">
               <button type="button" id="adminGalleryProductSearchRun" class="rounded-full bg-slate-900 px-4 py-2 text-[10px] font-bold text-white">ស្វែងរកផលិតផល</button>
             </div>
             <div id="adminGalleryProductResults" class="mt-3 space-y-2"><p class="text-[10px] text-slate-400">វាយឈ្មោះផលិតផលដើម្បីចាប់ផ្តើម។</p></div>
@@ -1041,9 +1047,9 @@
         <div class="flex items-center gap-3 py-1 text-[10px] text-slate-400"><span class="h-px flex-1 bg-slate-200"></span><span>ឬ ប្រើអ៊ីមែល / លេខទូរស័ព្ទ</span><span class="h-px flex-1 bg-slate-200"></span></div>
         <label class="hidden block" id="authNameWrap"><span class="label">ឈ្មោះពេញ</span><input class="field" id="authName" placeholder="ឈ្មោះរបស់អ្នក" /></label>
         <label class="block"><span class="label">លេខទូរស័ព្ទ ឬ អ៊ីមែល</span><input class="field" id="authIdentity" placeholder="012 345 678 ឬ name@email.com" required /></label>
-        <label class="block"><span class="label">ពាក្យសម្ងាត់</span><input class="field" id="authPassword" minlength="6" placeholder="បញ្ចូលពាក្យសម្ងាត់" required type="password" /></label>
+        <label class="block"><span class="label">ពាក្យសម្ងាត់</span><input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="បញ្ចូលពាក្យសម្ងាត់" required /></label>
         <label class="hidden block" id="authOtpWrap"><span class="label">លេខកូដផ្ទៀងផ្ទាត់ SMS</span><input class="field" id="authOtp" inputmode="numeric" maxlength="8" placeholder="បញ្ចូលលេខកូដ SMS" type="text" /></label>
-        <button class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white" id="authSubmit">ចូលគណនី</button>
+        <button type="submit" class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white" id="authSubmit">ចូលគណនី</button>
 
         <div class="telegram-login-theme rounded-2xl border px-4 py-3 text-center" id="telegramLoginWidgetWrap">
           <p class="telegram-login-label mb-2 text-[10px] font-bold">ឬ ចូលគណនីតាម Telegram</p>
@@ -1056,16 +1062,15 @@
 
       <!-- Telegram Password Recovery -->
       <form class="hidden mt-4 space-y-3" id="telegramRecoveryForm">
-        <label class="block"><span class="label">Email គណនី 7inOne</span><input class="field" id="recoveryEmail" type="email" required placeholder="name@email.com" /></label>
+        <label class="block"><span class="label">Email គណនី 7inOne</span><input class="field" id="recoveryEmail" type="email" autocomplete="email" required placeholder="name@email.com" /></label>
         <div class="rounded-xl border border-amber-200 bg-amber-50 p-3">
           <b class="block text-[10px] text-amber-800">Admin មិនទាន់ភ្ជាប់ Telegram?</b>
-          <input class="field mt-2 bg-white" id="adminBootstrapKey" type="password" placeholder="Admin Recovery Key" />
+          <input class="field mt-2 bg-white" id="adminBootstrapKey" aria-label="Admin Recovery Key" type="password" autocomplete="current-password" placeholder="Admin Recovery Key" />
           <button class="mt-2 w-full rounded-full border border-amber-300 bg-white py-2 text-[10px] font-bold text-amber-800" id="bootstrapAdminTelegramBtn" type="button">ភ្ជាប់ Telegram ទៅ Admin</button>
-          <a class="mt-2 hidden block rounded-lg bg-white px-3 py-2 text-center text-[10px] font-bold text-sky-700" id="adminTelegramStartLink" href="#" target="_blank" rel="noopener noreferrer">បើក Telegram Bot ហើយចុច Start</a>
         </div>
         <button class="w-full rounded-full border border-sky-200 bg-sky-50 py-2.5 text-[10px] font-bold text-sky-700" id="requestRecoveryOtpBtn" type="button">ផ្ញើ OTP ទៅ Telegram</button>
         <label class="block"><span class="label">OTP ៦ ខ្ទង់</span><input class="field" id="recoveryOtp" inputmode="numeric" maxlength="6" required placeholder="បញ្ចូលលេខកូដ Telegram" /></label>
-        <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="recoveryNewPassword" type="password" minlength="8" maxlength="72" required placeholder="យ៉ាងតិច ៨ តួអក្សរ" /></label>
+        <label class="block"><span class="label">Password ថ្មី</span><input class="field" id="recoveryNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required placeholder="យ៉ាងតិច ៨ តួអក្សរ" /></label>
         <button class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white" id="confirmRecoveryBtn" type="submit">ផ្ទៀងផ្ទាត់ និងសង្គ្រោះគណនី</button>
         <button class="w-full py-1.5 text-[10px] font-bold text-slate-500" id="backToLoginBtn" type="button">ត្រឡប់ទៅចូលគណនី</button>
       </form>
@@ -1097,7 +1102,7 @@
           <input accept="image/jpeg,image/png,image/webp" class="hidden" id="sellerDocument" type="file" />
           <div class="mt-2 hidden overflow-hidden rounded-xl border border-slate-100" id="sellerDocPreview"></div>
         </div>
-        <button class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white">បង្កើតហាង / ដាក់ស្នើផ្ទៀងផ្ទាត់</button>
+        <button type="submit" class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white">បង្កើតហាង / ដាក់ស្នើផ្ទៀងផ្ទាត់</button>
       </form>
     </section>
   </div>
@@ -1127,10 +1132,10 @@
           <div class="sm:col-span-2 cambodia-location-picker" data-location-picker="product">
             <span class="label">ទីតាំងផលិតផល * (ជ្រើសរើសដល់កម្រិតភូមិ)</span>
             <div class="grid gap-2 sm:grid-cols-2">
-              <select class="field" data-location-level="province"><option value="">ជ្រើសរើសរាជធានី/ខេត្ត</option></select>
-              <select class="field" data-location-level="district" disabled><option value="">ជ្រើសរើសស្រុក/ខណ្ឌ</option></select>
-              <select class="field" data-location-level="commune" disabled><option value="">ជ្រើសរើសឃុំ/សង្កាត់</option></select>
-              <select class="field" data-location-level="village" disabled><option value="">ជ្រើសរើសភូមិ</option></select>
+              <select class="field" data-location-level="province" aria-label="ជ្រើសរើសរាជធានី ឬខេត្ត"><option value="">ជ្រើសរើសរាជធានី/ខេត្ត</option></select>
+              <select class="field" data-location-level="district" aria-label="ជ្រើសរើសស្រុក ឬខណ្ឌ" disabled><option value="">ជ្រើសរើសស្រុក/ខណ្ឌ</option></select>
+              <select class="field" data-location-level="commune" aria-label="ជ្រើសរើសឃុំ ឬសង្កាត់" disabled><option value="">ជ្រើសរើសឃុំ/សង្កាត់</option></select>
+              <select class="field" data-location-level="village" aria-label="ជ្រើសរើសភូមិ" disabled><option value="">ជ្រើសរើសភូមិ</option></select>
             </div>
             <input type="hidden" id="productLocation" value="">
             <input type="hidden" id="productProvinceCode">
@@ -1210,10 +1215,10 @@
           <div class="sm:col-span-2 cambodia-location-picker" data-location-picker="job">
             <span class="label">ទីតាំងការងារ * (ជ្រើសរើសដល់កម្រិតភូមិ)</span>
             <div class="grid gap-2 sm:grid-cols-2">
-              <select class="field" data-location-level="province"><option value="">ជ្រើសរើសរាជធានី/ខេត្ត</option></select>
-              <select class="field" data-location-level="district" disabled><option value="">ជ្រើសរើសស្រុក/ខណ្ឌ</option></select>
-              <select class="field" data-location-level="commune" disabled><option value="">ជ្រើសរើសឃុំ/សង្កាត់</option></select>
-              <select class="field" data-location-level="village" disabled><option value="">ជ្រើសរើសភូមិ</option></select>
+              <select class="field" data-location-level="province" aria-label="ជ្រើសរើសរាជធានី ឬខេត្ត"><option value="">ជ្រើសរើសរាជធានី/ខេត្ត</option></select>
+              <select class="field" data-location-level="district" aria-label="ជ្រើសរើសស្រុក ឬខណ្ឌ" disabled><option value="">ជ្រើសរើសស្រុក/ខណ្ឌ</option></select>
+              <select class="field" data-location-level="commune" aria-label="ជ្រើសរើសឃុំ ឬសង្កាត់" disabled><option value="">ជ្រើសរើសឃុំ/សង្កាត់</option></select>
+              <select class="field" data-location-level="village" aria-label="ជ្រើសរើសភូមិ" disabled><option value="">ជ្រើសរើសភូមិ</option></select>
             </div>
             <input type="hidden" name="location" data-location-value required>
             <input type="hidden" name="province_code" data-location-code="province">
@@ -1245,7 +1250,7 @@
               <span class="product-album-picker-icon" data-icon="image"></span>
               <span class="min-w-0 flex-1"><b>ជ្រើសរើសរូបភាពច្រើន</b><small data-listing-image-count>0 / ១០ រូបបានជ្រើសរើស</small></span>
               <span class="product-album-add">+ បន្ថែមរូប</span>
-              <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple data-listing-image-input>
+              <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple data-listing-image-input aria-label="ជ្រើសរើសរូបភាពសម្រាប់ប្រកាស" >
             </label>
             <div class="product-image-album" data-listing-image-grid><div class="product-album-empty"><span data-icon="image"></span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div></div>
             <p class="product-album-hint">រូបទី១ ជារូបមេ · អាចប្តូររូបមេ លុបរូប និងរៀបលំដាប់បាន</p>
@@ -1275,10 +1280,10 @@
           <div class="sm:col-span-2 cambodia-location-picker" data-location-picker="property">
             <span class="label">ទីតាំងអចលនទ្រព្យ * (ជ្រើសរើសដល់កម្រិតភូមិ)</span>
             <div class="grid gap-2 sm:grid-cols-2">
-              <select class="field" data-location-level="province"><option value="">ជ្រើសរើសរាជធានី/ខេត្ត</option></select>
-              <select class="field" data-location-level="district" disabled><option value="">ជ្រើសរើសស្រុក/ខណ្ឌ</option></select>
-              <select class="field" data-location-level="commune" disabled><option value="">ជ្រើសរើសឃុំ/សង្កាត់</option></select>
-              <select class="field" data-location-level="village" disabled><option value="">ជ្រើសរើសភូមិ</option></select>
+              <select class="field" data-location-level="province" aria-label="ជ្រើសរើសរាជធានី ឬខេត្ត"><option value="">ជ្រើសរើសរាជធានី/ខេត្ត</option></select>
+              <select class="field" data-location-level="district" aria-label="ជ្រើសរើសស្រុក ឬខណ្ឌ" disabled><option value="">ជ្រើសរើសស្រុក/ខណ្ឌ</option></select>
+              <select class="field" data-location-level="commune" aria-label="ជ្រើសរើសឃុំ ឬសង្កាត់" disabled><option value="">ជ្រើសរើសឃុំ/សង្កាត់</option></select>
+              <select class="field" data-location-level="village" aria-label="ជ្រើសរើសភូមិ" disabled><option value="">ជ្រើសរើសភូមិ</option></select>
             </div>
             <input type="hidden" name="location" data-location-value required>
             <input type="hidden" name="province_code" data-location-code="province">
@@ -1298,7 +1303,7 @@
               <span class="product-album-picker-icon" data-icon="image"></span>
               <span class="min-w-0 flex-1"><b>ជ្រើសរើសរូបភាពច្រើន</b><small data-listing-image-count>0 / ១០ រូបបានជ្រើសរើស</small></span>
               <span class="product-album-add">+ បន្ថែមរូប</span>
-              <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple data-listing-image-input>
+              <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple data-listing-image-input aria-label="ជ្រើសរើសរូបភាពសម្រាប់ប្រកាស" >
             </label>
             <div class="product-image-album" data-listing-image-grid><div class="product-album-empty"><span data-icon="image"></span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div></div>
             <p class="product-album-hint">រូបទី១ ជារូបមេ · អាចប្តូររូបមេ លុបរូប និងរៀបលំដាប់បាន</p>
@@ -1324,7 +1329,7 @@
       <form class="space-y-3" id="offerForm">
         <label class="block"><span class="label">តម្លៃដែលអ្នកចង់ទិញ (USD)</span><input class="field" id="offerAmount" min="0.01" required step="0.01" type="number" /></label>
         <label class="block"><span class="label">សារជូនអ្នកលក់</span><textarea class="field min-h-[80px]" id="offerMessage" placeholder="សួស្តី ខ្ញុំចាប់អារម្មណ៍លើទំនិញនេះ..."></textarea></label>
-        <button class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white">ផ្ញើសំណើតម្លៃ</button>
+        <button type="submit" class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white">ផ្ញើសំណើតម្លៃ</button>
       </form>
     </section>
   </div>
@@ -1363,7 +1368,7 @@
         </aside>
 
         <!-- Active Thread -->
-        <main id="sellerChatThread" class="seller-chat-thread flex min-w-0 flex-1 flex-col">
+        <div id="sellerChatThread" class="seller-chat-thread flex min-w-0 flex-1 flex-col">
           <div id="sellerChatProductContext" class="flex items-center gap-3 border-b border-slate-100 bg-white px-3 py-2">
             <button id="sellerChatBack" class="hidden rounded-lg border border-slate-200 p-1.5" type="button" aria-label="ត្រឡប់ទៅប្រអប់សារ">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" /></svg>
@@ -1383,17 +1388,17 @@
           <div id="sellerChatProductBanner" class="seller-chat-draft-product hidden" aria-live="polite"></div>
 
           <form id="sellerChatForm" class="flex items-center gap-2 border-t border-slate-100 bg-white p-3">
-            <input id="sellerChatImageInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+            <input id="sellerChatImageInput" aria-label="ជ្រើសរើសរូបភាពសម្រាប់ផ្ញើក្នុងសារ" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
             <button id="sellerChatChooseImage" type="button" class="seller-chat-attach" title="ផ្ញើរូបភាព" aria-label="ផ្ញើរូបភាព">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
             </button>
-            <textarea id="sellerChatInput" class="field min-h-[40px] max-h-24 min-w-0 flex-1 resize-none rounded-full py-2.5 text-xs" rows="1" maxlength="4000" placeholder="សរសេរសារ…"></textarea>
+            <textarea id="sellerChatInput" aria-label="សរសេរសារទៅអ្នកលក់" class="field min-h-[40px] max-h-24 min-w-0 flex-1 resize-none rounded-full py-2.5 text-xs" rows="1" maxlength="4000" placeholder="សរសេរសារ…"></textarea>
             <button id="sellerChatSend" class="seller-chat-send" type="submit" aria-label="ផ្ញើសារ" title="ផ្ញើសារ">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
             </button>
           </form>
 
-        </main>
+        </div>
       </div>
     </section>
   </div>
@@ -1409,6 +1414,7 @@
     <strong id="homeShortsPopupTitle" hidden>វីដេអូប្រកាស</strong>
     <button id="homeShortsPopupClose" class="home-shorts-popup-overlay-close" type="button" aria-label="បិទវីដេអូ"><span data-icon="x" data-icon-size="18"></span></button>
     <div class="home-shorts-popup-layout">
+      <div id="homeShortsPopupMeta" class="home-shorts-popup-meta" hidden></div>
       <div id="homeShortsPopupStage" class="home-shorts-popup-stage" aria-label="YouTube video player"></div>
     </div>
   </dialog>
@@ -1427,9 +1433,9 @@
     <div class="maintenance-glass-card">
       <div class="maintenance-gear-wrap" data-icon="settings" data-icon-size="34"></div>
       <p class="text-[10px] font-bold tracking-widest theme-accent-text">7INONE · SYSTEM UPDATE</p>
-      <h1 class="mt-2 text-2xl font-bold">ប្រព័ន្ធកំពុងអភិវឌ្ឍន៍</h1>
+      <h2 class="mt-2 text-2xl font-bold">ប្រព័ន្ធកំពុងអភិវឌ្ឍន៍</h2>
       <p class="mt-3 text-xs leading-6 text-white/80" id="maintenanceOverlayMessage"></p>
-      <a class="mt-6 inline-block text-[10px] text-white/60 underline" href="#" id="maintenanceAdminLogin">Admin Login</a>
+      <button type="button" class="mt-6 inline-block text-[10px] text-white/60 underline" id="maintenanceAdminLogin">Admin Login</button>
     </div>
   </div>
   <div class="maintenance-admin-pill hidden" id="maintenanceAdminPill"><span data-icon="wrench" data-icon-size="14"></span> កំពុងស្ថិតក្នុងទម្រង់អភិវឌ្ឍន៍ (Admin Preview)</div>
@@ -1438,7 +1444,7 @@
   <div class="fixed bottom-5 right-5 z-[150] flex w-[min(92vw,360px)] flex-col gap-2 pointer-events-none" id="toastArea"></div>
 
   <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" crossorigin="anonymous"></script>
   <script src="./i18n.js" defer></script>
   <script src="./app.js" defer></script>
   </body>

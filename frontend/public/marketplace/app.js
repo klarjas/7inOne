@@ -75,7 +75,16 @@ const ICON_PATHS = {
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   wrench: '<path d="m14.7 6.3 3 3M4 20l6.5-6.5m-1.2-1.2 4.8-4.8a4 4 0 0 0 5.3-5.3l-2.2 2.2-2.8-.7-.7-2.8L16 0.7a4 4 0 0 0-5.3 5.3L5.9 10.8a2.8 2.8 0 0 0 0 4L9.2 18a2.8 2.8 0 0 0 4 0l1.1-1.1"/>',
   flag: '<path d="M4 21V5"/><path d="M4 5c5-4 8 4 16 0v10c-8 4-11-4-16 0"/>',
-  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>'
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+  'external-link': '<path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
+  pencil: '<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>',
+  'refresh-cw': '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  'shield-check': '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+  'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21M7 3v-1h14v14h-1"/>',
+  'trash-2': '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>'
 };
 
 const CATEGORIES = {
@@ -1258,6 +1267,16 @@ async function loadIdentity(sessionSnapshot = state.session, revision = state.au
   return res.data;
 }
 
+function withTimeout(promise, timeoutMs, message) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = window.setTimeout(() => reject(new Error(message)), timeoutMs);
+  });
+  return Promise.race([Promise.resolve(promise), timeout]).finally(() => {
+    window.clearTimeout(timeoutId);
+  });
+}
+
 async function refreshSession() {
   if (!state.supabase) {
     state.session = null;
@@ -1268,7 +1287,11 @@ async function refreshSession() {
   }
 
   try {
-    const { data, error } = await state.supabase.auth.getSession();
+    const { data, error } = await withTimeout(
+      state.supabase.auth.getSession(),
+      8000,
+      'Session restoration timed out after 8 seconds'
+    );
     if (error) throw error;
     state.session = data.session || null;
   } catch (error) {
@@ -1281,7 +1304,11 @@ async function refreshSession() {
 
   if (sessionSnapshot) {
     try {
-      await loadIdentity(sessionSnapshot, revision);
+      await withTimeout(
+        loadIdentity(sessionSnapshot, revision),
+        8000,
+        'Profile restoration timed out after 8 seconds'
+      );
     } catch (error) {
       // A profile/API hiccup must not invalidate a valid Supabase login or block the storefront.
       if (revision === state.authRevision &&
@@ -1358,11 +1385,6 @@ function showView(name, options = {}) {
   document.querySelectorAll('#mobileMarketNav [data-view]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
-  document.querySelectorAll('#headerPrimaryNav [data-view]').forEach((btn) => {
-    if (btn.dataset.view === name) btn.setAttribute('aria-current', 'page');
-    else btn.removeAttribute('aria-current');
-  });
-
   document.documentElement.dataset.initialView = name;
   const routeHash = name === 'category'
     ? categoryRoute(state.activeCategory, state.activeSubcategory)
@@ -1561,30 +1583,34 @@ function applySiteBranding(data = {}) {
 
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
 
+  syncHomeHeroImagesFromProducts();
   renderHomeSidePosters();
-
 }
 
 function renderHomeSidePosters() {
   const rail = $('homeJobsRail');
-  const target = rail?.querySelector('[data-promo-slot="tall"]');
-  if (!target) return;
+  if (!rail) return;
 
-  const item = state.siteBranding.sidePosters?.tall;
-  if (!item?.url || item.enabled === false) {
-    target.hidden = true;
-    target.replaceChildren();
-    return;
-  }
+  ['top', 'middle', 'tall'].forEach((slot) => {
+    const target = rail.querySelector('[data-promo-slot="' + slot + '"]');
+    if (!target) return;
 
-  const content = `<img src="${esc(item.url)}" alt="${esc(item.alt || '7inOne promotion')}" loading="lazy" />`;
-  target.innerHTML = item.link
-    ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${content}</a>`
-    : content;
-  target.hidden = false;
-  target.querySelector('img')?.addEventListener('error', () => {
-    target.hidden = true;
-  }, { once: true });
+    const item = state.siteBranding.sidePosters?.[slot];
+    if (!item?.url || item.enabled === false) {
+      target.hidden = true;
+      target.replaceChildren();
+      return;
+    }
+
+    const content = `<img src="${esc(item.url)}" alt="${esc(item.alt || '7inOne promotion')}" loading="lazy" />`;
+    target.innerHTML = item.link
+      ? `<a href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">${content}</a>`
+      : content;
+    target.hidden = false;
+    target.querySelector('img')?.addEventListener('error', () => {
+      target.hidden = true;
+    }, { once: true });
+  });
 }
 
 /* --------------------------------------------------------------------------
@@ -2234,12 +2260,6 @@ function setSelectedMarketplaceCard(type, id) {
   });
 }
 
-function mountProductDetailPage() {
-  const mount = $('productDetailPageMount');
-  const detail = $('productDetail');
-  if (mount && detail && detail.parentElement !== mount) mount.appendChild(detail);
-}
-
 async function loadProducts() {
   const grid = $('productGrid');
   const emptyHome = $('emptyHome');
@@ -2385,25 +2405,28 @@ async function loadProducts() {
   }
 }
 function syncHomeHeroImagesFromProducts() {
-  const configured = Array.isArray(state.siteBranding.heroImages) && state.siteBranding.heroImages.some((item) => item?.url || item?.image_url);
-  if (configured) return;
-  const candidates = state.products.filter((p) => p.product_images?.some((img) => img.image_url)).slice(0, 3);
-  for (let i = 1; i <= 3; i++) {
-    const target = $('heroImage' + i);
-    const placeholder = target?.parentElement?.querySelector('.hero-placeholder');
-    const product = candidates[i - 1];
-    const image = product?.product_images?.find((item) => item.image_url);
-    if (!target) continue;
-    if (!image) {
-      target.removeAttribute('src');
-      target.classList.add('hidden');
-      placeholder?.classList.remove('hidden');
-      continue;
-    }
-    target.src = image.image_url;
-    target.classList.remove('hidden');
-    placeholder?.classList.add('hidden');
-  }
+  const root = $('homeTopCarousel');
+  if (!root) return;
+
+  const configured = Array.isArray(state.siteBranding.heroImages) ? state.siteBranding.heroImages : [];
+  const candidates = state.products.filter((product) =>
+    product.product_images?.some((image) => image.image_url)
+  ).slice(0, 3);
+  const slides = Array.from(root.querySelectorAll('.home-hero-slide'));
+
+  slides.forEach((slide, index) => {
+    const target = slide.querySelector('img');
+    if (!target) return;
+
+    const item = configured[index];
+    const configuredUrl = typeof item === 'string' ? item : (item?.url || item?.image_url || '');
+    const productImage = candidates[index]?.product_images?.find((image) => image.image_url)?.image_url;
+    const imageUrl = configuredUrl || productImage;
+    if (!imageUrl) return;
+
+    target.src = imageUrl;
+    if (item && typeof item === 'object' && item.alt) target.alt = String(item.alt);
+  });
 }
 
 
@@ -2624,7 +2647,6 @@ async function openMarketplaceListing(type, id, options = {}) {
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
 
-  mountProductDetailPage();
   await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
   if (!isCurrent()) return false;
   if (!cachedItem) renderProductDetailSkeleton();
@@ -2691,7 +2713,6 @@ async function openProduct(id, options = {}) {
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
 
-  mountProductDetailPage();
   await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
   if (!isCurrent()) return false;
   renderProductDetailSkeleton();
@@ -2856,35 +2877,6 @@ function detailBottomActions(item) {
   return `<div class="detail-bottom-actions"><button type="button" data-detail-action="save">${ic('bookmark',16)} <span>រក្សាទុក</span></button><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>`;
 }
 
-function populateDetailsPopover(root) {
-  // Product details now stay inside the right-side workspace; no floating popup.
-  if (!root) return;
-  closeDetailsPopover();
-  root.querySelectorAll('[data-open-details-popover]').forEach(button => button.remove());
-}
-function syncDetailsPopoverTriggers(isOpen) {
-  document.querySelectorAll('[data-open-details-popover]').forEach(button => {
-    button.classList.toggle('is-active', isOpen);
-    button.setAttribute('aria-expanded', String(isOpen));
-  });
-}
-function openDetailsPopover() {
-  const modal = $('detailsPopoverModal'), body = $('detailsPopoverBody');
-  if (!modal || !body?.childElementCount) return;
-  modal.classList.remove('hidden');
-  modal.classList.add('is-open');
-  modal.setAttribute('aria-hidden', 'false');
-  syncDetailsPopoverTriggers(true);
-}
-function closeDetailsPopover() {
-  const modal = $('detailsPopoverModal');
-  if (!modal) return;
-  modal.classList.remove('is-open');
-  modal.classList.add('hidden');
-  modal.setAttribute('aria-hidden', 'true');
-  syncDetailsPopoverTriggers(false);
-}
-
 function renderMarketplaceListingInProductDetail(item, options = {}) {
   const root = $('productDetail');
   if (!root) return;
@@ -2963,7 +2955,6 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
     if (main) main.src = gallery[index];
     root.querySelectorAll('[data-shared-listing-image]').forEach(node => node.classList.toggle('active', node === button));
   }));
-  populateDetailsPopover(root, options);
 }
 
 function renderProductDetail(options = {}) {
@@ -3155,7 +3146,6 @@ function renderProductDetail(options = {}) {
   </div>`, options);
 
   // Populate the adjacent details popup for product listings as well as jobs/properties.
-  populateDetailsPopover(root, options);
 
   const copyProductIdButton = $('productDetail').querySelector('[data-copy-product-code]');
   copyProductIdButton?.addEventListener('click', event => {
@@ -5722,6 +5712,8 @@ function setAuthMode(mode) {
   const reg = mode === 'register';
   $('authNameWrap').classList.toggle('hidden', !reg);
   $('authName').required = reg;
+  $('authPassword').minLength = reg ? 8 : 6;
+  $('authPassword').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
   $('authTitle').textContent = reg ? 'បង្កើតគណនី 7inOne' : 'សូមស្វាគមន៍មកកាន់ 7inOne';
   $('authSubmit').textContent = reg ? 'បង្កើតគណនី' : 'ចូលគណនី';
   document.querySelectorAll('[data-auth-mode]').forEach((b) => {
@@ -6256,8 +6248,6 @@ function initIcons() {
   $('menuAdminIcon').innerHTML = ic('shield', 15);
   $('menuSaveIcon').innerHTML = ic('bookmark', 15);
   $('menuLoginIcon').innerHTML = ic('logout', 15);
-  if ($('heroShield')) $('heroShield').innerHTML = ic('shield', 15);
-  if ($('heroUsers')) $('heroUsers').innerHTML = ic('users', 15);
   $('emptyIcon').innerHTML = ic('search', 24);
   $('coverCam').innerHTML = ic('camera', 14);
   $('avatarCam').insertAdjacentHTML('afterbegin', ic('camera', 13));
@@ -6435,6 +6425,24 @@ function bindEvents() {
     state.activeJobCategory = button.dataset.jobCategory || 'all';
     state.activeJobSubcategory = 'all';
     jobsCategories.querySelectorAll('[data-job-category]').forEach(item => item.classList.toggle('is-active', item === button));
+    document.querySelectorAll('[data-marketplace-job-category]').forEach(item => {
+      const selected = item.dataset.marketplaceJobCategory === state.activeJobCategory;
+      item.classList.toggle('active', selected);
+    });
+    renderJobSubcategories();
+    void loadJobs();
+  });
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-marketplace-job-category]');
+    if (!button) return;
+    state.activeJobCategory = button.dataset.marketplaceJobCategory || 'all';
+    state.activeJobSubcategory = 'all';
+    document.querySelectorAll('[data-marketplace-job-category]').forEach(item => {
+      item.classList.toggle('active', item === button);
+    });
+    jobsCategories?.querySelectorAll('[data-job-category]').forEach(item => {
+      item.classList.toggle('is-active', item.dataset.jobCategory === state.activeJobCategory);
+    });
     renderJobSubcategories();
     void loadJobs();
   });
@@ -6467,12 +6475,6 @@ function bindEvents() {
     button.addEventListener('click', () => setListingType(button.dataset.listingType));
   });
   $('homeShortsPopupClose')?.addEventListener('click', closeListingVideoPopup);
-  $('closeDetailsPopover')?.addEventListener('click', closeDetailsPopover);
-  $('detailsPopoverModal')?.addEventListener('click', event => {
-    if (event.target === $('detailsPopoverModal')) closeDetailsPopover();
-  });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeDetailsPopover(); });
-
   (() => {
     const dialog = $('homeShortsPopup');
     if (!dialog || dialog.dataset.popupControlsBound) return;
@@ -6787,7 +6789,6 @@ function bindEvents() {
   $('postAdBtn').addEventListener('click', () => { if (requireLogin()) openListingTypeChooser(); });
   $('mobilePostBtn').addEventListener('click', () => $('postAdBtn').click());
   $('mobileMarketPost')?.addEventListener('click', () => $('postAdBtn').click());
-  $('heroPostBtn')?.addEventListener('click', () => $('postAdBtn')?.click());
   document.querySelectorAll('[data-create-kind]').forEach((button) => button.addEventListener('click', () => {
     const kind = button.dataset.createKind;
     closeModal('listingTypeModal');
@@ -7165,7 +7166,6 @@ function bindEvents() {
   document.querySelectorAll('[data-home-side]').forEach((button) => button.addEventListener('click', () => {
     const action = button.dataset.homeSide;
     if (action === 'home') { state.searchTerm = ''; if ($('searchInput')) $('searchInput').value = ''; setCategory('all'); void showView('home'); }
-    else if (action === 'live') void showView('home').then(() => $('homeVendorMediaSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     else if (action === 'saved' || action === 'orders') { if (!requireLogin()) return; state.profileTab = action === 'saved' ? 'saved' : 'history'; void showView('profile').then(() => renderProfileTab()); }
   }));
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
@@ -7450,6 +7450,7 @@ function bindEvents() {
     } catch (err) { toast(err.message || 'មិនអាចកែប្រែប្រកាសបានទេ។', 'error'); }
   });
 
+  $('telegramConnectLink')?.addEventListener('click', (event) => { if (!event.currentTarget.hasAttribute('href')) event.preventDefault(); });
   $('connectTelegramBtn')?.addEventListener('click', async () => { try { const res = await api('/api/me/telegram/connect', { method: 'POST', body: JSON.stringify({}) }); const url = res.data?.url || res.data?.link || res.data?.telegram_url; if (url && $('telegramConnectLink')) { $('telegramConnectLink').href = url; $('telegramConnectLink').classList.remove('hidden'); } $('refreshTelegramStatusBtn')?.classList.remove('hidden'); toast('បានបង្កើតតំណភ្ជាប់ Telegram។'); } catch (err) { toast(err.message || 'មិនអាចភ្ជាប់ Telegram បានទេ។', 'error'); } });
   $('refreshTelegramStatusBtn')?.addEventListener('click', () => void renderTelegramSecurity());
   $('sendTelegramOtpBtn')?.addEventListener('click', async () => { try { await api('/api/me/telegram/otp', { method: 'POST', body: JSON.stringify({}) }); toast('បានផ្ញើ OTP តាម Telegram។'); } catch (err) { toast(err.message || 'មិនអាចផ្ញើ OTP បានទេ។', 'error'); } });
@@ -7464,7 +7465,7 @@ function bindEvents() {
   $('sellerOffers')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-offer-action]'); if (!b) return; try { await api('/api/offers/' + encodeURIComponent(b.dataset.id), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.offerAction }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពសំណើតម្លៃ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពសំណើបានទេ។', 'error'); } });
   $('sellerOrders')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-order-status]'); if (!b) return; try { await api('/api/vendor/orders/' + encodeURIComponent(b.dataset.orderId), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.orderStatus }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពការបញ្ជាទិញ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពការបញ្ជាទិញបានទេ។', 'error'); } });
   $('sellerShopProfileForm')?.addEventListener('submit', async (e) => { e.preventDefault(); const form = new FormData(); form.append('store_name', $('sellerShopName')?.value.trim() || ''); form.append('store_location', $('sellerShopLocation')?.value.trim() || ''); form.append('description', $('sellerShopDescription')?.value.trim() || ''); const logo = $('sellerShopLogo')?.files?.[0], cover = $('sellerShopCover')?.files?.[0]; if (logo) form.append('logo', logo); if (cover) form.append('cover', cover); try { await api('/api/vendor/profile', { method: 'PATCH', body: form }); await refreshSession(); await renderSeller(); toast('បានរក្សាទុកព័ត៌មានហាង។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); } });
-  $('maintenanceAdminLogin')?.addEventListener('click', () => openAuth());
+  $('maintenanceAdminLogin')?.addEventListener('click', (event) => { event.preventDefault(); openAuth(); });
   $('saveMaintenanceSettings')?.addEventListener('click', async () => { try { const payload = { maintenanceMode: Boolean($('maintenanceToggle')?.checked), maintenanceMessage: $('maintenanceMessageInput')?.value || '' }; const res = await api('/api/admin/maintenance', { method: 'POST', body: JSON.stringify(payload) }); state.maintenanceMode = payload.maintenanceMode; state.maintenanceMessage = payload.maintenanceMessage; applyMaintenanceUI(); if ($('maintenanceStatusHint')) $('maintenanceStatusHint').textContent = state.maintenanceMode ? 'ស្ថានភាពបច្ចុប្បន្ន៖ Maintenance' : 'ស្ថានភាពបច្ចុប្បន្ន៖ កំពុងដំណើរការ'; toast(res.message || 'បានរក្សាទុក Maintenance Settings។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Maintenance Settings បានទេ។', 'error'); } });
   $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); applySiteBranding(res.data || {}); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និង Banner ជោគជ័យ'; toast('បានរក្សាទុក Brand ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
   $('telegramDiagnosticsBtn')?.addEventListener('click', async () => {
@@ -7811,12 +7812,28 @@ async function boot() {
   const initialListingId = document.documentElement.dataset.initialListingId || '';
   const initialStoreId = document.documentElement.dataset.initialStoreId || '';
 
+  // Activate the requested route immediately; data and auth restoration continue in the background.
   void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
+  document.documentElement.classList.remove('route-restoring');
+  if (window.__7inoneRouteRestoreSafetyTimer) {
+    window.clearTimeout(window.__7inoneRouteRestoreSafetyTimer);
+    window.__7inoneRouteRestoreSafetyTimer = null;
+  }
 
   try {
     let cfg = {};
     try {
-      const configResponse = await fetch('/api/config', { cache: 'no-store' });
+      const configController = new AbortController();
+      const configTimeoutId = window.setTimeout(() => configController.abort(), 8000);
+      let configResponse;
+      try {
+        configResponse = await fetch('/api/config', {
+          cache: 'no-store',
+          signal: configController.signal
+        });
+      } finally {
+        window.clearTimeout(configTimeoutId);
+      }
       if (!configResponse.ok) throw new Error(`Config request failed (${configResponse.status})`);
       cfg = await configResponse.json();
       state.maintenanceMode = cfg.maintenanceMode === true;
