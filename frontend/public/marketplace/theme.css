@@ -2434,7 +2434,24 @@ html[data-theme] .custom-youtube-controls svg { display: block; }
 /* Header search: one clean field. The category picker is no longer part of
    the search box (categories are chosen from the home tiles / category page),
    and the field has no nested borders; a border appears only on focus. */
-html[data-theme] body > header.hd .search-category-picker { display: none !important; }
+/* Category picker sits beside the search field (not inside it), same soft style. */
+html[data-theme] body > header.hd .header-search-group { position: relative; z-index: 20; min-width: 0; }
+html[data-theme] body > header.hd .header-search-group .search-category-picker { height: auto; flex: 0 0 auto; }
+html[data-theme] body > header.hd .header-search-group .search-category-trigger {
+  height: 42px;
+  min-width: 132px;
+  padding: 0 12px 0 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-header));
+  color: var(--theme-heading);
+}
+html[data-theme] body > header.hd .header-search-group .search-category-trigger:hover,
+html[data-theme] body > header.hd .header-search-group .search-category-picker.is-open .search-category-trigger {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--theme-text) 11%, var(--theme-header));
+  color: var(--theme-heading);
+}
 html[data-theme] body > header.hd #searchForm,
 html[data-theme="colorful"] body > header.hd #searchForm {
   border: 1px solid transparent;
@@ -2457,4 +2474,11 @@ html[data-theme] body > header.hd .site-language-select {
     border-color: transparent;
     background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-header));
   }
+}
+/* The search group (picker + field) is now the header item; the form fills it. */
+html[data-theme] body > header.hd .header-search-group #searchForm { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; margin: 0; order: 0; }
+@media (max-width: 767px) {
+  html[data-theme] body > header.hd .header-search-group { order: 3; width: 100%; flex: 1 0 100%; grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  html[data-theme] body > header.hd .header-search-group #searchForm { grid-column: auto; grid-row: auto; }
+  html[data-theme] body > header.hd .header-search-group .search-category-trigger { min-width: 0; max-width: 120px; height: 42px; }
 }

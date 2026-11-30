@@ -117,14 +117,16 @@
         <span class="site-online-copy"><span class="site-online-icon" aria-hidden="true"></span><span class="site-online-value"><b id="siteOnlineCount">—</b><small data-i18n="នាក់អនឡាញ">នាក់អនឡាញ</small></span></span>
       </div>
 
-      <form class="order-3 flex w-full items-center md:order-none md:ml-5 md:flex-1" id="searchForm">
+      <div class="header-search-group order-3 flex w-full items-center gap-2 md:order-none md:ml-5 md:flex-1">
         <select class="hidden h-9 max-w-[145px] cursor-pointer bg-transparent px-3 text-[11px] font-semibold text-slate-600 outline-none sm:block" id="searchCategory" aria-label="ជ្រើសរើសប្រភេទសម្រាប់ស្វែងរក">
           <option value="all">ប្រភេទទាំងអស់</option></select>
-        <span class="hidden h-5 w-px bg-slate-200 sm:block"></span>
-        <span class="ml-2 text-slate-400" id="searchIcon"></span>
-        <input class="min-w-0 flex-1 bg-transparent px-2.5 outline-none" id="searchInput" aria-label="ស្វែងរកទំនិញ" placeholder="ស្វែងរកទំនិញដែលអ្នកចង់បាន..." data-i18n-attr="placeholder:ស្វែងរកទំនិញដែលអ្នកចង់បាន..." type="search" />
-        <button type="submit" aria-label="ស្វែងរក" data-i18n-attr="aria-label:ស្វែងរក" class="brand-gradient grid shrink-0 place-items-center text-white" id="searchBtn"></button>
-      </form>
+      <form class="flex min-w-0 flex-1 items-center" id="searchForm">
+  
+          <span class="ml-2 text-slate-400" id="searchIcon"></span>
+          <input class="min-w-0 flex-1 bg-transparent px-2.5 outline-none" id="searchInput" aria-label="ស្វែងរកទំនិញ" placeholder="ស្វែងរកទំនិញដែលអ្នកចង់បាន..." data-i18n-attr="placeholder:ស្វែងរកទំនិញដែលអ្នកចង់បាន..." type="search" />
+          <button type="submit" aria-label="ស្វែងរក" data-i18n-attr="aria-label:ស្វែងរក" class="brand-gradient grid shrink-0 place-items-center text-white" id="searchBtn"></button>
+        </form>
+      </div>
 
       <div class="ml-auto flex shrink-0 items-center gap-2">
         <button class="hidden items-center gap-2 brand-gradient px-4 py-2 text-[12px] font-bold text-white sm:flex" id="postAdBtn">
