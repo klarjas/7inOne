@@ -447,6 +447,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ស្នើសុំផ្ទៀងផ្ទាត់": { 'zh-CN': "申请验证", en: "Request verification" },
   "ទំនិញកំពុងលក់": { 'zh-CN': "在售商品", en: "Active listings" },
   "ចំនួនអ្នកមើល": { 'zh-CN': "浏览量", en: "Views" },
+  "លទ្ធភាព Upgrade និងពង្រីក": { 'zh-CN': "升级与扩展", en: "Upgrade & Expandability" },
   "ពិន្ទុផ្កាយមធ្យម": { 'zh-CN': "平均星级", en: "Average rating" },
   "លក់បានជោគជ័យ": { 'zh-CN': "成功销售", en: "Successful sales" },
   "ផលិតផលរបស់ខ្ញុំ": { 'zh-CN': "我的商品", en: "My products" },
@@ -1899,7 +1900,9 @@ function renderProductUpgradePanel(product = {}) {
     const status = explicitStatus ? `<span class="upgrade-status">${esc(explicitStatus)}</span>` : '';
     return `<article class="upgrade-detail-card"><header><span class="upgrade-detail-icon">${ic(group.icon,17)}</span><b>${esc(group.title)}</b>${status}</header><dl>${present.map(([key,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(values.get(key))}</dd></div>`).join('')}</dl></article>`;
   }).filter(Boolean).join('');
-  return `<aside class="product-upgrade-panel"><div class="product-upgrade-heading"><span>${ic('wrench',18)}</span><div><h3>Upgrade & Expandability</h3><p>ព័ត៌មានអំពីការបន្ថែម និងការប្តូរគ្រឿងបន្លាស់</p></div></div>${cards || '<div class="upgrade-data-empty"><b>មិនទាន់មានព័ត៌មាន Upgrade ដែលបានផ្ទៀងផ្ទាត់</b><p>ត្រូវការលេខម៉ូដែលពេញលេញ និងឯកសារបច្ចេកទេសរបស់ក្រុមហ៊ុន ដើម្បីបញ្ជាក់ RAM ជាប់ Board, Slot, SSD និងគ្រឿងបន្លាស់ដែលអាច Upgrade បាន។</p></div>'}<p class="upgrade-data-note">${ic('shield',13)} បង្ហាញតែព័ត៌មានដែលមានក្នុងទិន្នន័យបច្ចេកទេសដែលបានបញ្ជាក់ប៉ុណ្ណោះ។</p></aside>`;
+  // The "no verified upgrade data" notice only makes sense for computers; hide the panel on motorbikes, houses, clothes, etc.
+  if (!cards && String(product.category || '').toLowerCase() !== 'computers') return '';
+  return `<aside class="product-upgrade-panel"><div class="product-upgrade-heading"><span>${ic('wrench',18)}</span><div><h3>លទ្ធភាព Upgrade និងពង្រីក</h3><p>ព័ត៌មានអំពីការបន្ថែម និងការប្តូរគ្រឿងបន្លាស់</p></div></div>${cards || '<div class="upgrade-data-empty"><b>មិនទាន់មានព័ត៌មាន Upgrade ដែលបានផ្ទៀងផ្ទាត់</b><p>ត្រូវការលេខម៉ូដែលពេញលេញ និងឯកសារបច្ចេកទេសរបស់ក្រុមហ៊ុន ដើម្បីបញ្ជាក់ RAM ជាប់ Board, Slot, SSD និងគ្រឿងបន្លាស់ដែលអាច Upgrade បាន។</p></div>'}<p class="upgrade-data-note">${ic('shield',13)} បង្ហាញតែព័ត៌មានដែលមានក្នុងទិន្នន័យបច្ចេកទេសដែលបានបញ្ជាក់ប៉ុណ្ណោះ។</p></aside>`;
 }
 
 function productDetailSpecEntries(product = {}) {
@@ -3321,7 +3324,7 @@ function renderProductDetail(options = {}) {
         <div class="product-top-meta">
           <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
           <span class="product-meta-item">${ic('clock', 14)} ${fmtDate(p.created_at)}</span>
-          <span class="product-meta-item">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()} Views</span>
+          <span class="product-meta-item" title="ចំនួនអ្នកមើល">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()}</span>
         </div>
 
         <div class="product-heading-block">
@@ -3397,7 +3400,7 @@ function renderProductDetail(options = {}) {
       <section class="product-reviews">
       <div class="flex items-center justify-between">
         <h2>${ic('star', 18)} ការវាយតម្លៃពីអ្នកទិញ</h2>
-        <span class="text-xs text-slate-500">${reviewTotal} Reviews</span>
+        <span class="text-xs text-slate-500" title="ការវាយតម្លៃ">${ic('star', 12)} ${reviewTotal}</span>
       </div>
       <div class="product-reviews-layout">
         <div class="product-rating-summary">
@@ -5543,7 +5546,7 @@ function renderSellerProductList() {
         <div class="seller-product-copy"><b>${esc(p.title)}</b><small>${esc(p.category || 'ទូទៅ')}</small></div>
       </div>
       <div class="seller-product-price">${money(p.price)}</div>
-      <div class="seller-product-metrics"><span>${Number(p.stock || 0)} ស្តុក</span><span>${Number(p.view_count || 0)} Views</span></div>
+      <div class="seller-product-metrics"><span>${Number(p.stock || 0)} ស្តុក</span><span title="ចំនួនអ្នកមើល">${ic('eye', 12)} ${Number(p.view_count || 0)}</span></div>
       <div class="seller-product-validity">${(() => { const expiry = auroraProductExpiry(p); const started = p.renewed_at || p.created_at; const startDate = started ? new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(started)) : '—'; return '<span class="seller-status-badge is-active">' + esc(p.status) + '</span><small>ចាប់ផ្តើម៖ ' + esc(startDate) + '</small><small>ផុតកំណត់៖ ' + esc(expiry.date) + '</small><small class="' + (expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-expired' : 'is-valid') + '">' + esc(expiry.label) + '</small>'; })()}</div>
       <div class="seller-product-actions">
         ${(() => { const expiry = auroraProductExpiry(p); return expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ Renew · ៧ ថ្ងៃ</button>' : ''; })()}
@@ -6156,6 +6159,8 @@ function setAuthMode(mode) {
     const active = b.dataset.authMode === mode;
     b.classList.toggle('bg-white', active);
     b.classList.toggle('shadow-sm', active);
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
   });
 }
 
