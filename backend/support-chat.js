@@ -51,7 +51,7 @@ export function registerSupportChat(app, deps) {
       body: JSON.stringify({ file_id: fileId })
     });
     const response = await fetch('https://api.telegram.org/file/bot' +
-      process.env.TELEGRAM_BOT_TOKEN + '/' + file.file_path);
+      process.env.TELEGRAM_BOT_TOKEN + '/' + file.file_path, { signal: AbortSignal.timeout(30_000) });
     if (!response.ok) throw new Error('Telegram archive download failed.');
     return gunzipSync(Buffer.from(await response.arrayBuffer())).toString('utf8');
   }
@@ -134,13 +134,13 @@ export function registerSupportChat(app, deps) {
       }
       const [mr, ar] = await Promise.all([
         supabase.from('support_messages').select('id,sender_role,body,created_at')
-          .eq('conversation_id', conversation.id).order('created_at').limit(100),
+          .eq('conversation_id', conversation.id).order('created_at', { ascending: false }).limit(100),
         supabase.from('support_chat_archives').select('id,file_name,message_count,archived_from,archived_to,created_at')
           .eq('conversation_id', conversation.id).order('archived_from', { ascending: false })
       ]);
       if (mr.error || ar.error) throw mr.error || ar.error;
       await supabase.from('support_conversations').update({ unread_user_count: 0 }).eq('id', conversation.id);
-      res.json({ data: { conversation, messages: mr.data || [], archives: ar.data || [] } });
+      res.json({ data: { conversation, messages: (mr.data || []).reverse(), archives: ar.data || [] } });
     } catch (e) { console.error('Support chat load failed:', e.message); fail(res, 500, 'មិនអាចផ្ទុកប្រវត្តិឆាតបានទេ។'); }
   });
 
@@ -208,13 +208,13 @@ export function registerSupportChat(app, deps) {
       if (error || !conversation) return fail(res, 404, 'រកមិនឃើញសន្ទនានេះទេ។');
       const [mr, ar] = await Promise.all([
         supabase.from('support_messages').select('id,sender_role,body,created_at')
-          .eq('conversation_id', conversation.id).order('created_at').limit(100),
+          .eq('conversation_id', conversation.id).order('created_at', { ascending: false }).limit(100),
         supabase.from('support_chat_archives').select('id,file_name,message_count,archived_from,archived_to,created_at')
           .eq('conversation_id', conversation.id).order('archived_from', { ascending: false })
       ]);
       if (mr.error || ar.error) throw mr.error || ar.error;
       await supabase.from('support_conversations').update({ unread_admin_count: 0 }).eq('id', conversation.id);
-      res.json({ data: { conversation, messages: mr.data || [], archives: ar.data || [] } });
+      res.json({ data: { conversation, messages: (mr.data || []).reverse(), archives: ar.data || [] } });
     } catch (e) { console.error('Admin chat load failed:', e.message); fail(res, 500, 'មិនអាចបើកសន្ទនាបានទេ។'); }
   });
 

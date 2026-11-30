@@ -5172,6 +5172,10 @@ app.patch('/api/admin/orders/:id', authenticate, requireAdmin, async (req, res) 
     });
     if (cancelError) return fail(res, 400, cancelError.message || 'Could not cancel order');
   } else {
+    // Cancelling already returned the stock, so reopening would sell stock that is no longer reserved.
+    const { data: current, error: currentError } = await supabase.from('orders').select('status').eq('id', req.params.id).maybeSingle();
+    if (currentError || !current) return fail(res, 404, 'Order not found');
+    if (current.status === 'cancelled') return fail(res, 409, 'A cancelled order cannot be reopened');
     const patch = { status, updated_at: new Date().toISOString() };
     if (payment_status !== undefined) patch.payment_status = payment_status;
     const { error: updateError } = await supabase.from('orders').update(patch).eq('id', req.params.id);

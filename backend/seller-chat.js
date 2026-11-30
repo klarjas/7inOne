@@ -227,8 +227,10 @@ export function registerSellerChat(app, { supabase, authenticate, requireVendor,
       const conversation = result.conversation;
       const { data: messages, error } = await supabase.from('seller_messages')
         .select('id,conversation_id,sender_id,sender_role,body,message_type,telegram_file_id,mime_type,duration_seconds,product_id,created_at')
-        .eq('conversation_id', conversation.id).order('created_at', { ascending: true }).limit(200);
+        .eq('conversation_id', conversation.id).order('created_at', { ascending: false }).limit(200);
       if (error) throw error;
+      // Fetch the newest 200 messages, then show them oldest-first.
+      messages?.reverse();
       const productIds=[...new Set((messages||[]).filter(m=>m.message_type==='product'&&m.product_id).map(m=>m.product_id))];
       let productCards=messages||[];
       if(productIds.length){
