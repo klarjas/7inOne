@@ -348,6 +348,20 @@ html[data-theme] #view-home #productGrid .cd .hv {
 html[data-theme] #view-home #productGrid .cd .hv.saved {
   color: var(--theme-danger);
 }
+/* One saved colour everywhere: a filled red heart (cards, gallery, post detail, account). */
+html[data-theme] .cd .hv.heart.saved,
+html[data-theme] .product-gallery-save:is(.saved,.is-saved),
+html[data-theme] [data-detail-action="save"].is-saved,
+html[data-theme] .saved-item-remove {
+  color: var(--theme-danger);
+}
+html[data-theme] .cd .hv.heart.saved svg,
+html[data-theme] .product-gallery-save:is(.saved,.is-saved) svg,
+html[data-theme] [data-detail-action="save"].is-saved svg,
+html[data-theme] .saved-item-remove svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
 
 html[data-theme] #view-home #emptyHome,
 html[data-theme] #view-category #emptyHome {

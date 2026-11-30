@@ -3043,6 +3043,31 @@ async function verifyPublicListing(type, id) {
   if(error) throw error;
   return data;
 }
+// Saved jobs and real-estate posts for the signed-in user (products use /api/saved).
+app.get('/api/listing-saves', authenticate, async (req,res) => {
+  try {
+    const {data:rows,error}=await supabase.from('saved_listings').select('listing_type,listing_id,created_at')
+      .eq('user_id',req.user.id).in('listing_type',['job','real_estate']).order('created_at',{ascending:false}).limit(200);
+    if(error) throw error;
+    const ids=type=>(rows||[]).filter(row=>row.listing_type===type).map(row=>row.listing_id);
+    const jobIds=ids('job'), propertyIds=ids('real_estate');
+    const [jobs,properties]=await Promise.all([
+      jobIds.length?supabase.from('jobs').select('id,title,company_name,salary_min,salary_max,salary_period,location,image_file_id,image_mime_type,status').in('id',jobIds).eq('status','active'):{data:[]},
+      propertyIds.length?supabase.from('property_listings').select('id,title,price,price_period,location,subcategory,detail_type,image_file_id,image_mime_type,status').in('id',propertyIds).eq('status','active'):{data:[]}
+    ]);
+    if(jobs.error) throw jobs.error;
+    if(properties.error) throw properties.error;
+    const image=row=>row.image_file_id?mediaProxyUrl(row.image_file_id,row.image_mime_type):null;
+    const byKey=new Map();
+    (jobs.data||[]).forEach(row=>byKey.set('job:'+row.id,{listing_type:'job',id:row.id,title:row.title,image_url:image(row),price_label:[row.salary_min,row.salary_max].filter(v=>v!=null).join(' - ')||'ចរចា',salary_period:row.salary_period,location:row.location,listing_subtitle:row.company_name||'និយោជក'}));
+    (properties.data||[]).forEach(row=>byKey.set('real_estate:'+row.id,{listing_type:'real_estate',id:row.id,title:row.title,image_url:image(row),price_label:row.price,price_period:row.price_period,location:row.location,listing_subtitle:row.subcategory||row.detail_type||'អចលនទ្រព្យ'}));
+    const data=(rows||[]).map(row=>{const item=byKey.get(row.listing_type+':'+row.listing_id);return item?{...item,saved_at:row.created_at}:null;}).filter(Boolean);
+    return res.json({data});
+  } catch(error) {
+    console.error('Saved listings load failed:',error.message);
+    return fail(res,500,'មិនអាចផ្ទុកប្រកាសដែលបានរក្សាទុកបានទេ។');
+  }
+});
 app.post('/api/listing-saves', authenticate, async (req,res) => {
   const type=clean(req.body?.listing_type,20);
   const id=clean(req.body?.id,80);
