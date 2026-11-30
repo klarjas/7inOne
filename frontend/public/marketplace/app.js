@@ -2473,7 +2473,7 @@ function renderCategoryPage(category) {
    const isSub=button.hasAttribute('data-category-sub');
    const isSelected=isSub ? (sameCategory && button.dataset.categorySub===selected.value) : sameCategory;
    button.classList.toggle('active',isSelected);
-   const checkbox=button.classList.contains('category-checkbox-option') ? document.getElementById('category-'+category+'-'+selected.value) : null;
+   const checkbox=button.classList.contains('category-checkbox-option') ? document.getElementById('category-'+button.dataset.category+'-'+button.dataset.categorySub) : null;
    if(checkbox) checkbox.checked=isSelected;
  });
  document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activeSubcategory:'all')));
