@@ -762,7 +762,6 @@ body{color:var(--market-ink)}.shell{width:min(1440px,calc(100% - 32px));max-widt
 .product-seller-avatar .h-11{width:48px;height:48px}
 .product-seller-identity{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
 .product-seller-identity>b{color:#0f172a;font-size:13px}
-.product-seller-verified{display:flex;align-items:center;gap:4px;color:var(--theme-accent-strong);font-size:10px;font-weight:700}
 .product-seller-rating{display:flex;align-items:center;gap:3px}
 .product-seller-rating strong{margin-left:4px;color:#334155;font-size:11px}
 .product-seller-rating small{color:#94a3b8;font-size:10px}
@@ -1889,8 +1888,7 @@ body{color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer",sans-serif;l
 }
 #view-product .product-seller-card{padding:17px}
 #view-product .product-seller-logo{width:60px;height:60px;flex-basis:60px;border:1px solid var(--theme-border)}
-#view-product .product-seller-identity>b{font-size:13px;color:var(--theme-heading)}
-#view-product .product-seller-verified{color:var(--theme-accent)}
+#view-product .product-seller-identity>b{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--theme-heading)}
 #view-product .product-store-button{border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface-soft);color:var(--theme-accent)}
 
 #view-product .product-detail-description{padding:20px;background:var(--theme-surface);color:var(--theme-text)}
