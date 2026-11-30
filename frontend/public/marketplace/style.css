@@ -10037,3 +10037,23 @@ html body:has(#supportChatLauncher.hidden) .floating-post-action{bottom:var(--fa
 html body:has(#view-product.active) #supportChatLauncher{bottom:var(--fab-bottom)}
 html body:has(#view-product.active) .floating-post-action{bottom:calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap))}
 html body:has(#view-product.active):has(#supportChatLauncher.hidden) .floating-post-action{bottom:var(--fab-bottom)}
+
+/* ===== Header icons: one consistent set ===== */
+/* Search: one magnifier (on the button), button in the theme's brand blue. */
+body > header.hd #searchForm #searchIcon{display:none}
+body > header.hd #searchForm #searchInput{padding-left:4px}
+html[data-theme] body > header.hd #searchForm #searchBtn{background:var(--theme-accent-strong);color:var(--theme-on-accent,#fff)}
+html[data-theme] body > header.hd #searchForm #searchBtn:hover{background:color-mix(in srgb,var(--theme-accent-strong) 85%,#000)}
+/* Same stroke and size for every header icon. */
+body > header.hd :is(.header-shortcuts,#notificationBtn,.delivery-pin,.theme-toggle-icon) svg{width:20px;height:20px;stroke-width:1.8}
+body > header.hd .header-shortcuts button span:last-child{font-size:11px}
+/* Bell: red dot only when there are notifications; friendly empty state. */
+#notificationBtn .notification-indicator{display:none}
+body:has(#notificationList > *) #notificationBtn .notification-indicator{display:block}
+.notification-empty{margin:0;padding:18px 4px;color:var(--theme-muted);font-size:12px;text-align:center}
+#notificationList:not(:empty) + .notification-empty{display:none}
+/* Category picker beside search: desktop/tablet only; phones get the full-width search. */
+@media (max-width:639px){
+  html[data-theme] body > header.hd .header-search-group .search-category-picker,
+  html[data-theme] body > header.hd .header-search-group #searchCategory{display:none}
+}
