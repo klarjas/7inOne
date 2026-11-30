@@ -2735,7 +2735,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax='';
  state.activeCategory=category; state.activeSubcategory=selected.value;
   state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
- if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category;
+ if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
  const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; layout.hidden=false; }
@@ -2777,6 +2777,7 @@ function setCategory(category) {
   $('marketplaceCategoryPage')?.setAttribute('hidden','');
   updateMarketplaceCategoryHeading();
   $('searchCategory').value = category;
+  syncSearchCategoryPicker();
   document.querySelectorAll('[data-category]').forEach((b) => b.classList.toggle('active', b.dataset.category === category));
   document.querySelectorAll('[data-listing-type]').forEach((b) => b.classList.toggle('active', b.dataset.listingType === state.activeListingType));
   void loadProducts();
@@ -2792,6 +2793,7 @@ function setListingType(type) {
   state.activeCategory = 'all';
   updateMarketplaceCategoryHeading();
   $('searchCategory').value = 'all';
+  syncSearchCategoryPicker();
   document.querySelectorAll('[data-category]').forEach((b) => b.classList.toggle('active', b.dataset.category === 'all'));
   document.querySelectorAll('[data-listing-type]').forEach((b) => b.classList.toggle('active', b.dataset.listingType === state.activeListingType));
   document.querySelectorAll('[data-property-type]').forEach((b) => b.classList.toggle('active', b.dataset.propertyType === state.activeSubcategory));
@@ -4471,10 +4473,98 @@ function categoryRoute(category, value='all') {
   if (!item) return 'category/' + encodeURIComponent(category);
   return 'category/' + encodeURIComponent(category) + (item.value !== 'all' ? '/' + encodeURIComponent(item.slug) : '');
 }
+
+function syncSearchCategoryPicker() {
+  const select = $('searchCategory');
+  const picker = select?.closest('.search-category-picker');
+  if (!select || !picker) return;
+  const selected = select.selectedOptions[0];
+  const label = picker.querySelector('.search-category-label');
+  const trigger = picker.querySelector('.search-category-trigger');
+  if (label) label.textContent = selected?.textContent?.trim() || 'ប្រភេទទាំងអស់';
+  if (trigger) trigger.setAttribute('aria-label', 'ប្រភេទស្វែងរក៖ ' + (selected?.textContent?.trim() || 'ប្រភេទទាំងអស់'));
+  picker.querySelectorAll('[data-search-category-value]').forEach((item) => {
+    const active = item.dataset.searchCategoryValue === select.value;
+    item.setAttribute('aria-selected', String(active));
+    item.classList.toggle('is-selected', active);
+    const check = item.querySelector('.search-category-check');
+    if (check) check.textContent = active ? '✓' : '';
+  });
+}
+function enhanceSearchCategoryPicker() {
+  const select = $('searchCategory');
+  if (!select) return;
+  let picker = select.closest('.search-category-picker');
+  if (!picker) {
+    picker = document.createElement('div');
+    picker.className = 'search-category-picker';
+    select.parentNode.insertBefore(picker, select);
+    picker.append(select);
+    select.classList.add('search-category-native');
+    select.setAttribute('aria-hidden', 'true');
+    select.tabIndex = -1;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'search-category-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<span class="search-category-label"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>';
+    picker.append(trigger);
+
+    const menu = document.createElement('div');
+    menu.className = 'search-category-menu';
+    menu.id = 'searchCategoryMenu';
+    menu.setAttribute('role', 'listbox');
+    menu.setAttribute('aria-label', 'ប្រភេទផលិតផល');
+    picker.append(menu);
+
+    const close = () => {
+      picker.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+    trigger.addEventListener('click', () => {
+      const open = !picker.classList.contains('is-open');
+      picker.classList.toggle('is-open', open);
+      trigger.setAttribute('aria-expanded', String(open));
+    });
+    menu.addEventListener('click', (event) => {
+      const item = event.target.closest('[data-search-category-value]');
+      if (!item) return;
+      select.value = item.dataset.searchCategoryValue;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      close();
+      trigger.focus();
+    });
+    document.addEventListener('click', (event) => {
+      if (!picker.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && picker.classList.contains('is-open')) {
+        close();
+        trigger.focus();
+      }
+    });
+    select.addEventListener('change', syncSearchCategoryPicker);
+  }
+
+  const menu = picker.querySelector('.search-category-menu');
+  if (menu) {
+    menu.innerHTML = Array.from(select.options).map((option) =>
+      '<button type="button" role="option" data-search-category-value="' + esc(option.value) +
+      '" aria-selected="' + String(option.selected) + '">' +
+      '<span>' + esc(option.textContent.trim()) + '</span><span class="search-category-check">' +
+      (option.selected ? '✓' : '') + '</span></button>'
+    ).join('');
+  }
+  syncSearchCategoryPicker();
+}
+
 function renderMarketplaceTaxonomyNavigation() {
   const categories=Object.entries(MARKETPLACE_TAXONOMY);
   const option=$('searchCategory');
   if(option) option.innerHTML='<option value="all">ប្រភេទទាំងអស់</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</option>').join('');
+  enhanceSearchCategoryPicker();
   const productCategory=$('productCategory');
   if(productCategory) productCategory.innerHTML='<option value="">ជ្រើសរើសប្រភេទ</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</option>').join('');
   const dock=$('marketplaceTaxonomyDock');
