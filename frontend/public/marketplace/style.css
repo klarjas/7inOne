@@ -10025,3 +10025,15 @@ html #view-category #categoryViewMount #skeletonGrid.sk-grid:not(.hidden){
 .saved-item-body b{color:var(--theme-accent);font-size:14px;font-weight:700}
 .saved-item-remove{display:grid;flex:0 0 36px;place-items:center;width:36px;height:36px;border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-surface-raised);color:var(--theme-danger,#dc2626);cursor:pointer}
 .saved-item-remove:hover{border-color:var(--theme-danger,#dc2626);color:var(--theme-danger,#dc2626)}
+
+/* ===== Floating buttons: one column, same size, same centre line =====
+   Chat sits at the bottom; Post sits directly above it with a fixed gap.
+   When chat is hidden (logged out) Post drops into chat's place. */
+:root{--fab-size:52px;--fab-right:24px;--fab-bottom:24px;--fab-gap:12px}
+@media (max-width:639px){:root{--fab-size:48px;--fab-right:16px;--fab-bottom:calc(80px + env(safe-area-inset-bottom))}}
+html body #supportChatLauncher{right:var(--fab-right);bottom:var(--fab-bottom);width:var(--fab-size);height:var(--fab-size)}
+html body .floating-post-action{right:var(--fab-right);bottom:calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap));width:var(--fab-size);height:var(--fab-size)}
+html body:has(#supportChatLauncher.hidden) .floating-post-action{bottom:var(--fab-bottom)}
+html body:has(#view-product.active) #supportChatLauncher{bottom:var(--fab-bottom)}
+html body:has(#view-product.active) .floating-post-action{bottom:calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap))}
+html body:has(#view-product.active):has(#supportChatLauncher.hidden) .floating-post-action{bottom:var(--fab-bottom)}
