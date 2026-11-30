@@ -1784,6 +1784,7 @@ html[data-theme] .category-tree-children button.active {
   color: var(--theme-accent);
 }
 html[lang="km"] body { font-family: "Kantumruy Pro","Noto Sans Khmer",sans-serif; }
+html[lang="en"] body { font-family: "Reem Kufi",sans-serif; }
 @media (max-width: 700px) {
   .theme-toggle { display: inline-flex; width: 36px; min-width: 36px; min-height: 36px; visibility: visible; opacity: 1; }
 }

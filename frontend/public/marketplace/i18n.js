@@ -328,6 +328,11 @@
   if (savedLocale === DEFAULT_LOCALE || getCatalogStatus(savedLocale).ready) {
     currentLocale = savedLocale;
   }
+  // Apply the saved locale to the document before styles are evaluated.
+  if (global.document && global.document.documentElement) {
+    global.document.documentElement.lang = currentLocale;
+    global.document.documentElement.dir = LOCALES[currentLocale].direction;
+  }
 
   global.SiteI18n = Object.freeze({
     locales: LOCALES,
