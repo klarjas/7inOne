@@ -3080,6 +3080,31 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
   }));
 }
 
+const storefrontProductCountCache = new Map();
+
+async function refreshProductStoreCount(vendorId) {
+  const id = String(vendorId || '');
+  if (!id) return;
+  const target = $('productDetail')?.querySelector('[data-store-product-count]');
+  if (!target) return;
+  const cached = storefrontProductCountCache.get(id);
+  if (cached && Date.now() - cached.at < 30000) {
+    target.textContent = Number(cached.count).toLocaleString('km-KH');
+    return;
+  }
+  try {
+    const result = await api('/api/products?page=1&limit=1&vendor_id=' + encodeURIComponent(id) + '&include_out_of_stock=true');
+    const count = Number(result.total);
+    if (!Number.isFinite(count) || count < 0) return;
+    storefrontProductCountCache.set(id, { count, at: Date.now() });
+    const currentTarget = $('productDetail')?.querySelector('[data-store-product-count]');
+    if (currentTarget && currentTarget.dataset.storeProductCount === id) {
+      currentTarget.textContent = count.toLocaleString('km-KH');
+    }
+  } catch (error) {
+    console.warn('Could not refresh storefront product count:', error.message);
+  }
+}
 function renderProductDetail(options = {}) {
   const root = $('productDetail');
   const p = state.currentProduct;
@@ -3197,7 +3222,7 @@ function renderProductDetail(options = {}) {
             <button type="button" class="product-store-button" data-product-action="store">${ic('store', 15)} មើលហាង</button>
           </div>
           <div class="product-seller-metrics" aria-label="ស្ថិតិហាង">
-            <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('package', 12)}</span><b>${Number(v.active_listings || 0)}</b><small>ទំនិញ</small></div>
+            <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('package', 12)}</span><b data-store-product-count="${esc(v.id || '')}">${Number(v.active_listings || 0).toLocaleString('km-KH')}</b><small>ទំនិញ</small></div>
             <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('eye', 12)}</span><b>${Number(v.total_views || 0).toLocaleString()}</b><small>អ្នកមើល</small></div>
             <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('star', 12)}</span><b>${reviewTotal}</b><small>វាយតម្លៃ</small></div>
           </div>
@@ -3395,6 +3420,7 @@ function renderProductDetail(options = {}) {
     const store = e.target.closest('[data-action="store"]');
     if (store) void openStorefront(store.dataset.vendorId);
   });
+  void refreshProductStoreCount(v.id);
 }
 
 function updateProductLightbox() {
@@ -3680,7 +3706,7 @@ function renderStorefront() {
         <div class="storefront-identity">
           <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<button type="button" class="storefront-chat-button" data-store-chat>${ic('chat', 15)}<span>ឆាតជាមួយហាង</span></button></div>
           <p class="storefront-meta"><span>${esc(data.store_location || 'កម្ពុជា')}</span>
-            <span>${Number(data.active_listings || 0)} មុខទំនិញ</span>
+            <span>${Number(state.currentStoreTotal || 0).toLocaleString('km-KH')} មុខទំនិញ</span>
             <span>${rating ? '★ ' + esc(ratingLabel) : 'មិនទាន់មានពិន្ទុ'} (${reviewCount} ពិនិត្យ)</span>
           </p>
           <p class="storefront-shop-id"><span>Shop ID</span> <code>${esc(data.public_shop_id || '—')}</code></p>
