@@ -2307,26 +2307,37 @@ async function loadProducts() {
     }
   };
 
-  grid.setAttribute('aria-busy', 'true');
-  if (isInitialRefreshLoad) {
-    skeleton.classList.add('hidden');
-  } else {
-    grid.classList.add('hidden');
-    emptyHome.classList.add('hidden');
-    skeleton.classList.remove('hidden');
-  }
-
-  // Load verified-seller Shorts independently of marketplace listing/banner loading.
+  // Restore a fresh matching cache before deciding which loading state to show.
+  let hasFreshCachedProducts = false;
   if (isInitialRefreshLoad) {
     try {
       const cached = JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
-      if (cached && cached.key === cacheKey && Array.isArray(cached.data) && Date.now() - cached.savedAt < 15 * 60 * 1000) {
+      if (
+        cached &&
+        cached.key === cacheKey &&
+        Array.isArray(cached.data) &&
+        cached.data.length > 0 &&
+        Date.now() - cached.savedAt < 15 * 60 * 1000
+      ) {
         state.products = cached.data;
         renderProducts();
+        syncHomeHeroImagesFromProducts();
+        hasFreshCachedProducts = true;
       }
     } catch (cacheError) {
       console.warn('Could not restore cached marketplace listings:', cacheError);
     }
+  }
+
+  grid.setAttribute('aria-busy', 'true');
+  if (isInitialRefreshLoad && hasFreshCachedProducts) {
+    // Keep cached products visible while fresh data is revalidated in the background.
+    skeleton.classList.add('hidden');
+  } else {
+    // A first visit or a refresh without usable cache must never leave a blank product area.
+    grid.classList.add('hidden');
+    emptyHome.classList.add('hidden');
+    skeleton.classList.remove('hidden');
   }
 
   let hasError = false;
