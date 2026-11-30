@@ -10065,3 +10065,19 @@ html[data-theme] body > header.hd .site-language-select:is(:focus,:focus-visible
   border-color: var(--theme-accent);
 }
 html[data-theme] .site-language-select option{background:var(--theme-surface);color:var(--theme-heading)}
+
+/* ===== Toasts: light card, top centre under the header ===== */
+html body #toastArea.toast-area{position:fixed;top:84px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);z-index:150;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(92vw,420px);pointer-events:none}
+@media (max-width:767px){html body #toastArea.toast-area{top:calc(124px + env(safe-area-inset-top))}}
+#toastArea .toast{pointer-events:auto;display:flex;align-items:center;gap:10px;max-width:100%;padding:9px 10px 9px 12px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-heading);font-size:13px;font-weight:500;line-height:1.5;box-shadow:0 8px 24px rgba(15,23,42,.12);animation:toastIn .22s ease-out both}
+#toastArea .toast.is-leaving{animation:toastOut .2s ease-in both}
+#toastArea .toast-icon{display:grid;flex:0 0 22px;place-items:center;width:22px;height:22px;border-radius:50%}
+#toastArea .toast--success .toast-icon{background:color-mix(in srgb,var(--theme-success,#16a34a) 16%,transparent);color:var(--theme-success,#16a34a)}
+#toastArea .toast--error .toast-icon{background:color-mix(in srgb,var(--theme-danger,#dc2626) 16%,transparent);color:var(--theme-danger,#dc2626)}
+#toastArea .toast--warning .toast-icon{background:color-mix(in srgb,var(--theme-warning,#d97706) 18%,transparent);color:var(--theme-warning,#d97706)}
+#toastArea .toast-text{flex:1;min-width:0}
+#toastArea .toast-close{display:grid;flex:0 0 26px;place-items:center;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--theme-muted);cursor:pointer}
+#toastArea .toast-close:hover{background:var(--theme-surface-raised);color:var(--theme-heading)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){#toastArea .toast,#toastArea .toast.is-leaving{animation:none}}

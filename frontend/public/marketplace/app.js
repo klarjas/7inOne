@@ -1492,17 +1492,13 @@ function toast(message, type = 'success') {
   if (!area) return;
   area.innerHTML = '';
   const el = document.createElement('div');
-  const styleClass = type === 'error'
-    ? 'border-rose-200 bg-rose-50 text-rose-700'
-    : type === 'warning'
-      ? 'border-amber-200 bg-amber-50 text-amber-800'
-      : 'border-slate-800 bg-slate-900 text-white';
-
-  el.className = `toast pointer-events-auto flex items-center gap-3 rounded-2xl border px-4 py-3 text-[11px] font-semibold ${styleClass}`;
-  el.innerHTML = `<span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/10">${ic(type === 'error' ? 'x' : 'check', 15)}</span><span class="flex-1">${esc(message)}</span><button aria-label="${esc(marketplaceUiText('បិទ'))}">${ic('x', 14)}</button>`;
+  const kind = type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'success';
+  const icon = kind === 'error' ? 'x' : kind === 'warning' ? 'alert' : 'check';
+  el.className = 'toast toast--' + kind;
+  el.innerHTML = `<span class="toast-icon" aria-hidden="true">${ic(icon, 14)}</span><span class="toast-text">${esc(message)}</span><button type="button" class="toast-close" aria-label="${esc(marketplaceUiText('បិទ'))}">${ic('x', 14)}</button>`;
   el.querySelector('button').onclick = () => el.remove();
   area.appendChild(el);
-  setTimeout(() => el.remove(), 3200);
+  setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 200); }, 3200);
 }
 
 function syncBodyScrollLock() {
