@@ -2452,6 +2452,7 @@ function renderCategoryPage(category) {
  if(!meta || !selected){ renderCategoryNotFound(category,state.activeSubcategory); return; }
  root.hidden=false;
  root.querySelector('.category-page-breadcrumb')?.removeAttribute('hidden');
+ $('view-category')?.classList.toggle('is-subcategory-page',selected.value!=='all');
  
  const error=$('categoryNotFound'); if(error) error.hidden=true;
  
