@@ -1873,9 +1873,6 @@ body{color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer",sans-serif;l
 #view-product .product-chat-primary{
   min-height:52px;border-radius:13px;font-size:12px;font-weight:750
 }
-#view-product .product-buy-primary{
-  background:linear-gradient(135deg,var(--theme-accent-strong),var(--theme-accent));box-shadow:0 7px 18px rgba(17,24,32,.13)
-}
 #view-product .product-chat-primary{border:1px solid var(--theme-border);background:var(--theme-surface-soft);color:var(--theme-text)}
 #view-product .product-utility-actions{gap:10px}
 #view-product .product-utility-actions button{
@@ -2065,7 +2062,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #view-product .product-facts-stock.is-out{color:#D70015}
 #view-product .product-fact-description p{color:var(--theme-text);line-height:1.8}
 #view-product .product-primary-actions{display:grid;grid-template-columns:1fr;gap:9px}
-#view-product .product-buy-primary{min-height:50px;border:0;border-radius:980px;background:var(--theme-accent-strong);color:#FFFFFF;box-shadow:none;font-size:14px}
+#view-product .product-buy-primary{min-height:50px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);box-shadow:none;font-size:12px;font-weight:700}
 #view-product .product-chat-primary{min-height:48px;border:1px solid var(--theme-border);border-radius:980px;background:var(--theme-surface-soft);color:var(--theme-text)}
 #view-product .product-utility-actions{display:flex;gap:9px}
 #view-product .product-utility-actions button{min-height:42px;flex:1;border:1px solid var(--theme-border);border-radius:980px;background:var(--theme-surface-soft);color:var(--theme-text)}
@@ -6594,17 +6591,6 @@ html[data-theme="dark"] #authModal .auth-tab.active {
   color: var(--theme-muted);
 }
 
-/* Product detail primary buy button — requested dark blue style */
-#view-product .product-buy-primary {
-  min-height: 50px;
-  border: 0;
-  border-radius: 980px;
-  background: var(--theme-brand-mid);
-  color: var(--theme-on-accent);
-  box-shadow: none;
-  font-size: 14px;
-}
-
 /* 7inOne Product Detail — reference-inspired navy layout.
    Scoped to actual product pages; Job and Real Estate detail pages remain unchanged. */
 #view-product .product-detail-page:has(.product-primary-actions) {
@@ -7025,16 +7011,19 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-buy-primary {
   min-height: 50px;
-  border: 0;
+  border: 1px solid var(--theme-border);
   border-radius: 12px;
-  background: linear-gradient(135deg, #0284C7, #38BDF8);
-  color: var(--theme-on-accent);
-  box-shadow: 0 8px 20px rgba(2, 132, 199, .22);
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  box-shadow: none;
+  font-weight: 700;
 }
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-buy-primary:hover {
-  background: linear-gradient(135deg, #0369A1, #0EA5E9);
-  box-shadow: 0 12px 25px rgba(2, 132, 199, .3);
+  border-color: var(--theme-accent);
+  background: var(--theme-surface);
+  color: var(--product-detail-accent-text);
+  box-shadow: none;
 }
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-seller-card,
@@ -8744,49 +8733,6 @@ html[data-theme="dark"] #view-admin #siteBrandingPanel .bg-white {
 @media(max-width:420px){
   #view-product .product-detail-page:has(.product-primary-actions) .product-primary-actions{gap:8px}
   #view-product .product-detail-page:has(.product-primary-actions) .product-primary-actions > button{min-height:40px;padding-inline:11px;font-size:12px}
-}
-
-
-/* Premium Buy Now button — subtle glass gradient and restrained shimmer. */
-#view-product .product-detail-page:has(.product-primary-actions) .product-buy-primary {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid rgba(112, 190, 202, .24);
-  background: linear-gradient(145deg, rgba(29, 43, 48, 0.88), rgba(17, 29, 39, 0.92));
-  color: #F0FAFC;
-  box-shadow: 0 6px 18px rgba(8, 20, 28, .28), inset 0 1px 0 rgba(255,255,255,.07);
-  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-}
-#view-product .product-detail-page:has(.product-primary-actions) .product-buy-primary::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -45%;
-  bottom: -45%;
-  left: -65%;
-  width: 34%;
-  transform: skewX(-22deg);
-  background: linear-gradient(90deg, transparent, rgba(210, 248, 255, .13), transparent);
-  animation: product-buy-soft-shimmer 5.8s ease-in-out infinite;
-  pointer-events: none;
-}
-#view-product .product-detail-page:has(.product-primary-actions) .product-buy-primary:hover {
-  transform: translateY(-1px);
-  border-color: rgba(102, 192, 244, .48);
-  background: linear-gradient(145deg, rgba(34, 55, 61, .96), rgba(19, 36, 48, .98));
-  box-shadow: 0 9px 22px rgba(8, 20, 28, .34), 0 0 13px rgba(102, 192, 244, .09), inset 0 1px 0 rgba(255,255,255,.09);
-}
-@keyframes product-buy-soft-shimmer {
-  0%, 72%, 100% { left: -65%; opacity: 0; }
-  78% { opacity: .7; }
-  94% { left: 130%; opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #view-product .product-detail-page:has(.product-primary-actions) .product-buy-primary::after {
-    animation: none;
-    display: none;
-  }
 }
 
 
