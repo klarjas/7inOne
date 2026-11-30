@@ -9744,6 +9744,10 @@ body > main,
     height: 44px;
     background: #fff;
   }
+
+  #supportChatLauncher {
+    right: 16px;
+  }
 }
 
 @media (max-width: 639px) {
