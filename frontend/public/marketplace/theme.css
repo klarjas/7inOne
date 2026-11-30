@@ -1795,3 +1795,87 @@ html[data-theme] .seller-kpi-grid > div > div > span[id^="kpi"] { background: va
 html[data-theme] .seller-kpi-grid > div > p { color: var(--theme-heading); }
 
 html[data-theme] [class~="bg-slate-950/35"] { background: color-mix(in srgb,var(--theme-heading) 35%,transparent); }
+
+/* AURORA product editor: blue-black surfaces in the Colorful theme. */
+html[data-theme="colorful"] .admin-aurora-modal {
+  --theme-page: #101822;
+  --theme-surface: #16202D;
+  --theme-surface-raised: #1B2838;
+  --theme-surface-soft: #203244;
+  --theme-text: #C7D5E0;
+  --theme-heading: #F2F7FB;
+  --theme-muted: #A8B8C7;
+  --theme-border: #2A475E;
+  --theme-accent: #66C0F4;
+  --theme-accent-strong: #2B74B8;
+  --theme-accent-soft: rgba(102,192,244,.14);
+  --theme-control: #101822;
+  --theme-control-text: #EAF5FC;
+  --theme-on-accent: #101822;
+}
+html[data-theme="colorful"] .admin-aurora-dialog {
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .admin-aurora-dialog-head,
+html[data-theme="colorful"] .admin-aurora-form-footer {
+  background: var(--theme-surface);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .admin-aurora-dialog-head h2,
+html[data-theme="colorful"] .admin-aurora-form-section h3,
+html[data-theme="colorful"] .admin-aurora-add-variant > strong {
+  color: var(--theme-heading);
+}
+html[data-theme="colorful"] .admin-aurora-dialog-head small,
+html[data-theme="colorful"] .admin-aurora-dialog-head p,
+html[data-theme="colorful"] .admin-aurora-form-section label,
+html[data-theme="colorful"] .admin-aurora-form-section > small,
+html[data-theme="colorful"] .admin-aurora-section-title span,
+html[data-theme="colorful"] .admin-aurora-image-strip,
+html[data-theme="colorful"] .admin-aurora-no-variants {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] .admin-aurora-form-section,
+html[data-theme="colorful"] .admin-aurora-variant,
+html[data-theme="colorful"] .admin-aurora-add-variant {
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #adminAuroraProductEditForm .field,
+html[data-theme="colorful"] .admin-aurora-variant .field {
+  background: var(--theme-control);
+  color: var(--theme-control-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] #adminAuroraProductEditForm .field::placeholder,
+html[data-theme="colorful"] .admin-aurora-variant .field::placeholder {
+  color: var(--theme-muted);
+}
+html[data-theme="colorful"] #adminAuroraProductEditForm select.field option {
+  background: var(--theme-page);
+  color: var(--theme-control-text);
+}
+html[data-theme="colorful"] .admin-aurora-dialog-head > button,
+html[data-theme="colorful"] .admin-aurora-variant-actions button,
+html[data-theme="colorful"] .admin-aurora-form-footer button:not(.is-primary) {
+  background: var(--theme-surface-raised);
+  color: var(--theme-text);
+  border-color: var(--theme-border);
+}
+html[data-theme="colorful"] .admin-aurora-add-variant > button,
+html[data-theme="colorful"] .admin-aurora-form-footer button.is-primary {
+  background: var(--theme-accent);
+  color: var(--theme-on-accent);
+  border-color: var(--theme-accent);
+}
+html[data-theme="colorful"] .admin-aurora-variant-actions button:hover,
+html[data-theme="colorful"] .admin-aurora-form-footer button:not(.is-primary):hover {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
+}
+html[data-theme="colorful"] .admin-aurora-image-strip img {
+  background: var(--theme-surface-raised);
+}
+
