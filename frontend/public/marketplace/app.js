@@ -1129,7 +1129,7 @@ function applyMarketplaceDynamicTranslations(root = document) {
     const original = marketplaceOriginalText.get(node);
     const trimmed = original.trim();
     if (!trimmed) return;
-    const translated = locale === 'km' ? trimmed : marketplaceUiTextForLocale(trimmed, locale);
+    const translated = marketplaceUiTextForLocale(trimmed, locale);
     node.nodeValue = original.replace(trimmed, translated);
   });
 
@@ -1149,7 +1149,7 @@ function applyMarketplaceDynamicTranslations(root = document) {
       if (current === null) return;
       if (!Object.prototype.hasOwnProperty.call(originals, attr)) originals[attr] = current;
       const original = originals[attr];
-      const translated = locale === 'km' ? original : marketplaceUiTextForLocale(original, locale);
+      const translated = marketplaceUiTextForLocale(original, locale);
       if (translated !== current) el.setAttribute(attr, translated);
     });
   });
@@ -1175,7 +1175,7 @@ function installMarketplaceDynamicTranslations() {
             const original = marketplaceOriginalText.get(node);
             const trimmed = original.trim();
             const locale = window.SiteI18n?.locale || 'km';
-            const translated = locale === 'km' ? trimmed : marketplaceUiTextForLocale(trimmed, locale);
+            const translated = marketplaceUiTextForLocale(trimmed, locale);
             if (trimmed) node.nodeValue = original.replace(trimmed, translated);
           }
         });
