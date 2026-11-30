@@ -3113,7 +3113,8 @@ app.get('/api/vendors/:id/ratings', async (req, res) => {
     distribution: trust[vendor.id]?.distribution ?? [0,0,0,0,0],
     active_listings: (products || []).filter(row => row.status === 'active' && row.renewed_at && new Date(row.renewed_at).getTime() >= Date.now() - PRODUCT_PUBLIC_MAX_AGE_MS).length,
     total_views: (products || []).reduce((sum,row) => sum + Number(row.view_count || 0), 0),
-    reviews: (reviews || []).map(row => ({ ...row, buyer_name: buyerNames[row.buyer_id] || 'អ្នកទិញ' }))
+    // Public endpoint: do not expose buyer account IDs.
+    reviews: (reviews || []).map(({ buyer_id, ...row }) => ({ ...row, buyer_name: buyerNames[buyer_id] || 'អ្នកទិញ' }))
   } });
 });
 app.post('/api/vendors/:id/reviews', authenticate, async (req, res) => {
@@ -3156,7 +3157,7 @@ app.get('/api/offers', authenticate, async (req, res) => {
 app.post('/api/products/:id/offers', authenticate, async (req, res) => {
   const offer_price = Number(req.body.offer_price);
   const message = clean(req.body.message, 1200);
-  if (!Number.isFinite(offer_price) || offer_price <= 0) return fail(res, 400, 'Enter a valid offer price');
+  if (!Number.isFinite(offer_price) || offer_price <= 0 || offer_price > 1_000_000_000) return fail(res, 400, 'Enter a valid offer price');
   const { data: product } = await supabase.from('products')
     .select('id,vendor_id,status,price,vendors!inner(status,user_id)')
     .eq('id', req.params.id).eq('status', 'active').in('vendors.status', ['approved','pending','rejected']).gt('stock', 0).gte('renewed_at',new Date(Date.now()-PRODUCT_PUBLIC_MAX_AGE_MS).toISOString()).maybeSingle();
@@ -3238,7 +3239,9 @@ app.get('/api/vendor/orders', authenticate, async (req, res) => {
     .select('id,order_id,product_id,quantity,unit_price,fulfillment_status,products(title),orders(id,status,total,customer_name,customer_phone,delivery_address,delivery_note,payment_method,payment_status,created_at)')
     .eq('vendor_id', vendor.id).order('created_at', { ascending: false, referencedTable: 'orders' });
   if (error) return fail(res, 500, 'Could not load vendor orders');
-  res.json({ data: items || [], vendor });
+  // Ordering on the embedded table does not sort the parent rows, so sort newest orders first here.
+  const sorted = (items || []).sort((a, b) => new Date(b.orders?.created_at || 0) - new Date(a.orders?.created_at || 0));
+  res.json({ data: sorted, vendor: publicVendor(vendor) });
 });
 app.patch('/api/vendor/orders/:orderId', authenticate, async (req, res) => {
   const { data: vendor } = await vendorFor(req.user.id);

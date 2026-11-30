@@ -405,3 +405,12 @@
 
 
 @media(max-width:700px){.category-page-heading h1{font-size:23px}.category-page-heading p{font-size:12px}.category-page-breadcrumb{margin-bottom:12px}}
+
+/* Keep banner copy clear of the carousel arrows on phones; Khmer headlines have
+   no spaces, so allow them to wrap instead of running underneath the arrows. */
+@media(max-width:700px){
+  .home-hero-copy{padding:18px 50px}
+  .home-hero-copy h1,.home-hero-copy h2{max-width:100%;font-size:clamp(18px,5.4vw,24px);overflow-wrap:anywhere;word-break:normal}
+  .home-hero-arrow{width:30px;height:38px;font-size:22px}
+  .home-hero-arrow.prev{left:8px}.home-hero-arrow.next{right:8px}
+}

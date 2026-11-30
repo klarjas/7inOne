@@ -2661,7 +2661,7 @@ body > header.hd.glass{
 .hd #siteTitle,
 .hd #navName,
 .hd #bellIcon,
-.hd #notificationBtn{color:#FFFFFF}
+.hd #notificationBtn{color:var(--theme-heading,#FFFFFF)}
 .hd #siteSubtitle,
 .hd #navRole{color:var(--theme-muted)}
 
@@ -3314,8 +3314,8 @@ textarea,
 select {
   background: var(--theme-page);
   background-color: var(--theme-page);
-  color: #FFFFFF;
-  -webkit-text-fill-color: #FFFFFF;
+  color: var(--theme-control-text, #FFFFFF);
+  -webkit-text-fill-color: currentColor;
   caret-color: var(--theme-accent);
 }
 
@@ -3323,8 +3323,8 @@ select {
 .field::placeholder,
 input::placeholder,
 textarea::placeholder {
-  color: #7A91A6;
-  -webkit-text-fill-color: #7A91A6;
+  color: var(--theme-muted, #7A91A6);
+  -webkit-text-fill-color: var(--theme-muted, #7A91A6);
   opacity: 1;
 }
 
@@ -3334,7 +3334,7 @@ input:-webkit-autofill:focus,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px var(--theme-control) inset;
-  -webkit-text-fill-color: #FFFFFF;
+  -webkit-text-fill-color: var(--theme-control-text, #FFFFFF);
   caret-color: var(--theme-accent);
   transition: background-color 5000s ease-in-out 0s;
 }
@@ -5507,7 +5507,7 @@ html[data-theme="dark"] #view-seller .overflow-hidden.rounded-3xl.bg-white.soft-
   border: 0;
   border-radius: 50%;
   background: #1e5575;
-  color: var(--theme-text);
+  color: #FFFFFF;
   box-shadow: none;
   transition: background .2s ease, color .2s ease, transform .2s ease;
 }
@@ -5724,7 +5724,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
   animation:siteOnlineDotPulse 1.6s ease-out infinite;
 }
 .site-online-copy{display:flex;align-items:baseline;gap:4px;line-height:1}
-.site-online-copy b{color:#D8FBE8;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.site-online-copy b{color:var(--theme-success,#D8FBE8);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .site-online-copy small{color:var(--theme-muted);font-size:9px;font-weight:650}
 @keyframes siteOnlineDotPulse{
   0%{box-shadow:0 0 0 0 rgba(53,208,127,.5);opacity:1}
@@ -5837,7 +5837,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
   white-space:nowrap;
 }
 .site-online-value b{
-  color:#D8FBE8;
+  color:var(--theme-heading,#D8FBE8);
   font-size:12px;
   font-weight:800;
   font-variant-numeric:tabular-nums;
@@ -6591,7 +6591,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 #view-product .product-mobile-actions button.brand-gradient,
 #profileForm button.brand-gradient {
   background: #1e5575;
-  color: var(--theme-muted);
+  color: #FFFFFF;
 }
 
 /* 7inOne Product Detail — reference-inspired navy layout.
@@ -6604,7 +6604,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 }
 
 #view-product .product-detail-page:has(.product-primary-actions) .product-hero-grid {
-  background: linear-gradient(145deg, #ffffff 0%, var(--theme-page) 100%);
+  background: linear-gradient(145deg, var(--theme-surface, #ffffff) 0%, var(--theme-page) 100%);
   border: 0;
   border-radius: 22px;
   padding: clamp(16px, 2.2vw, 28px);
@@ -9810,3 +9810,14 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):disabled {
     animation: none;
   }
 }
+
+/* Layout rules above give these containers display:block at some widths, which
+   used to override Tailwind's .hidden and show "No products found" under real products. */
+#emptyHome.hidden,#skeletonGrid.hidden,#productGrid.hidden{display:none!important}
+
+/* Gallery arrows use explicit chevronLeft/chevronRight icons. Earlier rules rotated
+   the prev button and the next icon, so both pointed left and the prev button lost
+   its vertical centring. */
+.product-gallery-arrow.prev,.product-gallery-arrow.next{transform:translateY(-50%)}
+.product-gallery-arrow.prev:hover,.product-gallery-arrow.next:hover{transform:translateY(-50%) scale(1.06)}
+.product-gallery-arrow svg,.product-gallery-arrow.next svg{transform:none}
