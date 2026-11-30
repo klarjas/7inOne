@@ -660,7 +660,6 @@ html[data-theme] #view-product .product-spec-section,
 html[data-theme] #view-product .product-detail-description {
   border-color: var(--theme-border);
 }
-html[data-theme] #view-product .product-buy-primary,
 html[data-theme] #view-product .product-mobile-actions button.brand-gradient {
   background: linear-gradient(135deg,var(--theme-accent-strong),color-mix(in srgb,var(--theme-accent-strong) 82%,var(--theme-page)));
   color: var(--theme-on-accent);
@@ -904,7 +903,6 @@ html[data-theme="colorful"] .product-verified-badge {
   color: var(--theme-accent-strong);
   border-color: color-mix(in srgb,var(--theme-accent) 22%,transparent);
 }
-html[data-theme="colorful"] .product-buy-primary,
 html[data-theme="colorful"] .product-mobile-actions button.brand-gradient {
   background: linear-gradient(135deg, var(--theme-accent-strong), var(--theme-brand-mid));
   color: var(--theme-on-accent);
