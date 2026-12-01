@@ -3671,20 +3671,23 @@ function renderJobsFilters() {
   group.hidden = false;
 }
 function jobListRowHtml(job) {
-  const logo = job.image_url ? '<img src="' + esc(job.image_url) + '" alt="" loading="lazy">' : ic('briefcase', 22);
+  // Same shape as the product list view: picture on the left, details on the right.
+  const pic = job.image_url ? '<img src="' + esc(job.image_url) + '" alt="" loading="lazy">' : '<span class="job-list-pic-icon">' + ic('briefcase', 34) + '</span>';
   const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
-  const tags = [JOB_EMPLOYMENT_LABELS[job.employment_type], job.category ? jobCategoryLabel(job.category) : '', job.subcategory].filter(Boolean);
+  const company = job.company_name || job.poster?.display_name || '';
+  const tag = JOB_EMPLOYMENT_LABELS[job.employment_type] || (job.category ? jobCategoryLabel(job.category) : '');
   const saved = isItemSaved('job', job.id);
   return '<article class="job-list-row">' +
     '<button type="button" class="job-list-open" data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job" aria-label="មើល ' + esc(job.title || 'ការងារ') + '"></button>' +
-    '<span class="job-list-logo">' + logo + '</span>' +
-    '<div class="job-list-main"><h3>' + esc(job.title || 'ការងារ') + '</h3>' +
-      (caption ? '<p class="job-list-caption">' + esc(caption) + '</p>' : '') +
-      '<p class="job-list-meta">' + [job.company_name ? ic('briefcase', 12) + ' ' + esc(job.company_name) : '', ic('pin', 12) + ' ' + esc(shortLocation(job.location) || 'កម្ពុជា'), job.created_at ? ic('clock', 12) + ' ' + timeAgoKm(job.created_at) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('') + '</p>' +
-      (tags.length ? '<div class="job-list-tags">' + tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' : '') +
-    '</div>' +
-    '<div class="job-list-side"><strong>' + esc(jobSalaryLabel(job)) + '</strong>' +
+    '<div class="job-list-pic">' + pic + (tag ? '<span class="job-list-badge">' + esc(tag) + '</span>' : '') +
       '<button type="button" class="job-list-save' + (saved ? ' is-saved' : '') + '" data-action="save-listing" data-save-type="job" data-save-id="' + esc(job.id) + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'បានរក្សាទុក' : 'រក្សាទុក') + '">' + ic('heart', 17) + '</button></div>' +
+    '<div class="job-list-main">' +
+      '<h3>' + esc(job.title || 'ការងារ') + '</h3>' +
+      '<strong class="job-list-salary">' + esc(jobSalaryLabel(job)) + '</strong>' +
+      (caption ? '<p class="job-list-caption">' + esc(caption) + '</p>' : '<p class="job-list-caption"></p>') +
+      '<div class="job-list-company">' + (company ? '<span class="job-list-company-icon">' + ic('briefcase', 14) + '</span><b>' + esc(company) + '</b>' : '') + '</div>' +
+      '<p class="job-list-meta"><span>' + (job.created_at ? timeAgoKm(job.created_at) : '') + '</span><span>' + ic('pin', 12) + ' ' + esc(shortLocation(job.location) || 'កម្ពុជា') + '</span></p>' +
+    '</div>' +
   '</article>';
 }
 
