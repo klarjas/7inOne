@@ -11253,3 +11253,8 @@ html body .my-post-full-edit-form .field{background:var(--theme-surface)!importa
 html body .my-post-full-edit-form button[type="submit"]{background:transparent!important;background-image:none!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;font-weight:600!important;box-shadow:none!important}
 html body .my-post-full-edit-form button[type="submit"]:hover{background:var(--theme-accent-soft)!important}
 html body .my-post-full-edit-form [data-my-post-action="cancel"]{border:1px solid var(--theme-border)!important;background:transparent!important;color:var(--theme-text)!important;font-weight:500!important}
+/* New job post form: same simple field set as the edit form */
+html body #jobListingForm #jobSpecificationFields{display:none!important}
+html body #jobListingForm button[type="submit"]{background:transparent!important;background-image:none!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;font-weight:600!important;box-shadow:none!important}
+html body #jobListingForm button[type="submit"]:hover{background:var(--theme-accent-soft)!important}
+html body #jobListingForm [data-close="jobFormModal"]{border:1px solid var(--theme-border)!important;background:transparent!important;color:var(--theme-text)!important;font-weight:500!important}
