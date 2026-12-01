@@ -72,6 +72,8 @@ const ICON_PATHS = {
   maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/>',
   clipboard: '<path d="M9 4h6a2 2 0 0 1 2 2v1h3v14H4V7h3V6a2 2 0 0 1 2-2Z"/><path d="M9 4v3h6V4M8 12h8M8 16h8"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/>',
+  archive: '<rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   briefcase: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18m-11 0v2h4v-2"/>',
   arrowUpRight: '<path d="M7 17 17 7M7 7h10v10"/>',
   chevronLeft: '<path d="m15 18-6-6 6-6"/>',
@@ -966,6 +968,17 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។": { 'zh-CN': "请使用不超过 10MB 的 JPG / PNG / WEBP。", en: "Use JPG / PNG / WEBP up to 10MB." },
   "រូបភាពត្រូវជា JPG, PNG ឬ WEBP មិនលើស ៥ រូប និងមិនលើស 10MB ក្នុងមួយរូប។": { 'zh-CN': "图片须为 JPG、PNG 或 WEBP，最多 5 张，每张不超过 10MB。", en: "Photos must be JPG, PNG or WEBP, up to 5 photos and 10MB each." },
   "មិនអាចផ្ទុករូបភាពបានទេ។ សូមព្យាយាមម្តងទៀត។": { 'zh-CN': "无法上传图片，请重试。", en: "Could not upload the photos. Please try again." },
+  // Chat: online + archive
+  "អនឡាញ": { 'zh-CN': "在线", en: "Online" },
+  "បណ្ណសារ": { 'zh-CN': "归档", en: "Archive" },
+  "← ប្រអប់សារ": { 'zh-CN': "← 收件箱", en: "← Inbox" },
+  "ដាក់ក្នុងបណ្ណសារ": { 'zh-CN': "归档", en: "Archive" },
+  "យកចេញពីបណ្ណសារ": { 'zh-CN': "取消归档", en: "Unarchive" },
+  "មិនមានសន្ទនាក្នុងបណ្ណសារទេ។": { 'zh-CN': "没有已归档的对话。", en: "No archived conversations." },
+  "បានដាក់សន្ទនាក្នុងបណ្ណសារ។": { 'zh-CN': "对话已归档。", en: "Conversation archived." },
+  "បានយកសន្ទនាចេញពីបណ្ណសារ។": { 'zh-CN': "对话已移回收件箱。", en: "Conversation moved back to the inbox." },
+  "មិនអាចរក្សាទុកសន្ទនាក្នុងបណ្ណសារបានទេ។": { 'zh-CN': "无法归档对话。", en: "Could not archive the conversation." },
+  "សួរអំពីផលិតផលនេះ": { 'zh-CN': "咨询此商品", en: "Ask about this product" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1151,6 +1164,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^បណ្ណសារ \((\d+)\)$/, (m, l) => l === 'en' ? `Archive (${m[1]})` : `归档 (${m[1]})`],
   [/^នៅសល់ (\d+)$/, (m, l) => l === 'en' ? `${m[1]} left` : `剩余 ${m[1]}`],
   [/^នៅសល់ត្រឹម (\d+) ប៉ុណ្ណោះ។$/, (m, l) => l === 'en' ? `Only ${m[1]} left.` : `仅剩 ${m[1]} 件。`],
   [/^(\d+) ការវាយតម្លៃ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'review' : 'reviews'}` : `${m[1]} 条评价`],
@@ -6835,7 +6849,19 @@ function renderSellerChatInbox() {
   badge.textContent = total > 99 ? '99+' : String(total);
   badge.classList.toggle('hidden', !total);
 
-  target.innerHTML = state.chatInbox.map((chat) => {
+  // Archived chats stay out of the inbox until a new message arrives (server decides `archived`).
+  const archivedCount = state.chatInbox.filter(chat => chat.archived).length;
+  const showArchived = Boolean(state.chatShowArchived && archivedCount);
+  if (!archivedCount) state.chatShowArchived = false;
+  const rows = state.chatInbox.filter(chat => Boolean(chat.archived) === showArchived);
+  const head = $('sellerChatInboxTitle');
+  if (head) head.textContent = showArchived ? 'បណ្ណសារ' : 'ប្រអប់សារ';
+  const toggle = $('sellerChatArchiveToggle');
+  if (toggle) {
+    toggle.hidden = !archivedCount;
+    toggle.textContent = showArchived ? '← ប្រអប់សារ' : 'បណ្ណសារ (' + archivedCount + ')';
+  }
+  target.innerHTML = rows.map((chat) => {
     // Show the other participant: shop identity to buyers, personal identity to shop owners.
     const otherIsShop = String(chat.other_role || '').toLowerCase() === 'seller';
     const displayName = otherIsShop
@@ -6845,8 +6871,25 @@ function renderSellerChatInbox() {
     const img = avatarUrl
       ? `<img src="${esc(avatarUrl)}" alt="${esc(displayName)}" class="h-11 w-11 shrink-0 rounded-full object-cover">`
       : `<span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-400">${ic(otherIsShop ? 'store' : 'user', 20)}</span>`;
-    return `<button type="button" data-unified-chat="${esc(chat.id)}" class="seller-chat-inbox-item ${Number(chat.unread_count) > 0 ? 'unread' : ''} ${String(chat.id) === String(state.chatConversationId || '') ? 'active' : ''}">${img}<span class="min-w-0 flex-1"><b class="block truncate">${esc(displayName)}</b><small class="block truncate text-slate-400">${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</small></span>${Number(chat.unread_count) > 0 ? `<span class="rounded-full theme-accent-strong-bg px-2 py-0.5 text-[10px] font-bold text-white">${Number(chat.unread_count)}</span>` : ''}</button>`;
-  }).join('') || '<p class="py-8 text-center text-xs text-slate-400">មិនទាន់មានសន្ទនាទេ។</p>';
+    const online = chat.other_online ? '<i class="chat-online-dot" aria-hidden="true"></i>' : '';
+    const unread = Number(chat.unread_count) > 0 ? `<span class="chat-unread-count">${Number(chat.unread_count)}</span>` : '';
+    const archiveLabel = chat.archived ? 'យកចេញពីបណ្ណសារ' : 'ដាក់ក្នុងបណ្ណសារ';
+    return `<div class="seller-chat-inbox-row"><button type="button" data-unified-chat="${esc(chat.id)}" class="seller-chat-inbox-item ${Number(chat.unread_count) > 0 ? 'unread' : ''} ${String(chat.id) === String(state.chatConversationId || '') ? 'active' : ''}"><span class="chat-avatar-wrap">${img}${online}</span><span class="min-w-0 flex-1"><b class="block truncate">${esc(displayName)}</b><small class="block truncate">${chat.other_online ? '<span class="chat-online-text">អនឡាញ</span> · ' : ''}${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</small></span>${unread}</button><button type="button" class="chat-archive-btn" data-chat-archive="${esc(chat.id)}" data-archived="${chat.archived ? '1' : '0'}" aria-label="${archiveLabel}" title="${archiveLabel}">${ic(chat.archived ? 'inbox' : 'archive', 16)}</button></div>`;
+  }).join('') || `<p class="py-8 text-center text-xs text-slate-400">${showArchived ? 'មិនមានសន្ទនាក្នុងបណ្ណសារទេ។' : 'មិនទាន់មានសន្ទនាទេ។'}</p>`;
+}
+
+async function setSellerChatArchived(id, archived) {
+  const chat = state.chatInbox.find(row => String(row.id) === String(id));
+  if (chat) chat.archived = archived;
+  renderSellerChatInbox();
+  try {
+    await api('/api/seller-chat/conversations/' + encodeURIComponent(id) + '/archive', { method: 'PATCH', body: JSON.stringify({ archived }) });
+    toast(archived ? 'បានដាក់សន្ទនាក្នុងបណ្ណសារ។' : 'បានយកសន្ទនាចេញពីបណ្ណសារ។');
+  } catch (error) {
+    if (chat) chat.archived = !archived;
+    renderSellerChatInbox();
+    toast(error.message || 'មិនអាចរក្សាទុកសន្ទនាក្នុងបណ្ណសារបានទេ។', 'error');
+  }
 }
 
 async function loadUnifiedSellerChatInbox() {
@@ -6879,6 +6922,9 @@ async function loadSellerChatConversation(scrollToBottom = false) {
   $('sellerChatTitle').textContent = otherName;
   $('sellerChatSubtitle').textContent = '';
   $('sellerChatHeaderTitle').textContent = otherName;
+  const headerStatus = $('sellerChatHeaderStatus');
+  if (headerStatus) { headerStatus.hidden = !conv.other_online; headerStatus.textContent = 'អនឡាញ'; }
+  $('sellerChatHeaderAvatar')?.classList.toggle('is-online', Boolean(conv.other_online));
   $('sellerChatHeaderSubtitle').classList.add('hidden');
   $('sellerChatHeaderIdentity').classList.remove('hidden');
   $('sellerChatHeaderDefault').classList.add('hidden');
@@ -8789,7 +8835,10 @@ function bindEvents() {
   $('sellerChatClose').addEventListener('click', minimizeSellerChatPanel);
   $('sellerChatHeaderBack').addEventListener('click', () => void openSellerChatInbox());
   $('sellerChatInboxRefresh').addEventListener('click', () => void loadUnifiedSellerChatInbox());
+  $('sellerChatArchiveToggle')?.addEventListener('click', () => { state.chatShowArchived = !state.chatShowArchived; renderSellerChatInbox(); });
   $('sellerChatInboxList').addEventListener('click', (e) => {
+    const archiveBtn = e.target.closest('[data-chat-archive]');
+    if (archiveBtn) { e.stopPropagation(); void setSellerChatArchived(archiveBtn.dataset.chatArchive, archiveBtn.dataset.archived !== '1'); return; }
     const btn = e.target.closest('[data-unified-chat]');
     if (btn) void openSellerChat(btn.dataset.unifiedChat);
   });
@@ -9457,6 +9506,15 @@ function updateSiteOnlineCount(count) {
 
 async function sendSitePresence(leave = false) {
   if (!state.sitePresenceVisitorId) return;
+  // Signed-in users: lets chat partners see a green "online" dot while this site is open.
+  if (state.session?.access_token) {
+    fetch('/api/user/presence', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token }, body: JSON.stringify({ leave }), keepalive: leave }).catch(() => {});
+  }
+  // While the chat panel is open, refresh the inbox so online dots stay current.
+  if (!leave && !document.hidden && $('sellerChatModal')?.classList.contains('open') && Date.now() - (state.chatInboxRefreshedAt || 0) > 20_000) {
+    state.chatInboxRefreshedAt = Date.now();
+    void loadUnifiedSellerChatInbox();
+  }
   try {
     const response = await fetch('/api/site/presence', {
       method: 'POST',

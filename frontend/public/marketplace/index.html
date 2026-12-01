@@ -1307,7 +1307,7 @@
           <button id="sellerChatHeaderBack" type="button" class="seller-chat-header-icon seller-chat-header-back hidden" aria-label="ត្រឡប់ទៅឆាតទាំងអស់" title="ត្រឡប់ទៅឆាតទាំងអស់"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg></button>
           <div id="sellerChatHeaderIdentity" class="hidden min-w-0 flex items-center gap-2">
           <div id="sellerChatHeaderAvatar" class="seller-chat-header-avatar h-10 w-10 shrink-0 overflow-hidden rounded-full border"></div>
-          <b id="sellerChatHeaderTitle" class="seller-chat-header-title block truncate text-sm"></b>
+          <span class="min-w-0"><b id="sellerChatHeaderTitle" class="seller-chat-header-title block truncate text-sm"></b><small id="sellerChatHeaderStatus" class="chat-online-text" hidden>អនឡាញ</small></span>
           </div>
         </div>
         <div class="seller-chat-header-actions">
@@ -1322,8 +1322,8 @@
         <!-- Conversation Inbox List -->
         <aside id="sellerChatInboxPane" class="seller-chat-inbox-pane overflow-y-auto bg-white p-3">
           <div class="mb-2 flex items-center justify-between px-1">
-            <b class="text-[11px]">ប្រអប់សារ</b>
-            <button id="sellerChatInboxRefresh" class="text-[10px] font-bold theme-accent-text" type="button">ធ្វើបច្ចុប្បន្នភាព</button>
+            <b class="text-[11px]" id="sellerChatInboxTitle">ប្រអប់សារ</b>
+            <span class="chat-inbox-head-actions"><button id="sellerChatArchiveToggle" class="chat-inbox-link" type="button" hidden>បណ្ណសារ</button><button id="sellerChatInboxRefresh" class="chat-inbox-link" type="button">ធ្វើបច្ចុប្បន្នភាព</button></span>
           </div>
           <div id="sellerChatInboxList"><div class="global-loading" role="status" aria-label="កំពុងផ្ទុកសារ"><div class="loader" aria-hidden="true"></div><span>កំពុងផ្ទុកសារ...</span></div></div>
         </aside>

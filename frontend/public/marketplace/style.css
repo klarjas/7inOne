@@ -10556,3 +10556,31 @@ html body #view-product .rv-summary .product-review-star-picker{display:flex;gap
 html body #view-product .rv-summary .product-review-star-picker button{width:auto!important;height:auto!important;padding:0 2px!important;border:0!important;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--theme-muted) 40%,transparent)!important;font-size:28px!important;line-height:1!important;cursor:pointer}
 html body #view-product .rv-summary .product-review-star-picker button.active{color:#f5a524!important}
 html body #view-product .rv-score strong.is-empty{color:var(--theme-muted);font-size:34px}
+
+/* ===== Chat: readable "ask about this product" banner ===== */
+html body #sellerChatModal #sellerChatProductBanner.seller-chat-draft-product{background:var(--theme-surface)!important;border:1px solid var(--theme-border)!important;box-shadow:0 4px 14px rgba(15,23,42,.06)!important}
+html body #sellerChatModal #sellerChatProductBanner .seller-chat-draft-meta small{color:var(--theme-accent)!important;font-weight:500!important}
+html body #sellerChatModal #sellerChatProductBanner .seller-chat-draft-meta b{color:var(--theme-heading)!important;font-weight:600!important;opacity:1!important}
+html body #sellerChatModal #sellerChatProductBanner .seller-chat-draft-meta strong{color:var(--theme-product-price,var(--theme-accent))!important}
+html body #sellerChatModal #sellerChatProductBanner .seller-chat-draft-close{background:transparent!important;border:1px solid var(--theme-border)!important;color:var(--theme-muted)!important;box-shadow:none!important}
+
+/* ===== Chat: online dot (Messenger style) + archive ===== */
+html body #sellerChatModal .chat-avatar-wrap{position:relative;display:inline-flex;flex:none}
+html body #sellerChatModal .chat-online-dot{position:absolute;right:0;bottom:0;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2px solid var(--theme-surface,#fff)}
+html body #sellerChatModal .chat-online-text{color:#16a34a;font-weight:500}
+html[data-theme="dark"] body #sellerChatModal .chat-online-text{color:#4ade80}
+html body #sellerChatModal #sellerChatHeaderStatus{display:block;font-size:11px;line-height:1.2}
+html body #sellerChatModal #sellerChatHeaderStatus[hidden]{display:none}
+html body #sellerChatModal #sellerChatHeaderAvatar{position:relative;overflow:visible!important}
+html body #sellerChatModal #sellerChatHeaderAvatar.is-online::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--theme-surface,#fff)}
+html body #sellerChatModal .seller-chat-inbox-row{position:relative}
+html body #sellerChatModal .seller-chat-inbox-row .seller-chat-inbox-item{width:100%;padding-right:44px}
+html body #sellerChatModal .chat-unread-count{min-width:20px;padding:1px 7px;border-radius:999px;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:11px;font-weight:600;text-align:center}
+html body #sellerChatModal .chat-archive-btn{position:absolute;top:50%;right:8px;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--theme-surface-raised);color:var(--theme-muted);opacity:0;cursor:pointer;transition:opacity .15s}
+html body #sellerChatModal .seller-chat-inbox-row:hover .chat-archive-btn,html body #sellerChatModal .chat-archive-btn:focus-visible{opacity:1}
+html body #sellerChatModal .seller-chat-inbox-row:hover .chat-unread-count{visibility:hidden}
+html body #sellerChatModal .chat-archive-btn:hover{color:var(--theme-accent);background:var(--theme-accent-soft)}
+@media (hover:none){html body #sellerChatModal .chat-archive-btn{opacity:.75;background:transparent}html body #sellerChatModal .seller-chat-inbox-row .seller-chat-inbox-item .chat-unread-count{margin-right:4px}}
+html body #sellerChatModal .chat-inbox-head-actions{display:inline-flex;gap:12px}
+html body #sellerChatModal .chat-inbox-link{padding:0;border:0;background:none;color:var(--theme-accent);font-size:11px;font-weight:500;cursor:pointer}
+html body #sellerChatModal .chat-inbox-link[hidden]{display:none}
