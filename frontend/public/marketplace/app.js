@@ -7318,7 +7318,12 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
   popup.classList.toggle('is-product-gallery-popup', isProductGalleryPopup);
   $('homeShortsPopupTitle').textContent = title || 'វីដេអូប្រកាស';
   const metaHost = $('homeShortsPopupMeta');
-  if (metaHost) {
+  if (metaHost && isProductGalleryPopup) {
+    // Product gallery video: just the video, no shop/related strip above it.
+    metaHost.innerHTML = '';
+    metaHost.hidden = true;
+    metaHost.onclick = null;
+  } else if (metaHost) {
     const shopName = meta.storeName || 'ហាងអ្នកលក់';
     const shopAvatar = meta.storeAvatar || '';
     const currentId = String(meta.listingId || '');
