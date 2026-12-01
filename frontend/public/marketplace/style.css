@@ -11258,3 +11258,9 @@ html body #jobListingForm #jobSpecificationFields{display:none!important}
 html body #jobListingForm button[type="submit"]{background:transparent!important;background-image:none!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;font-weight:600!important;box-shadow:none!important}
 html body #jobListingForm button[type="submit"]:hover{background:var(--theme-accent-soft)!important}
 html body #jobListingForm [data-close="jobFormModal"]{border:1px solid var(--theme-border)!important;background:transparent!important;color:var(--theme-text)!important;font-weight:500!important}
+/* New property post form: simple field set */
+html body #propertyListingForm #propertySpecificationFields{display:none!important}
+html body #propertyListingForm [data-property-rooms].hidden{display:none!important}
+html body #propertyListingForm button[type="submit"]{background:transparent!important;background-image:none!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;font-weight:600!important;box-shadow:none!important}
+html body #propertyListingForm button[type="submit"]:hover{background:var(--theme-accent-soft)!important}
+html body #propertyListingForm [data-close="propertyFormModal"]{border:1px solid var(--theme-border)!important;background:transparent!important;color:var(--theme-text)!important;font-weight:500!important}
