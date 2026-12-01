@@ -11034,3 +11034,91 @@ html body #homeTopCarousel .home-hero-admin button:last-child{width:30px;padding
 html body #homeTopCarousel .home-hero-admin button:hover{background:rgba(15,23,42,.55)}
 html body #view-product .property-detail-page .job-bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 html body #view-product .is-contact-only .job-bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Job detail v3: less empty space */
+html body #view-product .job-hero{grid-template-columns:auto minmax(0,1fr) minmax(220px,260px);align-items:center}
+html body #view-product .job-hero-aside{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:14px 16px;border-radius:14px;background:var(--theme-accent-soft)}
+html body #view-product .job-hero-aside small{color:var(--theme-muted);font-size:12px}
+html body #view-product .job-hero-aside .job-salary{color:var(--theme-product-price);font-size:22px;font-weight:600;line-height:1.3}
+html body #view-product .job-hero-aside .job-hero-actions{display:flex;gap:8px;margin-top:6px}
+html body #view-product .job-hero-aside .job-btn-primary{flex:1;justify-content:center;background:var(--theme-surface)!important}
+html body #view-product .job-hero-aside .job-btn-icon{background:var(--theme-surface)!important}
+html body #view-product .job-overview-grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+html body #view-product .job-body{grid-template-columns:minmax(0,1fr) 340px}
+html body #view-product .job-side-sticky{position:sticky;top:88px;display:flex;flex-direction:column;gap:18px}
+html body #view-product .job-side .job-similar .job-similar-salary{font-size:12px}
+html body #view-product .job-side .job-similar-text b{font-size:13.5px}
+html body #view-product .job-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #view-product .job-photo-grid.is-single{grid-template-columns:minmax(0,420px)}
+html body #view-product .job-photo-grid button{aspect-ratio:4/3;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--theme-surface-raised);cursor:zoom-in}
+html body #view-product .job-photo-grid img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+html body #view-product .job-photo-grid button:hover img{transform:scale(1.03)}
+html body #view-product .job-bottom-actions button{border:1px solid var(--theme-border)!important;background:transparent!important;color:var(--theme-text)!important;box-shadow:none!important}
+@media(max-width:900px){
+  html body #view-product .job-hero{grid-template-columns:auto minmax(0,1fr)}
+  html body #view-product .job-hero-aside{grid-column:1/-1}
+  html body #view-product .job-body{grid-template-columns:1fr}
+  html body #view-product .job-side-sticky{position:static}
+  html body #view-product .job-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+html body #view-product .job-overview-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+
+/* Job detail v4: description | requirements & benefits | key facts in one card */
+html body #view-product .job-desc-card{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+html body #view-product .job-desc-card.has-sections{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html body #view-product .job-desc-card.has-facts{grid-template-columns:minmax(0,1fr) 230px}
+html body #view-product .job-desc-card.has-sections.has-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 230px}
+html body #view-product .job-desc-col{min-width:0;padding:0 20px}
+html body #view-product .job-desc-col:first-child{padding-left:0}
+html body #view-product .job-desc-col:last-child{padding-right:0}
+html body #view-product .job-desc-col+.job-desc-col{border-left:1px solid var(--theme-border)}
+html body #view-product .job-desc-col>h2{margin-bottom:10px}
+html body #view-product .job-facts-col{display:flex;flex-direction:column;gap:12px}
+html body #view-product .job-facts-col>div{display:flex;align-items:center;gap:10px;min-width:0}
+html body #view-product .job-facts-col .job-overview-icon{flex:0 0 32px;width:32px;height:32px;border-radius:9px}
+html body #view-product .job-facts-col small{display:block;color:var(--theme-muted);font-size:11.5px;line-height:1.4}
+html body #view-product .job-facts-col b{display:block;color:var(--theme-heading);font-size:13px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+html body #view-product .job-hero-poster{margin:4px 0 0;color:var(--theme-muted);font-size:12.5px}
+html body #view-product .job-hero-poster b{color:var(--theme-text);font-weight:500}
+@media(max-width:900px){
+  html body #view-product .job-desc-card,html body #view-product .job-desc-card.has-sections,html body #view-product .job-desc-card.has-facts,html body #view-product .job-desc-card.has-sections.has-facts{grid-template-columns:1fr;gap:16px}
+  html body #view-product .job-desc-col{padding:0}
+  html body #view-product .job-desc-col+.job-desc-col{border-left:0;border-top:1px solid var(--theme-border);padding-top:16px}
+}
+/* Job facts as a simple list: label left, value right, thin dividers */
+html body #view-product .job-facts-col{gap:0}
+html body #view-product .job-facts-col>h3{margin:0 0 6px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .job-facts-list{margin:0;padding:0}
+html body #view-product .job-facts-list>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--theme-border)}
+html body #view-product .job-facts-list>div:first-child{border-top:0}
+html body #view-product .job-facts-list dt{display:flex;align-items:center;gap:7px;min-width:0;color:var(--theme-muted);font-size:12.5px}
+html body #view-product .job-facts-list dt svg{flex:0 0 auto;color:var(--theme-accent);opacity:.8}
+html body #view-product .job-facts-list dd{margin:0;color:var(--theme-heading);font-size:13px;font-weight:500;text-align:right;overflow-wrap:anywhere}
+html body #view-product .job-desc-card.has-facts{grid-template-columns:minmax(0,1fr) 260px}
+html body #view-product .job-desc-card.has-sections.has-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 260px}
+html body #view-product .job-hero-titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+html body #view-product .job-hero-titlerow .job-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:12px;font-weight:500}
+/* Job detail: location lives inside the description card */
+html body #view-product .job-desc-card.has-loc{grid-template-columns:minmax(0,1fr) 230px 230px}
+html body #view-product .job-desc-card.has-loc.has-sections{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 210px}
+html body #view-product .job-desc-card.has-loc.has-facts{grid-template-columns:minmax(0,1fr) 210px 230px}
+html body #view-product .job-desc-card.has-loc.has-sections.has-facts{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr)}
+html body #view-product .job-loc-col>h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .job-loc-col>h3 svg{color:var(--theme-accent)}
+html body #view-product .job-loc-col .location-lines{margin:0;padding:0}
+html body #view-product .job-loc-col .location-lines>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--theme-border)}
+html body #view-product .job-loc-col .location-lines>div:first-child{border-top:0}
+html body #view-product .job-loc-col .location-lines dt{color:var(--theme-muted);font-size:12.5px;font-weight:400}
+html body #view-product .job-loc-col .location-lines dd{margin:0;color:var(--theme-heading);font-size:13px;font-weight:500;text-align:right;overflow-wrap:anywhere}
+html body #view-product .job-loc-col .job-map-open{margin-top:8px;padding:0;border:0;background:none;color:var(--theme-accent);font-size:12.5px;font-weight:500;cursor:pointer}
+@media(max-width:1100px){html body #view-product .job-desc-card.has-loc.has-sections.has-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}html body #view-product .job-desc-card.has-loc.has-sections.has-facts .job-desc-col:nth-child(3){padding-left:0;border-left:0}html body #view-product .job-desc-card.has-loc.has-sections.has-facts .job-desc-col:nth-child(n+3){margin-top:16px;padding-top:16px;border-top:1px solid var(--theme-border)}}
+html body #view-product .job-desc-card.has-loc.has-facts{grid-template-columns:minmax(0,1fr) 230px 210px}
+html body #view-product .job-desc-card.has-loc.has-sections.has-facts{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr)}
+@media(max-width:900px){
+  html body #view-product .job-desc-card.job-desc-card.has-loc,html body #view-product .job-desc-card.job-desc-card.has-loc.has-facts,html body #view-product .job-desc-card.job-desc-card.has-loc.has-sections,html body #view-product .job-desc-card.job-desc-card.has-loc.has-sections.has-facts{grid-template-columns:1fr;gap:16px}
+  html body #view-product .job-desc-card .job-desc-col,html body #view-product .job-desc-card .job-desc-col:nth-child(n){margin-top:0;padding:0;border-left:0}
+  html body #view-product .job-desc-card .job-desc-col+.job-desc-col{padding-top:16px;border-top:1px solid var(--theme-border)}
+}
+@media(min-width:901px) and (max-width:1100px){
+  html body #view-product .job-desc-card.job-desc-card.has-loc.has-sections.has-facts .job-desc-col:nth-child(3){padding-left:0;border-left:0}
+}
