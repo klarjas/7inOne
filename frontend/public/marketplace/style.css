@@ -11096,3 +11096,5 @@ html body #view-product .job-facts-list dt svg{flex:0 0 auto;color:var(--theme-a
 html body #view-product .job-facts-list dd{margin:0;color:var(--theme-heading);font-size:13px;font-weight:500;text-align:right;overflow-wrap:anywhere}
 html body #view-product .job-desc-card.has-facts{grid-template-columns:minmax(0,1fr) 260px}
 html body #view-product .job-desc-card.has-sections.has-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 260px}
+html body #view-product .job-hero-titlerow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+html body #view-product .job-hero-titlerow .job-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:12px;font-weight:500}

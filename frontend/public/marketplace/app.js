@@ -4506,8 +4506,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
       <section class="job-hero">
         <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
         <div class="job-hero-main">
-          <div class="job-hero-tags">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')}</div>
-          <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
+          <div class="job-hero-titlerow"><h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')}</div>
           <p class="job-hero-company">${esc(company)}${item.created_at ? ` · <span>${timeAgoKm(item.created_at)}</span>` : ''}</p>
           ${item.poster?.display_name && item.poster.display_name !== company ? `<p class="job-hero-poster"><small>ផុសដោយ</small> <b data-user-content>${esc(item.poster.display_name)}</b></p>` : ''}
         </div>
