@@ -10621,18 +10621,19 @@ html body #sellerChatModal #sellerChatInput::-webkit-scrollbar{display:none;widt
 html body #view-category #categorySubFilter .category-type-link.is-other span{color:var(--theme-muted)}
 html body #view-category #categorySubFilter .category-type-link.is-other.active span{color:var(--theme-accent)}
 
-/* ===== Modern thin scrollbars everywhere (no arrow buttons) ===== */
-@supports not selector(::-webkit-scrollbar){
-  html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--theme-muted,#94a3b8) 45%,transparent) transparent}
-  html *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--theme-muted,#94a3b8) 40%,transparent) transparent}
-}
-html ::-webkit-scrollbar{width:8px;height:8px;background:transparent}
-html ::-webkit-scrollbar-track{background:transparent}
-html ::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:999px;background:color-mix(in srgb,var(--theme-muted,#94a3b8) 40%,transparent);background-clip:padding-box}
-html ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--theme-muted,#94a3b8) 65%,transparent)}
-html ::-webkit-scrollbar-button{display:none;width:0;height:0}
-html ::-webkit-scrollbar-corner{background:transparent}
-/* Chrome/Edge: old rules set scrollbar-width/color on these, which turns off the custom style above (and shows arrows). */
-@supports selector(::-webkit-scrollbar){
-  html body :is(aside.amazon-filter-sidebar, .product-gallery-thumbs, #categoryStrip, .seller-tabs, .home-social-rail, .jobs-category-list, .home-jobs-rail, .social-stories-list, .home-shorts-product-rail, .home-shorts-linked-products, .home-shorts-related-list, .modal-box, .seller-chat-inbox-pane, #sellerChatMessages){scrollbar-width:auto!important;scrollbar-color:auto!important}
-}
+/* ===== Scrollbars hidden everywhere (scrolling still works: wheel, touch, keyboard) ===== */
+html, html *{scrollbar-width:none!important;-ms-overflow-style:none}
+html ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* ===== Active items: colour/background only, not bold ===== */
+html body :is(#categorySubFilter .category-sub-link, #categorySubFilter .category-type-link, #view-category .category-subcategory-tile, #view-store .store-cat-chips .category-subcategory-tile, #view-store .store-cat-link, #view-store .store-cat-segment button, #view-category .condition-segment .store-filter-radio, .rv-chip, .tag-chip, .chat-inbox-link).active,
+html body :is(#view-category .condition-segment .store-filter-radio:has(input:checked), #view-store .store-cat-segment button.active, .tag-chip.is-chosen, .tag-chip.is-active),
+html body #view-category #categorySubFilter .category-sub-link.active span,
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item.active b{font-weight:500!important}
+html body #view-category #categorySubFilter :is(.category-sub-link, .category-type-link).active,
+html body #view-category #categoryViewMount .category-subcategory-tile.active,
+html body #view-store #storeCategoryFilters .category-subcategory-tile.active,
+html body #view-store #storeSubcategoryFilters .store-cat-link.active,
+html body #view-product .rv-section .rv-chip.active{font-weight:500!important}
+html[data-theme] body #view-category .condition-segment .store-filter-radio:has(input:checked),
+html[data-theme] body #view-store .store-cat-segment button.active{font-weight:500!important}
