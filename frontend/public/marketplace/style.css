@@ -11202,3 +11202,16 @@ html body #view-product .listing-contact-links a:hover{border-color:var(--theme-
 html body #view-product .listing-contact-links svg{color:var(--theme-accent);flex:none}
 html body #view-product .property-contact:empty{display:none}
 html body #view-product .property-contact .listing-contact-links{flex-direction:row;flex-wrap:wrap}
+/* Job detail: photo album in the side column; other jobs in the main column (two per row) */
+html body #view-product .job-album h2{display:flex;align-items:center;gap:6px}
+html body #view-product .job-album h2 small{margin-left:auto;color:var(--theme-muted);font-size:12px;font-weight:400}
+html body #view-product .job-album-main{display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--theme-surface-raised);cursor:zoom-in}
+html body #view-product .job-album-main img,html body #view-product .job-album-thumbs img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+html body #view-product .job-album-main:hover img,html body #view-product .job-album-thumbs button:hover img{transform:scale(1.03)}
+html body #view-product .job-album-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+html body #view-product .job-album-thumbs button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--theme-surface-raised);cursor:zoom-in}
+html body #view-product .job-album-thumbs span{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#fff;font-size:15px;font-weight:600}
+html body #view-product .job-main .job-similar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+html body #view-product .job-main .job-similar-row{border-top:1px solid var(--theme-border);padding:10px 2px}
+html body #view-product .job-main .job-similar-row:nth-child(-n+2){border-top:0}
+@media(max-width:700px){html body #view-product .job-main .job-similar-list{grid-template-columns:1fr}html body #view-product .job-main .job-similar-row:nth-child(2){border-top:1px solid var(--theme-border)}}

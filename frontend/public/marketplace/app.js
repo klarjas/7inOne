@@ -4515,7 +4515,10 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const embedUrl = mapUrl ? extractGoogleMapEmbedUrl(mapUrl, [item.location, item.address].filter(Boolean).join(' · ') || 'Cambodia') : '';
   const listOf = value => (Array.isArray(value) ? value : String(value || '').split(',')).map(v => String(v).trim()).filter(Boolean);
   const skills = listOf(item.skills), benefits = listOf(item.benefits);
-  const galleryHtml = gallery.length ? `<section class="job-card"><h2>${ic('image', 17)} រូបភាព</h2><div class="job-photo-grid${gallery.length === 1 ? ' is-single' : ''}">${gallery.slice(0, 6).map((url, index) => `<button type="button" data-job-photo="${index}" aria-label="រូបភាព ${index + 1}"><img src="${esc(url)}" alt="" loading="lazy"></button>`).join('')}</div></section>` : '';
+  // Album: one large photo, then small thumbnails; the last thumbnail shows "+N" when there are more.
+  const albumThumbs = gallery.slice(1, 4);
+  const albumMore = gallery.length - 4;
+  const galleryHtml = gallery.length ? `<section class="job-card job-album"><h2>${ic('image', 17)} រូបភាព <small>${gallery.length}</small></h2><button type="button" class="job-album-main" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" loading="lazy"></button>${albumThumbs.length ? `<div class="job-album-thumbs">${albumThumbs.map((url, k) => `<button type="button" data-job-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === albumThumbs.length - 1 && albumMore > 0 ? `<span>+${albumMore}</span>` : ''}</button>`).join('')}</div>` : ''}</section>` : '';
   const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
   const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 4);
   const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list">${similar.map(job => `<button type="button" class="job-similar-row" data-similar-job="${esc(job.id)}">${jobPosterAvatarHtml(job, 'job-similar-avatar')}<span class="job-similar-text"><b>${esc(job.title || 'ការងារ')}</b><small>${esc([job.company_name || job.poster?.display_name, cardLocation(job.location)].filter(Boolean).join(' · '))}</small></span><span class="job-similar-salary">${esc(jobSalaryLabel(job))}</span></button>`).join('')}</div></section>` : '';
@@ -4535,7 +4538,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
             <h2>ការពិពណ៌នាការងារ</h2>
             <div class="job-desc-rich">${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><ul>${skills.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${descParts.intro || descParts.sections || skills.length || benefits.length ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
           </section>
-          ${galleryHtml}
+          ${similarHtml}
           ${listingVideoButton(item)}
         </div>
         <aside class="job-side"><div class="job-side-sticky">
@@ -4551,7 +4554,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
             <h3 class="job-loc-title">${ic('pin', 15)} ទីតាំង</h3>
             <div class="job-loc-col">${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</div>
           </section>
-          ${similarHtml}
+          ${galleryHtml}
           <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </div></aside>
       </div>
