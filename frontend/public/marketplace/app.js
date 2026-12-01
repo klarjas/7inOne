@@ -2878,8 +2878,6 @@ async function loadProducts() {
   const grid = $('productGrid');
   const emptyHome = $('emptyHome');
   const skeleton = $('skeletonGrid');
-  const isInitialRefreshLoad = document.documentElement.classList.contains('document-refresh') && !window.__7inoneRefreshProductLoadHandled;
-  if (isInitialRefreshLoad) window.__7inoneRefreshProductLoadHandled = true;
 
   const params = new URLSearchParams({ limit: '50', type: state.activeListingType || 'all' });
   const pageSize = 50;
@@ -2921,11 +2919,18 @@ async function loadProducts() {
     }
   };
 
+  // Already showing these exact results (same filters)? Keep them on screen and
+  // refresh quietly in the background: no skeleton, no hide/show, no replayed
+  // card animation. This is what made products appear, vanish and reappear.
+  const alreadyShowingThisList = state.lastRenderedProductsKey === cacheKey && state.products.length > 0 && !grid.classList.contains('hidden');
+
   // Restore a fresh matching cache before deciding which loading state to show.
   let hasFreshCachedProducts = false;
-  if (!state.products.length) {
+  if (!alreadyShowingThisList) {
     try {
-      const cached = JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
+      // Results seen earlier in this visit (home ↔ category) come back instantly; else the last saved list.
+      const memory = state.productsCacheByKey?.get(cacheKey);
+      const cached = memory ? { key: cacheKey, ...memory } : JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
       if (
         cached &&
         cached.key === cacheKey &&
@@ -2936,6 +2941,7 @@ async function loadProducts() {
         state.products = cached.data;
         renderProducts();
         syncHomeHeroImagesFromProducts();
+        state.lastRenderedProductsKey = cacheKey;
         hasFreshCachedProducts = true;
       }
     } catch (cacheError) {
@@ -2944,12 +2950,14 @@ async function loadProducts() {
   }
 
   grid.setAttribute('aria-busy', 'true');
-  if (isInitialRefreshLoad && hasFreshCachedProducts) {
-    // Keep cached products visible while fresh data is revalidated in the background.
+  if (alreadyShowingThisList || hasFreshCachedProducts) {
+    // Products are on screen: revalidate silently. Later renders must not replay the entrance animation.
     skeleton.classList.add('hidden');
+    grid.classList.add('is-revalidating');
   } else {
-    // A first visit or a refresh without usable cache must never leave a blank product area.
+    // Nothing to show yet for these filters: show the skeleton once; the first real render animates in.
     grid.classList.add('hidden');
+    grid.classList.remove('is-revalidating');
     emptyHome.classList.add('hidden');
     skeleton.classList.remove('hidden');
   }
@@ -2972,6 +2980,9 @@ async function loadProducts() {
           state.products = loadedListings;
           renderProducts();
           syncHomeHeroImagesFromProducts();
+          state.lastRenderedProductsKey = cacheKey;
+          // Page 2+ re-renders the grid: keep cards still instead of animating them all again.
+          grid.classList.add('is-revalidating');
         }
         if (rows.length < pageSize) break;
       }
@@ -2982,6 +2993,9 @@ async function loadProducts() {
     }
 
     state.products = loadedListings;
+    state.productsCacheByKey ||= new Map();
+    state.productsCacheByKey.set(cacheKey, { savedAt: Date.now(), data: loadedListings });
+    if (state.productsCacheByKey.size > 12) state.productsCacheByKey.delete(state.productsCacheByKey.keys().next().value);
     try {
       sessionStorage.setItem('7inone.marketplace.products.v1', JSON.stringify({
         key: cacheKey,
@@ -2997,6 +3011,8 @@ async function loadProducts() {
     }
     renderProducts();
     syncHomeHeroImagesFromProducts();
+    state.lastRenderedProductsKey = cacheKey;
+    grid.classList.add('is-revalidating');
   } catch (error) {
     if (requestId !== state.productsRequestId || error?.code === 'REQUEST_SUPERSEDED') {
       console.debug('Marketplace listings request superseded:', requestId);

@@ -10158,3 +10158,6 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
   html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage{border-radius:14px}
   html body #view-product .product-detail-page .product-detail-gallery .product-gallery-arrow{width:34px;height:34px}
 }
+
+/* Product grid refreshed in the background or by filters: cards stay still (no replayed entrance animation). */
+#productGrid.is-revalidating .cd{animation:none}
