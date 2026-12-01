@@ -8812,6 +8812,32 @@ function applySiteTheme(theme, persist = true) {
 function bindEvents() {
   // Keep the visible language control connected to the shared translation engine.
   const languageSelect = $('siteLanguageSelect');
+  // Modern language switch: globe button + small menu; the hidden select keeps the old wiring.
+  const langBtn = $('siteLanguageBtn'), langMenu = $('siteLanguageMenu');
+  const LANG_SHORT = { km: 'ខ្មែរ', en: 'EN', 'zh-CN': '中文' };
+  const syncLangSwitch = () => {
+    const locale = window.SiteI18n?.locale || 'km';
+    if ($('siteLanguageShort')) $('siteLanguageShort').textContent = LANG_SHORT[locale] || 'ខ្មែរ';
+    langMenu?.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === locale));
+  };
+  const closeLang = () => { if (langMenu) langMenu.hidden = true; langBtn?.setAttribute('aria-expanded', 'false'); };
+  langBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const open = langMenu.hidden;
+    langMenu.hidden = !open; langBtn.setAttribute('aria-expanded', String(open));
+    syncLangSwitch();
+  });
+  langMenu?.addEventListener('click', (event) => {
+    const pick = event.target.closest('[data-lang]');
+    if (!pick || !languageSelect) return;
+    languageSelect.value = pick.dataset.lang;
+    languageSelect.dispatchEvent(new Event('change'));
+    closeLang(); syncLangSwitch();
+  });
+  document.addEventListener('click', (event) => { if (!event.target.closest?.('#siteLanguageControl')) closeLang(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeLang(); });
+  window.addEventListener('7inone:locale-change', syncLangSwitch);
+  syncLangSwitch();
   if (languageSelect && window.SiteI18n) {
     languageSelect.value = window.SiteI18n.locale;
     languageSelect.addEventListener('change', () => {

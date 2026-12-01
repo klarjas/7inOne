@@ -10849,3 +10849,21 @@ html body #view-product .job-bottom-actions{display:grid;grid-template-columns:1
 /* Profile menu: hidden items (guest / non-admin / non-seller) must stay hidden */
 html body #profileMenu .menu-action.hidden{display:none!important}
 html body #profileMenu #menuUserName{color:var(--theme-heading);font-weight:600}
+
+/* Language switch: globe + short name, small glass-light menu */
+html body .site-language-control{position:relative}
+html body .site-language-control .lang-switch-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--theme-text);font-size:12px;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+html body .site-language-control .lang-switch-btn:hover,html body .site-language-control .lang-switch-btn[aria-expanded="true"]{background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body .site-language-control .lang-switch-btn svg{opacity:.85}
+html body .site-language-control .lang-switch-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:168px;padding:6px;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface-raised,var(--theme-surface));box-shadow:0 12px 32px rgba(15,23,42,.12)}
+html body .site-language-control .lang-switch-menu[hidden]{display:none}
+html body .site-language-control .lang-switch-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--theme-text);text-align:left;cursor:pointer}
+html body .site-language-control .lang-switch-menu button:hover{background:var(--theme-accent-soft)}
+html body .site-language-control .lang-switch-menu button>span{display:flex;flex-direction:column;line-height:1.35}
+html body .site-language-control .lang-switch-menu b{font-size:13px;font-weight:500;color:var(--theme-heading)}
+html body .site-language-control .lang-switch-menu small{font-size:11px;color:var(--theme-muted)}
+html body .site-language-control .lang-switch-menu i{font-style:normal;font-size:13px;color:var(--theme-accent);opacity:0}
+html body .site-language-control .lang-switch-menu button.active{background:var(--theme-accent-soft)}
+html body .site-language-control .lang-switch-menu button.active b{color:var(--theme-accent)}
+html body .site-language-control .lang-switch-menu button.active i{opacity:1}
+@media(max-width:699px){html body .site-language-control .lang-switch-btn{height:32px;padding:0 8px;font-size:11px}}
