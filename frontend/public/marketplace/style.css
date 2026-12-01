@@ -11246,3 +11246,10 @@ html body #view-product .job-layout-a .job-side-sticky::-webkit-scrollbar{displa
 @media(max-width:1100px){html body #view-product .job-main .job-similar-list{grid-template-columns:repeat(2,minmax(0,1fr))}html body #view-product .job-main .job-similar-row:nth-child(3){border-top:1px solid var(--theme-border)}}
 @media(max-width:900px){html body #view-product .job-layout-a .job-side-sticky{position:static;max-height:none;overflow:visible}}
 @media(max-width:700px){html body #view-product .job-main .job-similar-list{grid-template-columns:1fr}html body #view-product .job-main .job-similar-row:nth-child(n+2){border-top:1px solid var(--theme-border)}}
+/* My posts: edit form follows the theme (no dark block in light mode) */
+html body .my-post-full-edit-form{border:1px solid var(--theme-border);background:var(--theme-surface)!important;color:var(--theme-text)}
+html body .my-post-full-edit-form .label{color:var(--theme-muted)!important;font-weight:500}
+html body .my-post-full-edit-form .field{background:var(--theme-surface)!important;color:var(--theme-heading)!important;border-color:var(--theme-border)!important}
+html body .my-post-full-edit-form button[type="submit"]{background:transparent!important;background-image:none!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;font-weight:600!important;box-shadow:none!important}
+html body .my-post-full-edit-form button[type="submit"]:hover{background:var(--theme-accent-soft)!important}
+html body .my-post-full-edit-form [data-my-post-action="cancel"]{border:1px solid var(--theme-border)!important;background:transparent!important;color:var(--theme-text)!important;font-weight:500!important}

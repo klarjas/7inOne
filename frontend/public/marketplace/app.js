@@ -4297,7 +4297,17 @@ function parseCambodiaLocation(location) {
 }
 function provinceLabel(name) {
   if (!name) return '';
-  return /^(រាជធានី|ខេត្ត)/.test(name) ? name : 'ខេត្ត' + name;
+  if (/^(រាជធានី|ខេត្ត)/.test(name)) return name;
+  return isPhnomPenh(name) ? 'រាជធានី' + name : 'ខេត្ត' + name;
+}
+// Full Khmer address with level words, e.g. "រាជធានីភ្នំពេញ ខណ្ឌកំបូល សង្កាត់កំបូល ភូមិផ្សារកំបូល"
+// (provinces: ស្រុក / ឃុំ). Names that already start with a level word are kept as they are.
+function fullLocationText(location) {
+  const loc = parseCambodiaLocation(location);
+  if (!loc.province) return String(location || '');
+  const pp = isPhnomPenh(loc.province);
+  const withPrefix = (name, prefix) => !name ? '' : /^(ខណ្ឌ|ស្រុក|ក្រុង|សង្កាត់|ឃុំ|ភូមិ)/.test(name) ? name : prefix + name;
+  return [provinceLabel(loc.province), withPrefix(loc.district, pp ? 'ខណ្ឌ' : 'ស្រុក'), withPrefix(loc.commune, pp ? 'សង្កាត់' : 'ឃុំ'), withPrefix(loc.village, 'ភូមិ'), loc.address].filter(Boolean).join(' ');
 }
 function isPhnomPenh(name) { return /ភ្នំពេញ|phnom\s*penh/i.test(String(name || '')); }
 // Short one-line form, e.g. "ខ្សាច់កណ្ដាល, ខេត្តកណ្ដាល" or "ខណ្ឌដូនពេញ, រាជធានីភ្នំពេញ".
@@ -4409,7 +4419,7 @@ function jobContactListHtml(item, mapUrl = '') {
   const phone = String(specs.contact_phone || item.contact_phone || '').trim();
   const telegram = String(specs.contact_telegram || '').trim().replace(/^@/, '');
   const loc = parseCambodiaLocation(item.location);
-  const place = [loc.village, loc.commune, loc.district, loc.province ? provinceLabel(loc.province) : '', item.address].filter(Boolean).join(', ') || item.location || 'កម្ពុជា';
+  const place = [fullLocationText(item.location), item.address].filter(Boolean).join(', ') || 'កម្ពុជា';
   const rows = [];
   if (phone) rows.push('<li>' + ic('phone', 15) + '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" data-user-content>' + esc(phone) + '</a></li>');
   if (/^[A-Za-z0-9_]{5,32}$/.test(telegram)) rows.push('<li>' + ic('send', 15) + '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" data-user-content>@' + esc(telegram) + '</a></li>');
@@ -5934,12 +5944,15 @@ function renderMyPostFullEditForm(post) {
   const isJob = post.type === 'job';
   const categories = Object.entries(isJob ? LISTING_TAXONOMY.jobs : LISTING_TAXONOMY.properties);
   const hasCurrentCategory = categories.some(([key]) => key === String(post.category || ''));
-  const currentCategoryOption = post.category && !hasCurrentCategory ? `<option value="${esc(post.category)}" selected>${esc(post.category)}</option>` : '';
-  const categoryOptions = currentCategoryOption + categories.map(([key, item]) => `<option value="${esc(key)}" ${post.category === key ? 'selected' : ''}>${esc(item.label || item.name || key)}</option>`).join('');
+  const currentCategoryLabel = isJob ? jobCategoryLabel(post.category) : (MARKETPLACE_TAXONOMY.property?.types?.[post.category] || post.category);
+  const currentCategoryOption = post.category && !hasCurrentCategory ? `<option value="${esc(post.category)}" selected>${esc(currentCategoryLabel)}</option>` : '';
+  const categoryOptions = currentCategoryOption + categories.map(([key, item]) => `<option value="${esc(key)}" ${post.category === key ? 'selected' : ''}>${esc(isJob ? jobCategoryLabel(key) : (MARKETPLACE_TAXONOMY.property?.types?.[key] || item.label || item.name || key))}</option>`).join('');
   const images = Array.isArray(post.image_items) ? post.image_items : [];
   const specs = post.specifications && typeof post.specifications === 'object' ? { ...post.specifications } : {};
   const googleMapUrl = specs.google_map_url || '';
   delete specs.google_map_url;
+  const contactPhone = specs.contact_phone || '', contactTelegram = specs.contact_telegram || '';
+  delete specs.contact_phone; delete specs.contact_telegram;
   const imageMarkup = images.map((image, index) => `<label class="my-post-image-choice"><img src="${esc(image.image_url)}" alt="រូបភាព ${index + 1}" loading="lazy"><span><input type="checkbox" data-keep-listing-image value="${esc(image.key)}" checked> រក្សារូបនេះ</span></label>`).join('');
   return `
     <form data-my-post-edit-form data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="my-post-full-edit-form mt-3 grid gap-3 rounded-xl p-3">
@@ -5947,9 +5960,18 @@ function renderMyPostFullEditForm(post) {
         <label class="sm:col-span-2"><span class="label">${isJob ? 'មុខតំណែង / Job Title' : 'ចំណងជើងអចលនទ្រព្យ'} *</span><input name="title" class="field mt-1" maxlength="160" required value="${esc(post.title || '')}"></label>
         <label><span class="label">${isJob ? 'ប្រភេទការងារ' : 'ប្រភេទអចលនទ្រព្យ'} *</span><select name="category" class="field mt-1" required>${categoryOptions}</select></label>
         ${isJob ? `<label><span class="label">ក្រុមហ៊ុន / អ្នកជ្រើសរើស</span><input name="company_name" class="field mt-1" maxlength="160" value="${esc(post.company_name || '')}"></label>` : ''}
-        <label><span class="label">ផ្នែករង</span><input name="subcategory" class="field mt-1" maxlength="120" value="${esc(post.subcategory || '')}"></label>
-        <label><span class="label">ប្រភេទលម្អិត</span><input name="detail_type" class="field mt-1" maxlength="120" value="${esc(post.detail_type || '')}"></label>
-        <label class="sm:col-span-2"><span class="label">ទីតាំង</span><input name="location" class="field mt-1" maxlength="120" value="${esc(post.location || '')}"></label>
+        <div class="sm:col-span-2 cambodia-location-picker" data-location-picker="edit" data-province="${esc(post.province_code || '')}" data-district="${esc(post.district_code || '')}" data-commune="${esc(post.commune_code || '')}" data-village="${esc(post.village_code || '')}">
+          <span class="label">ទីតាំង</span>
+          <div class="grid gap-2 sm:grid-cols-2 mt-1">
+            <select class="field" data-location-level="province" aria-label="ជ្រើសរើសរាជធានី ឬខេត្ត"><option value="">ជ្រើសរើសរាជធានី/ខេត្ត</option></select>
+            <select class="field" data-location-level="district" aria-label="ជ្រើសរើសស្រុក ឬខណ្ឌ" disabled><option value="">ជ្រើសរើសស្រុក/ខណ្ឌ</option></select>
+            <select class="field" data-location-level="commune" aria-label="ជ្រើសរើសឃុំ ឬសង្កាត់" disabled><option value="">ជ្រើសរើសឃុំ/សង្កាត់</option></select>
+            <select class="field" data-location-level="village" aria-label="ជ្រើសរើសភូមិ" disabled><option value="">ជ្រើសរើសភូមិ</option></select>
+          </div>
+          <input type="hidden" name="location" data-location-value value="${esc(post.location || '')}">
+          <input type="hidden" name="province_code" data-location-code="province" value="${esc(post.province_code || '')}"><input type="hidden" name="district_code" data-location-code="district" value="${esc(post.district_code || '')}"><input type="hidden" name="commune_code" data-location-code="commune" value="${esc(post.commune_code || '')}"><input type="hidden" name="village_code" data-location-code="village" value="${esc(post.village_code || '')}">
+          <small class="block mt-1 text-[11px]" style="color:var(--theme-muted)" data-location-summary>${esc(fullLocationText(post.location))}</small>
+        </div>
         ${isJob
           ? `<label><span class="label">ចំនួនត្រូវជ្រើសរើស</span><input name="vacancies" class="field mt-1" type="number" min="1" max="999" value="${esc(post.vacancies ?? 1)}"></label>
              <label><span class="label">ប្រភេទការងារ</span><select name="employment_type" class="field mt-1"><option value="full_time" ${post.employment_type === 'full_time' ? 'selected' : ''}>ពេញម៉ោង</option><option value="part_time" ${post.employment_type === 'part_time' ? 'selected' : ''}>ក្រៅម៉ោង</option><option value="contract" ${post.employment_type === 'contract' ? 'selected' : ''}>កិច្ចសន្យា</option><option value="internship" ${post.employment_type === 'internship' ? 'selected' : ''}>ហាត់ការ</option><option value="freelance" ${post.employment_type === 'freelance' ? 'selected' : ''}>Freelance</option></select></label>
@@ -5957,11 +5979,9 @@ function renderMyPostFullEditForm(post) {
              <label><span class="label">ប្រាក់ខែដល់ (USD)</span><input name="salary_max" class="field mt-1" type="number" min="0" step="any" value="${esc(post.salary_max ?? '')}"></label>
              <label><span class="label">របៀបបង្ហាញប្រាក់ខែ</span><select name="salary_period" class="field mt-1"><option value="monthly" ${post.salary_period === 'monthly' ? 'selected' : ''}>ប្រចាំខែ</option><option value="daily" ${post.salary_period === 'daily' ? 'selected' : ''}>ប្រចាំថ្ងៃ</option><option value="hourly" ${post.salary_period === 'hourly' ? 'selected' : ''}>ប្រចាំម៉ោង</option><option value="negotiable" ${post.salary_period === 'negotiable' ? 'selected' : ''}>ចរចា</option></select></label>
              <label><span class="label">ម៉ោងធ្វើការ</span><input name="work_schedule" class="field mt-1" value="${esc(post.work_schedule || '')}"></label>
-             <label><span class="label">ថ្ងៃឈប់សម្រាក</span><input name="days_off" class="field mt-1" value="${esc(post.days_off || '')}"></label>
              <label><span class="label">បទពិសោធន៍</span><input name="experience" class="field mt-1" value="${esc(post.experience || '')}"></label>
              <label><span class="label">កម្រិតសិក្សា</span><input name="education" class="field mt-1" value="${esc(post.education || '')}"></label>
              <label class="sm:col-span-2"><span class="label">ជំនាញ (បំបែកដោយក្បៀស)</span><input name="skills_text" class="field mt-1" value="${esc(Array.isArray(post.skills) ? post.skills.join(', ') : '')}"></label>
-             <label class="sm:col-span-2"><span class="label">ភាសា (បំបែកដោយក្បៀស)</span><input name="languages_text" class="field mt-1" value="${esc(Array.isArray(post.languages) ? post.languages.join(', ') : '')}"></label>
              <label class="sm:col-span-2"><span class="label">អត្ថប្រយោជន៍ (បំបែកដោយក្បៀស)</span><input name="benefits_text" class="field mt-1" value="${esc(Array.isArray(post.benefits) ? post.benefits.join(', ') : '')}"></label>`
           : `<label><span class="label">តម្លៃ (USD)</span><input name="price" class="field mt-1" type="number" min="0" step="any" value="${esc(post.price ?? '')}"></label>
              <label><span class="label">របៀបកំណត់តម្លៃ</span><select name="price_period" class="field mt-1"><option value="total" ${post.price_period === 'total' ? 'selected' : ''}>តម្លៃសរុប</option><option value="monthly" ${post.price_period === 'monthly' ? 'selected' : ''}>ប្រចាំខែ</option><option value="daily" ${post.price_period === 'daily' ? 'selected' : ''}>ប្រចាំថ្ងៃ</option><option value="yearly" ${post.price_period === 'yearly' ? 'selected' : ''}>ប្រចាំឆ្នាំ</option><option value="negotiable" ${post.price_period === 'negotiable' ? 'selected' : ''}>ចរចា</option></select></label>
@@ -5969,18 +5989,13 @@ function renderMyPostFullEditForm(post) {
              <label><span class="label">បន្ទប់គេង</span><input name="bedrooms" class="field mt-1" type="number" min="0" step="1" value="${esc(post.bedrooms ?? '')}"></label>
              <label><span class="label">បន្ទប់ទឹក</span><input name="bathrooms" class="field mt-1" type="number" min="0" step="1" value="${esc(post.bathrooms ?? '')}"></label>
              <label><span class="label">អាសយដ្ឋានលម្អិត</span><input name="address" class="field mt-1" maxlength="300" value="${esc(post.address || '')}"></label>`}
-        <label class="sm:col-span-2"><span class="label">YouTube Video Link</span><input name="youtube_video_url" class="field mt-1" type="url" maxlength="1000" value="${esc(post.youtube_video_url || '')}"></label>
+        <label><span class="label">លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)</span><input name="contact_phone" class="field mt-1" type="tel" maxlength="40" inputmode="tel" placeholder="012 345 678" value="${esc(contactPhone)}"></label>
+        <label><span class="label">Telegram (មិនបាច់បំពេញក៏បាន)</span><input name="contact_telegram" class="field mt-1" maxlength="64" placeholder="@username" value="${esc(contactTelegram ? '@' + contactTelegram : '')}"></label>
         <label class="sm:col-span-2"><span class="label">Google Maps Link</span><input name="google_map_url" class="field mt-1" type="url" maxlength="1000" value="${esc(googleMapUrl)}"></label>
-        <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាសង្ខេប</span><textarea name="short_description" class="field mt-1" rows="2" maxlength="300">${esc(post.short_description || '')}</textarea></label>
         <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាលម្អិត *</span><textarea name="description" class="field mt-1" rows="5" maxlength="5000" required>${esc(post.description || '')}</textarea></label>
+        <input type="hidden" name="subcategory" value="${esc(post.subcategory || '')}"><input type="hidden" name="detail_type" value="${esc(post.detail_type || '')}"><input type="hidden" name="days_off" value="${esc(post.days_off || '')}"><input type="hidden" name="languages_text" value="${esc(Array.isArray(post.languages) ? post.languages.join(', ') : '')}"><input type="hidden" name="youtube_video_url" value="${esc(post.youtube_video_url || '')}"><input type="hidden" name="short_description" value="${esc(post.short_description || '')}">
         <input type="hidden" name="specifications" value="${esc(JSON.stringify(specs))}">
         <input type="hidden" name="keep_image_message_ids" value="[]">
-      </div>
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <label><span class="label">Province Code</span><input name="province_code" class="field mt-1" maxlength="2" value="${esc(post.province_code || '')}"></label>
-        <label><span class="label">District Code</span><input name="district_code" class="field mt-1" maxlength="4" value="${esc(post.district_code || '')}"></label>
-        <label><span class="label">Commune Code</span><input name="commune_code" class="field mt-1" maxlength="6" value="${esc(post.commune_code || '')}"></label>
-        <label><span class="label">Village Code</span><input name="village_code" class="field mt-1" maxlength="8" value="${esc(post.village_code || '')}"></label>
       </div>
       <div class="grid gap-2">
         <span class="label">រូបភាពបច្ចុប្បន្ន · ដោះធីករូបដែលចង់លុប</span>
@@ -6065,6 +6080,9 @@ function renderMyPostsList() {
         ${editForm}
       </article>`;
   }).join('') || '<div class="py-10 text-center text-xs text-slate-400">មិនទាន់មានប្រកាសក្នុងប្រភេទនេះទេ។</div>';
+  target.querySelectorAll('[data-location-picker="edit"]').forEach(root => {
+    void initCambodiaLocationPicker(root, root.querySelector('[data-location-value]')?.value || '', { province_code: root.dataset.province, district_code: root.dataset.district, commune_code: root.dataset.commune, village_code: root.dataset.village });
+  });
 }
 
 function savedCard(p) {
@@ -6745,7 +6763,7 @@ async function loadCambodiaGeo() {
   return cambodiaGeoPromise;
 }
 function locationOptionLabel(kh, en) { return kh + (en ? ' · ' + en : ''); }
-async function initCambodiaLocationPicker(root, legacyLocation = '') {
+async function initCambodiaLocationPicker(root, legacyLocation = '', preset = null) {
   if (!root) return;
   const levels = ['province','district','commune','village'];
   const selects = Object.fromEntries(levels.map(level => [level, root.querySelector('[data-location-level="' + level + '"]')]));
@@ -6787,7 +6805,7 @@ async function initCambodiaLocationPicker(root, legacyLocation = '') {
         const village = commune && selects.village?.value ? selected.village : null;
         const names = [selected.province.province_kh, selected.district.district_kh, commune?.commune_kh, village?.village_kh].filter(Boolean);
         if (locationInput) locationInput.value = names.join(' · ');
-        if (summary) summary.textContent = names.join(' › ');
+        if (summary) summary.textContent = fullLocationText(names.join(' · '));
       } else {
         if (locationInput) locationInput.value = '';
         if (summary) summary.textContent = 'សូមជ្រើសរើសរាជធានី/ខេត្ត → ស្រុក/ខណ្ឌ (ឃុំ និងភូមិ មិនចាំបាច់)';
@@ -6870,7 +6888,9 @@ async function initCambodiaLocationPicker(root, legacyLocation = '') {
       });
       root.dataset.locationBound = 'true';
     }
-    if (!legacyLocation && !locationInput?.value) {
+    if (preset?.province_code && preset?.district_code && applySavedLocation(preset)) {
+      // Editing an existing post: its own province → village are pre-selected.
+    } else if (!legacyLocation && !locationInput?.value) {
       if (!applySavedLocation(getSavedLocation())) updateLocation();
     } else if (!legacyLocation) {
       updateLocation();
@@ -10247,6 +10267,14 @@ function bindEvents() {
       const googleMapUrl = get('google_map_url');
       if (googleMapUrl) specifications.google_map_url = googleMapUrl;
       else delete specifications.google_map_url;
+      if (values.has('contact_phone')) {
+        const phone = get('contact_phone').trim();
+        const telegram = get('contact_telegram').trim().replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
+        if (phone && !/^[+\d][\d\s\-().]{5,30}$/.test(phone)) { toast('លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។', 'error'); return; }
+        if (telegram && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) { toast('Telegram username មិនត្រឹមត្រូវទេ។', 'error'); return; }
+        if (phone) specifications.contact_phone = phone; else delete specifications.contact_phone;
+        if (telegram) specifications.contact_telegram = telegram; else delete specifications.contact_telegram;
+      }
       payload.specifications = specifications;
       if (type === 'job') {
         payload.company_name = get('company_name');
