@@ -1216,6 +1216,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទិញ លក់ និងរកការងារ ក្នុងកន្លែងតែមួយ": { 'zh-CN': "买卖与求职，一站搞定", en: "Buy, sell and find jobs in one place" },
   "ភ្លេចពាក្យសម្ងាត់?": { 'zh-CN': "忘记密码？", en: "Forgot password?" },
   "ឬ": { 'zh-CN': "或", en: "or" },
+  "ដំណឹង": { 'zh-CN': "通知", en: "Alerts" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
