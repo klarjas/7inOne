@@ -10191,3 +10191,7 @@ html[data-theme] body #view-product .product-detail-page .product-detail-gallery
   html body #toastArea.toast-area{left:auto;right:max(16px,calc((100vw - 1440px) / 2 + 16px));transform:none;align-items:flex-end;width:min(92vw,380px)}
 }
 html body #view-product .product-detail-page .product-detail-gallery:has(.product-gallery-thumbs > :only-child) .product-gallery-counter{display:none}
+
+/* Photo frame follows the album's first photo shape, so photos fill it (no empty bands). */
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage{aspect-ratio:var(--gallery-ratio,1)}
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage > img{background:var(--theme-surface)}
