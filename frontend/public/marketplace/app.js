@@ -1240,6 +1240,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ព័ត៌មានអចលនទ្រព្យ": { 'zh-CN': "房产信息", en: "Property details" },
   "អចលនទ្រព្យស្រដៀងគ្នា": { 'zh-CN': "类似房产", en: "Similar properties" },
   "ប្រាក់ខែ": { 'zh-CN': "薪资", en: "Salary" },
+  "ផុសដោយ": { 'zh-CN': "发布者", en: "Posted by" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -4467,6 +4468,12 @@ function jobDescriptionHtml(text) {
   flushList(); flushPara();
   return html || '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>';
 }
+// Splits the description into the intro text and the headed parts (lists such as requirements / benefits).
+function jobDescriptionParts(text) {
+  const html = jobDescriptionHtml(text);
+  const at = html.indexOf('<h3>');
+  return at <= 0 ? { intro: at === 0 ? '' : html, sections: at === 0 ? html : '' } : { intro: html.slice(0, at), sections: html.slice(at) };
+}
 const JOB_FACT_ICONS = { 'ប្រភេទការងារ': 'briefcase', 'ប្រភេទរង': 'layers', 'ចំនួនបុគ្គលិក': 'users', 'បទពិសោធន៍': 'star', 'ការអប់រំ': 'file', 'ម៉ោងធ្វើការ': 'clock', 'ប្រភេទប្រាក់ខែ': 'wallet' };
 // One chat button and one save button (in the header card); the poster card and bottom row do not repeat them.
 function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) {
@@ -4476,6 +4483,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const tags = [categoryLabel, displayJobValue('employment_type', item.employment_type)].filter(Boolean);
   const vacancies = displayJobValue('vacancies', item.vacancies);
   const saved = isItemSaved(item.listing_type, item.id);
+  const descParts = jobDescriptionParts(item.description || item.short_description);
   const overview = facts.filter(([key, value]) => value !== null && value !== undefined && String(value).trim() !== '' && key !== 'ក្រុមហ៊ុន');
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const mapUrl = specs.google_map_url || item.google_map_url || '';
@@ -4495,6 +4503,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
           <div class="job-hero-tags">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')}</div>
           <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
           <p class="job-hero-company">${esc(company)}${item.created_at ? ` · <span>${timeAgoKm(item.created_at)}</span>` : ''}</p>
+          ${item.poster?.display_name && item.poster.display_name !== company ? `<p class="job-hero-poster"><small>ផុសដោយ</small> <b data-user-content>${esc(item.poster.display_name)}</b></p>` : ''}
           <div class="job-hero-facts">
             <span>${ic('pin', 15)} ${esc(shortLocation(item.location) || 'កម្ពុជា')}</span>
             ${vacancies ? `<span>${ic('users', 15)} ត្រូវការ ${esc(vacancies)}</span>` : ''}
@@ -4511,18 +4520,17 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
       </section>
       <div class="job-body">
         <div class="job-main">
-          ${overview.length ? `<section class="job-card job-overview"><div class="job-overview-grid">${overview.map(([key, value]) => `<div><span class="job-overview-icon">${ic(JOB_FACT_ICONS[key] || 'tag', 16)}</span><span><small>${esc(key)}</small><b>${esc(value)}</b></span></div>`).join('')}</div></section>` : ''}
-          <section class="job-card"><h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2><div class="job-desc-rich">${jobDescriptionHtml(item.description || item.short_description)}</div></section>
+          <section class="job-card job-desc-card${descParts.sections ? ' has-sections' : ''}${overview.length ? ' has-facts' : ''}">
+            <div class="job-desc-col"><h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2><div class="job-desc-rich">${descParts.intro || (descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>')}</div></div>
+            ${descParts.sections ? `<div class="job-desc-col job-desc-rich">${descParts.sections}</div>` : ''}
+            ${overview.length ? `<div class="job-desc-col job-facts-col">${overview.map(([key, value]) => `<div><span class="job-overview-icon">${ic(JOB_FACT_ICONS[key] || 'tag', 15)}</span><span><small>${esc(key)}</small><b>${esc(value)}</b></span></div>`).join('')}</div>` : ''}
+          </section>
           ${skills.length ? `<section class="job-card"><h2>${ic('star', 17)} ជំនាញដែលត្រូវការ</h2><div class="job-chips">${skills.map(v => `<span>${esc(v)}</span>`).join('')}</div></section>` : ''}
           ${benefits.length ? `<section class="job-card"><h2>${ic('checkcircle', 17)} អត្ថប្រយោជន៍</h2><ul class="job-benefits">${benefits.map(v => `<li>${ic('check', 14)} ${esc(v)}</li>`).join('')}</ul></section>` : ''}
           ${galleryHtml}
           ${listingVideoButton(item)}
         </div>
         <aside class="job-side"><div class="job-side-sticky">
-          <section class="job-card job-poster">
-            <div class="job-poster-avatar">${item.poster?.avatar_url ? `<img src="${esc(item.poster.avatar_url)}" alt="">` : esc(Array.from(item.poster?.display_name || '7')[0])}</div>
-            <div class="job-poster-copy"><small>អ្នកផុសប្រកាសនេះ</small><b>${esc(item.poster?.display_name || 'អ្នកប្រើប្រាស់')}</b></div>
-          </section>
           <section class="job-card job-location-card"><h2>${ic('pin', 17)} ទីតាំង</h2>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<div class="job-map"><iframe src="${esc(embedUrl)}" title="ផែនទីទីតាំង" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</section>
           ${similarHtml}
           <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
