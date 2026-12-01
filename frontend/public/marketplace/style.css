@@ -10844,3 +10844,4 @@ html body #view-product .job-similar-text small{display:block;color:var(--theme-
 html body #view-product .job-similar-salary{flex:0 0 auto;color:var(--theme-product-price);font-size:13px;font-weight:500}
 @media (max-width:900px){html body #view-product .job-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){html body #view-product .job-overview-grid,html body #view-product .job-benefits{grid-template-columns:1fr}}
+html body #view-product .job-bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}

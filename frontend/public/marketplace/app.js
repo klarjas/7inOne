@@ -4378,6 +4378,7 @@ function jobDescriptionHtml(text) {
   return html || '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>';
 }
 const JOB_FACT_ICONS = { 'ប្រភេទការងារ': 'briefcase', 'ប្រភេទរង': 'layers', 'ចំនួនបុគ្គលិក': 'users', 'បទពិសោធន៍': 'star', 'ការអប់រំ': 'file', 'ម៉ោងធ្វើការ': 'clock', 'ប្រភេទប្រាក់ខែ': 'wallet' };
+// One chat button and one save button (in the header card); the poster card and bottom row do not repeat them.
 function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) {
   const company = item.company_name || item.poster?.display_name || 'អ្នកប្រើប្រាស់';
   const logo = item.company_logo_url || item.poster?.avatar_url || '';
@@ -4429,15 +4430,10 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
           <section class="job-card job-poster">
             <div class="job-poster-avatar">${item.poster?.avatar_url ? `<img src="${esc(item.poster.avatar_url)}" alt="">` : esc(Array.from(item.poster?.display_name || '7')[0])}</div>
             <div class="job-poster-copy"><small>អ្នកផុសប្រកាសនេះ</small><b>${esc(item.poster?.display_name || 'អ្នកប្រើប្រាស់')}</b></div>
-            <button type="button" class="job-btn-soft" data-listing-chat>${ic('chat', 15)} ឆាត</button>
           </section>
           <section class="job-card"><h2>${ic('pin', 17)} ទីតាំង</h2>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<div class="job-map"><iframe src="${esc(embedUrl)}" title="ផែនទីទីតាំង" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</section>
-          ${detailBottomActions(item)}
+          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </aside>
-      </div>
-      <div class="product-mobile-actions listing-mobile-actions" aria-label="សកម្មភាពប្រកាស">
-        <button type="button" class="listing-mobile-chat" data-listing-chat>${ic('chat',16)}<span>ឆាត</span></button>
-        <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="listing-mobile-save ')}>${ic('heart',16)}<span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>
       </div>
     </div>`;
 }
