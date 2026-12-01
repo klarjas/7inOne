@@ -11293,3 +11293,14 @@ html body #view-home .home-property-list{row-gap:10px}
 /* Home: latest jobs stay a list; poster name on top, next to the photo */
 html body #view-home #homeJobsList .home-job-poster{display:block;margin-bottom:1px;color:var(--theme-muted);font-size:11.5px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #view-home #homeJobsList .home-job-caption{display:none}
+/* Home jobs: three per row, each a small list row (photo left, text right) */
+html body #view-home #homeJobsList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;row-gap:4px;align-content:start}
+html body #view-home #homeJobsList .home-job-row{display:flex!important;flex-direction:row;align-items:flex-start;gap:8px;min-width:0;padding:8px 0!important;border:0!important;border-top:1px solid var(--theme-border)!important;background:none!important}
+html body #view-home #homeJobsList .home-job-row:nth-child(-n+3){border-top:0!important}
+html body #view-home #homeJobsList .home-job-logo{flex:0 0 34px;width:34px;height:34px}
+html body #view-home #homeJobsList .home-job-text{min-width:0;flex:1}
+html body #view-home #homeJobsList .home-job-top{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+html body #view-home #homeJobsList .home-job-top b{width:100%;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view-home #homeJobsList .home-job-salary{max-width:100%;font-size:12px}
+html body #view-home #homeJobsList small{display:flex;align-items:center;gap:3px;margin-top:1px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view-home #homeJobsList .home-jobs-empty{grid-column:1/-1}
