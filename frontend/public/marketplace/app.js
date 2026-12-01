@@ -1219,6 +1219,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ដំណឹង": { 'zh-CN': "通知", en: "Alerts" },
   "ហាងពេញនិយម": { 'zh-CN': "热门店铺", en: "Popular stores" },
   "មិនទាន់មានហាងទេ": { 'zh-CN': "暂无店铺", en: "No stores yet" },
+  "លក់ដាច់": { 'zh-CN': "热销", en: "Best sellers" },
+  "បញ្ចុះតម្លៃ": { 'zh-CN': "折扣", en: "Deals" },
+  "លក់ដាច់ និងបញ្ចុះតម្លៃ": { 'zh-CN': "热销与折扣", en: "Best sellers and deals" },
+  "មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ": { 'zh-CN': "暂无折扣商品", en: "No deals yet" },
+  "តម្លៃដើម មុនបញ្ចុះ (USD)": { 'zh-CN': "原价（折扣前，USD）", en: "Original price before discount (USD)" },
+  "មិនចាំបាច់": { 'zh-CN': "可不填", en: "Optional" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -2894,6 +2900,11 @@ document.addEventListener('error', (event) => {
   image.style.display = 'none';
 }, true);
 
+// Whole percent off when original_price is higher than the selling price (else 0).
+function discountPercent(original, price) {
+  const o = Number(original), p = Number(price);
+  return Number.isFinite(o) && Number.isFinite(p) && o > p && p >= 0 ? Math.round((1 - p / o) * 100) : 0;
+}
 function productCard(p, index) {
   const images = (p.product_images || []).filter((item) => item.image_url).sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
   const image = images[0]?.image_url || '';
@@ -2923,7 +2934,7 @@ function productCard(p, index) {
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
       ${specLine ? `<p class="cd-spec-line">${esc(specLine)}</p>` : ''}
-      <p class="pr"><span>${money(cardPrice)}</span></p>
+      <p class="pr"><span>${money(cardPrice)}</span>${discountPercent(p.original_price, cardPrice) ? `<s>${money(p.original_price)}</s><em class="pr-off">-${discountPercent(p.original_price, cardPrice)}%</em>` : ''}</p>
       ${description ? `<p class="cd-description">${description.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 3).map(line => `<span class="cd-caption-line">${esc(line)}</span>`).join('')}</p>` : ''}
       <div class="sh">
         <span class="sp" role="img" aria-label="រូបសញ្ញាហាង">
@@ -4645,7 +4656,7 @@ function renderProductDetail(options = {}) {
             </div>
           </div>
           <div class="product-price-stock-row">
-            <strong class="product-facts-price">${money(effectivePrice)}</strong>
+            <strong class="product-facts-price">${money(effectivePrice)}</strong>${!selectedVariant && discountPercent(p.original_price, effectivePrice) ? `<s class="product-facts-old">${money(p.original_price)}</s><em class="pr-off">-${discountPercent(p.original_price, effectivePrice)}%</em>` : ''}
             <span class="product-stock-badge ${inStock ? '' : 'is-out'}">${ic(inStock ? 'checkcircle' : 'xcircle', 14)} ${stockLabel}</span>
           </div>
           ${p.variants?.length ? `<section class="product-variant-picker"><b>ជ្រើសរើសជម្រើស</b><div class="product-variant-options">${p.variants.map(variant => `<button type="button" data-product-variant="${esc(variant.id)}" class="${String(selectedVariant?.id) === String(variant.id) ? 'is-selected' : ''}" aria-pressed="${String(selectedVariant?.id) === String(variant.id)}" ${Number(variant.stock) <= 0 ? 'disabled' : ''}><span>${esc(variant.option_value)}</span>${Number(variant.stock) <= 0 ? '<small class="product-variant-stock">អស់ស្តុក</small>' : ''}</button>`).join('')}</div></section>` : ''}
@@ -6773,11 +6784,13 @@ function renderProductForm(product = null) {
   $('productDetailType').innerHTML = '<option value="">ជ្រើសរើសប្រភេទលម្អិត</option>';
   $('productSpecificationFields').innerHTML = '';
   $('editProductId').value = product?.id || '';
+  if ($('productOriginalPrice')) $('productOriginalPrice').value = '';
   $('productFormTitle').textContent = product ? 'កែប្រែព័ត៌មានទំនិញ' : 'បន្ថែមទំនិញថ្មី';
   $('productImageThumb').innerHTML = ic('image', 21);
   if (product) {
     $('productTitle').value = product.title;
     $('productPrice').value = product.price;
+    if ($('productOriginalPrice')) $('productOriginalPrice').value = product.original_price ?? '';
     $('productCategory').value = product.category;
     $('productLocation').value = product.location || 'ភ្នំពេញ';
     $('productCondition').value = product.condition || 'ប្រើរួចស្អាត';
@@ -8607,6 +8620,30 @@ async function loadHomeJobs() {
   }
 }
 
+// Home: best sellers and discounted products (small tiles: photo + price).
+async function loadHomeHighlights() {
+  const best = $('homeBestSellers'), deals = $('homeDeals');
+  if (!best || !deals) return;
+  const skeleton = Array.from({ length: 4 }, () => '<div class="home-hl-item is-loading"><span class="skeleton home-hl-img"></span><span class="skeleton" style="width:60%;height:9px"></span></div>').join('');
+  if (!best.children.length) best.innerHTML = skeleton;
+  if (!deals.children.length) deals.innerHTML = skeleton;
+  const tile = item => {
+    const off = discountPercent(item.original_price, item.price);
+    return '<button type="button" class="home-hl-item" data-home-product="' + esc(item.id) + '" title="' + esc(item.title || '') + '"><span class="home-hl-img">' + (item.image_url ? '<img src="' + esc(item.image_url) + '" alt="" loading="lazy">' : ic('image', 18)) + (off ? '<em class="home-hl-off">-' + off + '%</em>' : '') + '</span><b class="home-hl-price">' + esc(money(item.price)) + '</b>' + (off ? '<s>' + esc(money(item.original_price)) + '</s>' : '') + '</button>';
+  };
+  const empty = text => '<p class="home-hl-empty">' + text + '</p>';
+  try {
+    const res = await api('/api/products/highlights');
+    const bestItems = (res.data?.best_sellers || []).slice(0, 4), dealItems = (res.data?.deals || []).slice(0, 4);
+    best.innerHTML = bestItems.length ? bestItems.map(tile).join('') : empty('មិនទាន់មានទំនិញទេ');
+    deals.innerHTML = dealItems.length ? dealItems.map(tile).join('') : empty('មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ');
+  } catch (error) {
+    console.warn('Could not load home highlights:', error.message);
+    best.innerHTML = empty('មិនទាន់មានទំនិញទេ');
+    deals.innerHTML = empty('មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ');
+  }
+}
+
 // Home: popular stores (ranked on the server by product views), shown under the jobs block.
 async function loadHomeStores() {
   const list = $('homeStoresList');
@@ -9069,6 +9106,8 @@ function bindEvents() {
   if (jobsCat) { openJobsPage(jobsCat.dataset.jobsCategory, { keepFilters: true }); return; }
   const jobsEmp = e.target.closest('[data-jobs-employment]');
   if (jobsEmp && state.jobsPage) { state.jobsPage.employment = jobsEmp.dataset.jobsEmployment; renderProducts(); return; }
+  const homeProduct = e.target.closest('[data-home-product]');
+  if (homeProduct) { void openProduct(homeProduct.dataset.homeProduct); return; }
   const homeStore = e.target.closest('[data-home-store]');
   if (homeStore) { void openStorefront(homeStore.dataset.homeStore); return; }
   const similarJob = e.target.closest('[data-similar-job]');
@@ -9552,6 +9591,7 @@ function bindEvents() {
     if (!$('productLocation').value.trim()) { toast('សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។', 'error'); return; }
     const payload = {
       title: $('productTitle').value.trim(), price: Number($('productPrice').value),
+      original_price: $('productOriginalPrice')?.value === '' ? null : Number($('productOriginalPrice')?.value),
       category: $('productCategory').value, location: $('productLocation').value,
       condition: $('productCondition').value, short_description: shortDesc,
       description: shortDesc + PRODUCT_DESC_SEPARATOR + fullDesc,
@@ -10406,6 +10446,7 @@ async function boot() {
   initHomeTopCarousel();
   void loadHomeJobs();
   void loadHomeStores();
+  void loadHomeHighlights();
   $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob); });
   bindEvents();
   startSitePresence();
