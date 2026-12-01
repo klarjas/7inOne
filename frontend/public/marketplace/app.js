@@ -1237,6 +1237,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ប្តូររូប banner": { 'zh-CN': "更换横幅图片", en: "Change banner" },
   "បានប្តូររូប banner": { 'zh-CN': "横幅已更新", en: "Banner updated" },
   "សូមប្រើ JPG / PNG / WEBP មិនលើស 8MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 8MB." },
+  "ព័ត៌មានអចលនទ្រព្យ": { 'zh-CN': "房产信息", en: "Property details" },
+  "អចលនទ្រព្យស្រដៀងគ្នា": { 'zh-CN': "类似房产", en: "Similar properties" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -4142,6 +4144,7 @@ async function openMarketplaceListing(type, id, options = {}) {
     const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type));
     if (!isCurrent()) return false;
     if (type === 'job') state.recentJobs = result.data || [];
+    if (type === 'real_estate') state.recentProperties = result.data || [];
     const freshItem = (result.data || []).find(row => String(row.id) === listingId);
     if (!freshItem && !cachedItem) throw new Error('មិនមានព័ត៌មានប្រកាសនេះទេ។');
     const current = state.currentProduct || cachedItem || {};
@@ -4391,6 +4394,61 @@ function detailBottomActions(item) {
 
 // Modern job detail: header card (logo, title, company, salary, location, actions),
 // description on the left, summary / location / poster on the right.
+// Real estate detail: same layout as the product detail page (gallery left; title, price,
+// actions, poster, facts, description and location right; similar listings below).
+function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
+  const typeKey = item.real_estate_type || item.property_type || item.category || '';
+  const typeLabel = MARKETPLACE_TAXONOMY.property?.types?.[typeKey] || 'អចលនទ្រព្យ';
+  const saved = isItemSaved(item.listing_type, item.id);
+  const rows = facts.map(([key, value]) => [key === 'ប្រភេទអចលនទ្រព្យ' ? key : key, key === 'ប្រភេទអចលនទ្រព្យ' ? (MARKETPLACE_TAXONOMY.property?.types?.[value] || value) : value])
+    .filter(([key, value]) => key !== 'អាសយដ្ឋាន' && value !== null && value !== undefined && String(value).trim() !== '');
+  const pool = (state.recentProperties || []).filter(row => row.listing_type === 'real_estate' && String(row.id) !== String(item.id));
+  const similar = [...pool.filter(row => (row.real_estate_type || row.category) === typeKey), ...pool.filter(row => (row.real_estate_type || row.category) !== typeKey)].slice(0, 5);
+  return `
+    <div class="product-detail-page property-detail-page">
+      <section class="product-hero-grid">
+        <div class="product-detail-gallery marketplace-listing-detail-media">${imageHtml}${listingVideoButton(item)}</div>
+        <div class="product-detail-info">
+          <div class="product-heading-block">
+            <h1 class="product-detail-title">${esc(item.title || typeLabel)}</h1>
+            <div class="product-id-meta-row">
+              <div class="product-top-meta">
+                <span class="product-category-badge">${esc(typeLabel)}</span>
+                ${item.created_at ? `<span class="product-meta-item">${ic('clock', 14)} ${timeAgoKm(item.created_at)}</span>` : ''}
+                <span class="product-meta-item">${ic('pin', 14)} ${esc(cardLocation(item.location) || 'កម្ពុជា')}</span>
+              </div>
+            </div>
+            <div class="product-price-stock-row"><strong class="product-facts-price">${esc(price)}</strong></div>
+            <div class="product-primary-actions property-primary-actions">
+              <button type="button" class="product-chat-primary" data-listing-chat>${ic('chat', 18)} ឆាត</button>
+              <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="product-chat-primary ')}>${ic('heart', 18)} ${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</button>
+            </div>
+          </div>
+          <section class="product-seller-card">
+            <div class="product-seller-heading">
+              <div class="product-seller-logo">${item.poster?.avatar_url ? `<img src="${esc(item.poster.avatar_url)}" alt="">` : `<span class="product-seller-logo-fallback">${esc(Array.from(item.poster?.display_name || '7')[0])}</span>`}</div>
+              <div class="product-seller-identity"><small>អ្នកផុសប្រកាសនេះ</small><b>${esc(item.poster?.display_name || 'អ្នកប្រើប្រាស់')}</b></div>
+            </div>
+          </section>
+          <article class="product-detail-description">
+            ${rows.length ? `<section class="product-spec-section"><h2>${ic('sliders', 18)} ព័ត៌មានអចលនទ្រព្យ</h2><div class="product-spec-list">${rows.map(([key, value]) => `<p><strong>${esc(key)} :</strong> ${esc(value)}</p>`).join('')}</div></section>` : ''}
+            <section class="product-description-copy">
+              <h2>${ic('file', 18)} ការពិពណ៌នា</h2>
+              <div class="product-full-description product-narrative-description">${jobDescriptionHtml(item.description || item.short_description)}</div>
+            </section>
+            ${renderProductDetailLocation(item)}
+            <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
+          </article>
+        </div>
+      </section>
+      ${similar.length ? `<section class="product-related-section"><h2>អចលនទ្រព្យស្រដៀងគ្នា</h2><div class="product-related-grid">${similar.map(marketplaceCard).join('')}</div></section>` : ''}
+      <div class="product-mobile-actions listing-mobile-actions" aria-label="សកម្មភាពប្រកាស">
+        <button type="button" class="listing-mobile-chat" data-listing-chat>${ic('chat',16)}<span>ឆាត</span></button>
+        <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="listing-mobile-save ')}>${ic('heart',16)}<span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>
+      </div>
+    </div>`;
+}
+
 // Job description: "- item" lines become a list, short lines ending with ":" become small headings.
 function jobDescriptionHtml(text) {
   const lines = String(text || '').split(/\r?\n/);
@@ -4480,7 +4538,7 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
     : (item.image_url ? [item.image_url] : []);
   const price = isJob
     ? (item.price_label === 'ចរចា' ? 'ចរចាប្រាក់ខែ' : (item.price_label ? '$' + String(item.price_label).replace(' - ', ' - $') : 'ទាក់ទងសួរប្រាក់ខែ') + ({hourly:' / ម៉ោង',daily:' / ថ្ងៃ',monthly:' / ខែ',negotiable:''}[item.salary_period] || ''))
-    : (item.price_label == null ? 'ទាក់ទងសួរតម្លៃ' : money(item.price_label) + (item.real_estate_type?.endsWith('_rent') ? ({daily:' / ថ្ងៃ',monthly:' / ខែ',yearly:' / ឆ្នាំ'}[item.rent_period] || '') : ''));
+    : (item.price_label == null ? 'ទាក់ទងសួរតម្លៃ' : money(item.price_label) + (({daily:' / ថ្ងៃ',monthly:' / ខែ',yearly:' / ឆ្នាំ'})[item.rent_period || item.price_period] || ''));
   const displayJobValue = (key, value) => {
     if (value === null || value === undefined || String(value).trim() === '') return '';
     const raw = String(value).trim();
@@ -4504,7 +4562,7 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
   const imageHtml = gallery.length
     ? `<div class="product-gallery-stage"><img class="product-listing-main-image" src="${esc(gallery[0])}" alt="${esc(item.title)}"></div>${gallery.length > 1 ? `<div class="product-gallery-thumbs">${gallery.map((url,index)=>`<button type="button" class="product-gallery-thumb ${index===0?'active':''}" data-shared-listing-image="${index}"><img src="${esc(url)}" alt="រូបភាព ${index+1}" loading="lazy"></button>`).join('')}</div>` : ''}`
     : `<div class="product-gallery-stage">${ic('image',48)}</div>`;
-  renderProductDetailMarkup(root, isJob ? renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) : `
+  renderProductDetailMarkup(root, isJob ? renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) : type === 'real_estate' ? renderPropertyDetailMarkup(item, { price, facts, imageHtml }) : `
     <div class="product-detail-page marketplace-listing-detail-page">
       <section class="product-hero-grid marketplace-listing-detail-layout">
         <div class="product-detail-gallery marketplace-listing-detail-media">${imageHtml}${listingVideoButton(item)}</div>
@@ -4539,6 +4597,11 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
       </div>
     </div>`, options);
   bindListingDetailActions(root, item);
+  root.querySelector('.property-detail-page .product-related-grid')?.addEventListener('click', (e) => {
+    if (e.target.closest('[data-save-listing],[data-action="save"],.save-btn')) return;
+    const view = e.target.closest('[data-action="view-listing"]');
+    if (view) void openMarketplaceListing(view.dataset.type, view.dataset.id);
+  });
   root.querySelectorAll('[data-listing-chat]').forEach(button => button.addEventListener('click', () => { void startListingPosterChat(item); }));
   root.querySelectorAll('[data-shared-listing-image]').forEach(button => button.addEventListener('click', () => {
     const index = Number(button.dataset.sharedListingImage);
