@@ -2789,9 +2789,10 @@ app.patch('/api/me/default-location', authenticate, async (req, res) => {
     const commune_code = clean(value.commune_code, 8);
     const village_code = clean(value.village_code, 8);
     const location = clean(value.location, 500);
+    // Commune and village are optional (a location may stop at the district).
     if (!/^\d{2}$/.test(province_code) || !/^\d{4}$/.test(district_code) ||
-        !/^\d{6}$/.test(commune_code) || !/^\d{8}$/.test(village_code) || !location) {
-      return fail(res, 400, 'សូមជ្រើសរើសទីតាំងត្រឹមត្រូវដល់កម្រិតភូមិ។');
+        (commune_code && !/^\d{6}$/.test(commune_code)) || (village_code && !/^\d{8}$/.test(village_code)) || !location) {
+      return fail(res, 400, 'សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។');
     }
     defaultLocation = { province_code, district_code, commune_code, village_code, location };
   }

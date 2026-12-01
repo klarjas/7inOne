@@ -1204,6 +1204,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "គ្រប់សង្កាត់": { 'zh-CN': "所有分区", en: "All sangkats" },
   "គ្រប់ឃុំ/សង្កាត់": { 'zh-CN': "所有乡/分区", en: "All communes" },
   "គ្រប់ភូមិ": { 'zh-CN': "所有村", en: "All villages" },
+  "បញ្ចប់ត្រឹមនេះ": { 'zh-CN': "到此为止", en: "Stop here" },
+  "សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។": { 'zh-CN': "请至少选择到县/区。", en: "Please choose at least the district." },
+  "សូមជ្រើសរើសរាជធានី/ខេត្ត → ស្រុក/ខណ្ឌ (ឃុំ និងភូមិ មិនចាំបាច់)": { 'zh-CN': "请选择首都/省 → 县/区（乡和村可不选）", en: "Choose province → district (commune and village are optional)" },
+  "ទីតាំងផលិតផល *": { 'zh-CN': "商品位置 *", en: "Product location *" },
+  "ទីតាំងការងារ *": { 'zh-CN': "工作地点 *", en: "Job location *" },
+  "ទីតាំងអចលនទ្រព្យ *": { 'zh-CN': "房产位置 *", en: "Property location *" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -6527,8 +6533,11 @@ async function initCambodiaLocationPicker(root, legacyLocation = '') {
       items.forEach(row => { if (row[codeKey] && !map.has(row[codeKey])) map.set(row[codeKey], { code: row[codeKey], kh: row[khKey], en: row[enKey] }); });
       return [...map.values()].sort((a,b) => a.kh.localeCompare(b.kh, 'km'));
     };
+    // Commune and village are optional: their empty option reads "stop here".
+    const STOP = 'បញ្ចប់ត្រឹមនេះ';
     const fill = (select, label, items) => {
       if (!select) return;
+      if (select === selects.commune || select === selects.village) label = STOP;
       select.innerHTML = '<option value="">' + label + '</option>' + items.map(item => '<option value="' + esc(item.code) + '">' + esc(locationOptionLabel(item.kh,item.en)) + '</option>').join('');
       select.disabled = false;
     };
@@ -6543,34 +6552,37 @@ async function initCambodiaLocationPicker(root, legacyLocation = '') {
       levels.forEach(level => {
         if (codeInputs[level]) codeInputs[level].value = selects[level]?.value || '';
       });
-      if (selected.village && selected.commune && selected.district && selected.province) {
-        const names = [selected.province.province_kh, selected.district.district_kh, selected.commune.commune_kh, selected.village.village_kh];
+      // Valid once a district is chosen; commune and village are added only if picked.
+      if (selected.district && selected.province) {
+        const commune = selects.commune?.value ? selected.commune : null;
+        const village = commune && selects.village?.value ? selected.village : null;
+        const names = [selected.province.province_kh, selected.district.district_kh, commune?.commune_kh, village?.village_kh].filter(Boolean);
         if (locationInput) locationInput.value = names.join(' · ');
-        if (summary) summary.textContent = 'ខេត្ត/ក្រុង៖ ' + selected.province.province_kh + ' · ស្រុក/ខណ្ឌ៖ ' + selected.district.district_kh + ' · ឃុំ/សង្កាត់៖ ' + selected.commune.commune_kh + ' · ភូមិ៖ ' + selected.village.village_kh + '  |  កូដភូមិ៖ ' + selected.village.village_code;
+        if (summary) summary.textContent = names.join(' › ');
       } else {
         if (locationInput) locationInput.value = '';
-        if (summary) summary.textContent = 'សូមជ្រើសរើសរាជធានី/ខេត្ត → ស្រុក/ខណ្ឌ → ឃុំ/សង្កាត់ → ភូមិ';
+        if (summary) summary.textContent = 'សូមជ្រើសរើសរាជធានី/ខេត្ត → ស្រុក/ខណ្ឌ (ឃុំ និងភូមិ មិនចាំបាច់)';
       }
       if (defaultCheckbox) {
         const savedLocation = getSavedLocation();
         defaultCheckbox.checked = Boolean(savedLocation && levels.every(level =>
           String(savedLocation[level + '_code'] || '') === String(selects[level]?.value || '')
-        ) && levels.every(level => Boolean(selects[level]?.value)));
+        ) && Boolean(selects.district?.value));
       }
     };
     const applySavedLocation = (saved) => {
-      if (!saved || !levels.every(level => saved[level + '_code'])) return false;
+      if (!saved || !saved.province_code || !saved.district_code) return false;
       if (!provinceItems.some(item => item.code === String(saved.province_code))) return false;
       selects.province.value = String(saved.province_code);
       fill(selects.district, 'ជ្រើសរើសស្រុក/ខណ្ឌ', unique(rows.filter(r => r.province_code === selects.province.value),'district_code','district_kh','district_en'));
       if (!Array.from(selects.district.options).some(option => option.value === String(saved.district_code))) return false;
       selects.district.value = String(saved.district_code);
       fill(selects.commune, 'ជ្រើសរើសឃុំ/សង្កាត់', unique(rows.filter(r => r.district_code === selects.district.value),'commune_code','commune_kh','commune_en'));
-      if (!Array.from(selects.commune.options).some(option => option.value === String(saved.commune_code))) return false;
-      selects.commune.value = String(saved.commune_code);
-      fill(selects.village, 'ជ្រើសរើសភូមិ', unique(rows.filter(r => r.commune_code === selects.commune.value),'village_code','village_kh','village_en'));
-      if (!Array.from(selects.village.options).some(option => option.value === String(saved.village_code))) return false;
-      selects.village.value = String(saved.village_code);
+      if (saved.commune_code && Array.from(selects.commune.options).some(option => option.value === String(saved.commune_code))) {
+        selects.commune.value = String(saved.commune_code);
+        fill(selects.village, 'ជ្រើសរើសភូមិ', unique(rows.filter(r => r.commune_code === selects.commune.value),'village_code','village_kh','village_en'));
+        if (saved.village_code && Array.from(selects.village.options).some(option => option.value === String(saved.village_code))) selects.village.value = String(saved.village_code);
+      }
       updateLocation();
       return true;
     };
@@ -6586,6 +6598,7 @@ async function initCambodiaLocationPicker(root, legacyLocation = '') {
       });
       selects.commune?.addEventListener('change', () => {
         fill(selects.village, 'ជ្រើសរើសភូមិ', unique(rows.filter(r => r.commune_code === selects.commune.value),'village_code','village_kh','village_en'));
+        if (!selects.commune.value) { selects.village.innerHTML = '<option value="">ជ្រើសរើសភូមិ</option>'; selects.village.disabled = true; }
         updateLocation();
       });
       selects.village?.addEventListener('change', updateLocation);
@@ -6604,9 +6617,9 @@ async function initCambodiaLocationPicker(root, legacyLocation = '') {
         }
         if (!requireLogin()) { defaultCheckbox.checked = false; return; }
         const selected = selectedRows();
-        if (!selected.village || !selected.commune || !selected.district || !selected.province) {
+        if (!selected.district || !selected.province) {
           defaultCheckbox.checked = false;
-          toast('សូមជ្រើសរើសទីតាំងដល់កម្រិតភូមិជាមុនសិន។', 'error');
+          toast('សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។', 'error');
           return;
         }
         const nextDefault = {
@@ -6673,8 +6686,8 @@ async function submitNewListing(form, endpoint, kind) {
   const albumItems = albumRoot ? (listingImageAlbums.get(albumRoot) || []) : [];
   if (albumItems.length > 10) { toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។', 'error'); return; }
   albumItems.forEach(item => data.append('images', item.file));
-  if (!String(data.get('location') || '').trim() || !String(data.get('village_code') || '').trim()) {
-    toast('សូមជ្រើសរើសទីតាំងរហូតដល់កម្រិតភូមិ។', 'error');
+  if (!String(data.get('location') || '').trim() || !String(data.get('district_code') || '').trim()) {
+    toast('សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។', 'error');
     return;
   }
   const skills = String(data.get('skills_text') || '').split(',').map(v => v.trim()).filter(Boolean);
@@ -9451,7 +9464,7 @@ function bindEvents() {
     }
     const shortDesc = $('productShortDesc').value.trim();
     const fullDesc = $('productDescription').value.trim();
-    if (!$('productLocation').value.trim()) { toast('សូមជ្រើសរើសទីតាំងដល់កម្រិតភូមិ។', 'error'); return; }
+    if (!$('productLocation').value.trim()) { toast('សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។', 'error'); return; }
     const payload = {
       title: $('productTitle').value.trim(), price: Number($('productPrice').value),
       category: $('productCategory').value, location: $('productLocation').value,
