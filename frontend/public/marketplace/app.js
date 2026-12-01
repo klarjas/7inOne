@@ -1213,6 +1213,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ការងារផ្សេងទៀត": { 'zh-CN': "其他工作", en: "More jobs" },
   "ជំនាញដែលត្រូវការ": { 'zh-CN': "所需技能", en: "Required skills" },
   "អត្ថប្រយោជន៍": { 'zh-CN': "福利", en: "Benefits" },
+  "ទិញ លក់ និងរកការងារ ក្នុងកន្លែងតែមួយ": { 'zh-CN': "买卖与求职，一站搞定", en: "Buy, sell and find jobs in one place" },
+  "ភ្លេចពាក្យសម្ងាត់?": { 'zh-CN': "忘记密码？", en: "Forgot password?" },
+  "ឬ": { 'zh-CN': "或", en: "or" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -7991,7 +7994,8 @@ function mountTelegramWidget(containerId, callbackName, mountedKey) {
   script.async = true;
   script.src = 'https://telegram.org/js/telegram-widget.js?22';
   script.dataset.telegramLogin = username;
-  script.dataset.size = 'large';
+  script.dataset.size = 'medium';
+  script.dataset.radius = '12';
   script.dataset.userpic = 'false';
   script.dataset.onauth = callbackName + '(user)';
   container.appendChild(script);
@@ -8078,8 +8082,6 @@ function setAuthMode(mode) {
   $('authSubmit').textContent = reg ? 'បង្កើតគណនី' : 'ចូលគណនី';
   document.querySelectorAll('[data-auth-mode]').forEach((b) => {
     const active = b.dataset.authMode === mode;
-    b.classList.toggle('bg-white', active);
-    b.classList.toggle('shadow-sm', active);
     b.classList.toggle('active', active);
     b.setAttribute('aria-pressed', String(active));
   });
@@ -10029,8 +10031,8 @@ function bindEvents() {
   $('refreshTelegramStatusBtn')?.addEventListener('click', () => void renderTelegramSecurity());
   $('sendTelegramOtpBtn')?.addEventListener('click', async () => { try { const res = await api('/api/me/telegram/password-otp', { method: 'POST', body: JSON.stringify({}) }); if (res.data?.sent === false) toast('សូមរង់ចាំបន្តិច ឬព្យាយាមម្ដងទៀតក្រោយ ១៥ នាទី មុនស្នើ OTP ថ្មី។', 'warning'); else toast('បានផ្ញើ OTP តាម Telegram។'); } catch (err) { toast(err.message || 'មិនអាចផ្ញើ OTP បានទេ។', 'error'); } });
   $('telegramPasswordForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/me/telegram/change-password', { method: 'POST', body: JSON.stringify({ code: $('telegramPasswordOtp')?.value.trim() || '', password: $('telegramNewPassword')?.value || '' }) }); $('telegramPasswordForm').reset(); toast('បានប្ដូរពាក្យសម្ងាត់ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចប្ដូរពាក្យសម្ងាត់បានទេ។', 'error'); } });
-  $('forgotPasswordBtn')?.addEventListener('click', () => { $('authForm')?.classList.add('hidden'); $('telegramRecoveryForm')?.classList.remove('hidden'); $('forgotPasswordBtn')?.classList.add('hidden'); });
-  $('backToLoginBtn')?.addEventListener('click', () => { $('telegramRecoveryForm')?.classList.add('hidden'); $('authForm')?.classList.remove('hidden'); $('forgotPasswordBtn')?.classList.remove('hidden'); });
+  $('forgotPasswordBtn')?.addEventListener('click', () => { $('authForm')?.classList.add('hidden'); $('telegramRecoveryForm')?.classList.remove('hidden'); });
+  $('backToLoginBtn')?.addEventListener('click', () => { $('telegramRecoveryForm')?.classList.add('hidden'); $('authForm')?.classList.remove('hidden'); });
   $('requestRecoveryOtpBtn')?.addEventListener('click', async () => { try { await api('/api/auth/telegram/recovery/request', { method: 'POST', body: JSON.stringify({ email: $('recoveryEmail')?.value.trim() || '' }) }); toast('បានស្នើសុំ OTP សង្គ្រោះតាម Telegram។'); } catch (err) { toast(err.message || 'មិនអាចស្នើសុំ OTP បានទេ។', 'error'); } });
   $('telegramRecoveryForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/auth/telegram/recovery/confirm', { method: 'POST', body: JSON.stringify({ email: $('recoveryEmail')?.value.trim() || '', code: $('recoveryOtp')?.value.trim() || '', password: $('recoveryNewPassword')?.value || '' }) }); $('telegramRecoveryForm').reset(); $('backToLoginBtn')?.click(); toast('បានសង្គ្រោះពាក្យសម្ងាត់ជោគជ័យ។ សូមចូលគណនីម្ដងទៀត។'); } catch (err) { toast(err.message || 'មិនអាចសង្គ្រោះពាក្យសម្ងាត់បានទេ។', 'error'); } });
 

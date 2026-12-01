@@ -10867,3 +10867,35 @@ html body .site-language-control .lang-switch-menu button.active{background:var(
 html body .site-language-control .lang-switch-menu button.active b{color:var(--theme-accent)}
 html body .site-language-control .lang-switch-menu button.active i{opacity:1}
 @media(max-width:699px){html body .site-language-control .lang-switch-btn{height:32px;padding:0 8px;font-size:11px}}
+
+/* Login modal: light, calm, few borders */
+html body #authModal .auth-box{border-radius:22px}
+html body #authModal .auth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+html body #authModal #authTitle{margin:0;color:var(--theme-heading);font-size:19px;font-weight:600;line-height:1.4}
+html body #authModal .auth-sub{margin:4px 0 0;color:var(--theme-muted);font-size:12.5px;font-weight:400}
+html body #authModal .close-btn{background:transparent;color:var(--theme-muted)}
+html body #authModal .close-btn:hover{background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #authModal .auth-tabs{display:flex;gap:22px;margin:0 0 18px;border-bottom:1px solid var(--theme-border)}
+html body #authModal .auth-tabs .auth-tab{position:relative;padding:0 0 10px;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--theme-muted);font-size:13.5px;font-weight:500!important;cursor:pointer}
+html body #authModal .auth-tabs .auth-tab.active{color:var(--theme-accent)}
+html body #authModal .auth-tabs .auth-tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--theme-accent)}
+html body #authModal .auth-form{display:flex;flex-direction:column;gap:12px}
+html body #authModal .auth-social{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+html body #authModal .auth-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:44px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-heading);font-size:13px;font-weight:500;box-shadow:none}
+html body #authModal .auth-google:hover{background:var(--theme-accent-soft)}
+html body #authModal #telegramLoginWidgetWrap.auth-telegram{display:flex;justify-content:center;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+html body #authModal #telegramLoginWidgetWrap.auth-telegram:empty,html body #authModal #telegramLoginWidget:empty{display:none}
+html body #authModal .auth-divider{display:flex;align-items:center;gap:12px;color:var(--theme-muted);font-size:12px}
+html body #authModal .auth-divider::before,html body #authModal .auth-divider::after{content:"";flex:1;height:1px;background:var(--theme-border)}
+html body #authModal .label{display:block;margin-bottom:6px;color:var(--theme-text);font-size:12.5px;font-weight:500}
+html body #authModal .auth-label-row{display:flex;align-items:baseline;justify-content:space-between}
+html body #authModal .auth-forgot{border:0;background:none;padding:0;color:var(--theme-accent);font-size:12px;font-weight:500;cursor:pointer}
+html body #authModal .field{height:44px;border-radius:12px;font-size:13.5px}
+html body #authModal .auth-submit{width:100%;height:44px;margin-top:4px;border:0;border-radius:12px;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:14px;font-weight:600;cursor:pointer;transition:filter .15s}
+html body #authModal .auth-submit:hover{filter:brightness(.96)}
+html body #authModal .auth-hint{margin:2px 0 0;color:var(--theme-muted);font-size:11.5px;text-align:center}
+html body #authModal .modal-box.auth-box{width:min(420px,calc(100vw - 24px));max-width:420px}
+html body #authModal #telegramLoginWidgetWrap:has(#telegramLoginWidget:empty){display:none}
+html body #authModal .auth-submit{background:transparent;border:1px solid color-mix(in srgb,var(--theme-accent) 35%,transparent);color:var(--theme-accent)}
+html body #authModal .auth-submit:hover{filter:none;background:var(--theme-accent-soft)}
+html body #authModal .auth-submit{border:1px solid var(--theme-accent)}
