@@ -3153,6 +3153,14 @@ app.get('/api/vendors/:id/ratings', async (req, res) => {
     const { data: buyers } = await supabase.from('profiles').select('id,display_name').in('id', buyerIds);
     buyerNames = Object.fromEntries((buyers || []).map(row => [row.id, row.display_name]));
   }
+  // Review photos (table may not exist yet before the migration is applied).
+  let imagesByReview = {};
+  const reviewIds = (reviews || []).map(row => row.id);
+  if (reviewIds.length) {
+    const { data: images, error: imageError } = await supabase.from('seller_review_images')
+      .select('review_id,image_url,sort_order').in('review_id', reviewIds).order('sort_order');
+    if (!imageError) for (const image of images || []) { if (!imagesByReview[image.review_id]) imagesByReview[image.review_id] = []; imagesByReview[image.review_id].push(image.image_url); }
+  }
   const profile = vendor.profiles || {};
   res.set('Cache-Control', 'no-store');
   res.json({ data: {
@@ -3166,10 +3174,14 @@ app.get('/api/vendors/:id/ratings', async (req, res) => {
     active_listings: (products || []).filter(row => row.status === 'active' && row.renewed_at && new Date(row.renewed_at).getTime() >= Date.now() - PRODUCT_PUBLIC_MAX_AGE_MS).length,
     total_views: (products || []).reduce((sum,row) => sum + Number(row.view_count || 0), 0),
     // Public endpoint: do not expose buyer account IDs.
-    reviews: (reviews || []).map(({ buyer_id, ...row }) => ({ ...row, buyer_name: buyerNames[buyer_id] || 'អ្នកទិញ' }))
+    reviews: (reviews || []).map(({ buyer_id, ...row }) => ({ ...row, buyer_name: buyerNames[buyer_id] || 'អ្នកទិញ', images: imagesByReview[row.id] || [] }))
   } });
 });
-app.post('/api/vendors/:id/reviews', authenticate, async (req, res) => {
+app.post('/api/vendors/:id/reviews', authenticate, upload.array('images', 5), async (req, res) => {
+  const files = req.files || [];
+  if (files.length > 5 || files.some(file => imageUploadError(file, 10 * 1024 * 1024))) {
+    return fail(res, 400, 'រូបភាពត្រូវជា JPG, PNG ឬ WEBP មិនលើស ៥ រូប និងមិនលើស 10MB ក្នុងមួយរូប។');
+  }
   const rating = Number(req.body.rating);
   const orderId = clean(req.body.order_id, 60);
   const comment = clean(req.body.comment, 1200);
@@ -3180,9 +3192,25 @@ app.post('/api/vendors/:id/reviews', authenticate, async (req, res) => {
   if (!order) return fail(res, 403, 'Only buyers with completed orders can review a seller');
   const { data: item } = await supabase.from('order_items').select('id').eq('order_id', orderId).eq('vendor_id', vendor.id).eq('fulfillment_status', 'completed').limit(1).maybeSingle();
   if (!item) return fail(res, 403, 'This completed order does not belong to this seller');
+  const { data: existing } = await supabase.from('seller_reviews').select('id').eq('vendor_id', vendor.id).eq('buyer_id', req.user.id).eq('order_id', orderId).maybeSingle();
+  if (existing) return fail(res, 409, 'You have already reviewed this seller for this order');
+  // Upload photos before saving so a review is never left half-done.
+  const uploaded = [];
+  try {
+    for (const file of files) uploaded.push(await uploadToTelegram(file, 10 * 1024 * 1024));
+  } catch (uploadError) {
+    return fail(res, 502, 'មិនអាចផ្ទុករូបភាពបានទេ។ សូមព្យាយាមម្តងទៀត។');
+  }
   const { data, error } = await supabase.from('seller_reviews').insert({ vendor_id: vendor.id, buyer_id: req.user.id, order_id: orderId, rating, comment }).select().single();
   if (error) return fail(res, error.code === '23505' ? 409 : 400, error.code === '23505' ? 'You have already reviewed this seller for this order' : 'Could not submit seller review');
-  res.status(201).json({ data });
+  let images = [];
+  if (uploaded.length) {
+    const rows = uploaded.map((item, index) => ({ review_id: data.id, file_id: item.fileId, telegram_message_id: item.messageId, image_url: mediaProxyUrl(item.fileId), sort_order: index }));
+    const { data: saved, error: imageError } = await supabase.from('seller_review_images').insert(rows).select('image_url');
+    if (imageError) console.warn('Review saved but photos could not be recorded:', imageError.message);
+    images = (saved || []).map(row => row.image_url);
+  }
+  res.status(201).json({ data: { ...data, images } });
 });
 
 app.get('/api/offers', authenticate, async (req, res) => {
