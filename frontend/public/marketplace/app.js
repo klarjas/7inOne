@@ -2874,7 +2874,7 @@ function setSelectedMarketplaceCard(type, id) {
   });
 }
 
-async function loadProducts() {
+async function loadProducts(options = {}) {
   const grid = $('productGrid');
   const emptyHome = $('emptyHome');
   const skeleton = $('skeletonGrid');
@@ -2887,6 +2887,36 @@ async function loadProducts() {
 
   const cacheKey = params.toString();
 
+  // Real data only: on a page load we wait for the server behind the skeleton
+  // (no old cached list that later swaps). Results fetched moments ago in this
+  // visit (home <-> category) are still current, so they show at once.
+  const FRESH_MS = 60 * 1000;
+  const memory = state.productsCacheByKey?.get(cacheKey);
+  const memoryIsFresh = Boolean(memory && Date.now() - memory.savedAt < FRESH_MS && memory.data.length);
+  const alreadyShowingThisList = state.lastRenderedProductsKey === cacheKey && state.products.length > 0 && !grid.classList.contains('hidden');
+  if (!options.force && memoryIsFresh) {
+    // A slower request for other filters must not overwrite what we show now.
+    state.productsAbortController?.abort();
+    state.productsAbortController = null;
+    state.productsPendingCacheKey = null;
+    state.productsRequestId++;
+    $('skeletonGrid').classList.add('hidden');
+    grid.setAttribute('aria-busy', 'false');
+    state.productsWantedKey = cacheKey;
+    if (!alreadyShowingThisList) {
+      // Render after the route switch finishes (leaving a category page calls this before the home view is active).
+      requestAnimationFrame(() => {
+        if (state.productsWantedKey !== cacheKey) return;
+        state.products = memory.data;
+        grid.classList.add('is-revalidating');
+        renderProducts();
+        syncHomeHeroImagesFromProducts();
+        state.lastRenderedProductsKey = cacheKey;
+      });
+    }
+    return;
+  }
+  state.productsWantedKey = cacheKey;
   // Ignore duplicate route-triggered calls while the same listing request is pending.
   if (state.productsPendingCacheKey === cacheKey) return;
 
@@ -2919,38 +2949,8 @@ async function loadProducts() {
     }
   };
 
-  // Already showing these exact results (same filters)? Keep them on screen and
-  // refresh quietly in the background: no skeleton, no hide/show, no replayed
-  // card animation. This is what made products appear, vanish and reappear.
-  const alreadyShowingThisList = state.lastRenderedProductsKey === cacheKey && state.products.length > 0 && !grid.classList.contains('hidden');
-
-  // Restore a fresh matching cache before deciding which loading state to show.
-  let hasFreshCachedProducts = false;
-  if (!alreadyShowingThisList) {
-    try {
-      // Results seen earlier in this visit (home ↔ category) come back instantly; else the last saved list.
-      const memory = state.productsCacheByKey?.get(cacheKey);
-      const cached = memory ? { key: cacheKey, ...memory } : JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
-      if (
-        cached &&
-        cached.key === cacheKey &&
-        Array.isArray(cached.data) &&
-        cached.data.length > 0 &&
-        Date.now() - cached.savedAt < 15 * 60 * 1000
-      ) {
-        state.products = cached.data;
-        renderProducts();
-        syncHomeHeroImagesFromProducts();
-        state.lastRenderedProductsKey = cacheKey;
-        hasFreshCachedProducts = true;
-      }
-    } catch (cacheError) {
-      console.warn('Could not restore cached marketplace listings:', cacheError);
-    }
-  }
-
   grid.setAttribute('aria-busy', 'true');
-  if (alreadyShowingThisList || hasFreshCachedProducts) {
+  if (alreadyShowingThisList) {
     // Products are on screen: revalidate silently. Later renders must not replay the entrance animation.
     skeleton.classList.add('hidden');
     grid.classList.add('is-revalidating');
@@ -2996,15 +2996,7 @@ async function loadProducts() {
     state.productsCacheByKey ||= new Map();
     state.productsCacheByKey.set(cacheKey, { savedAt: Date.now(), data: loadedListings });
     if (state.productsCacheByKey.size > 12) state.productsCacheByKey.delete(state.productsCacheByKey.keys().next().value);
-    try {
-      sessionStorage.setItem('7inone.marketplace.products.v1', JSON.stringify({
-        key: cacheKey,
-        savedAt: Date.now(),
-        data: state.products
-      }));
-    } catch (cacheError) {
-      console.warn('Could not cache marketplace listings:', cacheError);
-    }
+    try { sessionStorage.removeItem('7inone.marketplace.products.v1'); } catch {}
 
     if (typeof state.productsEmptyHomeOriginal === 'string') {
       emptyHome.innerHTML = state.productsEmptyHomeOriginal;
@@ -5639,7 +5631,7 @@ async function submitNewListing(form, endpoint, kind) {
     updateMarketplaceCategoryHeading();
     document.querySelectorAll('[data-listing-type]').forEach((button) => button.classList.toggle('active', button.dataset.listingType === state.activeListingType));
     document.querySelectorAll('[data-property-type]').forEach((button) => button.classList.toggle('active', button.dataset.propertyType === 'all'));
-    await loadProducts();
+    await loadProducts({ force: true });
   } catch (error) {
     toast(error.message || 'មិនអាចបង្ហោះប្រកាសបានទេ។', 'error');
   } finally {
