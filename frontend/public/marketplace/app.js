@@ -8825,13 +8825,13 @@ async function loadHomeJobs() {
   if (!list) return;
   if (!list.children.length) list.innerHTML = Array.from({ length: 3 }, () => '<div class="home-job-row is-loading"><span class="skeleton home-job-logo"></span><span class="home-job-text"><span class="skeleton" style="width:70%;height:10px"></span><span class="skeleton" style="width:45%;height:8px"></span></span></div>').join('');
   try {
-    const res = await api('/api/marketplace/listings?type=job&limit=3');
-    const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 3);
+    const res = await api('/api/marketplace/listings?type=job&limit=6');
+    const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 6);
     list.innerHTML = jobs.length ? jobs.map(job => {
       const logo = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
       const meta = [job.company_name, cardLocation(job.location)].filter(Boolean).map(esc).join(' · ');
       const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
-      return '<button type="button" class="home-job-row" data-home-job="' + esc(job.id) + '"><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><span class="home-job-top"><b>' + esc(job.title || 'ការងារ') + '</b><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></span>' + (caption ? '<span class="home-job-caption">' + esc(caption) + '</span>' : '') + (meta ? '<small>' + ic('pin', 11) + ' ' + meta + '</small>' : '') + '</span></button>';
+      return '<button type="button" class="home-job-row" data-home-job="' + esc(job.id) + '"><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><span class="home-job-poster" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span><span class="home-job-top"><b>' + esc(job.title || 'ការងារ') + '</b><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></span>' + (caption ? '<span class="home-job-caption">' + esc(caption) + '</span>' : '') + (meta ? '<small>' + ic('pin', 11) + ' ' + meta + '</small>' : '') + '</span></button>';
     }).join('') : '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>';
   } catch (error) {
     console.warn('Could not load home jobs:', error.message);
