@@ -10310,3 +10310,11 @@ html body #view-product .product-detail-page:has(.product-primary-actions) .prod
   border:0;background:transparent;box-shadow:none;color:var(--theme-muted);
 }
 html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .detail-bottom-actions button:hover{background:var(--theme-surface-raised);color:var(--theme-heading)}
+
+/* Stock beside the price: icon + text only (no box, no border). */
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 16px;text-align:left}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--theme-success,#16a34a);font-size:13px;font-weight:500}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge svg{display:inline-block;width:17px;height:17px}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge::before{content:none}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge.is-out{color:var(--theme-danger,#dc2626);background:transparent;border:0}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge.is-unknown{color:var(--theme-muted)}
