@@ -11187,3 +11187,18 @@ html body #view-product .job-summary-card .location-lines{display:block!importan
   html body #view-product .job-main-card .job-desc-rich h3{break-after:avoid}
   html body #view-product .job-main-card .job-desc-rich>:first-child{margin-top:0}
 }
+/* Long descriptions flow into the second column automatically (paragraphs may continue there) */
+@media(min-width:1000px){
+  html body #view-product .job-main-card .job-desc-rich>*{break-inside:auto}
+  html body #view-product .job-main-card .job-desc-rich li,html body #view-product .job-main-card .job-desc-rich h3{break-inside:avoid}
+  html body #view-product .job-main-card .job-desc-rich{column-fill:balance}
+}
+/* Contact: phone + Telegram */
+html body #view-product .listing-contact-title{display:flex;align-items:center;gap:6px;margin:16px 0 6px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .listing-contact-title svg{color:var(--theme-accent)}
+html body #view-product .listing-contact-links{display:flex;flex-direction:column;gap:6px}
+html body #view-product .listing-contact-links a{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--theme-border);border-radius:10px;color:var(--theme-text);font-size:13px;font-weight:500;text-decoration:none}
+html body #view-product .listing-contact-links a:hover{border-color:var(--theme-accent);color:var(--theme-accent)}
+html body #view-product .listing-contact-links svg{color:var(--theme-accent);flex:none}
+html body #view-product .property-contact:empty{display:none}
+html body #view-product .property-contact .listing-contact-links{flex-direction:row;flex-wrap:wrap}

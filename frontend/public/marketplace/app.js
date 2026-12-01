@@ -1241,6 +1241,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អចលនទ្រព្យស្រដៀងគ្នា": { 'zh-CN': "类似房产", en: "Similar properties" },
   "ប្រាក់ខែ": { 'zh-CN': "薪资", en: "Salary" },
   "ផុសដោយ": { 'zh-CN': "发布者", en: "Posted by" },
+  "លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "电话（可不填）", en: "Phone (optional)" },
+  "Telegram (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "Telegram（可不填）", en: "Telegram (optional)" },
+  "ទំនាក់ទំនង": { 'zh-CN': "联系方式", en: "Contact" },
+  "ហៅទូរស័ព្ទ": { 'zh-CN': "拨打电话", en: "Call" },
+  "លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។": { 'zh-CN': "电话号码无效。", en: "Invalid phone number." },
+  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -4396,6 +4402,18 @@ function detailBottomActions(item) {
 
 // Modern job detail: header card (logo, title, company, salary, location, actions),
 // description on the left, summary / location / poster on the right.
+const LISTING_HIDDEN_SPECS = ['google_map_url', 'contact_phone', 'contact_telegram'];
+// Phone (tap to call) and Telegram (opens t.me) for job / property posts.
+function listingContactHtml(item) {
+  const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
+  const phone = String(specs.contact_phone || item.contact_phone || '').trim();
+  const telegram = String(specs.contact_telegram || '').trim().replace(/^@/, '');
+  if (!phone && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) return '';
+  return '<h3 class="listing-contact-title">' + ic('phone', 15) + ' ទំនាក់ទំនង</h3><div class="listing-contact-links">' +
+    (phone ? '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" aria-label="ហៅទូរស័ព្ទ">' + ic('phone', 15) + '<span data-user-content>' + esc(phone) + '</span></a>' : '') +
+    (/^[A-Za-z0-9_]{5,32}$/.test(telegram) ? '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" aria-label="Telegram">' + ic('send', 15) + '<span data-user-content>@' + esc(telegram) + '</span></a>' : '') +
+    '</div>';
+}
 // Real estate detail: same layout as the product detail page (gallery left; title, price,
 // actions, poster, facts, description and location right; similar listings below).
 function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
@@ -4425,6 +4443,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
               <button type="button" class="product-chat-primary" data-listing-chat>${ic('chat', 18)} ឆាត</button>
               <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="product-chat-primary ')}>${ic('heart', 18)} ${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</button>
             </div>
+            <div class="property-contact">${listingContactHtml(item)}</div>
           </div>
           <section class="product-seller-card">
             <div class="product-seller-heading">
@@ -4527,6 +4546,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
               <button type="button" class="job-btn-primary" data-listing-chat>${ic('chat', 16)} ឆាត</button>
               <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
             </div>
+            ${listingContactHtml(item)}
             ${overview.length ? `<h3>ព័ត៌មានសង្ខេប</h3><dl class="job-facts-list">${overview.map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
             <h3 class="job-loc-title">${ic('pin', 15)} ទីតាំង</h3>
             <div class="job-loc-col">${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</div>
@@ -4568,8 +4588,8 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
   };
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const facts = isJob
-    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>key!=='google_map_url'&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])]
-    : [['ប្រភេទអចលនទ្រព្យ',item.property_type || item.real_estate_type],['ប្រភេទរង',item.subcategory],['បន្ទប់គេង',item.bedrooms],['បន្ទប់ទឹក',item.bathrooms],['ទំហំ',item.area_sqm ? item.area_sqm + ' m²' : ''],['ប្រភេទដី',item.land_type],['ប្លង់',item.title_deed],['ផ្លូវចូល',item.road_access],['អាសយដ្ឋាន',item.address],...Object.entries(specs).filter(([key,value])=>key!=='google_map_url'&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])];
+    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])]
+    : [['ប្រភេទអចលនទ្រព្យ',item.property_type || item.real_estate_type],['ប្រភេទរង',item.subcategory],['បន្ទប់គេង',item.bedrooms],['បន្ទប់ទឹក',item.bathrooms],['ទំហំ',item.area_sqm ? item.area_sqm + ' m²' : ''],['ប្រភេទដី',item.land_type],['ប្លង់',item.title_deed],['ផ្លូវចូល',item.road_access],['អាសយដ្ឋាន',item.address],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])];
   const imageHtml = gallery.length
     ? `<div class="product-gallery-stage"><img class="product-listing-main-image" src="${esc(gallery[0])}" alt="${esc(item.title)}"></div>${gallery.length > 1 ? `<div class="product-gallery-thumbs">${gallery.map((url,index)=>`<button type="button" class="product-gallery-thumb ${index===0?'active':''}" data-shared-listing-image="${index}"><img src="${esc(url)}" alt="រូបភាព ${index+1}" loading="lazy"></button>`).join('')}</div>` : ''}`
     : `<div class="product-gallery-stage">${ic('image',48)}</div>`;
@@ -6890,6 +6910,14 @@ async function submitNewListing(form, endpoint, kind) {
   if (mapUrl) listingSpecifications.google_map_url = mapUrl;
   else delete listingSpecifications.google_map_url;
   data.delete('google_map_url');
+  // Contact: phone and Telegram username (kept in specifications, shown on the detail page).
+  const phone = String(data.get('contact_phone') || '').trim();
+  const telegram = String(data.get('contact_telegram') || '').trim().replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
+  data.delete('contact_phone'); data.delete('contact_telegram');
+  if (phone && !/^[+\d][\d\s\-().]{5,30}$/.test(phone)) { toast('លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។', 'error'); return; }
+  if (telegram && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) { toast('Telegram username មិនត្រឹមត្រូវទេ។', 'error'); return; }
+  if (phone) listingSpecifications.contact_phone = phone; else delete listingSpecifications.contact_phone;
+  if (telegram) listingSpecifications.contact_telegram = telegram; else delete listingSpecifications.contact_telegram;
   data.set('specifications', JSON.stringify(listingSpecifications));
   if (kind === 'job') {
     data.set('skills', JSON.stringify(skills));
