@@ -11033,3 +11033,4 @@ html body #homeTopCarousel .home-hero-admin button{display:inline-flex;align-ite
 html body #homeTopCarousel .home-hero-admin button:last-child{width:30px;padding:0;justify-content:center}
 html body #homeTopCarousel .home-hero-admin button:hover{background:rgba(15,23,42,.55)}
 html body #view-product .property-detail-page .job-bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body #view-product .is-contact-only .job-bottom-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}

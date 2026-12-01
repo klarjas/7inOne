@@ -4711,8 +4711,10 @@ function renderProductDetail(options = {}) {
         </form>`
       : `<div class="product-review-gate"><p>${reviewedOrderIds.size ? 'អ្នកបានវាយតម្លៃការបញ្ជាទិញដែលមានរួចហើយ។' : 'អាចវាយតម្លៃបានក្រោយពេលការបញ្ជាទិញពីហាងនេះត្រូវបានបញ្ចប់។'}</p></div>`;
 
+  // Vehicles (cars, motorbikes, bikes…) are arranged by chat, not bought by cart.
+  const contactOnly = p.category === 'vehicles';
   renderProductDetailMarkup($('productDetail'), `
-  <div class="product-detail-page">
+  <div class="product-detail-page${contactOnly ? ' is-contact-only' : ''}">
     <section class="product-hero-grid">
       <div class="product-detail-gallery">${galleryHtml}</div>
       <div class="product-detail-info">
@@ -4737,9 +4739,10 @@ function renderProductDetail(options = {}) {
           </div>
           ${p.variants?.length ? `<section class="product-variant-picker"><b>ជ្រើសរើសជម្រើស</b><div class="product-variant-options">${p.variants.map(variant => `<button type="button" data-product-variant="${esc(variant.id)}" class="${String(selectedVariant?.id) === String(variant.id) ? 'is-selected' : ''}" aria-pressed="${String(selectedVariant?.id) === String(variant.id)}" ${Number(variant.stock) <= 0 ? 'disabled' : ''}><span>${esc(variant.option_value)}</span>${Number(variant.stock) <= 0 ? '<small class="product-variant-stock">អស់ស្តុក</small>' : ''}</button>`).join('')}</div></section>` : ''}
           <div class="product-primary-actions">
-            <button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
+            ${contactOnly ? `<button type="button" class="product-chat-primary" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>
+            <button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="product-chat-primary ')}>${ic('heart', 18)} ${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</button>` : `<button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
             <button type="button" class="product-chat-primary product-cart-primary" data-product-action="cart">${ic('cart', 18)} បញ្ចូលកន្ត្រក</button>
-            <button type="button" class="product-chat-primary" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>
+            <button type="button" class="product-chat-primary" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>`}
           </div>
           ${detailContent.promotions.length ? `<div class="product-short-caption-offers" aria-label="ប្រូម៉ូសិន">
             ${detailContent.promotions.map(offer => `<div class="product-short-offer"><span class="product-short-offer-label">${ic('tag', 13)} ប្រូម៉ូសិន</span><span>${esc(offer)}</span></div>`).join('')}
@@ -4785,7 +4788,7 @@ function renderProductDetail(options = {}) {
             <p>${detailContent.warranty.map(esc).join(' · ')}</p>
           </section>` : ''}
           ${renderProductDetailLocation(p)}
-          ${detailBottomActions({...p,listing_type:'product'})}
+          ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>` : detailBottomActions({...p,listing_type:'product'})}
         </article>
       </div>
     </section>
@@ -4799,7 +4802,7 @@ function renderProductDetail(options = {}) {
 
     <div class="product-mobile-actions">
       <button type="button" data-product-action="chat">${ic('chat', 16)}<span>ឆាត</span></button>
-      <button type="button" class="brand-gradient" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>
+      ${contactOnly ? `<button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="listing-mobile-save ')}>${ic('heart', 16)}<span>${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : `<button type="button" class="brand-gradient" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>`}
     </div>
   </div>`, options);
 
