@@ -4505,7 +4505,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-view="home">ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
       <div class="job-body">
         <div class="job-main">
-          <section class="job-card job-desc-card has-loc${descParts.sections || skills.length || benefits.length ? ' has-sections' : ''}${overview.length ? ' has-facts' : ''}">
+          <section class="job-card job-desc-card has-loc has-sections${overview.length ? ' has-facts' : ''}">
             <div class="job-desc-col job-head-col">
               <div class="job-head-mini">
                 <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
@@ -4522,8 +4522,8 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
                   <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
                 </div>
               </div>
-              <h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2><div class="job-desc-rich">${descParts.intro || (descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>')}</div></div>
-            ${descParts.sections || skills.length || benefits.length ? `<div class="job-desc-col job-desc-rich">${descParts.sections}${skillsHtml()}</div>` : ''}
+            </div>
+            <div class="job-desc-col job-desc-rich job-text-col">${descParts.sections}${skillsHtml()}${descParts.intro ? `<h3 class="job-desc-title">${ic('file', 15)} ការពិពណ៌នាការងារ</h3>${descParts.intro}` : (descParts.sections || skills.length || benefits.length ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>')}</div>
             ${overview.length ? `<div class="job-desc-col job-facts-col"><h3>ព័ត៌មានសង្ខេប</h3><dl class="job-facts-list">${overview.map(([key, value]) => `<div><dt>${ic(JOB_FACT_ICONS[key] || 'tag', 14)}<span>${esc(key)}</span></dt><dd>${esc(value)}</dd></div>`).join('')}</dl></div>` : ''}
             <div class="job-desc-col job-loc-col"><h3>${ic('pin', 15)} ទីតាំង</h3>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</div>
           </section>
