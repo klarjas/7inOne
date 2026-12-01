@@ -68,13 +68,13 @@
     gap: 9px;
     min-width: 0;
   }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd,
-  :is(#view-home #productGrid,#view-product .product-related-grid) .product-card {
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd,
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .product-card {
     min-width: 0;
     border-radius: 13px;
   }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb { padding: 9px 9px 11px; }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb h3 {
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cb { padding: 9px 9px 11px; }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cb h3 {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -83,8 +83,8 @@
     font-size: 11px;
     line-height: 1.45;
   }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .pr { font-size: 17px; }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .mt { font-size: 9px; }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .pr { font-size: 17px; }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .mt { font-size: 9px; }
   #view-home .market-listing-header { gap: 8px; }
   #view-home .market-listing-header h1,
   #view-home .market-listing-header h2 { font-size: 17px; }
@@ -225,8 +225,8 @@
     gap: 9px;
   }
 
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd,
-  :is(#view-home #productGrid,#view-product .product-related-grid) .product-card {
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd,
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .product-card {
     min-width: 0;
     overflow: hidden;
     border: 1px solid var(--theme-border);
@@ -236,10 +236,10 @@
     box-shadow: var(--theme-shadow);
   }
 
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb { padding: 9px 9px 11px; }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb h3 { color: var(--mobile-text); }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .pr { color: var(--mobile-accent); }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .mt { color: var(--mobile-muted); }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cb { padding: 9px 9px 11px; }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cb h3 { color: var(--mobile-text); }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .pr { color: var(--mobile-accent); }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .mt { color: var(--mobile-muted); }
 
   #view-home .cat-strip,
   #view-home .dock,
@@ -368,14 +368,14 @@
 
 @media (max-width: 380px) {
   #view-home #productGrid:not(.hidden) { gap: 7px; }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb { padding: 8px; }
-  :is(#view-home #productGrid,#view-product .product-related-grid) .cd .pr { font-size: 15px; }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cb { padding: 8px; }
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .pr { font-size: 15px; }
   .mobile-market-nav { padding-inline: 5px; }
   .mobile-market-item small { font-size: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(#view-home #productGrid,#view-product .product-related-grid) .product-card,
+  :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .product-card,
   #view-product .product-gallery-main img {
     animation: none;
     transition: none;

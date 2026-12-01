@@ -4202,7 +4202,8 @@ async function openStorefront(vendorId, options = {}) {
     currentStoreId: storeId, currentStoreCategory: 'all', currentStoreSubcategory: 'all', currentStoreSearch: '',
     currentStoreProducts: [], currentStoreCategoryData: [], currentStorePage: 1, currentStoreLimit: 50,
     currentStoreTotal: 0, currentStoreLoading: true, currentStoreSkeletonVisible: true, currentStoreLoadError: false,
-    currentStoreMoreLoading: false, currentStoreMoreError: false
+    currentStoreMoreLoading: false, currentStoreMoreError: false,
+    currentStoreCondition: 'all', currentStorePriceMin: '', currentStorePriceMax: '', currentStoreSort: state.currentStoreSort || 'newest'
   });
   try {
     sessionStorage.setItem('ecomstore.currentStoreId', storeId);
@@ -4320,8 +4321,61 @@ function storeProductMatchesFilters(product) {
   if (Number(product.stock) <= 0) return false;
   if (state.currentStoreCategory !== 'all' && String(product.category || '') !== state.currentStoreCategory) return false;
   if (state.currentStoreSubcategory !== 'all' && String(product.subcategory || '') !== state.currentStoreSubcategory) return false;
+  if (state.currentStoreCondition && state.currentStoreCondition !== 'all') {
+    const condition = String(product.condition || '').toLowerCase();
+    const isNew = condition.includes('new') || condition.includes('ថ្មី');
+    if (state.currentStoreCondition === 'new' ? !isNew : isNew) return false;
+  }
+  const price = Number(product.display_price ?? product.price);
+  if (state.currentStorePriceMin !== '' && state.currentStorePriceMin != null && price < Number(state.currentStorePriceMin)) return false;
+  if (state.currentStorePriceMax !== '' && state.currentStorePriceMax != null && price > Number(state.currentStorePriceMax)) return false;
   const query = state.currentStoreSearch.trim().toLowerCase();
   return !query || (String(product.title || '') + ' ' + String(product.description || '')).toLowerCase().includes(query);
+}
+function storeVisibleProducts() {
+  const list = state.currentStoreProducts.filter(storeProductMatchesFilters);
+  const priceOf = item => Number(item.display_price ?? item.price) || 0;
+  if (state.currentStoreSort === 'low') list.sort((a, b) => priceOf(a) - priceOf(b));
+  else if (state.currentStoreSort === 'high') list.sort((a, b) => priceOf(b) - priceOf(a));
+  else list.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  return list;
+}
+function storeProductCount(category, subcategory = 'all') {
+  return storePublicProducts().filter(p => (category === 'all' || String(p.category || '') === category) && (subcategory === 'all' || String(p.subcategory || '') === subcategory)).length;
+}
+// Store catalogue laid out like a category page: main categories on top, sub-categories and filters on the left.
+function renderStoreCatalogTop() {
+  const order = Object.keys(MARKETPLACE_TAXONOMY);
+  const rank = key => { const i = order.indexOf(key); return i < 0 ? 99 : i; };
+  const categories = storeCategoryOptions().slice().sort((x, y) => rank(x[0]) - rank(y[0]));
+  return '<div class="store-cat-chips" id="storeCategoryFilters" aria-label="ប្រភេទមេ">' + [['all','ទាំងអស់'], ...categories].map(([key,label]) => {
+    const on = state.currentStoreCategory === key;
+    const icon = key !== 'all' && MARKETPLACE_TAXONOMY[key]?.icon ? '<span class="category-subcategory-icon">' + MARKETPLACE_TAXONOMY[key].icon + '</span>' : '';
+    const name = key === 'all' ? label : (MARKETPLACE_TAXONOMY[key]?.label_km || label);
+    return '<button type="button" data-store-category="' + esc(key) + '" class="category-subcategory-tile' + (on ? ' active' : '') + '" aria-pressed="' + on + '">' + icon + '<span>' + esc(name) + '</span><b class="chip-count">' + storeProductCount(key).toLocaleString('km-KH') + '</b></button>';
+  }).join('') + '</div>';
+}
+function renderStoreCatalogSidebar() {
+  const subs = storeSubcategoryOptions();
+  const subMarkup = subs.length ? '<section class="store-cat-group"><h3>ប្រភេទរង</h3><div id="storeSubcategoryFilters">' + [['all','ទាំងអស់'], ...subs].map(([key,label]) => {
+    const on = state.currentStoreSubcategory === key;
+    const count = storeProductCount(state.currentStoreCategory, key);
+    return '<button type="button" data-store-subcategory="' + esc(key) + '" class="store-cat-link' + (on ? ' active' : '') + (count ? '' : ' is-empty') + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small>' + count.toLocaleString('km-KH') + '</small></button>';
+  }).join('') + '</div></section>' : '';
+  const prices = storePublicProducts().map(p => Number(p.display_price ?? p.price)).filter(v => Number.isFinite(v) && v > 0);
+  const floor = prices.length ? Math.floor(Math.min(...prices)) : 0, ceil = prices.length ? Math.ceil(Math.max(...prices)) : 0;
+  const cond = state.currentStoreCondition || 'all';
+  return '<aside class="store-cat-sidebar" aria-label="តម្រងទំនិញក្នុងហាង">' +
+    '<section class="store-cat-group"><input id="storeSearchInput" type="search" placeholder="ស្វែងរកក្នុងហាងនេះ..." value="' + esc(state.currentStoreSearch) + '" class="field"></section>' +
+    subMarkup +
+    '<section class="store-cat-group"><h3>ស្ថានភាព</h3><div class="store-cat-segment">' + [['all','ទាំងអស់'],['new','ថ្មី'],['used','ប្រើរួច']].map(([k,l]) => '<button type="button" data-store-condition="' + k + '" class="' + (cond === k ? 'active' : '') + '" aria-pressed="' + (cond === k) + '">' + l + '</button>').join('') + '</div></section>' +
+    (prices.length ? '<section class="store-cat-group"><h3>តម្លៃ ($)</h3><div class="store-cat-price"><input type="number" min="0" step="1" data-store-price="min" placeholder="' + floor + '" value="' + esc(state.currentStorePriceMin || '') + '" aria-label="តម្លៃតិចបំផុត"><span>–</span><input type="number" min="0" step="1" data-store-price="max" placeholder="' + ceil + '" value="' + esc(state.currentStorePriceMax || '') + '" aria-label="តម្លៃខ្ពស់បំផុត"></div></section>' : '') +
+    '</aside>';
+}
+function storeProductsMarkup(visible) {
+  const aurora = isAuroraStorefront();
+  if (!visible.length) return '<div class="storefront-empty"><span>' + ic('package', 30) + '</span><strong>មិនមានទំនិញដែលត្រូវនឹងការស្វែងរកទេ</strong><p>សូមសាកល្បងពាក្យស្វែងរក ឬតម្រងផ្សេង។</p></div>';
+  return aurora ? renderAuroraProductList(visible) : '<div id="storeProductGrid">' + visible.map(productCard).join('') + '</div>';
 }
 function renderStoreCategoryFilters() {
   const categories = storeCategoryOptions();
@@ -4426,13 +4480,12 @@ function renderStorefront() {
   const data = state.currentStoreData;
   const query = state.currentStoreSearch.trim().toLowerCase();
   const aurora = isAuroraStorefront(data);
-  const visible = state.currentStoreProducts.filter(storeProductMatchesFilters);
+  const visible = storeVisibleProducts();
   const rating = Number(data.rating || 0);
   const ratingLabel = rating ? rating.toFixed(1) : '—';
   const reviewCount = Number(data.review_count || 0);
   const memberSince = data.created_at
     ? new Date(data.created_at).toLocaleDateString('km-KH', { year: 'numeric', month: 'short' }) : '—';
-  const categoryFiltersMarkup = renderStoreCategoryFilters();
   const hasMore = state.currentStorePage * state.currentStoreLimit < state.currentStoreTotal;
   const reviews = Array.isArray(data.reviews) ? data.reviews : [];
 
@@ -4446,7 +4499,7 @@ function renderStorefront() {
             : avatarFallbackMarkup(data.store_name || 'ហាងអ្នកលក់')}
         </div></div>
         <div class="storefront-identity">
-          <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<button type="button" class="storefront-chat-button" data-store-chat>${ic('chat', 15)}<span>ឆាតជាមួយហាង</span></button></div>
+          <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<button type="button" class="storefront-chat-button" data-store-chat aria-label="ឆាតជាមួយហាង" title="ឆាតជាមួយហាង">${ic('chat', 15)}<span>ឆាត</span></button></div>
           <p class="storefront-meta"><span>${esc(data.store_location || 'កម្ពុជា')}</span>
             <span>${Number(state.currentStoreTotal || 0).toLocaleString('km-KH')} មុខទំនិញ</span>
             <span>${rating ? '★ ' + esc(ratingLabel) : 'មិនទាន់មានពិន្ទុ'} (${reviewCount} ពិនិត្យ)</span>
@@ -4462,18 +4515,23 @@ function renderStorefront() {
         <div><strong>${esc(memberSince)}</strong><span>សមាជិកតាំងពី</span></div>
       </div>
     </section>
-    <section class="storefront-toolbar" aria-label="ស្វែងរកទំនិញក្នុងហាង">
-      <input id="storeSearchInput" type="search" placeholder="ស្វែងរកក្នុងហាងនេះ..." value="${esc(state.currentStoreSearch)}" class="field">
-      ${categoryFiltersMarkup}
-      <span class="storefront-result-count" id="storeResultCount">${visible.length} / ${state.currentStoreTotal} មុខទំនិញ</span>
-    </section>
-    <section class="storefront-products-section">
-      <div class="storefront-section-heading"><h2>ទំនិញក្នុងហាង</h2><span id="storeProductCount">${visible.length} មុខ</span></div>
-      ${visible.length
-        ? (aurora ? renderAuroraProductList(visible) : `<div id="storeProductGrid">${visible.map(productCard).join('')}</div>`)
-        : `<div class="storefront-empty"><span>${ic('package', 30)}</span><strong>មិនមានទំនិញដែលត្រូវនឹងការស្វែងរកទេ</strong><p>សូមសាកល្បងពាក្យស្វែងរក ឬប្រភេទទំនិញផ្សេងទៀត។</p></div>`}
+    <section class="store-catalog storefront-products-section" aria-label="ទំនិញក្នុងហាង">
+      ${renderStoreCatalogTop()}
+      <div class="store-cat-body">
+        ${renderStoreCatalogSidebar()}
+        <div class="store-cat-main">
+          <div class="store-cat-toolbar">
+            <span class="store-cat-count" id="storeResultCount">${visible.length.toLocaleString('km-KH')} ផលិតផល</span>
+            <div class="store-cat-controls">
+              <label class="category-sort"><span class="sr-only">តម្រៀប</span><select id="storeSortSelect" aria-label="តម្រៀប"><option value="newest" ${state.currentStoreSort==='newest'?'selected':''}>ថ្មីបំផុត</option><option value="low" ${state.currentStoreSort==='low'?'selected':''}>តម្លៃទាបទៅខ្ពស់</option><option value="high" ${state.currentStoreSort==='high'?'selected':''}>តម្លៃខ្ពស់ទៅទាប</option></select></label>
+              <span class="category-view-toggle" role="group" aria-label="របៀបបង្ហាញ"><button type="button" class="${state.currentStoreGridMode==='list'?'':'is-active'}" data-store-grid-mode="grid" aria-pressed="${state.currentStoreGridMode!=='list'}" aria-label="បង្ហាញជាក្រឡា">${ic('grid',16)}</button><button type="button" class="${state.currentStoreGridMode==='list'?'is-active':''}" data-store-grid-mode="list" aria-pressed="${state.currentStoreGridMode==='list'}" aria-label="បង្ហាញជាបញ្ជី">${ic('file',16)}</button></span>
+            </div>
+          </div>
+          <div class="store-cat-results${state.currentStoreGridMode==='list'?' is-list':''}">${storeProductsMarkup(visible)}</div>
       ${state.currentStoreMoreError ? '<div class="storefront-more-error">មិនអាចផ្ទុកទំនិញបន្ថែមបានទេ។ សូមព្យាយាមម្តងទៀត។</div>' : ''}
-      ${hasMore ? `<div class="storefront-load-more-wrap"><button type="button" class="storefront-load-more" data-store-load-more ${state.currentStoreMoreLoading ? 'disabled' : ''}>${state.currentStoreMoreLoading ? '<span class="loader" aria-hidden="true"></span>' : 'បង្ហាញបន្ថែម'}</button></div>` : ''}
+          ${hasMore ? `<div class="storefront-load-more-wrap"><button type="button" class="storefront-load-more" data-store-load-more ${state.currentStoreMoreLoading ? 'disabled' : ''}>${state.currentStoreMoreLoading ? '<span class="loader" aria-hidden="true"></span>' : 'បង្ហាញបន្ថែម'}</button></div>` : ''}
+        </div>
+      </div>
     </section>
     ${reviews.length ? `
       <section class="storefront-reviews">
@@ -4496,35 +4554,32 @@ function renderStorefront() {
     state.currentStoreSearch = event.target.value;
     updateStorefrontProductResults();
   });
-  $('storeCategoryFilters')?.addEventListener('click', event => {
-    const button = event.target.closest('[data-store-category]');
-    if (button) { state.currentStoreCategory = button.dataset.storeCategory; state.currentStoreSubcategory = 'all'; renderStorefront(); }
-  });
-  $('storeSubcategoryFilters')?.addEventListener('click', event => {
-    const button = event.target.closest('[data-store-subcategory]');
-    if (button) { state.currentStoreSubcategory = button.dataset.storeSubcategory; renderStorefront(); }
+  root.querySelectorAll('[data-store-price]').forEach(input => input.addEventListener('input', () => {
+    const value = input.value.trim();
+    if (input.dataset.storePrice === 'min') state.currentStorePriceMin = value; else state.currentStorePriceMax = value;
+    updateStorefrontProductResults();
+  }));
+  $('storeSortSelect')?.addEventListener('change', event => { state.currentStoreSort = event.target.value; updateStorefrontProductResults(); });
+  root.querySelector('.store-catalog')?.addEventListener('click', event => {
+    const category = event.target.closest('[data-store-category]');
+    if (category) { state.currentStoreCategory = category.dataset.storeCategory; state.currentStoreSubcategory = 'all'; renderStorefront(); return; }
+    const sub = event.target.closest('[data-store-subcategory]');
+    if (sub) { state.currentStoreSubcategory = sub.dataset.storeSubcategory; renderStorefront(); return; }
+    const condition = event.target.closest('[data-store-condition]');
+    if (condition) { state.currentStoreCondition = condition.dataset.storeCondition; renderStorefront(); return; }
+    const mode = event.target.closest('[data-store-grid-mode]');
+    if (mode) { state.currentStoreGridMode = mode.dataset.storeGridMode; renderStorefront(); }
   });
 }
 
 function updateStorefrontProductResults() {
-  const root = $('storefrontContent');
-  const section = root?.querySelector('.storefront-products-section');
-  if (!section) return;
-  const visible = state.currentStoreProducts.filter(storeProductMatchesFilters);
-  const aurora = isAuroraStorefront();
-  if (aurora) {
-    const current = section.querySelector('#storeProductGrid, .storefront-empty');
-    const markup = renderAuroraProductList(visible);
-    if (current) current.outerHTML = markup; else section.insertAdjacentHTML('beforeend', markup);
-  } else {
-    const current = section.querySelector('#storeProductGrid, .storefront-empty');
-    if (visible.length) { const markup='<div id="storeProductGrid">'+visible.map(productCard).join('')+'</div>'; if(current?.id==='storeProductGrid')current.innerHTML=visible.map(productCard).join(''); else if(current)current.outerHTML=markup; else section.insertAdjacentHTML('beforeend',markup); }
-    else { const markup='<div class="storefront-empty"><span>'+ic('package',30)+'</span><strong>មិនមានទំនិញដែលត្រូវនឹងការស្វែងរកទេ</strong></div>'; if(current)current.outerHTML=markup; else section.insertAdjacentHTML('beforeend',markup); }
-  }
+  const results = $('storefrontContent')?.querySelector('.store-cat-results');
+  if (!results) return;
+  const visible = storeVisibleProducts();
+  const markup = storeProductsMarkup(visible);
+  if (markup !== results.innerHTML) results.innerHTML = markup;
   const resultCount = $('storeResultCount');
-  const productCount = $('storeProductCount');
-  if (resultCount) resultCount.textContent = visible.length + ' / ' + state.currentStoreTotal + ' មុខទំនិញ';
-  if (productCount) productCount.textContent = visible.length + ' មុខ';
+  if (resultCount) resultCount.textContent = visible.length.toLocaleString('km-KH') + ' ផលិតផល';
 }
 
 function handleStorefrontAction(event) {

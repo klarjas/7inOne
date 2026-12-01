@@ -313,39 +313,39 @@ html[data-theme] #view-home #categoryStrip .dk.active .lb {
   color: var(--theme-accent);
 }
 
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd,
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd:focus-within {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd,
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd:focus-within {
   background: var(--theme-product-card);
   border-color: var(--theme-border);
   color: var(--theme-text);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .im {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .im {
   background: var(--theme-surface-raised);
   color: var(--theme-muted);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb h3 {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cb h3 {
   color: var(--theme-heading);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .pr {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .pr {
   color: var(--theme-accent);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cd-description,
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .sn,
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .mt {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cd-description,
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .sn,
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .mt {
   color: var(--theme-muted);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .sh {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .sh {
   border-color: var(--theme-border);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .sp {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .sp {
   background: var(--theme-surface-soft);
   color: var(--theme-accent);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .hv {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .hv {
   background: var(--theme-surface-raised);
   color: var(--theme-muted);
 }
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .hv.saved {
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .hv.saved {
   color: var(--theme-danger);
 }
 /* One saved colour everywhere: a filled red heart (cards, gallery, post detail, account). */
@@ -519,7 +519,7 @@ html[data-theme="colorful"] {
   --theme-product-section: #EFF6FF;
 }
 html[data-theme] #view-home .home-main-content,
-html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid),
+html[data-theme] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid),
 html[data-theme] #view-home #skeletonGrid {
   background: var(--theme-product-section);
   background-color: var(--theme-product-section);
@@ -872,7 +872,7 @@ html[data-theme="colorful"] .hero-admin-preview {
 /* Product listings and detail content */
 html[data-theme="colorful"] .product-card,
 html[data-theme="colorful"] .cd,
-html[data-theme="colorful"] :is(#view-home #productGrid,#view-product .product-related-grid) .cd {
+html[data-theme="colorful"] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd {
   background: var(--theme-product-card);
   color: var(--theme-text);
   border-color: var(--theme-border);
@@ -2143,14 +2143,14 @@ html[data-theme="colorful"] #view-admin .admin-official-shop-dialog .field {
 
 /* Colorful theme: standardized product title and price colors. */
 html[data-theme="colorful"] .cd .cb h3,
-html[data-theme="colorful"] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb h3,
+html[data-theme="colorful"] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .cb h3,
 html[data-theme="colorful"] #view-category #productGrid .cd .cb h3,
 html[data-theme="colorful"] .product-detail-title,
 html[data-theme="colorful"] .seller-product-copy b {
   color: var(--theme-product-title);
 }
 html[data-theme="colorful"] .cd .pr,
-html[data-theme="colorful"] :is(#view-home #productGrid,#view-product .product-related-grid) .cd .pr,
+html[data-theme="colorful"] :is(#view-home #productGrid,#view-product .product-related-grid,#view-store #storeProductGrid) .cd .pr,
 html[data-theme="colorful"] #view-category #productGrid .cd .pr,
 html[data-theme="colorful"] .seller-product-price,
 html[data-theme="colorful"] .product-price-card strong,
