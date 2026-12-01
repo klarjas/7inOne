@@ -10963,8 +10963,7 @@ html body > header.hd .header-shortcuts button svg,
 html body > header.hd .lang-switch-btn svg,
 html body > header.hd .theme-toggle-icon svg,
 html body > header.hd #bellIcon svg{width:19px;height:19px}
-html body > header.hd .header-shortcuts button > span:last-child,
-html body > header.hd .header-shortcuts button > b,
+html body > header.hd .header-shortcuts button > span:nth-child(2),
 html body > header.hd .lang-switch-btn #siteLanguageShort,
 html body > header.hd .hdr-label{display:block;font-size:10.5px!important;font-weight:500!important;line-height:1.3;white-space:nowrap}
 html body > header.hd .site-language-control,html body > header.hd #notificationBtn{margin:0}
@@ -10992,3 +10991,8 @@ html body .pr .pr-off,html body .product-price-stock-row .pr-off{margin-left:6px
 html body #view-home .home-hl-img{aspect-ratio:auto;height:74px}
 html body #view-home .home-hl-off{background:rgba(15,23,42,.42)}
 html body #view-home .home-hl-block{gap:6px;padding:10px 14px}
+/* Search button: light, no solid fill */
+html body > header.hd #searchBtn{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;color:var(--theme-accent)!important}
+html body > header.hd #searchBtn:hover{background:var(--theme-accent-soft)!important}
+html body > header.hd #searchBtn svg{color:var(--theme-accent);stroke:currentColor}
+html body > header.hd .header-shortcuts button > b[hidden]{display:none!important}
