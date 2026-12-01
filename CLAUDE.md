@@ -28,9 +28,19 @@
   `theme.css`, `category-page.css`, `mobile-responsive.css`).
 - `style.css` has many legacy rules. Add new rules as a block at the **end** of `style.css`
   with enough specificity (e.g. `html body #view-product …`) instead of editing old rules.
-- New UI text: add Khmer text, and add it to `MARKETPLACE_UI_MESSAGES` in `app.js`
-  (`"km": { 'zh-CN': "…", en: "…" }`) when it should be translated.
 - Backend: `backend/server.js` (Express + Supabase).
+
+## Translation (always)
+- The site has 3 languages: **ខ្មែរ (km)**, **English (en)**, **简体中文 (zh-CN)**.
+  Write UI text in Khmer, and **every** new text must also get English and Chinese.
+- Add each exact text to `MARKETPLACE_UI_MESSAGES` in `app.js`:
+  `"ខ្មែរ": { 'zh-CN': "中文", en: "English" },`
+  This covers visible text and `aria-label`, `title`, `placeholder`, toasts and server
+  error messages shown to users.
+- Text with numbers (e.g. «នៅសល់ 5», «3 ការវាយតម្លៃ») needs a regex in
+  `MARKETPLACE_MESSAGE_PATTERNS`.
+- Before opening a PR, switch the language selector to English and 中文 and check the
+  new screens: no Khmer text left except user content (names, comments, titles).
 
 ## Database
 - Migrations live in `supabase/migrations/`. They are **not** applied automatically:
