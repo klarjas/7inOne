@@ -4510,11 +4510,11 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
               <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
               <div class="job-head-copy">
                 <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
-                <p class="job-hero-company">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')} <span>${esc(company)}${item.created_at ? ` · ${timeAgoKm(item.created_at)}` : ''}</span>${item.poster?.display_name && item.poster.display_name !== company ? ` · <small>ផុសដោយ</small> <b data-user-content>${esc(item.poster.display_name)}</b>` : ''}</p>
+                <p class="job-hero-company">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')} <span>${esc(company)}${item.created_at ? ` · ${timeAgoKm(item.created_at)}` : ''}</span></p>
               </div>
             </div>
             <h2>ការពិពណ៌នាការងារ</h2>
-            <div class="job-desc-rich">${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><div class="job-skill-tags">${skills.map(v => `<span class="job-tag">${esc(v)}</span>`).join('')}</div>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${descParts.intro || descParts.sections || skills.length || benefits.length ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
+            <div class="job-desc-rich">${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><ul>${skills.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${descParts.intro || descParts.sections || skills.length || benefits.length ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
           </section>
           ${galleryHtml}
           ${listingVideoButton(item)}

@@ -11180,3 +11180,10 @@ html body #view-product .job-summary-card .job-loc-col .location-lines dt,html b
 html body #view-product .job-summary-card .location-lines>div{padding:7px 0!important;min-height:0!important;margin:0!important}
 html body #view-product .job-summary-card .location-lines dd,html body #view-product .job-summary-card .location-lines dt{margin:0!important;padding:0!important}
 html body #view-product .job-summary-card .location-lines{display:block!important;gap:0!important}
+/* Job detail: description flows in two columns on wide screens (no big empty area) */
+@media(min-width:1000px){
+  html body #view-product .job-main-card .job-desc-rich{column-count:2;column-gap:40px;column-rule:1px solid var(--theme-border)}
+  html body #view-product .job-main-card .job-desc-rich>*{break-inside:avoid}
+  html body #view-product .job-main-card .job-desc-rich h3{break-after:avoid}
+  html body #view-product .job-main-card .job-desc-rich>:first-child{margin-top:0}
+}
