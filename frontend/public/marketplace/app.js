@@ -4521,16 +4521,16 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
       </section>
       <div class="job-body">
         <div class="job-main">
-          <section class="job-card job-desc-card${descParts.sections || skills.length || benefits.length ? ' has-sections' : ''}${overview.length ? ' has-facts' : ''}">
+          <section class="job-card job-desc-card has-loc${descParts.sections || skills.length || benefits.length ? ' has-sections' : ''}${overview.length ? ' has-facts' : ''}">
             <div class="job-desc-col"><h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2><div class="job-desc-rich">${descParts.intro || (descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>')}</div></div>
             ${descParts.sections || skills.length || benefits.length ? `<div class="job-desc-col job-desc-rich">${descParts.sections}${skillsHtml()}</div>` : ''}
             ${overview.length ? `<div class="job-desc-col job-facts-col"><h3>ព័ត៌មានសង្ខេប</h3><dl class="job-facts-list">${overview.map(([key, value]) => `<div><dt>${ic(JOB_FACT_ICONS[key] || 'tag', 14)}<span>${esc(key)}</span></dt><dd>${esc(value)}</dd></div>`).join('')}</dl></div>` : ''}
+            <div class="job-desc-col job-loc-col"><h3>${ic('pin', 15)} ទីតាំង</h3>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</div>
           </section>
           ${galleryHtml}
           ${listingVideoButton(item)}
         </div>
         <aside class="job-side"><div class="job-side-sticky">
-          <section class="job-card job-location-card"><h2>${ic('pin', 17)} ទីតាំង</h2>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<div class="job-map"><iframe src="${esc(embedUrl)}" title="ផែនទីទីតាំង" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</section>
           ${similarHtml}
           <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </div></aside>
