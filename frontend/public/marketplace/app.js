@@ -3677,25 +3677,29 @@ function renderJobsFilters() {
   const empKeys = [...new Set(jobs.map(item => String(item.employment_type || '')).filter(Boolean))];
   const employment = empKeys.length ? '<div class="spec-filter-field job-filter"><b>ទម្រង់ការងារ</b><div class="tag-list">' + [['all', 'ទាំងអស់'], ...empKeys.map(k => [k, JOB_EMPLOYMENT_LABELS[k] || k])].map(([k, label]) => '<button type="button" class="tag-chip' + (page.employment === k ? ' is-active' : '') + '" data-jobs-employment="' + esc(k) + '">' + esc(label) + ' <small>' + (k === 'all' ? empScope.length : empScope.filter(i => i.employment_type === k).length) + '</small></button>').join('') + '</div></div>' : '';
   const salary = '<div class="spec-filter-field job-filter"><b>ប្រាក់ខែចាប់ពី ($)</b><div><input type="number" min="0" step="10" class="job-salary-input" data-jobs-salary placeholder="ឧ. 300" value="' + esc(page.salaryMin || '') + '"></div></div>';
-  // Location: province first, then district → commune → village, each shown once the level above is chosen.
+  // Location: a drill-down list (province → district → commune → village) with a small path to go back up.
   const pp = isPhnomPenh(page.province);
-  const levelText = {
-    province: ['រាជធានី/ខេត្ត', 'គ្រប់រាជធានី/ខេត្ត'],
-    district: pp ? ['ខណ្ឌ', 'គ្រប់ខណ្ឌ'] : ['ស្រុក/ក្រុង/ខណ្ឌ', 'គ្រប់ស្រុក/ក្រុង/ខណ្ឌ'],
-    commune: pp ? ['សង្កាត់', 'គ្រប់សង្កាត់'] : ['ឃុំ/សង្កាត់', 'គ្រប់ឃុំ/សង្កាត់'],
-    village: ['ភូមិ', 'គ្រប់ភូមិ']
-  };
-  const selects = [];
-  for (let i = 0; i < JOB_LOCATION_LEVELS.length; i++) {
+  const levelLabel = { province: 'រាជធានី/ខេត្ត', district: pp ? 'ខណ្ឌ' : 'ស្រុក/ក្រុង/ខណ្ឌ', commune: pp ? 'សង្កាត់' : 'ឃុំ/សង្កាត់', village: 'ភូមិ' };
+  const nameOf = (level, v) => level === 'province' ? provinceLabel(v) : v;
+  let depth = -1;
+  JOB_LOCATION_LEVELS.forEach((level, i) => { if (page[level]) depth = i; });
+  const valuesAt = i => {
     const level = JOB_LOCATION_LEVELS[i];
-    if (i > 0 && !page[JOB_LOCATION_LEVELS[i - 1]]) break;
     const scope = jobs.filter(item => jobMatchesFilters(item, level));
     const values = [...new Set(scope.map(item => parseCambodiaLocation(item.location)[level]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'km'));
-    if (i > 0 && !values.length) break;
-    const [label, all] = levelText[level];
-    selects.push('<select data-jobs-loc="' + level + '" aria-label="' + label + '"><option value="">' + all + '</option>' + values.map(v => '<option value="' + esc(v) + '"' + (v === page[level] ? ' selected' : '') + '>' + esc(level === 'province' ? provinceLabel(v) : v) + ' (' + scope.filter(it => parseCambodiaLocation(it.location)[level] === v).length + ')</option>').join('') + '</select>');
-  }
-  const province = '<div class="spec-filter-field job-filter job-location-filter"><b>' + ic('pin', 14) + ' ទីតាំង</b><div class="job-location-selects">' + selects.join('') + '</div></div>';
+    return values.map(v => [v, scope.filter(it => parseCambodiaLocation(it.location)[level] === v).length]);
+  };
+  let listLevel = depth + 1;
+  let rows = listLevel < JOB_LOCATION_LEVELS.length ? valuesAt(listLevel) : [];
+  if (!rows.length && depth >= 0) { listLevel = depth; rows = valuesAt(depth); }
+  const crumbs = depth >= 0 ? '<div class="job-loc-path"><button type="button" data-jobs-loc-up="-1">ទាំងអស់</button>' +
+    JOB_LOCATION_LEVELS.slice(0, depth + 1).map((level, i) => '<span>›</span>' + (i === depth ? '<em>' + esc(nameOf(level, page[level])) + '</em>' : '<button type="button" data-jobs-loc-up="' + i + '">' + esc(nameOf(level, page[level])) + '</button>')).join('') + '</div>' : '';
+  const level = JOB_LOCATION_LEVELS[listLevel];
+  const list = rows.length ? '<div class="job-loc-list" aria-label="' + levelLabel[level] + '">' + rows.map(([v, n]) => {
+    const on = page[level] === v;
+    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + '" data-jobs-loc-pick="' + level + '" data-value="' + esc(v) + '" aria-pressed="' + on + '"><span>' + esc(nameOf(level, v)) + '</span><small class="chip-count">' + n + '</small></button>';
+  }).join('') + '</div>' : '';
+  const province = '<div class="spec-filter-field job-filter job-location-filter"><b>' + ic('pin', 14) + ' ទីតាំង</b>' + crumbs + list + '</div>';
   root.innerHTML = province + employment + salary;
   group.hidden = false;
 }
@@ -8957,14 +8961,6 @@ function bindEvents() {
     const salary = e.target.closest?.('[data-jobs-salary]');
     if (salary && state.jobsPage) { state.jobsPage.salaryMin = salary.value.trim(); clearTimeout(window.jobsSalaryWait); window.jobsSalaryWait = setTimeout(() => renderProducts(), 250); }
   });
-  document.addEventListener('change', (e) => {
-    const locSelect = e.target.closest?.('[data-jobs-loc]');
-    if (locSelect && state.jobsPage) {
-      const at = JOB_LOCATION_LEVELS.indexOf(locSelect.dataset.jobsLoc);
-      JOB_LOCATION_LEVELS.forEach((level, i) => { if (i === at) state.jobsPage[level] = locSelect.value; else if (i > at) state.jobsPage[level] = ''; });
-      renderProducts();
-    }
-  });
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');
   if (homeLanding) { leaveCategoryPage(); return; }
@@ -8979,6 +8975,19 @@ function bindEvents() {
   if (jobsCat) { openJobsPage(jobsCat.dataset.jobsCategory, { keepFilters: true }); return; }
   const jobsEmp = e.target.closest('[data-jobs-employment]');
   if (jobsEmp && state.jobsPage) { state.jobsPage.employment = jobsEmp.dataset.jobsEmployment; renderProducts(); return; }
+  const locPick = e.target.closest('[data-jobs-loc-pick]');
+  if (locPick && state.jobsPage) {
+    const at = JOB_LOCATION_LEVELS.indexOf(locPick.dataset.jobsLocPick);
+    const value = state.jobsPage[locPick.dataset.jobsLocPick] === locPick.dataset.value ? '' : locPick.dataset.value;
+    JOB_LOCATION_LEVELS.forEach((level, i) => { if (i === at) state.jobsPage[level] = value; else if (i > at) state.jobsPage[level] = ''; });
+    renderProducts(); return;
+  }
+  const locUp = e.target.closest('[data-jobs-loc-up]');
+  if (locUp && state.jobsPage) {
+    const keep = Number(locUp.dataset.jobsLocUp);
+    JOB_LOCATION_LEVELS.forEach((level, i) => { if (i > keep) state.jobsPage[level] = ''; });
+    renderProducts(); return;
+  }
   if (e.target.closest('[data-category-unsorted]')) {
     if (state.activeSubcategory !== 'all') openCategoryPage(state.activeCategory, 'all');
     state.categoryUnsortedOnly = !state.categoryUnsortedOnly; state.activeDetailType = 'all'; renderProducts(); return;
