@@ -90,7 +90,7 @@ export function registerMyPostsRoutes(app, {
       const { data: vendor } = await vendorFor(req.user.id);
       if (vendor) {
         const { data, error } = await supabase.from('products')
-          .select('id,vendor_id,title,description,price,stock,category,location,condition,youtube_video_url,status,created_at,updated_at,renewed_at,product_images(id,file_id,image_url,telegram_message_id,sort_order)')
+          .select('id,vendor_id,title,description,price,stock,stock_quantity,category,location,condition,youtube_video_url,status,created_at,updated_at,renewed_at,product_images(id,file_id,image_url,telegram_message_id,sort_order)')
           .eq('vendor_id', vendor.id).order('created_at', { ascending:false });
         if (error) throw error;
         results.push(...(data || []).map(row => normalized(row, 'product', 'ផលិតផល')));
@@ -131,7 +131,7 @@ export function registerMyPostsRoutes(app, {
         const { data: vendor } = await vendorFor(req.user.id);
         if (!vendor || vendor.status === 'blocked') return fail(res, 403, 'Active store ownership required');
         const { data: row, error } = await supabase.from('products')
-          .select('id,vendor_id,title,description,price,stock,category,location,condition,status,created_at,renewed_at,updated_at,product_images(id,telegram_message_id)')
+          .select('id,vendor_id,title,description,price,stock,stock_quantity,category,location,condition,status,created_at,renewed_at,updated_at,product_images(id,telegram_message_id)')
           .eq('id',id).eq('vendor_id',vendor.id).maybeSingle();
         if (error) throw error;
         if (!row) return fail(res,404,'រកមិនឃើញប្រកាសនេះទេ។');
@@ -153,6 +153,12 @@ export function registerMyPostsRoutes(app, {
           if (req.body.youtube_video_url !== undefined) { const videoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url); if (videoUrl === false) return fail(res,400,'YouTube Video Link មិនត្រឹមត្រូវទេ។'); patch.youtube_video_url = videoUrl; }
           if (req.body.price !== undefined) patch.price = Number(req.body.price);
           if (req.body.stock !== undefined) patch.stock = (req.body.stock === false || req.body.stock === 'out_of_stock' || !(Number(req.body.stock) > 0 || req.body.stock === true || req.body.stock === 'in_stock')) ? 0 : 1;
+          if (req.body.stock_quantity !== undefined) {
+            const q = req.body.stock_quantity === null || req.body.stock_quantity === '' ? null : Number(req.body.stock_quantity);
+            if (q !== null && (!Number.isInteger(q) || q < 0)) return fail(res,400,'ចំនួនស្តុកមិនត្រឹមត្រូវ។');
+            patch.stock_quantity = q;
+            if (q === 0) patch.stock = 0; else if (q > 0 && req.body.stock === undefined) patch.stock = 1;
+          }
           if (patch.title !== undefined && patch.title.length < 2) return fail(res,400,'ចំណងជើងត្រូវមានយ៉ាងតិច ២ តួអក្សរ។');
           if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res,400,'តម្លៃមិនត្រឹមត្រូវ។');
           if (!Object.keys(patch).length) return fail(res,400,'មិនមានព័ត៌មានត្រូវកែទេ។');

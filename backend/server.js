@@ -41,6 +41,23 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 
 const fail = (res, status, message) => res.status(status).json({ error: message });
 // Stock is an availability flag: in stock (1) until the seller marks it out of stock (0).
 // Accepts booleans, 'in_stock'/'out_of_stock' and legacy counts; missing means in stock.
+// Optional counted stock: null = unlimited; otherwise a whole number >= 0.
+// Returns undefined for an invalid value so callers can reject it.
+function stockQuantityValue(value) {
+  if (value === undefined || value === null || value === '') return null;
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 0 ? n : undefined;
+}
+// A seller-entered count drives the flag: 0 left = out of stock, more than 0 = in stock.
+function applyStockQuantity(target, body) {
+  if (body.stock_quantity === undefined) return true;
+  const quantity = stockQuantityValue(body.stock_quantity);
+  if (quantity === undefined) return false;
+  target.stock_quantity = quantity;
+  if (quantity === 0) target.stock = 0;
+  else if (quantity > 0 && body.stock === undefined) target.stock = 1;
+  return true;
+}
 function stockFlag(value) {
   if (value === undefined || value === null || value === '') return 1;
   if (value === false || value === 'false' || value === 'out_of_stock') return 0;
@@ -1317,8 +1334,8 @@ app.get('/api/marketplace/listings', async (req, res) => {
   try {
     const tasks = [];
     if (type === 'all' || type === 'product') {
-      const productFields = 'id,title,description,price,stock,category,location,condition,view_count,created_at,updated_at,renewed_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
-      const legacyFields = 'id,title,description,price,stock,category,location,condition,view_count,created_at,updated_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
+      const productFields = 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,renewed_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
+      const legacyFields = 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
       const runProducts = (legacy = false) => {
         let query = supabase.from('products').select(legacy ? legacyFields : productFields)
           .eq('status', 'active').in('vendors.status', ['approved','pending','rejected']).gt('stock', 0)
@@ -1571,8 +1588,8 @@ app.get('/api/products', async (req, res) => {
 
   const runProductsQuery = async (legacyRenewal = false) => {
     const fields = legacyRenewal
-      ? 'id,title,description,price,stock,category,location,condition,view_count,created_at,updated_at,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id)'
-      : 'id,title,description,price,stock,category,location,condition,view_count,created_at,updated_at,renewed_at,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id)';
+      ? 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id)'
+      : 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,renewed_at,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id)';
     const includeOutOfStock = Boolean(vendorId) && req.query.include_out_of_stock === 'true';
     let query = supabase.from('products').select(fields, { count: 'exact' })
       .eq('status', 'active')
@@ -1738,7 +1755,7 @@ app.get('/api/products/:id', async (req, res) => {
   }
   const { data: activeVariants, error: variantsError } = await supabase
     .from('product_variants')
-    .select('id,sku,option_name,option_value,price,stock,sort_order')
+    .select('id,sku,option_name,option_value,price,stock,stock_quantity,sort_order')
     .eq('product_id', data.id).eq('is_active', true)
     .order('sort_order', { ascending: true }).order('price', { ascending: true });
   if (variantsError) {
@@ -2841,7 +2858,8 @@ app.post('/api/products', authenticate, async (req, res) => {
   const description = clean(req.body.description, 5000);
   const category = clean(req.body.category || 'General', 80);
   const price = Number(req.body.price);
-  const stock = stockFlag(req.body.stock);
+  const stockFields = { stock: stockFlag(req.body.stock) };
+  if (!applyStockQuantity(stockFields, req.body)) return fail(res, 400, 'Invalid stock quantity');
   if (title.length < 2 || !Number.isFinite(price) || price < 0) return fail(res, 400, 'Invalid title or price');
 
   const admin = await isAdmin(req.user.id);
@@ -2879,7 +2897,7 @@ app.post('/api/products', authenticate, async (req, res) => {
   const youtubeVideoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url);
   if (youtubeVideoUrl === false) return fail(res, 400, 'YouTube Video Link មិនត្រឹមត្រូវទេ។');
   const { data, error } = await supabase.from('products')
-    .insert({ vendor_id: vendor.id, title, description, category, price, stock, location, condition, youtube_video_url:youtubeVideoUrl, status, renewed_at:new Date().toISOString() }).select().single();
+    .insert({ vendor_id: vendor.id, title, description, category, price, ...stockFields, location, condition, youtube_video_url:youtubeVideoUrl, status, renewed_at:new Date().toISOString() }).select().single();
   if (error) return fail(res, 400, 'Could not create product');
   res.status(201).json({ data });
 });
@@ -2895,6 +2913,7 @@ app.patch('/api/products/:id', authenticate, async (req, res) => {
   for (const key of ['title','description','category','location','condition']) if (req.body[key] !== undefined) patch[key] = clean(req.body[key], key === 'description' ? 5000 : key === 'title' ? 160 : 100);
   if (req.body.price !== undefined) patch.price = Number(req.body.price);
   if (req.body.stock !== undefined) patch.stock = stockFlag(req.body.stock);
+  if (!applyStockQuantity(patch, req.body)) return fail(res, 400, 'Invalid stock quantity');
   if (req.body.youtube_video_url !== undefined) { const videoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url); if (videoUrl === false) return fail(res, 400, 'YouTube Video Link មិនត្រឹមត្រូវទេ។'); patch.youtube_video_url = videoUrl; }
   if (patch.title !== undefined && patch.title.length < 2) return fail(res, 400, 'Invalid title');
   if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res, 400, 'Invalid price');
@@ -3016,7 +3035,7 @@ app.delete('/api/products/:id/images/:imageId', authenticate, async (req, res) =
 // Marketplace user data: wishlist, seller trust, offers and seller performance.
 app.get('/api/saved', authenticate, async (req, res) => {
   const { data, error } = await supabase.from('saved_products')
-    .select('id,created_at,products!inner(id,title,description,price,stock,category,location,condition,view_count,vendor_id,renewed_at,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id))')
+    .select('id,created_at,products!inner(id,title,description,price,stock,stock_quantity,category,location,condition,view_count,vendor_id,renewed_at,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id))')
     .eq('user_id', req.user.id).eq('products.status', 'active').in('products.vendors.status', ['approved','pending','rejected']).gt('products.stock', 0)
     .gte('products.renewed_at', new Date(Date.now() - PRODUCT_PUBLIC_MAX_AGE_MS).toISOString())
     .order('created_at', { ascending: false });
@@ -5108,14 +5127,16 @@ app.post('/api/admin/supplier-products/:id/variants', authenticate, requireAdmin
   const optionValue = clean(req.body.option_value, 160);
   const sku = clean(req.body.sku, 120);
   const price = Number(req.body.price);
-  const stock = stockFlag(req.body.stock);
+  const stockFields = { stock: stockFlag(req.body.stock) };
+  if (!applyStockQuantity(stockFields, req.body)) return fail(res, 400, 'Invalid variant stock quantity');
+  const stock = stockFields.stock;
   if (!optionValue || !Number.isFinite(price) || price < 0) return fail(res, 400, 'Invalid variant details');
   const { data: product, error: productError } = await supabase.from('products').select('id').eq('id', productId).maybeSingle();
   if (productError) return fail(res, 500, 'Could not verify product');
   if (!product) return fail(res, 404, 'Product not found');
   const payload = {
     product_id: productId, sku, option_name: clean(req.body.option_name || 'Storage', 80),
-    option_value: optionValue, price, stock,
+    option_value: optionValue, price, stock, stock_quantity: stockFields.stock_quantity ?? null,
     attributes: req.body.attributes && typeof req.body.attributes === 'object' && !Array.isArray(req.body.attributes) ? req.body.attributes : {},
     is_active: req.body.is_active !== false, sort_order: Number.isInteger(Number(req.body.sort_order)) ? Number(req.body.sort_order) : 0,
     updated_at: new Date().toISOString()
@@ -5130,6 +5151,7 @@ app.patch('/api/admin/supplier-products/:id/variants/:variantId', authenticate, 
   for (const key of ['sku','option_name','option_value']) if (req.body[key] !== undefined) patch[key] = clean(req.body[key], key === 'option_value' ? 160 : 120);
   if (req.body.price !== undefined) patch.price = Number(req.body.price);
   if (req.body.stock !== undefined) patch.stock = stockFlag(req.body.stock);
+  if (!applyStockQuantity(patch, req.body)) return fail(res, 400, 'Invalid variant stock quantity');
   if (req.body.is_active !== undefined) patch.is_active = Boolean(req.body.is_active);
   if (req.body.sort_order !== undefined) patch.sort_order = Number(req.body.sort_order);
   if (req.body.attributes !== undefined && req.body.attributes && typeof req.body.attributes === 'object' && !Array.isArray(req.body.attributes)) patch.attributes = req.body.attributes;

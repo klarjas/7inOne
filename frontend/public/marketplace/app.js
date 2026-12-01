@@ -3353,9 +3353,24 @@ function setPropertyType(type) {
 }
 
 // Stock is an availability flag: a product stays in stock until the seller marks it out of stock.
-function isInStock(value) {
-  if (value === undefined || value === null || value === '') return true;
-  return Number(value) > 0;
+function isInStock(value, quantity = null) {
+  const flag = value === undefined || value === null || value === '' ? true : Number(value) > 0;
+  if (!flag) return false;
+  return quantity === undefined || quantity === null || quantity === '' || Number(quantity) > 0;
+}
+// Optional counted stock: empty = unlimited.
+function stockQuantityOf(item) {
+  const q = item?.stock_quantity;
+  return q === undefined || q === null || q === '' ? null : Number(q);
+}
+function stockQuantityInputMarkup(attrs, value) {
+  const v = value === undefined || value === null || value === '' ? '' : String(Number(value));
+  return '<input ' + attrs + ' type="number" min="0" step="1" inputmode="numeric" placeholder="មិនកំណត់" value="' + v + '">';
+}
+// Form value -> API value ('' means unlimited).
+function stockQuantityPayload(value) {
+  const v = String(value ?? '').trim();
+  return v === '' ? null : Math.max(0, Math.floor(Number(v)) || 0);
 }
 function stockSelectMarkup(attrs, value) {
   const inStock = isInStock(value);
@@ -3819,8 +3834,10 @@ function renderProductDetail(options = {}) {
   if (selectedVariant && !state.currentVariantId) state.currentVariantId = selectedVariant.id;
   const effectivePrice = selectedVariant ? Number(selectedVariant.price) : Number(p.price);
   // In stock unless the seller marked it out of stock.
-  const inStock = isInStock(selectedVariant ? selectedVariant.stock : p.stock);
-  const stockLabel = inStock ? 'មានស្តុក' : 'អស់ស្តុក';
+  const stockItem = selectedVariant || p;
+  const stockLeft = stockQuantityOf(stockItem);
+  const inStock = isInStock(stockItem.stock, stockLeft);
+  const stockLabel = !inStock ? 'អស់ស្តុក' : stockLeft !== null ? 'នៅសល់ ' + stockLeft : 'មានស្តុក';
   const related = state.products.filter((item) => String(item.id) !== String(p.id) && (item.category === p.category || String(item.vendor_id) === String(p.vendor_id))).slice(0, 6);
 
   const galleryHtml = galleryCount
@@ -4324,7 +4341,7 @@ function openAuroraProductEditor(productId){
   const modal=document.createElement('div');modal.id='auroraProductEditModal';modal.className='aurora-edit-overlay';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
   modal.innerHTML='<div class="aurora-edit-panel"><header><div><small>AURORA COMPUTER · PRODUCT MANAGER</small><h2>កែប្រែផលិតផល</h2></div><button type="button" data-aurora-close aria-label="បិទ">×</button></header><form id="auroraProductEditForm" data-product-id="'+esc(p.id)+'">'+
   '<label>ឈ្មោះផលិតផល<input class="field" name="title" required value="'+esc(p.title||'')+'"></label>'+
-  '<div class="aurora-edit-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+esc(p.display_price??p.price??0)+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label></div>'+
+  '<div class="aurora-edit-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+esc(p.display_price??p.price??0)+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label></div>'+
   '<label>ប្រភេទ<input class="field" name="category" value="'+esc(p.category||'computers')+'"></label>'+
   '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(desc.full||desc.short||'')+'</textarea></label>'+
   '<div class="aurora-edit-section"><strong>លក្ខណៈបច្ចេកទេស</strong><div class="aurora-edit-grid">'+
@@ -4340,7 +4357,7 @@ function openAuroraProductEditor(productId){
     if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20*1024*1024)){toast('សូមប្រើ JPG / PNG / WEBP មិនលើស ២០MB ក្នុងមួយរូប។','error');return;}
     btn.disabled=true;btn.textContent='កំពុងរក្សាទុក...';
     try{
-      const payload={title:String(data.get('title')||'').trim(),price:Number(data.get('price')),stock:Number(data.get('stock')),category:String(data.get('category')||'').trim(),description:String(data.get('description')||'').trim(),location:p.location||'កម្ពុជា',condition:p.condition||'ថ្មី'};
+      const payload={title:String(data.get('title')||'').trim(),price:Number(data.get('price')),stock:Number(data.get('stock')),stock_quantity:stockQuantityPayload(data.get('stock_quantity')),category:String(data.get('category')||'').trim(),description:String(data.get('description')||'').trim(),location:p.location||'កម្ពុជា',condition:p.condition||'ថ្មី'};
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(k=>{const v=String(data.get(k)||'').trim();if(v)next[k]=v;else delete next[k];});
       await api('/api/products/'+encodeURIComponent(p.id)+'/listing-details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:p.subcategory||p.listing_details?.subcategory||'',detail_type:p.detail_type||p.listing_details?.detail_type||'Laptop',specifications:next})});
@@ -4908,7 +4925,7 @@ function renderMyPostSimpleEditForm(post) {
            ${post.type === 'job'
              ? `<div class="grid grid-cols-2 gap-2"><label class="text-[10px]">ប្រាក់ខែចាប់ពី<input name="salary_min" class="field mt-1" type="number" min="0" step="any" value="${esc(post.salary_min ?? '')}"></label><label class="text-[10px]">ប្រាក់ខែដល់<input name="salary_max" class="field mt-1" type="number" min="0" step="any" value="${esc(post.salary_max ?? '')}"></label></div>`
              : post.type === 'product'
-               ? `<div class="grid grid-cols-2 gap-2"><label class="text-[10px]">តម្លៃ<input name="price" class="field mt-1" type="number" min="0" step="any" value="${esc(post.price ?? 0)}"></label><label class="text-[10px]">ស្តុក${stockSelectMarkup('name="stock" class="field mt-1"', post.stock)}</label></div>`
+               ? `<div class="grid grid-cols-2 gap-2"><label class="text-[10px]">តម្លៃ<input name="price" class="field mt-1" type="number" min="0" step="any" value="${esc(post.price ?? 0)}"></label><label class="text-[10px]">ស្តុក${stockSelectMarkup('name="stock" class="field mt-1"', post.stock)}</label><label class="text-[10px]">ចំនួនស្តុក${stockQuantityInputMarkup('name="stock_quantity" class="field mt-1"', post.stock_quantity)}</label></div>`
                : `<label class="text-[10px]">តម្លៃ<input name="price" class="field mt-1" type="number" min="0" step="any" value="${esc(post.price ?? post.rent_amount ?? '')}"></label>`}`}
       <div class="flex justify-end gap-2"><button type="button" data-my-post-action="cancel" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-bold">បោះបង់</button><button type="submit" class="brand-gradient rounded-full px-4 py-2 text-[10px] font-bold text-white">រក្សាទុក</button></div>
     </form>`;
@@ -5801,6 +5818,8 @@ function renderProductForm(product = null) {
     $('productCategory').value = product.category;
     $('productLocation').value = product.location || 'ភ្នំពេញ';
     $('productCondition').value = product.condition || 'ប្រើរួចស្អាត';
+    if ($('productStock')) $('productStock').value = isInStock(product.stock) ? '1' : '0';
+    if ($('productStockQuantity')) $('productStockQuantity').value = stockQuantityOf(product) ?? '';
     $('productYoutubeVideoUrl').value = product.youtube_video_url || '';
     const mapField = $('productForm').elements.google_map_url;
     if (mapField) mapField.value = product.specifications?.google_map_url || '';
@@ -6205,6 +6224,7 @@ function openAdminAuroraProductEditor(productId) {
       '<label>ជម្រើស<input class="field" data-variant-field="option_value" value="'+esc(v.option_value||'')+'"></label>'+
       '<label>តម្លៃលក់ ($)<input class="field" data-variant-field="price" type="number" min="0" step="0.01" value="'+Number(v.price||0)+'"></label>'+
       '<label>ស្តុក'+stockSelectMarkup('class="field" data-variant-field="stock"',v.stock)+'</label>'+
+      '<label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" data-variant-field="stock_quantity"',v.stock_quantity)+'</label>'+
       '<label>ថ្លៃអ្នកផ្គត់ផ្គង់ ($)<input class="field" data-variant-field="supplier_price" type="number" min="0" step="0.01" value="'+Number(vs.supplier_price||0)+'"></label>'+
       '<label>Supplier Code<input class="field" data-variant-field="supplier_product_code" value="'+esc(vs.supplier_product_code||v.sku||'')+'"></label>'+
       '<label>Supplier URL<input class="field" data-variant-field="supplier_url" type="url" value="'+esc(vs.supplier_url||source.supplier_url||'')+'"></label>'+
@@ -6213,7 +6233,7 @@ function openAdminAuroraProductEditor(productId) {
   modal.innerHTML='<div class="admin-aurora-dialog"><header class="admin-aurora-dialog-head"><div><small>AURORA COMPUTER · PRODUCT MANAGEMENT</small><h2>កែប្រែផលិតផល</h2><p>'+esc(p.title||'')+'</p></div><button type="button" data-admin-aurora-close aria-label="បិទ">×</button></header>'+
     '<form id="adminAuroraProductEditForm" data-product-id="'+esc(p.id)+'">'+
     '<section class="admin-aurora-form-section"><h3>ព័ត៌មានផលិតផល</h3><label>ឈ្មោះផលិតផល<input class="field" name="title" required maxlength="160" value="'+esc(p.title||'')+'"></label>'+
-    '<div class="admin-aurora-form-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+Number(p.price||0)+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label>'+
+    '<div class="admin-aurora-form-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+Number(p.price||0)+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label>'+
     '<label>Category<select class="field" name="category">'+categoryOptions+'</select></label><label>Subcategory<input class="field" name="subcategory" value="'+esc(details.subcategory||'laptop')+'"></label><label>ប្រភេទលម្អិត<input class="field" name="detail_type" value="'+esc(details.detail_type||'Laptop')+'"></label></div>'+
     '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(p.description||'')+'</textarea></label><label>ស្ថានភាពលក់<select class="field" name="status">'+statusOptions+'</select></label></section>'+
     (p.status==='active'?(()=>{const expiry=auroraProductExpiry(p);const started=p.renewed_at||p.created_at;return '<section class="admin-aurora-form-section"><h3>កាលកំណត់ការផ្សាយ</h3><div class="admin-aurora-expiry-info"><p>ថ្ងៃចាប់ផ្តើម៖ <strong>'+esc(started?new Intl.DateTimeFormat('km-KH',{dateStyle:'medium',timeZone:'Asia/Phnom_Penh'}).format(new Date(started)):'—')+'</strong></p><p>ថ្ងៃផុតកំណត់៖ <strong>'+esc(expiry.date)+'</strong></p><p>'+esc(expiry.label)+'</p><button type="button" data-admin-product-renew '+(expiry.canRenew?'':'disabled')+'>↻ បន្តសុពលភាព · បន្ត ៧ ថ្ងៃ</button>'+(expiry.canRenew?'':'<small>មិនអាចបន្តសុពលភាពបានទេ ព្រោះផលិតផលលើសរយៈពេល ១៤ ថ្ងៃ ឬមិនស្ថិតក្នុងស្ថានភាព Active។</small>')+'</div></section>';})():'')+
@@ -6230,7 +6250,7 @@ function openAdminAuroraProductEditor(productId) {
     '<div class="admin-aurora-variants">'+(variantRows||'<p class="admin-aurora-no-variants">មិនទាន់មាន ជម្រើស ទេ។</p>')+'</div>'+
     '<div class="admin-aurora-add-variant"><strong>បន្ថែម ជម្រើស ថ្មី</strong><div class="admin-aurora-form-grid">'+
     '<label>ជម្រើស<input class="field" name="new_variant_value" placeholder="512GB SSD"></label><label>តម្លៃលក់ ($)<input class="field" name="new_variant_price" type="number" min="0" step="0.01"></label>'+
-    '<label>ស្តុក'+stockSelectMarkup('class="field" name="new_variant_stock"',1)+'</label><label>ថ្លៃអ្នកផ្គត់ផ្គង់ ($)<input class="field" name="new_variant_supplier_price" type="number" min="0" step="0.01" value="0"></label>'+
+    '<label>ស្តុក'+stockSelectMarkup('class="field" name="new_variant_stock"',1)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="new_variant_stock_quantity"','')+'</label><label>ថ្លៃអ្នកផ្គត់ផ្គង់ ($)<input class="field" name="new_variant_supplier_price" type="number" min="0" step="0.01" value="0"></label>'+
     '<label>Supplier Code<input class="field" name="new_variant_supplier_code"></label><label>Supplier URL<input class="field" name="new_variant_supplier_url" type="url"></label></div><button type="button" data-admin-variant-add>បន្ថែម ជម្រើស</button></div></section>'+
     '<footer class="admin-aurora-form-footer"><button type="button" data-admin-aurora-close>បោះបង់</button><button type="submit" class="is-primary">រក្សាទុកផលិតផល</button></footer></form></div>';
 
@@ -6268,7 +6288,7 @@ function openAdminAuroraProductEditor(productId) {
       const row=save.closest('[data-variant-id]'),get=name=>row.querySelector('[data-variant-field="'+name+'"]')?.value||'';
       const base='/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/variants/'+encodeURIComponent(save.dataset.adminVariantSave);
       save.disabled=true;
-      try{await api(base,{method:'PATCH',body:JSON.stringify({option_value:get('option_value'),price:Number(get('price')),stock:Number(get('stock'))})});
+      try{await api(base,{method:'PATCH',body:JSON.stringify({option_value:get('option_value'),price:Number(get('price')),stock:Number(get('stock')),stock_quantity:stockQuantityPayload(get('stock_quantity'))})});
         await api(base+'/source',{method:'PUT',body:JSON.stringify({supplier_price:Number(get('supplier_price')),supplier_product_code:get('supplier_product_code'),supplier_url:get('supplier_url')})});
         toast('បានរក្សាទុក ជម្រើស។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
       }catch(error){toast(error.message||'មិនអាចរក្សាទុក ជម្រើស បានទេ។','error');}finally{save.disabled=false;}return;
@@ -6278,7 +6298,7 @@ function openAdminAuroraProductEditor(productId) {
       if(!get('new_variant_value').trim()||!Number.isFinite(price)||price<0)return toast('សូមបញ្ចូលឈ្មោះ ជម្រើស និងតម្លៃលក់។','error');
       const button=event.target.closest('[data-admin-variant-add]');button.disabled=true;
       try{const base='/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/variants';
-        const created=await api(base,{method:'POST',body:JSON.stringify({option_name:'Storage',option_value:get('new_variant_value'),price,stock:Number(get('new_variant_stock')||0),sku:get('new_variant_supplier_code')})});
+        const created=await api(base,{method:'POST',body:JSON.stringify({option_name:'Storage',option_value:get('new_variant_value'),price,stock:Number(get('new_variant_stock')||0),stock_quantity:stockQuantityPayload(get('new_variant_stock_quantity')),sku:get('new_variant_supplier_code')})});
         const id=created.data?.id;if(!id)throw new Error('មិនទទួលបាន ជម្រើស ID');
         await api(base+'/'+encodeURIComponent(id)+'/source',{method:'PUT',body:JSON.stringify({supplier_price:Number(get('new_variant_supplier_price')||0),supplier_product_code:get('new_variant_supplier_code'),supplier_url:get('new_variant_supplier_url')})});
         toast('បានបន្ថែម ជម្រើស។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
@@ -6294,7 +6314,7 @@ function openAdminAuroraProductEditor(productId) {
     const get=name=>String(data.get(name)||'').trim();
     button.disabled=true;button.textContent='កំពុងរក្សាទុក...';
     try{
-      const payload={title:get('title'),price:Number(get('price')),stock:Number(get('stock')),category:get('category'),description:get('description')};
+      const payload={title:get('title'),price:Number(get('price')),stock:Number(get('stock')),stock_quantity:stockQuantityPayload(get('stock_quantity')),category:get('category'),description:get('description')};
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(key=>{const value=get(key);if(value)next[key]=value;else delete next[key];});
       await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:get('subcategory')||'other',detail_type:get('detail_type')||'Laptop',specifications:next})});
@@ -6326,7 +6346,7 @@ function renderSellerProductList() {
         <div class="seller-product-copy"><b>${esc(p.title)}</b><small>${esc(CATEGORIES[p.category] || p.category || 'ទូទៅ')}</small></div>
       </div>
       <div class="seller-product-price">${money(p.price)}</div>
-      <div class="seller-product-metrics"><span>${isInStock(p.stock) ? 'មានស្តុក' : 'អស់ស្តុក'}</span><span title="ចំនួនអ្នកមើល">${ic('eye', 12)} ${Number(p.view_count || 0)}</span></div>
+      <div class="seller-product-metrics"><span>${!isInStock(p.stock, stockQuantityOf(p)) ? 'អស់ស្តុក' : stockQuantityOf(p) !== null ? 'នៅសល់ ' + stockQuantityOf(p) : 'មានស្តុក'}</span><span title="ចំនួនអ្នកមើល">${ic('eye', 12)} ${Number(p.view_count || 0)}</span></div>
       <div class="seller-product-validity">${(() => { const expiry = auroraProductExpiry(p); const started = p.renewed_at || p.created_at; const startDate = started ? new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(started)) : '—'; return '<span class="seller-status-badge ' + ({active:'is-active',sold:'is-sold',archived:'is-muted',pending:'is-pending',rejected:'is-expired',hidden:'is-muted'}[p.status] || 'is-muted') + '">' + esc(({active:'កំពុងលក់',sold:'លក់ដាច់',archived:'បានរក្សាទុក',pending:'រង់ចាំពិនិត្យ',rejected:'បានបដិសេធ',hidden:'លាក់'})[p.status] || p.status || '') + '</span><small>ចាប់ផ្តើម៖ ' + esc(startDate) + '</small><small>ផុតកំណត់៖ ' + esc(expiry.date) + '</small><small class="' + (expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-expired' : 'is-valid') + '">' + esc(expiry.label) + '</small>'; })()}</div>
       <div class="seller-product-actions">
         ${(() => { const expiry = auroraProductExpiry(p); return expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ បន្តសុពលភាព · ៧ ថ្ងៃ</button>' : ''; })()}
@@ -6784,13 +6804,16 @@ function updateCartCount() {
 }
 function addToCart(p, { variant = null, price = null } = {}) {
   if (!p?.id) return;
-  if (!isInStock(variant ? variant.stock : p.stock)) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
+  const stockItem = variant || p;
+  if (!isInStock(stockItem.stock, stockQuantityOf(stockItem))) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
   const rows = [...(state.cart || loadCart())];
   const key = cartLineKey(p.id, variant?.id);
   const existing = rows.find(row => cartLineKey(row.product_id, row.variant_id) === key);
-  const cap = 99; // stock is an availability flag, not a quantity limit
+  // Unlimited unless the seller entered a count.
+  const left = stockQuantityOf(stockItem);
+  const cap = left === null ? 99 : Math.min(99, left);
   if (existing) {
-    if (existing.quantity >= cap) return;
+    if (existing.quantity >= cap) { toast('នៅសល់ត្រឹម ' + cap + ' ប៉ុណ្ណោះ។', 'warning'); return; }
     existing.quantity += 1;
   } else {
     if (rows.length >= 50) { toast('កន្ត្រកអាចមានយ៉ាងច្រើន 50 មុខ។', 'warning'); return; }
@@ -6939,7 +6962,7 @@ function openCheckout(p) {
   if (!requireLogin()) return;
   const selectedVariant = (p?.variants || []).find(item => String(item.id) === String(state.currentVariantId)) || (p?.variants || [])[0] || null;
   const checkoutPrice = selectedVariant ? Number(selectedVariant.price) : Number(p?.price || 0);
-  if (!p || !isInStock(selectedVariant ? selectedVariant.stock : p.stock)) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
+  if (!p || !isInStock((selectedVariant || p).stock, stockQuantityOf(selectedVariant || p))) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
   ensureCheckoutModal();
   state.checkoutItems = null;
   $('checkoutTotal').textContent = money(checkoutPrice);
@@ -8377,6 +8400,12 @@ function bindEvents() {
     }
   });
 
+  // Typing a count keeps the stock status in step: 0 left = out of stock, more = in stock.
+  $('productStockQuantity')?.addEventListener('input', (e) => {
+    const v = e.target.value.trim();
+    if (v === '' || !$('productStock')) return;
+    $('productStock').value = Number(v) > 0 ? '1' : '0';
+  });
   $('productForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const saveButton = $('productSaveButton');
@@ -8397,7 +8426,8 @@ function bindEvents() {
       title: $('productTitle').value.trim(), price: Number($('productPrice').value),
       category: $('productCategory').value, location: $('productLocation').value,
       condition: $('productCondition').value, short_description: shortDesc,
-      description: shortDesc + PRODUCT_DESC_SEPARATOR + fullDesc, stock: 1,
+      description: shortDesc + PRODUCT_DESC_SEPARATOR + fullDesc,
+      stock: Number($('productStock')?.value ?? 1), stock_quantity: stockQuantityPayload($('productStockQuantity')?.value),
       youtube_video_url: $('productYoutubeVideoUrl').value.trim()
     };
     const originalSaveButtonHTML = saveButton?.innerHTML || '';
@@ -8876,6 +8906,7 @@ function bindEvents() {
         } else if (type === 'product') {
           payload.price = values.get('price');
           payload.stock = values.get('stock');
+          payload.stock_quantity = stockQuantityPayload(values.get('stock_quantity'));
         } else payload.price = values.get('price');
       }
       requestBody = JSON.stringify(payload);
@@ -9089,7 +9120,7 @@ function bindEvents() {
   });
   $('adminSupplierCreateForm')?.addEventListener('submit',async event=>{
     event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries());
-    try{const created=await api('/api/products',{method:'POST',body:JSON.stringify({title:data.title,category:data.category,description:data.description||'',price:Math.round((Number(data.supplier_price||0)+5)*100)/100,stock:Number(data.stock||0),location:'Cambodia',condition:'ថ្មី'})});const id=created.data?.id;if(!id)throw new Error('មិនទទួលបានលេខសម្គាល់ទំនិញ');
+    try{const created=await api('/api/products',{method:'POST',body:JSON.stringify({title:data.title,category:data.category,description:data.description||'',price:Math.round((Number(data.supplier_price||0)+5)*100)/100,stock:Number(data.stock||0),stock_quantity:stockQuantityPayload(data.stock_quantity),location:'Cambodia',condition:'ថ្មី'})});const id=created.data?.id;if(!id)throw new Error('មិនទទួលបានលេខសម្គាល់ទំនិញ');
       await api('/api/admin/supplier-products/'+encodeURIComponent(id)+'/source',{method:'PUT',body:JSON.stringify({supplier_name:data.supplier_name||'',supplier_url:data.supplier_url||'',supplier_price:Number(data.supplier_price||0),supplier_product_code:data.supplier_product_code||''})});
       form.reset();toast('បានបង្កើតផលិតផលអ្នកផ្គត់ផ្គង់ជោគជ័យ។');await renderAdminSupplierProducts();
     }catch(error){toast(error.message||'មិនអាចបង្កើតផលិតផលបានទេ។','error');}
