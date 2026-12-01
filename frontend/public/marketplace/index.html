@@ -135,6 +135,7 @@
         <button aria-label="ប្រកាស" data-i18n-attr="aria-label:ប្រកាស" class="grid h-10 w-10 place-items-center brand-gradient text-white sm:hidden" id="mobilePostBtn"></button>
         <div class="header-shortcuts">
           <button type="button" data-home-side="saved" aria-label="ទំនិញដែលបានរក្សាទុក" data-i18n-attr="aria-label"><span data-icon="heart" data-icon-size="16"></span><span data-i18n="រក្សាទុក">រក្សាទុក</span><b class="saved-count-badge" data-saved-count hidden></b></button>
+          <button type="button" data-home-side="cart" aria-label="កន្ត្រកទំនិញ"><span data-icon="cart" data-icon-size="16"></span><span data-i18n="កន្ត្រក">កន្ត្រក</span><b class="saved-count-badge cart-count-badge" data-cart-count hidden></b></button>
           <button type="button" data-home-side="orders" aria-label="ការបញ្ជាទិញ"><span data-icon="package" data-icon-size="16"></span><span data-i18n="ការបញ្ជាទិញ">ការបញ្ជាទិញ</span></button>
         </div>
 
@@ -1395,6 +1396,17 @@
   <div class="maintenance-admin-pill hidden" id="maintenanceAdminPill"><span data-icon="wrench" data-icon-size="14"></span> កំពុងស្ថិតក្នុងទម្រង់អភិវឌ្ឍន៍ (មើលជាមុនសម្រាប់អ្នកគ្រប់គ្រង)</div>
 
   <!-- Toast Area -->
+  <div class="modal cart-drawer" id="cartDrawer" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <header class="cart-head"><h2 id="cartTitle">កន្ត្រកទំនិញ <span id="cartHeadCount"></span></h2><button type="button" class="cart-close" data-close-cart aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
+      <div class="cart-items" id="cartItems"></div>
+      <footer class="cart-foot" id="cartFoot">
+        <div class="cart-total"><span>សរុប</span><b id="cartTotal">$0</b></div>
+        <p class="cart-note">តម្លៃ និងស្តុកនឹងត្រូវបានពិនិត្យម្ដងទៀតពេលបញ្ជាទិញ។</p>
+        <button type="button" class="cart-checkout" id="cartCheckout">បន្តទៅទូទាត់</button>
+      </footer>
+    </section>
+  </div>
   <div class="toast-area" id="toastArea" role="status" aria-live="polite"></div>
 
   <!-- Scripts -->
