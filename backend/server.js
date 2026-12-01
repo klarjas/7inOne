@@ -823,8 +823,9 @@ async function getSiteBranding({ includeStorage = false } = {}){
   const faviconUrl=faviconFileId?'/api/site/favicon?v='+encodeURIComponent(faviconVersion):clean(value.faviconUrl,2000);
   const heroImages=(Array.isArray(value.heroImages)?value.heroImages:[]).slice(0,3).map(image=>{
     const fileId=clean(image?.fileId||image?.file_id,2048);
-    return {url:fileId?mediaProxyUrl(fileId):normalizeMediaUrl(clean(image?.url||image?.imageUrl,2000)),...(includeStorage?{fileId}: {})};
-  }).filter(image=>image.url);
+    return {url:(fileId?mediaProxyUrl(fileId):normalizeMediaUrl(clean(image?.url||image?.imageUrl,2000)))||'',...(includeStorage?{fileId}: {})};
+  });
+  while(heroImages.length&&!heroImages[heroImages.length-1].url)heroImages.pop();
   return {siteLogoUrl,faviconUrl,siteTitle:clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,heroBadge:clean(value.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(value.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(value.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,heroImages,sidePosters:Object.fromEntries(['top','middle','tall'].map(slot=>{
     const item=value.sidePosters?.[slot];if(!item||typeof item!=='object')return [slot,null];
     const fileId=clean(item.fileId||item.file_id,2048);
@@ -933,6 +934,50 @@ app.post('/api/admin/favicon', authenticate, requireAdmin, upload.single('file')
     if(uploaded?.messageId)await deleteTelegramMessage(uploaded.messageId);
     console.error('Website favicon upload failed:',error.message);
     return fail(res,500,'Could not save website favicon. Check Telegram storage and Supabase service role.');
+  }
+});
+// Admin: replace or clear one home banner slot (0-2) from the banner itself. Images go to Telegram.
+async function updateHeroSlot(slot, image) {
+  const { data: prior, error: readError } = await supabase.from('site_settings').select('value').eq('key', 'site_branding').maybeSingle();
+  if (readError) throw readError;
+  const value = prior?.value && typeof prior.value === 'object' ? { ...prior.value } : {};
+  const list = (Array.isArray(value.heroImages) ? value.heroImages.slice(0, 3) : []);
+  while (list.length < 3) list.push(null);
+  const oldMessageId = clean(list[slot]?.messageId, 40);
+  list[slot] = image;
+  while (list.length && !list[list.length - 1]) list.pop();
+  value.heroImages = list;
+  const { error } = await supabase.from('site_settings').upsert({ key: 'site_branding', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) throw error;
+  if (oldMessageId && oldMessageId !== String(image?.messageId || '')) await deleteTelegramMessage(oldMessageId);
+}
+app.post('/api/admin/hero-image', authenticate, requireAdmin, upload.single('file'), async (req, res) => {
+  const slot = Number(req.body?.slot);
+  if (![0, 1, 2].includes(slot)) return fail(res, 400, 'Invalid banner slot.');
+  const invalid = imageUploadError(req.file, 8 * 1024 * 1024);
+  if (invalid) return fail(res, 400, invalid);
+  let uploaded = null;
+  try {
+    uploaded = await uploadToTelegram(req.file);
+    await updateHeroSlot(slot, { fileId: uploaded.fileId, messageId: uploaded.messageId, mimeType: req.file.mimetype, url: mediaProxyUrl(uploaded.fileId) });
+    res.set('Cache-Control', 'no-store');
+    return res.status(201).json({ data: await getSiteBranding() });
+  } catch (error) {
+    if (uploaded?.messageId) await deleteTelegramMessage(uploaded.messageId);
+    console.error('Banner upload failed:', error.message);
+    return fail(res, 500, 'Could not save banner image.');
+  }
+});
+app.delete('/api/admin/hero-image/:slot', authenticate, requireAdmin, async (req, res) => {
+  const slot = Number(req.params.slot);
+  if (![0, 1, 2].includes(slot)) return fail(res, 400, 'Invalid banner slot.');
+  try {
+    await updateHeroSlot(slot, null);
+    res.set('Cache-Control', 'no-store');
+    return res.json({ data: await getSiteBranding() });
+  } catch (error) {
+    console.error('Banner delete failed:', error.message);
+    return fail(res, 500, 'Could not remove banner image.');
   }
 });
 app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{name:'logo',maxCount:1},{name:'favicon',maxCount:1},{name:'heroImages',maxCount:3},{name:'posterTop',maxCount:1},{name:'posterMiddle',maxCount:1},{name:'posterTall',maxCount:1}]), async (req,res)=>{

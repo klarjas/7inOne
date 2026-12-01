@@ -11026,3 +11026,9 @@ html body.is-site-admin #view-home .home-category-admin:focus-within{display:fle
 html body #view-home .home-category-admin button{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;cursor:pointer}
 html body #view-home .home-category-admin button:hover{background:rgba(15,23,42,.55)}
 html body #view-home .home-category-admin{z-index:3;top:12px;right:calc(50% - 28px)}
+/* Admin: banner change / remove (glass, shown on hover) */
+html body #homeTopCarousel .home-hero-admin{display:none;position:absolute;top:12px;right:12px;z-index:4;gap:6px}
+html body.is-site-admin #homeTopCarousel:hover .home-hero-admin,html body.is-site-admin #homeTopCarousel .home-hero-admin:focus-within{display:flex}
+html body #homeTopCarousel .home-hero-admin button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border:0;border-radius:999px;background:rgba(15,23,42,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:500;cursor:pointer}
+html body #homeTopCarousel .home-hero-admin button:last-child{width:30px;padding:0;justify-content:center}
+html body #homeTopCarousel .home-hero-admin button:hover{background:rgba(15,23,42,.55)}
