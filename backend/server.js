@@ -355,7 +355,7 @@ function publicProduct(product) {
     })).sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0))
   };
 }
-registerSellerChat(app, { supabase, authenticate, requireVendor, upload, telegram, telegramStorageChatId, clean, fail, productPublicMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS, mediaProxyUrl });
+registerSellerChat(app, { supabase, authenticate, requireVendor, upload, telegram, telegramStorageChatId, clean, fail, productPublicMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS, mediaProxyUrl, isUserOnline: userId => isUserOnline(userId) });
 registerShoppingAssistant(app, { supabase, clean, fail, ratingsFor, publicProduct, productPublicMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS });
 
 async function fetchTelegramWithRetry(url, options, stage, maxAttempts = 3) {
@@ -575,6 +575,23 @@ app.delete('/api/vendor/presence', authenticate, requireVendor, (req, res) => {
   return res.status(204).end();
 });
 setInterval(pruneVendorPresence, 20_000).unref?.();
+
+// Signed-in users who have the website open (Messenger-style "online" dot in chat).
+const USER_PRESENCE_TTL_MS = 70_000;
+const userPresence = new Map();
+function isUserOnline(userId) {
+  const lastSeen = userId ? userPresence.get(String(userId)) : 0;
+  return Boolean(lastSeen && Date.now() - lastSeen < USER_PRESENCE_TTL_MS);
+}
+app.post('/api/user/presence', authenticate, (req, res) => {
+  if (req.body?.leave === true) userPresence.delete(String(req.user.id));
+  else userPresence.set(String(req.user.id), Date.now());
+  return res.status(204).end();
+});
+setInterval(() => {
+  const cutoff = Date.now() - USER_PRESENCE_TTL_MS;
+  for (const [userId, lastSeen] of userPresence) if (lastSeen < cutoff) userPresence.delete(userId);
+}, 30_000).unref?.();
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: '7inOne', database: Boolean(supabase) }));
 

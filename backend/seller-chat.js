@@ -1,4 +1,9 @@
-export function registerSellerChat(app, { supabase, authenticate, requireVendor, upload, telegram, telegramStorageChatId, clean, fail, productPublicMaxAgeMs, mediaProxyUrl }) {
+export function registerSellerChat(app, { supabase, authenticate, requireVendor, upload, telegram, telegramStorageChatId, clean, fail, productPublicMaxAgeMs, mediaProxyUrl, isUserOnline = () => false }) {
+  // Archived for this user while no newer message has arrived (a new message brings the chat back).
+  const isArchivedFor = (row, role) => {
+    const at = role === 'buyer' ? row.archived_by_buyer_at : row.archived_by_seller_at;
+    return Boolean(at && (!row.last_message_at || new Date(row.last_message_at) <= new Date(at)));
+  };
   const publicMessage = message => {
     if (!message) return message;
     const { telegram_file_id: fileId, telegram_message_id: _messageId, ...safeMessage } = message;
@@ -72,6 +77,8 @@ export function registerSellerChat(app, { supabase, authenticate, requireVendor,
         buyer: buyers.get(row.buyer_id) || null, vendor: chatVendor, recipient,
         product: product ? { ...product, image_url: image?.file_id ? mediaProxyUrl(image.file_id) : String(image?.image_url || '').replace('/api/media/telegram/','/api/media/image/') } : null,
         other_role: row.buyer_id === userId ? 'seller' : 'buyer',
+        other_online: isUserOnline(row.buyer_id === userId ? (chatVendor?.user_id || row.recipient_id) : row.buyer_id),
+        archived: isArchivedFor(row, row.buyer_id === userId ? 'buyer' : 'seller'),
         unread_count: row.buyer_id === userId ? Number(row.unread_buyer_count || 0) : Number(row.unread_seller_count || 0),
         other_name: row.buyer_id === userId ? (chatVendor?.store_name || 'អ្នកលក់') : (buyers.get(row.buyer_id)?.display_name || 'អ្នកទិញ')
       };
@@ -252,8 +259,21 @@ export function registerSellerChat(app, { supabase, authenticate, requireVendor,
       const marked=await supabase.from('seller_conversations').update({[unreadField]:0}).eq('id',conversation.id);
       if(marked.error)throw marked.error;
       res.set('Cache-Control','no-store');
-      return res.json({data:{conversation,messages:productCards.map(publicMessage)}});
+      const otherUserId=conversation.current_role==='buyer'?(conversation.vendor?.user_id||conversation.recipient_id):conversation.buyer_id;
+      return res.json({data:{conversation:{...conversation,other_online:isUserOnline(otherUserId)},messages:productCards.map(publicMessage)}});
     } catch (error) { console.error('Seller chat load failed:', error.message); return fail(res, 500, 'មិនអាចផ្ទុកសារបានទេ។'); }
+  });
+
+  app.patch('/api/seller-chat/conversations/:id/archive', authenticate, async (req, res) => {
+    try {
+      const result = await getConversationForUser(req.params.id, req.user.id);
+      if (result.error) return fail(res, 404, result.error);
+      const field = result.conversation.current_role === 'buyer' ? 'archived_by_buyer_at' : 'archived_by_seller_at';
+      const archived = req.body?.archived !== false;
+      const { error } = await supabase.from('seller_conversations').update({ [field]: archived ? new Date().toISOString() : null }).eq('id', result.conversation.id);
+      if (error) throw error;
+      return res.json({ data: { id: result.conversation.id, archived } });
+    } catch (error) { console.error('Seller chat archive failed:', error.message); return fail(res, 500, 'មិនអាចរក្សាទុកសន្ទនាក្នុងបណ្ណសារបានទេ។'); }
   });
 
   async function saveMessage(conversation, userId, role, fields, preview) {
