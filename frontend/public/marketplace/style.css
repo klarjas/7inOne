@@ -11145,3 +11145,38 @@ html body #view-product .job-head-col .job-salary-mini{margin-bottom:0}
 html body #view-product .job-text-col .job-desc-title{display:flex;align-items:center;gap:6px}
 html body #view-product .job-text-col .job-desc-title svg{color:var(--theme-accent)}
 html body #view-product .job-desc-card.has-loc.has-sections.has-facts{grid-template-columns:minmax(0,1.15fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr)}
+
+/* Job detail — layout A: one readable main column + one summary card on the right */
+html body #view-product .job-layout-a{grid-template-columns:minmax(0,1fr) 340px}
+html body #view-product .job-main-card{padding:22px 24px}
+html body #view-product .job-main-card .job-head-mini{margin-bottom:18px}
+html body #view-product .job-main-card .job-hero-logo{flex-basis:56px;width:56px;height:56px}
+html body #view-product .job-main-card .job-hero-title{font-size:22px}
+html body #view-product .job-main-card .job-hero-company{gap:4px 6px;font-size:12.5px;color:var(--theme-muted)}
+html body #view-product .job-main-card .job-hero-company b{color:var(--theme-text);font-weight:500}
+html body #view-product .job-main-card>h2{margin:0 0 8px;color:var(--theme-heading);font-size:15px;font-weight:600}
+html body #view-product .job-main-card .job-desc-rich h3{margin:14px 0 6px}
+html body #view-product .job-skill-tags{display:flex;flex-wrap:wrap;gap:6px}
+html body #view-product .job-skill-tags .job-tag,html body #view-product .job-main-card .job-tag{display:inline-flex;padding:2px 9px;border-radius:999px;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:11.5px;font-weight:500}
+html body #view-product .job-summary-card{display:flex;flex-direction:column;padding:18px 20px}
+html body #view-product .job-summary-label{color:var(--theme-muted);font-size:12px}
+html body #view-product .job-summary-card .job-salary{color:var(--theme-product-price);font-size:21px;font-weight:600;line-height:1.35}
+html body #view-product .job-summary-card .job-hero-actions{display:flex;gap:8px;margin:12px 0 4px}
+html body #view-product .job-summary-card .job-btn-primary{flex:1;justify-content:center;height:40px}
+html body #view-product .job-summary-card .job-btn-icon{width:40px;height:40px}
+html body #view-product .job-summary-card h3{display:flex;align-items:center;gap:6px;margin:16px 0 4px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .job-summary-card h3 svg{color:var(--theme-accent)}
+html body #view-product .job-summary-card .job-facts-list dt{color:var(--theme-muted);font-size:12.5px}
+html body #view-product .job-summary-card .job-loc-col .location-lines{margin:0;padding:0}
+html body #view-product .job-summary-card .job-loc-col .location-lines>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--theme-border)}
+html body #view-product .job-summary-card .job-loc-col .location-lines>div:first-child{border-top:0}
+html body #view-product .job-summary-card .job-loc-col .location-lines dt{color:var(--theme-muted);font-size:12.5px;font-weight:400}
+html body #view-product .job-summary-card .job-loc-col .location-lines dd{margin:0;color:var(--theme-heading);font-size:13px;font-weight:500;text-align:right}
+html body #view-product .job-summary-card .job-facts-list>div{padding:8px 0}
+@media(max-width:900px){html body #view-product .job-layout-a{grid-template-columns:1fr}}
+html body #view-product .job-summary-card .job-btn-primary{background:transparent!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important}
+html body #view-product .job-summary-card .job-loc-col .location-lines>div,html body #view-product .job-summary-card .job-facts-list>div{padding:7px 0;line-height:1.5}
+html body #view-product .job-summary-card .job-loc-col .location-lines dt,html body #view-product .job-summary-card .job-loc-col .location-lines dd{line-height:1.5}
+html body #view-product .job-summary-card .location-lines>div{padding:7px 0!important;min-height:0!important;margin:0!important}
+html body #view-product .job-summary-card .location-lines dd,html body #view-product .job-summary-card .location-lines dt{margin:0!important;padding:0!important}
+html body #view-product .job-summary-card .location-lines{display:block!important;gap:0!important}
