@@ -10464,3 +10464,6 @@ html body #view-store .store-cat-results.is-list #storeProductGrid .cd{display:g
   html body #view-store .store-cat-results.is-list #storeProductGrid .cd{display:flex}
 }
 
+/* Store "chat" button: light like other buttons */
+html[data-theme] body #view-store .storefront-chat-button{background:var(--theme-accent-soft)!important;background-image:none!important;color:var(--theme-accent)!important;border:1px solid color-mix(in srgb,var(--theme-accent) 22%,transparent)!important;box-shadow:none!important;font-weight:600!important}
+html[data-theme] body #view-store .storefront-chat-button:hover{background:color-mix(in srgb,var(--theme-accent) 16%,var(--theme-surface))!important}
