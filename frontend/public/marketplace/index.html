@@ -148,7 +148,7 @@
           </select>
         </label>
 
-        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅពណ៌ស្រស់" aria-pressed="false" title="ប្ដូរទៅពណ៌ស្រស់"><span class="theme-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><span class="theme-toggle-label">ពណ៌ស្រស់</span></button>
+        <button type="button" class="theme-toggle" id="themeToggleBtn" aria-label="ប្ដូរទៅពណ៌ស្រស់" aria-pressed="false" title="ប្ដូរទៅពណ៌ស្រស់"><span class="theme-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span></button>
 
         <!-- Notifications -->
         <div class="relative">
@@ -205,10 +205,10 @@
             <button type="button" class="home-hero-arrow prev" data-hero-step="-1" aria-label="Previous banner" data-i18n-attr="aria-label:Previous banner">‹</button><button type="button" class="home-hero-arrow next" data-hero-step="1" aria-label="Next banner" data-i18n-attr="aria-label:Next banner">›</button>
             <div class="home-hero-dots"><button type="button" data-hero-go="0" class="is-active" aria-label="Banner 1" data-i18n-attr="aria-label:Banner 1"></button><button type="button" data-hero-go="1" aria-label="Banner 2" data-i18n-attr="aria-label:Banner 2"></button><button type="button" data-hero-go="2" aria-label="Banner 3" data-i18n-attr="aria-label:Banner 3"></button></div>
           </div>
-          <div class="home-hero-side">
-            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-2.svg" alt="Shop new arrivals placeholder" data-i18n-attr="alt:Shop new arrivals placeholder"><span><small data-i18n="EXPLORE MORE">EXPLORE MORE</small><b data-i18n="New arrivals">New arrivals</b></span></a>
-            <a class="home-hero-small" href="#home"><img src="./banner-placeholder-3.svg" alt="Featured deals placeholder" data-i18n-attr="alt:Featured deals placeholder"><span><small>7INONE PICKS</small><b data-i18n="Featured finds">Featured finds</b></span></a>
-          </div>
+          <section class="home-hero-side home-jobs-panel" aria-labelledby="homeJobsTitle">
+            <div class="home-jobs-head"><h2 id="homeJobsTitle">ការងារថ្មីៗ</h2><button type="button" class="home-jobs-all" data-home-jobs>មើលទាំងអស់</button></div>
+            <div class="home-jobs-list" id="homeJobsList" aria-live="polite"></div>
+          </section>
         </section>
         <nav class="home-quick-links" aria-label="តំណរហ័ស">
           <button type="button" data-category="all"><span data-nav-icon="heart"></span><b>Favorite Deals</b></button><button type="button" data-category="all"><span data-nav-icon="store"></span><b>Brand Store</b></button><button type="button" data-category="all"><span data-nav-icon="clock"></span><b>Limited Offers</b></button><button type="button" data-category="all"><span data-nav-icon="basket"></span><b>Grocery Mart</b></button><button type="button" data-category="all"><span data-nav-icon="layers"></span><b>By Platform</b></button><button type="button" data-category="all"><span data-nav-icon="percent"></span><b>Style 25% Off</b></button><button type="button" data-category="all"><span data-nav-icon="truck"></span><b>Delivery &amp; Coupons</b></button><button type="button" data-category="all"><span data-nav-icon="star"></span><b>Special Offers</b></button>
