@@ -10,9 +10,11 @@
    -------------------------------------------------------------------------- */
 const ICON_PATHS = {
   bag: '<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.2L20.8 8H6.1"/>',
   cleaningBottle: '<path d="M10 3h4v3h-4zM9 6h6l1 3v12H8V9l1-3Z"/><path d="M14 3h3l2 2M11 12h2m-2 3h2"/>',
   mousePad: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M5 8h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  minus: '<path d="M5 12h14"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
   chev: '<path d="m7 10 5 5 5-5"/>',
@@ -131,6 +133,18 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "កន្ត្រក": { 'zh-CN': "购物车", en: "Cart" },
+  "កន្ត្រកទំនិញ": { 'zh-CN': "购物车", en: "Shopping cart" },
+  "បញ្ចូលកន្ត្រក": { 'zh-CN': "加入购物车", en: "Add to cart" },
+  "បានបញ្ចូលក្នុងកន្ត្រក": { 'zh-CN': "已加入购物车", en: "Added to cart" },
+  "បន្តទៅទូទាត់": { 'zh-CN': "去结算", en: "Checkout" },
+  "កន្ត្រករបស់អ្នកនៅទទេ": { 'zh-CN': "您的购物车是空的", en: "Your cart is empty" },
+  "បន្តទិញទំនិញ": { 'zh-CN': "继续购物", en: "Keep shopping" },
+  "តម្លៃ និងស្តុកនឹងត្រូវបានពិនិត្យម្ដងទៀតពេលបញ្ជាទិញ។": { 'zh-CN': "下单时将再次核对价格和库存。", en: "Price and stock are checked again when you order." },
+  "ដកចេញ": { 'zh-CN': "移除", en: "Remove" },
+  "បន្ថយ": { 'zh-CN': "减少", en: "Decrease" },
+  "បន្ថែម": { 'zh-CN': "增加", en: "Increase" },
+  "សរុប": { 'zh-CN': "合计", en: "Total" },
   "ដកចេញពីបញ្ជីរក្សាទុក": { 'zh-CN': "从收藏中移除", en: "Remove from saved" },
   "បានដកចេញពីបញ្ជីរក្សាទុក": { 'zh-CN': "已从收藏中移除", en: "Removed from saved" },
   "មិនអាចរក្សាទុកបានទេ។ សូមព្យាយាមម្តងទៀត។": { 'zh-CN': "无法收藏，请重试。", en: "Couldn't save. Try again." },
@@ -3853,6 +3867,7 @@ function renderProductDetail(options = {}) {
           ${p.variants?.length ? `<section class="product-variant-picker"><b>ជ្រើសរើសជម្រើស</b><div class="product-variant-options">${p.variants.map(variant => `<button type="button" data-product-variant="${esc(variant.id)}" class="${String(selectedVariant?.id) === String(variant.id) ? 'is-selected' : ''}" aria-pressed="${String(selectedVariant?.id) === String(variant.id)}" ${Number(variant.stock) <= 0 ? 'disabled' : ''}><span>${esc(variant.option_value)}</span>${Number(variant.stock) <= 0 ? '<small class="product-variant-stock">អស់ស្តុក</small>' : ''}</button>`).join('')}</div></section>` : ''}
           <div class="product-primary-actions">
             <button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
+            <button type="button" class="product-chat-primary product-cart-primary" data-product-action="cart">${ic('cart', 18)} បញ្ចូលកន្ត្រក</button>
             <button type="button" class="product-chat-primary" data-product-action="chat">${ic('chat', 18)} ឆាតជាមួយអ្នកលក់</button>
           </div>
           ${detailContent.promotions.length ? `<div class="product-short-caption-offers" aria-label="ប្រូម៉ូសិន">
@@ -4076,6 +4091,7 @@ function renderProductDetail(options = {}) {
       const kind = btn.dataset.productAction;
       if (kind === 'store' && v.id) void openStorefront(v.id);
       if (kind === 'buy') openCheckout(p);
+      if (kind === 'cart') addToCart(p, { variant: selectedVariant, price: effectivePrice });
       if (kind === 'save') Promise.resolve(saveAction(p.id, btn));
       if (kind === 'offer') {
         if (!requireLogin()) return;
@@ -6730,12 +6746,119 @@ function syncSellerChatComposer() {
 /* --------------------------------------------------------------------------
    13. Checkout, Telegram & Presence Helpers
    -------------------------------------------------------------------------- */
-function openCheckout(p) {
-  if (!requireLogin()) return;
-  const selectedVariant = (p?.variants || []).find(item => String(item.id) === String(state.currentVariantId)) || (p?.variants || [])[0] || null;
-  const checkoutPrice = selectedVariant ? Number(selectedVariant.price) : Number(p?.price || 0);
-  const checkoutStock = selectedVariant ? Number(selectedVariant.stock) : Number(p?.stock || 0);
-  if (!p || checkoutStock <= 0) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
+/* --------------------------------------------------------------------------
+   Shopping cart: kept in this browser (localStorage), one line per product +
+   option. The server re-checks every price and stock level at checkout
+   (POST /api/orders already takes several items).
+   -------------------------------------------------------------------------- */
+const CART_KEY = '7inone.cart.v1';
+function loadCart() {
+  try { const rows = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); return Array.isArray(rows) ? rows.filter(row => row && row.product_id && row.quantity > 0) : []; }
+  catch { return []; }
+}
+function saveCart(rows) {
+  state.cart = rows;
+  try { localStorage.setItem(CART_KEY, JSON.stringify(rows)); } catch {}
+  updateCartCount();
+  if ($('cartDrawer')?.classList.contains('open')) renderCart();
+}
+function cartLineKey(productId, variantId) { return String(productId) + ':' + String(variantId || ''); }
+function updateCartCount() {
+  const count = (state.cart || []).reduce((sum, row) => sum + row.quantity, 0);
+  document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.hidden = count < 1; badge.textContent = count > 99 ? '99+' : String(count); });
+  document.querySelectorAll('[data-home-side="cart"]').forEach(button => button.setAttribute('aria-label', marketplaceUiText('កន្ត្រកទំនិញ') + (count ? ' (' + count + ')' : '')));
+}
+function addToCart(p, { variant = null, price = null } = {}) {
+  if (!p?.id) return;
+  const stock = variant ? Number(variant.stock) : Number(p.stock);
+  if (Number.isFinite(stock) && stock <= 0) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
+  const rows = [...(state.cart || loadCart())];
+  const key = cartLineKey(p.id, variant?.id);
+  const existing = rows.find(row => cartLineKey(row.product_id, row.variant_id) === key);
+  const cap = Math.min(99, Number.isFinite(stock) && stock > 0 ? stock : 99);
+  if (existing) {
+    if (existing.quantity >= cap) { toast('មានក្នុងស្តុកត្រឹម ' + cap + ' ប៉ុណ្ណោះ។', 'warning'); return; }
+    existing.quantity += 1;
+  } else {
+    if (rows.length >= 50) { toast('កន្ត្រកអាចមានយ៉ាងច្រើន 50 មុខ។', 'warning'); return; }
+    const v = p.vendors || p.vendor || {};
+    rows.push({ product_id: p.id, variant_id: variant?.id || null, quantity: 1, max: cap,
+      title: p.title || '', variant_label: variant?.label || variant?.name || variant?.title || '',
+      price: Number(price ?? (variant ? variant.price : p.price)) || 0, image: productImage(p) || '', store: v.store_name || '' });
+  }
+  saveCart(rows);
+  toast('បានបញ្ចូលក្នុងកន្ត្រក');
+}
+function renderCart() {
+  const rows = state.cart || [];
+  const list = $('cartItems'); if (!list) return;
+  const count = rows.reduce((sum, row) => sum + row.quantity, 0);
+  $('cartHeadCount').textContent = count ? '(' + count + ')' : '';
+  $('cartFoot').hidden = !rows.length;
+  $('cartTotal').textContent = money(rows.reduce((sum, row) => sum + row.price * row.quantity, 0));
+  list.innerHTML = rows.length ? rows.map(row => {
+    const key = esc(cartLineKey(row.product_id, row.variant_id));
+    return `<article class="cart-line" data-cart-line="${key}">
+      <button type="button" class="cart-thumb" data-cart-open="${esc(row.product_id)}" aria-label="${esc(row.title)}">${row.image ? `<img src="${esc(row.image)}" alt="" loading="lazy">` : ic('image', 20)}</button>
+      <div class="cart-info">
+        <button type="button" class="cart-title" data-cart-open="${esc(row.product_id)}">${esc(row.title)}</button>
+        ${row.variant_label ? `<small>${esc(row.variant_label)}</small>` : ''}${row.store ? `<small>${esc(row.store)}</small>` : ''}
+        <div class="cart-row-bottom">
+          <b>${money(row.price * row.quantity)}</b>
+          <div class="cart-qty" role="group" aria-label="ចំនួន">
+            <button type="button" data-cart-step="-1" data-cart-key="${key}" aria-label="បន្ថយ">${ic('minus', 14)}</button>
+            <span>${row.quantity}</span>
+            <button type="button" data-cart-step="1" data-cart-key="${key}" aria-label="បន្ថែម" ${row.quantity >= (row.max || 99) ? 'disabled' : ''}>${ic('plus', 14)}</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="cart-remove" data-cart-remove="${key}" aria-label="ដកចេញ">${ic('trash', 16)}</button>
+    </article>`;
+  }).join('') : `<div class="cart-empty">${ic('cart', 34)}<b>កន្ត្រករបស់អ្នកនៅទទេ</b><p>ចុច "បញ្ចូលកន្ត្រក" នៅទំព័រផលិតផល ដើម្បីបន្ថែមទំនិញ។</p><button type="button" data-close-cart>បន្តទិញទំនិញ</button></div>`;
+}
+function openCart() { state.cart = loadCart(); renderCart(); openModal('cartDrawer'); }
+function checkoutCart() {
+  const rows = state.cart || [];
+  if (!rows.length || !requireLogin()) return;
+  closeModal('cartDrawer');
+  openCheckoutForItems(rows);
+}
+function openCheckoutForItems(rows) {
+  ensureCheckoutModal();
+  state.checkoutItems = rows.map(row => ({ ...row }));
+  $('checkoutTotal').textContent = money(rows.reduce((sum, row) => sum + row.price * row.quantity, 0));
+  $('checkoutName').value = profileName();
+  $('checkoutPhone').value = state.me?.profile?.phone || '';
+  $('checkoutForm').querySelector('[name="payment_method"][value="cash_on_delivery"]').checked = true;
+  $('checkoutPaymentNote').hidden = true;
+  openModal('checkoutModal');
+}
+function initCart() {
+  state.cart = loadCart();
+  updateCartCount();
+  const drawer = $('cartDrawer');
+  if (!drawer) return;
+  drawer.addEventListener('click', (event) => {
+    if (event.target === drawer || event.target.closest('[data-close-cart]')) { closeModal('cartDrawer'); return; }
+    const step = event.target.closest('[data-cart-step]');
+    if (step) {
+      const rows = (state.cart || []).map(row => ({ ...row }));
+      const row = rows.find(r => cartLineKey(r.product_id, r.variant_id) === step.dataset.cartKey);
+      if (!row) return;
+      row.quantity = Math.max(1, Math.min(row.max || 99, row.quantity + Number(step.dataset.cartStep)));
+      saveCart(rows); return;
+    }
+    const remove = event.target.closest('[data-cart-remove]');
+    if (remove) { saveCart((state.cart || []).filter(r => cartLineKey(r.product_id, r.variant_id) !== remove.dataset.cartRemove)); return; }
+    const open = event.target.closest('[data-cart-open]');
+    if (open) { closeModal('cartDrawer'); void openProduct(open.dataset.cartOpen); }
+  });
+  $('cartCheckout')?.addEventListener('click', checkoutCart);
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && drawer.classList.contains('open')) closeModal('cartDrawer'); });
+  window.addEventListener('storage', (event) => { if (event.key === CART_KEY) { state.cart = loadCart(); updateCartCount(); if (drawer.classList.contains('open')) renderCart(); } });
+}
+
+function ensureCheckoutModal() {
   if (!$('checkoutModal')) {
     const wrap = document.createElement('div');
     wrap.id = 'checkoutModal';
@@ -6771,6 +6894,10 @@ function openCheckout(p) {
         const paymentMethod = new FormData($('checkoutForm')).get('payment_method') || 'cash_on_delivery';
         const checkoutProduct = state.currentProduct;
         const checkoutVariant = (checkoutProduct?.variants || []).find(item => String(item.id) === String(state.currentVariantId)) || (checkoutProduct?.variants || [])[0] || null;
+        const fromCart = Array.isArray(state.checkoutItems) && state.checkoutItems.length > 0;
+        const orderItems = fromCart
+          ? state.checkoutItems.map(item => ({ product_id: item.product_id, variant_id: item.variant_id || null, quantity: item.quantity }))
+          : [{ product_id: checkoutProduct.id, variant_id: checkoutVariant?.id || null, quantity: 1 }];
         await api('/api/orders', {
           method: 'POST',
           body: JSON.stringify({
@@ -6778,10 +6905,11 @@ function openCheckout(p) {
             customer_phone: $('checkoutPhone').value.trim(),
             delivery_address: $('checkoutAddress').value.trim(),
             payment_method: paymentMethod,
-            items: [{ product_id: checkoutProduct.id, variant_id: checkoutVariant?.id || null, quantity: 1 }]
+            items: orderItems
           })
         });
         closeModal('checkoutModal');
+        if (fromCart) { state.checkoutItems = null; saveCart([]); }
         toast(paymentMethod === 'bank_transfer' ? 'បានទទួលការបញ្ជាទិញ។ ស្ថានភាពទូទាត់កំពុងរង់ចាំការផ្ទៀងផ្ទាត់។' : 'បានបញ្ជាទិញជោគជ័យ!');
         await Promise.all([loadOrders(), loadProducts()]);
       } catch (err) {
@@ -6792,6 +6920,16 @@ function openCheckout(p) {
       }
     };
   }
+}
+
+function openCheckout(p) {
+  if (!requireLogin()) return;
+  const selectedVariant = (p?.variants || []).find(item => String(item.id) === String(state.currentVariantId)) || (p?.variants || [])[0] || null;
+  const checkoutPrice = selectedVariant ? Number(selectedVariant.price) : Number(p?.price || 0);
+  const checkoutStock = selectedVariant ? Number(selectedVariant.stock) : Number(p?.stock || 0);
+  if (!p || checkoutStock <= 0) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
+  ensureCheckoutModal();
+  state.checkoutItems = null;
   $('checkoutTotal').textContent = money(checkoutPrice);
   $('checkoutName').value = profileName();
   $('checkoutPhone').value = state.me?.profile?.phone || '';
@@ -8439,6 +8577,7 @@ function bindEvents() {
   document.querySelectorAll('[data-home-side]').forEach((button) => button.addEventListener('click', () => {
     const action = button.dataset.homeSide;
     if (action === 'home') { state.searchTerm = ''; if ($('searchInput')) $('searchInput').value = ''; setCategory('all'); void showView('home'); }
+    else if (action === 'cart') openCart();
     else if (action === 'saved' || action === 'orders') { if (!requireLogin()) return; state.profileTab = action === 'saved' ? 'saved' : 'history'; void showView('profile').then(() => renderProfileTab()); }
   }));
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
@@ -9217,3 +9356,4 @@ async function boot() {
 }
 
 void boot();
+initCart();
