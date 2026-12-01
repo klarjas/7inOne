@@ -1128,10 +1128,12 @@ function marketplaceUiText(value) {
 /* --------------------------------------------------------------------------
    2. Application State
    -------------------------------------------------------------------------- */
-const CATEGORY_PAGE_SIZE = 24;
+const CATEGORY_PAGE_SIZE = 20;
+// Products appear 20 at a time; scrolling near the end shows the next 20.
+const PRODUCT_PAGE_SIZE = 20;
 const state = {
   activeLocation: '',
-  categoryVisibleCount: 24,
+  categoryVisibleCount: 20,
   categoryGridMode: 'grid',
   supabase: null,
   session: null,
@@ -2836,15 +2838,32 @@ function renderProducts() {
   // the markup actually changed so cards and images do not flash or jump.
   // Category pages show the results in pages of CATEGORY_PAGE_SIZE with a "show more" button.
   const inCategoryView = document.querySelector('.view.active')?.id === 'view-category';
-  const visibleList = inCategoryView ? list.slice(0, state.categoryVisibleCount || CATEGORY_PAGE_SIZE) : list;
+  // New filters/sort/route start again at the first 20.
+  const filterSignature = [state.productsWantedKey, inCategoryView, state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
+  if (filterSignature !== state.productFilterSignature) {
+    state.productFilterSignature = filterSignature;
+    state.categoryVisibleCount = PRODUCT_PAGE_SIZE;
+  }
+  const visibleList = list.slice(0, state.categoryVisibleCount || PRODUCT_PAGE_SIZE);
+  state.productListTotal = list.length;
   const moreButton = $('categoryShowMore');
-  if (moreButton) { moreButton.hidden = !inCategoryView || visibleList.length >= list.length; }
+  if (moreButton) moreButton.hidden = true;
   $('productGrid').classList.toggle('is-list', inCategoryView && state.categoryGridMode === 'list');
   const productGridHtml = visibleList.map(marketplaceCard).join('');
   if (productGridHtml !== state.lastProductGridHtml) {
-    $('productGrid').innerHTML = productGridHtml;
+    const previous = state.lastProductGridHtml || '';
+    const grid = $('productGrid');
+    if (previous && productGridHtml.startsWith(previous) && grid.children.length) {
+      // Scrolled for more: add only the new cards (existing cards and images stay put).
+      const before = grid.children.length;
+      grid.insertAdjacentHTML('beforeend', productGridHtml.slice(previous.length));
+      [...grid.children].slice(before).forEach((card) => card.classList.add('cd-enter'));
+    } else {
+      grid.innerHTML = productGridHtml;
+    }
     state.lastProductGridHtml = productGridHtml;
   }
+  updateProductGridFooter();
   const categoryCount=$('categoryResultCount');
   if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+(state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
   updateMarketplaceSubcategoryCounts();
@@ -2856,6 +2875,76 @@ function renderProducts() {
 
   $('skeletonGrid').classList.add('hidden');
   
+}
+
+/* Infinite scroll: show 20 more when the end of the grid comes into view; on
+   the home feed, fetch the next page from the server when the loaded list runs out. */
+function updateProductGridFooter() {
+  const grid = $('productGrid');
+  const shown = grid && !grid.classList.contains('hidden') ? grid.children.length : 0;
+  const total = state.productListTotal || 0;
+  const end = $('productGridEnd');
+  if (end) end.hidden = !(shown > PRODUCT_PAGE_SIZE && shown >= total && !state.listingsHasMore && !state.listingsLoadingMore);
+  const more = $('productLoadMore');
+  if (more) more.hidden = !state.listingsLoadingMore;
+}
+
+async function showMoreProducts() {
+  const grid = $('productGrid');
+  if (!grid || grid.classList.contains('hidden') || !$('skeletonGrid')?.classList.contains('hidden')) return;
+  const shown = grid.children.length;
+  if (shown < (state.productListTotal || 0)) {
+    state.categoryVisibleCount = shown + PRODUCT_PAGE_SIZE;
+    renderProducts();
+    return;
+  }
+  if (!state.listingsHasMore || state.listingsLoadingMore || !state.listingsMoreParams) return;
+  const key = state.lastRenderedProductsKey;
+  const params = new URLSearchParams(state.listingsMoreParams);
+  params.set('offset', String(state.listingsNextOffset || 0));
+  state.listingsLoadingMore = true;
+  updateProductGridFooter();
+  try {
+    const page = await api('/api/marketplace/listings?' + params.toString());
+    if (key !== state.lastRenderedProductsKey) return;
+    const rows = Array.isArray(page.data) ? page.data : [];
+    const seen = new Set(state.products.map((item) => (item.listing_type || 'product') + ':' + item.id));
+    const fresh = rows.filter((item) => !seen.has((item.listing_type || 'product') + ':' + item.id));
+    state.listingsNextOffset = (state.listingsNextOffset || 0) + 50;
+    state.listingsHasMore = rows.length >= 50 && fresh.length > 0;
+    if (fresh.length) {
+      state.products = [...state.products, ...fresh];
+      state.productsCacheByKey?.set(key, { savedAt: Date.now(), data: state.products, hasMore: state.listingsHasMore, nextOffset: state.listingsNextOffset });
+      state.categoryVisibleCount = grid.children.length + PRODUCT_PAGE_SIZE;
+      renderProducts();
+    }
+  } catch (error) {
+    console.warn('Could not load more listings:', error.message);
+    state.listingsHasMore = false;
+  } finally {
+    state.listingsLoadingMore = false;
+    updateProductGridFooter();
+  }
+}
+
+function initProductInfiniteScroll() {
+  const sentinel = $('productGridSentinel');
+  if (!sentinel || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) void showMoreProducts();
+  }, { rootMargin: '0px 0px 700px 0px' });
+  observer.observe(sentinel);
+  // After each batch, keep filling if the sentinel is still on screen (tall screens).
+  const nearEnd = () => sentinel.getBoundingClientRect().top < window.innerHeight + 700;
+  new MutationObserver(() => {
+    if (nearEnd()) requestAnimationFrame(() => void showMoreProducts());
+  }).observe($('productGrid'), { childList: true, attributes: true, attributeFilter: ['class'] });
+  // Backup for when the sentinel stays in view (the observer only fires on enter).
+  let scrollTimer = null;
+  window.addEventListener('scroll', () => {
+    if (scrollTimer) return;
+    scrollTimer = setTimeout(() => { scrollTimer = null; if (nearEnd()) void showMoreProducts(); }, 150);
+  }, { passive: true });
 }
 
 function setSelectedMarketplaceCard(type, id) {
@@ -2874,12 +2963,10 @@ function setSelectedMarketplaceCard(type, id) {
   });
 }
 
-async function loadProducts() {
+async function loadProducts(options = {}) {
   const grid = $('productGrid');
   const emptyHome = $('emptyHome');
   const skeleton = $('skeletonGrid');
-  const isInitialRefreshLoad = document.documentElement.classList.contains('document-refresh') && !window.__7inoneRefreshProductLoadHandled;
-  if (isInitialRefreshLoad) window.__7inoneRefreshProductLoadHandled = true;
 
   const params = new URLSearchParams({ limit: '50', type: state.activeListingType || 'all' });
   const pageSize = 50;
@@ -2889,6 +2976,39 @@ async function loadProducts() {
 
   const cacheKey = params.toString();
 
+  // Real data only: on a page load we wait for the server behind the skeleton
+  // (no old cached list that later swaps). Results fetched moments ago in this
+  // visit (home <-> category) are still current, so they show at once.
+  const FRESH_MS = 60 * 1000;
+  const memory = state.productsCacheByKey?.get(cacheKey);
+  const memoryIsFresh = Boolean(memory && Date.now() - memory.savedAt < FRESH_MS && memory.data.length);
+  const alreadyShowingThisList = state.lastRenderedProductsKey === cacheKey && state.products.length > 0 && !grid.classList.contains('hidden');
+  if (!options.force && memoryIsFresh) {
+    // A slower request for other filters must not overwrite what we show now.
+    state.productsAbortController?.abort();
+    state.productsAbortController = null;
+    state.productsPendingCacheKey = null;
+    state.productsRequestId++;
+    $('skeletonGrid').classList.add('hidden');
+    grid.setAttribute('aria-busy', 'false');
+    state.productsWantedKey = cacheKey;
+    if (!alreadyShowingThisList) {
+      // Render after the route switch finishes (leaving a category page calls this before the home view is active).
+      requestAnimationFrame(() => {
+        if (state.productsWantedKey !== cacheKey) return;
+        state.products = memory.data;
+        state.listingsHasMore = Boolean(memory.hasMore);
+        state.listingsMoreParams = memory.hasMore ? cacheKey : null;
+        state.listingsNextOffset = memory.nextOffset || 50;
+        grid.classList.add('is-revalidating');
+        renderProducts();
+        syncHomeHeroImagesFromProducts();
+        state.lastRenderedProductsKey = cacheKey;
+      });
+    }
+    return;
+  }
+  state.productsWantedKey = cacheKey;
   // Ignore duplicate route-triggered calls while the same listing request is pending.
   if (state.productsPendingCacheKey === cacheKey) return;
 
@@ -2921,35 +3041,15 @@ async function loadProducts() {
     }
   };
 
-  // Restore a fresh matching cache before deciding which loading state to show.
-  let hasFreshCachedProducts = false;
-  if (!state.products.length) {
-    try {
-      const cached = JSON.parse(sessionStorage.getItem('7inone.marketplace.products.v1') || 'null');
-      if (
-        cached &&
-        cached.key === cacheKey &&
-        Array.isArray(cached.data) &&
-        cached.data.length > 0 &&
-        Date.now() - cached.savedAt < 15 * 60 * 1000
-      ) {
-        state.products = cached.data;
-        renderProducts();
-        syncHomeHeroImagesFromProducts();
-        hasFreshCachedProducts = true;
-      }
-    } catch (cacheError) {
-      console.warn('Could not restore cached marketplace listings:', cacheError);
-    }
-  }
-
   grid.setAttribute('aria-busy', 'true');
-  if (isInitialRefreshLoad && hasFreshCachedProducts) {
-    // Keep cached products visible while fresh data is revalidated in the background.
+  if (alreadyShowingThisList) {
+    // Products are on screen: revalidate silently. Later renders must not replay the entrance animation.
     skeleton.classList.add('hidden');
+    grid.classList.add('is-revalidating');
   } else {
-    // A first visit or a refresh without usable cache must never leave a blank product area.
+    // Nothing to show yet for these filters: show the skeleton once; the first real render animates in.
     grid.classList.add('hidden');
+    grid.classList.remove('is-revalidating');
     emptyHome.classList.add('hidden');
     skeleton.classList.remove('hidden');
   }
@@ -2972,6 +3072,9 @@ async function loadProducts() {
           state.products = loadedListings;
           renderProducts();
           syncHomeHeroImagesFromProducts();
+          state.lastRenderedProductsKey = cacheKey;
+          // Page 2+ re-renders the grid: keep cards still instead of animating them all again.
+          grid.classList.add('is-revalidating');
         }
         if (rows.length < pageSize) break;
       }
@@ -2982,21 +3085,22 @@ async function loadProducts() {
     }
 
     state.products = loadedListings;
-    try {
-      sessionStorage.setItem('7inone.marketplace.products.v1', JSON.stringify({
-        key: cacheKey,
-        savedAt: Date.now(),
-        data: state.products
-      }));
-    } catch (cacheError) {
-      console.warn('Could not cache marketplace listings:', cacheError);
-    }
+    // Product listings are fetched in full above; the mixed home feed is paged on scroll.
+    state.listingsMoreParams = state.activeListingType === 'product' ? null : cacheKey;
+    state.listingsNextOffset = 50;
+    state.listingsHasMore = state.activeListingType !== 'product' && loadedListings.length >= 50;
+    state.productsCacheByKey ||= new Map();
+    state.productsCacheByKey.set(cacheKey, { savedAt: Date.now(), data: loadedListings, hasMore: state.listingsHasMore, nextOffset: state.listingsNextOffset });
+    if (state.productsCacheByKey.size > 12) state.productsCacheByKey.delete(state.productsCacheByKey.keys().next().value);
+    try { sessionStorage.removeItem('7inone.marketplace.products.v1'); } catch {}
 
     if (typeof state.productsEmptyHomeOriginal === 'string') {
       emptyHome.innerHTML = state.productsEmptyHomeOriginal;
     }
     renderProducts();
     syncHomeHeroImagesFromProducts();
+    state.lastRenderedProductsKey = cacheKey;
+    grid.classList.add('is-revalidating');
   } catch (error) {
     if (requestId !== state.productsRequestId || error?.code === 'REQUEST_SUPERSEDED') {
       console.debug('Marketplace listings request superseded:', requestId);
@@ -5623,7 +5727,7 @@ async function submitNewListing(form, endpoint, kind) {
     updateMarketplaceCategoryHeading();
     document.querySelectorAll('[data-listing-type]').forEach((button) => button.classList.toggle('active', button.dataset.listingType === state.activeListingType));
     document.querySelectorAll('[data-property-type]').forEach((button) => button.classList.toggle('active', button.dataset.propertyType === 'all'));
-    await loadProducts();
+    await loadProducts({ force: true });
   } catch (error) {
     toast(error.message || 'មិនអាចបង្ហោះប្រកាសបានទេ។', 'error');
   } finally {
@@ -7754,10 +7858,7 @@ function bindEvents() {
     syncMarketplaceSortState();
     renderProducts();
   });
-  $('categoryShowMore')?.addEventListener('click', () => {
-    state.categoryVisibleCount = (state.categoryVisibleCount || CATEGORY_PAGE_SIZE) + CATEGORY_PAGE_SIZE;
-    renderProducts();
-  });
+  initProductInfiniteScroll();
   document.querySelectorAll('[data-category-grid-mode]').forEach(button => button.addEventListener('click', () => {
     state.categoryGridMode = button.dataset.categoryGridMode === 'list' ? 'list' : 'grid';
     document.querySelectorAll('[data-category-grid-mode]').forEach(item => {
