@@ -11277,3 +11277,16 @@ html[data-theme="dark"] body #view-product .job-map-mini iframe{filter:invert(.9
 /* Header category menu: room for all categories + ការងារ (no inner scroll) */
 html[data-theme] body > header.hd .search-category-menu{max-height:min(460px,75vh)}
 html[data-theme] body > header.hd .search-category-picker .search-category-menu{max-height:min(480px,80vh)!important}
+
+/* Home: rentals & property — three tiles per row (photo on top); titles blue, prices red */
+html body #view-home .home-property-list{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;row-gap:12px;align-content:start}
+html body #view-home .home-property-list .home-prop-row,html body #view-home .home-property-list .home-prop-row:first-child,html body #view-home .home-property-list .home-prop-row:nth-child(-n+2){flex-direction:column;align-items:stretch;gap:6px;padding:0;border-top:0}
+html body #view-home .home-property-list .home-prop-img{flex:none;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px}
+html body #view-home .home-property-list .home-store-text b{color:var(--theme-accent);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view-home .home-property-list .home-prop-price{color:var(--theme-product-price);font-size:12.5px;font-weight:600}
+html body #view-home .home-property-list small{font-size:11px}
+html body #view-home .home-property-list .home-jobs-empty{grid-column:1/-1}
+html body #view-home .home-job-text b,html body #view-home .home-job-top b{color:var(--theme-accent)}
+html body #view-home .home-job-salary{color:var(--theme-product-price)!important;font-weight:600}
+html body #view-home .home-property-list .home-prop-img{aspect-ratio:16/9}
+html body #view-home .home-property-list{row-gap:10px}
