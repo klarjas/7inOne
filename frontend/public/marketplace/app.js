@@ -6357,6 +6357,8 @@ function enhanceSearchCategoryPicker() {
     menu.addEventListener('click', (event) => {
       const item = event.target.closest('[data-search-category-value]');
       if (!item) return;
+      // "ការងារ" opens the jobs page (jobs are not a product category).
+      if (item.dataset.searchCategoryValue === 'jobs') { close(); openJobsPage('all'); return; }
       select.value = item.dataset.searchCategoryValue;
       select.dispatchEvent(new Event('change', { bubbles: true }));
       close();
@@ -6390,7 +6392,7 @@ function enhanceSearchCategoryPicker() {
 function renderMarketplaceTaxonomyNavigation() {
   const categories=Object.entries(MARKETPLACE_TAXONOMY);
   const option=$('searchCategory');
-  if(option) option.innerHTML='<option value="all">ប្រភេទទាំងអស់</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</option>').join('');
+  if(option) option.innerHTML='<option value="all">ប្រភេទទាំងអស់</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</option>').join('')+'<option value="jobs">ការងារ</option>';
   enhanceSearchCategoryPicker();
   const productCategory=$('productCategory');
   if(productCategory) productCategory.innerHTML='<option value="">ជ្រើសរើសប្រភេទ</option>'+categories.map(([id,meta])=>'<option value="'+esc(id)+'">'+esc(meta.label_km || meta.title)+'</option>').join('');

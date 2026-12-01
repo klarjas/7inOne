@@ -11274,3 +11274,6 @@ html body #view-product .job-map-mini iframe{display:block;width:100%;height:100
 html body #view-product .job-map-mini-open{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(15,23,42,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff!important;font-size:12px;font-weight:500;text-decoration:none}
 html body #view-product .job-map-mini-open:hover{background:rgba(15,23,42,.6)}
 html[data-theme="dark"] body #view-product .job-map-mini iframe{filter:invert(.9) hue-rotate(180deg) saturate(.7)}
+/* Header category menu: room for all categories + ការងារ (no inner scroll) */
+html[data-theme] body > header.hd .search-category-menu{max-height:min(460px,75vh)}
+html[data-theme] body > header.hd .search-category-picker .search-category-menu{max-height:min(480px,80vh)!important}
