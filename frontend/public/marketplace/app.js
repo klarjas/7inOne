@@ -4503,26 +4503,26 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   return `
     <div class="product-detail-page job-detail-page">
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-view="home">ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
-      <section class="job-hero">
-        <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
-        <div class="job-hero-main">
-          <div class="job-hero-titlerow"><h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')}</div>
-          <p class="job-hero-company">${esc(company)}${item.created_at ? ` · <span>${timeAgoKm(item.created_at)}</span>` : ''}</p>
-          ${item.poster?.display_name && item.poster.display_name !== company ? `<p class="job-hero-poster"><small>ផុសដោយ</small> <b data-user-content>${esc(item.poster.display_name)}</b></p>` : ''}
-        </div>
-        <div class="job-hero-aside">
-          <small>ប្រាក់ខែ</small>
-          <span class="job-salary">${esc(price)}</span>
-          <div class="job-hero-actions">
-            <button type="button" class="job-btn-primary" data-listing-chat>${ic('chat', 16)} ឆាត</button>
-            <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
-          </div>
-        </div>
-      </section>
       <div class="job-body">
         <div class="job-main">
           <section class="job-card job-desc-card has-loc${descParts.sections || skills.length || benefits.length ? ' has-sections' : ''}${overview.length ? ' has-facts' : ''}">
-            <div class="job-desc-col"><h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2><div class="job-desc-rich">${descParts.intro || (descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>')}</div></div>
+            <div class="job-desc-col job-head-col">
+              <div class="job-head-mini">
+                <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
+                <div class="job-head-copy">
+                  <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
+                  <p class="job-hero-company">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')} ${esc(company)}${item.created_at ? ` · ${timeAgoKm(item.created_at)}` : ''}</p>
+                  ${item.poster?.display_name && item.poster.display_name !== company ? `<p class="job-hero-poster"><small>ផុសដោយ</small> <b data-user-content>${esc(item.poster.display_name)}</b></p>` : ''}
+                </div>
+              </div>
+              <div class="job-salary-mini">
+                <div><small>ប្រាក់ខែ</small><span class="job-salary">${esc(price)}</span></div>
+                <div class="job-hero-actions">
+                  <button type="button" class="job-btn-primary" data-listing-chat>${ic('chat', 16)} ឆាត</button>
+                  <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
+                </div>
+              </div>
+              <h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2><div class="job-desc-rich">${descParts.intro || (descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>')}</div></div>
             ${descParts.sections || skills.length || benefits.length ? `<div class="job-desc-col job-desc-rich">${descParts.sections}${skillsHtml()}</div>` : ''}
             ${overview.length ? `<div class="job-desc-col job-facts-col"><h3>ព័ត៌មានសង្ខេប</h3><dl class="job-facts-list">${overview.map(([key, value]) => `<div><dt>${ic(JOB_FACT_ICONS[key] || 'tag', 14)}<span>${esc(key)}</span></dt><dd>${esc(value)}</dd></div>`).join('')}</dl></div>` : ''}
             <div class="job-desc-col job-loc-col"><h3>${ic('pin', 15)} ទីតាំង</h3>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</div>
