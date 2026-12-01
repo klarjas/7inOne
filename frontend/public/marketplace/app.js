@@ -4423,8 +4423,15 @@ function jobContactListHtml(item, mapUrl = '') {
   const rows = [];
   if (phone) rows.push('<li>' + ic('phone', 15) + '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" data-user-content>' + esc(phone) + '</a></li>');
   if (/^[A-Za-z0-9_]{5,32}$/.test(telegram)) rows.push('<li>' + ic('send', 15) + '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" data-user-content>@' + esc(telegram) + '</a></li>');
-  rows.push('<li>' + ic('pin', 15) + '<span data-user-content>' + esc(place) + (mapUrl ? ' · <button type="button" class="job-map-open" data-detail-action="map" data-map-url="' + esc(mapUrl) + '">មើលផែនទី</button>' : '') + '</span></li>');
-  return '<h3 class="job-contact-title">ទំនាក់ទំនង</h3><ul class="job-contact-list">' + rows.join('') + '</ul>';
+  rows.push('<li>' + ic('pin', 15) + '<span data-user-content>' + esc(place) + '</span></li>');
+  // Small map: the poster's Google Maps link if given, otherwise the written location.
+  const rawMap = specs.google_map_url || item.google_map_url || '';
+  const loc2 = parseCambodiaLocation(item.location);
+  const query = [loc2.village, loc2.commune, loc2.district, loc2.province, 'Cambodia'].filter(Boolean).join(', ');
+  const embed = extractGoogleMapEmbedUrl(rawMap, query);
+  const openUrl = rawMap || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+  const mapHtml = embed ? '<div class="job-map-mini"><iframe src="' + esc(embed) + '" title="ផែនទីទីតាំង" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="job-map-mini-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener">' + ic('external-link', 13) + ' មើលផែនទី</a></div>' : '';
+  return '<h3 class="job-contact-title">ទំនាក់ទំនង</h3><ul class="job-contact-list">' + rows.join('') + '</ul>' + mapHtml;
 }
 // Phone (tap to call) and Telegram (opens t.me) for job / property posts.
 function listingContactHtml(item) {
