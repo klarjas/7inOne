@@ -11290,20 +11290,6 @@ html body #view-home .home-job-text b,html body #view-home .home-job-top b{color
 html body #view-home .home-job-salary{color:var(--theme-product-price)!important;font-weight:600}
 html body #view-home .home-property-list .home-prop-img{aspect-ratio:16/9}
 html body #view-home .home-property-list{row-gap:10px}
-/* Home: latest jobs — three tiles per row too (avatar, title, salary, place) */
-html body #view-home #homeJobsList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;flex:1}
-html body #view-home #homeJobsList .home-job-row{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;height:100%;padding:12px;border:1px solid var(--theme-border)!important;border-radius:12px;background:var(--theme-surface)}
-html body #view-home #homeJobsList .home-job-row:hover{border-color:var(--theme-accent)!important}
-html body #view-home #homeJobsList .home-job-logo{width:44px;height:44px;flex:none}
-html body #view-home #homeJobsList .home-job-text{width:100%;min-width:0}
-html body #view-home #homeJobsList .home-job-top{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-html body #view-home #homeJobsList .home-job-top b{width:100%;font-size:13.5px;font-weight:500}
-html body #view-home #homeJobsList .home-job-salary{max-width:100%;font-size:12.5px}
-html body #view-home #homeJobsList .home-job-caption{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;margin-top:4px;font-size:11.5px}
-html body #view-home #homeJobsList small{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body #view-home #homeJobsList .home-jobs-empty{grid-column:1/-1}
-html body #view-home #homeJobsList .home-job-row{border:0!important;background:var(--theme-surface-raised,var(--theme-page))}
-html body #view-home #homeJobsList .home-job-row:hover{border:0!important;background:var(--theme-accent-soft)}
-html body #view-home #homeJobsList .home-job-head{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
-html body #view-home #homeJobsList .home-job-head .home-job-logo{width:36px;height:36px}
-html body #view-home #homeJobsList .home-job-poster{flex:1;min-width:0;overflow:hidden;color:var(--theme-text);font-size:12.5px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+/* Home: latest jobs stay a list; poster name on top, next to the photo */
+html body #view-home #homeJobsList .home-job-poster{display:block;margin-bottom:1px;color:var(--theme-muted);font-size:11.5px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view-home #homeJobsList .home-job-caption{display:none}
