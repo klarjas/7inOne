@@ -3397,6 +3397,72 @@ function stockSelectMarkup(attrs, value) {
   return '<select ' + attrs + '><option value="1"' + (inStock ? ' selected' : '') + '>មានស្តុក</option><option value="0"' + (inStock ? '' : ' selected') + '>អស់ស្តុក</option></select>';
 }
 
+// Buyer reviews: rating summary with bars, buyers' photos, filter, review cards with photos.
+function reviewStars(value, size = 14) {
+  const n = Math.max(0, Math.min(5, Math.round(Number(value) || 0)));
+  return '<span class="rv-stars" aria-label="' + n + ' ក្នុង 5 ផ្កាយ" style="--rv-star:' + size + 'px">' + '★'.repeat(n) + '<span class="rv-stars-off">' + '★'.repeat(5 - n) + '</span></span>';
+}
+function renderProductReviewsSection(v, formHtml) {
+  const reviews = Array.isArray(v.reviews) ? v.reviews : [];
+  const total = Number(v.review_count || reviews.length || 0);
+  const average = Number(v.rating || 0);
+  const dist = Array.isArray(v.distribution) && v.distribution.length === 5 ? v.distribution : [1,2,3,4,5].map(n => reviews.filter(r => Number(r.rating) === n).length);
+  const photos = reviews.flatMap(r => (r.images || []).map(url => ({ url, review: r })));
+  const filter = state.reviewFilter || 'all';
+  const shown = reviews.filter(r => filter === 'all' || (filter === 'photos' ? (r.images || []).length : Number(r.rating) === Number(filter)));
+  const bars = [5,4,3,2,1].map(n => {
+    const count = Number(dist[n - 1] || 0);
+    const pct = total ? Math.round(count / total * 100) : 0;
+    return '<button type="button" class="rv-bar' + (String(filter) === String(n) ? ' active' : '') + '" data-review-filter="' + n + '"><span>' + n + ' ★</span><i><b style="width:' + pct + '%"></b></i><small>' + count + '</small></button>';
+  }).join('');
+  const chips = [['all', 'ទាំងអស់', total], ['photos', 'មានរូបភាព', reviews.filter(r => (r.images || []).length).length]]
+    .map(([key, label, count]) => '<button type="button" class="rv-chip' + (filter === key ? ' active' : '') + '" data-review-filter="' + key + '">' + (key === 'photos' ? ic('camera', 14) : '') + '<span>' + label + '</span><small>' + count + '</small></button>').join('');
+  const card = r => {
+    const name = String(r.buyer_name || 'អ្នកទិញ');
+    const date = r.created_at ? new Date(r.created_at).toLocaleDateString('km-KH', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+    const imgs = (r.images || []).map((url, index) => '<button type="button" class="rv-photo" data-review-photo="' + esc(url) + '" data-review-id="' + esc(r.id || '') + '" data-photo-index="' + index + '"><img src="' + esc(url) + '" alt="រូបពីអ្នកទិញ" loading="lazy"></button>').join('');
+    return '<article class="rv-card"><div class="rv-card-head"><span class="rv-avatar">' + esc(Array.from(name)[0] || 'អ') + '</span><div><b>' + esc(name) + '</b><div class="rv-card-meta">' + reviewStars(r.rating, 13) + (date ? '<time>' + esc(date) + '</time>' : '') + '<span class="rv-verified">' + ic('checkcircle', 12) + ' បានទិញ</span></div></div></div>' +
+      (r.comment ? '<p class="rv-text">' + esc(r.comment) + '</p>' : '') + (imgs ? '<div class="rv-photos">' + imgs + '</div>' : '') + '</article>';
+  };
+  const list = shown.length ? shown.map(card).join('') : '<div class="rv-empty">' + ic('star', 26) + '<b>' + (total ? 'មិនមានការវាយតម្លៃតាមតម្រងនេះទេ' : 'មិនទាន់មានការវាយតម្លៃ') + '</b><p>' + (total ? 'សាកជ្រើសតម្រងផ្សេង។' : 'អ្នកទិញដំបូងគេ អាចចែករំលែកបទពិសោធន៍ និងរូបភាពនៅទីនេះ។') + '</p></div>';
+  return '<section class="product-reviews rv-section" id="productReviews">' +
+    '<div class="rv-head"><h2>ការវាយតម្លៃពីអ្នកទិញ</h2><span>' + total + ' ការវាយតម្លៃ</span></div>' +
+    '<div class="rv-layout"><aside class="rv-summary"><div class="rv-score"><strong' + (average ? '' : ' class="is-empty"') + '>' + (average ? average.toFixed(1) : '0.0') + '</strong><div>' + reviewStars(average, 18) + '<small>ផ្អែកលើ ' + total + ' នាក់</small></div></div><div class="rv-bars">' + bars + '</div>' + formHtml + '</aside>' +
+    '<div class="rv-main">' +
+      (photos.length ? '<div class="rv-gallery"><b>រូបពីអ្នកទិញ <small>' + photos.length + '</small></b><div class="rv-gallery-strip">' + photos.slice(0, 12).map((p, index) => '<button type="button" class="rv-photo" data-review-photo="' + esc(p.url) + '" data-review-id="' + esc(p.review.id || '') + '" data-photo-index="' + (p.review.images || []).indexOf(p.url) + '"><img src="' + esc(p.url) + '" alt="" loading="lazy"></button>').join('') + '</div></div>' : '') +
+      (total ? '<div class="rv-chips">' + chips + '</div>' : '') +
+      '<div class="rv-list">' + list + '</div>' +
+    '</div></div></section>';
+}
+function openReviewPhotoViewer(urls, index = 0) {
+  const list = (urls || []).filter(Boolean);
+  if (!list.length) return;
+  let current = Math.max(0, Math.min(list.length - 1, index));
+  document.getElementById('reviewPhotoViewer')?.remove();
+  const box = document.createElement('div');
+  box.id = 'reviewPhotoViewer';
+  box.className = 'rv-viewer';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'រូបពីអ្នកទិញ');
+  const draw = () => {
+    box.innerHTML = '<button type="button" class="rv-viewer-btn rv-viewer-close" data-rv-close aria-label="បិទ">' + ic('x', 18) + '</button>' +
+      (list.length > 1 ? '<button type="button" class="rv-viewer-btn rv-viewer-prev" data-rv-step="-1" aria-label="រូបមុន">' + ic('chevronLeft', 20) + '</button><button type="button" class="rv-viewer-btn rv-viewer-next" data-rv-step="1" aria-label="រូបបន្ទាប់">' + ic('chevronRight', 20) + '</button>' : '') +
+      '<img src="' + esc(list[current]) + '" alt="រូបពីអ្នកទិញ">' + (list.length > 1 ? '<span class="rv-viewer-count">' + (current + 1) + ' / ' + list.length + '</span>' : '');
+  };
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); syncBodyScrollLock(); };
+  const onKey = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') { current = (current + 1) % list.length; draw(); } if (e.key === 'ArrowLeft') { current = (current - 1 + list.length) % list.length; draw(); } };
+  box.addEventListener('click', e => {
+    if (e.target === box || e.target.closest('[data-rv-close]')) { close(); return; }
+    const step = e.target.closest('[data-rv-step]');
+    if (step) { current = (current + Number(step.dataset.rvStep) + list.length) % list.length; draw(); }
+  });
+  document.addEventListener('keydown', onKey);
+  draw();
+  document.body.appendChild(box);
+  syncBodyScrollLock();
+}
+
 function renderProductDetailMarkup(root, markup, options = {}) {
   if (!root) return;
   const isHydration = options.isBackgroundHydration === true;
@@ -3536,6 +3602,7 @@ async function openMarketplaceListing(type, id, options = {}) {
 }
 
 async function openProduct(id, options = {}) {
+  state.reviewFilter = 'all';
   if (!id) { toast('មិនមានលេខសម្គាល់ទំនិញទេ។', 'warning'); return false; }
   const productId = String(id);
   setSelectedMarketplaceCard('product', productId);
@@ -3886,6 +3953,7 @@ function renderProductDetail(options = {}) {
           </div>
           <label><span>ការបញ្ជាទិញដែលបានបញ្ចប់</span><select name="order_id" class="field" required>${eligibleReviewOrders.map(order => `<option value="${esc(order.id)}">#${esc(String(order.id).slice(0,8))} · ${fmtDate(order.created_at)}</option>`).join('')}</select></label>
           <label><span>មតិយោបល់ (មិនចាំបាច់)</span><textarea name="comment" class="field" rows="3" maxlength="1200" placeholder="សរសេរអំពីគុណភាពទំនិញ និងសេវាកម្មរបស់ហាង..."></textarea></label>
+          <div class="review-photo-picker"><span>រូបភាព (មិនចាំបាច់ · អតិបរមា ៥)</span><div class="review-photo-list" id="reviewPhotoList"><label class="review-photo-add" aria-label="បន្ថែមរូបភាព">${ic('camera', 20)}<small>បន្ថែមរូប</small><input type="file" id="reviewPhotoInput" accept="image/jpeg,image/png,image/webp" multiple hidden></label></div></div>
           <button type="submit" class="product-review-submit">ផ្ញើការវាយតម្លៃ</button>
         </form>`
       : `<div class="product-review-gate"><p>${reviewedOrderIds.size ? 'អ្នកបានវាយតម្លៃការបញ្ជាទិញដែលមានរួចហើយ។' : 'អាចវាយតម្លៃបានក្រោយពេលការបញ្ជាទិញពីហាងនេះត្រូវបានបញ្ចប់។'}</p></div>`;
@@ -3970,22 +4038,7 @@ function renderProductDetail(options = {}) {
     </section>
 
     <div class="product-trust-reviews-grid">
-      <section class="product-reviews">
-      <div class="flex items-center justify-between">
-        <h2>${ic('star', 18)} ការវាយតម្លៃពីអ្នកទិញ</h2>
-        <span class="text-xs text-slate-500" title="ការវាយតម្លៃ">${ic('star', 12)} ${reviewTotal}</span>
-      </div>
-      <div class="product-reviews-layout">
-        <div class="product-rating-summary">
-          <strong>${average ? average.toFixed(1) : '—'}</strong>
-          <p class="mt-1 text-xs text-slate-500">ផ្អែកលើ ${reviewTotal} នាក់</p>
-        </div>
-        <div>
-          ${reviewItems.map((r) => `<article class="product-review"><div class="product-review-heading"><b>${esc(r.buyer_name || 'អ្នកទិញ')}</b><span class="text-amber-500">${'★'.repeat(Number(r.rating || 5))}</span></div><p class="mt-1 text-xs text-slate-600">${esc(r.comment || '')}</p><small class="text-[10px] text-slate-400">${fmtDate(r.created_at)}</small></article>`).join('') || '<p class="text-xs text-slate-400">មិនទាន់មានការវាយតម្លៃទេ។</p>'}
-        </div>
-      </div>
-      ${reviewFormHtml}
-      </section>
+      ${renderProductReviewsSection(v, reviewFormHtml)}
 
     </div>
 
@@ -4014,7 +4067,51 @@ function renderProductDetail(options = {}) {
   }));
   bindListingDetailActions($('productDetail'), {...p,listing_type:'product'});
   $('productDetail').querySelector('[data-review-login]')?.addEventListener('click', () => openAuth('login'));
+  $('productReviews')?.addEventListener('click', event => {
+    const filterButton = event.target.closest('[data-review-filter]');
+    if (filterButton) {
+      state.reviewFilter = state.reviewFilter === filterButton.dataset.reviewFilter ? 'all' : filterButton.dataset.reviewFilter;
+      const y = window.scrollY; renderProductDetail(); window.scrollTo(0, y);
+      return;
+    }
+    const photo = event.target.closest('[data-review-photo]');
+    if (photo) {
+      const review = (v.reviews || []).find(r => String(r.id || '') === photo.dataset.reviewId);
+      const urls = review?.images?.length ? review.images : [photo.dataset.reviewPhoto];
+      openReviewPhotoViewer(urls, Math.max(0, Number(photo.dataset.photoIndex) || 0));
+    }
+  });
   const reviewForm = $('productReviewForm');
+  const reviewPhotos = [];
+  const drawReviewPhotos = () => {
+    const listEl = $('reviewPhotoList');
+    if (!listEl) return;
+    listEl.querySelectorAll('.review-photo-item').forEach(el => { URL.revokeObjectURL(el.dataset.url); el.remove(); });
+    const add = listEl.querySelector('.review-photo-add');
+    reviewPhotos.forEach((file, index) => {
+      const url = URL.createObjectURL(file);
+      const item = document.createElement('span');
+      item.className = 'review-photo-item';
+      item.dataset.url = url;
+      item.innerHTML = '<img src="' + url + '" alt=""><button type="button" data-review-photo-remove="' + index + '" aria-label="ដករូបនេះចេញ">' + ic('x', 12) + '</button>';
+      listEl.insertBefore(item, add);
+    });
+    if (add) add.hidden = reviewPhotos.length >= 5;
+  };
+  $('reviewPhotoInput')?.addEventListener('change', event => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    for (const file of Array.from(event.target.files || [])) {
+      if (reviewPhotos.length >= 5) { toast('អាចដាក់រូបបានអតិបរមា ៥ រូប។', 'warning'); break; }
+      if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។', 'warning'); continue; }
+      reviewPhotos.push(file);
+    }
+    event.target.value = '';
+    drawReviewPhotos();
+  });
+  $('reviewPhotoList')?.addEventListener('click', event => {
+    const remove = event.target.closest('[data-review-photo-remove]');
+    if (remove) { reviewPhotos.splice(Number(remove.dataset.reviewPhotoRemove), 1); drawReviewPhotos(); }
+  });
   if (reviewForm) {
     reviewForm.querySelectorAll('[data-review-rating]').forEach(star => star.addEventListener('click', () => {
       const rating = Number(star.dataset.reviewRating);
@@ -4031,14 +4128,15 @@ function renderProductDetail(options = {}) {
       const submit = reviewForm.querySelector('[type="submit"]');
       submit.disabled = true;
       try {
-        await api('/api/vendors/' + encodeURIComponent(v.id) + '/reviews', {
-          method:'POST',
-          body:JSON.stringify({
-            order_id:new FormData(reviewForm).get('order_id'),
-            rating:Number(reviewForm.dataset.rating || 5),
-            comment:new FormData(reviewForm).get('comment') || ''
-          })
+        const body = new FormData();
+        body.append('order_id', new FormData(reviewForm).get('order_id') || '');
+        body.append('rating', String(Number(reviewForm.dataset.rating || 5)));
+        body.append('comment', new FormData(reviewForm).get('comment') || '');
+        reviewPhotos.forEach(file => body.append('images', file));
+        const result = await apiUploadWithProgress('/api/vendors/' + encodeURIComponent(v.id) + '/reviews', body, progress => {
+          if (reviewPhotos.length) submit.textContent = 'កំពុងផ្ញើ ' + progress + '%';
         });
+        if (result?.error) throw new Error(result.error);
         const refreshed = await api('/api/vendors/' + encodeURIComponent(v.id) + '/ratings');
         state.currentVendor = refreshed.data;
         renderProductDetail();

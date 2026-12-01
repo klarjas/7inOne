@@ -10475,3 +10475,84 @@ html[data-theme] body #view-store .storefront-chat-button:hover{background:color
 #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close{top:12px!important;right:12px!important;width:38px!important;height:38px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
 #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close:hover{background:rgba(255,255,255,.26)!important}
 #homeShortsPopup.is-product-gallery-popup::backdrop{background:rgba(15,23,42,.6);backdrop-filter:blur(4px)}
+
+/* ===== Buyer reviews (modern, light, with photos) ===== */
+html body #view-product .product-trust-reviews-grid:has(.rv-section){display:block}
+html body #view-product .rv-section{margin-top:24px;padding:22px;border:1px solid var(--theme-border);border-radius:20px;background:var(--theme-surface);box-shadow:none}
+html body #view-product .rv-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 16px}
+html body #view-product .rv-head h2{margin:0;color:var(--theme-heading);font-size:18px;font-weight:600}
+html body #view-product .rv-head span{color:var(--theme-muted);font-size:12px}
+html body #view-product .rv-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:26px;align-items:start}
+html body #view-product .rv-summary{display:flex;flex-direction:column;gap:14px}
+html body #view-product .rv-score{display:flex;align-items:center;gap:14px}
+html body #view-product .rv-score strong{color:var(--theme-heading);font-size:44px;font-weight:600;line-height:1}
+html body #view-product .rv-score small{display:block;margin-top:4px;color:var(--theme-muted);font-size:12px}
+html body #view-product .rv-stars{color:#f5a524;font-size:var(--rv-star,14px);letter-spacing:1px;line-height:1;white-space:nowrap}
+html body #view-product .rv-stars-off{color:color-mix(in srgb,var(--theme-muted) 35%,transparent)}
+html body #view-product .rv-bars{display:flex;flex-direction:column;gap:4px}
+html body #view-product .rv-bar{display:grid;grid-template-columns:34px minmax(0,1fr) 26px;align-items:center;gap:8px;padding:3px 6px;border:0;border-radius:8px;background:transparent;color:var(--theme-text);font-size:12px;cursor:pointer;text-align:left}
+html body #view-product .rv-bar:hover,html body #view-product .rv-bar.active{background:var(--theme-surface-raised)}
+html body #view-product .rv-bar i{display:block;height:6px;border-radius:999px;background:var(--theme-surface-raised);overflow:hidden}
+html body #view-product .rv-bar.active i,html body #view-product .rv-bar:hover i{background:color-mix(in srgb,var(--theme-border) 70%,transparent)}
+html body #view-product .rv-bar b{display:block;height:100%;border-radius:inherit;background:#f5a524}
+html body #view-product .rv-bar small{color:var(--theme-muted);font-size:11px;text-align:right}
+html body #view-product .rv-main{min-width:0}
+html body #view-product .rv-gallery{margin:0 0 16px}
+html body #view-product .rv-gallery>b{display:block;margin:0 0 8px;color:var(--theme-heading);font-size:13px;font-weight:600}
+html body #view-product .rv-gallery>b small{color:var(--theme-muted);font-weight:500}
+html body #view-product .rv-gallery-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+html body #view-product .rv-photo{flex:none;width:78px;height:78px;padding:0;border:1px solid var(--theme-border);border-radius:12px;overflow:hidden;background:var(--theme-surface-raised);cursor:zoom-in}
+html body #view-product .rv-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .2s}
+html body #view-product .rv-photo:hover img{transform:scale(1.05)}
+html body #view-product .rv-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+html body #view-product .rv-chip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border:1px solid var(--theme-border);border-radius:999px;background:var(--theme-surface);color:var(--theme-text);font-size:13px;font-weight:500;cursor:pointer}
+html body #view-product .rv-chip small{color:var(--theme-muted);font-size:11px}
+html body #view-product .rv-chip.active{background:var(--theme-accent-soft);border-color:color-mix(in srgb,var(--theme-accent) 30%,transparent);color:var(--theme-accent);font-weight:600}
+html body #view-product .rv-chip.active small{color:var(--theme-accent)}
+html body #view-product .rv-list{display:flex;flex-direction:column}
+html body #view-product .rv-card{padding:14px 0;border-top:1px solid var(--theme-border)}
+html body #view-product .rv-card:first-child{border-top:0;padding-top:4px}
+html body #view-product .rv-card-head{display:flex;align-items:center;gap:10px}
+html body #view-product .rv-avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:14px;font-weight:600}
+html body #view-product .rv-card-head b{color:var(--theme-heading);font-size:13px;font-weight:600}
+html body #view-product .rv-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:3px;color:var(--theme-muted);font-size:11px}
+html body #view-product .rv-verified{display:inline-flex;align-items:center;gap:3px;color:var(--theme-success,#16a34a)}
+html body #view-product .rv-text{margin:8px 0 0 46px;color:var(--theme-text);font-size:13px;line-height:1.7;white-space:pre-line}
+html body #view-product .rv-photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0 46px}
+html body #view-product .rv-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 16px;border:1px dashed var(--theme-border);border-radius:16px;color:var(--theme-muted);text-align:center}
+html body #view-product .rv-empty svg{color:#f5a524}
+html body #view-product .rv-empty b{color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .rv-empty p{margin:0;font-size:12px}
+/* form + gate inside the summary column */
+html body #view-product .rv-summary .product-review-gate,html body #view-product .rv-summary .product-review-form{margin:0;padding:14px;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface-raised);box-shadow:none}
+html body #view-product .rv-summary .product-review-gate p{margin:0 0 8px;color:var(--theme-muted);font-size:12px;line-height:1.6}
+html body #view-product .rv-summary .product-review-gate button,html body #view-product .rv-summary .product-review-submit{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--theme-accent-soft)!important;color:var(--theme-accent)!important;font-weight:600;box-shadow:none!important}
+html body #view-product .rv-summary .product-review-form h3{margin:0 0 4px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .rv-summary .product-review-form p{margin:0 0 8px;color:var(--theme-muted);font-size:12px}
+html body #view-product .rv-summary .product-review-form label,html body #view-product .review-photo-picker{display:flex;flex-direction:column;gap:5px;margin-top:10px;color:var(--theme-text);font-size:12px}
+html body #view-product .review-photo-list{display:flex;flex-wrap:wrap;gap:8px}
+html body #view-product .review-photo-add,html body #view-product .review-photo-item{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:12px;overflow:hidden}
+html body #view-product .review-photo-add{align-content:center;gap:2px;border:1px dashed color-mix(in srgb,var(--theme-accent) 45%,var(--theme-border));background:var(--theme-surface);color:var(--theme-accent);cursor:pointer}
+html body #view-product .review-photo-add[hidden]{display:none}
+html body #view-product .review-photo-add small{font-size:10px}
+html body #view-product .review-photo-item img{width:100%;height:100%;object-fit:cover}
+html body #view-product .review-photo-item button{position:absolute;top:3px;right:3px;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.55);color:#fff;cursor:pointer}
+html body #view-product .rv-summary .product-review-submit{width:100%;margin-top:12px}
+@media(max-width:860px){
+  html body #view-product .rv-section{padding:16px}
+  html body #view-product .rv-layout{grid-template-columns:1fr;gap:18px}
+  html body #view-product .rv-text,html body #view-product .rv-photos{margin-left:0}
+}
+/* review photo viewer */
+.rv-viewer{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;padding:56px 16px;background:rgba(10,14,22,.86);backdrop-filter:blur(6px)}
+.rv-viewer img{max-width:min(92vw,1000px);max-height:82vh;border-radius:14px;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.rv-viewer-btn{position:absolute;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;backdrop-filter:blur(10px)}
+.rv-viewer-btn:hover{background:rgba(255,255,255,.26)}
+.rv-viewer-close{top:16px;right:16px}
+.rv-viewer-prev{left:16px;top:50%;transform:translateY(-50%)}
+.rv-viewer-next{right:16px;top:50%;transform:translateY(-50%)}
+.rv-viewer-count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;backdrop-filter:blur(10px)}
+html body #view-product .rv-summary .product-review-star-picker{display:flex;gap:2px;margin:4px 0 2px}
+html body #view-product .rv-summary .product-review-star-picker button{width:auto!important;height:auto!important;padding:0 2px!important;border:0!important;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--theme-muted) 40%,transparent)!important;font-size:28px!important;line-height:1!important;cursor:pointer}
+html body #view-product .rv-summary .product-review-star-picker button.active{color:#f5a524!important}
+html body #view-product .rv-score strong.is-empty{color:var(--theme-muted);font-size:34px}
