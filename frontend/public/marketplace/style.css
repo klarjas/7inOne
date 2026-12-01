@@ -10996,3 +10996,12 @@ html body > header.hd #searchBtn{background:transparent!important;background-ima
 html body > header.hd #searchBtn:hover{background:var(--theme-accent-soft)!important}
 html body > header.hd #searchBtn svg{color:var(--theme-accent);stroke:currentColor}
 html body > header.hd .header-shortcuts button > b[hidden]{display:none!important}
+/* Home: rentals / real estate panel (two per row) */
+html body #view-home .home-prop-row{align-items:flex-start}
+html body #view-home .home-prop-img{display:grid;place-items:center;flex:0 0 58px;width:58px;height:48px;overflow:hidden;border-radius:9px;background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #view-home .home-prop-img img{width:100%;height:100%;object-fit:cover}
+html body #view-home .home-prop-row .home-store-text{gap:1px}
+html body #view-home .home-prop-row .home-store-text b{display:block}
+html body #view-home .home-prop-price{color:var(--theme-product-price);font-size:12.5px;font-weight:600}
+html body #view-home .home-prop-row small{display:flex;align-items:center;gap:3px}
+html body #view-home .home-property-panel .home-jobs-all{border:0;background:none;color:var(--theme-accent);font-size:12px;font-weight:500;cursor:pointer}

@@ -1225,6 +1225,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ": { 'zh-CN': "暂无折扣商品", en: "No deals yet" },
   "តម្លៃដើម មុនបញ្ចុះ (USD)": { 'zh-CN': "原价（折扣前，USD）", en: "Original price before discount (USD)" },
   "មិនចាំបាច់": { 'zh-CN': "可不填", en: "Optional" },
+  "បន្ទប់ជួល និងអចលនទ្រព្យ": { 'zh-CN': "出租房与房产", en: "Rentals & property" },
+  "មិនទាន់មានអចលនទ្រព្យទេ": { 'zh-CN': "暂无房产", en: "No properties yet" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1413,7 +1415,7 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^(\d[\d,]*) ទំនិញ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'item' : 'items'}` : `${m[1]} 件商品`],
   [/^(\d[\d,]*) ការងារ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'job' : 'jobs'}` : `${m[1]} 个职位`],
   [/^ត្រូវការ (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
-  [/^\$([\d,]+) \/ (ម៉ោង|ថ្ងៃ|ខែ)$/, (m, l) => '$' + m[1] + ' / ' + (l === 'en' ? ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month'})[m[2]] : ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月'})[m[2]])],
+  [/^\$([\d,.]+) \/ (ម៉ោង|ថ្ងៃ|ខែ|ឆ្នាំ)$/, (m, l) => '$' + m[1] + ' / ' + (l === 'en' ? ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month',ឆ្នាំ:'year'})[m[2]] : ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月',ឆ្នាំ:'年'})[m[2]])],
   [/^\$([\d,]+) - \$([\d,]+)( \/ (ម៉ោង|ថ្ងៃ|ខែ))?$/, (m, l) => '$' + m[1] + ' - $' + m[2] + (m[4] ? (l === 'en' ? ' / ' + ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month'})[m[4]] : ' / ' + ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月'})[m[4]]) : '')],
   [/^បណ្ណសារ \((\d+)\)$/, (m, l) => l === 'en' ? `Archive (${m[1]})` : `归档 (${m[1]})`],
   [/^នៅសល់ (\d+)$/, (m, l) => l === 'en' ? `${m[1]} left` : `剩余 ${m[1]}`],
@@ -8644,6 +8646,27 @@ async function loadHomeHighlights() {
   }
 }
 
+// Home: newest rooms for rent / real estate (two per row), shown under the jobs block.
+async function loadHomeProperties() {
+  const list = $('homePropertyList');
+  if (!list) return;
+  if (!list.children.length) list.innerHTML = Array.from({ length: 6 }, () => '<div class="home-store-row is-loading"><span class="skeleton home-prop-img"></span><span class="home-store-text"><span class="skeleton" style="width:70%;height:10px"></span><span class="skeleton" style="width:40%;height:8px"></span></span></div>').join('');
+  try {
+    const res = await api('/api/marketplace/listings?type=real_estate&limit=6');
+    const items = (res.data || []).filter(item => item.listing_type === 'real_estate').slice(0, 6);
+    list.innerHTML = items.length ? items.map(item => {
+      const amount = item.price ?? item.rent_amount ?? item.price_label;
+      const period = ({ daily: ' / ថ្ងៃ', monthly: ' / ខែ', yearly: ' / ឆ្នាំ' })[item.price_period || item.rent_period] || '';
+      const price = amount != null && amount !== '' && Number(amount) > 0 ? money(amount) + period : 'ទាក់ទងសួរតម្លៃ';
+      const img = item.image_url ? '<img src="' + esc(item.image_url) + '" alt="" loading="lazy">' : ic('home', 18);
+      return '<button type="button" class="home-store-row home-prop-row" data-home-property="' + esc(item.id) + '"><span class="home-prop-img">' + img + '</span><span class="home-store-text"><b>' + esc(item.title || 'អចលនទ្រព្យ') + '</b><span class="home-prop-price">' + esc(price) + '</span><small>' + ic('pin', 11) + ' ' + esc(cardLocation(item.location) || 'កម្ពុជា') + '</small></span></button>';
+    }).join('') : '<div class="home-jobs-empty">' + ic('home', 22) + '<span>មិនទាន់មានអចលនទ្រព្យទេ</span></div>';
+  } catch (error) {
+    console.warn('Could not load home properties:', error.message);
+    list.innerHTML = '<div class="home-jobs-empty">' + ic('home', 22) + '<span>មិនទាន់មានអចលនទ្រព្យទេ</span></div>';
+  }
+}
+
 // Home: popular stores (ranked on the server by product views), shown under the jobs block.
 async function loadHomeStores() {
   const list = $('homeStoresList');
@@ -9106,6 +9129,8 @@ function bindEvents() {
   if (jobsCat) { openJobsPage(jobsCat.dataset.jobsCategory, { keepFilters: true }); return; }
   const jobsEmp = e.target.closest('[data-jobs-employment]');
   if (jobsEmp && state.jobsPage) { state.jobsPage.employment = jobsEmp.dataset.jobsEmployment; renderProducts(); return; }
+  const homeProperty = e.target.closest('[data-home-property]');
+  if (homeProperty) { void openMarketplaceListing('real_estate', homeProperty.dataset.homeProperty); return; }
   const homeProduct = e.target.closest('[data-home-product]');
   if (homeProduct) { void openProduct(homeProduct.dataset.homeProduct); return; }
   const homeStore = e.target.closest('[data-home-store]');
@@ -10445,7 +10470,7 @@ async function boot() {
   initIcons();
   initHomeTopCarousel();
   void loadHomeJobs();
-  void loadHomeStores();
+  void loadHomeProperties();
   void loadHomeHighlights();
   $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob); });
   bindEvents();
