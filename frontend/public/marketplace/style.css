@@ -10613,3 +10613,10 @@ html body .product-tag-box:focus-within{border-color:var(--theme-accent)}
 html body .product-tag-box .tag-list{display:contents}
 html body .product-tag-input{flex:1;min-width:140px;height:30px;padding:0 4px;border:0!important;outline:0;box-shadow:none!important;background:transparent!important;color:var(--theme-heading);font-size:13px}
 html body .product-tag-input::placeholder{color:var(--theme-muted)}
+
+/* Chat message box: no scrollbar arrows (still scrolls when the text is long) */
+html body #sellerChatModal #sellerChatInput{scrollbar-width:none;-ms-overflow-style:none;overflow-y:auto}
+html body #sellerChatModal #sellerChatInput::-webkit-scrollbar{display:none;width:0;height:0}
+/* "Other" rows in the category sidebar */
+html body #view-category #categorySubFilter .category-type-link.is-other span{color:var(--theme-muted)}
+html body #view-category #categorySubFilter .category-type-link.is-other.active span{color:var(--theme-accent)}
