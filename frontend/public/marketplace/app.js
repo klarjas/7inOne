@@ -4484,6 +4484,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const vacancies = displayJobValue('vacancies', item.vacancies);
   const saved = isItemSaved(item.listing_type, item.id);
   const descParts = jobDescriptionParts(item.description || item.short_description);
+  const skillsHtml = () => (skills.length ? '<h3>ជំនាញដែលត្រូវការ</h3><ul>' + skills.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '') + (benefits.length ? '<h3>អត្ថប្រយោជន៍</h3><ul>' + benefits.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '');
   const overview = facts.filter(([key, value]) => value !== null && value !== undefined && String(value).trim() !== '' && key !== 'ក្រុមហ៊ុន');
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const mapUrl = specs.google_map_url || item.google_map_url || '';
@@ -4520,13 +4521,11 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
       </section>
       <div class="job-body">
         <div class="job-main">
-          <section class="job-card job-desc-card${descParts.sections ? ' has-sections' : ''}${overview.length ? ' has-facts' : ''}">
+          <section class="job-card job-desc-card${descParts.sections || skills.length || benefits.length ? ' has-sections' : ''}${overview.length ? ' has-facts' : ''}">
             <div class="job-desc-col"><h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2><div class="job-desc-rich">${descParts.intro || (descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>')}</div></div>
-            ${descParts.sections ? `<div class="job-desc-col job-desc-rich">${descParts.sections}</div>` : ''}
+            ${descParts.sections || skills.length || benefits.length ? `<div class="job-desc-col job-desc-rich">${descParts.sections}${skillsHtml()}</div>` : ''}
             ${overview.length ? `<div class="job-desc-col job-facts-col"><h3>ព័ត៌មានសង្ខេប</h3><dl class="job-facts-list">${overview.map(([key, value]) => `<div><dt>${ic(JOB_FACT_ICONS[key] || 'tag', 14)}<span>${esc(key)}</span></dt><dd>${esc(value)}</dd></div>`).join('')}</dl></div>` : ''}
           </section>
-          ${skills.length ? `<section class="job-card"><h2>${ic('star', 17)} ជំនាញដែលត្រូវការ</h2><div class="job-chips">${skills.map(v => `<span>${esc(v)}</span>`).join('')}</div></section>` : ''}
-          ${benefits.length ? `<section class="job-card"><h2>${ic('checkcircle', 17)} អត្ថប្រយោជន៍</h2><ul class="job-benefits">${benefits.map(v => `<li>${ic('check', 14)} ${esc(v)}</li>`).join('')}</ul></section>` : ''}
           ${galleryHtml}
           ${listingVideoButton(item)}
         </div>
