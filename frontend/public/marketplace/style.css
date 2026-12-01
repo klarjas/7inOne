@@ -11085,3 +11085,14 @@ html body #view-product .job-hero-poster b{color:var(--theme-text);font-weight:5
   html body #view-product .job-desc-col{padding:0}
   html body #view-product .job-desc-col+.job-desc-col{border-left:0;border-top:1px solid var(--theme-border);padding-top:16px}
 }
+/* Job facts as a simple list: label left, value right, thin dividers */
+html body #view-product .job-facts-col{gap:0}
+html body #view-product .job-facts-col>h3{margin:0 0 6px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .job-facts-list{margin:0;padding:0}
+html body #view-product .job-facts-list>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--theme-border)}
+html body #view-product .job-facts-list>div:first-child{border-top:0}
+html body #view-product .job-facts-list dt{display:flex;align-items:center;gap:7px;min-width:0;color:var(--theme-muted);font-size:12.5px}
+html body #view-product .job-facts-list dt svg{flex:0 0 auto;color:var(--theme-accent);opacity:.8}
+html body #view-product .job-facts-list dd{margin:0;color:var(--theme-heading);font-size:13px;font-weight:500;text-align:right;overflow-wrap:anywhere}
+html body #view-product .job-desc-card.has-facts{grid-template-columns:minmax(0,1fr) 260px}
+html body #view-product .job-desc-card.has-sections.has-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 260px}
