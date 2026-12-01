@@ -11226,3 +11226,12 @@ html body #view-product .job-main-facts dt{color:var(--theme-muted);font-size:12
 @media(max-width:900px){html body #view-product .job-main-body.has-facts{grid-template-columns:1fr}html body #view-product .job-main-facts{padding:16px 0 0;border-left:0;border-top:1px solid var(--theme-border)}}
 html body #view-product .job-facts-inline span{color:var(--theme-muted)}
 html body #view-product .job-facts-inline b{color:var(--theme-heading);font-weight:500}
+/* Side card: contact + location as one plain list */
+html body #view-product .job-contact-title{margin:18px 0 8px!important;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .job-contact-list{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+html body #view-product .job-contact-list li{display:flex;align-items:flex-start;gap:10px;margin:0;color:var(--theme-text);font-size:13.5px;line-height:1.55}
+html body #view-product .job-contact-list li::marker{content:none}
+html body #view-product .job-contact-list svg{flex:none;margin-top:3px;color:var(--theme-accent)}
+html body #view-product .job-contact-list a{color:var(--theme-text);font-weight:500;text-decoration:none}
+html body #view-product .job-contact-list a:hover{color:var(--theme-accent)}
+html body #view-product .job-contact-list .job-map-open{margin:0;padding:0;border:0;background:none;color:var(--theme-accent);font-size:12.5px;cursor:pointer}

@@ -4403,6 +4403,19 @@ function detailBottomActions(item) {
 // Modern job detail: header card (logo, title, company, salary, location, actions),
 // description on the left, summary / location / poster on the right.
 const LISTING_HIDDEN_SPECS = ['google_map_url', 'contact_phone', 'contact_telegram'];
+// One plain list (no dividers): phone, Telegram and the full location, one icon per row.
+function jobContactListHtml(item, mapUrl = '') {
+  const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
+  const phone = String(specs.contact_phone || item.contact_phone || '').trim();
+  const telegram = String(specs.contact_telegram || '').trim().replace(/^@/, '');
+  const loc = parseCambodiaLocation(item.location);
+  const place = [loc.village, loc.commune, loc.district, loc.province ? provinceLabel(loc.province) : '', item.address].filter(Boolean).join(', ') || item.location || 'កម្ពុជា';
+  const rows = [];
+  if (phone) rows.push('<li>' + ic('phone', 15) + '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" data-user-content>' + esc(phone) + '</a></li>');
+  if (/^[A-Za-z0-9_]{5,32}$/.test(telegram)) rows.push('<li>' + ic('send', 15) + '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" data-user-content>@' + esc(telegram) + '</a></li>');
+  rows.push('<li>' + ic('pin', 15) + '<span data-user-content>' + esc(place) + (mapUrl ? ' · <button type="button" class="job-map-open" data-detail-action="map" data-map-url="' + esc(mapUrl) + '">មើលផែនទី</button>' : '') + '</span></li>');
+  return '<h3 class="job-contact-title">ទំនាក់ទំនង</h3><ul class="job-contact-list">' + rows.join('') + '</ul>';
+}
 // Phone (tap to call) and Telegram (opens t.me) for job / property posts.
 function listingContactHtml(item) {
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
@@ -4553,9 +4566,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
               <button type="button" class="job-btn-primary" data-listing-chat>${ic('chat', 16)} ឆាត</button>
               <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
             </div>
-            ${listingContactHtml(item)}
-            <h3 class="job-loc-title">${ic('pin', 15)} ទីតាំង</h3>
-            <div class="job-loc-col">${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</div>
+            ${jobContactListHtml(item, embedUrl ? mapUrl : '')}
           </section>
           ${galleryHtml}
           <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
