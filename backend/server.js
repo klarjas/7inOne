@@ -606,6 +606,31 @@ function vendorPresenceTabId(req) {
   const tabId = clean(req.query.tab_id, 80);
   return /^[A-Za-z0-9-]{12,80}$/.test(tabId) ? tabId : null;
 }
+// Popular stores for the home page: ranked by total product views, then product count.
+let popularVendorsCache = { at: 0, data: [] };
+app.get('/api/vendors/popular', async (_req, res) => {
+  try {
+    if (Date.now() - popularVendorsCache.at < 5 * 60_000) return res.json({ data: popularVendorsCache.data });
+    const { data, error } = await supabase.from('products')
+      .select('vendor_id,view_count,vendors!inner(id,store_name,store_location,store_logo_file_id,status)')
+      .eq('status', 'active').limit(5000);
+    if (error) throw error;
+    const byVendor = new Map();
+    for (const row of data || []) {
+      const v = row.vendors;
+      if (!v || ['rejected', 'suspended', 'banned'].includes(String(v.status || ''))) continue;
+      const entry = byVendor.get(v.id) || { id: v.id, store_name: v.store_name || 'ហាងអ្នកលក់', store_location: v.store_location || '', store_logo_url: v.store_logo_file_id ? mediaProxyUrl(v.store_logo_file_id) : '', verified: v.status === 'approved', product_count: 0, view_count: 0 };
+      entry.product_count += 1;
+      entry.view_count += Number(row.view_count) || 0;
+      byVendor.set(v.id, entry);
+    }
+    const ranked = [...byVendor.values()].sort((a, b) => b.view_count - a.view_count || b.product_count - a.product_count).slice(0, 6);
+    popularVendorsCache = { at: Date.now(), data: ranked };
+    return res.json({ data: ranked });
+  } catch (err) {
+    return fail(res, 500, err.message || 'Unable to load popular stores');
+  }
+});
 app.get('/api/vendors/online', (_req, res) => {
   pruneVendorPresence();
   res.set('Cache-Control', 'no-store');

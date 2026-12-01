@@ -1217,6 +1217,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ភ្លេចពាក្យសម្ងាត់?": { 'zh-CN': "忘记密码？", en: "Forgot password?" },
   "ឬ": { 'zh-CN': "或", en: "or" },
   "ដំណឹង": { 'zh-CN': "通知", en: "Alerts" },
+  "ហាងពេញនិយម": { 'zh-CN': "热门店铺", en: "Popular stores" },
+  "មិនទាន់មានហាងទេ": { 'zh-CN': "暂无店铺", en: "No stores yet" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1402,6 +1404,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^(\d[\d,]*) ទំនិញ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'item' : 'items'}` : `${m[1]} 件商品`],
   [/^(\d[\d,]*) ការងារ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'job' : 'jobs'}` : `${m[1]} 个职位`],
   [/^ត្រូវការ (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^\$([\d,]+) \/ (ម៉ោង|ថ្ងៃ|ខែ)$/, (m, l) => '$' + m[1] + ' / ' + (l === 'en' ? ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month'})[m[2]] : ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月'})[m[2]])],
@@ -8604,6 +8607,25 @@ async function loadHomeJobs() {
   }
 }
 
+// Home: popular stores (ranked on the server by product views), shown under the jobs block.
+async function loadHomeStores() {
+  const list = $('homeStoresList');
+  if (!list) return;
+  if (!list.children.length) list.innerHTML = Array.from({ length: 6 }, () => '<div class="home-store-row is-loading"><span class="skeleton home-store-logo"></span><span class="home-store-text"><span class="skeleton" style="width:60%;height:10px"></span><span class="skeleton" style="width:40%;height:8px"></span></span></div>').join('');
+  try {
+    const res = await api('/api/vendors/popular');
+    const stores = (res.data || []).slice(0, 6);
+    list.innerHTML = stores.length ? stores.map(store => {
+      const logo = store.store_logo_url ? '<img src="' + esc(store.store_logo_url) + '" alt="" loading="lazy">' : esc(Array.from(store.store_name || '7')[0]);
+      const meta = [store.product_count + ' ទំនិញ', cardLocation(store.store_location)].filter(Boolean).map(part => '<span>' + esc(part) + '</span>').join(' · ');
+      return '<button type="button" class="home-store-row" data-home-store="' + esc(store.id) + '"><span class="home-store-logo">' + logo + '</span><span class="home-store-text"><b>' + esc(store.store_name) + (store.verified ? '<span class="home-store-verified" title="អ្នកលក់ផ្ទៀងផ្ទាត់" aria-label="អ្នកលក់ផ្ទៀងផ្ទាត់">' + ic('checkcircle', 13) + '</span>' : '') + '</b><small>' + meta + '</small></span><span class="home-store-go" aria-hidden="true">' + ic('chevron-right', 15) + '</span></button>';
+    }).join('') : '<div class="home-jobs-empty">' + ic('store', 22) + '<span>មិនទាន់មានហាងទេ</span></div>';
+  } catch (error) {
+    console.warn('Could not load popular stores:', error.message);
+    list.innerHTML = '<div class="home-jobs-empty">' + ic('store', 22) + '<span>មិនទាន់មានហាងទេ</span></div>';
+  }
+}
+
 function initHomeTopCarousel() {
   const root = $('homeTopCarousel');
   if (!root || root.dataset.ready === 'true') return;
@@ -9047,6 +9069,8 @@ function bindEvents() {
   if (jobsCat) { openJobsPage(jobsCat.dataset.jobsCategory, { keepFilters: true }); return; }
   const jobsEmp = e.target.closest('[data-jobs-employment]');
   if (jobsEmp && state.jobsPage) { state.jobsPage.employment = jobsEmp.dataset.jobsEmployment; renderProducts(); return; }
+  const homeStore = e.target.closest('[data-home-store]');
+  if (homeStore) { void openStorefront(homeStore.dataset.homeStore); return; }
   const similarJob = e.target.closest('[data-similar-job]');
   if (similarJob) { void openMarketplaceListing('job', similarJob.dataset.similarJob); return; }
   const locPick = e.target.closest('[data-jobs-loc-pick]');
@@ -10381,6 +10405,7 @@ async function boot() {
   initIcons();
   initHomeTopCarousel();
   void loadHomeJobs();
+  void loadHomeStores();
   $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob); });
   bindEvents();
   startSitePresence();
