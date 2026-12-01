@@ -4297,7 +4297,17 @@ function parseCambodiaLocation(location) {
 }
 function provinceLabel(name) {
   if (!name) return '';
-  return /^(រាជធានី|ខេត្ត)/.test(name) ? name : 'ខេត្ត' + name;
+  if (/^(រាជធានី|ខេត្ត)/.test(name)) return name;
+  return isPhnomPenh(name) ? 'រាជធានី' + name : 'ខេត្ត' + name;
+}
+// Full Khmer address with level words, e.g. "រាជធានីភ្នំពេញ ខណ្ឌកំបូល សង្កាត់កំបូល ភូមិផ្សារកំបូល"
+// (provinces: ស្រុក / ឃុំ). Names that already start with a level word are kept as they are.
+function fullLocationText(location) {
+  const loc = parseCambodiaLocation(location);
+  if (!loc.province) return String(location || '');
+  const pp = isPhnomPenh(loc.province);
+  const withPrefix = (name, prefix) => !name ? '' : /^(ខណ្ឌ|ស្រុក|ក្រុង|សង្កាត់|ឃុំ|ភូមិ)/.test(name) ? name : prefix + name;
+  return [provinceLabel(loc.province), withPrefix(loc.district, pp ? 'ខណ្ឌ' : 'ស្រុក'), withPrefix(loc.commune, pp ? 'សង្កាត់' : 'ឃុំ'), withPrefix(loc.village, 'ភូមិ'), loc.address].filter(Boolean).join(' ');
 }
 function isPhnomPenh(name) { return /ភ្នំពេញ|phnom\s*penh/i.test(String(name || '')); }
 // Short one-line form, e.g. "ខ្សាច់កណ្ដាល, ខេត្តកណ្ដាល" or "ខណ្ឌដូនពេញ, រាជធានីភ្នំពេញ".
@@ -4409,7 +4419,7 @@ function jobContactListHtml(item, mapUrl = '') {
   const phone = String(specs.contact_phone || item.contact_phone || '').trim();
   const telegram = String(specs.contact_telegram || '').trim().replace(/^@/, '');
   const loc = parseCambodiaLocation(item.location);
-  const place = [loc.village, loc.commune, loc.district, loc.province ? provinceLabel(loc.province) : '', item.address].filter(Boolean).join(', ') || item.location || 'កម្ពុជា';
+  const place = [fullLocationText(item.location), item.address].filter(Boolean).join(', ') || 'កម្ពុជា';
   const rows = [];
   if (phone) rows.push('<li>' + ic('phone', 15) + '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" data-user-content>' + esc(phone) + '</a></li>');
   if (/^[A-Za-z0-9_]{5,32}$/.test(telegram)) rows.push('<li>' + ic('send', 15) + '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" data-user-content>@' + esc(telegram) + '</a></li>');
@@ -5960,7 +5970,7 @@ function renderMyPostFullEditForm(post) {
           </div>
           <input type="hidden" name="location" data-location-value value="${esc(post.location || '')}">
           <input type="hidden" name="province_code" data-location-code="province" value="${esc(post.province_code || '')}"><input type="hidden" name="district_code" data-location-code="district" value="${esc(post.district_code || '')}"><input type="hidden" name="commune_code" data-location-code="commune" value="${esc(post.commune_code || '')}"><input type="hidden" name="village_code" data-location-code="village" value="${esc(post.village_code || '')}">
-          <small class="block mt-1 text-[11px]" style="color:var(--theme-muted)" data-location-summary>${esc(String(post.location || '').split(' · ').join(' › '))}</small>
+          <small class="block mt-1 text-[11px]" style="color:var(--theme-muted)" data-location-summary>${esc(fullLocationText(post.location))}</small>
         </div>
         ${isJob
           ? `<label><span class="label">ចំនួនត្រូវជ្រើសរើស</span><input name="vacancies" class="field mt-1" type="number" min="1" max="999" value="${esc(post.vacancies ?? 1)}"></label>
@@ -6795,7 +6805,7 @@ async function initCambodiaLocationPicker(root, legacyLocation = '', preset = nu
         const village = commune && selects.village?.value ? selected.village : null;
         const names = [selected.province.province_kh, selected.district.district_kh, commune?.commune_kh, village?.village_kh].filter(Boolean);
         if (locationInput) locationInput.value = names.join(' · ');
-        if (summary) summary.textContent = names.join(' › ');
+        if (summary) summary.textContent = fullLocationText(names.join(' · '));
       } else {
         if (locationInput) locationInput.value = '';
         if (summary) summary.textContent = 'សូមជ្រើសរើសរាជធានី/ខេត្ត → ស្រុក/ខណ្ឌ (ឃុំ និងភូមិ មិនចាំបាច់)';
