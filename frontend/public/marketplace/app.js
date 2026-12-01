@@ -4299,28 +4299,49 @@ const STORE_CATEGORY_LABELS = {
 };
 function storeCategoryLabel(category) {
   const key = String(category || '').trim();
-  return STORE_CATEGORY_LABELS[key] || key || 'ផ្សេងៗ';
+  if (!key || /^others?$/i.test(key)) return 'ផ្សេងៗ';
+  return STORE_CATEGORY_LABELS[key] || key;
+}
+// One answer per product, used for the list, the counts and the filter so the numbers always add up.
+const STORE_OTHER_SUB = '__other';
+function storeCategoryOf(product) {
+  const key = String(product?.category || '').trim();
+  return key || 'other';
+}
+function storeSubcategoryOf(product) {
+  const inferred = inferMarketplaceSubcategory(product);
+  if (inferred) return inferred;
+  const raw = String(product?.subcategory || '').trim();
+  if (!raw || /^others?$/i.test(raw)) return STORE_OTHER_SUB;
+  // Saved short keys such as "laptop" map to the matching sub-category name.
+  const key = raw.toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const match = key.length > 2 && getMarketplaceSubcategories(storeCategoryOf(product)).find(option =>
+    [option.slug, option.label_en, option.value].some(text => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '').startsWith(key)));
+  return match ? match.value : raw;
+}
+function storeSubcategoryLabel(value) {
+  return value === STORE_OTHER_SUB ? 'ផ្សេងៗ' : value;
 }
 function storePublicProducts(products = state.currentStoreProducts) {
   return (products || []).filter(product => product && Number(product.stock) > 0);
 }
 function storeCategoryOptions(products = state.currentStoreProducts) {
   const taxonomy = Array.isArray(state.currentStoreCategoryData) ? state.currentStoreCategoryData : [];
-  const keys = taxonomy.length ? taxonomy.map(item => String(item.category || '').trim()).filter(Boolean) : [...new Set(storePublicProducts(products).map(product => String(product.category || '').trim()).filter(Boolean))].sort();
-  return keys.map(key => [key, storeCategoryLabel(key)]);
+  const keys = new Set(taxonomy.map(item => String(item.category || '').trim()).filter(Boolean));
+  storePublicProducts(products).forEach(product => keys.add(storeCategoryOf(product)));
+  return [...keys].map(key => [key, storeCategoryLabel(key)]);
 }
 function storeSubcategoryOptions(category = state.currentStoreCategory, products = state.currentStoreProducts) {
   if (category === 'all') return [];
-  const taxonomy = Array.isArray(state.currentStoreCategoryData) ? state.currentStoreCategoryData : [];
-  const entry = taxonomy.find(item => String(item.category || '') === category);
-  if (entry) return (entry.subcategories || []).map(value => [String(value), String(value)]);
-  const scoped = storePublicProducts(products).filter(product => category === 'all' || String(product.category || '') === category);
-  return [...new Set(scoped.map(product => String(product.subcategory || '').trim()).filter(Boolean))].sort().map(value => [value, value]);
+  const order = getMarketplaceSubcategories(category).map(item => item.value);
+  const rank = value => value === STORE_OTHER_SUB ? 999 : (order.indexOf(value) < 0 ? 500 : order.indexOf(value));
+  const values = [...new Set(storePublicProducts(products).filter(p => storeCategoryOf(p) === category).map(storeSubcategoryOf))];
+  return values.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b)).map(value => [value, storeSubcategoryLabel(value)]);
 }
 function storeProductMatchesFilters(product) {
   if (Number(product.stock) <= 0) return false;
-  if (state.currentStoreCategory !== 'all' && String(product.category || '') !== state.currentStoreCategory) return false;
-  if (state.currentStoreSubcategory !== 'all' && String(product.subcategory || '') !== state.currentStoreSubcategory) return false;
+  if (state.currentStoreCategory !== 'all' && storeCategoryOf(product) !== state.currentStoreCategory) return false;
+  if (state.currentStoreSubcategory !== 'all' && storeSubcategoryOf(product) !== state.currentStoreSubcategory) return false;
   if (state.currentStoreCondition && state.currentStoreCondition !== 'all') {
     const condition = String(product.condition || '').toLowerCase();
     const isNew = condition.includes('new') || condition.includes('ថ្មី');
@@ -4341,7 +4362,7 @@ function storeVisibleProducts() {
   return list;
 }
 function storeProductCount(category, subcategory = 'all') {
-  return storePublicProducts().filter(p => (category === 'all' || String(p.category || '') === category) && (subcategory === 'all' || String(p.subcategory || '') === subcategory)).length;
+  return storePublicProducts().filter(p => (category === 'all' || storeCategoryOf(p) === category) && (subcategory === 'all' || storeSubcategoryOf(p) === subcategory)).length;
 }
 // Store catalogue laid out like a category page: main categories on top, sub-categories and filters on the left.
 function renderStoreCatalogTop() {
