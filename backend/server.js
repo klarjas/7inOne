@@ -831,15 +831,72 @@ async function getSiteBranding({ includeStorage = false } = {}){
     return [slot,{url:fileId?mediaProxyUrl(fileId):normalizeMediaUrl(clean(item.url,2000)),...(includeStorage?{fileId}: {}),link:clean(item.link,2000),enabled:item.enabled!==false,alt:clean(item.alt,120)}];
   }).filter(([,item])=>item?.url))};
 }
+// Home category pictures chosen by Admin (stored on Telegram; only file ids are saved).
+const CATEGORY_IMAGE_KEYS = ['computers','computer_accessories','phones','jobs','vehicles','property','fashion','furniture'];
+async function getCategoryImages({ includeStorage = false } = {}) {
+  if (!supabase) return {};
+  const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();
+  if (error) { console.error('Could not read category images:', error.message); return {}; }
+  const value = data?.value && typeof data.value === 'object' ? data.value : {};
+  const out = {};
+  for (const key of CATEGORY_IMAGE_KEYS) {
+    const item = value[key];
+    const fileId = clean(item?.fileId, 2048);
+    if (fileId) out[key] = includeStorage ? { ...item, url: mediaProxyUrl(fileId, item.mimeType) } : mediaProxyUrl(fileId, item.mimeType);
+  }
+  return out;
+}
+app.post('/api/admin/category-image', authenticate, requireAdmin, upload.single('file'), async (req, res) => {
+  const category = clean(req.body?.category, 40);
+  if (!CATEGORY_IMAGE_KEYS.includes(category)) return fail(res, 400, 'Unknown category.');
+  const invalid = imageUploadError(req.file, 3 * 1024 * 1024);
+  if (invalid) return fail(res, 400, invalid);
+  let uploaded = null;
+  try {
+    uploaded = await uploadToTelegram(req.file);
+    const { data: prior, error: readError } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();
+    if (readError) throw readError;
+    const value = prior?.value && typeof prior.value === 'object' ? { ...prior.value } : {};
+    const oldMessageId = clean(value[category]?.messageId, 40);
+    value[category] = { fileId: uploaded.fileId, messageId: uploaded.messageId, mimeType: req.file.mimetype };
+    const { error } = await supabase.from('site_settings').upsert({ key: 'category_images', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    if (error) throw error;
+    if (oldMessageId && oldMessageId !== String(uploaded.messageId)) await deleteTelegramMessage(oldMessageId);
+    return res.status(201).json({ data: await getCategoryImages() });
+  } catch (error) {
+    if (uploaded?.messageId) await deleteTelegramMessage(uploaded.messageId);
+    console.error('Category image upload failed:', error.message);
+    return fail(res, 500, 'Could not save category image.');
+  }
+});
+app.delete('/api/admin/category-image/:category', authenticate, requireAdmin, async (req, res) => {
+  const category = clean(req.params.category, 40);
+  if (!CATEGORY_IMAGE_KEYS.includes(category)) return fail(res, 400, 'Unknown category.');
+  try {
+    const { data: prior, error: readError } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();
+    if (readError) throw readError;
+    const value = prior?.value && typeof prior.value === 'object' ? { ...prior.value } : {};
+    const oldMessageId = clean(value[category]?.messageId, 40);
+    delete value[category];
+    const { error } = await supabase.from('site_settings').upsert({ key: 'category_images', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    if (error) throw error;
+    if (oldMessageId) await deleteTelegramMessage(oldMessageId);
+    return res.json({ data: await getCategoryImages() });
+  } catch (error) {
+    console.error('Category image delete failed:', error.message);
+    return fail(res, 500, 'Could not remove category image.');
+  }
+});
 app.get('/api/config', async (_req, res) => {
-  const [maintenance,branding,telegramBotUsername] = await Promise.all([
-    getMaintenanceSettings(), getSiteBranding(), getTelegramBotUsername()
+  const [maintenance,branding,telegramBotUsername,categoryImages] = await Promise.all([
+    getMaintenanceSettings(), getSiteBranding(), getTelegramBotUsername(), getCategoryImages()
   ]);
   res.set('Cache-Control', 'no-store');
   res.json({
     supabaseUrl: supabaseUrl || process.env.NEXT_PUBLIC_SUPABASE_URL || null,
     supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || null,
     telegramBotUsername,
+    categoryImages,
     ...maintenance,
     ...branding
   });
