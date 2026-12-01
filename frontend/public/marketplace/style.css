@@ -10637,3 +10637,11 @@ html body #view-store #storeSubcategoryFilters .store-cat-link.active,
 html body #view-product .rv-section .rv-chip.active{font-weight:500!important}
 html[data-theme] body #view-category .condition-segment .store-filter-radio:has(input:checked),
 html[data-theme] body #view-store .store-cat-segment button.active{font-weight:500!important}
+
+/* Theme switch: icon only, like the other header icons */
+html body .hd .theme-toggle,html body #themeToggleBtn.theme-toggle{display:inline-grid!important;place-items:center;width:40px!important;min-width:40px!important;height:40px;min-height:40px;padding:0!important;border:0!important;border-radius:999px;background:transparent!important;color:var(--theme-text)!important;box-shadow:none!important;transform:none!important}
+html body #themeToggleBtn.theme-toggle:hover{background:var(--theme-surface-raised)!important;color:var(--theme-accent)!important}
+html body #themeToggleBtn .theme-toggle-label{display:none!important}
+/* Home categories: 8 tiles fill the row on desktop */
+@media(min-width:1024px){html body #view-home .home-categories-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(min-width:1024px){html body #view-home .home-categories-grid .home-category-cell:last-child{border-right:0}}

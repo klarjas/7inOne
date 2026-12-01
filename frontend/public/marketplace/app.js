@@ -817,7 +817,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Style 25% Off": { km: "បញ្ចុះតម្លៃ ២៥% លើម៉ូដ", en: "Style 25% Off", 'zh-CN': "时尚商品优惠 25%" },
   "Delivery & Coupons": { km: "ការដឹកជញ្ជូន និងគូប៉ុង", en: "Delivery & Coupons", 'zh-CN': "配送与优惠券" },
   "Special Offers": { km: "ការផ្តល់ជូនពិសេស", en: "Special Offers", 'zh-CN': "特别优惠" },
-  "CATEGORIES": { km: "ប្រភេទទំនិញ", en: "CATEGORIES", 'zh-CN': "商品分类" },
+  "CATEGORIES": { km: "ប្រភេទ", en: "Categories", 'zh-CN': "分类" },
   "Home": { km: "ទំព័រដើម", en: "Home", 'zh-CN': "首页" },
   "Category": { km: "ប្រភេទ", en: "Category", 'zh-CN': "分类" },
   "IT & Technology": { km: "បច្ចេកវិទ្យាព័ត៌មាន និងបច្ចេកវិទ្យា", en: "IT & Technology", 'zh-CN': "信息技术与科技" },
@@ -5961,9 +5961,12 @@ async function loadMarketplaceSidebarCategoryCounts() {
 function renderHomeTaxonomyTiles() {
   const root = document.querySelector('.home-categories-grid');
   if (!root) return;
+  // Same order as the category page; "ការងារ" (jobs) sits after phones and opens the job listings.
+  const jobsCell = '<button type="button" class="home-category-cell" data-home-jobs><span class="home-category-image">' + ic('briefcase', 24) + '</span><span class="home-category-name">ការងារ</span></button>';
   root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).map(([category, meta]) =>
     '<button type="button" class="home-category-cell" data-home-category data-category="' + esc(category) + '">' +
-    '<span class="home-category-image">' + (meta.icon || '▦') + '</span><span class="home-category-name">' + esc(meta.label_km || meta.title) + '</span></button>'
+    '<span class="home-category-image">' + (meta.icon || '▦') + '</span><span class="home-category-name">' + esc(meta.label_km || meta.title) + '</span></button>' +
+    (category === 'phones' ? jobsCell : '')
   ).join('');
 }
 const PRODUCT_SPEC_FIELDS = {
@@ -8674,6 +8677,7 @@ function bindEvents() {
   const homeBack = e.target.closest('[data-category-home]');
   if (homeBack) { leaveCategoryPage(); return; }
   if (e.target.closest('[data-category-jobs]')) { leaveCategoryPage(); setListingType('job'); return; }
+  if (e.target.closest('[data-home-jobs]')) { setListingType('job'); setTimeout(() => document.querySelector('#productGrid, #emptyHome')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); return; }
   if (e.target.closest('[data-category-unsorted]')) {
     if (state.activeSubcategory !== 'all') openCategoryPage(state.activeCategory, 'all');
     state.categoryUnsortedOnly = !state.categoryUnsortedOnly; state.activeDetailType = 'all'; renderProducts(); return;
