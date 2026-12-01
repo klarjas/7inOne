@@ -152,10 +152,9 @@ export function registerMyPostsRoutes(app, {
           if (req.body.location !== undefined) patch.location = text(req.body.location,100);
           if (req.body.youtube_video_url !== undefined) { const videoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url); if (videoUrl === false) return fail(res,400,'YouTube Video Link មិនត្រឹមត្រូវទេ។'); patch.youtube_video_url = videoUrl; }
           if (req.body.price !== undefined) patch.price = Number(req.body.price);
-          if (req.body.stock !== undefined) patch.stock = Number(req.body.stock);
+          if (req.body.stock !== undefined) patch.stock = (req.body.stock === false || req.body.stock === 'out_of_stock' || !(Number(req.body.stock) > 0 || req.body.stock === true || req.body.stock === 'in_stock')) ? 0 : 1;
           if (patch.title !== undefined && patch.title.length < 2) return fail(res,400,'ចំណងជើងត្រូវមានយ៉ាងតិច ២ តួអក្សរ។');
           if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res,400,'តម្លៃមិនត្រឹមត្រូវ។');
-          if (patch.stock !== undefined && (!Number.isInteger(patch.stock) || patch.stock < 0)) return fail(res,400,'ស្តុកមិនត្រឹមត្រូវ។');
           if (!Object.keys(patch).length) return fail(res,400,'មិនមានព័ត៌មានត្រូវកែទេ។');
           patch.updated_at = nowIso();
           const { error:updateError } = await supabase.from('products').update(patch).eq('id',id).eq('vendor_id',vendor.id);

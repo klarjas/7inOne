@@ -158,7 +158,7 @@ export default function DashboardPage() {
     const option_value=prompt(tx("Variant value (e.g. 16GB RAM / 1TB SSD)"),'');if(!option_value)return;
     const sku=prompt(tx("SKU (optional)"),'')||'';
     const price=prompt(tx("Retail price (USD)"),'');if(price===null)return;
-    const stock=prompt(tx("Stock quantity"),'0');if(stock===null)return;
+    const stock=prompt(tx("Stock quantity"),'1');if(stock===null)return;
     setBusy(true);try{await api('/api/admin/supplier-products/'+row.id+'/variants',{method:'POST',body:JSON.stringify({option_name,option_value,sku,price:Number(price),stock:Number(stock),attributes:{}})});setMessage(tx('បានបន្ថែម Storage Variant។'));await refresh();}
     catch(error){setMessage(error instanceof Error?error.message:tx('Could not add variant'));}finally{setBusy(false);}
   }
