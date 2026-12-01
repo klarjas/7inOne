@@ -2314,6 +2314,15 @@ function productGiftIcon(giftName = '') {
   return 'package';
 }
 
+/* Right side of the specifications card: free gifts first; the upgrade panel
+   only when it has real data (its 'no data yet' notice gives way to gifts). */
+function renderProductSpecSidePanel(product = {}, gifts = []) {
+  const giftCard = renderProductGiftCard(gifts);
+  if (!giftCard) return renderProductUpgradePanel(product);
+  const upgrade = renderProductUpgradePanel(product);
+  const upgradeHasData = upgrade && !upgrade.includes('upgrade-data-empty');
+  return `<aside class="product-spec-side">${giftCard}${upgradeHasData ? upgrade : ''}</aside>`;
+}
 function renderProductGiftCard(gifts = []) {
   if (!Array.isArray(gifts) || !gifts.length) return '';
   const expandedGifts = gifts.flatMap(gift => {
@@ -3844,8 +3853,6 @@ function renderProductDetail(options = {}) {
             <button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
             <button type="button" class="product-chat-primary" data-product-action="chat">${ic('chat', 18)} ឆាតជាមួយអ្នកលក់</button>
           </div>
-          ${shortCaptionContent.narrative ? `<p class="product-short-summary-text">${esc(shortCaptionContent.narrative)}</p>` : ''}
-           ${renderProductGiftCard(detailContent.freeGifts)}
           ${detailContent.promotions.length ? `<div class="product-short-caption-offers" aria-label="ប្រូម៉ូសិន">
             ${detailContent.promotions.map(offer => `<div class="product-short-offer"><span class="product-short-offer-label">${ic('tag', 13)} ប្រូម៉ូសិន</span><span>${esc(offer)}</span></div>`).join('')}
           </div>` : ''}
@@ -3877,7 +3884,7 @@ function renderProductDetail(options = {}) {
                   ${productDetailSpecEntries(p).map(([key,value])=>`<p><strong>${esc(key)} :</strong> ${esc(value)}</p>`).join('') || '<p class="product-spec-empty">មិនទាន់មានទិន្នន័យបច្ចេកទេសដែលបានបញ្ជាក់ទេ។</p>'}
                 </div>
               </div>
-              ${renderProductUpgradePanel(p)}
+              ${renderProductSpecSidePanel(p, detailContent.freeGifts)}
             </div>
           </section>
           <section class="product-description-copy">
