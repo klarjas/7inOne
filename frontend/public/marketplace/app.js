@@ -6583,7 +6583,7 @@ function renderSellerChatInbox() {
     const img = avatarUrl
       ? `<img src="${esc(avatarUrl)}" alt="${esc(displayName)}" class="h-11 w-11 shrink-0 rounded-full object-cover">`
       : `<span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-400">${ic(otherIsShop ? 'store' : 'user', 20)}</span>`;
-    return `<button type="button" data-unified-chat="${esc(chat.id)}" class="seller-chat-inbox-item ${Number(chat.unread_count) > 0 ? 'unread' : ''}">${img}<span class="min-w-0 flex-1"><b class="block truncate">${esc(displayName)}</b><small class="block truncate text-slate-400">${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</small></span>${Number(chat.unread_count) > 0 ? `<span class="rounded-full theme-accent-strong-bg px-2 py-0.5 text-[10px] font-bold text-white">${Number(chat.unread_count)}</span>` : ''}</button>`;
+    return `<button type="button" data-unified-chat="${esc(chat.id)}" class="seller-chat-inbox-item ${Number(chat.unread_count) > 0 ? 'unread' : ''} ${String(chat.id) === String(state.chatConversationId || '') ? 'active' : ''}">${img}<span class="min-w-0 flex-1"><b class="block truncate">${esc(displayName)}</b><small class="block truncate text-slate-400">${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</small></span>${Number(chat.unread_count) > 0 ? `<span class="rounded-full theme-accent-strong-bg px-2 py-0.5 text-[10px] font-bold text-white">${Number(chat.unread_count)}</span>` : ''}</button>`;
   }).join('') || '<p class="py-8 text-center text-xs text-slate-400">មិនទាន់មានសន្ទនាទេ។</p>';
 }
 
@@ -6640,6 +6640,7 @@ async function loadSellerChatConversation(scrollToBottom = false) {
 async function openSellerChat(conversationId, mode, draftProduct = null) {
   state.chatConversationId = conversationId;
   state.chatDraftProduct = draftProduct || null;
+  renderSellerChatInbox();
   renderSellerChatDraftProduct();
   if (mode) state.chatMode = mode;
 
@@ -8522,6 +8523,7 @@ function bindEvents() {
     state.chatConversationId = null;
     state.chatDraftProduct = null;
     renderSellerChatDraftProduct();
+    renderSellerChatInbox();
   });
   $('sellerChatProductBanner')?.addEventListener('click', (e) => {
     if (e.target.closest('[data-dismiss-draft-product]')) {
