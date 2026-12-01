@@ -1234,6 +1234,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សូមប្រើ JPG / PNG / WEBP មិនលើស 3MB។": { 'zh-CN': "请使用不超过 3MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 3MB." },
   "មិនអាចប្តូររូបបានទេ។": { 'zh-CN': "无法更换图片。", en: "Could not change the picture." },
   "មិនអាចដករូបបានទេ។": { 'zh-CN': "无法移除图片。", en: "Could not remove the picture." },
+  "ប្តូររូប banner": { 'zh-CN': "更换横幅图片", en: "Change banner" },
+  "បានប្តូររូប banner": { 'zh-CN': "横幅已更新", en: "Banner updated" },
+  "សូមប្រើ JPG / PNG / WEBP មិនលើស 8MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 8MB." },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -6300,6 +6303,34 @@ function renderHomeTaxonomyTiles() {
     (category === 'phones' ? jobsCell : '')
   ).join('');
 }
+// Admin: change / remove the banner that is showing now (one slot at a time).
+function activeHeroSlot() {
+  const slides = Array.from(document.querySelectorAll('#homeTopCarousel .home-hero-slide'));
+  return Math.max(0, slides.findIndex(slide => slide.classList.contains('is-active')));
+}
+async function uploadHeroImage(slot, file) {
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 8MB។', 'error'); return; }
+  const form = new FormData();
+  form.append('slot', String(slot));
+  form.append('file', file);
+  try {
+    const res = await api('/api/admin/hero-image', { method: 'POST', body: form });
+    applySiteBranding(res.data || {});
+    syncHomeHeroImagesFromProducts();
+    toast('បានប្តូររូប banner');
+  } catch (error) { toast(error.message || 'មិនអាចប្តូររូបបានទេ។', 'error'); }
+}
+async function removeHeroImage(slot) {
+  try {
+    const res = await api('/api/admin/hero-image/' + slot, { method: 'DELETE' });
+    applySiteBranding({ ...(res.data || {}), heroImages: res.data?.heroImages || [] });
+    const img = document.querySelectorAll('#homeTopCarousel .home-hero-slide img')[slot];
+    if (img) img.src = './banner-placeholder-' + (slot + 1) + '.svg';
+    syncHomeHeroImagesFromProducts();
+    toast('បានដករូបចេញ');
+  } catch (error) { toast(error.message || 'មិនអាចដករូបបានទេ។', 'error'); }
+}
 async function uploadCategoryImage(category, file) {
   if (!file) return;
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 3MB។', 'error'); return; }
@@ -9151,6 +9182,14 @@ function bindEvents() {
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');
   if (homeLanding) { leaveCategoryPage(); return; }
+  if (e.target.closest('[data-hero-image-edit]')) {
+    const slot = activeHeroSlot();
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp';
+    input.addEventListener('change', () => uploadHeroImage(slot, input.files?.[0]), { once: true });
+    input.click(); return;
+  }
+  if (e.target.closest('[data-hero-image-remove]')) { void removeHeroImage(activeHeroSlot()); return; }
   const catImageEdit = e.target.closest('[data-category-image-edit]');
   if (catImageEdit) {
     const input = document.createElement('input');
