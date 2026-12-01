@@ -11215,3 +11215,12 @@ html body #view-product .job-main .job-similar-list{display:grid;grid-template-c
 html body #view-product .job-main .job-similar-row{border-top:1px solid var(--theme-border);padding:10px 2px}
 html body #view-product .job-main .job-similar-row:nth-child(-n+2){border-top:0}
 @media(max-width:700px){html body #view-product .job-main .job-similar-list{grid-template-columns:1fr}html body #view-product .job-main .job-similar-row:nth-child(2){border-top:1px solid var(--theme-border)}}
+/* Key facts sit inside the main card, right of the description */
+html body #view-product .job-main-body{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+html body #view-product .job-main-body.has-facts{grid-template-columns:minmax(0,1fr) 230px}
+html body #view-product .job-main-text{min-width:0}
+html body #view-product .job-main-facts{padding-left:24px;border-left:1px solid var(--theme-border)}
+html body #view-product .job-main-facts h3{margin:0 0 4px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .job-main-facts .job-facts-list>div{padding:8px 0}
+html body #view-product .job-main-facts dt{color:var(--theme-muted);font-size:12.5px}
+@media(max-width:900px){html body #view-product .job-main-body.has-facts{grid-template-columns:1fr}html body #view-product .job-main-facts{padding:16px 0 0;border-left:0;border-top:1px solid var(--theme-border)}}
