@@ -1115,6 +1115,12 @@
             <select class="field" id="productStock"><option value="1" selected>មានស្តុក</option><option value="0">អស់ស្តុក</option></select>
           </label>
           <label><span class="label">ចំនួនស្តុក (មិនបាច់បំពេញក៏បាន)</span><input class="field" id="productStockQuantity" type="number" min="0" step="1" inputmode="numeric" placeholder="មិនកំណត់" /></label>
+          <div class="sm:col-span-2 product-tag-field">
+            <div class="product-tag-head"><span class="label">ស្លាក (Tag) — ជួយអតិថិជនស្វែងរកឃើញ</span><small id="productTagCount">0/10</small></div>
+            <div class="product-tag-box"><div id="productTagChosen" class="tag-list" hidden></div><input id="productTagInput" class="product-tag-input" maxlength="30" autocomplete="off" placeholder="វាយស្លាក ហើយចុច Enter" aria-label="បន្ថែមស្លាក"></div>
+            <small class="product-tag-hint">ជ្រើសពីស្លាកដែលគេតែងស្វែងរក៖</small>
+            <div id="productTagSuggest" class="tag-list"></div>
+          </div>
           <label class="sm:col-span-2">
             <span class="label">ការពិពណ៌នាសង្ខេប (បង្ហាញលើកាតទំនិញ) *</span>
             <textarea class="field min-h-[72px] product-short-desc-field" id="productShortDesc" rows="3" wrap="off" placeholder="សរសេរមួយបន្ទាត់ម្តងៗ (អតិបរមា ៣ បន្ទាត់)..." required></textarea>
