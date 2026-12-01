@@ -10734,3 +10734,38 @@ html body #view-product .job-side .detail-bottom-actions{margin:0}
   html body #view-product .job-hero-logo{width:60px;height:60px;border-radius:14px}
   html body #view-product .job-hero-title{font-size:20px}
 }
+
+/* ===== Jobs page (category layout, list results) ===== */
+html body #view-category.is-jobs-page .amazon-filter-sidebar .store-filter-group:has([data-condition-filter]),
+html body #view-category.is-jobs-page .amazon-filter-sidebar .store-filter-group:has([data-sort-value]),
+html body #view-category.is-jobs-page #clearCategoryFilters,
+html body #view-category.is-jobs-page .category-view-toggle{display:none!important}
+html body #view-category.is-jobs-page #specificationFilterGroup > h3{display:none}
+html body #view-category.is-jobs-page .job-filter .tag-list{display:flex!important;flex-wrap:wrap;gap:6px}
+html body #view-category.is-jobs-page .job-filter .tag-chip{width:auto!important}
+html body #view-category.is-jobs-page .job-salary-input,html body #view-category.is-jobs-page [data-jobs-province]{width:100%;height:40px;padding:0 10px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface);color:var(--theme-heading)}
+html body #productGrid.is-job-list{display:flex!important;flex-direction:column;gap:12px}
+html body #productGrid.is-job-list .job-list-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;padding:18px;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-surface);transition:border-color .15s,box-shadow .15s}
+html body #productGrid.is-job-list .job-list-row:hover{border-color:color-mix(in srgb,var(--theme-accent) 35%,var(--theme-border));box-shadow:0 6px 18px rgba(15,23,42,.06)}
+html body #productGrid.is-job-list .job-list-open{position:absolute;inset:0;z-index:1;border:0;background:transparent;cursor:pointer}
+html body #productGrid.is-job-list .job-list-logo{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #productGrid.is-job-list .job-list-logo img{width:100%;height:100%;object-fit:cover}
+html body #productGrid.is-job-list .job-list-main{min-width:0}
+html body #productGrid.is-job-list .job-list-main h3{margin:0;overflow:hidden;color:var(--theme-heading);font-size:16px;font-weight:600;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+html body #productGrid.is-job-list .job-list-caption{margin:4px 0 0;overflow:hidden;color:var(--theme-text);font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html body #productGrid.is-job-list .job-list-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;color:var(--theme-muted);font-size:12px}
+html body #productGrid.is-job-list .job-list-meta span{display:inline-flex;align-items:center;gap:4px}
+html body #productGrid.is-job-list .job-list-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+html body #productGrid.is-job-list .job-list-tags span{padding:2px 9px;border-radius:999px;background:var(--theme-surface-raised);color:var(--theme-text);font-size:11.5px}
+html body #productGrid.is-job-list .job-list-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+html body #productGrid.is-job-list .job-list-side strong{color:var(--theme-product-price,var(--theme-accent));font-size:15px;font-weight:600;white-space:nowrap}
+html body #productGrid.is-job-list .job-list-save{position:relative;z-index:2;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface);color:var(--theme-muted);cursor:pointer}
+html body #productGrid.is-job-list .job-list-save.is-saved,html body #productGrid.is-job-list .job-list-save.saved{color:#e11d48}
+html body #productGrid.is-job-list .job-list-save.is-saved svg,html body #productGrid.is-job-list .job-list-save.saved svg{fill:currentColor}
+@media(max-width:640px){
+  html body #productGrid.is-job-list .job-list-row{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px}
+  html body #productGrid.is-job-list .job-list-side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between}
+  html body #productGrid.is-job-list .job-list-logo{width:46px;height:46px}
+}
+html body input[type=number]::-webkit-inner-spin-button,html body input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+html body input[type=number]{-moz-appearance:textfield;appearance:textfield}

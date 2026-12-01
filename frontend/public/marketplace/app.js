@@ -1190,6 +1190,14 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ខណ្ឌ": { 'zh-CN': "区", en: "District" },
   "សង្កាត់": { 'zh-CN': "分区", en: "Commune" },
   "អាសយដ្ឋាន": { 'zh-CN': "地址", en: "Address" },
+  // Jobs page
+  "ប្រាក់ខែចាប់ពី ($)": { 'zh-CN': "薪资起 ($)", en: "Salary from ($)" },
+  "ទីតាំង (រាជធានី/ខេត្ត)": { 'zh-CN': "地点（省）", en: "Location (province)" },
+  "តាមកិច្ចសន្យា": { 'zh-CN': "合同", en: "Contract" },
+  "កម្មសិក្សា": { 'zh-CN': "实习", en: "Internship" },
+  "បណ្តោះអាសន្ន": { 'zh-CN': "临时", en: "Temporary" },
+  "ឧ. 300": { 'zh-CN': "例如 300", en: "e.g. 300" },
+  "ទម្រង់ការងារ": { 'zh-CN': "工作形式", en: "Employment type" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1375,6 +1383,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^(\d[\d,]*) ការងារ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'job' : 'jobs'}` : `${m[1]} 个职位`],
   [/^ត្រូវការ (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^\$([\d,]+) \/ (ម៉ោង|ថ្ងៃ|ខែ)$/, (m, l) => '$' + m[1] + ' / ' + (l === 'en' ? ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month'})[m[2]] : ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月'})[m[2]])],
   [/^\$([\d,]+) - \$([\d,]+)( \/ (ម៉ោង|ថ្ងៃ|ខែ))?$/, (m, l) => '$' + m[1] + ' - $' + m[2] + (m[4] ? (l === 'en' ? ' / ' + ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month'})[m[4]] : ' / ' + ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月'})[m[4]]) : '')],
@@ -2063,6 +2072,7 @@ function restoreCategoryLayoutToHome() {
 function showView(name, options = {}) {
   const leavingCategoryPage = name === 'home' && document.querySelector('.view.active')?.id === 'view-category';
   if (leavingCategoryPage) {
+    state.jobsPage = null; $('view-category')?.classList.remove('is-jobs-page');
     restoreCategoryLayoutToHome();
     setListingType('all');
   }
@@ -2095,7 +2105,7 @@ function showView(name, options = {}) {
   });
   document.documentElement.dataset.initialView = name;
   const routeHash = name === 'category'
-    ? categoryRoute(state.activeCategory, state.activeSubcategory)
+    ? (state.jobsPage ? jobsRoute() : categoryRoute(state.activeCategory, state.activeSubcategory))
     : name === 'product'
     ? (state.currentProduct?.listing_type && ['job', 'real_estate'].includes(state.currentProduct.listing_type)
       ? 'product/' + encodeURIComponent(state.currentProduct.listing_type) + '/' + encodeURIComponent(state.currentProduct.id)
@@ -3152,6 +3162,7 @@ function removeCategoryFilter(button) {
 
 function renderProducts() {
   const list = state.products.filter((item) => {
+    if (state.jobsPage) return jobMatchesFilters(item);
     if (item.listing_type === 'product' && state.activeCondition !== 'all') {
       const condition = String(item.condition || '').toLowerCase();
       const isNew = condition.includes('new') || condition.includes('ថ្មី');
@@ -3202,7 +3213,7 @@ function renderProducts() {
   // Category pages show the results in pages of CATEGORY_PAGE_SIZE with a "show more" button.
   const inCategoryView = document.querySelector('.view.active')?.id === 'view-category';
   // New filters/sort/route start again at the first 20.
-  const filterSignature = [state.productsWantedKey, inCategoryView, Boolean(state.categoryUnsortedOnly), state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
+  const filterSignature = [state.productsWantedKey, inCategoryView, JSON.stringify(state.jobsPage || null), Boolean(state.categoryUnsortedOnly), state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
   if (filterSignature !== state.productFilterSignature) {
     state.productFilterSignature = filterSignature;
     state.categoryVisibleCount = PRODUCT_PAGE_SIZE;
@@ -3211,8 +3222,9 @@ function renderProducts() {
   state.productListTotal = list.length;
   const moreButton = $('categoryShowMore');
   if (moreButton) moreButton.hidden = true;
-  $('productGrid').classList.toggle('is-list', inCategoryView && state.categoryGridMode === 'list');
-  const productGridHtml = visibleList.map(marketplaceCard).join('');
+  $('productGrid').classList.toggle('is-list', inCategoryView && state.categoryGridMode === 'list' && !state.jobsPage);
+  $('productGrid').classList.toggle('is-job-list', Boolean(state.jobsPage && inCategoryView));
+  const productGridHtml = state.jobsPage && inCategoryView ? visibleList.map(jobListRowHtml).join('') : visibleList.map(marketplaceCard).join('');
   if (productGridHtml !== state.lastProductGridHtml) {
     const previous = state.lastProductGridHtml || '';
     const grid = $('productGrid');
@@ -3228,10 +3240,15 @@ function renderProducts() {
   }
   updateProductGridFooter();
   const categoryCount=$('categoryResultCount');
-  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+(state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
-  updateMarketplaceSubcategoryCounts();
-  renderMarketplaceSubcategoryFilters();
-  renderCategorySpecFilters();
+  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+(state.jobsPage?' ការងារ':state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
+  if (state.jobsPage && inCategoryView) {
+    renderJobsSidebar();
+    if (!document.activeElement?.matches?.('[data-jobs-salary]')) renderJobsFilters();
+  } else {
+    updateMarketplaceSubcategoryCounts();
+    renderMarketplaceSubcategoryFilters();
+    renderCategorySpecFilters();
+  }
   renderCategoryActiveFilters(list.length);
   $('emptyHome').classList.toggle('hidden', list.length > 0);
   $('productGrid').classList.toggle('hidden', list.length === 0);
@@ -3571,6 +3588,106 @@ function renderCategoryNotFound(category, subcategory='') {
  if(error){ error.hidden=false; error.textContent='រកមិនឃើញប្រភេទឬផ្នែករងនេះទេ ('+[category,subcategory].filter(Boolean).join(' / ')+')។ សូមពិនិត្យតំណភ្ជាប់ ឬត្រឡប់ទៅទំព័រដើម។'; }
  void showView('category',{fromHistory:true,preserveScroll:true});
 }
+// Top row of main categories (shared by category pages and the jobs page).
+function mainCategoryChipsHtml(active) {
+  const order = ['computers', 'computer_accessories', 'phones', 'jobs', 'vehicles', 'property', 'fashion', 'furniture'];
+  return order.map(id => {
+    if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category-jobs aria-pressed="' + on + '"><span class="category-subcategory-icon">' + ic('briefcase', 17) + '</span><span>ការងារ</span></button>'; }
+    const m = MARKETPLACE_TAXONOMY[id]; if (!m) return '';
+    const on = id === active;
+    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + (m.icon ? '<span class="category-subcategory-icon">' + m.icon + '</span>' : '') + '<span>' + esc(m.label_km || m.title) + '</span></button>';
+  }).join('');
+}
+
+// ---- Jobs page: category-page layout, results as a list ----------------------
+function jobsRoute(category = state.jobsPage?.category || 'all') {
+  return 'category/jobs' + (category && category !== 'all' ? '/' + encodeURIComponent(category) : '');
+}
+function jobCategoryLabel(id) { return LISTING_TAXONOMY.jobs?.[id]?.label_km || id; }
+const JOB_EMPLOYMENT_LABELS = { full_time: 'ពេញម៉ោង', part_time: 'ក្រៅម៉ោង', contract: 'តាមកិច្ចសន្យា', internship: 'កម្មសិក្សា', temporary: 'បណ្តោះអាសន្ន', freelance: 'Freelance' };
+function openJobsPage(category = 'all', options = {}) {
+  const cat = category && LISTING_TAXONOMY.jobs?.[category] ? category : 'all';
+  const keep = state.jobsPage && options.keepFilters ? state.jobsPage : {};
+  state.jobsPage = { category: cat, employment: keep.employment || 'all', province: keep.province || '', salaryMin: keep.salaryMin || '' };
+  state.categoryUnsortedOnly = false; state.activeSpecFilters = {}; state.activeDetailType = 'all'; state.specPriceMin = ''; state.specPriceMax = ''; state.activeLocation = '';
+  state.activeCondition = 'all'; state.activeCategory = 'all'; state.activeSubcategory = 'all'; state.activeListingType = 'job'; state.searchTerm = '';
+  state.categoryVisibleCount = CATEGORY_PAGE_SIZE;
+  if ($('searchInput')) $('searchInput').value = '';
+  if ($('searchCategory')) $('searchCategory').value = 'all';
+  const root = $('marketplaceCategoryPage'); const mount = $('categoryViewMount');
+  const layout = document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
+  if (root && layout && mount) { mount.append(root, layout); root.hidden = false; layout.hidden = false; }
+  $('view-category')?.classList.add('is-jobs-page');
+  $('view-category')?.classList.toggle('is-subcategory-page', cat !== 'all');
+  root?.querySelector('.category-page-breadcrumb')?.removeAttribute('hidden');
+  const error = $('categoryNotFound'); if (error) error.hidden = true;
+  const crumb = $('categoryPageBreadcrumb'); if (crumb) { crumb.textContent = 'ការងារ'; crumb.removeAttribute('data-category'); crumb.dataset.jobsCrumb = ''; }
+  const crumbSub = $('categoryPageBreadcrumbSub'); if (crumbSub) { crumbSub.textContent = cat === 'all' ? '' : jobCategoryLabel(cat); crumbSub.hidden = cat === 'all'; }
+  const sep = $('categoryPageBreadcrumbSeparator'); if (sep) sep.hidden = cat === 'all';
+  const tiles = $('categorySubcategoryTiles'); if (tiles) { tiles.innerHTML = mainCategoryChipsHtml('jobs'); tiles.hidden = false; }
+  const resultsBar = $('categoryResultsBar'); if (resultsBar) resultsBar.hidden = false;
+  renderJobsSidebar();
+  void showView('category', { fromHistory: true, preserveScroll: options.preserveScroll === true });
+  const route = jobsRoute(cat);
+  if (!options.fromHistory) window.location.hash = route;
+  else if (String(window.location.hash || '').replace(/^#/, '') !== route) history.replaceState(null, '', '#' + route);
+  void loadProducts();
+}
+function jobMatchesFilters(item, ignore = '') {
+  const page = state.jobsPage || {};
+  if (item.listing_type !== 'job') return false;
+  if (ignore !== 'category' && page.category && page.category !== 'all' && String(item.category || '') !== page.category) return false;
+  if (ignore !== 'employment' && page.employment && page.employment !== 'all' && String(item.employment_type || '') !== page.employment) return false;
+  if (ignore !== 'province' && page.province && parseCambodiaLocation(item.location).province !== page.province) return false;
+  if (page.salaryMin !== '' && page.salaryMin != null && Number(item.salary_max || item.salary_min || 0) < Number(page.salaryMin)) return false;
+  return true;
+}
+function renderJobsSidebar() {
+  const sub = $('categorySubFilter');
+  if (!sub || !state.jobsPage) return;
+  const jobs = state.products.filter(item => item.listing_type === 'job');
+  const page = state.jobsPage;
+  const inScope = jobs.filter(item => jobMatchesFilters(item, 'category'));
+  const count = id => inScope.filter(item => id === 'all' || String(item.category || '') === id).length;
+  sub.innerHTML = '<h3>ប្រភេទការងារ</h3>' + [['all', 'ទាំងអស់'], ...Object.keys(LISTING_TAXONOMY.jobs || {}).map(id => [id, jobCategoryLabel(id)])].map(([id, label]) => {
+    const n = count(id), on = page.category === id;
+    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || id === 'all' ? '' : ' is-empty') + '" data-jobs-category="' + esc(id) + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
+  }).join('');
+  sub.hidden = false;
+}
+function renderJobsFilters() {
+  const root = $('specificationFilters'), group = $('specificationFilterGroup');
+  if (!root || !group || !state.jobsPage) return;
+  const page = state.jobsPage;
+  const jobs = state.products.filter(item => item.listing_type === 'job');
+  const empScope = jobs.filter(item => jobMatchesFilters(item, 'employment'));
+  const empKeys = [...new Set(jobs.map(item => String(item.employment_type || '')).filter(Boolean))];
+  const provScope = jobs.filter(item => jobMatchesFilters(item, 'province'));
+  const provinces = [...new Set(jobs.map(item => parseCambodiaLocation(item.location).province).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'km'));
+  const employment = empKeys.length ? '<div class="spec-filter-field job-filter"><b>ទម្រង់ការងារ</b><div class="tag-list">' + [['all', 'ទាំងអស់'], ...empKeys.map(k => [k, JOB_EMPLOYMENT_LABELS[k] || k])].map(([k, label]) => '<button type="button" class="tag-chip' + (page.employment === k ? ' is-active' : '') + '" data-jobs-employment="' + esc(k) + '">' + esc(label) + ' <small>' + (k === 'all' ? empScope.length : empScope.filter(i => i.employment_type === k).length) + '</small></button>').join('') + '</div></div>' : '';
+  const salary = '<div class="spec-filter-field job-filter"><b>ប្រាក់ខែចាប់ពី ($)</b><div><input type="number" min="0" step="10" class="job-salary-input" data-jobs-salary placeholder="ឧ. 300" value="' + esc(page.salaryMin || '') + '"></div></div>';
+  const province = provinces.length > 1 || page.province ? '<div class="spec-filter-field job-filter"><b>ទីតាំង (រាជធានី/ខេត្ត)</b><div><select data-jobs-province><option value="">គ្រប់ទីតាំង</option>' + provinces.map(p => '<option value="' + esc(p) + '"' + (p === page.province ? ' selected' : '') + '>' + esc(provinceLabel(p)) + ' (' + provScope.filter(i => parseCambodiaLocation(i.location).province === p).length + ')</option>').join('') + '</select></div></div>' : '';
+  root.innerHTML = employment + salary + province;
+  group.hidden = false;
+}
+function jobListRowHtml(job) {
+  const logo = job.image_url ? '<img src="' + esc(job.image_url) + '" alt="" loading="lazy">' : ic('briefcase', 22);
+  const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
+  const tags = [JOB_EMPLOYMENT_LABELS[job.employment_type], job.category ? jobCategoryLabel(job.category) : '', job.subcategory].filter(Boolean);
+  const saved = isItemSaved('job', job.id);
+  return '<article class="job-list-row">' +
+    '<button type="button" class="job-list-open" data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job" aria-label="មើល ' + esc(job.title || 'ការងារ') + '"></button>' +
+    '<span class="job-list-logo">' + logo + '</span>' +
+    '<div class="job-list-main"><h3>' + esc(job.title || 'ការងារ') + '</h3>' +
+      (caption ? '<p class="job-list-caption">' + esc(caption) + '</p>' : '') +
+      '<p class="job-list-meta">' + [job.company_name ? ic('briefcase', 12) + ' ' + esc(job.company_name) : '', ic('pin', 12) + ' ' + esc(shortLocation(job.location) || 'កម្ពុជា'), job.created_at ? ic('clock', 12) + ' ' + timeAgoKm(job.created_at) : ''].filter(Boolean).map(x => '<span>' + x + '</span>').join('') + '</p>' +
+      (tags.length ? '<div class="job-list-tags">' + tags.map(t => '<span>' + esc(t) + '</span>').join('') + '</div>' : '') +
+    '</div>' +
+    '<div class="job-list-side"><strong>' + esc(jobSalaryLabel(job)) + '</strong>' +
+      '<button type="button" class="job-list-save' + (saved ? ' is-saved' : '') + '" data-action="save-listing" data-save-type="job" data-save-id="' + esc(job.id) + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'បានរក្សាទុក' : 'រក្សាទុក') + '">' + ic('heart', 17) + '</button></div>' +
+  '</article>';
+}
+
 function renderCategoryPage(category) {
  const root=$('marketplaceCategoryPage');
  if(!root) return;
@@ -3591,18 +3708,7 @@ function renderCategoryPage(category) {
  const crumbSeparator=$('categoryPageBreadcrumbSeparator'); if(crumbSeparator) crumbSeparator.hidden=selected.value==='all';
  
  const tiles=$('categorySubcategoryTiles');
- if(tiles){
-   // Top row: main categories. Sub-categories live in the filter sidebar.
-   const order=['computers','computer_accessories','phones','jobs','vehicles','property','fashion','furniture'];
-   tiles.setAttribute('aria-label','ប្រភេទមេ');
-   tiles.innerHTML=order.map(id=>{
-     if(id==='jobs') return '<button type="button" class="category-subcategory-tile category-main-tile" data-category-jobs><span class="category-subcategory-icon">'+ic('briefcase',17)+'</span><span>ការងារ</span></button>';
-     const m=MARKETPLACE_TAXONOMY[id]; if(!m) return '';
-     const on=id===category;
-     return '<button type="button" class="category-subcategory-tile category-main-tile'+(on?' active':'')+'" data-category="'+esc(id)+'" aria-pressed="'+on+'">'+(m.icon?'<span class="category-subcategory-icon">'+m.icon+'</span>':'')+'<span>'+esc(m.label_km||m.title)+'</span></button>';
-   }).join('');
-   tiles.hidden=false;
- }
+ if(tiles){ tiles.setAttribute('aria-label','ប្រភេទមេ'); tiles.innerHTML=mainCategoryChipsHtml(category); tiles.hidden=false; }
  const subFilter=$('categorySubFilter');
  if(subFilter){
    const items=[{value:'all',label:'ទាំងអស់'},...getMarketplaceSubcategories(category)];
@@ -3627,8 +3733,10 @@ function renderCategoryPage(category) {
  renderMarketplaceSubcategoryFilters();
 }
 function openCategoryPage(category, subcategory='all', options={}) {
+ if(category==='jobs') return openJobsPage(subcategory, options);
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
+ state.jobsPage=null; $('view-category')?.classList.remove('is-jobs-page'); const crumbReset=$('categoryPageBreadcrumb'); if(crumbReset) delete crumbReset.dataset.jobsCrumb;
  state.categoryUnsortedOnly=false; state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
  state.activeCategory=category; state.activeSubcategory=selected.value;
   state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
@@ -8806,6 +8914,14 @@ function bindEvents() {
     else if(document.querySelector('.view.active')?.id==='view-category') leaveCategoryPage();
     else setCategory('all');
   });
+  document.addEventListener('input', (e) => {
+    const salary = e.target.closest?.('[data-jobs-salary]');
+    if (salary && state.jobsPage) { state.jobsPage.salaryMin = salary.value.trim(); clearTimeout(window.jobsSalaryWait); window.jobsSalaryWait = setTimeout(() => renderProducts(), 250); }
+  });
+  document.addEventListener('change', (e) => {
+    const province = e.target.closest?.('[data-jobs-province]');
+    if (province && state.jobsPage) { state.jobsPage.province = province.value; renderProducts(); }
+  });
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');
   if (homeLanding) { leaveCategoryPage(); return; }
@@ -8815,8 +8931,11 @@ function bindEvents() {
   if (homeNav) { openCategoryPage(homeNav.dataset.category); return; }
   const homeBack = e.target.closest('[data-category-home]');
   if (homeBack) { leaveCategoryPage(); return; }
-  if (e.target.closest('[data-category-jobs]')) { leaveCategoryPage(); setListingType('job'); return; }
-  if (e.target.closest('[data-home-jobs]')) { setListingType('job'); setTimeout(() => document.querySelector('#productGrid, #emptyHome')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); return; }
+  if (e.target.closest('[data-category-jobs], [data-home-jobs], [data-jobs-crumb]')) { openJobsPage('all'); return; }
+  const jobsCat = e.target.closest('[data-jobs-category]');
+  if (jobsCat) { openJobsPage(jobsCat.dataset.jobsCategory, { keepFilters: true }); return; }
+  const jobsEmp = e.target.closest('[data-jobs-employment]');
+  if (jobsEmp && state.jobsPage) { state.jobsPage.employment = jobsEmp.dataset.jobsEmployment; renderProducts(); return; }
   if (e.target.closest('[data-category-unsorted]')) {
     if (state.activeSubcategory !== 'all') openCategoryPage(state.activeCategory, 'all');
     state.categoryUnsortedOnly = !state.categoryUnsortedOnly; state.activeDetailType = 'all'; renderProducts(); return;
@@ -9008,6 +9127,12 @@ function bindEvents() {
     try { routeId = routeParts[1] ? decodeURIComponent(routeParts[1]) : ''; } catch {}
 
     const activeView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
+    if (routeName === 'category' && routeId === 'jobs') {
+      let jobCat='all'; try { jobCat=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
+      if (activeView === 'category' && state.jobsPage && state.jobsPage.category === (LISTING_TAXONOMY.jobs?.[jobCat] ? jobCat : 'all')) return;
+      openJobsPage(jobCat, { fromHistory: true, preserveScroll: true });
+      return;
+    }
     if (routeName === 'category') {
       let categorySubroute='all'; try { categorySubroute=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       const resolved=resolveMarketplaceSubcategory(routeId,categorySubroute);
