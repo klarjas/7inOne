@@ -10212,3 +10212,14 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
 #view-product .product-spec-side .product-gift-plus{display:none}
 @media(max-width:560px){#view-product .product-spec-side{padding:2px 0}}
 #view-product .product-spec-side .product-gift-name{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+
+/* Category / date / views sit under the product title, above the product code. */
+#view-product .product-heading-block .product-top-meta--under-title{margin:8px 0 10px}
+/* Gift icon: calm, static, in the theme's red tint (no lime glow, no opening lid). */
+#view-product .product-short-gift-card h3 .product-gift-heading-icon{
+  width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:9px;
+  color:var(--theme-danger,#dc2626);background:color-mix(in srgb,var(--theme-danger,#dc2626) 12%,transparent);filter:none;
+}
+#view-product .product-gift-heading-icon path{stroke-width:1.8}
+#view-product .product-gift-heading-icon .gift-box-lid{animation:none;transform:none}
+#view-product .product-short-gift-card h3{display:flex;align-items:center;gap:10px}

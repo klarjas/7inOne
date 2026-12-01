@@ -3371,9 +3371,9 @@ function renderProductDetailSkeleton() {
           <div class="product-gallery-stage skeleton sk-main-image"></div>
         </div>
         <div class="product-detail-info product-detail-skeleton-info">
-          <div class="product-top-meta">${bar('sk-meta')} ${bar('sk-meta short')}</div>
           <div class="product-heading-block">
             ${bar('sk-title')}${bar('sk-title medium')}
+            <div class="product-top-meta product-top-meta--under-title">${bar('sk-meta')} ${bar('sk-meta short')}</div>
             <div class="product-price-stock-row">${bar('sk-price')} ${bar('sk-stock')}</div>
             <div class="product-detail-skeleton-variant">${bar('sk-variant')}</div>
             ${bar('sk-summary')}${bar('sk-summary short')}
@@ -3831,14 +3831,14 @@ function renderProductDetail(options = {}) {
     <section class="product-hero-grid">
       <div class="product-detail-gallery">${galleryHtml}</div>
       <div class="product-detail-info">
-        <div class="product-top-meta">
-          <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
-          <span class="product-meta-item">${ic('clock', 14)} ${fmtDate(p.created_at)}</span>
-          <span class="product-meta-item" title="ចំនួនអ្នកមើល">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()}</span>
-        </div>
 
         <div class="product-heading-block">
           <h1 class="product-detail-title">${esc(p.title)}</h1>
+          <div class="product-top-meta product-top-meta--under-title">
+            <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
+            <span class="product-meta-item">${ic('clock', 14)} ${fmtDate(p.created_at)}</span>
+            <span class="product-meta-item" title="ចំនួនអ្នកមើល">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()}</span>
+          </div>
           <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
             <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
             <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
