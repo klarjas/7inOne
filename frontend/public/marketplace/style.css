@@ -10605,12 +10605,3 @@ html body .product-tag-box:focus-within{border-color:var(--theme-accent)}
 html body .product-tag-box .tag-list{display:contents}
 html body .product-tag-input{flex:1;min-width:140px;height:30px;padding:0 4px;border:0!important;outline:0;box-shadow:none!important;background:transparent!important;color:var(--theme-heading);font-size:13px}
 html body .product-tag-input::placeholder{color:var(--theme-muted)}
-/* product page */
-html body #view-product .product-tag-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
-html body #view-product .product-tag-row .tag-chip{min-height:26px;padding:2px 10px;background:var(--theme-surface-raised);border-color:transparent;color:var(--theme-text);font-size:12px}
-html body #view-product .product-tag-row .tag-chip:hover{background:var(--theme-accent-soft);color:var(--theme-accent)}
-/* category sidebar */
-html body #view-category .spec-tag-filter .tag-list{gap:6px}
-html body #view-category .spec-tag-filter label{display:none}
-html body #view-category .spec-tag-filter > div.tag-list{display:flex!important;flex-wrap:wrap;gap:6px;grid-template-columns:none}
-html body #view-category .spec-tag-filter .tag-chip{width:auto!important;flex:none}

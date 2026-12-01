@@ -2578,14 +2578,7 @@ function renderCategorySpecFilters() {
     (priceCeil > priceFloor ? '<div class="spec-price-range"><input type="range" data-price-range="min" min="' + priceFloor + '" max="' + priceCeil + '" step="1" value="' + esc(state.specPriceMin || priceFloor) + '" aria-label="តម្លៃតិចបំផុត"><input type="range" data-price-range="max" min="' + priceFloor + '" max="' + priceCeil + '" step="1" value="' + esc(state.specPriceMax || priceCeil) + '" aria-label="តម្លៃច្រើនបំផុត"></div>' : '') + '</div>' : '';
   const locations = [...new Set(products.map(item => String(item.location || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   const locationBlock = locations.length > 1 || state.activeLocation ? '<div class="spec-filter-field spec-location-filter"><b>ទីតាំង</b><div><select data-location-filter><option value="">គ្រប់ទីតាំង</option>' + locations.map(value => '<option value="' + esc(value) + '"' + (state.activeLocation === value ? ' selected' : '') + '>' + esc(value) + '</option>').join('') + '</select></div></div>' : '';
-  // Popular tags among these products (click = filter, click again = clear).
-  const tagCounts = new Map();
-  subcategoryProducts.forEach(item => productTagsOf(item).forEach(tag => { const key = tag.toLowerCase(); const row = tagCounts.get(key) || { tag, count: 0 }; row.count++; tagCounts.set(key, row); }));
-  const topTags = [...tagCounts.values()].sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag)).slice(0, 14);
-  if (state.activeTag && !topTags.some(t => t.tag.toLowerCase() === state.activeTag.toLowerCase())) topTags.unshift({ tag: state.activeTag, count: 0 });
-  const tagBlock = topTags.length ? '<div class="spec-filter-field spec-tag-filter"><b>ស្លាក</b><div class="tag-list">' + topTags.map(t => '<button type="button" class="tag-chip' + (state.activeTag && t.tag.toLowerCase() === state.activeTag.toLowerCase() ? ' is-active' : '') + '" data-tag-filter="' + esc(t.tag) + '">' + esc(t.tag) + ' <small>' + t.count + '</small></button>').join('') + '</div></div>' : '';
-  if (topTags.length) group.hidden = false;
-  root.innerHTML = tagBlock + priceBlock + detailTypeSelect + (sections || '') + locationBlock;
+  root.innerHTML = priceBlock + detailTypeSelect + (sections || '') + locationBlock;
 }
 function verifiedStoreBadge(vendorId, showKhmerLabel = false) {
   const id = String(vendorId || '');
@@ -2930,7 +2923,6 @@ function renderProducts() {
         if (!selected.includes(specFilterValue(item,aliases))) return false;
       }
       if (state.activeLocation && String(item.location || '').trim() !== state.activeLocation) return false;
-      if (state.activeTag && !productTagsOf(item).some(tag => tag.toLowerCase() === state.activeTag.toLowerCase())) return false;
       const price = Number(item.display_price ?? item.price);
       if (state.specPriceMin !== '' && price < Number(state.specPriceMin)) return false;
       if (state.specPriceMax !== '' && price > Number(state.specPriceMax)) return false;
@@ -2959,7 +2951,7 @@ function renderProducts() {
   // Category pages show the results in pages of CATEGORY_PAGE_SIZE with a "show more" button.
   const inCategoryView = document.querySelector('.view.active')?.id === 'view-category';
   // New filters/sort/route start again at the first 20.
-  const filterSignature = [state.productsWantedKey, inCategoryView, state.activeTag || '', state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
+  const filterSignature = [state.productsWantedKey, inCategoryView, state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
   if (filterSignature !== state.productFilterSignature) {
     state.productFilterSignature = filterSignature;
     state.categoryVisibleCount = PRODUCT_PAGE_SIZE;
@@ -3386,7 +3378,7 @@ function renderCategoryPage(category) {
 function openCategoryPage(category, subcategory='all', options={}) {
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
- state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.activeTag=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
+ state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
  state.activeCategory=category; state.activeSubcategory=selected.value;
   state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
  if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
@@ -3598,15 +3590,6 @@ function addProductFormTag(value) {
   if (tags.length >= PRODUCT_TAG_LIMIT) { toast('អាចដាក់ស្លាកបានអតិបរមា ១០។', 'warning'); return; }
   tags.push(tag);
   renderProductTagPicker();
-}
-// Clicking a tag anywhere searches the whole marketplace for it.
-async function searchMarketplaceByTag(tag) {
-  if (!tag) return;
-  if (document.querySelector('.view.active')?.id !== 'view-home') { window.location.hash = 'home'; await showView('home', { fromHistory: true }); }
-  if ($('searchCategory')) $('searchCategory').value = 'all';
-  if ($('searchInput')) $('searchInput').value = tag;
-  $('searchForm')?.requestSubmit();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderProductDetailMarkup(root, markup, options = {}) {
@@ -4112,7 +4095,6 @@ function renderProductDetail(options = {}) {
 
         <div class="product-heading-block">
           <h1 class="product-detail-title">${esc(p.title)}</h1>
-          ${productTagsOf(p).length ? `<div class="product-tag-row" aria-label="ស្លាក">${productTagsOf(p).map(tag => `<button type="button" class="tag-chip" data-search-tag="${esc(tag)}">#${esc(tag)}</button>`).join('')}</div>` : ''}
           <div class="product-id-meta-row">
             <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
               <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
@@ -8618,8 +8600,7 @@ function bindEvents() {
     else if (e.key === 'Backspace' && !e.target.value && state.productFormTags?.length) { state.productFormTags.pop(); renderProductTagPicker(); }
   });
   $('productTagInput')?.addEventListener('blur', e => { if (e.target.value.trim()) { addProductFormTag(e.target.value); e.target.value = ''; } });
-  document.addEventListener('click', e => { const f = e.target.closest('[data-tag-filter]'); if (!f) return; const tag = f.dataset.tagFilter; state.activeTag = state.activeTag && state.activeTag.toLowerCase() === tag.toLowerCase() ? '' : tag; renderProducts(); });
-  document.addEventListener('click', e => { const t = e.target.closest('[data-search-tag]'); if (t) { e.preventDefault(); void searchMarketplaceByTag(t.dataset.searchTag); } });
+
   $('productDetailType').addEventListener('change', () => renderProductSpecFields($('productCategory').value));
   $('jobCategory').addEventListener('change', () => { fillTaxonomySelect($('jobCategory'), $('jobSubcategory'), $('jobDetailType'), LISTING_TAXONOMY.jobs); renderListingSpecFields('job', $('jobCategory').value); });
   $('propertyCategory').addEventListener('change', () => { fillTaxonomySelect($('propertyCategory'), $('propertySubcategory'), $('propertyDetailType'), LISTING_TAXONOMY.properties); renderListingSpecFields('property', $('propertyCategory').value); });
