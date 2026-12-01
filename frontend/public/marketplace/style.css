@@ -10202,3 +10202,41 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
   html body #view-product .product-detail-page .product-detail-gallery{grid-template-columns:minmax(0,1fr)}
   html body #view-product .product-detail-page .product-detail-gallery .product-gallery-thumbs{padding:4px 4px 6px;align-items:center}
 }
+
+/* Free gifts live in the specifications card (right column), one gift per line. */
+#view-product .product-spec-side{display:flex;flex-direction:column;gap:18px;min-width:0;padding:4px 2px}
+#view-product .product-spec-side .product-short-gift-card{margin:0;padding:16px;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface)}
+#view-product .product-spec-side .product-gift-flow{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px}
+#view-product .product-spec-side .product-gift-entry{display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+#view-product .product-spec-side .product-gift-entry::before{content:"";flex:0 0 6px;height:6px;margin-top:8px;border-radius:50%;background:var(--theme-accent)}
+#view-product .product-spec-side .product-gift-plus{display:none}
+@media(max-width:560px){#view-product .product-spec-side{padding:2px 0}}
+#view-product .product-spec-side .product-gift-name{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+
+/* Category / date / views sit under the product title, above the product code. */
+#view-product .product-heading-block .product-top-meta--under-title{margin:8px 0 10px}
+/* Gift icon: calm, static, in the theme's red tint (no lime glow, no opening lid). */
+#view-product .product-short-gift-card h3 .product-gift-heading-icon{
+  width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:9px;
+  color:var(--theme-danger,#dc2626);background:color-mix(in srgb,var(--theme-danger,#dc2626) 12%,transparent);filter:none;
+}
+#view-product .product-gift-heading-icon path{stroke-width:1.8}
+#view-product .product-gift-heading-icon .gift-box-lid{animation:none;transform:none}
+#view-product .product-short-gift-card h3{display:flex;align-items:center;gap:10px}
+/* Product code, then category / date / views on the same line (wraps on narrow screens). */
+#view-product .product-heading-block .product-id-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0 4px}
+#view-product .product-heading-block .product-id-meta-row .product-detail-id,
+#view-product .product-heading-block .product-id-meta-row .product-top-meta{margin:0}
+/* Code + meta line: plain text with dot separators, no boxed chips. */
+html body #view-product .product-heading-block .product-id-meta-row{gap:6px 0;color:var(--theme-muted);font-size:12px}
+html body #view-product .product-heading-block .product-id-meta-row :is(.product-detail-id,.product-category-badge,.product-meta-item){
+  display:inline-flex;align-items:center;gap:5px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+  color:var(--theme-muted);font-size:12px;font-weight:500;
+}
+html body #view-product .product-heading-block .product-id-meta-row .product-detail-id code{padding:0;border:0;background:transparent;color:var(--theme-text);font-size:12px;font-weight:600;letter-spacing:.02em}
+html body #view-product .product-heading-block .product-id-meta-row .product-detail-id button{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--theme-muted)}
+html body #view-product .product-heading-block .product-id-meta-row .product-detail-id button:hover{background:var(--theme-surface-raised);color:var(--theme-heading)}
+html body #view-product .product-heading-block .product-id-meta-row .product-top-meta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 0}
+html body #view-product .product-heading-block .product-id-meta-row .product-category-badge{color:var(--theme-accent)}
+html body #view-product .product-heading-block .product-id-meta-row > * + *::before,
+html body #view-product .product-heading-block .product-id-meta-row .product-top-meta > * + *::before{content:"·";margin:0 10px;color:var(--theme-border-strong,var(--theme-muted));font-weight:700}

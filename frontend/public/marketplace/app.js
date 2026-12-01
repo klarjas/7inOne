@@ -2314,6 +2314,15 @@ function productGiftIcon(giftName = '') {
   return 'package';
 }
 
+/* Right side of the specifications card: free gifts first; the upgrade panel
+   only when it has real data (its 'no data yet' notice gives way to gifts). */
+function renderProductSpecSidePanel(product = {}, gifts = []) {
+  const giftCard = renderProductGiftCard(gifts);
+  if (!giftCard) return renderProductUpgradePanel(product);
+  const upgrade = renderProductUpgradePanel(product);
+  const upgradeHasData = upgrade && !upgrade.includes('upgrade-data-empty');
+  return `<aside class="product-spec-side">${giftCard}${upgradeHasData ? upgrade : ''}</aside>`;
+}
 function renderProductGiftCard(gifts = []) {
   if (!Array.isArray(gifts) || !gifts.length) return '';
   const expandedGifts = gifts.flatMap(gift => {
@@ -3362,9 +3371,9 @@ function renderProductDetailSkeleton() {
           <div class="product-gallery-stage skeleton sk-main-image"></div>
         </div>
         <div class="product-detail-info product-detail-skeleton-info">
-          <div class="product-top-meta">${bar('sk-meta')} ${bar('sk-meta short')}</div>
           <div class="product-heading-block">
             ${bar('sk-title')}${bar('sk-title medium')}
+            <div class="product-top-meta product-top-meta--under-title">${bar('sk-meta')} ${bar('sk-meta short')}</div>
             <div class="product-price-stock-row">${bar('sk-price')} ${bar('sk-stock')}</div>
             <div class="product-detail-skeleton-variant">${bar('sk-variant')}</div>
             ${bar('sk-summary')}${bar('sk-summary short')}
@@ -3822,18 +3831,20 @@ function renderProductDetail(options = {}) {
     <section class="product-hero-grid">
       <div class="product-detail-gallery">${galleryHtml}</div>
       <div class="product-detail-info">
-        <div class="product-top-meta">
-          <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
-          <span class="product-meta-item">${ic('clock', 14)} ${fmtDate(p.created_at)}</span>
-          <span class="product-meta-item" title="ចំនួនអ្នកមើល">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()}</span>
-        </div>
 
         <div class="product-heading-block">
           <h1 class="product-detail-title">${esc(p.title)}</h1>
-          <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
-            <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
-            <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
-            <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard', 13)}</button>
+          <div class="product-id-meta-row">
+            <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
+              <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
+              <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
+              <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard', 13)}</button>
+            </div>
+            <div class="product-top-meta">
+              <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
+              <span class="product-meta-item">${ic('clock', 14)} ${fmtDate(p.created_at)}</span>
+              <span class="product-meta-item" title="ចំនួនអ្នកមើល">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()}</span>
+            </div>
           </div>
           <div class="product-price-stock-row">
             <strong class="product-facts-price">${money(effectivePrice)}</strong>
@@ -3844,8 +3855,6 @@ function renderProductDetail(options = {}) {
             <button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
             <button type="button" class="product-chat-primary" data-product-action="chat">${ic('chat', 18)} ឆាតជាមួយអ្នកលក់</button>
           </div>
-          ${shortCaptionContent.narrative ? `<p class="product-short-summary-text">${esc(shortCaptionContent.narrative)}</p>` : ''}
-           ${renderProductGiftCard(detailContent.freeGifts)}
           ${detailContent.promotions.length ? `<div class="product-short-caption-offers" aria-label="ប្រូម៉ូសិន">
             ${detailContent.promotions.map(offer => `<div class="product-short-offer"><span class="product-short-offer-label">${ic('tag', 13)} ប្រូម៉ូសិន</span><span>${esc(offer)}</span></div>`).join('')}
           </div>` : ''}
@@ -3877,7 +3886,7 @@ function renderProductDetail(options = {}) {
                   ${productDetailSpecEntries(p).map(([key,value])=>`<p><strong>${esc(key)} :</strong> ${esc(value)}</p>`).join('') || '<p class="product-spec-empty">មិនទាន់មានទិន្នន័យបច្ចេកទេសដែលបានបញ្ជាក់ទេ។</p>'}
                 </div>
               </div>
-              ${renderProductUpgradePanel(p)}
+              ${renderProductSpecSidePanel(p, detailContent.freeGifts)}
             </div>
           </section>
           <section class="product-description-copy">
