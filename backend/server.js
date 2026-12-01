@@ -66,6 +66,27 @@ function stockFlag(value) {
   return Number.isFinite(n) && n > 0 ? 1 : 0;
 }
 
+// ---- Original price (discounts) ---------------------------------------------------
+// original_price is optional: kept only when it is higher than the selling price.
+let productOriginalPriceReady = true;
+const isMissingOriginalPrice = error => Boolean(error && /original_price/i.test(error.message || ''));
+function originalPriceFor(value, price) {
+  if (value === undefined) return undefined;
+  const n = Number(value);
+  if (value === null || value === '' || !Number.isFinite(n) || n <= 0) return null;
+  return Number.isFinite(Number(price)) && n > Number(price) ? Math.round(n * 100) / 100 : null;
+}
+// Adds original_price to product rows with a separate query, so lists still work before the migration.
+async function attachOriginalPrices(rows) {
+  const ids = (rows || []).map(row => row?.id).filter(Boolean);
+  if (!productOriginalPriceReady || !ids.length) return rows;
+  const { data, error } = await supabase.from('products').select('id,original_price').in('id', ids);
+  if (error) { if (isMissingOriginalPrice(error)) productOriginalPriceReady = false; return rows; }
+  const byId = new Map((data || []).map(row => [String(row.id), row.original_price]));
+  for (const row of rows) if (row && byId.has(String(row.id))) row.original_price = byId.get(String(row.id));
+  return rows;
+}
+
 // ---- Product tags -------------------------------------------------------------
 // Suggested tags (Khmer is stored; English/Chinese words map to it in search).
 const PRODUCT_TAG_SYNONYMS = [
@@ -1445,6 +1466,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
         if (result.error && productTagsReady && isMissingTagsColumn(result.error)) { productTagsReady = false; result = await runProducts(false); }
         if (result.error && (/renewed_at/i.test(result.error.message || '') || result.error.code === '42703')) result = await runProducts(true);
         if (result.error) throw result.error;
+        await attachOriginalPrices(result.data);
         // Saved sub-category and type (3rd level) for category-page filters.
         const ids = (result.data || []).map(row => row.id).filter(Boolean);
         const detailsResult = ids.length ? await supabase.from('product_listing_details').select('product_id,subcategory,detail_type').in('product_id', ids) : { data: [] };
@@ -1674,6 +1696,33 @@ app.put('/api/products/:id/listing-details', authenticate, async (req, res) => {
   return res.json({data});
 });
 
+// Home page: best sellers (completed order quantity, then views) and biggest discounts.
+let homeHighlightsCache = { at: 0, data: null };
+app.get('/api/products/highlights', async (_req, res) => {
+  try {
+    if (homeHighlightsCache.data && Date.now() - homeHighlightsCache.at < 5 * 60_000) return res.json({ data: homeHighlightsCache.data });
+    const fields = 'id,title,price,stock,view_count,created_at,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status)';
+    const { data: products, error } = await supabase.from('products').select(fields)
+      .eq('status', 'active').gt('stock', 0).not('vendors.status', 'in', '(rejected,suspended,banned,blocked)')
+      .order('view_count', { ascending: false }).limit(400);
+    if (error) throw error;
+    await attachOriginalPrices(products);
+    const ids = (products || []).map(p => p.id);
+    const sold = {};
+    if (ids.length) {
+      const { data: orders } = await supabase.from('order_items').select('product_id,quantity').in('product_id', ids).eq('fulfillment_status', 'completed');
+      for (const item of orders || []) sold[item.product_id] = (sold[item.product_id] || 0) + Number(item.quantity || 1);
+    }
+    const card = p => { const product = publicProduct({ ...p, sold_count: sold[p.id] || 0 }); return { id: product.id, title: product.title, price: product.price, original_price: product.original_price ?? null, sold_count: product.sold_count, image_url: product.product_images?.[0]?.image_url || null, store_name: product.vendors?.store_name || '' }; };
+    const bestSellers = [...(products || [])].sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0) || Number(b.view_count || 0) - Number(a.view_count || 0)).slice(0, 8).map(card);
+    const deals = (products || []).filter(p => Number(p.original_price) > Number(p.price))
+      .sort((a, b) => (1 - b.price / b.original_price) - (1 - a.price / a.original_price)).slice(0, 8).map(card);
+    homeHighlightsCache = { at: Date.now(), data: { best_sellers: bestSellers, deals } };
+    return res.json({ data: homeHighlightsCache.data });
+  } catch (err) {
+    return fail(res, 500, err.message || 'Unable to load highlights');
+  }
+});
 app.get('/api/products', async (req, res) => {
   if (!db(res)) return;
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
@@ -1738,6 +1787,7 @@ app.get('/api/products', async (req, res) => {
     return fail(res, 500, 'Could not load products');
   }
 
+  await attachOriginalPrices(data);
   // Attach category specifications and the lowest active variant price to public product cards.
   const productIds = (data || []).map(row => row.id).filter(Boolean);
   const [listingDetailsResult, variantsResult] = productIds.length ? await Promise.all([
@@ -3000,15 +3050,18 @@ app.post('/api/products', authenticate, async (req, res) => {
   if (youtubeVideoUrl === false) return fail(res, 400, 'YouTube Video Link មិនត្រឹមត្រូវទេ។');
   const row = { vendor_id: vendor.id, title, description, category, price, ...stockFields, location, condition, youtube_video_url:youtubeVideoUrl, status, renewed_at:new Date().toISOString() };
   if (productTagsReady && req.body.tags !== undefined) row.tags = normalizeProductTags(req.body.tags);
+  const originalPrice = originalPriceFor(req.body.original_price, price);
+  if (productOriginalPriceReady && originalPrice !== undefined) row.original_price = originalPrice;
   let { data, error } = await supabase.from('products').insert(row).select().single();
   if (error && row.tags && isMissingTagsColumn(error)) { productTagsReady = false; delete row.tags; ({ data, error } = await supabase.from('products').insert(row).select().single()); }
+  if (error && 'original_price' in row && isMissingOriginalPrice(error)) { productOriginalPriceReady = false; delete row.original_price; ({ data, error } = await supabase.from('products').insert(row).select().single()); }
   if (error) return fail(res, 400, 'Could not create product');
   res.status(201).json({ data });
 });
 app.patch('/api/products/:id', authenticate, async (req, res) => {
   const { data: vendor } = await vendorFor(req.user.id);
   const admin = await isAdmin(req.user.id);
-  const { data: existing } = await supabase.from('products').select('id,vendor_id,status,renewed_at,updated_at,created_at').eq('id', req.params.id).maybeSingle();
+  const { data: existing } = await supabase.from('products').select('id,vendor_id,status,price,renewed_at,updated_at,created_at').eq('id', req.params.id).maybeSingle();
   if (!existing) return fail(res, 404, 'Product not found');
   if (!admin && (!vendor || vendor.status === 'blocked' || vendor.id !== existing.vendor_id)) return fail(res, 403, 'Active store ownership required');
   const patch = {};
@@ -3019,6 +3072,7 @@ app.patch('/api/products/:id', authenticate, async (req, res) => {
   if (req.body.stock !== undefined) patch.stock = stockFlag(req.body.stock);
   if (!applyStockQuantity(patch, req.body)) return fail(res, 400, 'Invalid stock quantity');
   if (productTagsReady && req.body.tags !== undefined) patch.tags = normalizeProductTags(req.body.tags);
+  { const originalPrice = originalPriceFor(req.body.original_price, patch.price ?? existing.price); if (productOriginalPriceReady && originalPrice !== undefined) patch.original_price = originalPrice; }
   if (req.body.youtube_video_url !== undefined) { const videoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url); if (videoUrl === false) return fail(res, 400, 'YouTube Video Link មិនត្រឹមត្រូវទេ។'); patch.youtube_video_url = videoUrl; }
   if (patch.title !== undefined && patch.title.length < 2) return fail(res, 400, 'Invalid title');
   if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res, 400, 'Invalid price');
@@ -3033,6 +3087,7 @@ app.patch('/api/products/:id', authenticate, async (req, res) => {
   patch.updated_at = new Date().toISOString();
   let { data, error } = await supabase.from('products').update(patch).eq('id', existing.id).select().single();
   if (error && patch.tags && isMissingTagsColumn(error)) { productTagsReady = false; delete patch.tags; ({ data, error } = await supabase.from('products').update(patch).eq('id', existing.id).select().single()); }
+  if (error && 'original_price' in patch && isMissingOriginalPrice(error)) { productOriginalPriceReady = false; delete patch.original_price; ({ data, error } = await supabase.from('products').update(patch).eq('id', existing.id).select().single()); }
   if (error) return fail(res, 400, 'Could not update product');
   res.json({ data });
 });

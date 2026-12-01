@@ -221,9 +221,10 @@
         </section>
         <div class="home-below-grid">
           <div class="home-below-main">
-        <nav class="home-quick-links" aria-label="តំណរហ័ស">
-          <button type="button" data-category="all"><span data-nav-icon="heart"></span><b>Favorite Deals</b></button><button type="button" data-category="all"><span data-nav-icon="store"></span><b>Brand Store</b></button><button type="button" data-category="all"><span data-nav-icon="clock"></span><b>Limited Offers</b></button><button type="button" data-category="all"><span data-nav-icon="basket"></span><b>Grocery Mart</b></button><button type="button" data-category="all"><span data-nav-icon="layers"></span><b>By Platform</b></button><button type="button" data-category="all"><span data-nav-icon="percent"></span><b>Style 25% Off</b></button><button type="button" data-category="all"><span data-nav-icon="truck"></span><b>Delivery &amp; Coupons</b></button><button type="button" data-category="all"><span data-nav-icon="star"></span><b>Special Offers</b></button>
-        </nav>
+        <section class="home-highlights" aria-label="លក់ដាច់ និងបញ្ចុះតម្លៃ">
+          <div class="home-hl-block"><div class="home-hl-head"><h2><span data-icon="spark" data-icon-size="15"></span>លក់ដាច់</h2></div><div class="home-hl-items" id="homeBestSellers"></div></div>
+          <div class="home-hl-block"><div class="home-hl-head"><h2><span data-icon="percent" data-icon-size="15"></span>បញ្ចុះតម្លៃ</h2></div><div class="home-hl-items" id="homeDeals"></div></div>
+        </section>
         <section class="home-categories-card" aria-labelledby="homeCategoriesTitle"><h2 id="homeCategoriesTitle">CATEGORIES</h2><div class="home-categories-grid"></div></section>
           </div>
           <section class="home-stores-panel" aria-labelledby="homeStoresTitle">
@@ -1094,6 +1095,7 @@
         <div class="grid gap-3 sm:grid-cols-2">
           <label class="sm:col-span-2"><span class="label">ឈ្មោះទំនិញ *</span><input class="field" id="productTitle" maxlength="90" placeholder="ឧ. iPhone 14 Pro Max 256GB" required /></label>
           <label><span class="label">តម្លៃ (USD) *</span><input class="field" id="productPrice" min="0.01" placeholder="0.00" required step="0.01" type="number" /></label>
+          <label><span class="label">តម្លៃដើម មុនបញ្ចុះ (USD)</span><input class="field" id="productOriginalPrice" min="0" placeholder="មិនចាំបាច់" step="0.01" type="number" aria-label="តម្លៃដើម មុនបញ្ចុះ (USD)" /></label>
           <label><span class="label">ប្រភេទ *</span>
             <select class="field" id="productCategory" required><option value="">ជ្រើសរើសប្រភេទ</option></select>
           </label>
