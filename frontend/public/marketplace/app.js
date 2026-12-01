@@ -47,6 +47,7 @@ const ICON_PATHS = {
   trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
   edit: '<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>',
   checkcircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/>',
+  xcircle: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
   logout: '<path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
   spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2Z"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -133,6 +134,8 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "មានស្តុក": { 'zh-CN': "有货", en: "In stock" },
+  "ឆាត": { 'zh-CN': "聊天", en: "Chat" },
   "កន្ត្រក": { 'zh-CN': "购物车", en: "Cart" },
   "កន្ត្រកទំនិញ": { 'zh-CN': "购物车", en: "Shopping cart" },
   "បញ្ចូលកន្ត្រក": { 'zh-CN': "加入购物车", en: "Add to cart" },
@@ -3807,7 +3810,7 @@ function renderProductDetail(options = {}) {
   const effectivePrice = selectedVariant ? Number(selectedVariant.price) : Number(p.price);
   const effectiveStock = selectedVariant ? Number(selectedVariant.stock) : Number(p.stock || 0);
   const stockKnown = selectedVariant ? selectedVariant.stock !== undefined && selectedVariant.stock !== null : p.stock !== undefined && p.stock !== null;
-  const stockLabel = stockKnown ? (effectiveStock > 0 ? 'មានទំនិញក្នុងស្តុក' : 'អស់ពីស្តុក') : 'អាចសាកសួរបាន';
+  const stockLabel = stockKnown ? (effectiveStock > 0 ? 'មានស្តុក' : 'អស់ស្តុក') : 'អាចសាកសួរបាន';
   const related = state.products.filter((item) => String(item.id) !== String(p.id) && (item.category === p.category || String(item.vendor_id) === String(p.vendor_id))).slice(0, 6);
 
   const galleryHtml = galleryCount
@@ -3862,13 +3865,13 @@ function renderProductDetail(options = {}) {
           </div>
           <div class="product-price-stock-row">
             <strong class="product-facts-price">${money(effectivePrice)}</strong>
-            <span class="product-stock-badge ${stockKnown && effectiveStock <= 0 ? 'is-out' : ''}">${ic(stockKnown && effectiveStock <= 0 ? 'x' : 'checkcircle', 14)} ${stockLabel}</span>
+            <span class="product-stock-badge ${stockKnown && effectiveStock <= 0 ? 'is-out' : ''} ${stockKnown ? '' : 'is-unknown'}">${ic(stockKnown && effectiveStock <= 0 ? 'xcircle' : 'checkcircle', 14)} ${stockLabel}</span>
           </div>
           ${p.variants?.length ? `<section class="product-variant-picker"><b>ជ្រើសរើសជម្រើស</b><div class="product-variant-options">${p.variants.map(variant => `<button type="button" data-product-variant="${esc(variant.id)}" class="${String(selectedVariant?.id) === String(variant.id) ? 'is-selected' : ''}" aria-pressed="${String(selectedVariant?.id) === String(variant.id)}" ${Number(variant.stock) <= 0 ? 'disabled' : ''}><span>${esc(variant.option_value)}</span>${Number(variant.stock) <= 0 ? '<small class="product-variant-stock">អស់ស្តុក</small>' : ''}</button>`).join('')}</div></section>` : ''}
           <div class="product-primary-actions">
             <button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
             <button type="button" class="product-chat-primary product-cart-primary" data-product-action="cart">${ic('cart', 18)} បញ្ចូលកន្ត្រក</button>
-            <button type="button" class="product-chat-primary" data-product-action="chat">${ic('chat', 18)} ឆាតជាមួយអ្នកលក់</button>
+            <button type="button" class="product-chat-primary" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>
           </div>
           ${detailContent.promotions.length ? `<div class="product-short-caption-offers" aria-label="ប្រូម៉ូសិន">
             ${detailContent.promotions.map(offer => `<div class="product-short-offer"><span class="product-short-offer-label">${ic('tag', 13)} ប្រូម៉ូសិន</span><span>${esc(offer)}</span></div>`).join('')}

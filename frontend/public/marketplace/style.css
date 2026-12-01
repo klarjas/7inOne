@@ -10285,3 +10285,36 @@ html body #view-product .product-heading-block .product-id-meta-row .product-top
 /* Checkout button: light (soft tint + accent text), not a heavy solid block. */
 .cart-checkout{border:1px solid color-mix(in srgb,var(--theme-accent) 35%,transparent);background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
 .cart-checkout:hover{filter:none;border-color:var(--theme-accent);background:color-mix(in srgb,var(--theme-accent) 16%,transparent)}
+
+/* Gift list in the spec card: light, like the spec rows beside it (no boxed card, regular weight). */
+html body #view-product .product-spec-side .product-short-gift-card{padding:4px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+html body #view-product .product-spec-side .product-short-gift-card h3{margin:0 0 4px;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .product-spec-side .product-short-gift-card h3 .product-gift-heading-icon{width:20px;height:20px;padding:0;border-radius:0;background:transparent;color:var(--theme-muted)}
+html body #view-product .product-spec-side .product-gift-flow{gap:0;margin-top:6px}
+html body #view-product .product-spec-side .product-gift-entry{width:100%;padding:10px 0;border-bottom:1px solid var(--theme-border);gap:10px}
+html body #view-product .product-spec-side .product-gift-entry:last-child{border-bottom:0}
+html body #view-product .product-spec-side .product-gift-entry::before{flex:0 0 5px;height:5px;margin-top:8px;background:var(--theme-muted);opacity:.7}
+html body #view-product .product-spec-side .product-gift-name{color:var(--theme-text);font-size:13px;font-weight:400;line-height:1.55}
+html body #view-product .product-spec-side .product-short-gift-card h3{display:flex;align-items:center;gap:8px}
+
+/* ===== Product info column: one card, sections split by thin lines (no boxes inside boxes) ===== */
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info :is(.product-seller-card,.product-detail-description,.product-spec-section){
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-seller-card{margin-top:18px;padding:18px 0 0;border-top:1px solid var(--theme-border)}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-detail-description{margin-top:18px;padding:18px 0 0;border-top:1px solid var(--theme-border)}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-spec-section{padding:0;margin:0 0 18px}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-description-copy{padding-top:18px;border-top:1px solid var(--theme-border)}
+/* Save / Report / Share: quiet text buttons instead of three outlined boxes. */
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .detail-bottom-actions button{
+  border:0;background:transparent;box-shadow:none;color:var(--theme-muted);
+}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .detail-bottom-actions button:hover{background:var(--theme-surface-raised);color:var(--theme-heading)}
+
+/* Stock beside the price: icon + text only (no box, no border). */
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 16px;text-align:left}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--theme-success,#16a34a);font-size:13px;font-weight:500}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge svg{display:inline-block;width:17px;height:17px}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge::before{content:none}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge.is-out{color:var(--theme-danger,#dc2626);background:transparent;border:0}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge.is-unknown{color:var(--theme-muted)}
