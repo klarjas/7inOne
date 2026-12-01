@@ -5991,9 +5991,10 @@ function renderMyPostFullEditForm(post) {
              <label><span class="label">អាសយដ្ឋានលម្អិត</span><input name="address" class="field mt-1" maxlength="300" value="${esc(post.address || '')}"></label>`}
         <label><span class="label">លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)</span><input name="contact_phone" class="field mt-1" type="tel" maxlength="40" inputmode="tel" placeholder="012 345 678" value="${esc(contactPhone)}"></label>
         <label><span class="label">Telegram (មិនបាច់បំពេញក៏បាន)</span><input name="contact_telegram" class="field mt-1" maxlength="64" placeholder="@username" value="${esc(contactTelegram ? '@' + contactTelegram : '')}"></label>
+        <label class="sm:col-span-2"><span class="label">YouTube Video Link</span><input name="youtube_video_url" class="field mt-1" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=..." value="${esc(post.youtube_video_url || '')}"></label>
         <label class="sm:col-span-2"><span class="label">Google Maps Link</span><input name="google_map_url" class="field mt-1" type="url" maxlength="1000" value="${esc(googleMapUrl)}"></label>
         <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាលម្អិត *</span><textarea name="description" class="field mt-1" rows="5" maxlength="5000" required>${esc(post.description || '')}</textarea></label>
-        <input type="hidden" name="subcategory" value="${esc(post.subcategory || '')}"><input type="hidden" name="detail_type" value="${esc(post.detail_type || '')}"><input type="hidden" name="days_off" value="${esc(post.days_off || '')}"><input type="hidden" name="languages_text" value="${esc(Array.isArray(post.languages) ? post.languages.join(', ') : '')}"><input type="hidden" name="youtube_video_url" value="${esc(post.youtube_video_url || '')}"><input type="hidden" name="short_description" value="${esc(post.short_description || '')}">
+        <input type="hidden" name="subcategory" value="${esc(post.subcategory || '')}"><input type="hidden" name="detail_type" value="${esc(post.detail_type || '')}"><input type="hidden" name="days_off" value="${esc(post.days_off || '')}"><input type="hidden" name="languages_text" value="${esc(Array.isArray(post.languages) ? post.languages.join(', ') : '')}"><input type="hidden" name="short_description" value="${esc(post.short_description || '')}">
         <input type="hidden" name="specifications" value="${esc(JSON.stringify(specs))}">
         <input type="hidden" name="keep_image_message_ids" value="[]">
       </div>
@@ -9647,6 +9648,12 @@ function bindEvents() {
   $('productSubcategory').addEventListener('change', () => renderProductTypeOptions($('productCategory').value, ''));
   $('jobCategory').addEventListener('change', () => { fillTaxonomySelect($('jobCategory'), $('jobSubcategory'), $('jobDetailType'), LISTING_TAXONOMY.jobs); renderListingSpecFields('job', $('jobCategory').value); });
   $('propertyCategory').addEventListener('change', () => { fillTaxonomySelect($('propertyCategory'), $('propertySubcategory'), $('propertyDetailType'), LISTING_TAXONOMY.properties); renderListingSpecFields('property', $('propertyCategory').value); });
+  // Rooms only make sense for homes / rooms / condos, not land or shops.
+  const syncPropertyRooms = () => {
+    const noRooms = ['land', 'land_rent', 'commercial_sale', 'commercial_rent', 'agent_services'].includes($('propertyCategory')?.value);
+    document.querySelectorAll('#propertyListingForm [data-property-rooms]').forEach(label => { label.classList.toggle('hidden', noRooms); const input = label.querySelector('input'); if (input && noRooms) input.value = ''; });
+  };
+  $('propertyCategory').addEventListener('change', syncPropertyRooms);
   bindListingImageAlbums();
   $('jobListingForm').addEventListener('submit', (event) => { event.preventDefault(); void submitNewListing(event.currentTarget, '/api/jobs', 'job'); });
   $('propertyListingForm').addEventListener('submit', (event) => { event.preventDefault(); void submitNewListing(event.currentTarget, '/api/real-estate', 'property'); });

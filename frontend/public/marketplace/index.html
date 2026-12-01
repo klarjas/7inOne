@@ -1229,6 +1229,7 @@
             </div>
           
             <label class="sm:col-span-2"><span class="label">Google Maps តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
+          <label class="sm:col-span-2"><span class="label">YouTube Video តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" name="youtube_video_url" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><small class="text-[10px] text-slate-500">ភ្ជាប់វីដេអូណែនាំការងារ (16:9)</small></label>
           <label class="sm:col-span-2"><span class="label">ព័ត៌មានលម្អិត និងតួនាទីការងារ *</span><textarea class="field min-h-[110px]" name="description" maxlength="5000" rows="5" placeholder="ពិពណ៌នាអំពីតួនាទី ភារកិច្ច និងលក្ខខណ្ឌ..." required></textarea></label>
           <div class="sm:col-span-2 listing-image-album" data-listing-image-album="job">
             <span class="label">រូបភាពការងារ / រូបសញ្ញា (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 8MB/រូប)</span>
@@ -1245,7 +1246,6 @@
 
           <label class="hidden" aria-hidden="true"><span class="label">ផ្នែករង</span><select class="field" id="jobSubcategory" name="subcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>
           <label class="hidden" aria-hidden="true"><span class="label">មុខតំណែងលម្អិត</span><select class="field" id="jobDetailType" name="detail_type"><option value="">ជ្រើសរើសមុខតំណែង</option></select></label>
-          <label class="hidden" aria-hidden="true"><span class="label">YouTube Video តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" name="youtube_video_url" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><small class="text-[10px] text-slate-500">ភ្ជាប់វីដេអូណែនាំការងារ (16:9)</small></label>
         <div id="jobSpecificationFields" class="listing-spec-fields hidden"></div>
         <div class="flex justify-end gap-2 pt-3"><button class="rounded-full border border-slate-600 px-5 py-2.5 text-[11px] font-bold" data-close="jobFormModal" type="button">បោះបង់</button><button class="brand-gradient rounded-full px-6 py-2.5 text-[11px] font-bold text-white" type="submit">បង្ហោះការងារ</button></div>
       </form>
@@ -1258,15 +1258,13 @@
       <div class="mb-5 flex items-start justify-between"><div><p class="text-[10px] font-bold text-sky-400">REAL ESTATE LISTING</p><h2 class="mt-1 text-xl font-bold">បង្ហោះអចលនទ្រព្យ</h2><p class="mt-1 text-xs text-slate-400">ព័ត៌មានលក់ ជួល និងលក្ខណៈសម្បត្តិអចលនទ្រព្យ</p></div><button class="close-btn" data-close="propertyFormModal" type="button"></button></div>
       <form id="propertyListingForm" class="space-y-3">
         <div class="grid gap-3 sm:grid-cols-2">
+          <label class="sm:col-span-2"><span class="label">ចំណងជើងប្រកាស *</span><input class="field" name="title" maxlength="160" placeholder="ឧ. ផ្ទះវីឡាលក់នៅបុរី..." required></label>
           <label><span class="label">ប្រភេទអចលនទ្រព្យ *</span><select class="field" id="propertyCategory" name="category" required><option value="">ជ្រើសរើសប្រភេទ</option></select></label>
-          <label><span class="label">ចំណងជើងប្រកាស *</span><input class="field" name="title" maxlength="160" placeholder="ឧ. ផ្ទះវីឡាលក់នៅបុរី..." required></label>
-          <label><span class="label">ផ្នែករង</span><select class="field" id="propertySubcategory" name="subcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>
-          <label><span class="label">ប្រភេទលម្អិត</span><select class="field" id="propertyDetailType" name="detail_type"><option value="">ជ្រើសរើសប្រភេទលម្អិត</option></select></label>
           <label><span class="label">តម្លៃ (USD)</span><input class="field" name="price" type="number" min="0" step="0.01" placeholder="តម្លៃ"></label>
           <label><span class="label">រយៈពេល / ប្រភេទតម្លៃ</span><select class="field" name="price_period"><option value="total">តម្លៃសរុប</option><option value="monthly">ប្រចាំខែ</option><option value="yearly">ប្រចាំឆ្នាំ</option><option value="daily">ប្រចាំថ្ងៃ</option><option value="negotiable">ចរចា</option></select></label>
           <label><span class="label">ទំហំ (m²)</span><input class="field" name="area_sqm" type="number" min="0" step="0.01" placeholder="ទំហំផ្ទៃក្រឡា"></label>
-          <label><span class="label">បន្ទប់គេង</span><input class="field" name="bedrooms" type="number" min="0" step="1" placeholder="ចំនួន"></label>
-          <label><span class="label">បន្ទប់ទឹក</span><input class="field" name="bathrooms" type="number" min="0" step="1" placeholder="ចំនួន"></label>
+          <label data-property-rooms><span class="label">បន្ទប់គេង</span><input class="field" name="bedrooms" type="number" min="0" step="1" placeholder="ចំនួន"></label>
+          <label data-property-rooms><span class="label">បន្ទប់ទឹក</span><input class="field" name="bathrooms" type="number" min="0" step="1" placeholder="ចំនួន"></label>
           <div class="sm:col-span-2 cambodia-location-picker" data-location-picker="property">
             <span class="label">ទីតាំងអចលនទ្រព្យ *</span>
             <div class="grid gap-2 sm:grid-cols-2">
@@ -1283,12 +1281,12 @@
             <label class="location-default-option"><input type="checkbox" data-location-default><span>កំណត់ទីតាំងនេះជាលំនាំដើម</span></label>
             <small class="block text-[10px] text-slate-400" data-location-summary>ប្រភព៖ DataEF / MLMUPC · Cambodia Geographical List 2025 · បង្ហាញត្រឹមភូមិ</small>
           
-            <label class="block mt-2"><span class="label">Google Maps តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
-            <div class="listing-contact-fields grid gap-3 sm:grid-cols-2 mt-2">
+          </div>
+            <div class="listing-contact-fields grid gap-3 sm:grid-cols-2 sm:col-span-2">
               <label class="block"><span class="label">លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="tel" name="contact_phone" maxlength="40" inputmode="tel" placeholder="012 345 678"></label>
               <label class="block"><span class="label">Telegram (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="text" name="contact_telegram" maxlength="64" placeholder="@username"></label>
             </div>
-          </div>
+            <label class="sm:col-span-2"><span class="label">Google Maps តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
           <label class="sm:col-span-2"><span class="label">YouTube Video តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" name="youtube_video_url" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><small class="text-[10px] text-slate-500">ភ្ជាប់វីដេអូណែនាំអចលនទ្រព្យ (16:9)</small></label>
           <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាលម្អិត *</span><textarea class="field min-h-[110px]" name="description" maxlength="5000" rows="5" placeholder="ពិពណ៌នាព័ត៌មានលម្អិត..." required></textarea></label>
           <div class="sm:col-span-2 listing-image-album" data-listing-image-album="property">
@@ -1303,7 +1301,9 @@
             <p class="product-album-hint">រូបទី១ ជារូបមេ · អាចប្តូររូបមេ លុបរូប និងរៀបលំដាប់បាន</p>
           </div>
         </div>
-        <div id="propertySpecificationFields" class="listing-spec-fields"></div>
+          <label class="hidden" aria-hidden="true"><span class="label">ផ្នែករង</span><select class="field" id="propertySubcategory" name="subcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>
+          <label class="hidden" aria-hidden="true"><span class="label">ប្រភេទលម្អិត</span><select class="field" id="propertyDetailType" name="detail_type"><option value="">ជ្រើសរើសប្រភេទលម្អិត</option></select></label>
+        <div id="propertySpecificationFields" class="listing-spec-fields hidden"></div>
         <div class="flex justify-end gap-2 pt-3"><button class="rounded-full border border-slate-600 px-5 py-2.5 text-[11px] font-bold" data-close="propertyFormModal" type="button">បោះបង់</button><button class="brand-gradient rounded-full px-6 py-2.5 text-[11px] font-bold text-white" type="submit">បង្ហោះអចលនទ្រព្យ</button></div>
       </form>
     </section>
