@@ -11224,3 +11224,5 @@ html body #view-product .job-main-facts h3{margin:0 0 4px;color:var(--theme-head
 html body #view-product .job-main-facts .job-facts-list>div{padding:8px 0}
 html body #view-product .job-main-facts dt{color:var(--theme-muted);font-size:12.5px}
 @media(max-width:900px){html body #view-product .job-main-body.has-facts{grid-template-columns:1fr}html body #view-product .job-main-facts{padding:16px 0 0;border-left:0;border-top:1px solid var(--theme-border)}}
+html body #view-product .job-facts-inline span{color:var(--theme-muted)}
+html body #view-product .job-facts-inline b{color:var(--theme-heading);font-weight:500}
