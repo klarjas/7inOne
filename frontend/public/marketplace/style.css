@@ -10161,3 +10161,18 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
 
 /* Product grid refreshed in the background or by filters: cards stay still (no replayed entrance animation). */
 #productGrid.is-revalidating .cd{animation:none}
+
+/* Infinite scroll: newly added cards fade in; a row of skeleton cards while the next page loads. */
+#productGrid.is-revalidating .cd.cd-enter{animation:cardIn .45s cubic-bezier(.22,1,.36,1) both}
+#productGridSentinel{height:1px}
+.product-load-more[hidden],.product-grid-end[hidden]{display:none}
+.product-load-more{margin-top:-24px;padding-bottom:24px}
+.product-load-more-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media (max-width:1023px){.product-load-more-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-load-more-grid .sk-card:nth-child(n+4){display:none}}
+@media (max-width:700px){.product-load-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-load-more-grid .sk-card:nth-child(n+3){display:none}}
+.product-load-more .sk-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-product-card,var(--theme-surface))}
+.product-load-more .sk-body{display:flex;flex-direction:column;gap:7px;padding:12px}
+.product-load-more .skeleton{display:block;border-radius:5px;background:linear-gradient(100deg,var(--theme-surface-raised) 30%,color-mix(in srgb,var(--theme-surface-raised) 55%,var(--theme-heading) 12%) 50%,var(--theme-surface-raised) 70%);background-size:220% 100%;animation:skCardShimmer 1.3s linear infinite}
+.product-load-more .sk-img{width:100%;aspect-ratio:1/1;border-radius:0}
+.product-load-more .sk-line{width:90%;height:11px}.product-load-more .sk-line.is-short{width:60%}.product-load-more .sk-price{width:40%;height:16px}
+.product-grid-end{margin:-20px 0 28px;color:var(--theme-muted);font-size:12px;text-align:center}
