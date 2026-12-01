@@ -1200,6 +1200,10 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទម្រង់ការងារ": { 'zh-CN': "工作形式", en: "Employment type" },
   "គ្រប់រាជធានី/ខេត្ត": { 'zh-CN': "所有省份", en: "All provinces" },
   "គ្រប់ស្រុក/ក្រុង/ខណ្ឌ": { 'zh-CN': "所有区县", en: "All districts" },
+  "គ្រប់ខណ្ឌ": { 'zh-CN': "所有区", en: "All khans" },
+  "គ្រប់សង្កាត់": { 'zh-CN': "所有分区", en: "All sangkats" },
+  "គ្រប់ឃុំ/សង្កាត់": { 'zh-CN': "所有乡/分区", en: "All communes" },
+  "គ្រប់ភូមិ": { 'zh-CN': "所有村", en: "All villages" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -3610,7 +3614,7 @@ const JOB_EMPLOYMENT_LABELS = { full_time: 'ពេញម៉ោង', part_time: '
 function openJobsPage(category = 'all', options = {}) {
   const cat = category && LISTING_TAXONOMY.jobs?.[category] ? category : 'all';
   const keep = state.jobsPage && options.keepFilters ? state.jobsPage : {};
-  state.jobsPage = { category: cat, employment: keep.employment || 'all', province: keep.province || '', district: keep.district || '', salaryMin: keep.salaryMin || '' };
+  state.jobsPage = { category: cat, employment: keep.employment || 'all', province: keep.province || '', district: keep.district || '', commune: keep.commune || '', village: keep.village || '', salaryMin: keep.salaryMin || '' };
   state.categoryUnsortedOnly = false; state.activeSpecFilters = {}; state.activeDetailType = 'all'; state.specPriceMin = ''; state.specPriceMax = ''; state.activeLocation = '';
   state.activeCondition = 'all'; state.activeCategory = 'all'; state.activeSubcategory = 'all'; state.activeListingType = 'job'; state.searchTerm = '';
   state.categoryVisibleCount = CATEGORY_PAGE_SIZE;
@@ -3635,13 +3639,19 @@ function openJobsPage(category = 'all', options = {}) {
   else if (String(window.location.hash || '').replace(/^#/, '') !== route) history.replaceState(null, '', '#' + route);
   void loadProducts();
 }
+const JOB_LOCATION_LEVELS = ['province', 'district', 'commune', 'village'];
 function jobMatchesFilters(item, ignore = '') {
   const page = state.jobsPage || {};
   if (item.listing_type !== 'job') return false;
   if (ignore !== 'category' && page.category && page.category !== 'all' && String(item.category || '') !== page.category) return false;
   if (ignore !== 'employment' && page.employment && page.employment !== 'all' && String(item.employment_type || '') !== page.employment) return false;
-  if (ignore !== 'province' && page.province && parseCambodiaLocation(item.location).province !== page.province) return false;
-  if (ignore !== 'province' && ignore !== 'district' && page.district && parseCambodiaLocation(item.location).district !== page.district) return false;
+  // Location levels: ignoring a level also ignores the levels below it.
+  const stop = JOB_LOCATION_LEVELS.indexOf(ignore);
+  const loc = parseCambodiaLocation(item.location);
+  for (let i = 0; i < JOB_LOCATION_LEVELS.length && (stop < 0 || i < stop); i++) {
+    const level = JOB_LOCATION_LEVELS[i];
+    if (page[level] && loc[level] !== page[level]) return false;
+  }
   if (page.salaryMin !== '' && page.salaryMin != null && Number(item.salary_max || item.salary_min || 0) < Number(page.salaryMin)) return false;
   return true;
 }
@@ -3665,17 +3675,27 @@ function renderJobsFilters() {
   const jobs = state.products.filter(item => item.listing_type === 'job');
   const empScope = jobs.filter(item => jobMatchesFilters(item, 'employment'));
   const empKeys = [...new Set(jobs.map(item => String(item.employment_type || '')).filter(Boolean))];
-  const provScope = jobs.filter(item => jobMatchesFilters(item, 'province'));
-  const provinces = [...new Set(jobs.map(item => parseCambodiaLocation(item.location).province).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'km'));
   const employment = empKeys.length ? '<div class="spec-filter-field job-filter"><b>ទម្រង់ការងារ</b><div class="tag-list">' + [['all', 'ទាំងអស់'], ...empKeys.map(k => [k, JOB_EMPLOYMENT_LABELS[k] || k])].map(([k, label]) => '<button type="button" class="tag-chip' + (page.employment === k ? ' is-active' : '') + '" data-jobs-employment="' + esc(k) + '">' + esc(label) + ' <small>' + (k === 'all' ? empScope.length : empScope.filter(i => i.employment_type === k).length) + '</small></button>').join('') + '</div></div>' : '';
   const salary = '<div class="spec-filter-field job-filter"><b>ប្រាក់ខែចាប់ពី ($)</b><div><input type="number" min="0" step="10" class="job-salary-input" data-jobs-salary placeholder="ឧ. 300" value="' + esc(page.salaryMin || '') + '"></div></div>';
-  // Location: province (always shown), then district once a province is chosen.
-  const districtScope = jobs.filter(item => jobMatchesFilters(item, 'district'));
-  const districts = page.province ? [...new Set(jobs.filter(item => parseCambodiaLocation(item.location).province === page.province).map(item => parseCambodiaLocation(item.location).district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'km')) : [];
-  const province = '<div class="spec-filter-field job-filter job-location-filter"><b>' + ic('pin', 14) + ' ទីតាំង</b><div class="job-location-selects">' +
-    '<select data-jobs-province aria-label="រាជធានី/ខេត្ត"><option value="">គ្រប់រាជធានី/ខេត្ត</option>' + provinces.map(p => '<option value="' + esc(p) + '"' + (p === page.province ? ' selected' : '') + '>' + esc(provinceLabel(p)) + ' (' + provScope.filter(i => parseCambodiaLocation(i.location).province === p).length + ')</option>').join('') + '</select>' +
-    (page.province ? '<select data-jobs-district aria-label="ស្រុក/ក្រុង/ខណ្ឌ"><option value="">គ្រប់ស្រុក/ក្រុង/ខណ្ឌ</option>' + districts.map(d => '<option value="' + esc(d) + '"' + (d === page.district ? ' selected' : '') + '>' + esc(d) + ' (' + districtScope.filter(i => parseCambodiaLocation(i.location).district === d).length + ')</option>').join('') + '</select>' : '') +
-    '</div></div>';
+  // Location: province first, then district → commune → village, each shown once the level above is chosen.
+  const pp = isPhnomPenh(page.province);
+  const levelText = {
+    province: ['រាជធានី/ខេត្ត', 'គ្រប់រាជធានី/ខេត្ត'],
+    district: pp ? ['ខណ្ឌ', 'គ្រប់ខណ្ឌ'] : ['ស្រុក/ក្រុង/ខណ្ឌ', 'គ្រប់ស្រុក/ក្រុង/ខណ្ឌ'],
+    commune: pp ? ['សង្កាត់', 'គ្រប់សង្កាត់'] : ['ឃុំ/សង្កាត់', 'គ្រប់ឃុំ/សង្កាត់'],
+    village: ['ភូមិ', 'គ្រប់ភូមិ']
+  };
+  const selects = [];
+  for (let i = 0; i < JOB_LOCATION_LEVELS.length; i++) {
+    const level = JOB_LOCATION_LEVELS[i];
+    if (i > 0 && !page[JOB_LOCATION_LEVELS[i - 1]]) break;
+    const scope = jobs.filter(item => jobMatchesFilters(item, level));
+    const values = [...new Set(scope.map(item => parseCambodiaLocation(item.location)[level]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'km'));
+    if (i > 0 && !values.length) break;
+    const [label, all] = levelText[level];
+    selects.push('<select data-jobs-loc="' + level + '" aria-label="' + label + '"><option value="">' + all + '</option>' + values.map(v => '<option value="' + esc(v) + '"' + (v === page[level] ? ' selected' : '') + '>' + esc(level === 'province' ? provinceLabel(v) : v) + ' (' + scope.filter(it => parseCambodiaLocation(it.location)[level] === v).length + ')</option>').join('') + '</select>');
+  }
+  const province = '<div class="spec-filter-field job-filter job-location-filter"><b>' + ic('pin', 14) + ' ទីតាំង</b><div class="job-location-selects">' + selects.join('') + '</div></div>';
   root.innerHTML = province + employment + salary;
   group.hidden = false;
 }
@@ -8938,10 +8958,12 @@ function bindEvents() {
     if (salary && state.jobsPage) { state.jobsPage.salaryMin = salary.value.trim(); clearTimeout(window.jobsSalaryWait); window.jobsSalaryWait = setTimeout(() => renderProducts(), 250); }
   });
   document.addEventListener('change', (e) => {
-    const province = e.target.closest?.('[data-jobs-province]');
-    if (province && state.jobsPage) { state.jobsPage.province = province.value; state.jobsPage.district = ''; renderProducts(); }
-    const district = e.target.closest?.('[data-jobs-district]');
-    if (district && state.jobsPage) { state.jobsPage.district = district.value; renderProducts(); }
+    const locSelect = e.target.closest?.('[data-jobs-loc]');
+    if (locSelect && state.jobsPage) {
+      const at = JOB_LOCATION_LEVELS.indexOf(locSelect.dataset.jobsLoc);
+      JOB_LOCATION_LEVELS.forEach((level, i) => { if (i === at) state.jobsPage[level] = locSelect.value; else if (i > at) state.jobsPage[level] = ''; });
+      renderProducts();
+    }
   });
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');
