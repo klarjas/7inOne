@@ -10367,3 +10367,6 @@ html body #supportChatLauncher{background:var(--theme-surface,#fff)!important;ba
 html body #supportChatLauncher::after{display:none!important;animation:none!important}
 html body #supportChatLauncher svg{color:var(--theme-accent,#2563eb)!important;stroke:currentColor}
 html body #supportChatLauncher:hover{background:var(--theme-accent-soft,#eef4ff)!important}
+/* hidden must win over chat button display rules */
+html body #sellerChatModal .seller-chat-header-icon.hidden,
+html body #sellerChatModal #sellerChatBack.hidden{display:none!important}
