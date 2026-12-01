@@ -10370,3 +10370,34 @@ html body #supportChatLauncher:hover{background:var(--theme-accent-soft,#eef4ff)
 /* hidden must win over chat button display rules */
 html body #sellerChatModal .seller-chat-header-icon.hidden,
 html body #sellerChatModal #sellerChatBack.hidden{display:none!important}
+
+/* ===== Category page: light chips, light condition segment, themed price filter ===== */
+html[data-theme] body #view-category .category-subcategory-tile{background:var(--theme-surface)!important;border:1px solid var(--theme-border)!important;color:var(--theme-text)!important;font-weight:500!important;box-shadow:none!important}
+html[data-theme] body #view-category .category-subcategory-tile span{font-weight:500}
+html[data-theme] body #view-category .category-subcategory-tile:hover{border-color:color-mix(in srgb,var(--theme-accent) 35%,var(--theme-border))!important;color:var(--theme-accent)!important}
+html[data-theme] body #view-category .category-subcategory-tile.active{background:var(--theme-accent-soft)!important;border-color:color-mix(in srgb,var(--theme-accent) 30%,transparent)!important;color:var(--theme-accent)!important;font-weight:600!important}
+html[data-theme] body #view-category .category-subcategory-tile.active .category-subcategory-icon,
+html[data-theme] body #view-category .category-subcategory-tile.active .chip-count{color:var(--theme-accent)!important}
+html[data-theme] body #view-category .category-subcategory-tile .chip-count{font-weight:500!important}
+/* condition: plain text, soft selected pill */
+html[data-theme] body #view-category .condition-segment .store-filter-radio{font-weight:500!important;color:var(--theme-muted)!important;background:transparent!important;box-shadow:none!important;border:0!important}
+html[data-theme] body #view-category .condition-segment .store-filter-radio:has(input:checked){background:var(--theme-surface)!important;color:var(--theme-accent)!important;font-weight:600!important;box-shadow:0 1px 2px rgba(15,23,42,.06)!important}
+html[data-theme="dark"] body #view-category .condition-segment .store-filter-radio:has(input:checked){background:var(--theme-accent-soft)!important;box-shadow:none!important}
+/* price: inputs and slider follow the theme */
+html[data-theme] body #view-category .spec-price-inputs input{background:var(--theme-surface)!important;border:1px solid var(--theme-border)!important;color:var(--theme-heading)!important;box-shadow:none!important}
+html[data-theme] body #view-category .spec-price-inputs input::placeholder{color:var(--theme-muted)!important;opacity:1}
+html[data-theme] body #view-category .spec-price-inputs input:focus{border-color:var(--theme-accent)!important;outline:0}
+html[data-theme] body #view-category .spec-price-range::before{background:color-mix(in srgb,var(--theme-accent) 22%,var(--theme-border))!important}
+html[data-theme] body #view-category .spec-price-range input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;background:var(--theme-surface)!important;border:2px solid var(--theme-accent)!important;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+html[data-theme] body #view-category .spec-price-range input[type=range]::-moz-range-thumb{background:var(--theme-surface)!important;border:2px solid var(--theme-accent)!important}
+
+/* Sub-categories in the category sidebar (plain list, soft active) */
+.amazon-filter-sidebar #categorySubFilter{display:none}
+html body #view-category .amazon-filter-sidebar #categorySubFilter:not([hidden]){display:flex;flex-direction:column;gap:2px;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--theme-border);background:none}
+html body #view-category #categorySubFilter h3{margin:0 0 8px}
+html body #view-category #categorySubFilter .category-sub-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;padding:6px 10px;border:0!important;border-radius:9px;background:transparent!important;color:var(--theme-text)!important;font-size:13px;font-weight:500!important;text-align:left;box-shadow:none!important}
+html body #view-category #categorySubFilter .category-sub-link:hover{background:var(--theme-surface-raised)!important}
+html body #view-category #categorySubFilter .category-sub-link.active{background:var(--theme-accent-soft)!important;color:var(--theme-accent)!important;font-weight:600!important}
+html body #view-category #categorySubFilter .category-sub-link .chip-count{color:var(--theme-muted);font-size:11px;font-weight:500}
+html body #view-category #categorySubFilter .category-sub-link.is-empty{opacity:.5}
+html body #view-category #categorySubcategoryTiles{flex-wrap:wrap}
