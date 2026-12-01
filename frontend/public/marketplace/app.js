@@ -1173,6 +1173,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ដកស្លាកចេញ": { 'zh-CN': "移除标签", en: "Remove tag" },
   "ជ្រើសពីស្លាកដែលគេតែងស្វែងរក៖": { 'zh-CN': "从买家常搜的标签中选择：", en: "Pick from tags buyers often search:" },
   "អាចដាក់ស្លាកបានអតិបរមា ១០។": { 'zh-CN': "最多可添加 10 个标签。", en: "You can add up to 10 tags." },
+  // Home jobs box
+  "ការងារថ្មីៗ": { 'zh-CN': "最新职位", en: "Latest jobs" },
+  "មិនទាន់មានការងារថ្មីទេ": { 'zh-CN': "暂无新职位", en: "No new jobs yet" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1358,6 +1361,8 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^\$([\d,]+) \/ (ម៉ោង|ថ្ងៃ|ខែ)$/, (m, l) => '$' + m[1] + ' / ' + (l === 'en' ? ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month'})[m[2]] : ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月'})[m[2]])],
+  [/^\$([\d,]+) - \$([\d,]+)( \/ (ម៉ោង|ថ្ងៃ|ខែ))?$/, (m, l) => '$' + m[1] + ' - $' + m[2] + (m[4] ? (l === 'en' ? ' / ' + ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month'})[m[4]] : ' / ' + ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月'})[m[4]]) : '')],
   [/^បណ្ណសារ \((\d+)\)$/, (m, l) => l === 'en' ? `Archive (${m[1]})` : `归档 (${m[1]})`],
   [/^នៅសល់ (\d+)$/, (m, l) => l === 'en' ? `${m[1]} left` : `剩余 ${m[1]}`],
   [/^នៅសល់ត្រឹម (\d+) ប៉ុណ្ណោះ។$/, (m, l) => l === 'en' ? `Only ${m[1]} left.` : `仅剩 ${m[1]} 件。`],
@@ -8268,6 +8273,32 @@ async function syncVendorPresence() {
    14. Event Bindings & Bootstrapping
    -------------------------------------------------------------------------- */
 
+// Home: latest job posts in the box beside the banner.
+function jobSalaryLabel(item) {
+  const period = ({ hourly: ' / ម៉ោង', daily: ' / ថ្ងៃ', monthly: ' / ខែ' })[item.salary_period] || '';
+  const min = Number(item.salary_min), max = Number(item.salary_max);
+  if (item.price_label === 'ចរចា' || item.salary_period === 'negotiable' || (!min && !max)) return 'ចរចាប្រាក់ខែ';
+  if (min && max && min !== max) return '$' + min.toLocaleString('en') + ' - $' + max.toLocaleString('en') + period;
+  return '$' + (max || min).toLocaleString('en') + period;
+}
+async function loadHomeJobs() {
+  const list = $('homeJobsList');
+  if (!list) return;
+  if (!list.children.length) list.innerHTML = Array.from({ length: 4 }, () => '<div class="home-job-row is-loading"><span class="skeleton home-job-logo"></span><span class="home-job-text"><span class="skeleton" style="width:70%;height:10px"></span><span class="skeleton" style="width:45%;height:8px"></span></span></div>').join('');
+  try {
+    const res = await api('/api/marketplace/listings?type=job&limit=4');
+    const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 4);
+    list.innerHTML = jobs.length ? jobs.map(job => {
+      const logo = job.image_url ? '<img src="' + esc(job.image_url) + '" alt="" loading="lazy">' : ic('briefcase', 18);
+      const meta = [job.company_name, job.location].filter(Boolean).map(esc).join(' · ');
+      return '<button type="button" class="home-job-row" data-home-job="' + esc(job.id) + '"><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><b>' + esc(job.title || 'ការងារ') + '</b>' + (meta ? '<small>' + meta + '</small>' : '') + '</span><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></button>';
+    }).join('') : '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>';
+  } catch (error) {
+    console.warn('Could not load home jobs:', error.message);
+    list.innerHTML = '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>';
+  }
+}
+
 function initHomeTopCarousel() {
   const root = $('homeTopCarousel');
   if (!root || root.dataset.ready === 'true') return;
@@ -9990,6 +10021,8 @@ async function boot() {
   renderMarketplaceTaxonomyNavigation();
   initIcons();
   initHomeTopCarousel();
+  void loadHomeJobs();
+  $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob); });
   bindEvents();
   startSitePresence();
 
