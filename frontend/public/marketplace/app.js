@@ -3018,6 +3018,8 @@ async function loadProducts(options = {}) {
     $('skeletonGrid').classList.add('hidden');
     grid.setAttribute('aria-busy', 'false');
     state.productsWantedKey = cacheKey;
+    // Same server list (e.g. only the sub-category or a filter changed): re-filter what is on screen.
+    if (alreadyShowingThisList) requestAnimationFrame(() => { if (state.productsWantedKey === cacheKey) renderProducts(); });
     if (!alreadyShowingThisList) {
       // Render after the route switch finishes (leaving a category page calls this before the home view is active).
       requestAnimationFrame(() => {
@@ -3072,6 +3074,7 @@ async function loadProducts(options = {}) {
     // Products are on screen: revalidate silently. Later renders must not replay the entrance animation.
     skeleton.classList.add('hidden');
     grid.classList.add('is-revalidating');
+    renderProducts();
   } else {
     // Nothing to show yet for these filters: show the skeleton once; the first real render animates in.
     grid.classList.add('hidden');
