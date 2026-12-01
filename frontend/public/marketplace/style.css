@@ -10778,3 +10778,16 @@ html body #productGrid.is-job-list{grid-template-columns:repeat(3,minmax(0,1fr))
 @media(max-width:760px){html body #productGrid.is-job-list{grid-template-columns:1fr!important}}
 html body #productGrid.is-job-list .job-list-row{padding:14px 16px}
 html body #productGrid.is-job-list .job-list-caption{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px}
+/* Jobs list: shorter cards */
+html body #productGrid.is-job-list .job-list-row{gap:5px;padding:12px 14px}
+html body #productGrid.is-job-list .job-list-head{gap:10px}
+html body #productGrid.is-job-list .job-avatar{width:38px;height:38px}
+html body #productGrid.is-job-list .job-avatar b{font-size:15px}
+html body #productGrid.is-job-list .job-list-title h3{font-size:14px;line-height:1.35}
+html body #productGrid.is-job-list .job-list-title small{font-size:11.5px}
+html body #productGrid.is-job-list .job-list-save{width:30px;height:30px}
+html body #productGrid.is-job-list .job-list-salary{font-size:15px;line-height:1.3}
+html body #productGrid.is-job-list .job-list-caption{display:block;-webkit-line-clamp:unset;min-height:0;white-space:nowrap;font-size:12.5px;line-height:1.5}
+html body #productGrid.is-job-list .job-list-caption:empty{display:none}
+html body #productGrid.is-job-list .job-list-meta{margin:2px 0 0;padding-top:7px;font-size:11.5px}
+html body #productGrid.is-job-list .job-list-tag{padding:1px 8px}
