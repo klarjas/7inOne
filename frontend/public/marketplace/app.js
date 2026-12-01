@@ -2713,18 +2713,18 @@ function updateMarketplaceSubcategoryCounts() {
     const inferred = inferMarketplaceSubcategory(item);
     if (inferred) counts.set(item.category + '::' + inferred, (counts.get(item.category + '::' + inferred) || 0) + 1);
   });
-  const chipRoot = $('categorySubcategoryTiles');
+  const chipRoot = $('categorySubFilter');
   if (chipRoot) {
     const inCategory = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory).length;
     chipRoot.querySelectorAll('[data-chip-count]').forEach(badge => {
       const value = badge.dataset.chipCount;
       const count = value === 'all' ? inCategory : (counts.get(state.activeCategory + '::' + value) || 0);
       badge.textContent = count.toLocaleString('km-KH');
-      badge.closest('.category-subcategory-tile')?.classList.toggle('is-empty', count === 0 && value !== 'all');
+      badge.closest('[data-category-sub]')?.classList.toggle('is-empty', count === 0 && value !== 'all');
     });
   }
   document.querySelectorAll('[data-category-sub]').forEach(input => {
-    if (input.classList.contains('category-subcategory-tile')) return;
+    if (input.classList.contains('category-subcategory-tile') || input.closest('#categorySubFilter')) return;
     const key = input.dataset.category + '::' + input.dataset.categorySub;
     const count = counts.get(key) || 0;
     const wrapper = input.closest('.checkbox-wrapper-4');
@@ -3251,7 +3251,24 @@ function renderCategoryPage(category) {
  const crumbSeparator=$('categoryPageBreadcrumbSeparator'); if(crumbSeparator) crumbSeparator.hidden=selected.value==='all';
  
  const tiles=$('categorySubcategoryTiles');
- if(tiles){ const items=[{value:'all',label:'ទាំងអស់',icon:''},...getMarketplaceSubcategories(category)]; tiles.innerHTML=items.map(item=>'<button type="button" class="category-subcategory-tile'+(item.value===selected.value?' active':'')+'" data-category="'+esc(category)+'" data-category-sub="'+esc(item.value)+'" aria-pressed="'+(item.value===selected.value)+'">'+(item.icon?'<span class="category-subcategory-icon">'+item.icon+'</span>':'')+'<span>'+esc(item.label)+'</span><b class="chip-count" data-chip-count="'+esc(item.value)+'"></b></button>').join(''); tiles.hidden=false; }
+ if(tiles){
+   // Top row: main categories. Sub-categories live in the filter sidebar.
+   const order=['computers','computer_accessories','phones','jobs','vehicles','property','fashion','furniture'];
+   tiles.setAttribute('aria-label','ប្រភេទមេ');
+   tiles.innerHTML=order.map(id=>{
+     if(id==='jobs') return '<button type="button" class="category-subcategory-tile category-main-tile" data-category-jobs><span class="category-subcategory-icon">'+ic('briefcase',17)+'</span><span>ការងារ</span></button>';
+     const m=MARKETPLACE_TAXONOMY[id]; if(!m) return '';
+     const on=id===category;
+     return '<button type="button" class="category-subcategory-tile category-main-tile'+(on?' active':'')+'" data-category="'+esc(id)+'" aria-pressed="'+on+'">'+(m.icon?'<span class="category-subcategory-icon">'+m.icon+'</span>':'')+'<span>'+esc(m.label_km||m.title)+'</span></button>';
+   }).join('');
+   tiles.hidden=false;
+ }
+ const subFilter=$('categorySubFilter');
+ if(subFilter){
+   const items=[{value:'all',label:'ទាំងអស់'},...getMarketplaceSubcategories(category)];
+   subFilter.innerHTML='<h3>ប្រភេទរង</h3>'+items.map(item=>'<button type="button" class="store-filter-link category-sub-link'+(item.value===selected.value?' active':'')+'" data-category="'+esc(category)+'" data-category-sub="'+esc(item.value)+'" aria-pressed="'+(item.value===selected.value)+'"><span>'+esc(item.label)+'</span><small class="chip-count" data-chip-count="'+esc(item.value)+'"></small></button>').join('');
+   subFilter.hidden=false;
+ }
  const pageIcon=$('categoryPageIcon'); if(pageIcon) pageIcon.innerHTML=meta.icon||'';
  const pageDescription=$('categoryPageDescription'); if(pageDescription){ pageDescription.dataset.base=String(meta.description||''); pageDescription.textContent=pageDescription.dataset.base; }
  const resultsBar=$('categoryResultsBar'); if(resultsBar) resultsBar.hidden=false;
@@ -7980,6 +7997,7 @@ function bindEvents() {
   if (homeNav) { openCategoryPage(homeNav.dataset.category); return; }
   const homeBack = e.target.closest('[data-category-home]');
   if (homeBack) { leaveCategoryPage(); return; }
+  if (e.target.closest('[data-category-jobs]')) { leaveCategoryPage(); setListingType('job'); return; }
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
     const category=subCategory.dataset.category || state.activeCategory;
