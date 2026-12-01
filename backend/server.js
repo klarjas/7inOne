@@ -65,6 +65,57 @@ function stockFlag(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? 1 : 0;
 }
+
+// ---- Product tags -------------------------------------------------------------
+// Suggested tags (Khmer is stored; English/Chinese words map to it in search).
+const PRODUCT_TAG_SYNONYMS = [
+  ['តម្លៃសមរម្យ','budget cheap affordable','实惠 便宜'],['ថ្មីក្នុងប្រអប់','new in box brand new sealed','全新 未拆'],
+  ['មានធានា','warranty','保修'],['ដឹកជញ្ជូនដល់ផ្ទះ','delivery','送货'],
+  ['សម្រាប់សិស្ស','student school study','学生'],['ការិយាល័យ','office work business','办公'],
+  ['Gaming','gaming game gamer','游戏'],['Design & Editing','design editing video photo creator','设计 剪辑'],
+  ['Coding','coding programming developer','编程'],['ស្រាល ងាយកាន់','lightweight light thin portable','轻薄'],
+  ['ថ្មប្រើបានយូរ','battery long battery','续航'],['Copilot+ PC','copilot ai pc','copilot'],
+  ['Touchscreen','touch touchscreen','触摸'],['2-in-1','2-in-1 convertible tablet','二合一'],
+  ['Wireless','wireless bluetooth','无线'],['USB-C','usb-c type-c','usb-c'],['RGB','rgb','rgb'],
+  ['សម្រាប់ Laptop','for laptop notebook','笔记本'],['កាមេរ៉ាល្អ','camera photo','拍照 相机'],
+  ['5G','5g','5g'],['ពីរស៊ីម','dual sim','双卡'],['សន្សំប្រេង','fuel saving economy','省油'],
+  ['ក្រដាសពន្ធគ្រប់','papers documents','手续'],['សម្រាប់គ្រួសារ','family','家用 家庭'],
+  ['EV / Hybrid','ev electric hybrid','电动 混动'],['បុរស','men male','男'],['នារី','women female ladies','女'],
+  ['កុមារ','kids children','儿童'],['ទៅធ្វើការ','workwear formal','通勤'],['កីឡា','sport sports','运动'],
+  ['បន្ទប់គេង','bedroom','卧室'],['បន្ទប់ទទួលភ្ញៀវ','living room','客厅'],['ផ្ទះបាយ','kitchen','厨房'],
+  ['កន្លែងតូច','small space','小空间'],['ជិតសាលារៀន','near school','学校'],['ជិតផ្សារ','near market','市场'],['មានចំណត','parking','停车']
+];
+// Search words -> extra tag terms (e.g. "student" also finds products tagged "សម្រាប់សិស្ស").
+function tagSearchTerms(q) {
+  const term = String(q || '').toLowerCase().trim();
+  if (term.length < 2) return [];
+  return PRODUCT_TAG_SYNONYMS.filter(([km, en, zh]) => [km.toLowerCase(), ...en.split(' '), ...zh.split(' ')]
+    .some(word => word && (word.includes(term) || (word.length >= 3 && term.includes(word))))).map(([km]) => km.toLowerCase());
+}
+// Clean seller tags: trimmed, no duplicates, max 10 tags of 30 characters.
+function normalizeProductTags(value) {
+  const list = Array.isArray(value) ? value : String(value || '').split(/[,\n#]/);
+  const seen = new Set(), tags = [];
+  for (const raw of list) {
+    const tag = clean(String(raw || ''), 30).replace(/[%_(),{}"\\]/g, '').replace(/\s+/g, ' ').trim();
+    const key = tag.toLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key); tags.push(tag);
+    if (tags.length >= 10) break;
+  }
+  return tags;
+}
+// Until the tags migration has run, reads and writes simply skip tags.
+let productTagsReady = true;
+const isMissingTagsColumn = error => Boolean(error && (error.code === '42703' || /tags/i.test(error.message || '')) && /tags/i.test(error.message || ''));
+function productTextSearch(term) {
+  const parts = [`title.ilike.%${term}%`, `description.ilike.%${term}%`, `location.ilike.%${term}%`];
+  if (productTagsReady) {
+    parts.push(`tags_text.ilike.%${term.toLowerCase()}%`);
+    for (const tag of tagSearchTerms(term)) parts.push(`tags_text.ilike.%${tag.replace(/[%_,()]/g, '')}%`);
+  }
+  return `or(${parts.join(',')})`;
+}
 const db = res => { if (!supabase) { fail(res, 503, 'Supabase is not configured'); return false; } return true; };
 const clean = (value, max = 500) => String(value ?? '').trim().slice(0, max);
 function normalizeYoutubeVideoUrl(value) {
@@ -1354,17 +1405,19 @@ app.get('/api/marketplace/listings', async (req, res) => {
       const productFields = 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,renewed_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
       const legacyFields = 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
       const runProducts = (legacy = false) => {
-        let query = supabase.from('products').select(legacy ? legacyFields : productFields)
+        const withTags = fields => productTagsReady ? fields.replace('stock_quantity,', 'stock_quantity,tags,') : fields;
+        let query = supabase.from('products').select(withTags(legacy ? legacyFields : productFields))
           .eq('status', 'active').in('vendors.status', ['approved','pending','rejected']).gt('stock', 0)
           .order('created_at', { ascending: false }).range(offset, offset + limit - 1);
         const filters = [legacy ? `created_at.gte.${cutoff}` : `or(renewed_at.gte.${cutoff},and(renewed_at.is.null,created_at.gte.${cutoff}))`];
-        if (q) filters.push(`or(title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%)`);
+        if (q) filters.push(productTextSearch(q));
         query = query.or(`and(${filters.join(',')})`);
         if (category) query = query.eq('category', category);
         return query;
       };
       tasks.push((async () => {
         let result = await runProducts(false);
+        if (result.error && productTagsReady && isMissingTagsColumn(result.error)) { productTagsReady = false; result = await runProducts(false); }
         if (result.error && (/renewed_at/i.test(result.error.message || '') || result.error.code === '42703')) result = await runProducts(true);
         if (result.error) throw result.error;
         return (result.data || []).map(row => {
@@ -1608,7 +1661,7 @@ app.get('/api/products', async (req, res) => {
       ? 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id)'
       : 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,renewed_at,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,store_name,status,store_logo_file_id)';
     const includeOutOfStock = Boolean(vendorId) && req.query.include_out_of_stock === 'true';
-    let query = supabase.from('products').select(fields, { count: 'exact' })
+    let query = supabase.from('products').select(productTagsReady ? fields.replace('stock_quantity,', 'stock_quantity,tags,') : fields, { count: 'exact' })
       .eq('status', 'active')
       .in('vendors.status', ['approved','pending','rejected']);
     if (!includeOutOfStock) query = query.gt('stock', 0);
@@ -1621,7 +1674,7 @@ app.get('/api/products', async (req, res) => {
       : `or(renewed_at.gte.${cutoff},and(renewed_at.is.null,created_at.gte.${cutoff}))`];
     if (q) {
       const term = q.replace(/[%_,()]/g, '').trim();
-      if (term) filters.push(`or(title.ilike.%${term}%,description.ilike.%${term}%,location.ilike.%${term}%)`);
+      if (term) filters.push(productTextSearch(term));
     }
     query = query.or(`and(${filters.join(',')})`)
       .order('created_at', { ascending: false })
@@ -1631,6 +1684,7 @@ app.get('/api/products', async (req, res) => {
   };
 
   let { data, error, count } = await runProductsQuery(false);
+  if (error && productTagsReady && isMissingTagsColumn(error)) { productTagsReady = false; ({ data, error, count } = await runProductsQuery(false)); }
   const missingRenewalColumn = error && (
     error.code === '42703'
     || /renewed_at.*(does not exist|schema cache)|column .*renewed_at/i.test(error.message || '')
@@ -2913,8 +2967,10 @@ app.post('/api/products', authenticate, async (req, res) => {
   const condition = clean(req.body.condition || 'ប្រើរួចស្អាត', 60);
   const youtubeVideoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url);
   if (youtubeVideoUrl === false) return fail(res, 400, 'YouTube Video Link មិនត្រឹមត្រូវទេ។');
-  const { data, error } = await supabase.from('products')
-    .insert({ vendor_id: vendor.id, title, description, category, price, ...stockFields, location, condition, youtube_video_url:youtubeVideoUrl, status, renewed_at:new Date().toISOString() }).select().single();
+  const row = { vendor_id: vendor.id, title, description, category, price, ...stockFields, location, condition, youtube_video_url:youtubeVideoUrl, status, renewed_at:new Date().toISOString() };
+  if (productTagsReady && req.body.tags !== undefined) row.tags = normalizeProductTags(req.body.tags);
+  let { data, error } = await supabase.from('products').insert(row).select().single();
+  if (error && row.tags && isMissingTagsColumn(error)) { productTagsReady = false; delete row.tags; ({ data, error } = await supabase.from('products').insert(row).select().single()); }
   if (error) return fail(res, 400, 'Could not create product');
   res.status(201).json({ data });
 });
@@ -2931,6 +2987,7 @@ app.patch('/api/products/:id', authenticate, async (req, res) => {
   if (req.body.price !== undefined) patch.price = Number(req.body.price);
   if (req.body.stock !== undefined) patch.stock = stockFlag(req.body.stock);
   if (!applyStockQuantity(patch, req.body)) return fail(res, 400, 'Invalid stock quantity');
+  if (productTagsReady && req.body.tags !== undefined) patch.tags = normalizeProductTags(req.body.tags);
   if (req.body.youtube_video_url !== undefined) { const videoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url); if (videoUrl === false) return fail(res, 400, 'YouTube Video Link មិនត្រឹមត្រូវទេ។'); patch.youtube_video_url = videoUrl; }
   if (patch.title !== undefined && patch.title.length < 2) return fail(res, 400, 'Invalid title');
   if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res, 400, 'Invalid price');
@@ -2943,7 +3000,8 @@ app.patch('/api/products/:id', authenticate, async (req, res) => {
   }
   // Keep the existing listing state when a seller edits details; sellers cannot reactivate hidden listings.
   patch.updated_at = new Date().toISOString();
-  const { data, error } = await supabase.from('products').update(patch).eq('id', existing.id).select().single();
+  let { data, error } = await supabase.from('products').update(patch).eq('id', existing.id).select().single();
+  if (error && patch.tags && isMissingTagsColumn(error)) { productTagsReady = false; delete patch.tags; ({ data, error } = await supabase.from('products').update(patch).eq('id', existing.id).select().single()); }
   if (error) return fail(res, 400, 'Could not update product');
   res.json({ data });
 });
