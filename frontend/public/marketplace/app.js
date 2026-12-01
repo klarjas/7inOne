@@ -4480,12 +4480,17 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const company = item.company_name || item.poster?.display_name || 'អ្នកប្រើប្រាស់';
   const logo = item.company_logo_url || item.poster?.avatar_url || '';
   const categoryLabel = item.category ? jobCategoryLabel(item.category) : '';
-  const tags = [categoryLabel, displayJobValue('employment_type', item.employment_type)].filter(Boolean);
+  const tags = [categoryLabel].filter(Boolean);
   const vacancies = displayJobValue('vacancies', item.vacancies);
   const saved = isItemSaved(item.listing_type, item.id);
   const descParts = jobDescriptionParts(item.description || item.short_description);
   const skillsHtml = () => (skills.length ? '<h3>ជំនាញដែលត្រូវការ</h3><ul>' + skills.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '') + (benefits.length ? '<h3>អត្ថប្រយោជន៍</h3><ul>' + benefits.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '');
   const overview = facts.filter(([key, value]) => value !== null && value !== undefined && String(value).trim() !== '' && key !== 'ក្រុមហ៊ុន');
+  // Don't repeat a fact that the poster already wrote in the description.
+  const descLines = String(item.description || item.short_description || '').split(/\n/);
+  const inDescription = (key, value) => descLines.some(line => line.includes(key) && line.includes(String(value)));
+  // Salary period is already in the salary («/ ខែ»), so drop that row too.
+  for (let k = overview.length - 1; k >= 0; k--) if (inDescription(overview[k][0], overview[k][1]) || (overview[k][0] === 'ប្រភេទប្រាក់ខែ' && / \/ /.test(price))) overview.splice(k, 1);
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const mapUrl = specs.google_map_url || item.google_map_url || '';
   const embedUrl = mapUrl ? extractGoogleMapEmbedUrl(mapUrl, [item.location, item.address].filter(Boolean).join(' · ') || 'Cambodia') : '';
@@ -4505,10 +4510,6 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
           <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
           <p class="job-hero-company">${esc(company)}${item.created_at ? ` · <span>${timeAgoKm(item.created_at)}</span>` : ''}</p>
           ${item.poster?.display_name && item.poster.display_name !== company ? `<p class="job-hero-poster"><small>ផុសដោយ</small> <b data-user-content>${esc(item.poster.display_name)}</b></p>` : ''}
-          <div class="job-hero-facts">
-            <span>${ic('pin', 15)} ${esc(shortLocation(item.location) || 'កម្ពុជា')}</span>
-            ${vacancies ? `<span>${ic('users', 15)} ត្រូវការ ${esc(vacancies)}</span>` : ''}
-          </div>
         </div>
         <div class="job-hero-aside">
           <small>ប្រាក់ខែ</small>
