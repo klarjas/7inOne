@@ -900,7 +900,7 @@
             <label><span class="label">ឈ្មោះផលិតផល *</span><input class="field bg-white" name="title" required maxlength="160" placeholder="ឧ. ASUS ExpertBook B3605CCA"></label>
             <label><span class="label">Category *</span><input class="field bg-white" name="category" required maxlength="80" placeholder="Laptop"></label>
             <label><span class="label">តម្លៃលក់ដំបូង ($) *</span><input class="field bg-white" name="price" type="number" min="0" step="0.01" required></label>
-            <label><span class="label">ស្តុកដំបូង</span><input class="field bg-white" name="stock" type="number" min="0" step="1" value="0"></label>
+            <label><span class="label">ស្តុក</span><select class="field bg-white" name="stock"><option value="1" selected>មានស្តុក</option><option value="0">អស់ស្តុក</option></select></label>
             <label class="sm:col-span-2"><span class="label">ពិពណ៌នា</span><textarea class="field bg-white" name="description" rows="2" maxlength="5000"></textarea></label>
             <label><span class="label">ឈ្មោះអ្នកផ្គត់ផ្គង់</span><input class="field bg-white" name="supplier_name" aria-label="ឈ្មោះអ្នកផ្គត់ផ្គង់" value="CC COMPUTER"></label>
             <label><span class="label">Supplier URL (Admin only)</span><input class="field bg-white" name="supplier_url" type="url" placeholder="https://..."></label>

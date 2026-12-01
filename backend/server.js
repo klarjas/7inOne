@@ -39,6 +39,15 @@ app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draf
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024, files: 10 } });
 const fail = (res, status, message) => res.status(status).json({ error: message });
+// Stock is an availability flag: in stock (1) until the seller marks it out of stock (0).
+// Accepts booleans, 'in_stock'/'out_of_stock' and legacy counts; missing means in stock.
+function stockFlag(value) {
+  if (value === undefined || value === null || value === '') return 1;
+  if (value === false || value === 'false' || value === 'out_of_stock') return 0;
+  if (value === true || value === 'true' || value === 'in_stock') return 1;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? 1 : 0;
+}
 const db = res => { if (!supabase) { fail(res, 503, 'Supabase is not configured'); return false; } return true; };
 const clean = (value, max = 500) => String(value ?? '').trim().slice(0, max);
 function normalizeYoutubeVideoUrl(value) {
@@ -2832,8 +2841,8 @@ app.post('/api/products', authenticate, async (req, res) => {
   const description = clean(req.body.description, 5000);
   const category = clean(req.body.category || 'General', 80);
   const price = Number(req.body.price);
-  const stock = Number(req.body.stock);
-  if (title.length < 2 || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) return fail(res, 400, 'Invalid title, price or stock');
+  const stock = stockFlag(req.body.stock);
+  if (title.length < 2 || !Number.isFinite(price) || price < 0) return fail(res, 400, 'Invalid title or price');
 
   const admin = await isAdmin(req.user.id);
   let vendor = null;
@@ -2885,11 +2894,10 @@ app.patch('/api/products/:id', authenticate, async (req, res) => {
   if(isRenewal){const renewedAt=Date.parse(existing.renewed_at||existing.updated_at||existing.created_at||'');const age=Number.isFinite(renewedAt)?Date.now()-renewedAt:0;if(existing.status!=='active'||age>PRODUCT_AUTO_DELETE_AGE_MS)return fail(res,410,'This product is no longer eligible for renewal.');patch.renewed_at=new Date().toISOString();patch.status='active';}
   for (const key of ['title','description','category','location','condition']) if (req.body[key] !== undefined) patch[key] = clean(req.body[key], key === 'description' ? 5000 : key === 'title' ? 160 : 100);
   if (req.body.price !== undefined) patch.price = Number(req.body.price);
-  if (req.body.stock !== undefined) patch.stock = Number(req.body.stock);
+  if (req.body.stock !== undefined) patch.stock = stockFlag(req.body.stock);
   if (req.body.youtube_video_url !== undefined) { const videoUrl = normalizeYoutubeVideoUrl(req.body.youtube_video_url); if (videoUrl === false) return fail(res, 400, 'YouTube Video Link មិនត្រឹមត្រូវទេ។'); patch.youtube_video_url = videoUrl; }
   if (patch.title !== undefined && patch.title.length < 2) return fail(res, 400, 'Invalid title');
   if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res, 400, 'Invalid price');
-  if (patch.stock !== undefined && (!Number.isInteger(patch.stock) || patch.stock < 0)) return fail(res, 400, 'Invalid stock');
   if (!Object.keys(patch).length && req.body.status === undefined) return fail(res, 400, 'No valid fields supplied');
   if (req.body.status !== undefined) {
     const requestedStatus = clean(req.body.status, 20);
@@ -3804,7 +3812,7 @@ app.patch('/api/admin/supplier-update-reviews/:id', authenticate, requireAdmin, 
       .select('id,price,stock').eq('id', review.variant_id).eq('product_id', review.product_id).maybeSingle();
     if (currentVariantError || !currentVariant) return fail(res, 404, 'The linked product variant no longer exists.');
     if (Number(currentVariant[currentField]) !== Number(review.old_value)) return fail(res, 409, 'The product value changed after this review was created. Run a fresh scan before approving.');
-    const patch = review.field_name === 'price' ? { price: value } : review.field_name === 'stock' ? { stock: Math.floor(value) } : null;
+    const patch = review.field_name === 'price' ? { price: value } : review.field_name === 'stock' ? { stock: stockFlag(value) } : null;
     if (!patch || (review.field_name === 'stock' && !Number.isInteger(value))) return fail(res, 400, 'Unsupported supplier update field.');
     const { data: variant, error: variantError } = await supabase.from('product_variants')
       .update({ ...patch, updated_at: now }).eq('id', review.variant_id).eq('product_id', review.product_id)
@@ -3825,7 +3833,7 @@ app.patch('/api/admin/supplier-update-reviews/:id', authenticate, requireAdmin, 
       }).eq('variant_id', review.variant_id);
     }
   } else {
-    const patch = review.field_name === 'price' ? { price: value } : review.field_name === 'stock' && Number.isInteger(value) ? { stock: value } : null;
+    const patch = review.field_name === 'price' ? { price: value } : review.field_name === 'stock' && Number.isFinite(value) ? { stock: stockFlag(value) } : null;
     if (!patch) return fail(res, 400, 'Unsupported supplier update field.');
     const { error } = await supabase.from('products').update({ ...patch, updated_at: now }).eq('id', review.product_id);
     if (error) return fail(res, 500, 'Could not apply the supplier update.');
@@ -5100,8 +5108,8 @@ app.post('/api/admin/supplier-products/:id/variants', authenticate, requireAdmin
   const optionValue = clean(req.body.option_value, 160);
   const sku = clean(req.body.sku, 120);
   const price = Number(req.body.price);
-  const stock = Number(req.body.stock ?? 0);
-  if (!optionValue || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) return fail(res, 400, 'Invalid variant details');
+  const stock = stockFlag(req.body.stock);
+  if (!optionValue || !Number.isFinite(price) || price < 0) return fail(res, 400, 'Invalid variant details');
   const { data: product, error: productError } = await supabase.from('products').select('id').eq('id', productId).maybeSingle();
   if (productError) return fail(res, 500, 'Could not verify product');
   if (!product) return fail(res, 404, 'Product not found');
@@ -5121,12 +5129,11 @@ app.patch('/api/admin/supplier-products/:id/variants/:variantId', authenticate, 
   const patch = {};
   for (const key of ['sku','option_name','option_value']) if (req.body[key] !== undefined) patch[key] = clean(req.body[key], key === 'option_value' ? 160 : 120);
   if (req.body.price !== undefined) patch.price = Number(req.body.price);
-  if (req.body.stock !== undefined) patch.stock = Number(req.body.stock);
+  if (req.body.stock !== undefined) patch.stock = stockFlag(req.body.stock);
   if (req.body.is_active !== undefined) patch.is_active = Boolean(req.body.is_active);
   if (req.body.sort_order !== undefined) patch.sort_order = Number(req.body.sort_order);
   if (req.body.attributes !== undefined && req.body.attributes && typeof req.body.attributes === 'object' && !Array.isArray(req.body.attributes)) patch.attributes = req.body.attributes;
   if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res, 400, 'Invalid variant price');
-  if (patch.stock !== undefined && (!Number.isInteger(patch.stock) || patch.stock < 0)) return fail(res, 400, 'Invalid variant stock');
   if (patch.option_value !== undefined && !patch.option_value.trim()) return fail(res, 400, 'Variant option is required');
   if (!Object.keys(patch).length) return fail(res, 400, 'No valid variant fields supplied');
   patch.updated_at = new Date().toISOString();
