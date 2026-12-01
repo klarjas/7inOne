@@ -979,6 +979,169 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បានយកសន្ទនាចេញពីបណ្ណសារ។": { 'zh-CN': "对话已移回收件箱。", en: "Conversation moved back to the inbox." },
   "មិនអាចរក្សាទុកសន្ទនាក្នុងបណ្ណសារបានទេ។": { 'zh-CN': "无法归档对话。", en: "Could not archive the conversation." },
   "សួរអំពីផលិតផលនេះ": { 'zh-CN': "咨询此商品", en: "Ask about this product" },
+  // Product types (3rd level)
+  "Gaming Laptop": { 'zh-CN': "游戏本", en: "Gaming Laptop" },
+  "Office / Business": { 'zh-CN': "办公 / 商务", en: "Office / Business" },
+  "សម្រាប់សិស្ស": { 'zh-CN': "学生适用", en: "For students" },
+  "Design & Creator": { 'zh-CN': "设计 / 创作", en: "Design & Creator" },
+  "Thin & Light": { 'zh-CN': "轻薄本", en: "Thin & Light" },
+  "2-in-1 / Touch": { 'zh-CN': "二合一 / 触屏", en: "2-in-1 / Touch" },
+  "Workstation": { 'zh-CN': "工作站", en: "Workstation" },
+  "Gaming PC": { 'zh-CN': "游戏主机", en: "Gaming PC" },
+  "Office PC": { 'zh-CN': "办公主机", en: "Office PC" },
+  "Mini PC": { 'zh-CN': "迷你主机", en: "Mini PC" },
+  "Server": { 'zh-CN': "服务器", en: "Server" },
+  "Office AIO": { 'zh-CN': "办公一体机", en: "Office AIO" },
+  "Home AIO": { 'zh-CN': "家用一体机", en: "Home AIO" },
+  "Touch AIO": { 'zh-CN': "触屏一体机", en: "Touch AIO" },
+  "Gaming Monitor": { 'zh-CN': "电竞显示器", en: "Gaming Monitor" },
+  "Office Monitor": { 'zh-CN': "办公显示器", en: "Office Monitor" },
+  "Design Monitor (4K)": { 'zh-CN': "设计显示器 (4K)", en: "Design Monitor (4K)" },
+  "Curved Monitor": { 'zh-CN': "曲面显示器", en: "Curved Monitor" },
+  "Portable Monitor": { 'zh-CN': "便携显示器", en: "Portable Monitor" },
+  "CPU": { 'zh-CN': "处理器", en: "CPU" },
+  "RAM": { 'zh-CN': "内存", en: "RAM" },
+  "GPU / VGA": { 'zh-CN': "显卡", en: "GPU / VGA" },
+  "Motherboard": { 'zh-CN': "主板", en: "Motherboard" },
+  "HDD": { 'zh-CN': "机械硬盘", en: "HDD" },
+  "SATA SSD": { 'zh-CN': "SATA 固态硬盘", en: "SATA SSD" },
+  "NVMe / M.2 SSD": { 'zh-CN': "NVMe / M.2 固态硬盘", en: "NVMe / M.2 SSD" },
+  "External SSD": { 'zh-CN': "移动固态硬盘", en: "External SSD" },
+  "USB Flash Drive": { 'zh-CN': "U 盘", en: "USB Flash Drive" },
+  "Power Supply": { 'zh-CN': "电源", en: "Power Supply" },
+  "Case & Cooling": { 'zh-CN': "机箱 / 散热", en: "Case & Cooling" },
+  "Backpack": { 'zh-CN': "双肩包", en: "Backpack" },
+  "Sleeve": { 'zh-CN': "内胆包", en: "Sleeve" },
+  "Messenger Bag": { 'zh-CN': "单肩包", en: "Messenger Bag" },
+  "Mechanical Keyboard": { 'zh-CN': "机械键盘", en: "Mechanical Keyboard" },
+  "Wireless Keyboard": { 'zh-CN': "无线键盘", en: "Wireless Keyboard" },
+  "Gaming Keyboard": { 'zh-CN': "游戏键盘", en: "Gaming Keyboard" },
+  "Office Keyboard": { 'zh-CN': "办公键盘", en: "Office Keyboard" },
+  "Wireless Mouse": { 'zh-CN': "无线鼠标", en: "Wireless Mouse" },
+  "Gaming Mouse": { 'zh-CN': "游戏鼠标", en: "Gaming Mouse" },
+  "Office Mouse": { 'zh-CN': "办公鼠标", en: "Office Mouse" },
+  "Trackpad": { 'zh-CN': "触控板", en: "Trackpad" },
+  "Laptop Charger": { 'zh-CN': "笔记本充电器", en: "Laptop Charger" },
+  "USB-C / PD Charger": { 'zh-CN': "USB-C / PD 充电器", en: "USB-C / PD Charger" },
+  "Power Bank": { 'zh-CN': "充电宝", en: "Power Bank" },
+  "HDMI / DisplayPort": { 'zh-CN': "HDMI / DP 线", en: "HDMI / DisplayPort" },
+  "USB-C Hub": { 'zh-CN': "USB-C 扩展坞", en: "USB-C Hub" },
+  "Adapter": { 'zh-CN': "转接头", en: "Adapter" },
+  "Network Cable": { 'zh-CN': "网线", en: "Network Cable" },
+  "Webcam": { 'zh-CN': "摄像头", en: "Webcam" },
+  "Microphone": { 'zh-CN': "麦克风", en: "Microphone" },
+  "Headphones": { 'zh-CN': "头戴耳机", en: "Headphones" },
+  "Earbuds": { 'zh-CN': "入耳式耳机", en: "Earbuds" },
+  "Gaming Headset": { 'zh-CN': "游戏耳机", en: "Gaming Headset" },
+  "Speaker": { 'zh-CN': "音箱", en: "Speaker" },
+  "Laptop Stand": { 'zh-CN': "笔记本支架", en: "Laptop Stand" },
+  "Mouse Pad": { 'zh-CN': "鼠标垫", en: "Mouse Pad" },
+  "Cooling Pad": { 'zh-CN': "散热垫", en: "Cooling Pad" },
+  "Other Accessories": { 'zh-CN': "其他配件", en: "Other Accessories" },
+  "iPhone": { 'zh-CN': "iPhone", en: "iPhone" },
+  "Samsung Galaxy": { 'zh-CN': "三星 Galaxy", en: "Samsung Galaxy" },
+  "Xiaomi / Redmi": { 'zh-CN': "小米 / 红米", en: "Xiaomi / Redmi" },
+  "OPPO": { 'zh-CN': "OPPO", en: "OPPO" },
+  "Vivo": { 'zh-CN': "vivo", en: "Vivo" },
+  "Huawei": { 'zh-CN': "华为", en: "Huawei" },
+  "ទូរស័ព្ទផ្សេងៗ": { 'zh-CN': "其他手机", en: "Other phones" },
+  "iPad": { 'zh-CN': "iPad", en: "iPad" },
+  "Android Tablet": { 'zh-CN': "安卓平板", en: "Android Tablet" },
+  "Kids Tablet": { 'zh-CN': "儿童平板", en: "Kids Tablet" },
+  "Laptop": { 'zh-CN': "笔记本电脑", en: "Laptop" },
+  "Desktop PC": { 'zh-CN': "台式电脑", en: "Desktop PC" },
+  "Case & Cover": { 'zh-CN': "手机壳", en: "Case & Cover" },
+  "Screen Protector": { 'zh-CN': "屏幕保护膜", en: "Screen Protector" },
+  "Charger & Cable": { 'zh-CN': "充电器 / 数据线", en: "Charger & Cable" },
+  "Phone Holder": { 'zh-CN': "手机支架", en: "Phone Holder" },
+  "Mirrorless": { 'zh-CN': "无反相机", en: "Mirrorless" },
+  "DSLR": { 'zh-CN': "单反相机", en: "DSLR" },
+  "Action Camera": { 'zh-CN': "运动相机", en: "Action Camera" },
+  "Camera Lens": { 'zh-CN': "镜头", en: "Camera Lens" },
+  "Security Camera": { 'zh-CN': "监控摄像头", en: "Security Camera" },
+  "Gaming Console": { 'zh-CN': "游戏机", en: "Gaming Console" },
+  "Controller": { 'zh-CN': "手柄", en: "Controller" },
+  "Games": { 'zh-CN': "游戏", en: "Games" },
+  "Router": { 'zh-CN': "路由器", en: "Router" },
+  "Switch": { 'zh-CN': "交换机", en: "Switch" },
+  "Wi-Fi Extender": { 'zh-CN': "Wi-Fi 扩展器", en: "Wi-Fi Extender" },
+  "4G / 5G Modem": { 'zh-CN': "4G / 5G 随身WiFi", en: "4G / 5G Modem" },
+  "Printer": { 'zh-CN': "打印机", en: "Printer" },
+  "Scanner": { 'zh-CN': "扫描仪", en: "Scanner" },
+  "Ink & Toner": { 'zh-CN': "墨水 / 碳粉", en: "Ink & Toner" },
+  "Software License": { 'zh-CN': "软件授权", en: "Software License" },
+  "Antivirus": { 'zh-CN': "杀毒软件", en: "Antivirus" },
+  "Microsoft Office": { 'zh-CN': "Microsoft Office", en: "Microsoft Office" },
+  "Smartwatch": { 'zh-CN': "智能手表", en: "Smartwatch" },
+  "Smart Home": { 'zh-CN': "智能家居", en: "Smart Home" },
+  "TV": { 'zh-CN': "电视", en: "TV" },
+  "Other Electronics": { 'zh-CN': "其他电子产品", en: "Other Electronics" },
+  "Sedan": { 'zh-CN': "轿车", en: "Sedan" },
+  "SUV": { 'zh-CN': "SUV", en: "SUV" },
+  "Crossover": { 'zh-CN': "跨界车", en: "Crossover" },
+  "Pickup": { 'zh-CN': "皮卡", en: "Pickup" },
+  "Van": { 'zh-CN': "面包车", en: "Van" },
+  "Luxury Car": { 'zh-CN': "豪华车", en: "Luxury Car" },
+  "Electric Car": { 'zh-CN': "电动车", en: "Electric Car" },
+  "Hybrid Car": { 'zh-CN': "混动车", en: "Hybrid Car" },
+  "Scooter": { 'zh-CN': "踏板车", en: "Scooter" },
+  "Underbone": { 'zh-CN': "弯梁摩托", en: "Underbone" },
+  "Sport Motorcycle": { 'zh-CN': "跑车摩托", en: "Sport Motorcycle" },
+  "Electric Motorcycle": { 'zh-CN': "电动摩托", en: "Electric Motorcycle" },
+  "Tuk Tuk": { 'zh-CN': "嘟嘟车", en: "Tuk Tuk" },
+  "Remork": { 'zh-CN': "摩托拖车", en: "Remork" },
+  "Truck": { 'zh-CN': "卡车", en: "Truck" },
+  "Mini Truck": { 'zh-CN': "小货车", en: "Mini Truck" },
+  "Bus": { 'zh-CN': "客车", en: "Bus" },
+  "Bicycle": { 'zh-CN': "自行车", en: "Bicycle" },
+  "Mountain Bike": { 'zh-CN': "山地车", en: "Mountain Bike" },
+  "E-Bike": { 'zh-CN': "电动自行车", en: "E-Bike" },
+  "Kids Bike": { 'zh-CN': "儿童自行车", en: "Kids Bike" },
+  "Engine Parts": { 'zh-CN': "发动机配件", en: "Engine Parts" },
+  "Tires & Wheels": { 'zh-CN': "轮胎 / 轮毂", en: "Tires & Wheels" },
+  "Battery": { 'zh-CN': "电瓶", en: "Battery" },
+  "Helmet": { 'zh-CN': "头盔", en: "Helmet" },
+  "Accessories": { 'zh-CN': "配件", en: "Accessories" },
+  "អាវ": { 'zh-CN': "上衣", en: "Tops" },
+  "ខោ": { 'zh-CN': "裤子", en: "Pants" },
+  "អាវក្រៅ": { 'zh-CN': "外套", en: "Jackets" },
+  "ឈុតកីឡា": { 'zh-CN': "运动服", en: "Sportswear" },
+  "ឈុតផ្លូវការ": { 'zh-CN': "正装", en: "Formal wear" },
+  "រ៉ូប": { 'zh-CN': "连衣裙", en: "Dresses" },
+  "សំពត់": { 'zh-CN': "半身裙", en: "Skirts" },
+  "ក្មេងប្រុស": { 'zh-CN': "男童", en: "Boys" },
+  "ក្មេងស្រី": { 'zh-CN': "女童", en: "Girls" },
+  "ទារក": { 'zh-CN': "婴儿", en: "Baby" },
+  "ស្បែកជើងកីឡា": { 'zh-CN': "运动鞋", en: "Sneakers" },
+  "ស្បែកជើងផ្លូវការ": { 'zh-CN': "正装鞋", en: "Formal shoes" },
+  "ស្បែកជើងផ្ទាត់": { 'zh-CN': "凉拖鞋", en: "Sandals" },
+  "ស្បែកជើងកែងចោត": { 'zh-CN': "高跟鞋", en: "High heels" },
+  "កាបូបដៃ": { 'zh-CN': "手提包", en: "Handbags" },
+  "កាបូបស្ពាយ": { 'zh-CN': "挎包", en: "Shoulder bags" },
+  "កាបូបលុយ": { 'zh-CN': "钱包", en: "Wallets" },
+  "វ៉ាលី": { 'zh-CN': "行李箱", en: "Luggage" },
+  "នាឡិកា": { 'zh-CN': "手表", en: "Watches" },
+  "វ៉ែនតា": { 'zh-CN': "眼镜", en: "Glasses" },
+  "គ្រឿងអលង្ការ": { 'zh-CN': "首饰", en: "Jewelry" },
+  "គ្រែ": { 'zh-CN': "床", en: "Beds" },
+  "ពូក": { 'zh-CN': "床垫", en: "Mattresses" },
+  "ទូខោអាវ": { 'zh-CN': "衣柜", en: "Wardrobes" },
+  "តុតុបតែងមុខ": { 'zh-CN': "梳妆台", en: "Dressing tables" },
+  "សាឡុង": { 'zh-CN': "沙发", en: "Sofas" },
+  "តុកាហ្វេ": { 'zh-CN': "茶几", en: "Coffee tables" },
+  "ទូទូរទស្សន៍": { 'zh-CN': "电视柜", en: "TV stands" },
+  "ធ្នើរ": { 'zh-CN': "置物架", en: "Shelves" },
+  "តុបាយ": { 'zh-CN': "餐桌", en: "Dining tables" },
+  "កៅអី": { 'zh-CN': "椅子", en: "Chairs" },
+  "ទូចាន": { 'zh-CN': "碗柜", en: "Kitchen cabinets" },
+  "គ្រឿងប្រើប្រាស់ផ្ទះបាយ": { 'zh-CN': "厨房用品", en: "Kitchenware" },
+  "តុការិយាល័យ": { 'zh-CN': "办公桌", en: "Office desks" },
+  "កៅអីការិយាល័យ": { 'zh-CN': "办公椅", en: "Office chairs" },
+  "ទូឯកសារ": { 'zh-CN': "文件柜", en: "File cabinets" },
+  "ភ្លើងបំភ្លឺ": { 'zh-CN': "灯具", en: "Lighting" },
+  "វាំងនន": { 'zh-CN': "窗帘", en: "Curtains" },
+  "កំរាល": { 'zh-CN': "地毯", en: "Rugs" },
+  "គ្រឿងតុបតែង": { 'zh-CN': "装饰品", en: "Decor" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -2521,9 +2684,11 @@ function renderCategorySpecFilters() {
     ['color','Color',['color','colour']],['resolution','Resolution',['resolution','display_resolution']],['os','Operating System',['operating_system','os']]
   ];
   const products = state.products.filter(item => item.listing_type === 'product');
-  const subcategoryProducts = state.activeSubcategory === 'all' ? products : products.filter(item => String(item.subcategory || '') === state.activeSubcategory);
-  const detailTypes = [...new Set(subcategoryProducts.map(item => String(item.detail_type || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
-  const scopedProducts = state.activeDetailType === 'all' ? subcategoryProducts : subcategoryProducts.filter(item => String(item.detail_type || '') === state.activeDetailType);
+  const subcategoryProducts = state.activeSubcategory === 'all' ? products : products.filter(item => inferMarketplaceSubcategory(item) === state.activeSubcategory);
+  // Sub-categories with their own type list show it in the sidebar tree instead of this select.
+  const hasTypeTree = subcategoryTypes(state.activeCategory, state.activeSubcategory).length > 0;
+  const detailTypes = hasTypeTree ? [] : [...new Set(subcategoryProducts.map(item => productTypeOf(item)).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+  const scopedProducts = state.activeDetailType === 'all' ? subcategoryProducts : subcategoryProducts.filter(item => productTypeOf(item) === state.activeDetailType);
   const sections = definitions.map(([key,label,aliases]) => {
     const counts = new Map();
     scopedProducts.forEach(item => { const value = specFilterValue(item,aliases); if (value) counts.set(value, (counts.get(value) || 0) + 1); });
@@ -2759,6 +2924,29 @@ function inferMarketplaceSubcategory(item) {
   }
   return '';
 }
+// Types (3rd level) listed under the chosen sub-category in the category sidebar.
+function renderCategoryTypeTree(root) {
+  if (!root) return;
+  root.querySelector('.category-type-tree')?.remove();
+  const sub = state.activeSubcategory;
+  const types = sub && sub !== 'all' ? subcategoryTypes(state.activeCategory, sub) : [];
+  const anchor = [...root.querySelectorAll('[data-category-sub]')].find(el => el.dataset.categorySub === sub);
+  if (!types.length || !anchor) return;
+  const inSub = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory && inferMarketplaceSubcategory(item) === sub);
+  const counts = new Map();
+  inSub.forEach(item => { const t = productTypeOf(item, sub); if (t) counts.set(t, (counts.get(t) || 0) + 1); });
+  const tree = document.createElement('div');
+  tree.className = 'category-type-tree';
+  tree.setAttribute('role', 'group');
+  tree.setAttribute('aria-label', 'ជ្រើសរើសប្រភេទ');
+  tree.innerHTML = types.map(type => {
+    const count = counts.get(type) || 0;
+    const on = state.activeDetailType === type;
+    return '<button type="button" class="category-type-link' + (on ? ' active' : '') + (count ? '' : ' is-empty') + '" data-category-type="' + esc(type) + '" aria-pressed="' + on + '"><span>' + esc(type) + '</span><small>' + count + '</small></button>';
+  }).join('');
+  anchor.after(tree);
+}
+
 function updateMarketplaceSubcategoryCounts() {
   const counts = new Map();
   state.products.filter(item => item.listing_type === 'product').forEach(item => {
@@ -2766,6 +2954,7 @@ function updateMarketplaceSubcategoryCounts() {
     if (inferred) counts.set(item.category + '::' + inferred, (counts.get(item.category + '::' + inferred) || 0) + 1);
   });
   const chipRoot = $('categorySubFilter');
+  renderCategoryTypeTree(chipRoot);
   if (chipRoot) {
     const inCategory = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory).length;
     chipRoot.querySelectorAll('[data-chip-count]').forEach(badge => {
@@ -2877,7 +3066,7 @@ function renderProducts() {
     }
     if (item.listing_type === 'product') {
       if (state.activeSubcategory !== 'all' && inferMarketplaceSubcategory(item) !== state.activeSubcategory) return false;
-      if (state.activeDetailType !== 'all' && String(item.detail_type || '') !== state.activeDetailType) return false;
+      if (state.activeDetailType !== 'all' && productTypeOf(item) !== state.activeDetailType) return false;
       for (const [key, selected] of Object.entries(state.activeSpecFilters || {})) {
         if (!selected?.length) continue;
         const aliases = {
@@ -5682,13 +5871,106 @@ const PRODUCT_DETAIL_SPEC_FIELDS = {
   'Laptop': ['Brand','CPU Model','RAM Type & Capacity','GPU Model & VRAM','Storage Type & Capacity','Screen Size','Resolution','Operating System','Color','Weight','Battery Health'],
   'Desktop PC': ['CPU Model','RAM Type & Capacity','GPU Model & VRAM','Storage Type & Capacity','Motherboard','Power Supply Wattage']
 };
+// Third level: product type inside each sub-category (stored in detail_type).
+const HARDWARE_TYPES = ['CPU', 'RAM', 'GPU / VGA', 'Motherboard', 'HDD', 'SATA SSD', 'NVMe / M.2 SSD', 'External SSD', 'USB Flash Drive', 'Power Supply', 'Case & Cooling'];
+const SUBCATEGORY_TYPES = {
+  computers: {
+    'Laptop / កុំព្យូទ័រយួរដៃ': ['Gaming Laptop', 'Office / Business', 'សម្រាប់សិស្ស', 'Design & Creator', 'Thin & Light', '2-in-1 / Touch', 'Workstation'],
+    'Desktop PC': ['Gaming PC', 'Office PC', 'Mini PC', 'Workstation', 'Server'],
+    'All-in-One PC': ['Office AIO', 'Home AIO', 'Touch AIO'],
+    'Monitor': ['Gaming Monitor', 'Office Monitor', 'Design Monitor (4K)', 'Curved Monitor', 'Portable Monitor'],
+    'Computer Hardware': HARDWARE_TYPES
+  },
+  computer_accessories: {
+    'Laptop Bags': ['Backpack', 'Sleeve', 'Messenger Bag'],
+    'Keyboards': ['Mechanical Keyboard', 'Wireless Keyboard', 'Gaming Keyboard', 'Office Keyboard'],
+    'Computer Mouse': ['Wireless Mouse', 'Gaming Mouse', 'Office Mouse', 'Trackpad'],
+    'Chargers': ['Laptop Charger', 'USB-C / PD Charger', 'Power Bank'],
+    'Cables & Adapters': ['HDMI / DisplayPort', 'USB-C Hub', 'Adapter', 'Network Cable'],
+    'Webcams': ['Webcam', 'Microphone'],
+    'Headphones & Speakers': ['Headphones', 'Earbuds', 'Gaming Headset', 'Speaker'],
+    'Other Computer Accessories': ['Laptop Stand', 'Mouse Pad', 'Cooling Pad', 'Other Accessories']
+  },
+  phones: {
+    'ស្មាតហ្វូន': ['iPhone', 'Samsung Galaxy', 'Xiaomi / Redmi', 'OPPO', 'Vivo', 'Huawei', 'ទូរស័ព្ទផ្សេងៗ'],
+    'Tablet & iPad': ['iPad', 'Android Tablet', 'Kids Tablet'],
+    'កុំព្យូទ័រ និង Laptop': ['Laptop', 'Desktop PC'],
+    'Computer Hardware': HARDWARE_TYPES,
+    'គ្រឿងបន្លាស់ទូរស័ព្ទ': ['Case & Cover', 'Screen Protector', 'Charger & Cable', 'Power Bank', 'Phone Holder'],
+    'កាមេរ៉ា': ['Mirrorless', 'DSLR', 'Action Camera', 'Camera Lens', 'Security Camera'],
+    'សំឡេង និង Audio': ['Headphones', 'Earbuds', 'Speaker', 'Microphone'],
+    'Gaming': ['Gaming Console', 'Controller', 'Games'],
+    'Network & Internet': ['Router', 'Switch', 'Wi-Fi Extender', '4G / 5G Modem'],
+    'Printer & Scanner': ['Printer', 'Scanner', 'Ink & Toner'],
+    'Software & License': ['Software License', 'Antivirus', 'Microsoft Office'],
+    'ឧបករណ៍អេឡិចត្រូនិកផ្សេងៗ': ['Smartwatch', 'Smart Home', 'TV', 'Other Electronics']
+  },
+  vehicles: {
+    'រថយន្ត': ['Sedan', 'SUV', 'Crossover', 'Pickup', 'Van', 'Luxury Car', 'Electric Car', 'Hybrid Car'],
+    'ម៉ូតូ': ['Scooter', 'Underbone', 'Sport Motorcycle', 'Electric Motorcycle'],
+    'ម៉ូតូកង់បី': ['Tuk Tuk', 'Remork'],
+    'រថយន្តដឹកទំនិញ': ['Truck', 'Mini Truck', 'Bus'],
+    'កង់': ['Bicycle', 'Mountain Bike', 'E-Bike', 'Kids Bike'],
+    'គ្រឿងបន្លាស់ និង Accessories': ['Engine Parts', 'Tires & Wheels', 'Battery', 'Helmet', 'Accessories']
+  },
+  fashion: {
+    'សម្លៀកបំពាក់បុរស': ['អាវ', 'ខោ', 'អាវក្រៅ', 'ឈុតកីឡា', 'ឈុតផ្លូវការ'],
+    'សម្លៀកបំពាក់នារី': ['អាវ', 'ខោ', 'រ៉ូប', 'សំពត់', 'អាវក្រៅ', 'ឈុតកីឡា'],
+    'សម្លៀកបំពាក់កុមារ': ['ក្មេងប្រុស', 'ក្មេងស្រី', 'ទារក'],
+    'ស្បែកជើង': ['ស្បែកជើងកីឡា', 'ស្បែកជើងផ្លូវការ', 'ស្បែកជើងផ្ទាត់', 'ស្បែកជើងកែងចោត'],
+    'កាបូប': ['កាបូបដៃ', 'កាបូបស្ពាយ', 'កាបូបលុយ', 'វ៉ាលី'],
+    'នាឡិកា និងគ្រឿងអលង្ការ': ['នាឡិកា', 'វ៉ែនតា', 'គ្រឿងអលង្ការ']
+  },
+  furniture: {
+    'បន្ទប់គេង': ['គ្រែ', 'ពូក', 'ទូខោអាវ', 'តុតុបតែងមុខ'],
+    'បន្ទប់ទទួលភ្ញៀវ': ['សាឡុង', 'តុកាហ្វេ', 'ទូទូរទស្សន៍', 'ធ្នើរ'],
+    'ផ្ទះបាយ': ['តុបាយ', 'កៅអី', 'ទូចាន', 'គ្រឿងប្រើប្រាស់ផ្ទះបាយ'],
+    'ការិយាល័យ': ['តុការិយាល័យ', 'កៅអីការិយាល័យ', 'ទូឯកសារ'],
+    'គ្រឿងតុបតែងផ្ទះ': ['ភ្លើងបំភ្លឺ', 'វាំងនន', 'កំរាល', 'គ្រឿងតុបតែង']
+  }
+};
+function subcategoryTypes(category, subcategory) {
+  return SUBCATEGORY_TYPES[category]?.[subcategory] || [];
+}
+// Saved type, or a careful guess from the title for products posted before types existed.
+const PRODUCT_TYPE_GUESSES = {
+  'Laptop / កុំព្យូទ័រយួរដៃ': [
+    [/\b(rog|tuf|legion|predator|omen|nitro|katana|loq|alienware|victus|strix|gaming)\b/, 'Gaming Laptop'],
+    [/\b(proart|studiobook|creator|macbook pro)\b/, 'Design & Creator'],
+    [/\b(flip|x360|2-in-1|2 in 1|yoga|flow|surface)\b/, '2-in-1 / Touch'],
+    [/\b(precision|zbook|workstation|thinkpad p)\b/, 'Workstation'],
+    [/\b(expertbook|thinkpad|latitude|probook|elitebook|vostro|travelmate)\b/, 'Office / Business'],
+    [/\b(zenbook|swift|xps|gram|macbook air|thin|slim)\b/, 'Thin & Light']
+  ],
+  'Desktop PC': [[/\b(gaming|rog|rtx|legion|predator|omen)\b/, 'Gaming PC'], [/\b(mini|nuc)\b/, 'Mini PC'], [/\b(server|xeon)\b/, 'Server'], [/\b(workstation|precision|z\d)\b/, 'Workstation']],
+  'Monitor': [[/\b(gaming|144hz|165hz|240hz|rog|odyssey)\b/, 'Gaming Monitor'], [/\b(curved)\b/, 'Curved Monitor'], [/\b(portable)\b/, 'Portable Monitor'], [/\b(4k|proart|uhd)\b/, 'Design Monitor (4K)']]
+};
+function productTypeOf(item, subcategory = inferMarketplaceSubcategory(item)) {
+  const saved = String(item?.detail_type || item?.listing_details?.detail_type || '').trim();
+  const types = subcategoryTypes(String(item?.category || ''), subcategory);
+  if (saved && (!types.length || types.includes(saved))) return saved;
+  const title = String(item?.title || '').toLowerCase();
+  for (const [pattern, type] of PRODUCT_TYPE_GUESSES[subcategory] || []) if (pattern.test(title)) return type;
+  return saved;
+}
+
 function renderProductTaxonomy(category) {
   const entry = LISTING_TAXONOMY.marketplace[category];
   const setOptions = (select, placeholder, values) => {
     select.innerHTML = '<option value="">' + placeholder + '</option>' + (values || []).map(value => '<option value="' + esc(value) + '">' + esc(value) + '</option>').join('');
   };
   setOptions($('productSubcategory'), 'ជ្រើសរើសផ្នែករង', entry?.subs || []);
-  setOptions($('productDetailType'), 'ជ្រើសរើសប្រភេទលម្អិត', entry?.details || []);
+  renderProductTypeOptions(category);
+}
+// Types follow the chosen sub-category; without one, the category's general list is used.
+function renderProductTypeOptions(category = $('productCategory')?.value, keep = $('productDetailType')?.value) {
+  const select = $('productDetailType');
+  if (!select) return;
+  const entry = LISTING_TAXONOMY.marketplace[category];
+  const types = subcategoryTypes(category, $('productSubcategory')?.value);
+  const values = types.length ? types : (entry?.details || []);
+  if (keep && !values.includes(keep)) values.push(keep);
+  select.innerHTML = '<option value="">ជ្រើសរើសប្រភេទ</option>' + values.map(value => '<option value="' + esc(value) + '"' + (value === keep ? ' selected' : '') + '>' + esc(value) + '</option>').join('');
   renderProductSpecFields(category);
 }
 function renderProductSpecFields(category) {
@@ -6077,6 +6359,12 @@ function renderProductForm(product = null) {
       .map((item) => ({ kind: 'existing', id: item.id, image_url: item.image_url }));
   }
   renderProductTaxonomy($('productCategory').value);
+  if (product) {
+    // Restore the saved sub-category and type when editing.
+    const sub = product.subcategory || product.listing_details?.subcategory || inferMarketplaceSubcategory(product);
+    if (sub) { if (![...$('productSubcategory').options].some(o => o.value === sub)) $('productSubcategory').insertAdjacentHTML('beforeend', '<option value="' + esc(sub) + '">' + esc(sub) + '</option>'); $('productSubcategory').value = sub; }
+    renderProductTypeOptions($('productCategory').value, productTypeOf(product, sub));
+  }
   void initCambodiaLocationPicker($('productForm').querySelector('[data-location-picker]'), product?.location || '');
   renderProductImageAlbum();
   updateShortDescriptionCounter();
@@ -8264,6 +8552,8 @@ function bindEvents() {
   const homeBack = e.target.closest('[data-category-home]');
   if (homeBack) { leaveCategoryPage(); return; }
   if (e.target.closest('[data-category-jobs]')) { leaveCategoryPage(); setListingType('job'); return; }
+  const typeLink = e.target.closest('[data-category-type]');
+  if (typeLink) { state.activeDetailType = state.activeDetailType === typeLink.dataset.categoryType ? 'all' : typeLink.dataset.categoryType; renderProducts(); return; }
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
     const category=subCategory.dataset.category || state.activeCategory;
@@ -8513,6 +8803,7 @@ function bindEvents() {
   }));
   $('productCategory').addEventListener('change', () => renderProductTaxonomy($('productCategory').value));
   $('productDetailType').addEventListener('change', () => renderProductSpecFields($('productCategory').value));
+  $('productSubcategory').addEventListener('change', () => renderProductTypeOptions($('productCategory').value, ''));
   $('jobCategory').addEventListener('change', () => { fillTaxonomySelect($('jobCategory'), $('jobSubcategory'), $('jobDetailType'), LISTING_TAXONOMY.jobs); renderListingSpecFields('job', $('jobCategory').value); });
   $('propertyCategory').addEventListener('change', () => { fillTaxonomySelect($('propertyCategory'), $('propertySubcategory'), $('propertyDetailType'), LISTING_TAXONOMY.properties); renderListingSpecFields('property', $('propertyCategory').value); });
   bindListingImageAlbums();

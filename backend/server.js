@@ -1367,10 +1367,15 @@ app.get('/api/marketplace/listings', async (req, res) => {
         let result = await runProducts(false);
         if (result.error && (/renewed_at/i.test(result.error.message || '') || result.error.code === '42703')) result = await runProducts(true);
         if (result.error) throw result.error;
+        // Saved sub-category and type (3rd level) for category-page filters.
+        const ids = (result.data || []).map(row => row.id).filter(Boolean);
+        const detailsResult = ids.length ? await supabase.from('product_listing_details').select('product_id,subcategory,detail_type').in('product_id', ids) : { data: [] };
+        const detailsById = new Map((detailsResult.data || []).map(row => [String(row.product_id), row]));
         return (result.data || []).map(row => {
           const product = publicProduct(row);
           const firstImage = product.product_images?.[0]?.image_url || null;
-          return { ...product, listing_type: 'product', image_url: firstImage, price_label: row.price, listing_subtitle: row.vendors?.store_name || 'ហាងអ្នកលក់' };
+          const details = detailsById.get(String(row.id));
+          return { ...product, subcategory: details?.subcategory || null, detail_type: details?.detail_type || null, listing_type: 'product', image_url: firstImage, price_label: row.price, listing_subtitle: row.vendors?.store_name || 'ហាងអ្នកលក់' };
         });
       })());
     }
