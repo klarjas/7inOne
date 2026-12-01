@@ -2989,6 +2989,7 @@ function inferMarketplaceSubcategory(item) {
   return '';
 }
 // Types (3rd level) listed under the chosen sub-category in the category sidebar.
+const CATEGORY_OTHER = '__other';
 function renderCategoryTypeTree(root) {
   if (!root) return;
   root.querySelector('.category-type-tree')?.remove();
@@ -2999,6 +3000,8 @@ function renderCategoryTypeTree(root) {
   const inSub = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory && inferMarketplaceSubcategory(item) === sub);
   const counts = new Map();
   inSub.forEach(item => { const t = productTypeOf(item, sub); if (t) counts.set(t, (counts.get(t) || 0) + 1); });
+  // Products without a type go in "ផ្សេងៗ" so the numbers always add up to the sub-category total.
+  const untyped = inSub.filter(item => !types.includes(productTypeOf(item, sub))).length;
   const tree = document.createElement('div');
   tree.className = 'category-type-tree';
   tree.setAttribute('role', 'group');
@@ -3007,7 +3010,7 @@ function renderCategoryTypeTree(root) {
     const count = counts.get(type) || 0;
     const on = state.activeDetailType === type;
     return '<button type="button" class="category-type-link' + (on ? ' active' : '') + (count ? '' : ' is-empty') + '" data-category-type="' + esc(type) + '" aria-pressed="' + on + '"><span>' + esc(type) + '</span><small>' + count + '</small></button>';
-  }).join('');
+  }).join('') + (untyped ? '<button type="button" class="category-type-link is-other' + (state.activeDetailType === CATEGORY_OTHER ? ' active' : '') + '" data-category-type="' + CATEGORY_OTHER + '" aria-pressed="' + (state.activeDetailType === CATEGORY_OTHER) + '"><span>ផ្សេងៗ</span><small>' + untyped + '</small></button>' : '');
   anchor.after(tree);
 }
 
@@ -3020,6 +3023,13 @@ function updateMarketplaceSubcategoryCounts() {
   const chipRoot = $('categorySubFilter');
   renderCategoryTypeTree(chipRoot);
   if (chipRoot) {
+    chipRoot.querySelector('[data-category-unsorted]')?.remove();
+    const unsorted = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory && !inferMarketplaceSubcategory(item)).length;
+    if (unsorted) {
+      const last = [...chipRoot.querySelectorAll('[data-category-sub]')].pop();
+      last?.insertAdjacentHTML('afterend', '<button type="button" class="store-filter-link category-sub-link' + (state.categoryUnsortedOnly ? ' active' : '') + '" data-category-unsorted aria-pressed="' + Boolean(state.categoryUnsortedOnly) + '"><span>ផ្សេងៗ</span><small class="chip-count">' + unsorted + '</small></button>');
+    }
+    chipRoot.querySelectorAll('[data-category-sub]').forEach(link => { if (state.categoryUnsortedOnly) link.classList.remove('active'); });
     const inCategory = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory).length;
     chipRoot.querySelectorAll('[data-chip-count]').forEach(badge => {
       const value = badge.dataset.chipCount;
@@ -3130,7 +3140,9 @@ function renderProducts() {
     }
     if (item.listing_type === 'product') {
       if (state.activeSubcategory !== 'all' && inferMarketplaceSubcategory(item) !== state.activeSubcategory) return false;
-      if (state.activeDetailType !== 'all' && productTypeOf(item) !== state.activeDetailType) return false;
+      if (state.categoryUnsortedOnly && inferMarketplaceSubcategory(item)) return false;
+      if (state.activeDetailType === CATEGORY_OTHER) { if (subcategoryTypes(item.category, inferMarketplaceSubcategory(item)).includes(productTypeOf(item))) return false; }
+      else if (state.activeDetailType !== 'all' && productTypeOf(item) !== state.activeDetailType) return false;
       for (const [key, selected] of Object.entries(state.activeSpecFilters || {})) {
         if (!selected?.length) continue;
         const aliases = {
@@ -3170,7 +3182,7 @@ function renderProducts() {
   // Category pages show the results in pages of CATEGORY_PAGE_SIZE with a "show more" button.
   const inCategoryView = document.querySelector('.view.active')?.id === 'view-category';
   // New filters/sort/route start again at the first 20.
-  const filterSignature = [state.productsWantedKey, inCategoryView, state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
+  const filterSignature = [state.productsWantedKey, inCategoryView, Boolean(state.categoryUnsortedOnly), state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
   if (filterSignature !== state.productFilterSignature) {
     state.productFilterSignature = filterSignature;
     state.categoryVisibleCount = PRODUCT_PAGE_SIZE;
@@ -3597,7 +3609,7 @@ function renderCategoryPage(category) {
 function openCategoryPage(category, subcategory='all', options={}) {
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
- state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
+ state.categoryUnsortedOnly=false; state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
  state.activeCategory=category; state.activeSubcategory=selected.value;
   state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
  if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
@@ -8662,6 +8674,10 @@ function bindEvents() {
   const homeBack = e.target.closest('[data-category-home]');
   if (homeBack) { leaveCategoryPage(); return; }
   if (e.target.closest('[data-category-jobs]')) { leaveCategoryPage(); setListingType('job'); return; }
+  if (e.target.closest('[data-category-unsorted]')) {
+    if (state.activeSubcategory !== 'all') openCategoryPage(state.activeCategory, 'all');
+    state.categoryUnsortedOnly = !state.categoryUnsortedOnly; state.activeDetailType = 'all'; renderProducts(); return;
+  }
   const typeLink = e.target.closest('[data-category-type]');
   if (typeLink) { state.activeDetailType = state.activeDetailType === typeLink.dataset.categoryType ? 'all' : typeLink.dataset.categoryType; renderProducts(); return; }
   const subCategory = e.target.closest('[data-category-sub]');

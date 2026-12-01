@@ -10613,3 +10613,27 @@ html body .product-tag-box:focus-within{border-color:var(--theme-accent)}
 html body .product-tag-box .tag-list{display:contents}
 html body .product-tag-input{flex:1;min-width:140px;height:30px;padding:0 4px;border:0!important;outline:0;box-shadow:none!important;background:transparent!important;color:var(--theme-heading);font-size:13px}
 html body .product-tag-input::placeholder{color:var(--theme-muted)}
+
+/* Chat message box: no scrollbar arrows (still scrolls when the text is long) */
+html body #sellerChatModal #sellerChatInput{scrollbar-width:none;-ms-overflow-style:none;overflow-y:auto}
+html body #sellerChatModal #sellerChatInput::-webkit-scrollbar{display:none;width:0;height:0}
+/* "Other" rows in the category sidebar */
+html body #view-category #categorySubFilter .category-type-link.is-other span{color:var(--theme-muted)}
+html body #view-category #categorySubFilter .category-type-link.is-other.active span{color:var(--theme-accent)}
+
+/* ===== Scrollbars hidden everywhere (scrolling still works: wheel, touch, keyboard) ===== */
+html, html *{scrollbar-width:none!important;-ms-overflow-style:none}
+html ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* ===== Active items: colour/background only, not bold ===== */
+html body :is(#categorySubFilter .category-sub-link, #categorySubFilter .category-type-link, #view-category .category-subcategory-tile, #view-store .store-cat-chips .category-subcategory-tile, #view-store .store-cat-link, #view-store .store-cat-segment button, #view-category .condition-segment .store-filter-radio, .rv-chip, .tag-chip, .chat-inbox-link).active,
+html body :is(#view-category .condition-segment .store-filter-radio:has(input:checked), #view-store .store-cat-segment button.active, .tag-chip.is-chosen, .tag-chip.is-active),
+html body #view-category #categorySubFilter .category-sub-link.active span,
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item.active b{font-weight:500!important}
+html body #view-category #categorySubFilter :is(.category-sub-link, .category-type-link).active,
+html body #view-category #categoryViewMount .category-subcategory-tile.active,
+html body #view-store #storeCategoryFilters .category-subcategory-tile.active,
+html body #view-store #storeSubcategoryFilters .store-cat-link.active,
+html body #view-product .rv-section .rv-chip.active{font-weight:500!important}
+html[data-theme] body #view-category .condition-segment .store-filter-radio:has(input:checked),
+html[data-theme] body #view-store .store-cat-segment button.active{font-weight:500!important}
