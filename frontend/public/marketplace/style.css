@@ -11005,3 +11005,24 @@ html body #view-home .home-prop-row .home-store-text b{display:block}
 html body #view-home .home-prop-price{color:var(--theme-product-price);font-size:12.5px;font-weight:600}
 html body #view-home .home-prop-row small{display:flex;align-items:center;gap:3px}
 html body #view-home .home-property-panel .home-jobs-all{border:0;background:none;color:var(--theme-accent);font-size:12px;font-weight:500;cursor:pointer}
+
+/* Home categories: clean grid (no cell borders / no ring), optional Admin picture */
+html body #view-home .home-categories-card{border:1px solid var(--theme-border);border-radius:14px}
+html body #view-home .home-categories-card h2{padding:14px 16px 4px;border:0;color:var(--theme-heading);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none}
+html body #view-home .home-categories-grid{gap:4px;padding:8px 10px 12px}
+html body #view-home .home-category-wrap{position:relative;min-width:0}
+html body #view-home .home-categories-grid .home-category-cell{width:100%;min-height:0;gap:8px;padding:8px 4px;border:0!important;border-radius:12px;background:transparent!important;box-shadow:none!important}
+html body #view-home .home-categories-grid .home-category-cell:hover{background:transparent!important;box-shadow:none!important}
+html body #view-home .home-categories-grid .home-category-image{width:60px;height:60px;flex:0 0 60px;overflow:hidden;border:0!important;border-radius:16px!important;background:var(--theme-accent-soft)!important;box-shadow:none!important;color:var(--theme-accent);transition:transform .18s ease}
+html body #view-home .home-categories-grid .home-category-image svg{width:26px;height:26px}
+html body #view-home .home-categories-grid .home-category-image img{width:100%;height:100%;object-fit:cover}
+html body #view-home .home-category-wrap.has-image .home-category-image{background:transparent!important}
+html body #view-home .home-categories-grid .home-category-cell:hover .home-category-image{transform:translateY(-2px);box-shadow:none!important;border:0!important}
+html body #view-home .home-categories-grid .home-category-name{color:var(--theme-text);font-size:12px;font-weight:500}
+html body #view-home .home-categories-grid .home-category-cell:hover .home-category-name{color:var(--theme-accent)}
+html body #view-home .home-category-admin{display:none;position:absolute;top:4px;right:calc(50% - 38px);gap:3px}
+html body.is-site-admin #view-home .home-category-wrap:hover .home-category-admin,
+html body.is-site-admin #view-home .home-category-admin:focus-within{display:flex}
+html body #view-home .home-category-admin button{display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(15,23,42,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;cursor:pointer}
+html body #view-home .home-category-admin button:hover{background:rgba(15,23,42,.55)}
+html body #view-home .home-category-admin{z-index:3;top:12px;right:calc(50% - 28px)}

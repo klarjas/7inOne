@@ -1227,6 +1227,13 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនចាំបាច់": { 'zh-CN': "可不填", en: "Optional" },
   "បន្ទប់ជួល និងអចលនទ្រព្យ": { 'zh-CN': "出租房与房产", en: "Rentals & property" },
   "មិនទាន់មានអចលនទ្រព្យទេ": { 'zh-CN': "暂无房产", en: "No properties yet" },
+  "ប្តូររូប": { 'zh-CN': "更换图片", en: "Change picture" },
+  "ដករូបចេញ": { 'zh-CN': "移除图片", en: "Remove picture" },
+  "បានប្តូររូបប្រភេទ": { 'zh-CN': "分类图片已更新", en: "Category picture updated" },
+  "បានដករូបចេញ": { 'zh-CN': "图片已移除", en: "Picture removed" },
+  "សូមប្រើ JPG / PNG / WEBP មិនលើស 3MB។": { 'zh-CN': "请使用不超过 3MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 3MB." },
+  "មិនអាចប្តូររូបបានទេ។": { 'zh-CN': "无法更换图片。", en: "Could not change the picture." },
+  "មិនអាចដករូបបានទេ។": { 'zh-CN': "无法移除图片。", en: "Could not remove the picture." },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -2238,6 +2245,7 @@ function syncHeader() {
   const seller = isSellerAccount();
   const verified = isVerifiedSeller();
   const admin = isAdmin();
+  document.body.classList.toggle('is-site-admin', admin);
 
   $('supportChatLauncher')?.classList.toggle('hidden', !logged);
   $('navName').textContent = logged ? profileName() : 'ភ្ញៀវ';
@@ -6281,12 +6289,37 @@ function renderHomeTaxonomyTiles() {
   const root = document.querySelector('.home-categories-grid');
   if (!root) return;
   // Same order as the category page; "ការងារ" (jobs) sits after phones and opens the job listings.
-  const jobsCell = '<button type="button" class="home-category-cell" data-home-jobs><span class="home-category-image">' + ic('briefcase', 24) + '</span><span class="home-category-name">ការងារ</span></button>';
+  // Admin can set a picture per category (small glass buttons on each tile).
+  const images = state.siteBranding?.categoryImages || {};
+  const visual = (key, icon) => images[key] ? '<img src="' + esc(images[key]) + '" alt="" loading="lazy">' : icon;
+  const adminTools = key => '<span class="home-category-admin"><button type="button" data-category-image-edit="' + key + '" aria-label="ប្តូររូប" title="ប្តូររូប">' + ic('camera', 13) + '</button>' + (images[key] ? '<button type="button" data-category-image-remove="' + key + '" aria-label="ដករូបចេញ" title="ដករូបចេញ">' + ic('x', 13) + '</button>' : '') + '</span>';
+  const cell = (key, attrs, icon, label) => '<div class="home-category-wrap' + (images[key] ? ' has-image' : '') + '"><button type="button" class="home-category-cell" ' + attrs + '><span class="home-category-image">' + visual(key, icon) + '</span><span class="home-category-name">' + esc(label) + '</span></button>' + adminTools(key) + '</div>';
+  const jobsCell = cell('jobs', 'data-home-jobs', ic('briefcase', 24), 'ការងារ');
   root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).map(([category, meta]) =>
-    '<button type="button" class="home-category-cell" data-home-category data-category="' + esc(category) + '">' +
-    '<span class="home-category-image">' + (meta.icon || '▦') + '</span><span class="home-category-name">' + esc(meta.label_km || meta.title) + '</span></button>' +
+    cell(category, 'data-home-category data-category="' + esc(category) + '"', meta.icon || '▦', meta.label_km || meta.title) +
     (category === 'phones' ? jobsCell : '')
   ).join('');
+}
+async function uploadCategoryImage(category, file) {
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 3MB។', 'error'); return; }
+  const form = new FormData();
+  form.append('category', category);
+  form.append('file', file);
+  try {
+    const res = await api('/api/admin/category-image', { method: 'POST', body: form });
+    state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
+    renderHomeTaxonomyTiles();
+    toast('បានប្តូររូបប្រភេទ');
+  } catch (error) { toast(error.message || 'មិនអាចប្តូររូបបានទេ។', 'error'); }
+}
+async function removeCategoryImage(category) {
+  try {
+    const res = await api('/api/admin/category-image/' + encodeURIComponent(category), { method: 'DELETE' });
+    state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
+    renderHomeTaxonomyTiles();
+    toast('បានដករូបចេញ');
+  } catch (error) { toast(error.message || 'មិនអាចដករូបបានទេ។', 'error'); }
 }
 const PRODUCT_SPEC_FIELDS = {
   computers: ['ម៉ាក / Brand','ម៉ូដែល / Model','CPU','RAM','Storage','GPU','ទំហំអេក្រង់','Operating System','ពណ៌','ទម្ងន់','Battery'],
@@ -9118,6 +9151,15 @@ function bindEvents() {
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');
   if (homeLanding) { leaveCategoryPage(); return; }
+  const catImageEdit = e.target.closest('[data-category-image-edit]');
+  if (catImageEdit) {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp';
+    input.addEventListener('change', () => uploadCategoryImage(catImageEdit.dataset.categoryImageEdit, input.files?.[0]), { once: true });
+    input.click(); return;
+  }
+  const catImageRemove = e.target.closest('[data-category-image-remove]');
+  if (catImageRemove) { void removeCategoryImage(catImageRemove.dataset.categoryImageRemove); return; }
   const homeCategory = e.target.closest('[data-home-category]');
   if (homeCategory) { openCategoryPage(homeCategory.dataset.category, homeCategory.dataset.homeSubcategory || 'all'); return; }
   const homeNav = e.target.closest('[data-category-page="true"]');
@@ -10519,6 +10561,7 @@ async function boot() {
       state.maintenanceMessage = String(cfg.maintenanceMessage || DEFAULT_MAINTENANCE_MSG);
       state.telegramBotUsername = String(cfg.telegramBotUsername || '').replace(/^@/, '').trim();
       applySiteBranding(cfg);
+      renderHomeTaxonomyTiles();
       mountTelegramLoginWidget();
     } catch (configError) {
       console.error('Could not load marketplace config:', configError);
