@@ -2533,14 +2533,14 @@ textarea,
 #view-home #categoryStrip{grid-row:1}
 #view-home #homeVendorMediaSection{grid-row:2}
 #view-home .market-listing-header{grid-row:3}
-#view-home #skeletonGrid,#view-home #productGrid{grid-row:4}
+#view-home #skeletonGrid,:is(#view-home #productGrid,#view-product .product-related-grid){grid-row:4}
 #view-home #emptyHome{grid-row:4}
 @media(max-width:899px){
  #view-home .home-sidebar{display:none}
  #view-home #categoryStrip{display:flex}
  #view-home #homeVendorMediaSection,#view-home .market-listing-header{display:block}
- #view-home #skeletonGrid,#view-home #productGrid{display:grid}
- #view-home #skeletonGrid.hidden,#view-home #productGrid.hidden{display:none}
+ #view-home #skeletonGrid,:is(#view-home #productGrid,#view-product .product-related-grid){display:grid}
+ #view-home #skeletonGrid.hidden,:is(#view-home #productGrid,#view-product .product-related-grid).hidden{display:none}
 }
 
 
@@ -2709,7 +2709,7 @@ body > header.hd.glass{
   #view-home #homeVendorMediaSection,
   #view-home .market-listing-header,
   #view-home #skeletonGrid,
-  #view-home #productGrid,
+  :is(#view-home #productGrid,#view-product .product-related-grid),
   #view-home #emptyHome{grid-column:1;grid-row:auto}
   #view-home #skeletonGrid:not(.hidden),
   #view-home #productGrid:not(.hidden){grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -2778,7 +2778,7 @@ body > header.hd.glass{
   #view-home #homeVendorMediaSection,
   #view-home .market-listing-header,
   #view-home #skeletonGrid,
-  #view-home #productGrid,
+  :is(#view-home #productGrid,#view-product .product-related-grid),
   #view-home #emptyHome{grid-row:auto}
 }
 
@@ -3193,34 +3193,34 @@ html, body, body > main {
   color: #FFFFFF;
 }
 
-#view-home #productGrid .cd,
-#view-home #productGrid .cd:focus-within {
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd,
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd:focus-within {
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
   color: var(--theme-text);
 }
 
-#view-home #productGrid .cd:hover {
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd:hover {
   background: var(--theme-surface);
   border: 1px solid var(--theme-border);
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
-#view-home #productGrid .cd .ph {
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .ph {
   background: var(--theme-page);
 }
 
-#view-home #productGrid .cd .cb,
-#view-home #productGrid .cd .cb * {
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb,
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb * {
   background-color: transparent;
 }
 
-#view-home #productGrid .cd .cb h3 { color: #FFFFFF; }
-#view-home #productGrid .cd .pr { color: #BEEE11; }
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .cb h3 { color: #FFFFFF; }
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .pr { color: #BEEE11; }
 
-#view-home #productGrid .cd .sn,
-#view-home #productGrid .cd .mt {
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .sn,
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .mt {
   color: var(--theme-muted);
 }
 
@@ -8391,7 +8391,7 @@ html[data-theme="dark"] #view-admin #siteBrandingPanel .bg-white {
   font-weight: 700;
   color: var(--text);
 }
-#view-home #productGrid .cd .pr {
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd .pr {
   color: var(--text);
 }
 .home-main-content .cd .cb h3 {
@@ -9543,7 +9543,7 @@ body > main,
 #view-home #homeVendorMediaSection,
 #view-home .market-listing-header,
 #view-home #skeletonGrid,
-#view-home #productGrid,
+:is(#view-home #productGrid,#view-product .product-related-grid),
 #view-home #emptyHome {
   width: 100%;
   min-width: 0;
@@ -9555,7 +9555,7 @@ body > main,
   gap: 14px;
   align-content: start;
 }
-#view-home #productGrid .cd {
+:is(#view-home #productGrid,#view-product .product-related-grid) .cd {
   min-width: 0;
 }
 #view-home .home-top-sections,
@@ -9602,7 +9602,7 @@ body > main,
 
 /* Product section: remove the surrounding surface while preserving each product card. */
 #view-home .home-main-content,
-#view-home #productGrid,
+:is(#view-home #productGrid,#view-product .product-related-grid),
 #view-home #skeletonGrid {
   background: transparent;
   background-color: transparent;
@@ -10318,3 +10318,55 @@ html body #view-product .product-detail-page:has(.product-primary-actions) .prod
 html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge::before{content:none}
 html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge.is-out{color:var(--theme-danger,#dc2626);background:transparent;border:0}
 html body #view-product .product-detail-page:has(.product-primary-actions) .product-detail-info .product-price-stock-row .product-stock-badge.is-unknown{color:var(--theme-muted)}
+
+/* ===== Related products = standard home card ===== */
+html body #view-product .product-related-grid .cd{border-radius:18px}
+html body #view-product .product-related-grid .cd .cb{padding:13px 14px 15px}
+html body #view-product .product-related-grid .cd .cb h3{font-size:13px;line-height:1.55}
+html body #view-product .product-related-grid .cd .cb .pr,
+html body #view-product .product-related-grid .cd .cb .pr span{margin-top:5px;font-size:17px;line-height:1.35}
+html body #view-product .product-related-grid .cd .sh{margin-top:10px;padding-top:9px;border-top:1px solid var(--theme-border,#e6ebf2)}
+html body #view-product .product-related-grid .cd .sh .sn{font-size:11px;line-height:1.7}
+html body #view-product .product-related-grid .cd .mt,
+html body #view-product .product-related-grid .cd .mt *{font-size:10px;line-height:1.7}
+html body #view-product .product-related-grid .cd .mt{gap:3px 9px}
+html body #view-product .product-related-grid .cd .mt .cd-location-meta{display:flex;align-items:center;gap:4px;margin-left:auto}
+html body #view-product .product-related-grid .cd .mt .cd-location-meta span{display:block}
+
+/* ===== Light chat (toast-like) ===== */
+html body #sellerChatModal .seller-chat-bubble.own{background:var(--theme-accent-soft,#eef4ff)!important;color:var(--theme-heading,#0f172a)!important;border:1px solid color-mix(in srgb,var(--theme-accent,#2563eb) 16%,transparent)!important;box-shadow:none!important}
+html body #sellerChatModal .seller-chat-bubble.other{background:var(--theme-surface-raised,#f6f8fb)!important;color:var(--theme-text,#1e293b)!important;border:1px solid var(--theme-border,#e6ebf2)!important;box-shadow:none!important}
+html body #sellerChatModal .seller-chat-bubble small{color:var(--theme-muted,#64748b)!important;opacity:1}
+html body #sellerChatModal .seller-chat-bubble a{color:var(--theme-accent,#2563eb)!important}
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;color:var(--theme-text)!important}
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item:hover{background:var(--theme-surface-raised,#f6f8fb)!important}
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item.unread:not(.active){background:transparent!important}
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item.unread:not(.active):hover{background:var(--theme-surface-raised,#f6f8fb)!important}
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item.active{background:var(--theme-accent-soft,#eef4ff)!important;border-color:transparent!important}
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item b{color:var(--theme-heading)!important}
+html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item small{color:var(--theme-muted)!important}
+html body #sellerChatModal .seller-chat-header-icon,
+html body #sellerChatModal .seller-chat-header-actions .seller-chat-header-icon,
+html body #sellerChatModal #sellerChatBack,
+html body #sellerChatModal #sellerChatInboxRefresh,
+html body #sellerChatModal .seller-chat-attach{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--theme-muted,#64748b)!important}
+html body #sellerChatModal .seller-chat-header-icon:hover,
+html body #sellerChatModal #sellerChatBack:hover,
+html body #sellerChatModal #sellerChatInboxRefresh:hover,
+html body #sellerChatModal .seller-chat-attach:hover{background:var(--theme-surface-raised,#f1f5f9)!important;color:var(--theme-heading)!important}
+/* send: one icon, light tint */
+html body #sellerChatForm button[type=submit]::after,
+html body #sellerChatModal .seller-chat-send::after,
+html body #sellerChatModal .seller-chat-send::before{content:none!important;display:none!important}
+html body #sellerChatModal #sellerChatSend{background:var(--theme-accent-soft,#eef4ff)!important;color:var(--theme-accent,#2563eb)!important;border:0!important;box-shadow:none!important;background-image:none!important}
+html body #sellerChatModal #sellerChatSend svg{display:block!important;color:currentColor;stroke:currentColor}
+html body #sellerChatModal #sellerChatSend:hover{background:color-mix(in srgb,var(--theme-accent,#2563eb) 16%,var(--theme-surface,#fff))!important}
+html body #sellerChatModal #sellerChatSend:disabled{opacity:.5}
+/* floating chat button: light like + */
+html body #supportChatLauncher{background:var(--theme-surface,#fff)!important;background-image:none!important;color:var(--theme-accent,#2563eb)!important;border:1px solid var(--theme-border,#e6ebf2)!important;box-shadow:0 6px 18px rgba(15,23,42,.10)!important}
+html body #supportChatLauncher::after{display:none!important;animation:none!important}
+html body #supportChatLauncher svg{color:var(--theme-accent,#2563eb)!important;stroke:currentColor}
+html body #supportChatLauncher:hover{background:var(--theme-accent-soft,#eef4ff)!important}
+/* hidden must win over chat button display rules */
+html body #sellerChatModal .seller-chat-header-icon.hidden,
+html body #sellerChatModal #sellerChatBack.hidden{display:none!important}
