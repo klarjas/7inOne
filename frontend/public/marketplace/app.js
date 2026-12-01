@@ -133,6 +133,8 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "មានស្តុក": { 'zh-CN': "有货", en: "In stock" },
+  "ឆាត": { 'zh-CN': "聊天", en: "Chat" },
   "កន្ត្រក": { 'zh-CN': "购物车", en: "Cart" },
   "កន្ត្រកទំនិញ": { 'zh-CN': "购物车", en: "Shopping cart" },
   "បញ្ចូលកន្ត្រក": { 'zh-CN': "加入购物车", en: "Add to cart" },
@@ -3807,7 +3809,7 @@ function renderProductDetail(options = {}) {
   const effectivePrice = selectedVariant ? Number(selectedVariant.price) : Number(p.price);
   const effectiveStock = selectedVariant ? Number(selectedVariant.stock) : Number(p.stock || 0);
   const stockKnown = selectedVariant ? selectedVariant.stock !== undefined && selectedVariant.stock !== null : p.stock !== undefined && p.stock !== null;
-  const stockLabel = stockKnown ? (effectiveStock > 0 ? 'មានទំនិញក្នុងស្តុក' : 'អស់ពីស្តុក') : 'អាចសាកសួរបាន';
+  const stockLabel = stockKnown ? (effectiveStock > 0 ? 'មានស្តុក' : 'អស់ស្តុក') : 'អាចសាកសួរបាន';
   const related = state.products.filter((item) => String(item.id) !== String(p.id) && (item.category === p.category || String(item.vendor_id) === String(p.vendor_id))).slice(0, 6);
 
   const galleryHtml = galleryCount
@@ -3868,7 +3870,7 @@ function renderProductDetail(options = {}) {
           <div class="product-primary-actions">
             <button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
             <button type="button" class="product-chat-primary product-cart-primary" data-product-action="cart">${ic('cart', 18)} បញ្ចូលកន្ត្រក</button>
-            <button type="button" class="product-chat-primary" data-product-action="chat">${ic('chat', 18)} ឆាតជាមួយអ្នកលក់</button>
+            <button type="button" class="product-chat-primary" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>
           </div>
           ${detailContent.promotions.length ? `<div class="product-short-caption-offers" aria-label="ប្រូម៉ូសិន">
             ${detailContent.promotions.map(offer => `<div class="product-short-offer"><span class="product-short-offer-label">${ic('tag', 13)} ប្រូម៉ូសិន</span><span>${esc(offer)}</span></div>`).join('')}
