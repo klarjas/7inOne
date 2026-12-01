@@ -4423,8 +4423,15 @@ function jobContactListHtml(item, mapUrl = '') {
   const rows = [];
   if (phone) rows.push('<li>' + ic('phone', 15) + '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" data-user-content>' + esc(phone) + '</a></li>');
   if (/^[A-Za-z0-9_]{5,32}$/.test(telegram)) rows.push('<li>' + ic('send', 15) + '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" data-user-content>@' + esc(telegram) + '</a></li>');
-  rows.push('<li>' + ic('pin', 15) + '<span data-user-content>' + esc(place) + (mapUrl ? ' · <button type="button" class="job-map-open" data-detail-action="map" data-map-url="' + esc(mapUrl) + '">មើលផែនទី</button>' : '') + '</span></li>');
-  return '<h3 class="job-contact-title">ទំនាក់ទំនង</h3><ul class="job-contact-list">' + rows.join('') + '</ul>';
+  rows.push('<li>' + ic('pin', 15) + '<span data-user-content>' + esc(place) + '</span></li>');
+  // Small map: the poster's Google Maps link if given, otherwise the written location.
+  const rawMap = specs.google_map_url || item.google_map_url || '';
+  const loc2 = parseCambodiaLocation(item.location);
+  const query = [loc2.village, loc2.commune, loc2.district, loc2.province, 'Cambodia'].filter(Boolean).join(', ');
+  const embed = extractGoogleMapEmbedUrl(rawMap, query);
+  const openUrl = rawMap || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+  const mapHtml = embed ? '<div class="job-map-mini"><iframe src="' + esc(embed) + '" title="ផែនទីទីតាំង" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="job-map-mini-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener">' + ic('external-link', 13) + ' មើលផែនទី</a></div>' : '';
+  return '<h3 class="job-contact-title">ទំនាក់ទំនង</h3><ul class="job-contact-list">' + rows.join('') + '</ul>' + mapHtml;
 }
 // Phone (tap to call) and Telegram (opens t.me) for job / property posts.
 function listingContactHtml(item) {
@@ -5991,18 +5998,18 @@ function renderMyPostFullEditForm(post) {
              <label><span class="label">អាសយដ្ឋានលម្អិត</span><input name="address" class="field mt-1" maxlength="300" value="${esc(post.address || '')}"></label>`}
         <label><span class="label">លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)</span><input name="contact_phone" class="field mt-1" type="tel" maxlength="40" inputmode="tel" placeholder="012 345 678" value="${esc(contactPhone)}"></label>
         <label><span class="label">Telegram (មិនបាច់បំពេញក៏បាន)</span><input name="contact_telegram" class="field mt-1" maxlength="64" placeholder="@username" value="${esc(contactTelegram ? '@' + contactTelegram : '')}"></label>
-        <label class="sm:col-span-2"><span class="label">YouTube Video Link</span><input name="youtube_video_url" class="field mt-1" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=..." value="${esc(post.youtube_video_url || '')}"></label>
+        ${isJob ? `<input type="hidden" name="youtube_video_url" value="${esc(post.youtube_video_url || '')}">` : `<label class="sm:col-span-2"><span class="label">YouTube Video Link</span><input name="youtube_video_url" class="field mt-1" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=..." value="${esc(post.youtube_video_url || '')}"></label>`}
         <label class="sm:col-span-2"><span class="label">Google Maps Link</span><input name="google_map_url" class="field mt-1" type="url" maxlength="1000" value="${esc(googleMapUrl)}"></label>
         <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាលម្អិត *</span><textarea name="description" class="field mt-1" rows="5" maxlength="5000" required>${esc(post.description || '')}</textarea></label>
         <input type="hidden" name="subcategory" value="${esc(post.subcategory || '')}"><input type="hidden" name="detail_type" value="${esc(post.detail_type || '')}"><input type="hidden" name="days_off" value="${esc(post.days_off || '')}"><input type="hidden" name="languages_text" value="${esc(Array.isArray(post.languages) ? post.languages.join(', ') : '')}"><input type="hidden" name="short_description" value="${esc(post.short_description || '')}">
         <input type="hidden" name="specifications" value="${esc(JSON.stringify(specs))}">
         <input type="hidden" name="keep_image_message_ids" value="[]">
       </div>
-      <div class="grid gap-2">
+      ${isJob ? '' : `      <div class="grid gap-2">
         <span class="label">រូបភាពបច្ចុប្បន្ន · ដោះធីករូបដែលចង់លុប</span>
         <div class="my-post-image-grid">${imageMarkup || '<span class="text-[10px] text-slate-400">មិនទាន់មានរូបភាព</span>'}</div>
         <label><span class="label">បន្ថែមរូបភាព (JPG / PNG / WEBP · 8MB/រូប · អតិបរមា ១០ រូបសរុប)</span><input class="field mt-1" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple></label>
-      </div>
+      </div>`}
       <div class="flex justify-end gap-2"><button type="button" data-my-post-action="cancel" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-bold">បោះបង់</button><button type="submit" class="brand-gradient rounded-full px-4 py-2 text-[10px] font-bold text-white">រក្សាទុកព័ត៌មានទាំងអស់</button></div>
     </form>`;
 }
@@ -10327,7 +10334,9 @@ function bindEvents() {
         }
       }
       const keepImageIds = Array.from(form.querySelectorAll('[data-keep-listing-image]:checked')).map(input => input.value);
-      values.set('keep_image_message_ids', JSON.stringify(keepImageIds));
+      // Job posts no longer have photos in the edit form: don't send an image change (keeps existing photos).
+      if (form.querySelector('[data-keep-listing-image], input[name="images"]')) values.set('keep_image_message_ids', JSON.stringify(keepImageIds));
+      else values.delete('keep_image_message_ids');
       values.set('payload', JSON.stringify(payload));
       requestBody = values;
     } else {
