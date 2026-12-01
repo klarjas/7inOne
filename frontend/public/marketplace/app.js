@@ -3834,15 +3834,17 @@ function renderProductDetail(options = {}) {
 
         <div class="product-heading-block">
           <h1 class="product-detail-title">${esc(p.title)}</h1>
-          <div class="product-top-meta product-top-meta--under-title">
-            <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
-            <span class="product-meta-item">${ic('clock', 14)} ${fmtDate(p.created_at)}</span>
-            <span class="product-meta-item" title="ចំនួនអ្នកមើល">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()}</span>
-          </div>
-          <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
-            <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
-            <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
-            <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard', 13)}</button>
+          <div class="product-id-meta-row">
+            <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
+              <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
+              <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
+              <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard', 13)}</button>
+            </div>
+            <div class="product-top-meta">
+              <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
+              <span class="product-meta-item">${ic('clock', 14)} ${fmtDate(p.created_at)}</span>
+              <span class="product-meta-item" title="ចំនួនអ្នកមើល">${ic('eye', 14)} ${Number(p.view_count || 0).toLocaleString()}</span>
+            </div>
           </div>
           <div class="product-price-stock-row">
             <strong class="product-facts-price">${money(effectivePrice)}</strong>

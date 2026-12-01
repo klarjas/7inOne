@@ -10223,3 +10223,7 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
 #view-product .product-gift-heading-icon path{stroke-width:1.8}
 #view-product .product-gift-heading-icon .gift-box-lid{animation:none;transform:none}
 #view-product .product-short-gift-card h3{display:flex;align-items:center;gap:10px}
+/* Product code, then category / date / views on the same line (wraps on narrow screens). */
+#view-product .product-heading-block .product-id-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:8px 0 4px}
+#view-product .product-heading-block .product-id-meta-row .product-detail-id,
+#view-product .product-heading-block .product-id-meta-row .product-top-meta{margin:0}
