@@ -10176,3 +10176,29 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
 .product-load-more .sk-img{width:100%;aspect-ratio:1/1;border-radius:0}
 .product-load-more .sk-line{width:90%;height:11px}.product-load-more .sk-line.is-short{width:60%}.product-load-more .sk-price{width:40%;height:16px}
 .product-grid-end{margin:-20px 0 28px;color:var(--theme-muted);font-size:12px;text-align:center}
+
+/* ===== Product detail review fixes ===== */
+/* Buy / Chat sit right under the price and options (before description and gifts). */
+#view-product .product-heading-block .product-primary-actions{margin:16px 0 6px}
+/* One photo only: no thumbnail column, the image uses the full width. */
+html body #view-product .product-detail-page .product-detail-gallery:has(.product-gallery-thumbs > :only-child){grid-template-columns:minmax(0,1fr);grid-template-areas:"stage"}
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-thumbs:has(> :only-child){display:none}
+/* Saved heart on the photo is the same filled red as everywhere else. */
+html[data-theme] body #view-product .product-detail-page .product-detail-gallery .product-gallery-save:is(.saved,.is-saved){color:var(--theme-danger,#dc2626)}
+html[data-theme] body #view-product .product-detail-page .product-detail-gallery .product-gallery-save:is(.saved,.is-saved) svg{fill:currentColor;stroke:currentColor}
+/* Toasts: top-right under the header (lined up with the page edge) on desktop; top-centre on phones. */
+@media (min-width:768px){
+  html body #toastArea.toast-area{left:auto;right:max(16px,calc((100vw - 1440px) / 2 + 16px));transform:none;align-items:flex-end;width:min(92vw,380px)}
+}
+html body #view-product .product-detail-page .product-detail-gallery:has(.product-gallery-thumbs > :only-child) .product-gallery-counter{display:none}
+
+/* Photo frame follows the album's first photo shape, so photos fill it (no empty bands). */
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage{aspect-ratio:var(--gallery-ratio,1)}
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage > img{background:var(--theme-surface)}
+/* Thumbnail column: room for the border and the active ring on every side (the right edge was clipped). */
+html body #view-product .product-detail-page .product-detail-gallery{grid-template-columns:calc(var(--g-thumb) + 10px) minmax(0,1fr)}
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-thumbs{padding:4px 5px;align-items:center}
+@media (max-width:900px){
+  html body #view-product .product-detail-page .product-detail-gallery{grid-template-columns:minmax(0,1fr)}
+  html body #view-product .product-detail-page .product-detail-gallery .product-gallery-thumbs{padding:4px 4px 6px;align-items:center}
+}
