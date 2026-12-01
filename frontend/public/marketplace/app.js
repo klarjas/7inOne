@@ -1241,6 +1241,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អចលនទ្រព្យស្រដៀងគ្នា": { 'zh-CN': "类似房产", en: "Similar properties" },
   "ប្រាក់ខែ": { 'zh-CN': "薪资", en: "Salary" },
   "ផុសដោយ": { 'zh-CN': "发布者", en: "Posted by" },
+  "លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "电话（可不填）", en: "Phone (optional)" },
+  "Telegram (មិនបាច់បំពេញក៏បាន)": { 'zh-CN': "Telegram（可不填）", en: "Telegram (optional)" },
+  "ទំនាក់ទំនង": { 'zh-CN': "联系方式", en: "Contact" },
+  "ហៅទូរស័ព្ទ": { 'zh-CN': "拨打电话", en: "Call" },
+  "លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។": { 'zh-CN': "电话号码无效。", en: "Invalid phone number." },
+  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -4396,6 +4402,31 @@ function detailBottomActions(item) {
 
 // Modern job detail: header card (logo, title, company, salary, location, actions),
 // description on the left, summary / location / poster on the right.
+const LISTING_HIDDEN_SPECS = ['google_map_url', 'contact_phone', 'contact_telegram'];
+// One plain list (no dividers): phone, Telegram and the full location, one icon per row.
+function jobContactListHtml(item, mapUrl = '') {
+  const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
+  const phone = String(specs.contact_phone || item.contact_phone || '').trim();
+  const telegram = String(specs.contact_telegram || '').trim().replace(/^@/, '');
+  const loc = parseCambodiaLocation(item.location);
+  const place = [loc.village, loc.commune, loc.district, loc.province ? provinceLabel(loc.province) : '', item.address].filter(Boolean).join(', ') || item.location || 'កម្ពុជា';
+  const rows = [];
+  if (phone) rows.push('<li>' + ic('phone', 15) + '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" data-user-content>' + esc(phone) + '</a></li>');
+  if (/^[A-Za-z0-9_]{5,32}$/.test(telegram)) rows.push('<li>' + ic('send', 15) + '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" data-user-content>@' + esc(telegram) + '</a></li>');
+  rows.push('<li>' + ic('pin', 15) + '<span data-user-content>' + esc(place) + (mapUrl ? ' · <button type="button" class="job-map-open" data-detail-action="map" data-map-url="' + esc(mapUrl) + '">មើលផែនទី</button>' : '') + '</span></li>');
+  return '<h3 class="job-contact-title">ទំនាក់ទំនង</h3><ul class="job-contact-list">' + rows.join('') + '</ul>';
+}
+// Phone (tap to call) and Telegram (opens t.me) for job / property posts.
+function listingContactHtml(item) {
+  const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
+  const phone = String(specs.contact_phone || item.contact_phone || '').trim();
+  const telegram = String(specs.contact_telegram || '').trim().replace(/^@/, '');
+  if (!phone && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) return '';
+  return '<h3 class="listing-contact-title">' + ic('phone', 15) + ' ទំនាក់ទំនង</h3><div class="listing-contact-links">' +
+    (phone ? '<a href="tel:' + esc(phone.replace(/[^\d+]/g, '')) + '" aria-label="ហៅទូរស័ព្ទ">' + ic('phone', 15) + '<span data-user-content>' + esc(phone) + '</span></a>' : '') +
+    (/^[A-Za-z0-9_]{5,32}$/.test(telegram) ? '<a href="https://t.me/' + esc(telegram) + '" target="_blank" rel="noopener" aria-label="Telegram">' + ic('send', 15) + '<span data-user-content>@' + esc(telegram) + '</span></a>' : '') +
+    '</div>';
+}
 // Real estate detail: same layout as the product detail page (gallery left; title, price,
 // actions, poster, facts, description and location right; similar listings below).
 function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
@@ -4425,6 +4456,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
               <button type="button" class="product-chat-primary" data-listing-chat>${ic('chat', 18)} ឆាត</button>
               <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="product-chat-primary ')}>${ic('heart', 18)} ${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</button>
             </div>
+            <div class="property-contact">${listingContactHtml(item)}</div>
           </div>
           <section class="product-seller-card">
             <div class="product-seller-heading">
@@ -4496,9 +4528,12 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const embedUrl = mapUrl ? extractGoogleMapEmbedUrl(mapUrl, [item.location, item.address].filter(Boolean).join(' · ') || 'Cambodia') : '';
   const listOf = value => (Array.isArray(value) ? value : String(value || '').split(',')).map(v => String(v).trim()).filter(Boolean);
   const skills = listOf(item.skills), benefits = listOf(item.benefits);
-  const galleryHtml = gallery.length ? `<section class="job-card"><h2>${ic('image', 17)} រូបភាព</h2><div class="job-photo-grid${gallery.length === 1 ? ' is-single' : ''}">${gallery.slice(0, 6).map((url, index) => `<button type="button" data-job-photo="${index}" aria-label="រូបភាព ${index + 1}"><img src="${esc(url)}" alt="" loading="lazy"></button>`).join('')}</div></section>` : '';
+  // Album: one large photo, then small thumbnails; the last thumbnail shows "+N" when there are more.
+  const albumThumbs = gallery.slice(1, 4);
+  const albumMore = gallery.length - 4;
+  const galleryHtml = gallery.length ? `<section class="job-card job-album"><h2>${ic('image', 17)} រូបភាព <small>${gallery.length}</small></h2><button type="button" class="job-album-main" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" loading="lazy"></button>${albumThumbs.length ? `<div class="job-album-thumbs">${albumThumbs.map((url, k) => `<button type="button" data-job-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === albumThumbs.length - 1 && albumMore > 0 ? `<span>+${albumMore}</span>` : ''}</button>`).join('')}</div>` : ''}</section>` : '';
   const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
-  const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 4);
+  const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 12);
   const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list">${similar.map(job => `<button type="button" class="job-similar-row" data-similar-job="${esc(job.id)}">${jobPosterAvatarHtml(job, 'job-similar-avatar')}<span class="job-similar-text"><b>${esc(job.title || 'ការងារ')}</b><small>${esc([job.company_name || job.poster?.display_name, cardLocation(job.location)].filter(Boolean).join(' · '))}</small></span><span class="job-similar-salary">${esc(jobSalaryLabel(job))}</span></button>`).join('')}</div></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
@@ -4510,13 +4545,17 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
               <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
               <div class="job-head-copy">
                 <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
-                <p class="job-hero-company">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')} <span>${esc(company)}${item.created_at ? ` · ${timeAgoKm(item.created_at)}` : ''}</span>${item.poster?.display_name && item.poster.display_name !== company ? ` · <small>ផុសដោយ</small> <b data-user-content>${esc(item.poster.display_name)}</b>` : ''}</p>
+                <p class="job-hero-company">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')} <span>${esc(company)}${item.created_at ? ` · ${timeAgoKm(item.created_at)}` : ''}</span></p>
               </div>
             </div>
-            <h2>ការពិពណ៌នាការងារ</h2>
-            <div class="job-desc-rich">${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><div class="job-skill-tags">${skills.map(v => `<span class="job-tag">${esc(v)}</span>`).join('')}</div>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${descParts.intro || descParts.sections || skills.length || benefits.length ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
+            <div class="job-main-body">
+              <div class="job-main-text">
+                <h2>ការពិពណ៌នាការងារ</h2>
+                <div class="job-desc-rich">${descParts.intro}${overview.length ? `<h3>ព័ត៌មានសង្ខេប</h3><ul class="job-facts-inline">${overview.map(([key, value]) => `<li><span>${esc(key)}៖</span> <b>${esc(value)}</b></li>`).join('')}</ul>` : ''}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><ul>${skills.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${descParts.intro || descParts.sections || skills.length || benefits.length ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
+              </div>
+            </div>
           </section>
-          ${galleryHtml}
+          ${similarHtml}
           ${listingVideoButton(item)}
         </div>
         <aside class="job-side"><div class="job-side-sticky">
@@ -4527,11 +4566,9 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
               <button type="button" class="job-btn-primary" data-listing-chat>${ic('chat', 16)} ឆាត</button>
               <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
             </div>
-            ${overview.length ? `<h3>ព័ត៌មានសង្ខេប</h3><dl class="job-facts-list">${overview.map(([key, value]) => `<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
-            <h3 class="job-loc-title">${ic('pin', 15)} ទីតាំង</h3>
-            <div class="job-loc-col">${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}${embedUrl ? `<button type="button" class="job-map-open" data-detail-action="map" data-map-url="${esc(mapUrl)}">មើលផែនទី</button>` : ''}</div>
+            ${jobContactListHtml(item, embedUrl ? mapUrl : '')}
           </section>
-          ${similarHtml}
+          ${galleryHtml}
           <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </div></aside>
       </div>
@@ -4568,8 +4605,8 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
   };
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const facts = isJob
-    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>key!=='google_map_url'&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])]
-    : [['ប្រភេទអចលនទ្រព្យ',item.property_type || item.real_estate_type],['ប្រភេទរង',item.subcategory],['បន្ទប់គេង',item.bedrooms],['បន្ទប់ទឹក',item.bathrooms],['ទំហំ',item.area_sqm ? item.area_sqm + ' m²' : ''],['ប្រភេទដី',item.land_type],['ប្លង់',item.title_deed],['ផ្លូវចូល',item.road_access],['អាសយដ្ឋាន',item.address],...Object.entries(specs).filter(([key,value])=>key!=='google_map_url'&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])];
+    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])]
+    : [['ប្រភេទអចលនទ្រព្យ',item.property_type || item.real_estate_type],['ប្រភេទរង',item.subcategory],['បន្ទប់គេង',item.bedrooms],['បន្ទប់ទឹក',item.bathrooms],['ទំហំ',item.area_sqm ? item.area_sqm + ' m²' : ''],['ប្រភេទដី',item.land_type],['ប្លង់',item.title_deed],['ផ្លូវចូល',item.road_access],['អាសយដ្ឋាន',item.address],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])];
   const imageHtml = gallery.length
     ? `<div class="product-gallery-stage"><img class="product-listing-main-image" src="${esc(gallery[0])}" alt="${esc(item.title)}"></div>${gallery.length > 1 ? `<div class="product-gallery-thumbs">${gallery.map((url,index)=>`<button type="button" class="product-gallery-thumb ${index===0?'active':''}" data-shared-listing-image="${index}"><img src="${esc(url)}" alt="រូបភាព ${index+1}" loading="lazy"></button>`).join('')}</div>` : ''}`
     : `<div class="product-gallery-stage">${ic('image',48)}</div>`;
@@ -6890,6 +6927,14 @@ async function submitNewListing(form, endpoint, kind) {
   if (mapUrl) listingSpecifications.google_map_url = mapUrl;
   else delete listingSpecifications.google_map_url;
   data.delete('google_map_url');
+  // Contact: phone and Telegram username (kept in specifications, shown on the detail page).
+  const phone = String(data.get('contact_phone') || '').trim();
+  const telegram = String(data.get('contact_telegram') || '').trim().replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
+  data.delete('contact_phone'); data.delete('contact_telegram');
+  if (phone && !/^[+\d][\d\s\-().]{5,30}$/.test(phone)) { toast('លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។', 'error'); return; }
+  if (telegram && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) { toast('Telegram username មិនត្រឹមត្រូវទេ។', 'error'); return; }
+  if (phone) listingSpecifications.contact_phone = phone; else delete listingSpecifications.contact_phone;
+  if (telegram) listingSpecifications.contact_telegram = telegram; else delete listingSpecifications.contact_telegram;
   data.set('specifications', JSON.stringify(listingSpecifications));
   if (kind === 'job') {
     data.set('skills', JSON.stringify(skills));
