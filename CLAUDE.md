@@ -1,0 +1,56 @@
+# 7inOne – notes for Claude
+
+## Talking with the owner
+- Reply in **Khmer** (ខ្មែរ). Keep it short and clear.
+- Workflow: make a branch → open a PR → show screenshots (light **and** dark theme) → ask
+  «តើឲ្យខ្ញុំ merge ដែរឬទេ?». Merge only when the owner says **merge**.
+
+## Images
+- **Every uploaded image goes to Telegram.** Use `uploadToTelegram()` in `backend/server.js`
+  and save only `file_id`, `telegram_message_id` and `image_url: mediaProxyUrl(fileId)`.
+  Never store images in Supabase Storage, on disk, or as base64 in the database.
+- Validate with `imageUploadError(file, maxBytes)` (JPG / PNG / WEBP only).
+
+## Design taste (important)
+- The owner does **not** like heavy / bold / solid styles («ដិត»):
+  no solid blue or dark buttons, no thick or messy borders, no bold everywhere.
+- Prefer: light tints (`--theme-accent-soft` background + `--theme-accent` text),
+  plain text, thin dividers, few borders, font-weight 500–600.
+- Overlay controls on photos/videos: see-through "glass"
+  (`rgba(255,255,255,.14)` + `backdrop-filter: blur`).
+- Short labels: e.g. «ឆាត», «មានស្តុក / អស់ស្តុក» (put the full text in `aria-label` / `title`).
+- Everything must look right in both themes: `html[data-theme="colorful"]` (light) and
+  `html[data-theme="dark"]`. Use the `--theme-*` CSS variables, never hard-coded colours.
+- Product cards everywhere use the standard home card (`productCard`).
+
+## Code layout
+- Frontend SPA: `frontend/public/marketplace/` (`index.html`, `app.js`, `style.css`,
+  `theme.css`, `category-page.css`, `mobile-responsive.css`).
+- `style.css` has many legacy rules. Add new rules as a block at the **end** of `style.css`
+  with enough specificity (e.g. `html body #view-product …`) instead of editing old rules.
+- Backend: `backend/server.js` (Express + Supabase).
+
+## Translation (always)
+- The site has 3 languages: **ខ្មែរ (km)**, **English (en)**, **简体中文 (zh-CN)**.
+  Write UI text in Khmer, and **every** new text must also get English and Chinese.
+- Add each exact text to `MARKETPLACE_UI_MESSAGES` in `app.js`:
+  `"ខ្មែរ": { 'zh-CN': "中文", en: "English" },`
+  This covers visible text and `aria-label`, `title`, `placeholder`, toasts and server
+  error messages shown to users.
+- Text with numbers (e.g. «នៅសល់ 5», «3 ការវាយតម្លៃ») needs a regex in
+  `MARKETPLACE_MESSAGE_PATTERNS`.
+- Before opening a PR, switch the language selector to English and 中文 and check the
+  new screens: no Khmer text left except user content (names, comments, titles).
+
+## Database
+- Migrations live in `supabase/migrations/`. They are **not** applied automatically:
+  the owner runs each new file in the Supabase SQL Editor. Always tell the owner which file
+  to run, and whether to run it before or after deploying the backend.
+- Stock: `stock` is an in-stock flag (1 = មានស្តុក, 0 = អស់ស្តុក, set by the seller).
+  `stock_quantity` is optional (NULL = unlimited). Checkout only decrements a set quantity.
+
+## Testing
+- Serve `frontend/public` with `python3 -m http.server 8765` and test with Playwright,
+  mocking `/api/**`. Put test images in `frontend/public/_gtest/` and delete them before
+  committing.
+- Khmer screenshots need the Kantumruy Pro font installed locally (`~/.local/share/fonts`).
