@@ -10282,3 +10282,6 @@ html body #view-product .product-heading-block .product-id-meta-row .product-top
 .cart-empty b{color:var(--theme-heading);font-size:15px}
 .cart-empty p{margin:0 0 8px;font-size:12px}
 .cart-empty button{min-height:40px;padding:0 18px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface-raised);color:var(--theme-heading);font-weight:600;cursor:pointer}
+/* Checkout button: light (soft tint + accent text), not a heavy solid block. */
+.cart-checkout{border:1px solid color-mix(in srgb,var(--theme-accent) 35%,transparent);background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
+.cart-checkout:hover{filter:none;border-color:var(--theme-accent);background:color-mix(in srgb,var(--theme-accent) 16%,transparent)}
