@@ -1198,6 +1198,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បណ្តោះអាសន្ន": { 'zh-CN': "临时", en: "Temporary" },
   "ឧ. 300": { 'zh-CN': "例如 300", en: "e.g. 300" },
   "ទម្រង់ការងារ": { 'zh-CN': "工作形式", en: "Employment type" },
+  "គ្រប់រាជធានី/ខេត្ត": { 'zh-CN': "所有省份", en: "All provinces" },
+  "គ្រប់ស្រុក/ក្រុង/ខណ្ឌ": { 'zh-CN': "所有区县", en: "All districts" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -3608,7 +3610,7 @@ const JOB_EMPLOYMENT_LABELS = { full_time: 'ពេញម៉ោង', part_time: '
 function openJobsPage(category = 'all', options = {}) {
   const cat = category && LISTING_TAXONOMY.jobs?.[category] ? category : 'all';
   const keep = state.jobsPage && options.keepFilters ? state.jobsPage : {};
-  state.jobsPage = { category: cat, employment: keep.employment || 'all', province: keep.province || '', salaryMin: keep.salaryMin || '' };
+  state.jobsPage = { category: cat, employment: keep.employment || 'all', province: keep.province || '', district: keep.district || '', salaryMin: keep.salaryMin || '' };
   state.categoryUnsortedOnly = false; state.activeSpecFilters = {}; state.activeDetailType = 'all'; state.specPriceMin = ''; state.specPriceMax = ''; state.activeLocation = '';
   state.activeCondition = 'all'; state.activeCategory = 'all'; state.activeSubcategory = 'all'; state.activeListingType = 'job'; state.searchTerm = '';
   state.categoryVisibleCount = CATEGORY_PAGE_SIZE;
@@ -3639,6 +3641,7 @@ function jobMatchesFilters(item, ignore = '') {
   if (ignore !== 'category' && page.category && page.category !== 'all' && String(item.category || '') !== page.category) return false;
   if (ignore !== 'employment' && page.employment && page.employment !== 'all' && String(item.employment_type || '') !== page.employment) return false;
   if (ignore !== 'province' && page.province && parseCambodiaLocation(item.location).province !== page.province) return false;
+  if (ignore !== 'province' && ignore !== 'district' && page.district && parseCambodiaLocation(item.location).district !== page.district) return false;
   if (page.salaryMin !== '' && page.salaryMin != null && Number(item.salary_max || item.salary_min || 0) < Number(page.salaryMin)) return false;
   return true;
 }
@@ -3666,8 +3669,14 @@ function renderJobsFilters() {
   const provinces = [...new Set(jobs.map(item => parseCambodiaLocation(item.location).province).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'km'));
   const employment = empKeys.length ? '<div class="spec-filter-field job-filter"><b>ទម្រង់ការងារ</b><div class="tag-list">' + [['all', 'ទាំងអស់'], ...empKeys.map(k => [k, JOB_EMPLOYMENT_LABELS[k] || k])].map(([k, label]) => '<button type="button" class="tag-chip' + (page.employment === k ? ' is-active' : '') + '" data-jobs-employment="' + esc(k) + '">' + esc(label) + ' <small>' + (k === 'all' ? empScope.length : empScope.filter(i => i.employment_type === k).length) + '</small></button>').join('') + '</div></div>' : '';
   const salary = '<div class="spec-filter-field job-filter"><b>ប្រាក់ខែចាប់ពី ($)</b><div><input type="number" min="0" step="10" class="job-salary-input" data-jobs-salary placeholder="ឧ. 300" value="' + esc(page.salaryMin || '') + '"></div></div>';
-  const province = provinces.length > 1 || page.province ? '<div class="spec-filter-field job-filter"><b>ទីតាំង (រាជធានី/ខេត្ត)</b><div><select data-jobs-province><option value="">គ្រប់ទីតាំង</option>' + provinces.map(p => '<option value="' + esc(p) + '"' + (p === page.province ? ' selected' : '') + '>' + esc(provinceLabel(p)) + ' (' + provScope.filter(i => parseCambodiaLocation(i.location).province === p).length + ')</option>').join('') + '</select></div></div>' : '';
-  root.innerHTML = employment + salary + province;
+  // Location: province (always shown), then district once a province is chosen.
+  const districtScope = jobs.filter(item => jobMatchesFilters(item, 'district'));
+  const districts = page.province ? [...new Set(jobs.filter(item => parseCambodiaLocation(item.location).province === page.province).map(item => parseCambodiaLocation(item.location).district).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'km')) : [];
+  const province = '<div class="spec-filter-field job-filter job-location-filter"><b>' + ic('pin', 14) + ' ទីតាំង</b><div class="job-location-selects">' +
+    '<select data-jobs-province aria-label="រាជធានី/ខេត្ត"><option value="">គ្រប់រាជធានី/ខេត្ត</option>' + provinces.map(p => '<option value="' + esc(p) + '"' + (p === page.province ? ' selected' : '') + '>' + esc(provinceLabel(p)) + ' (' + provScope.filter(i => parseCambodiaLocation(i.location).province === p).length + ')</option>').join('') + '</select>' +
+    (page.province ? '<select data-jobs-district aria-label="ស្រុក/ក្រុង/ខណ្ឌ"><option value="">គ្រប់ស្រុក/ក្រុង/ខណ្ឌ</option>' + districts.map(d => '<option value="' + esc(d) + '"' + (d === page.district ? ' selected' : '') + '>' + esc(d) + ' (' + districtScope.filter(i => parseCambodiaLocation(i.location).district === d).length + ')</option>').join('') + '</select>' : '') +
+    '</div></div>';
+  root.innerHTML = province + employment + salary;
   group.hidden = false;
 }
 // Jobs show the poster's profile photo (falls back to the first letter of their name).
@@ -8925,7 +8934,9 @@ function bindEvents() {
   });
   document.addEventListener('change', (e) => {
     const province = e.target.closest?.('[data-jobs-province]');
-    if (province && state.jobsPage) { state.jobsPage.province = province.value; renderProducts(); }
+    if (province && state.jobsPage) { state.jobsPage.province = province.value; state.jobsPage.district = ''; renderProducts(); }
+    const district = e.target.closest?.('[data-jobs-district]');
+    if (district && state.jobsPage) { state.jobsPage.district = district.value; renderProducts(); }
   });
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');

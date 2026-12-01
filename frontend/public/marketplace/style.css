@@ -10791,3 +10791,6 @@ html body #productGrid.is-job-list .job-list-caption{display:block;-webkit-line-
 html body #productGrid.is-job-list .job-list-caption:empty{display:none}
 html body #productGrid.is-job-list .job-list-meta{margin:2px 0 0;padding-top:7px;font-size:11.5px}
 html body #productGrid.is-job-list .job-list-tag{padding:1px 8px}
+html body #view-category.is-jobs-page .job-location-filter b{display:flex;align-items:center;gap:5px}
+html body #view-category.is-jobs-page .job-location-selects{display:flex;flex-direction:column;gap:8px}
+html body #view-category.is-jobs-page [data-jobs-district]{width:100%;height:40px;padding:0 10px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface);color:var(--theme-heading)}
