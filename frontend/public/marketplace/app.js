@@ -5998,11 +5998,11 @@ function renderMyPostFullEditForm(post) {
         <input type="hidden" name="specifications" value="${esc(JSON.stringify(specs))}">
         <input type="hidden" name="keep_image_message_ids" value="[]">
       </div>
-      <div class="grid gap-2">
+      ${isJob ? '' : `      <div class="grid gap-2">
         <span class="label">រូបភាពបច្ចុប្បន្ន · ដោះធីករូបដែលចង់លុប</span>
         <div class="my-post-image-grid">${imageMarkup || '<span class="text-[10px] text-slate-400">មិនទាន់មានរូបភាព</span>'}</div>
         <label><span class="label">បន្ថែមរូបភាព (JPG / PNG / WEBP · 8MB/រូប · អតិបរមា ១០ រូបសរុប)</span><input class="field mt-1" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple></label>
-      </div>
+      </div>`}
       <div class="flex justify-end gap-2"><button type="button" data-my-post-action="cancel" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-bold">បោះបង់</button><button type="submit" class="brand-gradient rounded-full px-4 py-2 text-[10px] font-bold text-white">រក្សាទុកព័ត៌មានទាំងអស់</button></div>
     </form>`;
 }
@@ -10327,7 +10327,9 @@ function bindEvents() {
         }
       }
       const keepImageIds = Array.from(form.querySelectorAll('[data-keep-listing-image]:checked')).map(input => input.value);
-      values.set('keep_image_message_ids', JSON.stringify(keepImageIds));
+      // Job posts no longer have photos in the edit form: don't send an image change (keeps existing photos).
+      if (form.querySelector('[data-keep-listing-image], input[name="images"]')) values.set('keep_image_message_ids', JSON.stringify(keepImageIds));
+      else values.delete('keep_image_message_ids');
       values.set('payload', JSON.stringify(payload));
       requestBody = values;
     } else {
