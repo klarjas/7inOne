@@ -3698,7 +3698,7 @@ function jobListRowHtml(job) {
       '<button type="button" class="job-list-save' + (saved ? ' is-saved' : '') + '" data-action="save-listing" data-save-type="job" data-save-id="' + esc(job.id) + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'បានរក្សាទុក' : 'រក្សាទុក') + '">' + ic('heart', 17) + '</button></div>' +
     '<strong class="job-list-salary">' + esc(jobSalaryLabel(job)) + '</strong>' +
     '<p class="job-list-caption">' + esc(caption) + '</p>' +
-    '<p class="job-list-meta">' + (tag ? '<span class="job-list-tag">' + esc(tag) + '</span>' : '') + '<span>' + ic('pin', 12) + ' ' + esc(shortLocation(job.location) || 'កម្ពុជា') + '</span>' + (job.created_at ? '<span class="job-list-time">' + timeAgoKm(job.created_at) + '</span>' : '') + '</p>' +
+    '<p class="job-list-meta">' + (tag ? '<span class="job-list-tag">' + esc(tag) + '</span>' : '') + '<span>' + ic('pin', 12) + ' ' + esc(cardLocation(job.location) || 'កម្ពុជា') + '</span>' + (job.created_at ? '<span class="job-list-time">' + timeAgoKm(job.created_at) + '</span>' : '') + '</p>' +
   '</article>';
 }
 
@@ -4228,6 +4228,11 @@ function shortLocation(location) {
   if (!loc.district) return loc.province ? provinceLabel(loc.province) : String(location || '');
   const district = isPhnomPenh(loc.province) && !/^ខណ្ឌ/.test(loc.district) ? 'ខណ្ឌ' + loc.district : loc.district;
   return district + ', ' + provinceLabel(loc.province);
+}
+// Cards: province only ("រាជធានីភ្នំពេញ", "ខេត្តកណ្ដាល"); full location stays on the detail page.
+function cardLocation(location) {
+  const loc = parseCambodiaLocation(location);
+  return loc.province ? provinceLabel(loc.province) : String(location || '');
 }
 // Labelled rows for detail pages.
 function locationLinesHtml(location, address = '') {
@@ -8519,7 +8524,7 @@ async function loadHomeJobs() {
     const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 3);
     list.innerHTML = jobs.length ? jobs.map(job => {
       const logo = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
-      const meta = [job.company_name, shortLocation(job.location)].filter(Boolean).map(esc).join(' · ');
+      const meta = [job.company_name, cardLocation(job.location)].filter(Boolean).map(esc).join(' · ');
       const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
       return '<button type="button" class="home-job-row" data-home-job="' + esc(job.id) + '"><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><span class="home-job-top"><b>' + esc(job.title || 'ការងារ') + '</b><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></span>' + (caption ? '<span class="home-job-caption">' + esc(caption) + '</span>' : '') + (meta ? '<small>' + ic('pin', 11) + ' ' + meta + '</small>' : '') + '</span></button>';
     }).join('') : '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>';
