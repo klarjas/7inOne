@@ -8611,10 +8611,10 @@ async function loadHomeJobs() {
 async function loadHomeStores() {
   const list = $('homeStoresList');
   if (!list) return;
-  if (!list.children.length) list.innerHTML = Array.from({ length: 4 }, () => '<div class="home-store-row is-loading"><span class="skeleton home-store-logo"></span><span class="home-store-text"><span class="skeleton" style="width:60%;height:10px"></span><span class="skeleton" style="width:40%;height:8px"></span></span></div>').join('');
+  if (!list.children.length) list.innerHTML = Array.from({ length: 6 }, () => '<div class="home-store-row is-loading"><span class="skeleton home-store-logo"></span><span class="home-store-text"><span class="skeleton" style="width:60%;height:10px"></span><span class="skeleton" style="width:40%;height:8px"></span></span></div>').join('');
   try {
     const res = await api('/api/vendors/popular');
-    const stores = (res.data || []).slice(0, 4);
+    const stores = (res.data || []).slice(0, 6);
     list.innerHTML = stores.length ? stores.map(store => {
       const logo = store.store_logo_url ? '<img src="' + esc(store.store_logo_url) + '" alt="" loading="lazy">' : esc(Array.from(store.store_name || '7')[0]);
       const meta = [store.product_count + ' ទំនិញ', cardLocation(store.store_location)].filter(Boolean).map(part => '<span>' + esc(part) + '</span>').join(' · ');

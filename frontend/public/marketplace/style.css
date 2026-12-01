@@ -10936,3 +10936,10 @@ html body #view-home .home-store-verified{display:inline-grid;flex:0 0 auto;colo
 html body #view-home .home-store-text small{color:var(--theme-muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #view-home .home-store-go{flex:0 0 auto;color:var(--theme-muted);opacity:.7}
 @media(max-width:1023px){html body #view-home .home-below-grid{grid-template-columns:1fr}html body #view-home .home-stores-panel{display:none}}
+/* Popular stores: two per row */
+html body #view-home .home-stores-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;column-gap:14px}
+html body #view-home .home-store-row,html body #view-home .home-store-row:first-child{border-top:1px solid var(--theme-border);padding:8px 2px}
+html body #view-home .home-store-row:nth-child(-n+2){border-top:0}
+html body #view-home .home-store-go{display:none}
+html body #view-home .home-store-logo{flex-basis:34px;width:34px;height:34px}
+html body #view-home .home-stores-list .home-jobs-empty{grid-column:1/-1}
