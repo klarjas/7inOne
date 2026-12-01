@@ -5934,12 +5934,15 @@ function renderMyPostFullEditForm(post) {
   const isJob = post.type === 'job';
   const categories = Object.entries(isJob ? LISTING_TAXONOMY.jobs : LISTING_TAXONOMY.properties);
   const hasCurrentCategory = categories.some(([key]) => key === String(post.category || ''));
-  const currentCategoryOption = post.category && !hasCurrentCategory ? `<option value="${esc(post.category)}" selected>${esc(post.category)}</option>` : '';
-  const categoryOptions = currentCategoryOption + categories.map(([key, item]) => `<option value="${esc(key)}" ${post.category === key ? 'selected' : ''}>${esc(item.label || item.name || key)}</option>`).join('');
+  const currentCategoryLabel = isJob ? jobCategoryLabel(post.category) : (MARKETPLACE_TAXONOMY.property?.types?.[post.category] || post.category);
+  const currentCategoryOption = post.category && !hasCurrentCategory ? `<option value="${esc(post.category)}" selected>${esc(currentCategoryLabel)}</option>` : '';
+  const categoryOptions = currentCategoryOption + categories.map(([key, item]) => `<option value="${esc(key)}" ${post.category === key ? 'selected' : ''}>${esc(isJob ? jobCategoryLabel(key) : (MARKETPLACE_TAXONOMY.property?.types?.[key] || item.label || item.name || key))}</option>`).join('');
   const images = Array.isArray(post.image_items) ? post.image_items : [];
   const specs = post.specifications && typeof post.specifications === 'object' ? { ...post.specifications } : {};
   const googleMapUrl = specs.google_map_url || '';
   delete specs.google_map_url;
+  const contactPhone = specs.contact_phone || '', contactTelegram = specs.contact_telegram || '';
+  delete specs.contact_phone; delete specs.contact_telegram;
   const imageMarkup = images.map((image, index) => `<label class="my-post-image-choice"><img src="${esc(image.image_url)}" alt="រូបភាព ${index + 1}" loading="lazy"><span><input type="checkbox" data-keep-listing-image value="${esc(image.key)}" checked> រក្សារូបនេះ</span></label>`).join('');
   return `
     <form data-my-post-edit-form data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="my-post-full-edit-form mt-3 grid gap-3 rounded-xl p-3">
@@ -5970,18 +5973,15 @@ function renderMyPostFullEditForm(post) {
              <label><span class="label">បន្ទប់ទឹក</span><input name="bathrooms" class="field mt-1" type="number" min="0" step="1" value="${esc(post.bathrooms ?? '')}"></label>
              <label><span class="label">អាសយដ្ឋានលម្អិត</span><input name="address" class="field mt-1" maxlength="300" value="${esc(post.address || '')}"></label>`}
         <label class="sm:col-span-2"><span class="label">YouTube Video Link</span><input name="youtube_video_url" class="field mt-1" type="url" maxlength="1000" value="${esc(post.youtube_video_url || '')}"></label>
+        <label><span class="label">លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)</span><input name="contact_phone" class="field mt-1" type="tel" maxlength="40" inputmode="tel" placeholder="012 345 678" value="${esc(contactPhone)}"></label>
+        <label><span class="label">Telegram (មិនបាច់បំពេញក៏បាន)</span><input name="contact_telegram" class="field mt-1" maxlength="64" placeholder="@username" value="${esc(contactTelegram ? '@' + contactTelegram : '')}"></label>
         <label class="sm:col-span-2"><span class="label">Google Maps Link</span><input name="google_map_url" class="field mt-1" type="url" maxlength="1000" value="${esc(googleMapUrl)}"></label>
         <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាសង្ខេប</span><textarea name="short_description" class="field mt-1" rows="2" maxlength="300">${esc(post.short_description || '')}</textarea></label>
         <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាលម្អិត *</span><textarea name="description" class="field mt-1" rows="5" maxlength="5000" required>${esc(post.description || '')}</textarea></label>
         <input type="hidden" name="specifications" value="${esc(JSON.stringify(specs))}">
         <input type="hidden" name="keep_image_message_ids" value="[]">
       </div>
-      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <label><span class="label">Province Code</span><input name="province_code" class="field mt-1" maxlength="2" value="${esc(post.province_code || '')}"></label>
-        <label><span class="label">District Code</span><input name="district_code" class="field mt-1" maxlength="4" value="${esc(post.district_code || '')}"></label>
-        <label><span class="label">Commune Code</span><input name="commune_code" class="field mt-1" maxlength="6" value="${esc(post.commune_code || '')}"></label>
-        <label><span class="label">Village Code</span><input name="village_code" class="field mt-1" maxlength="8" value="${esc(post.village_code || '')}"></label>
-      </div>
+      <input type="hidden" name="province_code" value="${esc(post.province_code || '')}"><input type="hidden" name="district_code" value="${esc(post.district_code || '')}"><input type="hidden" name="commune_code" value="${esc(post.commune_code || '')}"><input type="hidden" name="village_code" value="${esc(post.village_code || '')}">
       <div class="grid gap-2">
         <span class="label">រូបភាពបច្ចុប្បន្ន · ដោះធីករូបដែលចង់លុប</span>
         <div class="my-post-image-grid">${imageMarkup || '<span class="text-[10px] text-slate-400">មិនទាន់មានរូបភាព</span>'}</div>
@@ -10247,6 +10247,14 @@ function bindEvents() {
       const googleMapUrl = get('google_map_url');
       if (googleMapUrl) specifications.google_map_url = googleMapUrl;
       else delete specifications.google_map_url;
+      if (values.has('contact_phone')) {
+        const phone = get('contact_phone').trim();
+        const telegram = get('contact_telegram').trim().replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
+        if (phone && !/^[+\d][\d\s\-().]{5,30}$/.test(phone)) { toast('លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។', 'error'); return; }
+        if (telegram && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) { toast('Telegram username មិនត្រឹមត្រូវទេ។', 'error'); return; }
+        if (phone) specifications.contact_phone = phone; else delete specifications.contact_phone;
+        if (telegram) specifications.contact_telegram = telegram; else delete specifications.contact_telegram;
+      }
       payload.specifications = specifications;
       if (type === 'job') {
         payload.company_name = get('company_name');
