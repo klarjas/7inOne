@@ -10467,3 +10467,11 @@ html body #view-store .store-cat-results.is-list #storeProductGrid .cd{display:g
 /* Store "chat" button: light like other buttons */
 html[data-theme] body #view-store .storefront-chat-button{background:var(--theme-accent-soft)!important;background-image:none!important;color:var(--theme-accent)!important;border:1px solid color-mix(in srgb,var(--theme-accent) 22%,transparent)!important;box-shadow:none!important;font-weight:600!important}
 html[data-theme] body #view-store .storefront-chat-button:hover{background:color-mix(in srgb,var(--theme-accent) 16%,var(--theme-surface))!important}
+
+/* Product gallery video: no strip above, see-through glass controls over the video */
+#homeShortsPopup.is-product-gallery-popup #homeShortsPopupMeta{display:none!important}
+#homeShortsPopup.is-product-gallery-popup{background:transparent!important;border:0!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;border-radius:16px;overflow:hidden!important}
+#homeShortsPopup.is-product-gallery-popup .home-shorts-popup-layout{overflow:hidden!important;border-radius:16px;background:#000}
+#homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close{top:12px!important;right:12px!important;width:38px!important;height:38px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.28)!important;background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important;backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
+#homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close:hover{background:rgba(255,255,255,.26)!important}
+#homeShortsPopup.is-product-gallery-popup::backdrop{background:rgba(15,23,42,.6);backdrop-filter:blur(4px)}
