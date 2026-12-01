@@ -2673,6 +2673,28 @@ function specFilterValue(product, keys) {
   }
   return '';
 }
+// Brands: seller-entered brand, or recognised from the product name.
+const KNOWN_BRANDS = {
+  computers: ['ASUS', 'Acer', 'Apple', 'Dell', 'HP', 'Lenovo', 'MSI', 'Microsoft', 'Samsung', 'LG', 'Gigabyte', 'Huawei', 'Razer', 'Intel', 'AMD', 'NVIDIA', 'Kingston', 'Corsair', 'Western Digital', 'Seagate', 'Crucial', 'ADATA', 'ViewSonic', 'BenQ', 'AOC'],
+  computer_accessories: ['Logitech', 'Razer', 'HyperX', 'SteelSeries', 'Corsair', 'ASUS', 'Anker', 'Ugreen', 'Baseus', 'JBL', 'Sony', 'Apple', 'Microsoft', 'Targus', 'Rapoo', 'Fantech', 'Edifier'],
+  phones: ['Apple', 'Samsung', 'Xiaomi', 'OPPO', 'Vivo', 'Huawei', 'Realme', 'Honor', 'Google', 'OnePlus', 'Nokia', 'Tecno', 'Infinix', 'Canon', 'Nikon', 'Sony', 'Fujifilm', 'GoPro', 'DJI', 'JBL', 'TP-Link', 'Epson', 'Brother', 'Nintendo', 'PlayStation'],
+  vehicles: ['Toyota', 'Lexus', 'Honda', 'Ford', 'Hyundai', 'Kia', 'Mazda', 'Nissan', 'Mitsubishi', 'Suzuki', 'Isuzu', 'Yamaha', 'BYD', 'Tesla', 'Mercedes-Benz', 'BMW', 'Audi', 'Range Rover', 'Kawasaki', 'Vespa', 'Giant', 'Trek'],
+  fashion: ['Nike', 'Adidas', 'Puma', 'New Balance', 'Converse', 'Vans', 'Uniqlo', 'Zara', 'H&M', 'Gucci', 'Louis Vuitton', 'Chanel', 'Coach', 'Casio', 'Seiko', 'Rolex', 'Fossil', 'Ray-Ban'],
+  furniture: ['IKEA', 'Index Living Mall', 'SB Furniture', 'Ashley', 'Philips', 'Xiaomi']
+};
+const BRAND_HINTS = [[/\b(macbook|iphone|ipad|imac|airpods)\b/, 'Apple'], [/\b(rog|tuf|zenbook|vivobook|expertbook|proart)\b/, 'ASUS'], [/\b(thinkpad|ideapad|legion|yoga)\b/, 'Lenovo'], [/\b(pavilion|omen|victus|elitebook|probook|envy|spectre)\b/, 'HP'], [/\b(xps|inspiron|latitude|alienware|vostro|precision)\b/, 'Dell'], [/\b(predator|nitro|aspire|swift)\b/, 'Acer'], [/\b(galaxy)\b/, 'Samsung'], [/\b(redmi|poco)\b/, 'Xiaomi'], [/\b(surface)\b/, 'Microsoft'], [/\b(ps5|ps4)\b/, 'PlayStation']];
+function productBrandOf(item) {
+  const list = KNOWN_BRANDS[String(item?.category || '')] || [];
+  const all = [...new Set(Object.values(KNOWN_BRANDS).flat())];
+  const entered = specFilterValue(item, ['brand', 'manufacturer', 'spec_0']);
+  if (entered) return all.find(b => b.toLowerCase() === entered.toLowerCase()) || entered;
+  const title = ' ' + String(item?.title || '').toLowerCase() + ' ';
+  const match = [...list, ...all].find(b => new RegExp('(^|[^a-z0-9])' + b.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)').test(title));
+  if (match) return match;
+  for (const [pattern, brand] of BRAND_HINTS) if (pattern.test(title)) return brand;
+  return '';
+}
+
 function renderCategorySpecFilters() {
   const root = $('specificationFilters');
   const group = $('specificationFilterGroup');
@@ -2691,7 +2713,7 @@ function renderCategorySpecFilters() {
   const scopedProducts = state.activeDetailType === 'all' ? subcategoryProducts : subcategoryProducts.filter(item => productTypeOf(item) === state.activeDetailType);
   const sections = definitions.map(([key,label,aliases]) => {
     const counts = new Map();
-    scopedProducts.forEach(item => { const value = specFilterValue(item,aliases); if (value) counts.set(value, (counts.get(value) || 0) + 1); });
+    scopedProducts.forEach(item => { const value = key === 'brand' ? productBrandOf(item) : specFilterValue(item,aliases); if (value) counts.set(value, (counts.get(value) || 0) + 1); });
     const values = [...counts.keys()].sort((a,b) => a.localeCompare(b));
     if (!values.length) return '';
     const selected = new Set(state.activeSpecFilters[key] || []);
@@ -2709,7 +2731,16 @@ function renderCategorySpecFilters() {
     (priceCeil > priceFloor ? '<div class="spec-price-range"><input type="range" data-price-range="min" min="' + priceFloor + '" max="' + priceCeil + '" step="1" value="' + esc(state.specPriceMin || priceFloor) + '" aria-label="តម្លៃតិចបំផុត"><input type="range" data-price-range="max" min="' + priceFloor + '" max="' + priceCeil + '" step="1" value="' + esc(state.specPriceMax || priceCeil) + '" aria-label="តម្លៃច្រើនបំផុត"></div>' : '') + '</div>' : '';
   const locations = [...new Set(products.map(item => String(item.location || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   const locationBlock = locations.length > 1 || state.activeLocation ? '<div class="spec-filter-field spec-location-filter"><b>ទីតាំង</b><div><select data-location-filter><option value="">គ្រប់ទីតាំង</option>' + locations.map(value => '<option value="' + esc(value) + '"' + (state.activeLocation === value ? ' selected' : '') + '>' + esc(value) + '</option>').join('') + '</select></div></div>' : '';
-  root.innerHTML = priceBlock + detailTypeSelect + (sections || '') + locationBlock;
+  // Brand first (most used), then price and the other specifications.
+  const brandIndex = (sections || '').indexOf('data-spec-filter="brand"');
+  let brandBlock = '', otherSections = sections || '';
+  if (brandIndex >= 0) {
+    const start = otherSections.lastIndexOf('<div class="spec-filter-field">', brandIndex);
+    const next = otherSections.indexOf('<div class="spec-filter-field">', brandIndex);
+    brandBlock = otherSections.slice(start, next < 0 ? undefined : next);
+    otherSections = otherSections.slice(0, start) + (next < 0 ? '' : otherSections.slice(next));
+  }
+  root.innerHTML = brandBlock + priceBlock + detailTypeSelect + otherSections + locationBlock;
 }
 function verifiedStoreBadge(vendorId, showKhmerLabel = false) {
   const id = String(vendorId || '');
@@ -3075,7 +3106,7 @@ function renderProducts() {
           display:['display','display_size','screen','screen_size'],gpu:['gpu','graphics','graphics_card','graphics_processor'],
           color:['color','colour'],resolution:['resolution','display_resolution'],os:['operating_system','os']
         }[key] || [key];
-        if (!selected.includes(specFilterValue(item,aliases))) return false;
+        if (!selected.includes(key === 'brand' ? productBrandOf(item) : specFilterValue(item,aliases))) return false;
       }
       if (state.activeLocation && String(item.location || '').trim() !== state.activeLocation) return false;
       const price = Number(item.display_price ?? item.price);
@@ -5977,14 +6008,14 @@ function renderProductSpecFields(category) {
   const detail = $('productDetailType')?.value || '';
   const fields = PRODUCT_DETAIL_SPEC_FIELDS[detail] || PRODUCT_SPEC_FIELDS[category] || [];
   const stableKeys = {
-    'Brand':'brand','CPU Model':'cpu_model','RAM Type & Capacity':'ram_type_capacity',
+    'Brand':'brand','ម៉ាក / Brand':'brand','CPU Model':'cpu_model','RAM Type & Capacity':'ram_type_capacity',
     'GPU Model & VRAM':'gpu_model_vram','Storage Type & Capacity':'storage_type_capacity',
     'Screen Size':'screen_size','Resolution':'resolution','Operating System':'operating_system','Color':'color','Weight':'weight','Battery Health':'battery_health'
   };
   $('productSpecificationFields').innerHTML = fields.length
     ? '<h3 class="sm:col-span-2 text-xs font-bold text-slate-300">លក្ខណៈសម្បត្តិផលិតផល</h3>' + fields.map((label,index) =>
-      '<label><span class="label">' + esc(label) + '</span><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '"></label>'
-    ).join('')
+      '<label><span class="label">' + esc(label) + '</span><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '"' + ((stableKeys[label] || '') === 'brand' ? ' list="productBrandOptions" autocomplete="off"' : '') + '></label>'
+    ).join('') + '<datalist id="productBrandOptions">' + (KNOWN_BRANDS[category] || []).map(b => '<option value="' + esc(b) + '">').join('') + '</datalist>'
     : '';
 }
 
