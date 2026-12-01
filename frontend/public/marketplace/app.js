@@ -3670,24 +3670,26 @@ function renderJobsFilters() {
   root.innerHTML = employment + salary + province;
   group.hidden = false;
 }
+// Jobs show the poster's profile photo (falls back to the first letter of their name).
+function jobPosterAvatarHtml(job, cls = 'job-avatar') {
+  const name = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
+  const url = job.poster?.avatar_url || '';
+  return '<span class="' + cls + '">' + (url ? '<img src="' + esc(url) + '" alt="' + esc(name) + '" loading="lazy">' : '<b>' + esc(Array.from(name)[0] || '7') + '</b>') + '</span>';
+}
 function jobListRowHtml(job) {
-  // Same shape as the product list view: picture on the left, details on the right.
-  const pic = job.image_url ? '<img src="' + esc(job.image_url) + '" alt="" loading="lazy">' : '<span class="job-list-pic-icon">' + ic('briefcase', 34) + '</span>';
+  // Compact card: poster's profile photo, title, salary, caption, then company / location / time.
   const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
-  const company = job.company_name || job.poster?.display_name || '';
+  const who = job.company_name || job.poster?.display_name || '';
   const tag = JOB_EMPLOYMENT_LABELS[job.employment_type] || (job.category ? jobCategoryLabel(job.category) : '');
   const saved = isItemSaved('job', job.id);
   return '<article class="job-list-row">' +
     '<button type="button" class="job-list-open" data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job" aria-label="មើល ' + esc(job.title || 'ការងារ') + '"></button>' +
-    '<div class="job-list-pic">' + pic + (tag ? '<span class="job-list-badge">' + esc(tag) + '</span>' : '') +
+    '<div class="job-list-head">' + jobPosterAvatarHtml(job, 'job-avatar job-list-avatar') +
+      '<div class="job-list-title"><h3>' + esc(job.title || 'ការងារ') + '</h3>' + (who ? '<small>' + esc(who) + '</small>' : '') + '</div>' +
       '<button type="button" class="job-list-save' + (saved ? ' is-saved' : '') + '" data-action="save-listing" data-save-type="job" data-save-id="' + esc(job.id) + '" aria-pressed="' + saved + '" aria-label="' + (saved ? 'បានរក្សាទុក' : 'រក្សាទុក') + '">' + ic('heart', 17) + '</button></div>' +
-    '<div class="job-list-main">' +
-      '<h3>' + esc(job.title || 'ការងារ') + '</h3>' +
-      '<strong class="job-list-salary">' + esc(jobSalaryLabel(job)) + '</strong>' +
-      (caption ? '<p class="job-list-caption">' + esc(caption) + '</p>' : '<p class="job-list-caption"></p>') +
-      '<div class="job-list-company">' + (company ? '<span class="job-list-company-icon">' + ic('briefcase', 14) + '</span><b>' + esc(company) + '</b>' : '') + '</div>' +
-      '<p class="job-list-meta"><span>' + (job.created_at ? timeAgoKm(job.created_at) : '') + '</span><span>' + ic('pin', 12) + ' ' + esc(shortLocation(job.location) || 'កម្ពុជា') + '</span></p>' +
-    '</div>' +
+    '<strong class="job-list-salary">' + esc(jobSalaryLabel(job)) + '</strong>' +
+    '<p class="job-list-caption">' + esc(caption) + '</p>' +
+    '<p class="job-list-meta">' + (tag ? '<span class="job-list-tag">' + esc(tag) + '</span>' : '') + '<span>' + ic('pin', 12) + ' ' + esc(shortLocation(job.location) || 'កម្ពុជា') + '</span>' + (job.created_at ? '<span class="job-list-time">' + timeAgoKm(job.created_at) + '</span>' : '') + '</p>' +
   '</article>';
 }
 
@@ -4310,7 +4312,7 @@ function detailBottomActions(item) {
 // description on the left, summary / location / poster on the right.
 function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) {
   const company = item.company_name || item.poster?.display_name || 'អ្នកប្រើប្រាស់';
-  const logo = item.company_logo_url || item.image_url || '';
+  const logo = item.company_logo_url || item.poster?.avatar_url || '';
   const tags = [displayJobValue('employment_type', item.employment_type), displayJobValue('work_schedule', item.work_schedule), item.subcategory].filter(Boolean);
   const vacancies = displayJobValue('vacancies', item.vacancies);
   const saved = isItemSaved(item.listing_type, item.id);
@@ -4322,7 +4324,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   return `
     <div class="product-detail-page job-detail-page">
       <section class="job-hero">
-        <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : ic('briefcase', 30)}</div>
+        <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
         <div class="job-hero-main">
           <div class="job-hero-tags"><span class="job-tag is-type">${ic('briefcase', 13)} ការងារ</span>${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')}</div>
           <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
@@ -8507,7 +8509,7 @@ async function loadHomeJobs() {
     const res = await api('/api/marketplace/listings?type=job&limit=3');
     const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 3);
     list.innerHTML = jobs.length ? jobs.map(job => {
-      const logo = job.image_url ? '<img src="' + esc(job.image_url) + '" alt="" loading="lazy">' : ic('briefcase', 18);
+      const logo = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
       const meta = [job.company_name, shortLocation(job.location)].filter(Boolean).map(esc).join(' · ');
       const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
       return '<button type="button" class="home-job-row" data-home-job="' + esc(job.id) + '"><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><span class="home-job-top"><b>' + esc(job.title || 'ការងារ') + '</b><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></span>' + (caption ? '<span class="home-job-caption">' + esc(caption) + '</span>' : '') + (meta ? '<small>' + ic('pin', 11) + ' ' + meta + '</small>' : '') + '</span></button>';

@@ -10744,32 +10744,31 @@ html body #view-category.is-jobs-page #specificationFilterGroup > h3{display:non
 html body #view-category.is-jobs-page .job-filter .tag-list{display:flex!important;flex-wrap:wrap;gap:6px}
 html body #view-category.is-jobs-page .job-filter .tag-chip{width:auto!important}
 html body #view-category.is-jobs-page .job-salary-input,html body #view-category.is-jobs-page [data-jobs-province]{width:100%;height:40px;padding:0 10px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface);color:var(--theme-heading)}
-html body #productGrid.is-job-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px}
-html body #productGrid.is-job-list .job-list-row{position:relative;display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:stretch;padding:0;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-surface);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+html body #productGrid.is-job-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px}
+html body #productGrid.is-job-list .job-list-row{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-surface);transition:border-color .15s,box-shadow .15s}
 html body #productGrid.is-job-list .job-list-row:hover{border-color:color-mix(in srgb,var(--theme-accent) 35%,var(--theme-border));box-shadow:0 6px 18px rgba(15,23,42,.06)}
 html body #productGrid.is-job-list .job-list-open{position:absolute;inset:0;z-index:1;border:0;background:transparent;cursor:pointer}
-html body #productGrid.is-job-list .job-list-pic{position:relative;display:grid;place-items:center;min-height:172px;background:var(--theme-surface-raised)}
-html body #productGrid.is-job-list .job-list-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-html body #productGrid.is-job-list .job-list-pic-icon{display:grid;place-items:center;width:72px;height:72px;border-radius:20px;background:var(--theme-accent-soft);color:var(--theme-accent)}
-html body #productGrid.is-job-list .job-list-badge{position:absolute;top:10px;left:10px;z-index:2;padding:3px 9px;border:1px solid var(--theme-border);border-radius:999px;background:var(--theme-surface);color:var(--theme-accent);font-size:11px;font-weight:500}
-html body #productGrid.is-job-list .job-list-save{position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--theme-surface);color:var(--theme-muted);box-shadow:0 2px 8px rgba(15,23,42,.12);cursor:pointer}
+html body #productGrid.is-job-list .job-list-head{display:flex;align-items:center;gap:12px;min-width:0}
+html body .job-avatar{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body .job-avatar img{width:100%;height:100%;object-fit:cover}
+html body .job-avatar b{font-size:18px;font-weight:600}
+html body #productGrid.is-job-list .job-list-title{display:flex;flex-direction:column;min-width:0;flex:1}
+html body #productGrid.is-job-list .job-list-title h3{margin:0;overflow:hidden;color:var(--theme-accent);font-size:15px;font-weight:600;line-height:1.45;text-overflow:ellipsis;white-space:nowrap}
+html body #productGrid.is-job-list .job-list-title small{overflow:hidden;color:var(--theme-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+html body #productGrid.is-job-list .job-list-save{position:relative;z-index:2;display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-surface);color:var(--theme-muted);cursor:pointer}
 html body #productGrid.is-job-list .job-list-save.is-saved,html body #productGrid.is-job-list .job-list-save.saved{color:#e11d48}
 html body #productGrid.is-job-list .job-list-save.is-saved svg,html body #productGrid.is-job-list .job-list-save.saved svg{fill:currentColor}
-html body #productGrid.is-job-list .job-list-main{display:flex;flex-direction:column;min-width:0;padding:14px 16px 12px 0}
-html body #productGrid.is-job-list .job-list-main h3{margin:0;overflow:hidden;color:var(--theme-accent);font-size:14px;font-weight:600;line-height:1.45;text-overflow:ellipsis;white-space:nowrap}
-html body #productGrid.is-job-list .job-list-salary{margin-top:4px;color:var(--theme-product-price,var(--theme-accent));font-size:18px;font-weight:600}
-html body #productGrid.is-job-list .job-list-caption{min-height:20px;margin:6px 0 0;overflow:hidden;color:var(--theme-muted);font-size:12.5px;line-height:1.6;text-overflow:ellipsis;white-space:nowrap}
-html body #productGrid.is-job-list .job-list-company{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;padding-top:10px;border-top:1px solid var(--theme-border)}
-html body #productGrid.is-job-list .job-list-company-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:var(--theme-accent-soft);color:var(--theme-accent)}
-html body #productGrid.is-job-list .job-list-company b{overflow:hidden;color:var(--theme-heading);font-size:12px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
-html body #productGrid.is-job-list .job-list-meta{display:flex;justify-content:space-between;gap:8px;margin:auto 0 0;padding-top:6px;color:var(--theme-muted);font-size:11px}
-html body #productGrid.is-job-list .job-list-meta span{display:inline-flex;align-items:center;gap:3px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #productGrid.is-job-list .job-list-salary{color:var(--theme-product-price,var(--theme-accent));font-size:17px;font-weight:600}
+html body #productGrid.is-job-list .job-list-caption{min-height:20px;margin:0;overflow:hidden;color:var(--theme-text);font-size:13px;line-height:1.55;text-overflow:ellipsis;white-space:nowrap}
+html body #productGrid.is-job-list .job-list-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 0;padding-top:10px;border-top:1px solid var(--theme-border);color:var(--theme-muted);font-size:12px}
+html body #productGrid.is-job-list .job-list-meta span{display:inline-flex;align-items:center;gap:4px;min-width:0}
+html body #productGrid.is-job-list .job-list-tag{padding:2px 9px;border-radius:999px;background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #productGrid.is-job-list .job-list-time{margin-left:auto}
 @media(max-width:1100px){html body #productGrid.is-job-list{grid-template-columns:1fr!important}}
-@media(max-width:640px){
-  html body #productGrid.is-job-list .job-list-row{grid-template-columns:120px minmax(0,1fr);gap:12px}
-  html body #productGrid.is-job-list .job-list-pic{min-height:150px}
-  html body #productGrid.is-job-list .job-list-main{padding:12px 12px 10px 0}
-  html body #productGrid.is-job-list .job-list-salary{font-size:15px}
-}
+/* poster photo in home list + job detail */
+html body #view-home .home-job-logo{border-radius:50%!important}
+html body #view-home .home-job-logo{font-size:14px;font-weight:600}
+html body #view-product .job-hero-logo{border-radius:50%!important}
+html body #view-product .job-hero-logo b{font-size:32px;font-weight:600}
 html body input[type=number]::-webkit-inner-spin-button,html body input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 html body input[type=number]{-moz-appearance:textfield;appearance:textfield}
