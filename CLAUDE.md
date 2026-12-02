@@ -16,6 +16,9 @@
   no solid blue or dark buttons, no thick or messy borders, no bold everywhere.
 - Prefer: light tints (`--theme-accent-soft` background + `--theme-accent` text),
   plain text, thin dividers, few borders, font-weight 500–600.
+- **Do not wrap things in bordered boxes/cards by default** — it looks cluttered («ស្អេកស្អាស»).
+  Use real-app patterns instead: segmented controls (grey track + white pill) for choices,
+  plain list rows with thin dividers, spacing and soft background tints to group content.
 - Overlay controls on photos/videos: see-through "glass"
   (`rgba(255,255,255,.14)` + `backdrop-filter: blur`).
 - Short labels: e.g. «ឆាត», «មានស្តុក / អស់ស្តុក» (put the full text in `aria-label` / `title`).
