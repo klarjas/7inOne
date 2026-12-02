@@ -8823,7 +8823,7 @@ function jobSalaryLabel(item) {
 async function loadHomeJobs() {
   const list = $('homeJobsList');
   if (!list) return;
-  if (!list.children.length) list.innerHTML = Array.from({ length: 3 }, () => '<div class="home-job-row is-loading"><span class="skeleton home-job-logo"></span><span class="home-job-text"><span class="skeleton" style="width:70%;height:10px"></span><span class="skeleton" style="width:45%;height:8px"></span></span></div>').join('');
+  if (!list.children.length) list.innerHTML = Array.from({ length: 4 }, () => '<div class="home-job-row is-loading"><span class="skeleton home-job-logo"></span><span class="home-job-text"><span class="skeleton" style="width:70%;height:10px"></span><span class="skeleton" style="width:45%;height:8px"></span></span></div>').join('');
   try {
     const res = await api('/api/marketplace/listings?type=job&limit=6');
     const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 6);

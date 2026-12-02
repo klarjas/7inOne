@@ -11318,3 +11318,58 @@ html body #view-home #homeJobsList .home-jobs-empty{grid-column:1/-1}
     html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage{--g-stage-max:calc(100dvh - 150px)}
   }
 }
+
+/* Home jobs: list, two per row (2 x 2). Each job, top to bottom:
+   title + salary side by side, one-line summary, place, then photo + poster name.
+   Light weights, thin dividers only. */
+html body #view-home #homeJobsList{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr;column-gap:0!important;row-gap:0!important;align-content:stretch}
+html body #view-home #homeJobsList .home-job-row,
+html body #view-home #homeJobsList .home-job-row:nth-child(-n+3){
+  display:grid!important;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:center;column-gap:6px;row-gap:3px;
+  padding:8px 10px!important;border:0!important;border-radius:0;background:transparent!important;transition:background-color .15s ease
+}
+html body #view-home #homeJobsList .home-job-row:nth-child(n+3){border-top:1px solid var(--theme-border)!important}
+html body #view-home #homeJobsList .home-job-row:nth-child(even){border-left:1px solid var(--theme-border)!important}
+html body #view-home #homeJobsList .home-job-row:hover{background:var(--theme-accent-soft)!important}
+html body #view-home #homeJobsList .home-job-row:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px}
+html body #view-home #homeJobsList .home-job-text{display:contents}
+/* 1. title + salary, close together */
+html body #view-home #homeJobsList .home-job-top{grid-column:1 / -1;grid-row:1;display:flex!important;flex-direction:row;align-items:baseline;justify-content:flex-start!important;gap:8px;min-width:0;margin:0}
+html body #view-home #homeJobsList .home-job-top b{flex:0 1 auto;width:auto;min-width:0;color:var(--theme-accent);font-size:13px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view-home #homeJobsList .home-job-salary{flex:none;max-width:60%;margin:0!important;text-align:left;color:var(--theme-product-price)!important;font-size:12px;font-weight:500!important;line-height:1.4}
+/* 2. one-line summary */
+html body #view-home #homeJobsList .home-job-caption{display:block!important;grid-column:1 / -1;grid-row:2;min-width:0;margin:0;color:var(--theme-text);font-size:11.5px;font-weight:400;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 3. place */
+html body #view-home #homeJobsList .home-job-row>.home-job-text>small{grid-column:1 / -1;grid-row:3;min-width:0;margin:0;color:var(--theme-muted);font-size:11px;font-weight:400;line-height:1.4}
+/* 4. photo + poster name */
+html body #view-home #homeJobsList .home-job-logo{grid-column:1;grid-row:4;width:20px;height:20px;flex:none;border-radius:50%;font-size:10px;margin-top:2px}
+html body #view-home #homeJobsList .home-job-poster{grid-column:2;grid-row:4;align-self:center;margin:2px 0 0;color:var(--theme-muted);font-size:11px;font-weight:400;line-height:20px}
+html body #view-home #homeJobsList .home-job-row.is-loading{display:flex!important}
+
+/* PC shows 4 jobs (2 x 2); phones get all 6 in the swipe row below. */
+@media (min-width:1024px){
+  html body #view-home #homeJobsList .home-job-row:nth-child(n+5){display:none!important}
+}
+/* Phones / tablets: jobs under the banner as an app-style row of cards you swipe sideways.
+   Same order inside each card as on PC: title + salary, summary, place, photo + name. */
+@media (max-width:1023px){
+  html body #view-home .home-hero-side.home-jobs-panel{display:flex!important;height:auto;gap:10px;margin-top:10px;padding:14px 0 14px}
+  html body #view-home .home-jobs-panel .home-jobs-head{padding:0 14px}
+  html body #view-home #homeJobsList{
+    display:flex!important;flex-direction:row;gap:10px;column-gap:10px!important;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;scroll-padding-inline:14px;padding:0 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch
+  }
+  html body #view-home #homeJobsList::-webkit-scrollbar{display:none}
+  html body #view-home #homeJobsList .home-job-row.home-job-row:nth-child(n){
+    flex:0 0 min(78%,290px);scroll-snap-align:start;row-gap:4px;column-gap:8px;grid-template-columns:24px minmax(0,1fr);
+    padding:12px!important;border:0!important;border-radius:14px;background:var(--theme-page)!important
+  }
+  html body #view-home #homeJobsList .home-job-row.home-job-row:nth-child(n):active{background:var(--theme-accent-soft)!important}
+  html body #view-home #homeJobsList .home-job-top b{font-size:14px}
+  html body #view-home #homeJobsList .home-job-salary{font-size:13px}
+  html body #view-home #homeJobsList .home-job-caption{font-size:12px}
+  html body #view-home #homeJobsList .home-job-row>.home-job-text>small{font-size:11.5px}
+  html body #view-home #homeJobsList .home-job-logo{width:24px;height:24px;margin-top:4px}
+  html body #view-home #homeJobsList .home-job-poster{line-height:24px;margin-top:4px;font-size:11.5px}
+  html body #view-home #homeJobsList .home-jobs-empty{flex:1;padding:18px 0}
+}

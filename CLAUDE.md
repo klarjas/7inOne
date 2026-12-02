@@ -23,6 +23,14 @@
   `html[data-theme="dark"]`. Use the `--theme-*` CSS variables, never hard-coded colours.
 - Product cards everywhere use the standard home card (`productCard`).
 
+## Phone and PC (every change)
+- Every change must be built for **phones too**, not only PC. On phones it should look and feel
+  like a real mobile app (e.g. swipe rows with scroll-snap, bottom bars, large touch targets,
+  `:active` feedback instead of hover).
+- Phone and PC layouts are **different on purpose**: do not just shrink the PC layout.
+  Keep the content order the same, but design each layout for its screen.
+- Screenshots for every PR: PC **and** phone (e.g. 390×844), light **and** dark theme.
+
 ## Code layout
 - Frontend SPA: `frontend/public/marketplace/` (`index.html`, `app.js`, `style.css`,
   `theme.css`, `category-page.css`, `mobile-responsive.css`).
