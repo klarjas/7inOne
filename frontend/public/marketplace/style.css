@@ -11458,3 +11458,138 @@ html[data-theme] body #notificationMenu .notification-empty{margin:0;padding:12p
   html[data-theme] body #notificationMenu.is-sheet{width:auto!important;padding:8px!important;border-radius:16px!important}
   html[data-theme] body #notificationMenu.is-sheet .notification-empty{padding:16px 12px 20px}
 }
+
+/* ===== Hover: only the ICON moves (owner choice, idea from Uiverse «evil-chicken-13» by vinodjangid07, MIT).
+   The row / button never moves and gets no background or border; text turns accent.
+   Mouse: on hover. Phones: on tap (:active), so nothing stays stuck after a tap. Off for reduced motion. */
+html body [data-home-side="saved"] svg,
+html body .menu-action[data-action="saved"] svg,
+html body #mobileMarketNav [data-action="saved"] svg,
+html body .acc-nav-item[data-profile-tab="saved"] .acc-nav-icon svg,
+html body [data-home-side="cart"] svg,
+html body [data-home-side="orders"] svg,
+html body .acc-nav-item[data-profile-tab="history"] .acc-nav-icon svg,
+html body .menu-action[data-action="profile"] svg,
+html body #mobileMarketNav [data-view="profile"] svg,
+html body #mobileMarketNav [data-view="home"] svg,
+html body .acc-nav-item[data-profile-tab="overview"] .acc-nav-icon svg,
+html body .acc-nav-item[data-profile-tab="my-posts"] .acc-nav-icon svg,
+html body .acc-nav-item[data-open-profile-modal="profileInfoModal"] .acc-nav-icon svg,
+html body .menu-action[data-action="seller-dashboard"] svg,
+html body .acc-nav-item[data-profile-tab="seller"] .acc-nav-icon svg,
+html body .menu-action[data-action="admin"] svg,
+html body .acc-nav-item[data-open-profile-modal="telegramSecurityModal"] .acc-nav-icon svg,
+html body #searchBtn svg,
+html body #siteLanguageBtn svg,
+html body #themeToggleBtn svg,
+html body #notificationBtn svg,
+html body #mobileNotifBtn svg,
+html body #mobileMarketNav [data-action="open-chat"] svg,
+html body .acc-nav-item[data-action="open-chat"] .acc-nav-icon svg,
+html body .menu-action[data-action="logout"] svg,
+html body .menu-action[data-action="login"] svg,
+html body .acc-nav-item[data-action="logout"] .acc-nav-icon svg,
+html body #floatingPostBtn svg,
+html body #postAdBtn svg,
+html body #mobilePostBtn svg,
+html body #profileEditBtn svg{transition:transform .3s ease-out;transform-origin:50% 50%;will-change:transform}
+@keyframes icBeat{0%,100%{transform:scale(1)}35%{transform:scale(1.25)}65%{transform:scale(.95)}}
+@keyframes icRing{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@keyframes icChat{0%,100%{transform:rotate(0)}30%{transform:rotate(-10deg)}60%{transform:rotate(6deg)}}
+@media (hover:hover){
+  html body [data-home-side="saved"]:hover svg,
+  html body .menu-action[data-action="saved"]:hover svg,
+  html body #mobileMarketNav [data-action="saved"]:hover svg,
+  html body .acc-nav-item[data-profile-tab="saved"]:hover .acc-nav-icon svg{animation:icBeat .5s ease-out}
+  html body [data-home-side="cart"]:hover svg{transform:translateX(3px) rotate(-8deg)}
+  html body [data-home-side="orders"]:hover svg,
+  html body .acc-nav-item[data-profile-tab="history"]:hover .acc-nav-icon svg,
+  html body .menu-action[data-action="profile"]:hover svg,
+  html body #mobileMarketNav [data-view="profile"]:hover svg,
+  html body #mobileMarketNav [data-view="home"]:hover svg,
+  html body .acc-nav-item[data-profile-tab="overview"]:hover .acc-nav-icon svg,
+  html body .acc-nav-item[data-profile-tab="my-posts"]:hover .acc-nav-icon svg,
+  html body .acc-nav-item[data-open-profile-modal="profileInfoModal"]:hover .acc-nav-icon svg{transform:translateY(-3px)}
+  html body .menu-action[data-action="seller-dashboard"]:hover svg,
+  html body .acc-nav-item[data-profile-tab="seller"]:hover .acc-nav-icon svg,
+  html body .menu-action[data-action="admin"]:hover svg,
+  html body .acc-nav-item[data-open-profile-modal="telegramSecurityModal"]:hover .acc-nav-icon svg,
+  html body #searchBtn:hover svg{transform:scale(1.15)}
+  html body #siteLanguageBtn:hover svg{transform:rotate(25deg)}
+  html body #themeToggleBtn:hover svg{transform:rotate(-25deg)}
+  html body #notificationBtn:hover svg,
+  html body #mobileNotifBtn:hover svg{animation:icRing .6s ease-in-out}
+  html body #mobileMarketNav [data-action="open-chat"]:hover svg,
+  html body .acc-nav-item[data-action="open-chat"]:hover .acc-nav-icon svg{animation:icChat .5s ease-in-out}
+  html body .menu-action[data-action="logout"]:hover svg,
+  html body .menu-action[data-action="login"]:hover svg,
+  html body .acc-nav-item[data-action="logout"]:hover .acc-nav-icon svg{transform:translateX(3px)}
+  html body #floatingPostBtn:hover svg,
+  html body #postAdBtn:hover svg,
+  html body #mobilePostBtn:hover svg{transform:rotate(90deg)}
+  html body #profileEditBtn:hover svg{transform:rotate(-12deg)}
+}
+html body [data-home-side="saved"]:active svg,
+html body .menu-action[data-action="saved"]:active svg,
+html body #mobileMarketNav [data-action="saved"]:active svg,
+html body .acc-nav-item[data-profile-tab="saved"]:active .acc-nav-icon svg{animation:icBeat .5s ease-out}
+html body [data-home-side="cart"]:active svg{transform:translateX(3px) rotate(-8deg)}
+html body [data-home-side="orders"]:active svg,
+html body .acc-nav-item[data-profile-tab="history"]:active .acc-nav-icon svg,
+html body .menu-action[data-action="profile"]:active svg,
+html body #mobileMarketNav [data-view="profile"]:active svg,
+html body #mobileMarketNav [data-view="home"]:active svg,
+html body .acc-nav-item[data-profile-tab="overview"]:active .acc-nav-icon svg,
+html body .acc-nav-item[data-profile-tab="my-posts"]:active .acc-nav-icon svg,
+html body .acc-nav-item[data-open-profile-modal="profileInfoModal"]:active .acc-nav-icon svg{transform:translateY(-3px)}
+html body .menu-action[data-action="seller-dashboard"]:active svg,
+html body .acc-nav-item[data-profile-tab="seller"]:active .acc-nav-icon svg,
+html body .menu-action[data-action="admin"]:active svg,
+html body .acc-nav-item[data-open-profile-modal="telegramSecurityModal"]:active .acc-nav-icon svg,
+html body #searchBtn:active svg{transform:scale(1.15)}
+html body #siteLanguageBtn:active svg{transform:rotate(25deg)}
+html body #themeToggleBtn:active svg{transform:rotate(-25deg)}
+html body #notificationBtn:active svg,
+html body #mobileNotifBtn:active svg{animation:icRing .6s ease-in-out}
+html body #mobileMarketNav [data-action="open-chat"]:active svg,
+html body .acc-nav-item[data-action="open-chat"]:active .acc-nav-icon svg{animation:icChat .5s ease-in-out}
+html body .menu-action[data-action="logout"]:active svg,
+html body .menu-action[data-action="login"]:active svg,
+html body .acc-nav-item[data-action="logout"]:active .acc-nav-icon svg{transform:translateX(3px)}
+html body #floatingPostBtn:active svg,
+html body #postAdBtn:active svg,
+html body #mobilePostBtn:active svg{transform:rotate(90deg)}
+html body #profileEditBtn:active svg{transform:rotate(-12deg)}
+@media (prefers-reduced-motion:reduce){
+  html body [data-home-side="saved"] svg,
+  html body .menu-action[data-action="saved"] svg,
+  html body #mobileMarketNav [data-action="saved"] svg,
+  html body .acc-nav-item[data-profile-tab="saved"] .acc-nav-icon svg,
+  html body [data-home-side="cart"] svg,
+  html body [data-home-side="orders"] svg,
+  html body .acc-nav-item[data-profile-tab="history"] .acc-nav-icon svg,
+  html body .menu-action[data-action="profile"] svg,
+  html body #mobileMarketNav [data-view="profile"] svg,
+  html body #mobileMarketNav [data-view="home"] svg,
+  html body .acc-nav-item[data-profile-tab="overview"] .acc-nav-icon svg,
+  html body .acc-nav-item[data-profile-tab="my-posts"] .acc-nav-icon svg,
+  html body .acc-nav-item[data-open-profile-modal="profileInfoModal"] .acc-nav-icon svg,
+  html body .menu-action[data-action="seller-dashboard"] svg,
+  html body .acc-nav-item[data-profile-tab="seller"] .acc-nav-icon svg,
+  html body .menu-action[data-action="admin"] svg,
+  html body .acc-nav-item[data-open-profile-modal="telegramSecurityModal"] .acc-nav-icon svg,
+  html body #searchBtn svg,
+  html body #siteLanguageBtn svg,
+  html body #themeToggleBtn svg,
+  html body #notificationBtn svg,
+  html body #mobileNotifBtn svg,
+  html body #mobileMarketNav [data-action="open-chat"] svg,
+  html body .acc-nav-item[data-action="open-chat"] .acc-nav-icon svg,
+  html body .menu-action[data-action="logout"] svg,
+  html body .menu-action[data-action="login"] svg,
+  html body .acc-nav-item[data-action="logout"] .acc-nav-icon svg,
+  html body #floatingPostBtn svg,
+  html body #postAdBtn svg,
+  html body #mobilePostBtn svg,
+  html body #profileEditBtn svg{transition:none!important;animation:none!important;transform:none!important}
+}

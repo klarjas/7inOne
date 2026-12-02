@@ -19,8 +19,11 @@
 - **Main buttons** (submit / create / save) use the outline style of «បង្កើតគណនី» (`#authSubmit`):
   transparent background, `1px solid var(--theme-accent)`, accent text, radius 12px, height 44px,
   weight 600; `--theme-accent-soft` only on `:active` (tap). Never a solid or gradient fill.
-- **Hover changes colour only** (text / icon → `--theme-accent`): never add a background, border,
-  outline or shadow on `:hover`. Keep `:focus-visible` outlines for keyboard users.
+- **Hover = colour + a small icon motion.** Text / icon turn `--theme-accent`, and only the icon (`svg`)
+  moves a little (lift, grow, turn, bell ring, heart beat; ~0.3s ease-out). The row / button itself never
+  moves and gets no background, border, outline or shadow. Put hover motion in `@media (hover:hover)`,
+  use `:active` for phones, and turn it off for `prefers-reduced-motion`. See the «only the ICON moves»
+  block at the end of `style.css`. Keep `:focus-visible` outlines for keyboard users.
 - **Do not wrap things in bordered boxes/cards by default** — it looks cluttered («ស្អេកស្អាស»).
   Use real-app patterns instead: segmented controls (grey track + white pill) for choices,
   plain list rows with thin dividers, spacing and soft background tints to group content.
