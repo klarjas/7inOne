@@ -64,6 +64,11 @@ export function registerMyPostsRoutes(app, {
     } else if (type === 'social_post') {
       status = 'active';
       renewable = false;
+    } else if (type === 'job') {
+      // Jobs: 7 days live, renewable until 7 days after expiry; then auto-deleted.
+      const expires = Date.parse(row.expires_at || '');
+      if (Number.isFinite(expires) && expires <= Date.now() && status === 'active') status = 'expired';
+      renewable = ['active','archived'].includes(row.status) && (!Number.isFinite(expires) || Date.now() - expires < 7 * 86400000);
     } else if (row.expires_at && Date.parse(row.expires_at) <= Date.now() && status === 'active') {
       status = 'expired';
       renewable = true;
@@ -200,6 +205,7 @@ export function registerMyPostsRoutes(app, {
       if (!row) return fail(res,404,'រកមិនឃើញប្រកាសនេះទេ។');
       if (action === 'renew') {
         if (['sold','rented','closed'].includes(row.status)) return fail(res,409,'ប្រកាសដែលបានបិទ/លក់រួច មិនអាច Renew បានទេ។');
+        if (type === 'job' && row.expires_at && Date.now() - Date.parse(row.expires_at) >= 7 * 86400000) return fail(res,410,'ប្រកាសនេះផុតរយៈពេល Renew ហើយ។');
         const { error:updateError } = await supabase.from(source.table).update({ status:'active', expires_at:new Date(now.getTime()+7*86400000).toISOString(), updated_at:nowIso() }).eq('id',id).eq('user_id',req.user.id);
         if (updateError) throw updateError;
       } else if (action === 'expire') {
