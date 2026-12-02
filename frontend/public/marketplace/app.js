@@ -9191,8 +9191,9 @@ async function loadHomeJobs() {
 
 // Home: best sellers and discounted products (small tiles: photo + price).
 async function loadHomeHighlights() {
-  const best = $('homeBestSellers'), deals = $('homeDeals');
-  if (!best || !deals) return;
+  const deals = $('homeDeals');
+  if (!deals) return;
+  const best = $('homeBestSellers') || document.createElement('div'); // «លក់ដាច់» block removed from home
   const skeleton = Array.from({ length: 4 }, () => '<div class="home-hl-item is-loading"><span class="skeleton home-hl-img"></span><span class="skeleton" style="width:60%;height:9px"></span></div>').join('');
   if (!best.children.length) best.innerHTML = skeleton;
   if (!deals.children.length) deals.innerHTML = skeleton;
