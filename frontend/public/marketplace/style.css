@@ -11762,3 +11762,38 @@ html body #view-home .home-hl-property .home-property-list{display:grid;min-widt
 /* ===== Titles on every card / list stay on one line; long ones end with «…» (owner) =====
    Products, property, jobs, cart, saved and recently viewed. Detail page headings keep wrapping. */
 html body :is(.cd .cb h3,.cart-title,.saved-item-title,.viewed-info b,.jcb-title,.home-property-list .home-store-text b){display:block!important;-webkit-line-clamp:unset!important;min-height:0!important;max-width:100%;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+
+/* ===== Account «ហាងរបស់ខ្ញុំ»: own products like the category page; tap a card to edit ===== */
+html body .myshop{display:flex;flex-direction:column;gap:12px;min-width:0}
+html body .myshop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+html body .myshop-name{display:flex;flex-direction:column;min-width:0}
+html body .myshop-name b{color:var(--theme-heading);font-size:16px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body .myshop-name small{color:var(--theme-muted);font-size:12px}
+html body .myshop-actions{display:flex;align-items:center;gap:10px}
+html body .myshop-link{display:inline-flex;align-items:center;gap:5px;padding:0 4px;border:0;background:none;color:var(--theme-muted);font-size:13px;font-weight:500;cursor:pointer}
+html body .myshop-link:hover{color:var(--theme-accent)}
+html body .myshop-add{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-size:13px;font-weight:600;cursor:pointer}
+html body .myshop-add:active{background:var(--theme-accent-soft)}
+html body .myshop-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html body .myshop-search{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0;height:40px;padding:0 12px;border-radius:12px;background:var(--theme-page);color:var(--theme-muted)}
+html body .myshop-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--theme-text);font-size:13.5px}
+html body .myshop-seg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:var(--theme-page)}
+html body .myshop-seg button{height:32px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--theme-muted);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+html body .myshop-seg button:hover{color:var(--theme-accent)}
+html body .myshop-seg button.is-active{background:var(--theme-surface);color:var(--theme-heading);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html body .myshop-chips{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--theme-border);cursor:grab;user-select:none}
+html body .myshop-chips::-webkit-scrollbar{display:none}
+html body .myshop-chip{flex:none;padding:6px 0 9px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--theme-muted);font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+html body .myshop-chip small{color:var(--theme-muted);font-size:11px}
+html body .myshop-chip:hover{color:var(--theme-accent)}
+html body .myshop-chip.is-active{border-bottom-color:var(--theme-accent);color:var(--theme-accent)}
+html body .myshop-count{margin:0;color:var(--theme-muted);font-size:12.5px}
+html body .myshop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1199px){html body .myshop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){html body .myshop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}html body .myshop-seg{width:100%}html body .myshop-seg button{flex:1;padding:0 6px}}
+html body .myshop-grid .cd{cursor:pointer}
+html body .myshop-grid .cd .im{position:relative}
+html body .myshop-edit-badge{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:11.5px;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.35);pointer-events:none}
+html body .myshop-grid .cd .hv.heart{display:none!important}
+html body .myshop-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:40px 0;color:var(--theme-muted);font-size:13px}
+html body .myshop-search input#myShopSearch{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;-webkit-appearance:none;appearance:none}

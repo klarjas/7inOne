@@ -138,6 +138,11 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
+  "បន្ថែមផលិតផល": { 'zh-CN': "添加商品", en: "Add product" },
+  "ស្វែងរកផលិតផលក្នុងហាង...": { 'zh-CN': "搜索店内商品...", en: "Search products in your shop..." },
+  "ផុតកំណត់": { 'zh-CN': "已过期", en: "Expired" },
+  "គ្មានផលិតផលត្រូវនឹងការស្វែងរកទេ": { 'zh-CN': "没有符合搜索的商品", en: "No products match your search" },
+  "កែ": { 'zh-CN': "编辑", en: "Edit" },
   "ចំនួនបុគ្គលិក": { 'zh-CN': "招聘人数", en: "Positions" },
   "ថ្ងៃប្រកាស": { 'zh-CN': "发布日期", en: "Posted on" },
   "អ្នកចូលមើល": { 'zh-CN': "浏览量", en: "Views" },
@@ -1466,6 +1471,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^(\d[\d,]*) ទំនិញ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'item' : 'items'}` : `${m[1]} 件商品`],
+  [/^(\d[\d,]*) ផលិតផល$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'product' : 'products'}` : `${m[1]} 件商品`],
   [/^(\d[\d,]*) ការងារ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'job' : 'jobs'}` : `${m[1]} 个职位`],
   [/^ត្រូវការ (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^\$([\d,.]+) \/ (ម៉ោង|ថ្ងៃ|ខែ|ឆ្នាំ)$/, (m, l) => '$' + m[1] + ' / ' + (l === 'en' ? ({ម៉ោង:'hour',ថ្ងៃ:'day',ខែ:'month',ឆ្នាំ:'year'})[m[2]] : ({ម៉ោង:'小时',ថ្ងៃ:'天',ខែ:'月',ឆ្នាំ:'年'})[m[2]])],
@@ -6073,6 +6079,7 @@ async function renderProfileTab() {
       await renderMyPosts();
     } else {
       const v = state.me.vendor;
+      if (v && v.status !== 'blocked') { await renderMyShopTab(v); return; }
       $('profileTabContent').innerHTML = v
         ? `<div class="rounded-2xl border border-slate-100 p-4"><b class="text-sm">${esc(v.store_name)}</b><p class="mt-1 text-xs text-slate-500">${esc(v.description || '')}<br>${esc(v.contact_phone || '')} · ${esc(v.address || '')}</p></div>`
         : `<div class="rounded-2xl theme-surface-soft-bg p-4"><b class="text-xs">ចុះឈ្មោះក្លាយជាអ្នកលក់</b><p class="mt-1 text-[11px] text-slate-600">បញ្ចូលព័ត៌មានហាង ដើម្បីចាប់ផ្តើមដាក់លក់។</p><button id="applySellerFromTab" class="mt-3 rounded-full brand-gradient px-5 py-2 text-[11px] font-bold text-white">ចុះឈ្មោះអ្នកលក់</button></div>`;
@@ -6083,6 +6090,64 @@ async function renderProfileTab() {
   } finally {
     cancelSkeleton();
   }
+}
+
+
+// «ហាងរបស់ខ្ញុំ» tab: the seller's own products laid out like the category page
+// (search, category chips, status segment, standard cards). Tapping a card opens the edit form.
+const MY_SHOP_STATUS = [['all','ទាំងអស់'],['in','មានស្តុក'],['out','អស់ស្តុក'],['expired','ផុតកំណត់']];
+async function renderMyShopTab(v) {
+  const root = $('profileTabContent');
+  const res = await api('/api/vendor/products');
+  const products = (res.data || []).filter(p => p.status !== 'archived');
+  state.sellerProductCache = res.data || [];
+  state.myShop = { ...(state.myShop || {}), q: state.myShop?.q || '', cat: state.myShop?.cat || 'all', status: state.myShop?.status || 'all' };
+  $('profileActivityCount').textContent = products.length + ' ផលិតផល';
+  const counts = new Map();
+  products.forEach(p => { const k = p.category || 'other'; counts.set(k, (counts.get(k) || 0) + 1); });
+  const chip = (key, label, n) => '<button type="button" class="myshop-chip' + (state.myShop.cat === key ? ' is-active' : '') + '" data-myshop-cat="' + esc(key) + '">' + esc(label) + ' <small>' + n + '</small></button>';
+  root.innerHTML = '<div class="myshop">'
+    + '<div class="myshop-head"><div class="myshop-name"><b data-user-content>' + esc(v.store_name || '') + '</b><small>' + esc([v.contact_phone, v.address].filter(Boolean).join(' · ')) + '</small></div>'
+    + '<div class="myshop-actions"><button type="button" class="myshop-link" data-myshop-open>' + ic('store', 15) + '<span>មើលហាង</span></button><button type="button" class="myshop-add" data-myshop-add>' + ic('plus', 15) + '<span>បន្ថែមផលិតផល</span></button></div></div>'
+    + '<div class="myshop-tools"><label class="myshop-search">' + ic('search', 15) + '<input type="search" id="myShopSearch" placeholder="ស្វែងរកផលិតផលក្នុងហាង..." aria-label="ស្វែងរកផលិតផលក្នុងហាង..." value="' + esc(state.myShop.q) + '"></label>'
+    + '<div class="myshop-seg" role="tablist">' + MY_SHOP_STATUS.map(([k, l]) => '<button type="button" role="tab" data-myshop-status="' + k + '" class="' + (state.myShop.status === k ? 'is-active' : '') + '" aria-selected="' + (state.myShop.status === k) + '">' + esc(l) + '</button>').join('') + '</div></div>'
+    + '<div class="myshop-chips" data-drag-scroll>' + chip('all', 'ទាំងអស់', products.length) + [...counts.entries()].map(([k, n]) => chip(k, storeCategoryLabel(k), n)).join('') + '</div>'
+    + '<p class="myshop-count" id="myShopCount"></p><div class="myshop-grid" id="myShopGrid"></div></div>';
+  enableDragScroll(root.querySelector('.myshop-chips'));
+  const draw = () => {
+    const q = state.myShop.q.trim().toLowerCase();
+    const list = products.filter(p => {
+      if (state.myShop.cat !== 'all' && (p.category || 'other') !== state.myShop.cat) return false;
+      const stock = isInStock(p.stock, p.stock_quantity);
+      const expired = (auroraProductExpiry(p).daysLeft ?? 1) < 0;
+      if (state.myShop.status === 'in' && !stock) return false;
+      if (state.myShop.status === 'out' && stock) return false;
+      if (state.myShop.status === 'expired' && !expired) return false;
+      return !q || String(p.title || '').toLowerCase().includes(q);
+    });
+    $('myShopCount').textContent = list.length + ' ផលិតផល';
+    $('myShopGrid').innerHTML = list.length
+      ? list.map((p, i) => productCard({ ...p, vendors: p.vendors || { store_name: v.store_name, status: v.status } }, i).replace('<article', '<article data-myshop-edit="' + esc(p.id) + '"')).join('')
+      : '<p class="myshop-empty">' + ic('package', 22) + '<span>គ្មានផលិតផលត្រូវនឹងការស្វែងរកទេ</span></p>';
+    $('myShopGrid').querySelectorAll('[data-myshop-edit]').forEach(card => {
+      const media = card.querySelector('.im') || card;
+      media.insertAdjacentHTML('beforeend', '<span class="myshop-edit-badge" aria-hidden="true">' + ic('edit', 13) + '<span>កែ</span></span>');
+    });
+  };
+  draw();
+  root.querySelector('#myShopSearch').addEventListener('input', e => { state.myShop.q = e.target.value; draw(); });
+  root.querySelectorAll('[data-myshop-status]').forEach(b => b.addEventListener('click', () => { state.myShop.status = b.dataset.myshopStatus; root.querySelectorAll('[data-myshop-status]').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-selected', String(x === b)); }); draw(); }));
+  root.querySelectorAll('[data-myshop-cat]').forEach(b => b.addEventListener('click', () => { state.myShop.cat = b.dataset.myshopCat; root.querySelectorAll('[data-myshop-cat]').forEach(x => x.classList.toggle('is-active', x === b)); draw(); }));
+  root.querySelector('[data-myshop-add]').addEventListener('click', () => renderProductForm());
+  root.querySelector('[data-myshop-open]').addEventListener('click', () => void openStorefront(v.id));
+  // every tap on a card edits it (capture, so the card's own «view» / heart actions don't run)
+  $('myShopGrid').addEventListener('click', e => {
+    const card = e.target.closest('[data-myshop-edit]');
+    if (!card) return;
+    e.preventDefault(); e.stopPropagation();
+    const prod = state.sellerProductCache.find(x => String(x.id) === String(card.dataset.myshopEdit));
+    if (prod) renderProductForm(prod);
+  }, true);
 }
 
 
@@ -10318,6 +10383,7 @@ function bindEvents() {
       closeModal('productFormModal');
       toast('បានរក្សាទុកទំនិញជោគជ័យ!');
       await Promise.all([renderSeller(), loadProducts()]);
+      if (state.profileTab === 'seller' && $('myShopGrid')) void renderProfileTab();
     } catch (err) {
       toast(err.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
     } finally {
