@@ -11758,3 +11758,7 @@ html body #view-home .home-hl-property .home-property-list{display:grid;min-widt
   html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:52px;height:52px;flex:0 0 52px}
   html body #view-home .home-hero-grid .home-categories-grid .home-category-name{white-space:nowrap;font-size:12px}
 }
+
+/* ===== Titles on every card / list stay on one line; long ones end with «…» (owner) =====
+   Products, property, jobs, cart, saved and recently viewed. Detail page headings keep wrapping. */
+html body :is(.cd .cb h3,.cart-title,.saved-item-title,.viewed-info b,.jcb-title,.home-property-list .home-store-text b){display:block!important;-webkit-line-clamp:unset!important;min-height:0!important;max-width:100%;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
