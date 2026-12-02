@@ -3333,9 +3333,9 @@ function renderProducts() {
   if (moreButton) moreButton.hidden = true;
   $('productGrid').classList.toggle('is-list', inCategoryView && state.categoryGridMode === 'list' && !state.jobsPage);
   $('productGrid').classList.toggle('is-job-list', Boolean(state.jobsPage && inCategoryView));
-  $('productGrid').classList.toggle('job-std-list', Boolean(state.jobsPage && inCategoryView));
-  // Jobs use the standard job row everywhere (same as home «ការងារថ្មីៗ»).
-  const productGridHtml = state.jobsPage && inCategoryView ? visibleList.map(job => jobStdRowHtml(job, 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"')).join('') : visibleList.map(marketplaceCard).join('');
+  $('productGrid').classList.toggle('job-card-grid', Boolean(state.jobsPage && inCategoryView));
+  // Jobs category page: soft cards (title, poster, 2-line summary, salary + place).
+  const productGridHtml = state.jobsPage && inCategoryView ? visibleList.map(jobCardHtml).join('') : visibleList.map(marketplaceCard).join('');
   if (productGridHtml !== state.lastProductGridHtml) {
     const previous = state.lastProductGridHtml || '';
     const grid = $('productGrid');
@@ -3816,6 +3816,18 @@ function jobStdRowHtml(job, dataAttr = '') {
   const meta = [job.company_name, cardLocation(job.location)].filter(Boolean).map(esc).join(' · ');
   const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
   return '<button type="button" class="home-job-row job-std-row" ' + dataAttr + '><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><span class="home-job-poster" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span><span class="home-job-top"><b>' + esc(job.title || 'ការងារ') + '</b><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></span>' + (caption ? '<span class="home-job-caption">' + esc(caption) + '</span>' : '') + (meta ? '<small>' + ic('pin', 11) + ' ' + meta + '</small>' : '') + '</span></button>';
+}
+// Jobs category page card: title → poster photo + name → summary (2 lines) → salary · place.
+function jobCardHtml(job) {
+  const avatar = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
+  const summary = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).filter(Boolean).join(' ');
+  const place = cardLocation(job.location) || '';
+  return '<button type="button" class="job-card-b" data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job">'
+    + '<b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
+    + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span></span>'
+    + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
+    + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>' + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
+    + '</button>';
 }
 function jobPosterAvatarHtml(job, cls = 'job-avatar') {
   const name = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
