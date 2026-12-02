@@ -137,6 +137,7 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "មិនទាន់មានការជូនដំណឹងថ្មីទេ។": { 'zh-CN': "暂无新通知。", en: "No new notifications." },
   "ក្រោយបង្កើតគណនី អ្នកនឹងបំពេញព័ត៌មានហាង។": { 'zh-CN': "创建账户后，您将填写店铺信息。", en: "After creating the account, you'll fill in your shop details." },
   "ចង់លក់? អាចបើកហាងពេលក្រោយបាន។": { 'zh-CN': "想卖东西？之后可以随时开店。", en: "Want to sell? You can open a shop later." },
   "អ្នកបានជ្រើស «អ្នកលក់» ពេលបង្កើតគណនី។": { 'zh-CN': "您在创建账户时选择了“卖家”。", en: "You chose “Seller” when creating your account." },
@@ -9828,9 +9829,22 @@ function bindEvents() {
     applySiteTheme(nextTheme);
   });
   $('notificationBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDrop('notificationMenu'); });
+  // Phones: notifications live in the bottom bar (next to «គណនី»); the menu opens as a sheet above it.
+  // The header's backdrop-filter traps position:fixed children, so on phones the menu is moved to <body>
+  // (as a sheet above the bottom bar) and moved back under the bell for the PC header.
+  const notifMenu = $('notificationMenu');
+  const notifHome = notifMenu?.parentElement;
+  const placeNotifMenu = (asSheet) => {
+    if (!notifMenu) return;
+    if (asSheet && notifMenu.parentElement !== document.body) document.body.appendChild(notifMenu);
+    if (!asSheet && notifHome && notifMenu.parentElement !== notifHome) notifHome.appendChild(notifMenu);
+    notifMenu.classList.toggle('is-sheet', asSheet);
+  };
+  $('notificationBtn').addEventListener('click', () => placeNotifMenu(false), true);
+  $('mobileNotifBtn')?.addEventListener('click', (e) => { e.stopPropagation(); placeNotifMenu(true); toggleDrop('notificationMenu'); });
   $('profileMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDrop('profileMenu'); });
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('#profileMenu,#profileMenuBtn,#notificationMenu,#notificationBtn')) closeDropdowns();
+    if (!e.target.closest('#profileMenu,#profileMenuBtn,#notificationMenu,#notificationBtn,#mobileNotifBtn')) closeDropdowns();
   });
 
   document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => showView(b.dataset.view)));
