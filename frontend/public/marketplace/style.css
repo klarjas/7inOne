@@ -11304,3 +11304,17 @@ html body #view-home #homeJobsList .home-job-top b{width:100%;font-size:13px;fon
 html body #view-home #homeJobsList .home-job-salary{max-width:100%;font-size:12px}
 html body #view-home #homeJobsList small{display:flex;align-items:center;gap:3px;margin-top:1px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body #view-home #homeJobsList .home-jobs-empty{grid-column:1/-1}
+
+/* Product detail: on short laptop screens (14", ~650px tall) the whole main photo stays on screen.
+   Height is capped to the visible area; width shrinks with it so the frame keeps the photo's shape. */
+@media (min-width:901px){
+  html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage{
+    --g-stage-max:calc(100vh - 150px);
+    width:min(100%, calc(var(--g-stage-max) * var(--gallery-ratio,1)));
+    max-height:var(--g-stage-max);
+    justify-self:center;
+  }
+  @supports (height:100dvh){
+    html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage{--g-stage-max:calc(100dvh - 150px)}
+  }
+}
