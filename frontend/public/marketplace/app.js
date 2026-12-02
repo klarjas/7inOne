@@ -9190,6 +9190,28 @@ async function loadHomeJobs() {
 }
 
 // Home: best sellers and discounted products (small tiles: photo + price).
+// Rows marked [data-drag-scroll] scroll sideways by dragging with the mouse (touch swipes natively).
+function enableDragScroll(root) {
+  if (!root || root.dataset.dragReady) return;
+  root.dataset.dragReady = '1';
+  let startX = 0, startLeft = 0, moved = false, down = false;
+  root.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = true; moved = false; startX = e.clientX; startLeft = root.scrollLeft;
+  });
+  root.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 5) { moved = true; root.classList.add('is-dragging'); root.setPointerCapture?.(e.pointerId); }
+    if (moved) root.scrollLeft = startLeft - dx;
+  });
+  const end = () => { down = false; setTimeout(() => root.classList.remove('is-dragging'), 0); };
+  root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
+  // a drag is not a click
+  root.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+}
+document.querySelectorAll('[data-drag-scroll]').forEach(enableDragScroll);
+
 async function loadHomeHighlights() {
   const deals = $('homeDeals');
   if (!deals) return;
