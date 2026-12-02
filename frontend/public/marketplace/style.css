@@ -11666,3 +11666,27 @@ html body #view-home #homeJobsList.job-cards.job-cards{grid-template-columns:rep
 /* foot: salary · «រើស 2 នាក់» · place sit close together so the place shows in full */
 html body :is(#productGrid.job-card-grid,.job-cards) .jcb-foot{gap:8px}
 html body :is(#productGrid.job-card-grid,.job-cards) .jcb-place{gap:2px}
+
+/* ===== Dark theme «G» (owner choice): white titles, green prices, few colours =====
+   Neutral greys; blue stays only for buttons, links and active states. Light theme unchanged. */
+:root[data-theme="dark"]{
+  --theme-page:#1a1a1a;
+  --theme-header:#1f1f1f;
+  --theme-surface:#262626;
+  --theme-surface-raised:#2e2e2e;
+  --theme-surface-soft:#333333;
+  --theme-text:#cfcfcf;
+  --theme-heading:#ffffff;
+  --theme-muted:#a0a0a0;
+  --theme-border:#333333;
+  --theme-product-title:#ffffff;
+  --theme-product-price:#16A34A;
+  --product-detail-accent-text:#16A34A;
+}
+/* titles: white */
+:root[data-theme="dark"] body :is(.jcb-title,.cd .cb h3,.home-hl-name,.home-prop-title,.listing-card-title){color:var(--theme-heading)!important}
+:root[data-theme="dark"] body .job-card-b:hover .jcb-title{color:var(--theme-accent)!important}
+/* prices / salaries: green */
+:root[data-theme="dark"] body :is(.cd .pr,.cd .pr > span,.cd .pr > b,.cd .pr > strong,.cd .pr-off,.jcb-sal,.job-salary,.job-similar-salary,.home-job-salary,.home-hl-price,.home-prop-price,.product-facts-price,.seller-product-price,.product-price-card strong,.cart-row-bottom b){color:var(--theme-product-price)!important}
+:root[data-theme="dark"] body .cd .pr-off{background:transparent!important;padding-left:0;padding-right:0}
+:root[data-theme="dark"] body :is(.cd .sn,.cd .sn *){color:var(--theme-muted)!important}
