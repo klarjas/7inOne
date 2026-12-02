@@ -138,6 +138,9 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
+  "តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។": { 'zh-CN': "原价必须高于售价。", en: "The original price must be higher than the selling price." },
+  "មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។": { 'zh-CN': "无法保存原价。", en: "Could not save the original price." },
+  "តម្លៃដើម មុនបញ្ចុះ ($)": { 'zh-CN': "原价（折扣前）($)", en: "Original price before discount ($)" },
   "ចំនួនបុគ្គលិក": { 'zh-CN': "招聘人数", en: "Positions" },
   "ថ្ងៃប្រកាស": { 'zh-CN': "发布日期", en: "Posted on" },
   "អ្នកចូលមើល": { 'zh-CN': "浏览量", en: "Views" },
@@ -5527,7 +5530,7 @@ function openAuroraProductEditor(productId){
   const modal=document.createElement('div');modal.id='auroraProductEditModal';modal.className='aurora-edit-overlay';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
   modal.innerHTML='<div class="aurora-edit-panel"><header><div><small>AURORA COMPUTER · PRODUCT MANAGER</small><h2>កែប្រែផលិតផល</h2></div><button type="button" data-aurora-close aria-label="បិទ">×</button></header><form id="auroraProductEditForm" data-product-id="'+esc(p.id)+'">'+
   '<label>ឈ្មោះផលិតផល<input class="field" name="title" required value="'+esc(p.title||'')+'"></label>'+
-  '<div class="aurora-edit-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+esc(p.display_price??p.price??0)+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label></div>'+
+  '<div class="aurora-edit-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+esc(p.display_price??p.price??0)+'"></label><label>តម្លៃដើម មុនបញ្ចុះ ($)<input class="field" name="original_price" type="number" min="0" step="0.01" placeholder="មិនចាំបាច់" value="'+esc(p.original_price??'')+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label></div>'+
   '<label>ប្រភេទ<input class="field" name="category" value="'+esc(p.category||'computers')+'"></label>'+
   '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(desc.full||desc.short||'')+'</textarea></label>'+
   '<div class="aurora-edit-section"><strong>លក្ខណៈបច្ចេកទេស</strong><div class="aurora-edit-grid">'+
@@ -5543,7 +5546,9 @@ function openAuroraProductEditor(productId){
     if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20*1024*1024)){toast('សូមប្រើ JPG / PNG / WEBP មិនលើស ២០MB ក្នុងមួយរូប។','error');return;}
     btn.disabled=true;btn.textContent='កំពុងរក្សាទុក...';
     try{
-      const payload={title:String(data.get('title')||'').trim(),price:Number(data.get('price')),stock:Number(data.get('stock')),stock_quantity:stockQuantityPayload(data.get('stock_quantity')),category:String(data.get('category')||'').trim(),description:String(data.get('description')||'').trim(),location:p.location||'កម្ពុជា',condition:p.condition||'ថ្មី'};
+      const opRaw=String(data.get('original_price')||'').trim();
+      if(opRaw&&Number(opRaw)>0&&!(Number(opRaw)>Number(data.get('price')))){toast('តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។','error');btn.disabled=false;btn.textContent='រក្សាទុក';return;}
+      const payload={original_price:opRaw===''?null:Number(opRaw),title:String(data.get('title')||'').trim(),price:Number(data.get('price')),stock:Number(data.get('stock')),stock_quantity:stockQuantityPayload(data.get('stock_quantity')),category:String(data.get('category')||'').trim(),description:String(data.get('description')||'').trim(),location:p.location||'កម្ពុជា',condition:p.condition||'ថ្មី'};
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(k=>{const v=String(data.get(k)||'').trim();if(v)next[k]=v;else delete next[k];});
       await api('/api/products/'+encodeURIComponent(p.id)+'/listing-details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:p.subcategory||p.listing_details?.subcategory||'',detail_type:p.detail_type||p.listing_details?.detail_type||'Laptop',specifications:next})});
@@ -7623,7 +7628,7 @@ function openAdminAuroraProductEditor(productId) {
   modal.innerHTML='<div class="admin-aurora-dialog"><header class="admin-aurora-dialog-head"><div><small>AURORA COMPUTER · PRODUCT MANAGEMENT</small><h2>កែប្រែផលិតផល</h2><p>'+esc(p.title||'')+'</p></div><button type="button" data-admin-aurora-close aria-label="បិទ">×</button></header>'+
     '<form id="adminAuroraProductEditForm" data-product-id="'+esc(p.id)+'">'+
     '<section class="admin-aurora-form-section"><h3>ព័ត៌មានផលិតផល</h3><label>ឈ្មោះផលិតផល<input class="field" name="title" required maxlength="160" value="'+esc(p.title||'')+'"></label>'+
-    '<div class="admin-aurora-form-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+Number(p.price||0)+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label>'+
+    '<div class="admin-aurora-form-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+Number(p.price||0)+'"></label><label>តម្លៃដើម មុនបញ្ចុះ ($)<input class="field" name="original_price" type="number" min="0" step="0.01" placeholder="មិនចាំបាច់" value="'+esc(p.original_price??'')+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label>'+
     '<label>Category<select class="field" name="category">'+categoryOptions+'</select></label><label>Subcategory<input class="field" name="subcategory" value="'+esc(details.subcategory||'laptop')+'"></label><label>ប្រភេទលម្អិត<input class="field" name="detail_type" value="'+esc(details.detail_type||'Laptop')+'"></label></div>'+
     '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(p.description||'')+'</textarea></label><label>ស្ថានភាពលក់<select class="field" name="status">'+statusOptions+'</select></label></section>'+
     (p.status==='active'?(()=>{const expiry=auroraProductExpiry(p);const started=p.renewed_at||p.created_at;return '<section class="admin-aurora-form-section"><h3>កាលកំណត់ការផ្សាយ</h3><div class="admin-aurora-expiry-info"><p>ថ្ងៃចាប់ផ្តើម៖ <strong>'+esc(started?new Intl.DateTimeFormat('km-KH',{dateStyle:'medium',timeZone:'Asia/Phnom_Penh'}).format(new Date(started)):'—')+'</strong></p><p>ថ្ងៃផុតកំណត់៖ <strong>'+esc(expiry.date)+'</strong></p><p>'+esc(expiry.label)+'</p><button type="button" data-admin-product-renew '+(expiry.canRenew?'':'disabled')+'>↻ បន្តសុពលភាព · បន្ត ៧ ថ្ងៃ</button>'+(expiry.canRenew?'':'<small>មិនអាចបន្តសុពលភាពបានទេ ព្រោះផលិតផលលើសរយៈពេល ១៤ ថ្ងៃ ឬមិនស្ថិតក្នុងស្ថានភាព Active។</small>')+'</div></section>';})():'')+
@@ -7704,7 +7709,8 @@ function openAdminAuroraProductEditor(productId) {
     const get=name=>String(data.get(name)||'').trim();
     button.disabled=true;button.textContent='កំពុងរក្សាទុក...';
     try{
-      const payload={title:get('title'),price:Number(get('price')),stock:Number(get('stock')),stock_quantity:stockQuantityPayload(get('stock_quantity')),category:get('category'),description:get('description')};
+      if(get('original_price')&&Number(get('original_price'))>0&&!(Number(get('original_price'))>Number(get('price')))){toast('តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។','error');button.disabled=false;button.textContent='រក្សាទុកផលិតផល';return;}
+      const payload={original_price:get('original_price')===''?null:Number(get('original_price')),title:get('title'),price:Number(get('price')),stock:Number(get('stock')),stock_quantity:stockQuantityPayload(get('stock_quantity')),category:get('category'),description:get('description')};
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(key=>{const value=get(key);if(value)next[key]=value;else delete next[key];});
       await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:get('subcategory')||'other',detail_type:get('detail_type')||'Laptop',specifications:next})});
@@ -10241,6 +10247,8 @@ function bindEvents() {
     const shortDesc = $('productShortDesc').value.trim();
     const fullDesc = $('productDescription').value.trim();
     if (!$('productLocation').value.trim()) { toast('សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។', 'error'); return; }
+    { const op = $('productOriginalPrice')?.value, sell = Number($('productPrice').value);
+      if (op !== undefined && op !== '' && Number(op) > 0 && !(Number(op) > sell)) { toast('តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។', 'error'); $('productOriginalPrice')?.focus(); return; } }
     const payload = {
       title: $('productTitle').value.trim(), price: Number($('productPrice').value),
       original_price: $('productOriginalPrice')?.value === '' ? null : Number($('productOriginalPrice')?.value),
@@ -10262,6 +10270,8 @@ function bindEvents() {
         ? await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(payload) })
         : await api('/api/products', { method: 'POST', body: JSON.stringify(payload) });
       const productId = r.data.id;
+      // The server keeps original_price only when it saved it; say so instead of failing silently.
+      if (payload.original_price && r.data && Object.prototype.hasOwnProperty.call(r.data, 'original_price') && Number(r.data.original_price) !== payload.original_price) toast('មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។', 'error');
       const existingProduct = id ? state.sellerProductCache.find((item) => String(item.id) === String(id)) : null;
       const keepIds = new Set(existingImages.map((item) => String(item.id)));
       for (const oldImage of (existingProduct?.product_images || [])) {

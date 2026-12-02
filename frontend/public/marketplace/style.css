@@ -11762,3 +11762,7 @@ html body #view-home .home-hl-property .home-property-list{display:grid;min-widt
 /* ===== Titles on every card / list stay on one line; long ones end with «…» (owner) =====
    Products, property, jobs, cart, saved and recently viewed. Detail page headings keep wrapping. */
 html body :is(.cd .cb h3,.cart-title,.saved-item-title,.viewed-info b,.jcb-title,.home-property-list .home-store-text b){display:block!important;-webkit-line-clamp:unset!important;min-height:0!important;max-width:100%;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+
+/* Aurora product editor is appended to <body>, outside #view-store where the --aurora-* colours live:
+   give it the theme colours so the light theme panel is not see-through. */
+html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface);--aurora-text:var(--theme-text);--aurora-heading:var(--theme-heading);--aurora-muted:var(--theme-muted);--aurora-border:var(--theme-border);--aurora-control:var(--theme-page)}

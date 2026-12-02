@@ -69,7 +69,8 @@ function stockFlag(value) {
 // ---- Original price (discounts) ---------------------------------------------------
 // original_price is optional: kept only when it is higher than the selling price.
 let productOriginalPriceReady = true;
-const isMissingOriginalPrice = error => Boolean(error && /original_price/i.test(error.message || ''));
+// Only a missing column turns the feature off (not any error that happens to mention original_price).
+const isMissingOriginalPrice = error => Boolean(error && (error.code === '42703' || error.code === 'PGRST204') && /original_price/i.test(error.message || ''));
 function originalPriceFor(value, price) {
   if (value === undefined) return undefined;
   const n = Number(value);
