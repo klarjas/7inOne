@@ -1318,6 +1318,34 @@ async function cleanupExpiredProducts(){
   return productCleanupPromise;
 }
 
+// Jobs: shown for 7 days after posting / renewing (expires_at), can be renewed for 7 more days,
+// and are deleted 7 days after expiring (14 days after the last post / renew), with their Telegram images.
+const JOB_DELETE_AFTER_EXPIRY_MS=7*86400000;
+let jobCleanupPromise=null;
+async function cleanupExpiredJobs(){
+  if(!supabase)return {deleted:0};
+  if(jobCleanupPromise)return jobCleanupPromise;
+  jobCleanupPromise=(async()=>{
+    // Older jobs without an expiry get a fresh 7 days instead of being deleted straight away.
+    const {error:fillError}=await supabase.from('jobs').update({expires_at:new Date(Date.now()+7*86400000).toISOString()}).is('expires_at',null);
+    if(fillError)console.warn('Could not set expiry on old jobs:',fillError.message);
+    const cutoff=new Date(Date.now()-JOB_DELETE_AFTER_EXPIRY_MS).toISOString();
+    const {data:stale,error}=await supabase.from('jobs').select('id,image_message_id,image_gallery').lt('expires_at',cutoff).limit(200);
+    if(error){console.error('Job cleanup failed:',error.message);return {deleted:0,error:error.message}}
+    let deleted=0;
+    for(const job of stale||[]){
+      const {error:deleteError}=await supabase.from('jobs').delete().eq('id',job.id);
+      if(deleteError){console.warn('Could not delete expired job:',job.id,deleteError.message);continue}
+      deleted++;
+      const ids=new Set([job.image_message_id,...(Array.isArray(job.image_gallery)?job.image_gallery:[]).map(item=>item?.message_id)].filter(Boolean).map(String));
+      for(const messageId of ids)await deleteTelegramMessage(messageId);
+    }
+    if(deleted)console.log('Job cleanup: deleted',deleted);
+    return {deleted};
+  })().finally(()=>{jobCleanupPromise=null});
+  return jobCleanupPromise;
+}
+
 // Seller Live / YouTube Shorts links. Only verified sellers can publish.
 function youtubeShortsId(value) {
   try {
@@ -1582,7 +1610,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
       })());
     }
     if (type === 'all' || type === 'job') tasks.push((async () => {
-      const fields = 'id,user_id,title,company_name,description,short_description,category,subcategory,detail_type,specifications,location,vacancies,salary_min,salary_max,salary_period,employment_type,work_schedule,experience,education,skills,languages,benefits,youtube_video_url,image_file_id,image_mime_type,image_gallery,status,expires_at,created_at';
+      const fields = 'id,user_id,title,company_name,description,short_description,category,subcategory,detail_type,specifications,location,vacancies,salary_min,salary_max,salary_period,employment_type,work_schedule,experience,education,skills,languages,benefits,youtube_video_url,image_file_id,image_mime_type,image_gallery,status,expires_at,created_at,view_count';
       const legacyFields = 'id,user_id,title,company_name,description,short_description,category,subcategory,location,vacancies,salary_min,salary_max,salary_period,employment_type,work_schedule,experience,education,skills,languages,benefits,youtube_video_url,image_file_id,image_mime_type,status,expires_at,created_at';
       const runJobs = async (legacy = false) => {
         let query = supabase.from('jobs').select(legacy ? legacyFields : fields)
@@ -3382,6 +3410,19 @@ app.delete('/api/listing-saves/:type/:id', authenticate, async (req,res) => {
 });
 // «បានមើលថ្មីៗ» — recently viewed products / jobs / real-estate for the signed-in user (max 50).
 const RECENTLY_VIEWED_LIMIT = 50;
+// Job views (👁 on job cards). Counted once per visitor session by the frontend.
+app.post('/api/jobs/:id/view', async (req,res) => {
+  const id=clean(req.params.id,80);
+  if(!id) return fail(res,400,'ប្រភេទប្រកាសមិនត្រឹមត្រូវ។');
+  try {
+    const {data,error}=await supabase.rpc('increment_job_view',{p_job_id:id});
+    if(error) throw error;
+    return res.json({data:{view_count:Number(data)||0}});
+  } catch(error) {
+    console.error('Job view failed:',error.message);
+    return res.json({data:{view_count:null}});
+  }
+});
 app.post('/api/recently-viewed', authenticate, async (req,res) => {
   const type=clean(req.body?.listing_type,20), id=clean(req.body?.id,80);
   if(!allowedSavedListingTypes.has(type)||!id) return fail(res,400,'ប្រភេទប្រកាសមិនត្រឹមត្រូវ។');
@@ -5690,6 +5731,9 @@ vendorShortCleanupTimer.unref?.();
 void cleanupExpiredVendorShorts();
 productLifecycleTimer.unref?.();
 void cleanupExpiredProducts();
+const jobLifecycleTimer=setInterval(()=>{void cleanupExpiredJobs()},60*60*1000);
+jobLifecycleTimer.unref?.();
+void cleanupExpiredJobs();
 
 const ccSupplierAutoSyncTimer = setInterval(() => {
   void runCcComputerAutoSync().catch(error => console.warn('Scheduled CC COMPUTER auto-sync failed:', error.message));
