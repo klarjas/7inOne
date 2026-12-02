@@ -11318,3 +11318,24 @@ html body #view-home #homeJobsList .home-jobs-empty{grid-column:1/-1}
     html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage{--g-stage-max:calc(100dvh - 150px)}
   }
 }
+
+/* Home jobs (3 x 2): soft tiles, no borders. Photo + poster name on one line,
+   then title, salary and place across the full tile so nothing gets squeezed. */
+html body #view-home #homeJobsList{grid-auto-rows:1fr;row-gap:8px!important;column-gap:8px!important;align-content:stretch}
+html body #view-home #homeJobsList .home-job-row,
+html body #view-home #homeJobsList .home-job-row:nth-child(-n+3){
+  display:grid!important;grid-template-columns:22px minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:6px;row-gap:2px;
+  padding:8px 10px!important;border:0!important;border-radius:12px;background:var(--theme-page)!important;transition:background-color .15s ease
+}
+html body #view-home #homeJobsList .home-job-row:hover{background:var(--theme-accent-soft)!important}
+html body #view-home #homeJobsList .home-job-row:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
+html body #view-home #homeJobsList .home-job-logo{grid-column:1;grid-row:1;width:22px;height:22px;flex:none;border-radius:50%;font-size:10px}
+html body #view-home #homeJobsList .home-job-text{display:contents}
+html body #view-home #homeJobsList .home-job-poster{grid-column:2;grid-row:1;align-self:center;margin:0;font-size:11px;line-height:22px}
+html body #view-home #homeJobsList .home-job-top,
+html body #view-home #homeJobsList .home-job-row>.home-job-text>small{grid-column:1 / -1;min-width:0}
+html body #view-home #homeJobsList .home-job-top{margin-top:3px;gap:1px}
+html body #view-home #homeJobsList .home-job-top b{font-size:13px;line-height:1.4}
+html body #view-home #homeJobsList .home-job-salary{max-width:100%;font-size:12px;line-height:1.4}
+html body #view-home #homeJobsList small{margin-top:0;line-height:1.4}
+html body #view-home #homeJobsList .home-job-row.is-loading{display:flex!important}
