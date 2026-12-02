@@ -11586,7 +11586,7 @@ html body > header.hd .header-shortcuts [data-home-side="viewed"].hidden{display
 
 /* ===== Jobs category page: soft cards (owner choice «B») =====
    No border, soft surface on the page background, spacing between cards.
-   Title → poster photo + name → 2-line summary → salary (left) · place (right).
+   Title → 2-line summary → salary (left) · place (right) → poster photo + name.
    4 per row from 1200px, 3 / 2 below, one column on phones. */
 html body #view-category #productGrid.job-card-grid.job-card-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;padding:0;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible}
 html body #productGrid.job-card-grid .job-card-b{display:flex;flex-direction:column;gap:7px;min-width:0;margin:0;padding:14px;border:0;border-radius:12px;background:var(--theme-surface);box-shadow:none;color:var(--theme-text);text-align:left;cursor:pointer}
@@ -11607,3 +11607,5 @@ html body #productGrid.job-card-grid .job-card-b:hover .jcb-title{color:var(--th
   html body #view-category #productGrid.job-card-grid.job-card-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
   html body #productGrid.job-card-grid .job-card-b:active{background:var(--theme-accent-soft)}
 }
+/* order: salary · place sits above the poster row, both pushed to the bottom of the card */
+html body #productGrid.job-card-grid .jcb-poster{padding-top:8px;border-top:1px solid var(--theme-border)}
