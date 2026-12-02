@@ -1582,7 +1582,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
       })());
     }
     if (type === 'all' || type === 'job') tasks.push((async () => {
-      const fields = 'id,user_id,title,company_name,description,short_description,category,subcategory,detail_type,specifications,location,vacancies,salary_min,salary_max,salary_period,employment_type,work_schedule,experience,education,skills,languages,benefits,youtube_video_url,image_file_id,image_mime_type,image_gallery,status,expires_at,created_at';
+      const fields = 'id,user_id,title,company_name,description,short_description,category,subcategory,detail_type,specifications,location,vacancies,salary_min,salary_max,salary_period,employment_type,work_schedule,experience,education,skills,languages,benefits,youtube_video_url,image_file_id,image_mime_type,image_gallery,status,expires_at,created_at,view_count';
       const legacyFields = 'id,user_id,title,company_name,description,short_description,category,subcategory,location,vacancies,salary_min,salary_max,salary_period,employment_type,work_schedule,experience,education,skills,languages,benefits,youtube_video_url,image_file_id,image_mime_type,status,expires_at,created_at';
       const runJobs = async (legacy = false) => {
         let query = supabase.from('jobs').select(legacy ? legacyFields : fields)
@@ -3382,6 +3382,19 @@ app.delete('/api/listing-saves/:type/:id', authenticate, async (req,res) => {
 });
 // «បានមើលថ្មីៗ» — recently viewed products / jobs / real-estate for the signed-in user (max 50).
 const RECENTLY_VIEWED_LIMIT = 50;
+// Job views (👁 on job cards). Counted once per visitor session by the frontend.
+app.post('/api/jobs/:id/view', async (req,res) => {
+  const id=clean(req.params.id,80);
+  if(!id) return fail(res,400,'ប្រភេទប្រកាសមិនត្រឹមត្រូវ។');
+  try {
+    const {data,error}=await supabase.rpc('increment_job_view',{p_job_id:id});
+    if(error) throw error;
+    return res.json({data:{view_count:Number(data)||0}});
+  } catch(error) {
+    console.error('Job view failed:',error.message);
+    return res.json({data:{view_count:null}});
+  }
+});
 app.post('/api/recently-viewed', authenticate, async (req,res) => {
   const type=clean(req.body?.listing_type,20), id=clean(req.body?.id,80);
   if(!allowedSavedListingTypes.has(type)||!id) return fail(res,400,'ប្រភេទប្រកាសមិនត្រឹមត្រូវ។');

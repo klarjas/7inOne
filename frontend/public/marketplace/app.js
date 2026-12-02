@@ -137,6 +137,8 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ថ្ងៃប្រកាស": { 'zh-CN': "发布日期", en: "Posted on" },
+  "អ្នកចូលមើល": { 'zh-CN': "浏览量", en: "Views" },
   "មានក្នុងកន្ត្រក": { 'zh-CN': "已在购物车", en: "In cart" },
   "មានក្នុងកន្ត្រក · បើកកន្ត្រក": { 'zh-CN': "已在购物车 · 打开购物车", en: "In cart · open cart" },
   "បានមើល": { 'zh-CN': "浏览", en: "Viewed" },
@@ -3826,7 +3828,9 @@ function jobCardHtml(job) {
     + '<b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>' + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
-    + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span></span>'
+    + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span class="jcb-name" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span>'
+    + '<span class="jcb-stats">' + (job.created_at ? '<span title="ថ្ងៃប្រកាស">' + esc(fmtDate(job.created_at)) + '</span>' : '')
+    + (job.view_count != null ? '<span class="jcb-views" title="អ្នកចូលមើល">' + ic('eye', 13) + '<span>' + Number(job.view_count || 0).toLocaleString('en-US') + '</span></span>' : '') + '</span></span>'
     + '</button>';
 }
 function jobPosterAvatarHtml(job, cls = 'job-avatar') {
@@ -4210,6 +4214,7 @@ async function openMarketplaceListing(type, id, options = {}) {
 
   await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
   recordRecentlyViewed(type, listingId);
+  if (type === 'job') countJobView(listingId);
   if (!isCurrent()) return false;
   if (!cachedItem) renderProductDetailSkeleton();
   else renderProductDetail();
@@ -8276,6 +8281,12 @@ function renderCart() {
   }).join('') : `<div class="cart-empty">${ic('cart', 34)}<b>កន្ត្រករបស់អ្នកនៅទទេ</b><p>ចុច "បញ្ចូលកន្ត្រក" នៅទំព័រផលិតផល ដើម្បីបន្ថែមទំនិញ។</p><button type="button" data-close-cart>បន្តទិញទំនិញ</button></div>`;
 }
 // ===== «បានមើលថ្មីៗ» (recently viewed, per account) =====
+function countJobView(id) {
+  if (!id) return;
+  const key = '7inone.jobViewed.' + id;
+  try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch {}
+  void api('/api/jobs/' + encodeURIComponent(id) + '/view', { method: 'POST' }).catch(() => {});
+}
 function recordRecentlyViewed(type, id) {
   if (!state.session || !id || !['product', 'job', 'real_estate'].includes(type)) return;
   void api('/api/recently-viewed', { method: 'POST', body: JSON.stringify({ listing_type: type, id: String(id) }) }).catch(() => {});
