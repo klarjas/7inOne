@@ -3380,6 +3380,68 @@ app.delete('/api/listing-saves/:type/:id', authenticate, async (req,res) => {
   if(error) return fail(res,500,'មិនអាចដកប្រកាសចេញពី Saved បានទេ។');
   return res.json({data:{saved:false}});
 });
+// «បានមើលថ្មីៗ» — recently viewed products / jobs / real-estate for the signed-in user (max 50).
+const RECENTLY_VIEWED_LIMIT = 50;
+app.post('/api/recently-viewed', authenticate, async (req,res) => {
+  const type=clean(req.body?.listing_type,20), id=clean(req.body?.id,80);
+  if(!allowedSavedListingTypes.has(type)||!id) return fail(res,400,'ប្រភេទប្រកាសមិនត្រឹមត្រូវ។');
+  try {
+    const listing=await verifyPublicListing(type,id);
+    if(!listing) return res.json({data:{recorded:false}});
+    const {error}=await supabase.from('recently_viewed').upsert({user_id:req.user.id,listing_type:type,listing_id:String(id),viewed_at:new Date().toISOString()},{onConflict:'user_id,listing_type,listing_id'});
+    if(error) throw error;
+    // Keep only the newest 50.
+    const {data:old}=await supabase.from('recently_viewed').select('id').eq('user_id',req.user.id).order('viewed_at',{ascending:false}).range(RECENTLY_VIEWED_LIMIT,RECENTLY_VIEWED_LIMIT+200);
+    if(old?.length) await supabase.from('recently_viewed').delete().in('id',old.map(row=>row.id));
+    return res.json({data:{recorded:true}});
+  } catch(error) {
+    console.error('Recently viewed record failed:',error.message);
+    return fail(res,500,'មិនអាចកត់ត្រាការមើលបានទេ។');
+  }
+});
+app.get('/api/recently-viewed', authenticate, async (req,res) => {
+  try {
+    const {data:rows,error}=await supabase.from('recently_viewed').select('listing_type,listing_id,viewed_at')
+      .eq('user_id',req.user.id).order('viewed_at',{ascending:false}).limit(RECENTLY_VIEWED_LIMIT);
+    if(error) throw error;
+    const ids=type=>(rows||[]).filter(row=>row.listing_type===type).map(row=>row.listing_id);
+    const productIds=ids('product'), jobIds=ids('job'), propertyIds=ids('real_estate');
+    const [products,variants,jobs,properties]=await Promise.all([
+      productIds.length?supabase.from('products').select('id,title,price,stock,stock_quantity,status,product_images(id,file_id,image_url,sort_order),vendors(id,store_name,status,store_logo_file_id)').in('id',productIds).eq('status','active'):{data:[]},
+      productIds.length?supabase.from('product_variants').select('product_id').eq('is_active',true).in('product_id',productIds):{data:[]},
+      jobIds.length?supabase.from('jobs').select('id,title,company_name,salary_min,salary_max,salary_period,location,image_file_id,image_mime_type,status').in('id',jobIds).eq('status','active'):{data:[]},
+      propertyIds.length?supabase.from('property_listings').select('id,title,price,price_period,location,subcategory,detail_type,image_file_id,image_mime_type,status').in('id',propertyIds).eq('status','active'):{data:[]}
+    ]);
+    for(const r of [products,variants,jobs,properties]) if(r.error) throw r.error;
+    const withVariants=new Set((variants.data||[]).map(row=>String(row.product_id)));
+    const image=row=>row.image_file_id?mediaProxyUrl(row.image_file_id,row.image_mime_type):null;
+    const byKey=new Map();
+    (products.data||[]).forEach(row=>{
+      const p=publicProduct(row);
+      const img=(p.product_images||[]).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0))[0]?.image_url||null;
+      byKey.set('product:'+row.id,{listing_type:'product',id:row.id,title:row.title,image_url:img,price:row.price,stock:row.stock,stock_quantity:row.stock_quantity,has_variants:withVariants.has(String(row.id)),store_name:p.vendors?.store_name||'',product:{id:row.id,title:row.title,price:row.price,stock:row.stock,stock_quantity:row.stock_quantity,product_images:p.product_images,vendors:{store_name:p.vendors?.store_name||''}}});
+    });
+    (jobs.data||[]).forEach(row=>byKey.set('job:'+row.id,{listing_type:'job',id:row.id,title:row.title,image_url:image(row),price_label:[row.salary_min,row.salary_max].filter(v=>v!=null).join(' - ')||'ចរចា',salary_period:row.salary_period,location:row.location,listing_subtitle:row.company_name||''}));
+    (properties.data||[]).forEach(row=>byKey.set('real_estate:'+row.id,{listing_type:'real_estate',id:row.id,title:row.title,image_url:image(row),price_label:row.price,price_period:row.price_period,location:row.location,listing_subtitle:row.subcategory||row.detail_type||''}));
+    const data=(rows||[]).map(row=>{const item=byKey.get(row.listing_type+':'+row.listing_id);return item?{...item,viewed_at:row.viewed_at}:null;}).filter(Boolean);
+    return res.json({data});
+  } catch(error) {
+    console.error('Recently viewed load failed:',error.message);
+    return fail(res,500,'មិនអាចផ្ទុកបញ្ជីដែលបានមើលបានទេ។');
+  }
+});
+app.delete('/api/recently-viewed/:type/:id', authenticate, async (req,res) => {
+  const type=clean(req.params.type,20), id=clean(req.params.id,80);
+  if(!allowedSavedListingTypes.has(type)||!id) return fail(res,400,'ប្រភេទប្រកាសមិនត្រឹមត្រូវ។');
+  const {error}=await supabase.from('recently_viewed').delete().eq('user_id',req.user.id).eq('listing_type',type).eq('listing_id',id);
+  if(error) return fail(res,500,'មិនអាចដកចេញបានទេ។');
+  return res.json({data:{removed:true}});
+});
+app.delete('/api/recently-viewed', authenticate, async (req,res) => {
+  const {error}=await supabase.from('recently_viewed').delete().eq('user_id',req.user.id);
+  if(error) return fail(res,500,'មិនអាចសម្អាតបញ្ជីបានទេ។');
+  return res.json({data:{cleared:true}});
+});
 app.post('/api/listing-reports', authenticate, async (req,res) => {
   const type=clean(req.body?.listing_type,20), id=clean(req.body?.id,80), reason=clean(req.body?.reason,1000);
   if(!allowedSavedListingTypes.has(type)||!id||reason.length<3) return fail(res,400,'សូមបញ្ចូលមូលហេតុរាយការណ៍។');

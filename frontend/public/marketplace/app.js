@@ -137,6 +137,19 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "បានមើល": { 'zh-CN': "浏览", en: "Viewed" },
+  "បានមើលថ្មីៗ": { 'zh-CN': "最近浏览", en: "Recently viewed" },
+  "ថ្ងៃនេះ": { 'zh-CN': "今天", en: "Today" },
+  "ម្សិលមិញ": { 'zh-CN': "昨天", en: "Yesterday" },
+  "មុននេះ": { 'zh-CN': "更早", en: "Earlier" },
+  "មិនទាន់មានអ្វីដែលបានមើលទេ។": { 'zh-CN': "还没有浏览记录。", en: "Nothing viewed yet." },
+  "ទំនិញ ការងារ និងអចលនទ្រព្យដែលអ្នកបើកមើល នឹងបង្ហាញនៅទីនេះ។": { 'zh-CN': "您打开过的商品、职位和房产会显示在这里。", en: "Products, jobs and properties you open will show here." },
+  "សម្អាតបញ្ជីដែលបានមើល?": { 'zh-CN': "清空浏览记录？", en: "Clear recently viewed?" },
+  "បញ្ជីនេះនឹងត្រូវលុបចេញពីគណនីរបស់អ្នក។": { 'zh-CN': "此记录将从您的账户中删除。", en: "This list will be removed from your account." },
+  "មិនអាចផ្ទុកបញ្ជីដែលបានមើលបានទេ។": { 'zh-CN': "无法加载浏览记录。", en: "Couldn't load recently viewed." },
+  "មិនអាចកត់ត្រាការមើលបានទេ។": { 'zh-CN': "无法记录浏览。", en: "Couldn't record the view." },
+  "មិនអាចដកចេញបានទេ។": { 'zh-CN': "无法移除。", en: "Couldn't remove it." },
+  "មិនអាចសម្អាតបញ្ជីបានទេ។": { 'zh-CN': "无法清空记录。", en: "Couldn't clear the list." },
   "មិនទាន់មានការជូនដំណឹងថ្មីទេ។": { 'zh-CN': "暂无新通知。", en: "No new notifications." },
   "ក្រោយបង្កើតគណនី អ្នកនឹងបំពេញព័ត៌មានហាង។": { 'zh-CN': "创建账户后，您将填写店铺信息。", en: "After creating the account, you'll fill in your shop details." },
   "ចង់លក់? អាចបើកហាងពេលក្រោយបាន។": { 'zh-CN': "想卖东西？之后可以随时开店。", en: "Want to sell? You can open a shop later." },
@@ -2292,6 +2305,7 @@ function syncHeader() {
   setAvatar($('navAvatar'), accountAvatarUrl(), accountDisplayName());
 
   $('postAdBtn').classList.toggle('hidden', !logged);
+  document.querySelectorAll('[data-home-side="viewed"]').forEach(button => button.classList.toggle('hidden', !logged));
   $('mobilePostBtn').classList.toggle('hidden', !logged);
 
   const menu = $('profileMenu');
@@ -4162,6 +4176,7 @@ async function openMarketplaceListing(type, id, options = {}) {
   state.productGalleryVideoActive = false;
 
   await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
+  recordRecentlyViewed(type, listingId);
   if (!isCurrent()) return false;
   if (!cachedItem) renderProductDetailSkeleton();
   else renderProductDetail();
@@ -4262,6 +4277,7 @@ async function openProduct(id, options = {}) {
 
     const merged = { ...(cachedItem || {}), ...fetched, listing_type: 'product' };
     state.currentProduct = merged;
+    recordRecentlyViewed('product', merged.id);
     state.currentVendor = {
       ...(cachedItem?.vendors || {}),
       ...(fetched.vendors || {}),
@@ -8210,6 +8226,109 @@ function renderCart() {
     </article>`;
   }).join('') : `<div class="cart-empty">${ic('cart', 34)}<b>កន្ត្រករបស់អ្នកនៅទទេ</b><p>ចុច "បញ្ចូលកន្ត្រក" នៅទំព័រផលិតផល ដើម្បីបន្ថែមទំនិញ។</p><button type="button" data-close-cart>បន្តទិញទំនិញ</button></div>`;
 }
+// ===== «បានមើលថ្មីៗ» (recently viewed, per account) =====
+function recordRecentlyViewed(type, id) {
+  if (!state.session || !id || !['product', 'job', 'real_estate'].includes(type)) return;
+  void api('/api/recently-viewed', { method: 'POST', body: JSON.stringify({ listing_type: type, id: String(id) }) }).catch(() => {});
+}
+function viewedDayGroup(iso) {
+  const d = new Date(iso); if (Number.isNaN(d.getTime())) return 'មុននេះ';
+  const start = new Date(); start.setHours(0, 0, 0, 0);
+  if (d >= start) return 'ថ្ងៃនេះ';
+  if (d >= new Date(start.getTime() - 86400000)) return 'ម្សិលមិញ';
+  return 'មុននេះ';
+}
+function viewedPriceLabel(item) {
+  if (item.listing_type === 'product') return money(item.price);
+  if (item.listing_type === 'job') {
+    const period = ({ hourly: ' / ម៉ោង', daily: ' / ថ្ងៃ', monthly: ' / ខែ' })[item.salary_period] || '';
+    return item.price_label === 'ចរចា' ? 'ចរចាប្រាក់ខែ' : '$' + String(item.price_label).replace(' - ', ' - $') + period;
+  }
+  const period = ({ daily: ' / ថ្ងៃ', monthly: ' / ខែ', yearly: ' / ឆ្នាំ' })[item.price_period] || '';
+  return item.price_label == null ? 'ទាក់ទងសួរតម្លៃ' : money(item.price_label) + period;
+}
+function viewedRowMarkup(item) {
+  const key = esc(item.listing_type) + ':' + esc(item.id);
+  const time = viewedDayGroup(item.viewed_at) === 'ថ្ងៃនេះ'
+    ? new Date(item.viewed_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    : fmtDate(item.viewed_at);
+  const sub = item.listing_type === 'product' ? (item.store_name || '') : [item.listing_subtitle, cardLocation(item.location)].filter(Boolean).join(' · ');
+  const inStock = item.listing_type === 'product' && isInStock(item.stock, item.stock_quantity ?? null);
+  let action = `<span class="viewed-go" aria-hidden="true">${ic('chevronRight', 18)}</span>`;
+  if (item.listing_type === 'product' && !item.has_variants) {
+    action = inStock
+      ? `<button type="button" class="viewed-cart" data-viewed-cart="${key}">${ic('cart', 15)}<span>បញ្ចូលកន្ត្រក</span></button>`
+      : `<span class="viewed-out">អស់ស្តុក</span>`;
+  }
+  return `<article class="viewed-row" data-viewed-row="${key}">
+    <button type="button" class="viewed-thumb" data-viewed-open="${key}" aria-label="${esc(item.title)}">${item.image_url ? `<img src="${esc(item.image_url)}" alt="" loading="lazy">` : ic(item.listing_type === 'job' ? 'briefcase' : item.listing_type === 'real_estate' ? 'building' : 'image', 20)}</button>
+    <button type="button" class="viewed-info" data-viewed-open="${key}">
+      <b data-user-content>${esc(item.title)}</b>
+      <span class="viewed-price">${esc(viewedPriceLabel(item))}</span>
+      <small>${sub ? `<span data-user-content>${esc(sub)}</span> · ` : ''}${esc(time)}</small>
+    </button>
+    <div class="viewed-actions">${action}<button type="button" class="viewed-remove" data-viewed-remove="${key}" aria-label="ដកចេញ" title="ដកចេញ">${ic('x', 16)}</button></div>
+  </article>`;
+}
+function renderViewedList() {
+  const list = $('viewedList'); if (!list) return;
+  const items = state.recentlyViewed || [];
+  $('viewedHeadCount').textContent = items.length ? '(' + items.length + ')' : '';
+  $('viewedFoot').hidden = !items.length;
+  if (!items.length) {
+    list.innerHTML = `<div class="viewed-empty">${ic('clock', 28)}<b>មិនទាន់មានអ្វីដែលបានមើលទេ។</b><small>ទំនិញ ការងារ និងអចលនទ្រព្យដែលអ្នកបើកមើល នឹងបង្ហាញនៅទីនេះ។</small></div>`;
+    return;
+  }
+  const groups = ['ថ្ងៃនេះ', 'ម្សិលមិញ', 'មុននេះ'].map(name => [name, items.filter(item => viewedDayGroup(item.viewed_at) === name)]).filter(([, rows]) => rows.length);
+  list.innerHTML = groups.map(([name, rows]) => `<section class="viewed-group"><h3>${name}</h3>${rows.map(viewedRowMarkup).join('')}</section>`).join('');
+}
+async function openViewedDrawer() {
+  if (!requireLogin()) return;
+  openModal('viewedDrawer');
+  const list = $('viewedList');
+  if (!state.recentlyViewed) list.innerHTML = Array.from({ length: 4 }, () => '<div class="viewed-row is-loading"><span class="skeleton viewed-thumb"></span><span class="viewed-info"><span class="skeleton" style="width:70%;height:12px"></span><span class="skeleton" style="width:40%;height:10px"></span></span></div>').join('');
+  else renderViewedList();
+  try {
+    const res = await api('/api/recently-viewed');
+    state.recentlyViewed = res.data || [];
+    renderViewedList();
+  } catch (error) {
+    list.innerHTML = `<div class="viewed-empty"><small>${esc(error.message || 'មិនអាចផ្ទុកបញ្ជីដែលបានមើលបានទេ។')}</small></div>`;
+  }
+}
+function bindViewedDrawer() {
+  const drawer = $('viewedDrawer'); if (!drawer || drawer.dataset.bound) return;
+  drawer.dataset.bound = '1';
+  const find = key => (state.recentlyViewed || []).find(item => item.listing_type + ':' + item.id === key);
+  drawer.addEventListener('click', async event => {
+    if (event.target === drawer || event.target.closest('[data-close-viewed]')) { closeModal('viewedDrawer'); return; }
+    const open = event.target.closest('[data-viewed-open]');
+    if (open) {
+      const item = find(open.dataset.viewedOpen); if (!item) return;
+      closeModal('viewedDrawer');
+      if (item.listing_type === 'product') void openProduct(item.id); else void openMarketplaceListing(item.listing_type, item.id);
+      return;
+    }
+    const cart = event.target.closest('[data-viewed-cart]');
+    if (cart) { const item = find(cart.dataset.viewedCart); if (item?.product) addToCart(item.product); return; }
+    const remove = event.target.closest('[data-viewed-remove]');
+    if (remove) {
+      const item = find(remove.dataset.viewedRemove); if (!item) return;
+      state.recentlyViewed = state.recentlyViewed.filter(row => row !== item); renderViewedList();
+      try { await api('/api/recently-viewed/' + encodeURIComponent(item.listing_type) + '/' + encodeURIComponent(item.id), { method: 'DELETE' }); }
+      catch (error) { toast(error.message || 'មិនអាចដកចេញបានទេ។', 'error'); }
+    }
+  });
+  $('viewedClear')?.addEventListener('click', async () => {
+    const ok = await appDialog({ mode: 'confirm', title: 'សម្អាតបញ្ជីដែលបានមើល?', message: 'បញ្ជីនេះនឹងត្រូវលុបចេញពីគណនីរបស់អ្នក។', confirmLabel: 'សម្អាតទាំងអស់', danger: true });
+    if (!ok) return;
+    try { await api('/api/recently-viewed', { method: 'DELETE' }); state.recentlyViewed = []; renderViewedList(); }
+    catch (error) { toast(error.message || 'មិនអាចសម្អាតបញ្ជីបានទេ។', 'error'); }
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && drawer.classList.contains('open')) closeModal('viewedDrawer'); });
+  document.addEventListener('click', event => { if (event.target.closest('[data-open-viewed]')) { event.preventDefault(); void openViewedDrawer(); } });
+}
+
 function openCart() { state.cart = loadCart(); renderCart(); openModal('cartDrawer'); }
 function checkoutCart() {
   const rows = state.cart || [];
@@ -8228,6 +8347,7 @@ function openCheckoutForItems(rows) {
   openModal('checkoutModal');
 }
 function initCart() {
+  bindViewedDrawer();
   state.cart = loadCart();
   updateCartCount();
   const drawer = $('cartDrawer');
@@ -10230,6 +10350,7 @@ function bindEvents() {
     const action = button.dataset.homeSide;
     if (action === 'home') { state.searchTerm = ''; if ($('searchInput')) $('searchInput').value = ''; setCategory('all'); void showView('home'); }
     else if (action === 'cart') openCart();
+    else if (action === 'viewed') void openViewedDrawer();
     else if (action === 'saved' || action === 'orders') { if (!requireLogin()) return; state.profileTab = action === 'saved' ? 'saved' : 'history'; void showView('profile').then(() => renderProfileTab()); }
   }));
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
