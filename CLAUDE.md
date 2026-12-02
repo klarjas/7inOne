@@ -62,6 +62,8 @@
 - Migrations live in `supabase/migrations/`. They are **not** applied automatically:
   the owner runs each new file in the Supabase SQL Editor. Always tell the owner which file
   to run, and whether to run it before or after deploying the backend.
+- **Always paste the full SQL of every new migration in the chat** (one code block, ready to copy
+  into the Supabase SQL Editor), together with the file name, when opening the PR and again after merge.
 - Stock: `stock` is an in-stock flag (1 = មានស្តុក, 0 = អស់ស្តុក, set by the seller).
   `stock_quantity` is optional (NULL = unlimited). Checkout only decrements a set quantity.
 
