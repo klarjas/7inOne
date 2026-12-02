@@ -1476,6 +1476,7 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^(\d+) ការវាយតម្លៃ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'review' : 'reviews'}` : `${m[1]} 条评价`],
   [/^(\d+) ក្នុង 5 ផ្កាយ$/, (m, l) => l === 'en' ? `${m[1]} out of 5 stars` : `${m[1]} / 5 星`],
   [/^កំពុងផ្ញើ (\d+)%$/, (m, l) => l === 'en' ? `Sending ${m[1]}%` : `正在发送 ${m[1]}%`],
+  [/^រើស (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^(\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
   [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
   [/^(\d+) ម៉ោងមុន$/, (m, l) => l === 'en' ? `${m[1]} h ago` : `${m[1]} 小时前`],
@@ -3819,10 +3820,13 @@ function renderJobsFilters() {
 // Standard job card everywhere (home, similar jobs, category page).
 function jobStdRowHtml(job, dataAttr = '') { return jobCardHtml(job, dataAttr); }
 // Standard job card: title → summary (1 line) → salary · place → poster photo + name.
-// Fresh posts: "5 នាទីមុន / 3 ម៉ោងមុន / 2 ថ្ងៃមុន"; a week or older: the date.
+// Fresh posts: "5 នាទីមុន / 3 ម៉ោងមុន / 2 ថ្ងៃមុន"; a week or older: day.month.year (12.10.26).
 function jobPostedLabel(value) {
   const t = new Date(value).getTime();
-  return Number.isFinite(t) && Date.now() - t < 7 * 86400000 ? timeAgoKm(value) : fmtDate(value);
+  if (!Number.isFinite(t)) return '';
+  if (Date.now() - t < 7 * 86400000) return timeAgoKm(value);
+  const d = new Date(t), two = n => String(n).padStart(2, '0');
+  return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + two(d.getFullYear() % 100); // 12.10.26
 }
 function jobCardHtml(job, dataAttr = '') {
   const avatar = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
@@ -3832,7 +3836,7 @@ function jobCardHtml(job, dataAttr = '') {
     + '<b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
-    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">' + ic('users', 12) + '<span>' + Number(job.vacancies) + ' នាក់</span></span>' : '')
+    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">រើស ' + Number(job.vacancies) + ' នាក់</span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
     + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span class="jcb-name" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span>'
     + '<span class="jcb-stats">' + (job.created_at ? '<span title="ថ្ងៃប្រកាស">' + esc(jobPostedLabel(job.created_at)) + '</span>' : '')

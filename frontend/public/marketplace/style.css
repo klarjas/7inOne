@@ -11663,3 +11663,6 @@ html body #view-home #homeJobsList.job-cards.job-cards{grid-template-columns:rep
   html body #view-home #homeJobsList.job-cards::-webkit-scrollbar{display:none}
   html body #view-home #homeJobsList.job-cards .job-card-b{flex:0 0 min(82%,300px);scroll-snap-align:start}
 }
+/* foot: salary · «រើស 2 នាក់» · place sit close together so the place shows in full */
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-foot{gap:8px}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-place{gap:2px}
