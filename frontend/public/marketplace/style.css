@@ -11504,3 +11504,43 @@ html body #viewedDrawer .viewed-cart.is-in,html body #viewedDrawer .viewed-cart.
 @media (min-width:1200px) and (max-width:1359px){
   html body #view-store .store-cat-results:not(.is-list) #storeProductGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 }
+
+/* ===== Standard job row (.job-std-list) — same look as home «ការងារថ្មីៗ» =====
+   Used by «ការងារផ្សេងទៀត» (job detail) and the jobs category page.
+   Each job: title + salary side by side, one-line summary, place, then poster photo + name.
+   PC: two per row, thin dividers, no boxes. Phones: swipe cards (detail) / one-column list (category). */
+html body .job-std-list.job-std-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0!important;column-gap:0!important;row-gap:0!important;padding:0;background:transparent;border:0}
+html body .job-std-list .job-std-row{display:grid!important;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:center;column-gap:6px;row-gap:3px;width:100%;min-width:0;margin:0;padding:10px 12px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--theme-text);text-align:left;cursor:pointer}
+html body .job-std-list .job-std-row:nth-child(n+3){border-top:1px solid var(--theme-border)!important}
+html body .job-std-list .job-std-row:nth-child(even){border-left:1px solid var(--theme-border)!important}
+html body .job-std-list .job-std-row .home-job-text{display:contents}
+html body .job-std-list .job-std-row .home-job-top{grid-column:1 / -1;grid-row:1;display:flex;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:8px;min-width:0;margin:0}
+html body .job-std-list .job-std-row .home-job-top b{flex:0 1 auto;min-width:0;overflow:hidden;color:var(--theme-accent);font-size:14px;font-weight:500;line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
+html body .job-std-list .job-std-row .home-job-salary{flex:none;max-width:60%;margin:0;overflow:hidden;color:var(--theme-product-price);font-size:13px;font-weight:500;line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
+html body .job-std-list .job-std-row .home-job-caption{grid-column:1 / -1;grid-row:2;min-width:0;margin:0;overflow:hidden;color:var(--theme-text);font-size:12.5px;font-weight:400;line-height:1.45;white-space:nowrap;text-overflow:ellipsis}
+html body .job-std-list .job-std-row .home-job-text > small{grid-column:1 / -1;grid-row:3;display:flex;align-items:center;gap:3px;min-width:0;margin:0;overflow:hidden;color:var(--theme-muted);font-size:12px;font-weight:400;line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
+html body .job-std-list .job-std-row .home-job-logo{grid-column:1;grid-row:4;display:grid;place-items:center;width:20px;height:20px;margin-top:3px;border-radius:50%;overflow:hidden;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:10px}
+html body .job-std-list .job-std-row .home-job-logo img{width:100%;height:100%;object-fit:cover}
+html body .job-std-list .job-std-row .home-job-poster{grid-column:2;grid-row:4;align-self:center;margin:3px 0 0;overflow:hidden;color:var(--theme-muted);font-size:12px;font-weight:400;line-height:20px;white-space:nowrap;text-overflow:ellipsis}
+html body .job-std-list .job-std-row:hover .home-job-top b{color:var(--theme-accent-strong)}
+/* the old «ការងារផ្សេងទៀត» card keeps its heading, but the list has no inner padding */
+html body .job-similar .job-similar-list.job-std-list{margin:6px -12px 0}
+@media (max-width:760px){
+  html body .job-std-list .job-std-row:active{background:var(--theme-accent-soft)!important}
+  /* Job detail «ការងារផ្សេងទៀត»: swipe cards, like home */
+  html body .job-similar-list.job-std-list.job-std-list{display:flex!important;flex-direction:row;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:2px;margin:6px 0 0;padding:0 2px 2px;scrollbar-width:none}
+  html body .job-similar-list.job-std-list::-webkit-scrollbar{display:none}
+  html body .job-similar-list.job-std-list .job-std-row.job-std-row:nth-child(n){flex:0 0 min(78%,290px);scroll-snap-align:start;padding:12px!important;border:0!important;border-radius:14px!important;background:var(--theme-page)!important}
+  /* Jobs category page: one-column list, thin dividers */
+  html body #productGrid.job-std-list.job-std-list{grid-template-columns:minmax(0,1fr)!important}
+  html body #productGrid.job-std-list .job-std-row.job-std-row:nth-child(n){border-left:0!important;border-top:1px solid var(--theme-border)!important;padding:12px 4px!important}
+  html body #productGrid.job-std-list .job-std-row.job-std-row:first-child{border-top:0!important}
+}
+/* stronger than the legacy jobs-page grid (3 cols) and the legacy column flex of «ការងារផ្សេងទៀត» */
+html body #view-category #productGrid.job-std-list.job-std-list,
+html body #view-home #productGrid.job-std-list.job-std-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (max-width:760px){
+  html body #view-category #productGrid.job-std-list.job-std-list,
+  html body #view-home #productGrid.job-std-list.job-std-list{grid-template-columns:minmax(0,1fr)!important}
+  html body #view-product .job-similar-list.job-std-list.job-std-list{flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch}
+}
