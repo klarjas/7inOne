@@ -137,6 +137,8 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
+  "ចំនួនបុគ្គលិក": { 'zh-CN': "招聘人数", en: "Positions" },
   "ថ្ងៃប្រកាស": { 'zh-CN': "发布日期", en: "Posted on" },
   "អ្នកចូលមើល": { 'zh-CN': "浏览量", en: "Views" },
   "មានក្នុងកន្ត្រក": { 'zh-CN': "已在购物车", en: "In cart" },
@@ -1474,6 +1476,8 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^(\d+) ការវាយតម្លៃ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'review' : 'reviews'}` : `${m[1]} 条评价`],
   [/^(\d+) ក្នុង 5 ផ្កាយ$/, (m, l) => l === 'en' ? `${m[1]} out of 5 stars` : `${m[1]} / 5 星`],
   [/^កំពុងផ្ញើ (\d+)%$/, (m, l) => l === 'en' ? `Sending ${m[1]}%` : `正在发送 ${m[1]}%`],
+  [/^(\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
+  [/^(\d+) ឆ្នាំ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'year' : 'years'}` : `${m[1]} 年`],
   [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
   [/^(\d+) ម៉ោងមុន$/, (m, l) => l === 'en' ? `${m[1]} h ago` : `${m[1]} 小时前`],
   [/^(\d+) ថ្ងៃមុន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'day' : 'days'} ago` : `${m[1]} 天前`],
@@ -3820,16 +3824,31 @@ function jobStdRowHtml(job, dataAttr = '') {
   return '<button type="button" class="home-job-row job-std-row" ' + dataAttr + '><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><span class="home-job-poster" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span><span class="home-job-top"><b>' + esc(job.title || 'ការងារ') + '</b><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></span>' + (caption ? '<span class="home-job-caption">' + esc(caption) + '</span>' : '') + (meta ? '<small>' + ic('pin', 11) + ' ' + meta + '</small>' : '') + '</span></button>';
 }
 // Jobs category page card: title → summary (2 lines) → salary · place → poster photo + name.
+// Fresh posts: "5 នាទីមុន / 3 ម៉ោងមុន / 2 ថ្ងៃមុន"; a week or older: the date.
+function jobPostedLabel(value) {
+  const t = new Date(value).getTime();
+  return Number.isFinite(t) && Date.now() - t < 7 * 86400000 ? timeAgoKm(value) : fmtDate(value);
+}
+// Experience is free text; a bare number means years ("2" → "2 ឆ្នាំ"), and "none" values are hidden.
+function jobExperienceLabel(value) {
+  const raw = String(value || '').trim();
+  if (!raw || /^(0|none|no|មិនចាំបាច់|គ្មាន|-)$/i.test(raw)) return '';
+  return /^\d+$/.test(raw) ? raw + ' ឆ្នាំ' : raw;
+}
 function jobCardHtml(job) {
   const avatar = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
   const summary = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).filter(Boolean).join(' ');
   const place = cardLocation(job.location) || '';
+  const exp = jobExperienceLabel(job.experience);
   return '<button type="button" class="job-card-b" data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job">'
     + '<b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
-    + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>' + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
+    + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
+    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">' + ic('users', 12) + '<span>' + Number(job.vacancies) + ' នាក់</span></span>' : '')
+    + (exp ? '<span class="jcb-fact jcb-exp" title="បទពិសោធន៍">' + ic('star', 12) + '<span' + (/^\d+ ឆ្នាំ$/.test(exp) ? '' : ' data-user-content') + '>' + esc(exp) + '</span></span>' : '')
+    + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
     + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span class="jcb-name" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span>'
-    + '<span class="jcb-stats">' + (job.created_at ? '<span title="ថ្ងៃប្រកាស">' + esc(fmtDate(job.created_at)) + '</span>' : '')
+    + '<span class="jcb-stats">' + (job.created_at ? '<span title="ថ្ងៃប្រកាស">' + esc(jobPostedLabel(job.created_at)) + '</span>' : '')
     + (job.view_count != null ? '<span class="jcb-views" title="អ្នកចូលមើល">' + ic('eye', 13) + '<span>' + Number(job.view_count || 0).toLocaleString('en-US') + '</span></span>' : '') + '</span></span>'
     + '</button>';
 }

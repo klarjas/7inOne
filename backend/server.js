@@ -1318,6 +1318,34 @@ async function cleanupExpiredProducts(){
   return productCleanupPromise;
 }
 
+// Jobs: shown for 7 days after posting / renewing (expires_at), can be renewed for 7 more days,
+// and are deleted 7 days after expiring (14 days after the last post / renew), with their Telegram images.
+const JOB_DELETE_AFTER_EXPIRY_MS=7*86400000;
+let jobCleanupPromise=null;
+async function cleanupExpiredJobs(){
+  if(!supabase)return {deleted:0};
+  if(jobCleanupPromise)return jobCleanupPromise;
+  jobCleanupPromise=(async()=>{
+    // Older jobs without an expiry get a fresh 7 days instead of being deleted straight away.
+    const {error:fillError}=await supabase.from('jobs').update({expires_at:new Date(Date.now()+7*86400000).toISOString()}).is('expires_at',null);
+    if(fillError)console.warn('Could not set expiry on old jobs:',fillError.message);
+    const cutoff=new Date(Date.now()-JOB_DELETE_AFTER_EXPIRY_MS).toISOString();
+    const {data:stale,error}=await supabase.from('jobs').select('id,image_message_id,image_gallery').lt('expires_at',cutoff).limit(200);
+    if(error){console.error('Job cleanup failed:',error.message);return {deleted:0,error:error.message}}
+    let deleted=0;
+    for(const job of stale||[]){
+      const {error:deleteError}=await supabase.from('jobs').delete().eq('id',job.id);
+      if(deleteError){console.warn('Could not delete expired job:',job.id,deleteError.message);continue}
+      deleted++;
+      const ids=new Set([job.image_message_id,...(Array.isArray(job.image_gallery)?job.image_gallery:[]).map(item=>item?.message_id)].filter(Boolean).map(String));
+      for(const messageId of ids)await deleteTelegramMessage(messageId);
+    }
+    if(deleted)console.log('Job cleanup: deleted',deleted);
+    return {deleted};
+  })().finally(()=>{jobCleanupPromise=null});
+  return jobCleanupPromise;
+}
+
 // Seller Live / YouTube Shorts links. Only verified sellers can publish.
 function youtubeShortsId(value) {
   try {
@@ -5703,6 +5731,9 @@ vendorShortCleanupTimer.unref?.();
 void cleanupExpiredVendorShorts();
 productLifecycleTimer.unref?.();
 void cleanupExpiredProducts();
+const jobLifecycleTimer=setInterval(()=>{void cleanupExpiredJobs()},60*60*1000);
+jobLifecycleTimer.unref?.();
+void cleanupExpiredJobs();
 
 const ccSupplierAutoSyncTimer = setInterval(() => {
   void runCcComputerAutoSync().catch(error => console.warn('Scheduled CC COMPUTER auto-sync failed:', error.message));
