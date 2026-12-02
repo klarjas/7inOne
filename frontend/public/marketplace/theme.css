@@ -133,10 +133,8 @@ html[data-theme] .menu-action {
 }
 html[data-theme] .menu-action:hover,
 html[data-theme] .home-quick-links button:hover,
-html[data-theme] .home-category-cell:hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent);
-}
+html[data-theme] .home-category-cell:hover{
+  color: var(--theme-accent)}
 html[data-theme] .home-quick-links button,
 html[data-theme] .home-category-cell {
   color: var(--theme-text);
@@ -181,11 +179,12 @@ html[data-theme] .category-page-breadcrumb {
 html[data-theme] .store-filter-link {
   color: var(--theme-text);
 }
-html[data-theme] .store-filter-link:hover,
-html[data-theme] .store-filter-link.active {
+
+html[data-theme] .store-filter-link.active{
   background: var(--theme-accent-soft);
   color: var(--theme-accent);
-}
+}html[data-theme] .store-filter-link:hover{
+  color: var(--theme-accent)}
 
 /* Forms, dialogs and common interactive states */
 html[data-theme] .field,
@@ -245,12 +244,9 @@ html[data-theme] #searchBtn {
   white-space: nowrap;
   transition: background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
 }
-.theme-toggle:hover {
+.theme-toggle:hover{
   transform: translateY(-1px);
-  border-color: var(--theme-accent);
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent);
-}
+  color: var(--theme-accent)}
 .theme-toggle-icon {
   display: inline-grid;
   width: 18px;
@@ -298,12 +294,13 @@ html[data-theme] #view-home #categoryStrip .dk .ico img {
 html[data-theme] #view-home #categoryStrip .dk .lb {
   color: var(--theme-text);
 }
-html[data-theme] #view-home #categoryStrip .dk:hover,
-html[data-theme] #view-home #categoryStrip .dk.active {
+
+html[data-theme] #view-home #categoryStrip .dk.active{
   color: var(--theme-accent);
   border-color: var(--theme-accent);
   background: var(--theme-accent-soft);
-}
+}html[data-theme] #view-home #categoryStrip .dk:hover{
+  color: var(--theme-accent)}
 html[data-theme] #view-home #categoryStrip .dk.active .ico {
   color: var(--theme-accent);
   background: var(--theme-surface-soft);
@@ -384,10 +381,8 @@ html[data-theme] #view-home #emptyHome #clearFilters {
   border: 1px solid var(--theme-border);
   color: var(--theme-accent);
 }
-html[data-theme] #view-home #emptyHome #clearFilters:hover {
-  background: var(--theme-accent-strong);
-  color: var(--theme-on-accent);
-}
+html[data-theme] #view-home #emptyHome #clearFilters:hover{
+  color: var(--theme-on-accent)}
 
 html[data-theme] #view-home #skeletonGrid,
 html[data-theme] .global-loading {
@@ -480,10 +475,8 @@ html[data-theme] body > header.hd #searchIcon {
 }
 html[data-theme] body > header.hd .header-shortcuts button:hover,
 html[data-theme] body > header.hd #profileMenuBtn:hover,
-html[data-theme] body > header.hd #notificationBtn:hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent);
-}
+html[data-theme] body > header.hd #notificationBtn:hover{
+  color: var(--theme-accent)}
 html[data-theme] body > header.hd #notificationBtn i {
   border-color: var(--theme-header);
 }
@@ -878,11 +871,7 @@ html[data-theme="colorful"] :is(#view-home #productGrid,#view-product .product-r
   border-color: var(--theme-border);
   box-shadow: 0 5px 18px rgba(46,56,105,.055);
 }
-html[data-theme="colorful"] .product-card:hover,
-html[data-theme="colorful"] .cd:hover {
-  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-border));
-  box-shadow: 0 14px 30px rgba(37,99,235,.11);
-}
+
 html[data-theme="colorful"] .product-card .text-indigo-500,
 html[data-theme="colorful"] .product-card .text-emerald-600,
 html[data-theme="colorful"] .product-card .cd .pr,
@@ -1008,11 +997,10 @@ html[data-theme="colorful"] .admin-chat-item {
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
-html[data-theme="colorful"] .seller-chat-inbox-item:hover,
+
 html[data-theme="colorful"] .seller-chat-inbox-item.active,
 html[data-theme="colorful"] .seller-chat-inbox-item.unread,
-html[data-theme="colorful"] .admin-chat-item.active,
-html[data-theme="colorful"] .support-chat-archive:hover {
+html[data-theme="colorful"] .admin-chat-item.active{
   background: var(--theme-accent-soft);
   border-color: rgba(98,91,219,.25);
 }
@@ -1171,14 +1159,15 @@ html[data-theme="colorful"] #view-home .jobs-result-card {
 html[data-theme="colorful"] #view-home .jobs-search input::placeholder {
   color: var(--theme-muted);
 }
-html[data-theme="colorful"] #view-home .jobs-category-list button:hover,
+
 html[data-theme="colorful"] #view-home .jobs-category-list button.is-active,
-html[data-theme="colorful"] #view-home .jobs-subcategory-list button.is-active,
-html[data-theme="colorful"] #view-home .jobs-result-card:hover {
+html[data-theme="colorful"] #view-home .jobs-subcategory-list button.is-active{
   background: var(--theme-accent-soft);
   color: var(--theme-accent-strong);
   border-color: var(--theme-accent);
-}
+}html[data-theme="colorful"] #view-home .jobs-category-list button:hover,
+html[data-theme="colorful"] #view-home .jobs-result-card:hover{
+  color: var(--theme-accent-strong)}
 html[data-theme="colorful"] #view-home .jobs-panel-icon,
 html[data-theme="colorful"] #view-home .jobs-result-image {
   background: var(--theme-surface-soft);
@@ -1211,10 +1200,8 @@ html[data-theme="colorful"] .home-hero-arrow {
   background: rgba(255,255,255,.9);
   color: var(--theme-accent-strong);
 }
-html[data-theme="colorful"] .home-hero-arrow:hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent-strong);
-}
+html[data-theme="colorful"] .home-hero-arrow:hover{
+  color: var(--theme-accent-strong)}
 html[data-theme="colorful"] .home-hero-dots button {
   background: color-mix(in srgb,var(--theme-accent) 25%,transparent);
 }
@@ -1253,10 +1240,7 @@ html[data-theme="colorful"] .listing-type-option {
   background: var(--theme-surface);
   box-shadow: 0 6px 20px rgba(49,65,120,.06);
 }
-html[data-theme="colorful"] .listing-type-option:hover {
-  border-color: var(--theme-accent);
-  background: var(--theme-surface-raised);
-}
+
 html[data-theme="colorful"] .listing-type-option b {
   color: var(--theme-heading);
 }
@@ -1297,10 +1281,7 @@ html[data-theme="colorful"] .product-album-item {
   background: var(--theme-surface-raised);
   color: var(--theme-text);
 }
-html[data-theme="colorful"] .product-album-picker:hover {
-  border-color: var(--theme-accent);
-  background: var(--theme-accent-soft);
-}
+
 html[data-theme="colorful"] .product-album-picker-icon,
 html[data-theme="colorful"] .product-album-item>img {
   background: var(--theme-surface-soft);
@@ -1372,13 +1353,14 @@ html[data-theme="colorful"] #sellerChatModal .seller-chat-draft-product {
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
-html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item:hover,
+
 html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item.active,
-html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item.unread {
+html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item.unread{
   background: var(--theme-accent-soft);
   color: var(--theme-heading);
   border-color: var(--theme-accent);
-}
+}html[data-theme="colorful"] #sellerChatModal .seller-chat-inbox-item:hover{
+  color: var(--theme-heading)}
 html[data-theme="colorful"] #sellerChatModal .seller-chat-bubble.own {
   border: 1px solid transparent;
   background: linear-gradient(135deg,var(--theme-accent-strong),var(--theme-brand-mid));
@@ -1408,11 +1390,8 @@ html[data-theme="colorful"] #sellerChatModal .seller-chat-header-icon:hover,
 html[data-theme="colorful"] #sellerChatModal .seller-chat-header-back:hover,
 html[data-theme="colorful"] #sellerChatModal .seller-chat-mute:hover,
 html[data-theme="colorful"] #sellerChatModal .seller-chat-attach:hover,
-html[data-theme="colorful"] #sellerChatModal #sellerChatProductContext button:hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent-strong);
-  border-color: var(--theme-accent);
-}
+html[data-theme="colorful"] #sellerChatModal #sellerChatProductContext button:hover{
+  color: var(--theme-accent-strong)}
 html[data-theme="colorful"] #sellerChatModal .seller-chat-product-info small,
 html[data-theme="colorful"] #sellerChatModal .seller-chat-product-info strong,
 html[data-theme="colorful"] #sellerChatModal .seller-chat-location em,
@@ -1461,10 +1440,8 @@ html[data-theme="colorful"] #view-admin .admin-management-popup .admin-managemen
   color: var(--theme-text);
   border-color: var(--theme-border);
 }
-html[data-theme="colorful"] #view-admin .admin-management-popup .admin-management-popup-close:hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent-strong);
-}
+html[data-theme="colorful"] #view-admin .admin-management-popup .admin-management-popup-close:hover{
+  color: var(--theme-accent-strong)}
 html[data-theme="colorful"] #view-admin .admin-management-launcher {
   background: var(--theme-surface-raised);
   color: var(--theme-text);
@@ -1520,11 +1497,8 @@ html[data-theme="colorful"] #view-admin .admin-official-shop-cancel {
 html[data-theme="colorful"] #view-admin .admin-official-shop-edit:hover,
 html[data-theme="colorful"] #view-admin .admin-official-shop-view:hover,
 html[data-theme="colorful"] #view-admin .admin-official-shop-reload:hover,
-html[data-theme="colorful"] #view-admin .admin-official-shop-cancel:hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent-strong);
-  border-color: var(--theme-accent);
-}
+html[data-theme="colorful"] #view-admin .admin-official-shop-cancel:hover{
+  color: var(--theme-accent-strong)}
 html[data-theme="colorful"] #view-admin .admin-official-shop-fixed {
   color: var(--theme-accent-strong);
 }
@@ -1606,10 +1580,8 @@ html[data-theme="colorful"] #homeShortsPopup.is-product-gallery-popup .home-shor
 }
 html[data-theme="colorful"] .home-shorts-popup-head button:hover,
 html[data-theme="colorful"] #homeShortsPopup .home-shorts-popup-head>button:hover,
-html[data-theme="colorful"] #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close:hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent-strong);
-}
+html[data-theme="colorful"] #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-overlay-close:hover{
+  color: var(--theme-accent-strong)}
 html[data-theme="colorful"] .custom-youtube-controls {
   background: linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,244,255,.99));
   border-color: var(--theme-border);
@@ -1619,11 +1591,12 @@ html[data-theme="colorful"] .custom-youtube-control-row button,
 html[data-theme="colorful"] .custom-youtube-settings label {
   color: var(--theme-text);
 }
-html[data-theme="colorful"] .custom-youtube-control-row button:hover,
-html[data-theme="colorful"] .custom-youtube-control-row button.is-active {
+
+html[data-theme="colorful"] .custom-youtube-control-row button.is-active{
   background: var(--theme-accent-soft);
   color: var(--theme-accent-strong);
-}
+}html[data-theme="colorful"] .custom-youtube-control-row button:hover{
+  color: var(--theme-accent-strong)}
 html[data-theme="colorful"] .custom-youtube-seek,
 html[data-theme="colorful"] .custom-youtube-volume {
   accent-color: var(--theme-accent-strong);
@@ -1692,12 +1665,13 @@ html[data-theme] .category-subcategory-tile {
   font-weight: 600;
   transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
-html[data-theme] .category-subcategory-tile:hover,
-html[data-theme] .category-subcategory-tile.active {
+
+html[data-theme] .category-subcategory-tile.active{
   border-color: var(--theme-accent);
   background: var(--theme-accent-soft);
   color: var(--theme-accent);
-}
+}html[data-theme] .category-subcategory-tile:hover{
+  color: var(--theme-accent)}
 html[data-theme] .category-subcategory-tile:hover {
   transform: translateY(-2px);
 }
@@ -1747,7 +1721,7 @@ html[data-theme] .soft-shadow { box-shadow: var(--theme-shadow); }
 html[data-theme] .theme-accent-text { color: var(--theme-accent); }
 html[data-theme] .theme-accent-strong-bg { background: var(--theme-accent-strong); color: var(--theme-on-accent); }
 html[data-theme] .theme-accent-hover:hover { color: var(--theme-accent); }
-html[data-theme] .theme-accent-border-hover:hover { border-color: var(--theme-accent); }
+
 html[data-theme] .theme-control-bg { background-color: var(--theme-control); }
 html[data-theme] .theme-border-color { border-color: var(--theme-border); }
 html[data-theme] .theme-surface-soft-bg { background-color: var(--theme-surface-soft); }
@@ -1766,7 +1740,7 @@ html[data-theme] :is(.jobs-search,.jobs-category-list button,.jobs-subcategory-l
   color: var(--theme-control-text);
   border-color: var(--theme-border);
 }
-html[data-theme] :is(.store-filter-link:hover,.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active) {
+html[data-theme] :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active){
   background: var(--theme-accent-soft);
   color: var(--theme-accent);
   border-color: var(--theme-accent);
@@ -1799,11 +1773,12 @@ html[data-theme] .category-tree-children button {
   text-align: left;
   font-size: 12px;
 }
-html[data-theme] .category-tree-children button:hover,
-html[data-theme] .category-tree-children button.active {
+
+html[data-theme] .category-tree-children button.active{
   background: var(--theme-accent-soft);
   color: var(--theme-accent);
-}
+}html[data-theme] .category-tree-children button:hover{
+  color: var(--theme-accent)}
 html[lang="km"] body { font-family: "Kantumruy Pro","Noto Sans Khmer",sans-serif; }
 html[lang="en"] body { font-family: "Reem Kufi",sans-serif; }
 @media (max-width: 700px) {
@@ -1890,11 +1865,8 @@ html[data-theme="colorful"] .admin-aurora-form-footer button.is-primary {
   border-color: var(--theme-accent);
 }
 html[data-theme="colorful"] .admin-aurora-variant-actions button:hover,
-html[data-theme="colorful"] .admin-aurora-form-footer button:not(.is-primary):hover {
-  background: var(--theme-accent-soft);
-  color: var(--theme-accent);
-  border-color: var(--theme-accent);
-}
+html[data-theme="colorful"] .admin-aurora-form-footer button:not(.is-primary):hover{
+  color: var(--theme-accent)}
 html[data-theme="colorful"] .admin-aurora-image-strip img {
   background: var(--theme-surface-raised);
 }
@@ -1947,9 +1919,7 @@ html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(input,se
 html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(button:not(.admin-aurora-publish-link),summary) {
   color: var(--aurora-text);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(button:hover,summary:hover) {
-  border-color: var(--aurora-blue);
-}
+
 html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-tabs,.admin-aurora-list-toolbar,.admin-aurora-pagination) {
   color: var(--aurora-muted);
   border-color: var(--aurora-border);
@@ -1968,10 +1938,7 @@ html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-auror
   color: var(--aurora-text);
   border-color: var(--aurora-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-row:hover {
-  background: var(--aurora-raised);
-  border-color: var(--aurora-blue);
-}
+
 html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-thumb,
 html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-row .admin-aurora-select,
 html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-edit,
@@ -2055,11 +2022,7 @@ html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-auror
   color: #F4FAFF;
   border-color: #398FC4;
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-variant-actions button:hover,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-form-footer button:not(.is-primary):hover {
-  border-color: var(--aurora-blue);
-  background: #203B55;
-}
+
 
 /* Public AURORA catalog and its compact product editor use the same palette. */
 html[data-theme="colorful"] #view-store :is(.aurora-list-group h3,.aurora-product-row,.aurora-edit-panel) {
@@ -2069,10 +2032,7 @@ html[data-theme="colorful"] #view-store .aurora-product-row {
   background: var(--aurora-panel);
   border-color: var(--aurora-border);
 }
-html[data-theme="colorful"] #view-store .aurora-product-row:hover {
-  background: var(--aurora-raised);
-  border-color: var(--aurora-blue);
-}
+
 html[data-theme="colorful"] #view-store .aurora-product-thumb,
 html[data-theme="colorful"] #view-store .aurora-edit-images img {
   background: var(--aurora-control);
@@ -2167,10 +2127,8 @@ html[data-theme="colorful"] .cat-pill.active {
   box-shadow: 0 3px 12px rgba(37,99,235,.08);
 }
 html[data-theme="colorful"] .cat-pill:hover,
-html[data-theme="colorful"] .account-shortcut:hover {
-  border-color: #93C5FD;
-  color: #1D4ED8;
-}
+html[data-theme="colorful"] .account-shortcut:hover{
+  color: #1D4ED8}
 html[data-theme="colorful"] .maintenance-overlay {
   background:
     radial-gradient(circle at 18% 16%,rgba(59,130,246,.32),transparent 34%),
@@ -2284,12 +2242,13 @@ html[data-theme] body > header.hd .search-category-trigger {
   cursor: pointer;
   transition: background-color .16s ease, border-color .16s ease, color .16s ease;
 }
-html[data-theme] body > header.hd .search-category-trigger:hover,
-html[data-theme] body > header.hd .search-category-picker.is-open .search-category-trigger {
+
+html[data-theme] body > header.hd .search-category-picker.is-open .search-category-trigger{
   border-color: var(--theme-muted);
   background: color-mix(in srgb, var(--theme-text) 7%, transparent);
   color: var(--theme-heading);
-}
+}html[data-theme] body > header.hd .search-category-trigger:hover{
+  color: var(--theme-heading)}
 html[data-theme] body > header.hd .search-category-label {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2349,11 +2308,12 @@ html[data-theme] body > header.hd .search-category-menu button {
   cursor: pointer;
   transition: background-color .14s ease, color .14s ease;
 }
-html[data-theme] body > header.hd .search-category-menu button:hover,
-html[data-theme] body > header.hd .search-category-menu button.is-selected {
+
+html[data-theme] body > header.hd .search-category-menu button.is-selected{
   background: color-mix(in srgb, var(--theme-text) 8%, transparent);
   color: var(--theme-heading);
-}
+}html[data-theme] body > header.hd .search-category-menu button:hover{
+  color: var(--theme-heading)}
 html[data-theme] body > header.hd .search-category-menu button.is-selected {
   font-weight: 700;
 }
@@ -2439,10 +2399,8 @@ html[data-theme] :is(.home-category-image,.category-subcategory-icon,.home-quick
 html[data-theme] .home-category-image svg { width: 26px; height: 26px; }
 html[data-theme] .category-subcategory-icon svg { width: 22px; height: 22px; }
 html[data-theme] .home-category-cell:hover .home-category-image,
-html[data-theme] .home-quick-links button:hover > span {
-  border-color: var(--theme-muted);
-  color: var(--theme-heading);
-}
+html[data-theme] .home-quick-links button:hover > span{
+  color: var(--theme-heading)}
 html[data-theme] .custom-youtube-controls svg { display: block; }
 
 /* Header search: one clean field. The category picker is no longer part of
@@ -2460,12 +2418,13 @@ html[data-theme] body > header.hd .header-search-group .search-category-trigger 
   background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-header));
   color: var(--theme-heading);
 }
-html[data-theme] body > header.hd .header-search-group .search-category-trigger:hover,
-html[data-theme] body > header.hd .header-search-group .search-category-picker.is-open .search-category-trigger {
+
+html[data-theme] body > header.hd .header-search-group .search-category-picker.is-open .search-category-trigger{
   border-color: transparent;
   background: color-mix(in srgb, var(--theme-text) 11%, var(--theme-header));
   color: var(--theme-heading);
-}
+}html[data-theme] body > header.hd .header-search-group .search-category-trigger:hover{
+  color: var(--theme-heading)}
 html[data-theme] body > header.hd #searchForm,
 html[data-theme="colorful"] body > header.hd #searchForm {
   border: 1px solid transparent;

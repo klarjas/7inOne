@@ -18,7 +18,9 @@
   plain text, thin dividers, few borders, font-weight 500–600.
 - **Main buttons** (submit / create / save) use the outline style of «បង្កើតគណនី» (`#authSubmit`):
   transparent background, `1px solid var(--theme-accent)`, accent text, radius 12px, height 44px,
-  weight 600; `--theme-accent-soft` on hover / `:active`. Never a solid or gradient fill.
+  weight 600; `--theme-accent-soft` only on `:active` (tap). Never a solid or gradient fill.
+- **Hover changes colour only** (text / icon → `--theme-accent`): never add a background, border,
+  outline or shadow on `:hover`. Keep `:focus-visible` outlines for keyboard users.
 - **Do not wrap things in bordered boxes/cards by default** — it looks cluttered («ស្អេកស្អាស»).
   Use real-app patterns instead: segmented controls (grey track + white pill) for choices,
   plain list rows with thin dividers, spacing and soft background tints to group content.
