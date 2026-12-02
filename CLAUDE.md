@@ -61,4 +61,6 @@
 - Serve `frontend/public` with `python3 -m http.server 8765` and test with Playwright,
   mocking `/api/**`. Put test images in `frontend/public/_gtest/` and delete them before
   committing.
-- Khmer screenshots need the Kantumruy Pro font installed locally (`~/.local/share/fonts`).
+- Khmer screenshots need the Khmer fonts. At the start of a session, before the first
+  screenshot, install them from the repo (they are for screenshots only, the site does not load them):
+  `mkdir -p ~/.local/share/fonts && cp docs/fonts/*/*.ttf ~/.local/share/fonts/ && fc-cache -f`
