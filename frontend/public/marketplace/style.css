@@ -11766,3 +11766,8 @@ html body :is(.cd .cb h3,.cart-title,.saved-item-title,.viewed-info b,.jcb-title
 /* Aurora product editor is appended to <body>, outside #view-store where the --aurora-* colours live:
    give it the theme colours so the light theme panel is not see-through. */
 html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface);--aurora-text:var(--theme-text);--aurora-heading:var(--theme-heading);--aurora-muted:var(--theme-muted);--aurora-border:var(--theme-border);--aurora-control:var(--theme-page)}
+
+/* Job cards: restore requested dark translucent background */
+html body :is(#homeJobsList,.job-similar-list).job-cards .job-card-b {
+    background: #07080321;
+}
