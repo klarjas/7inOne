@@ -11544,3 +11544,39 @@ html body #view-home #productGrid.job-std-list.job-std-list{grid-template-column
   html body #view-home #productGrid.job-std-list.job-std-list{grid-template-columns:minmax(0,1fr)!important}
   html body #view-product .job-similar-list.job-std-list.job-std-list{flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch}
 }
+
+/* ===== Jobs category page: one surface with thin grid lines (like a spreadsheet) =====
+   Cells are separated by 1px lines; the last row may be shorter. PC: 4 per row on 13–14" and wider,
+   3 on small laptops, 2 on tablets. Phones keep the one-column list. */
+html body #view-category #productGrid.job-std-list.job-std-list{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  border:1px solid var(--theme-border)!important;border-radius:12px!important;overflow:hidden;background:var(--theme-surface)!important
+}
+html body #view-category #productGrid.job-std-list .job-std-row.job-std-row:nth-child(n){
+  border:0!important;box-shadow:1px 0 0 var(--theme-border),0 1px 0 var(--theme-border)!important;padding:12px 14px!important
+}
+@media (max-width:1199px){html body #view-category #productGrid.job-std-list.job-std-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:1023px){html body #view-category #productGrid.job-std-list.job-std-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:760px){
+  html body #view-category #productGrid.job-std-list.job-std-list{grid-template-columns:minmax(0,1fr)!important;border:0!important;border-radius:0!important;background:transparent!important}
+  html body #view-category #productGrid.job-std-list .job-std-row.job-std-row:nth-child(n){box-shadow:none!important;border-top:1px solid var(--theme-border)!important;padding:12px 4px!important}
+  html body #view-category #productGrid.job-std-list .job-std-row.job-std-row:first-child{border-top:0!important}
+}
+
+/* «ការងារផ្សេងទៀត» (job detail): 3 per row on PC, same thin grid lines inside its card */
+@media (min-width:761px){
+  html body #view-product .job-similar-list.job-std-list.job-std-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;overflow:hidden}
+  html body #view-product .job-similar-list.job-std-list .job-std-row.job-std-row:nth-child(n){border:0!important;box-shadow:1px 0 0 var(--theme-border),0 1px 0 var(--theme-border)!important}
+}
+@media (min-width:761px) and (max-width:1023px){
+  html body #view-product .job-similar-list.job-std-list.job-std-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* Category chips + sidebar subcategories: no background. Active = accent text
+   (chips: thin accent border; sidebar: thin accent bar on the left). */
+html[data-theme] body .category-subcategory-tile.active:not(#x),
+html[data-theme] body .category-subcategory-tile[aria-pressed="true"]:not(#x){background:transparent!important;border-color:var(--theme-accent)!important;color:var(--theme-accent)!important;box-shadow:none!important}
+html[data-theme] body .store-filter-link{position:relative}
+html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
+html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x)::before{content:"";position:absolute;left:0;top:50%;width:3px;height:60%;transform:translateY(-50%);border-radius:3px;background:var(--theme-accent)}
+html[data-theme] body #view-category #categorySubFilter .category-sub-link.active:not(#x){background:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
