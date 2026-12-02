@@ -21,6 +21,8 @@
   weight 600; `--theme-accent-soft` only on `:active` (tap). Never a solid or gradient fill.
 - **Hover changes colour only** (text / icon → `--theme-accent`): never add a background, border,
   outline or shadow on `:hover`. Keep `:focus-visible` outlines for keyboard users.
+- **States and small labels have no background** (e.g. «✓ មានក្នុងកន្ត្រក», «អស់ស្តុក», badges): plain
+  accent / muted text with an icon. Do not add a tinted fill (`--theme-accent-soft`) behind them.
 - **Do not wrap things in bordered boxes/cards by default** — it looks cluttered («ស្អេកស្អាស»).
   Use real-app patterns instead: segmented controls (grey track + white pill) for choices,
   plain list rows with thin dividers, spacing and soft background tints to group content.

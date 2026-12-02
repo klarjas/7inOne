@@ -3407,7 +3407,7 @@ app.get('/api/recently-viewed', authenticate, async (req,res) => {
     const ids=type=>(rows||[]).filter(row=>row.listing_type===type).map(row=>row.listing_id);
     const productIds=ids('product'), jobIds=ids('job'), propertyIds=ids('real_estate');
     const [products,variants,jobs,properties]=await Promise.all([
-      productIds.length?supabase.from('products').select('id,title,price,stock,stock_quantity,status,product_images(id,file_id,image_url,sort_order),vendors(id,store_name,status,store_logo_file_id)').in('id',productIds).eq('status','active'):{data:[]},
+      productIds.length?supabase.from('products').select('id,title,price,stock,stock_quantity,status,category,product_images(id,file_id,image_url,sort_order),vendors(id,store_name,status,store_logo_file_id)').in('id',productIds).eq('status','active'):{data:[]},
       productIds.length?supabase.from('product_variants').select('product_id').eq('is_active',true).in('product_id',productIds):{data:[]},
       jobIds.length?supabase.from('jobs').select('id,title,company_name,salary_min,salary_max,salary_period,location,image_file_id,image_mime_type,status').in('id',jobIds).eq('status','active'):{data:[]},
       propertyIds.length?supabase.from('property_listings').select('id,title,price,price_period,location,subcategory,detail_type,image_file_id,image_mime_type,status').in('id',propertyIds).eq('status','active'):{data:[]}
@@ -3419,7 +3419,7 @@ app.get('/api/recently-viewed', authenticate, async (req,res) => {
     (products.data||[]).forEach(row=>{
       const p=publicProduct(row);
       const img=(p.product_images||[]).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0))[0]?.image_url||null;
-      byKey.set('product:'+row.id,{listing_type:'product',id:row.id,title:row.title,image_url:img,price:row.price,stock:row.stock,stock_quantity:row.stock_quantity,has_variants:withVariants.has(String(row.id)),store_name:p.vendors?.store_name||'',product:{id:row.id,title:row.title,price:row.price,stock:row.stock,stock_quantity:row.stock_quantity,product_images:p.product_images,vendors:{store_name:p.vendors?.store_name||''}}});
+      byKey.set('product:'+row.id,{listing_type:'product',id:row.id,title:row.title,image_url:img,price:row.price,stock:row.stock,stock_quantity:row.stock_quantity,has_variants:withVariants.has(String(row.id)),category:row.category||'',store_name:p.vendors?.store_name||'',product:{id:row.id,title:row.title,price:row.price,stock:row.stock,stock_quantity:row.stock_quantity,product_images:p.product_images,vendors:{store_name:p.vendors?.store_name||''}}});
     });
     (jobs.data||[]).forEach(row=>byKey.set('job:'+row.id,{listing_type:'job',id:row.id,title:row.title,image_url:image(row),price_label:[row.salary_min,row.salary_max].filter(v=>v!=null).join(' - ')||'ចរចា',salary_period:row.salary_period,location:row.location,listing_subtitle:row.company_name||''}));
     (properties.data||[]).forEach(row=>byKey.set('real_estate:'+row.id,{listing_type:'real_estate',id:row.id,title:row.title,image_url:image(row),price_label:row.price,price_period:row.price_period,location:row.location,listing_subtitle:row.subcategory||row.detail_type||''}));
