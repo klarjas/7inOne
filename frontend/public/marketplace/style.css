@@ -11339,3 +11339,10 @@ html body #view-home #homeJobsList .home-job-top b{font-size:13px;line-height:1.
 html body #view-home #homeJobsList .home-job-salary{max-width:100%;font-size:12px;line-height:1.4}
 html body #view-home #homeJobsList small{margin-top:0;line-height:1.4}
 html body #view-home #homeJobsList .home-job-row.is-loading{display:flex!important}
+/* Home jobs tiles: title on the first line, then photo + poster name, salary, place */
+html body #view-home #homeJobsList .home-job-top{display:contents}
+html body #view-home #homeJobsList .home-job-top b{grid-column:1 / -1;grid-row:1;min-width:0;margin-bottom:2px}
+html body #view-home #homeJobsList .home-job-logo{grid-row:2}
+html body #view-home #homeJobsList .home-job-poster{grid-row:2}
+html body #view-home #homeJobsList .home-job-salary{grid-column:1 / -1;grid-row:3;margin-top:2px}
+html body #view-home #homeJobsList .home-job-row>.home-job-text>small{grid-row:4}
