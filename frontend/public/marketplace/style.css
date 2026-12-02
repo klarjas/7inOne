@@ -11475,3 +11475,9 @@ html body #sellerModal .seller-signup-later:active{opacity:.8}
   html body #sellerModal .seller-signup-note{flex-wrap:wrap}
   html body #sellerModal .seller-signup-later{flex-basis:100%;min-height:42px}
 }
+
+/* Open-shop form submit: same outline style as «បង្កើតគណនី» (#authSubmit), not a solid gradient */
+html[data-theme] body #sellerModal #sellerApplyForm button[type="submit"]{height:44px;padding:0 16px;border:1px solid var(--theme-accent)!important;border-radius:12px;background:transparent!important;background-image:none!important;color:var(--theme-accent)!important;font-size:14px;font-weight:600;box-shadow:none!important}
+html[data-theme] body #sellerModal #sellerApplyForm button[type="submit"]:hover{background:var(--theme-accent-soft)!important}
+html[data-theme] body #sellerModal #sellerApplyForm button[type="submit"]:active{background:var(--theme-accent-soft)!important}
+html body #sellerModal #sellerApplyForm .label{font-weight:500}
