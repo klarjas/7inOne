@@ -11481,3 +11481,24 @@ html[data-theme] body #sellerModal #sellerApplyForm button[type="submit"]{height
 html[data-theme] body #sellerModal #sellerApplyForm button[type="submit"]:hover{background:var(--theme-accent-soft)!important}
 html[data-theme] body #sellerModal #sellerApplyForm button[type="submit"]:active{background:var(--theme-accent-soft)!important}
 html body #sellerModal #sellerApplyForm .label{font-weight:500}
+
+/* ===== Main buttons: outline style everywhere (same as «បង្កើតគណនី» / #authSubmit) =====
+   Replaces the solid brand-gradient fill on text buttons. Logos keep the brand colour;
+   icon-only buttons (search, phone «ប្រកាស») get a soft tint instead of a border.
+   The product page bottom bar has its own rules and is left out. */
+html[data-theme] body button.brand-gradient:not(#searchBtn):not(#mobilePostBtn):not(.product-mobile-buy){
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding-inline:18px;
+  border:1px solid var(--theme-accent)!important;border-radius:12px!important;
+  background:transparent!important;background-image:none!important;color:var(--theme-accent)!important;
+  font-size:14px!important;font-weight:600!important;box-shadow:none!important;filter:none!important;text-shadow:none!important
+}
+html[data-theme] body button.brand-gradient:not(#searchBtn):not(#mobilePostBtn):not(.product-mobile-buy):is(:hover,:active,:focus-visible){background:var(--theme-accent-soft)!important;transform:none}
+html[data-theme] body button.brand-gradient:not(#searchBtn):not(#mobilePostBtn):not(.product-mobile-buy):disabled{opacity:.5;cursor:not-allowed;background:transparent!important}
+html[data-theme] body button.brand-gradient:not(#searchBtn):not(#mobilePostBtn):not(.product-mobile-buy) svg{color:currentColor;stroke:currentColor}
+/* Header «ប្រកាស» (text) keeps the header height */
+html[data-theme] body button#postAdBtn.brand-gradient{min-height:38px;padding-inline:14px;font-size:13px!important}
+/* Icon-only buttons: soft tint, accent icon, no border */
+html[data-theme] body :is(#searchBtn,#mobilePostBtn).brand-gradient{border:0!important;background:var(--theme-accent-soft)!important;background-image:none!important;color:var(--theme-accent)!important;box-shadow:none!important}
+html[data-theme] body :is(#searchBtn,#mobilePostBtn).brand-gradient:active{opacity:.8}
+/* Shop accounts: personal name / bio / cover are hidden (Tailwind .block was overriding .hidden) */
+html body #profileInfoModal [data-personal-only].hidden{display:none!important}
