@@ -245,7 +245,6 @@ html[data-theme] #searchBtn {
   transition: background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
 }
 .theme-toggle:hover{
-  transform: translateY(-1px);
   color: var(--theme-accent)}
 .theme-toggle-icon {
   display: inline-grid;
@@ -681,12 +680,7 @@ html[data-theme] #view-product .product-mobile-actions button.brand-gradient {
   color: var(--theme-on-accent);
   border-color: transparent;
 }
-html[data-theme] #view-product .product-buy-primary:hover,
-html[data-theme] #view-product .product-chat-primary:hover,
-html[data-theme] #view-product .product-store-button:hover,
-html[data-theme] #view-product .product-mobile-actions button:hover {
-  filter: brightness(1.08);
-}
+
 html[data-theme] #view-product .product-gallery-condition,
 html[data-theme] #view-product .product-gallery-counter {
   background: color-mix(in srgb,var(--theme-surface) 94%,transparent);
@@ -1672,9 +1666,7 @@ html[data-theme] .category-subcategory-tile.active{
   color: var(--theme-accent);
 }html[data-theme] .category-subcategory-tile:hover{
   color: var(--theme-accent)}
-html[data-theme] .category-subcategory-tile:hover {
-  transform: translateY(-2px);
-}
+
 html[data-theme] .category-subcategory-icon {
   display: grid;
   width: 42px;
