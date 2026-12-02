@@ -1009,9 +1009,12 @@
         <button class="auth-tab" data-auth-mode="register">បង្កើតគណនី</button>
       </div>
 
-      <div class="auth-role-picker hidden" id="authRoleWrap" role="group" aria-label="ប្រភេទគណនី">
-        <button type="button" class="auth-role-option is-active" data-auth-role="buyer" aria-pressed="true"><span class="auth-role-icon" data-icon="bag" data-icon-size="18"></span><span class="auth-role-text"><b>អ្នកទិញ</b><small>ទិញ និងឆាតជាមួយហាង</small></span></button>
-        <button type="button" class="auth-role-option" data-auth-role="seller" aria-pressed="false"><span class="auth-role-icon" data-icon="store" data-icon-size="18"></span><span class="auth-role-text"><b>អ្នកលក់</b><small>បើកហាង និងលក់ទំនិញ</small></span></button>
+      <div class="auth-role-block hidden" id="authRoleWrap">
+        <div class="auth-role-picker" role="group" aria-label="ប្រភេទគណនី">
+          <button type="button" class="auth-role-option is-active" data-auth-role="buyer" aria-pressed="true"><span data-icon="bag" data-icon-size="16"></span><span>អ្នកទិញ</span></button>
+          <button type="button" class="auth-role-option" data-auth-role="seller" aria-pressed="false"><span data-icon="store" data-icon-size="16"></span><span>អ្នកលក់</span></button>
+        </div>
+        <p class="auth-role-hint" id="authRoleHint">ទិញ និងឆាតជាមួយហាង</p>
       </div>
 
       <form class="auth-form" id="authForm">

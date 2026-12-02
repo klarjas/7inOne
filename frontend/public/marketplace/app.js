@@ -8429,6 +8429,7 @@ function setSignupRole(role) {
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', String(active));
   });
+  if ($('authRoleHint')) $('authRoleHint').textContent = state.signupRole === 'seller' ? 'បើកហាង និងលក់ទំនិញ' : 'ទិញ និងឆាតជាមួយហាង';
   try {
     if (state.signupRole === 'seller') localStorage.setItem(PENDING_SELLER_SIGNUP_KEY, String(Date.now()));
     else localStorage.removeItem(PENDING_SELLER_SIGNUP_KEY);
