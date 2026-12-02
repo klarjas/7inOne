@@ -4908,7 +4908,7 @@ function renderProductDetail(options = {}) {
           ${p.variants?.length ? `<section class="product-variant-picker"><b>ជ្រើសរើសជម្រើស</b><div class="product-variant-options">${p.variants.map(variant => `<button type="button" data-product-variant="${esc(variant.id)}" class="${String(selectedVariant?.id) === String(variant.id) ? 'is-selected' : ''}" aria-pressed="${String(selectedVariant?.id) === String(variant.id)}" ${Number(variant.stock) <= 0 ? 'disabled' : ''}><span>${esc(variant.option_value)}</span>${Number(variant.stock) <= 0 ? '<small class="product-variant-stock">អស់ស្តុក</small>' : ''}</button>`).join('')}</div></section>` : ''}
           <div class="product-primary-actions">
             ${contactOnly ? `<button type="button" class="product-chat-primary" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>
-            <button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="product-chat-primary ')}>${ic('heart', 18)} ${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</button>` : `<button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
+            <button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="product-chat-primary ')}>${ic('heart', 18)} ${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</button>` : `<button type="button" class="product-buy-primary btn-gloss" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
             <button type="button" class="product-chat-primary product-cart-primary" data-product-action="cart">${ic('cart', 18)} បញ្ចូលកន្ត្រក</button>
             <button type="button" class="product-chat-primary" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>`}
           </div>
@@ -4972,7 +4972,7 @@ function renderProductDetail(options = {}) {
 
     <div class="product-mobile-actions">
       <button type="button" data-product-action="chat">${ic('chat', 16)}<span>ឆាត</span></button>
-      ${contactOnly ? `<button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="listing-mobile-save ')}>${ic('heart', 16)}<span>${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : `<button type="button" class="product-mobile-cart" data-product-action="cart">${ic('cart', 16)}<span>បញ្ចូលកន្ត្រក</span></button><button type="button" class="brand-gradient product-mobile-buy" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>`}
+      ${contactOnly ? `<button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="listing-mobile-save ')}>${ic('heart', 16)}<span>${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : `<button type="button" class="product-mobile-cart" data-product-action="cart">${ic('cart', 16)}<span>បញ្ចូលកន្ត្រក</span></button><button type="button" class="brand-gradient product-mobile-buy btn-gloss" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>`}
     </div>
   </div>`, options);
 
@@ -8269,7 +8269,7 @@ function ensureCheckoutModal() {
         </fieldset>
         <p id="checkoutPaymentNote" class="checkout-payment-note" hidden>ការបញ្ជាទិញនឹងរង់ចាំការផ្ទៀងផ្ទាត់។ ប្រព័ន្ធមិនទាន់មាន QR Code របស់អ្នកលក់ក្នុងព័ត៌មានហាងទេ។ សូមទាក់ទងអ្នកលក់ដើម្បីទទួល KHQR ឬព័ត៌មានគណនីផ្ទេរប្រាក់។</p>
         <div class="flex justify-between pt-2 font-bold"><span>សរុប</span><span id="checkoutTotal"></span></div>
-        <button id="checkoutSubmit" class="brand-gradient w-full rounded-full py-3 text-xs font-bold text-white">បញ្ជាក់ការបញ្ជាទិញ</button>
+        <button id="checkoutSubmit" class="btn-gloss brand-gradient w-full rounded-full py-3 text-xs font-bold text-white">បញ្ជាក់ការបញ្ជាទិញ</button>
       </form>
     </section>`;
     document.body.appendChild(wrap);

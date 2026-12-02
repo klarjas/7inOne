@@ -11458,3 +11458,30 @@ html[data-theme] body #notificationMenu .notification-empty{margin:0;padding:12p
   html[data-theme] body #notificationMenu.is-sheet{width:auto!important;padding:8px!important;border-radius:16px!important}
   html[data-theme] body #notificationMenu.is-sheet .notification-empty{padding:16px 12px 20px}
 }
+
+/* From Uiverse.io by Shoh2008 - https://uiverse.io/Shoh2008/short-newt-45
+   MIT License, Copyright (c) Shoh2008 (c0der)
+   Glossy pill for the MOST important buttons only (.btn-gloss): sign in / create account,
+   buy now, place order, go to checkout, create shop. Owner choice «A»: no scale / no movement;
+   on hover the gloss brightens and the blue deepens a little. Other buttons keep the outline style.
+   The :not(#…) parts only raise specificity above the older outline / seller-modal rules. */
+html[data-theme] body button.btn-gloss:not(#g1):not(#g2):not(#g3){
+  --gloss-bg:var(--theme-accent);
+  position:relative;isolation:isolate;
+  border:0!important;border-radius:56px!important;
+  background:var(--gloss-bg)!important;background-image:none!important;color:#fff!important;
+  font-weight:600!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;
+  transition:background-color .3s ease;user-select:none;touch-action:manipulation
+}
+html[data-theme="dark"] body button.btn-gloss:not(#g1):not(#g2):not(#g3){--gloss-bg:var(--theme-accent-strong)}
+html[data-theme] body button.btn-gloss:not(#g1):not(#g2):not(#g3)::before{
+  content:"";position:absolute;top:0;left:4%;width:92%;height:50%;z-index:-1;border-radius:125px;
+  background-image:linear-gradient(#fff 0,rgba(255,255,255,0) 100%);opacity:.5;transition:opacity .4s ease;pointer-events:none
+}
+html[data-theme] body button.btn-gloss:not(#g1):not(#g2):not(#g3) svg{color:#fff;stroke:currentColor}
+@media (hover:hover){
+  html[data-theme] body button.btn-gloss:not(#g1):not(#g2):not(#g3):hover{background:color-mix(in srgb,var(--gloss-bg) 86%,#000)!important}
+  html[data-theme] body button.btn-gloss:not(#g1):not(#g2):not(#g3):hover::before{opacity:.8}
+}
+html[data-theme] body button.btn-gloss:not(#g1):not(#g2):not(#g3):active{background:color-mix(in srgb,var(--gloss-bg) 80%,#000)!important}
+html[data-theme] body button.btn-gloss:not(#g1):not(#g2):not(#g3):disabled{opacity:.5;cursor:not-allowed}

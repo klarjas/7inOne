@@ -19,6 +19,9 @@
 - **Main buttons** (submit / create / save) use the outline style of «បង្កើតគណនី» (`#authSubmit`):
   transparent background, `1px solid var(--theme-accent)`, accent text, radius 12px, height 44px,
   weight 600; `--theme-accent-soft` only on `:active` (tap). Never a solid or gradient fill.
+- **Exception — the most important buttons** (sign in / create account, buy now, place order, go to
+  checkout, create shop) use the glossy pill `.btn-gloss` (solid accent, white top gloss, radius 56px).
+  Hover: gloss brightens and the blue deepens; the button never scales or moves. Use it sparingly.
 - **Hover changes colour only** (text / icon → `--theme-accent`): never add a background, border,
   outline or shadow on `:hover`. Keep `:focus-visible` outlines for keyboard users.
 - **Do not wrap things in bordered boxes/cards by default** — it looks cluttered («ស្អេកស្អាស»).
