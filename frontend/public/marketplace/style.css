@@ -11498,3 +11498,9 @@ html body #viewedDrawer .viewed-clear:hover{color:var(--theme-danger,#dc2626)}
 html body:has(#viewedDrawer.open) :is(#supportChatLauncher,#floatingPostBtn){display:none!important}
 /* «មានក្នុងកន្ត្រក»: already in the cart — plain accent text + check, no background or border; tap opens the cart */
 html body #viewedDrawer .viewed-cart.is-in,html body #viewedDrawer .viewed-cart.is-in:active{border-color:transparent;background:transparent;color:var(--theme-accent);padding:0 6px}
+
+/* Shop page: 5 products per row on 13–14" laptops too (≈1200–1359px wide, incl. the scrollbar).
+   Grid view only; list view and phones unchanged. */
+@media (min-width:1200px) and (max-width:1359px){
+  html body #view-store .store-cat-results:not(.is-list) #storeProductGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+}
