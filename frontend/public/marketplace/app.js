@@ -1476,6 +1476,7 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^(\d+) ការវាយតម្លៃ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'review' : 'reviews'}` : `${m[1]} 条评价`],
   [/^(\d+) ក្នុង 5 ផ្កាយ$/, (m, l) => l === 'en' ? `${m[1]} out of 5 stars` : `${m[1]} / 5 星`],
   [/^កំពុងផ្ញើ (\d+)%$/, (m, l) => l === 'en' ? `Sending ${m[1]}%` : `正在发送 ${m[1]}%`],
+  [/^រើស (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^(\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
   [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
   [/^(\d+) ម៉ោងមុន$/, (m, l) => l === 'en' ? `${m[1]} h ago` : `${m[1]} 小时前`],
@@ -3816,27 +3817,26 @@ function renderJobsFilters() {
 // Jobs show the poster's profile photo (falls back to the first letter of their name).
 // Standard job row, used everywhere jobs are listed (home «ការងារថ្មីៗ», «ការងារផ្សេងទៀត»):
 // title + salary, one-line summary, place, then the poster's photo + name.
-function jobStdRowHtml(job, dataAttr = '') {
-  const logo = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
-  const meta = [job.company_name, cardLocation(job.location)].filter(Boolean).map(esc).join(' · ');
-  const caption = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
-  return '<button type="button" class="home-job-row job-std-row" ' + dataAttr + '><span class="home-job-logo">' + logo + '</span><span class="home-job-text"><span class="home-job-poster" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span><span class="home-job-top"><b>' + esc(job.title || 'ការងារ') + '</b><span class="home-job-salary">' + esc(jobSalaryLabel(job)) + '</span></span>' + (caption ? '<span class="home-job-caption">' + esc(caption) + '</span>' : '') + (meta ? '<small>' + ic('pin', 11) + ' ' + meta + '</small>' : '') + '</span></button>';
-}
-// Jobs category page card: title → summary (2 lines) → salary · place → poster photo + name.
-// Fresh posts: "5 នាទីមុន / 3 ម៉ោងមុន / 2 ថ្ងៃមុន"; a week or older: the date.
+// Standard job card everywhere (home, similar jobs, category page).
+function jobStdRowHtml(job, dataAttr = '') { return jobCardHtml(job, dataAttr); }
+// Standard job card: title → summary (1 line) → salary · place → poster photo + name.
+// Fresh posts: "5 នាទីមុន / 3 ម៉ោងមុន / 2 ថ្ងៃមុន"; a week or older: day.month.year (12.10.26).
 function jobPostedLabel(value) {
   const t = new Date(value).getTime();
-  return Number.isFinite(t) && Date.now() - t < 7 * 86400000 ? timeAgoKm(value) : fmtDate(value);
+  if (!Number.isFinite(t)) return '';
+  if (Date.now() - t < 7 * 86400000) return timeAgoKm(value);
+  const d = new Date(t), two = n => String(n).padStart(2, '0');
+  return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + two(d.getFullYear() % 100); // 12.10.26
 }
-function jobCardHtml(job) {
+function jobCardHtml(job, dataAttr = '') {
   const avatar = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
   const summary = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).filter(Boolean).join(' ');
   const place = cardLocation(job.location) || '';
-  return '<button type="button" class="job-card-b" data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job">'
+  return '<button type="button" class="job-card-b" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
     + '<b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
-    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">' + ic('users', 12) + '<span>' + Number(job.vacancies) + ' នាក់</span></span>' : '')
+    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">រើស ' + Number(job.vacancies) + ' នាក់</span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
     + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span class="jcb-name" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span>'
     + '<span class="jcb-stats">' + (job.created_at ? '<span title="ថ្ងៃប្រកាស">' + esc(jobPostedLabel(job.created_at)) + '</span>' : '')
@@ -4641,7 +4641,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const galleryHtml = gallery.length ? `<section class="job-card job-album"><h2>${ic('image', 17)} រូបភាព <small>${gallery.length}</small></h2><button type="button" class="job-album-main" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" loading="lazy"></button>${albumThumbs.length ? `<div class="job-album-thumbs">${albumThumbs.map((url, k) => `<button type="button" data-job-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === albumThumbs.length - 1 && albumMore > 0 ? `<span>+${albumMore}</span>` : ''}</button>`).join('')}</div>` : ''}</section>` : '';
   const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
   const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 12);
-  const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-std-list">${similar.map(job => jobStdRowHtml(job, 'data-similar-job="' + esc(job.id) + '"')).join('')}</div></section>` : '';
+  const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job, 'data-similar-job="' + esc(job.id) + '"')).join('')}</div></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-view="home">ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
