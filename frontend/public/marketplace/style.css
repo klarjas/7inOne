@@ -11319,30 +11319,29 @@ html body #view-home #homeJobsList .home-jobs-empty{grid-column:1/-1}
   }
 }
 
-/* Home jobs (3 x 2): soft tiles, no borders. Photo + poster name on one line,
-   then title, salary and place across the full tile so nothing gets squeezed. */
-html body #view-home #homeJobsList{grid-auto-rows:1fr;row-gap:8px!important;column-gap:8px!important;align-content:stretch}
+/* Home jobs: list, two per row (2 x 2). Each job, top to bottom:
+   title + salary side by side, one-line summary, place, then photo + poster name.
+   Light weights, thin dividers only. */
+html body #view-home #homeJobsList{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:1fr;column-gap:0!important;row-gap:0!important;align-content:stretch}
 html body #view-home #homeJobsList .home-job-row,
 html body #view-home #homeJobsList .home-job-row:nth-child(-n+3){
-  display:grid!important;grid-template-columns:22px minmax(0,1fr);grid-auto-rows:min-content;align-content:center;column-gap:6px;row-gap:2px;
-  padding:8px 10px!important;border:0!important;border-radius:12px;background:var(--theme-page)!important;transition:background-color .15s ease
+  display:grid!important;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:center;column-gap:6px;row-gap:3px;
+  padding:8px 10px!important;border:0!important;border-radius:0;background:transparent!important;transition:background-color .15s ease
 }
+html body #view-home #homeJobsList .home-job-row:nth-child(n+3){border-top:1px solid var(--theme-border)!important}
+html body #view-home #homeJobsList .home-job-row:nth-child(even){border-left:1px solid var(--theme-border)!important}
 html body #view-home #homeJobsList .home-job-row:hover{background:var(--theme-accent-soft)!important}
-html body #view-home #homeJobsList .home-job-row:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
-html body #view-home #homeJobsList .home-job-logo{grid-column:1;grid-row:1;width:22px;height:22px;flex:none;border-radius:50%;font-size:10px}
+html body #view-home #homeJobsList .home-job-row:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px}
 html body #view-home #homeJobsList .home-job-text{display:contents}
-html body #view-home #homeJobsList .home-job-poster{grid-column:2;grid-row:1;align-self:center;margin:0;font-size:11px;line-height:22px}
-html body #view-home #homeJobsList .home-job-top,
-html body #view-home #homeJobsList .home-job-row>.home-job-text>small{grid-column:1 / -1;min-width:0}
-html body #view-home #homeJobsList .home-job-top{margin-top:3px;gap:1px}
-html body #view-home #homeJobsList .home-job-top b{font-size:13px;line-height:1.4}
-html body #view-home #homeJobsList .home-job-salary{max-width:100%;font-size:12px;line-height:1.4}
-html body #view-home #homeJobsList small{margin-top:0;line-height:1.4}
+/* 1. title + salary, close together */
+html body #view-home #homeJobsList .home-job-top{grid-column:1 / -1;grid-row:1;display:flex!important;flex-direction:row;align-items:baseline;justify-content:flex-start!important;gap:8px;min-width:0;margin:0}
+html body #view-home #homeJobsList .home-job-top b{flex:0 1 auto;width:auto;min-width:0;color:var(--theme-accent);font-size:13px;font-weight:500;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view-home #homeJobsList .home-job-salary{flex:none;max-width:60%;margin:0!important;text-align:left;color:var(--theme-product-price)!important;font-size:12px;font-weight:500!important;line-height:1.4}
+/* 2. one-line summary */
+html body #view-home #homeJobsList .home-job-caption{display:block!important;grid-column:1 / -1;grid-row:2;min-width:0;margin:0;color:var(--theme-text);font-size:11.5px;font-weight:400;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 3. place */
+html body #view-home #homeJobsList .home-job-row>.home-job-text>small{grid-column:1 / -1;grid-row:3;min-width:0;margin:0;color:var(--theme-muted);font-size:11px;font-weight:400;line-height:1.4}
+/* 4. photo + poster name */
+html body #view-home #homeJobsList .home-job-logo{grid-column:1;grid-row:4;width:20px;height:20px;flex:none;border-radius:50%;font-size:10px;margin-top:2px}
+html body #view-home #homeJobsList .home-job-poster{grid-column:2;grid-row:4;align-self:center;margin:2px 0 0;color:var(--theme-muted);font-size:11px;font-weight:400;line-height:20px}
 html body #view-home #homeJobsList .home-job-row.is-loading{display:flex!important}
-/* Home jobs tiles: title on the first line, then photo + poster name, salary, place */
-html body #view-home #homeJobsList .home-job-top{display:contents}
-html body #view-home #homeJobsList .home-job-top b{grid-column:1 / -1;grid-row:1;min-width:0;margin-bottom:2px}
-html body #view-home #homeJobsList .home-job-logo{grid-row:2}
-html body #view-home #homeJobsList .home-job-poster{grid-row:2}
-html body #view-home #homeJobsList .home-job-salary{grid-column:1 / -1;grid-row:3;margin-top:2px}
-html body #view-home #homeJobsList .home-job-row>.home-job-text>small{grid-row:4}
