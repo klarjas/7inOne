@@ -11722,3 +11722,39 @@ html body #view-home .home-hl-property .home-property-list{display:grid;min-widt
   html body #view-home .home-hl-property .home-property-list.home-property-list{flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-start;grid-template-columns:none}
   html body #view-home .home-hl-property .home-property-list .home-prop-img{aspect-ratio:auto;height:90px}
 }
+
+/* ===== Home: categories as a drag / swipe strip under the jobs panel (PC), no scrollbar ===== */
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid.home-hero-grid{grid-template-areas:"hero jobs" "hl jobs" "hl cats";grid-template-rows:auto auto 1fr}
+  html body #view-home .home-hero-grid > .home-categories-card{grid-area:cats;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  html body #view-home .home-hero-grid > .home-categories-card h2{padding:10px 14px 0;font-size:14px}
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{display:flex;gap:2px;padding:6px 8px 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  html body #view-home .home-hero-grid .home-categories-grid::-webkit-scrollbar{display:none}
+  html body #view-home .home-hero-grid .home-categories-grid.is-dragging{cursor:grabbing}
+  html body #view-home .home-hero-grid .home-categories-grid > *{flex:0 0 78px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{gap:5px;padding:4px 2px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:44px;height:44px;flex:0 0 44px;border-radius:13px!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image svg{width:21px;height:21px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{font-size:11.5px;line-height:1.35;text-align:center}
+  html body #view-home .home-hero-grid .home-categories-grid img{-webkit-user-drag:none}
+}
+@media (max-width:1023px){html body #view-home .home-hero-grid > .home-categories-card{margin-top:10px}}
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid .home-categories-grid > *{flex:0 0 auto}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{padding:4px 8px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{white-space:nowrap}
+  html body #view-home .home-hero-grid.home-hero-grid{grid-template-rows:auto auto auto}
+}
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid > .home-categories-card h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{padding:10px 8px}
+}
+@media (max-width:1023px){
+  /* phone: the same swipe strip (finger), no scrollbar */
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{display:flex!important;gap:2px;padding:4px 8px 12px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+  html body #view-home .home-hero-grid .home-categories-grid::-webkit-scrollbar{display:none}
+  html body #view-home .home-hero-grid .home-categories-grid > *{flex:0 0 auto;scroll-snap-align:start}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{padding:4px 8px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:52px;height:52px;flex:0 0 52px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{white-space:nowrap;font-size:12px}
+}
