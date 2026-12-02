@@ -11458,3 +11458,41 @@ html[data-theme] body #notificationMenu .notification-empty{margin:0;padding:12p
   html[data-theme] body #notificationMenu.is-sheet{width:auto!important;padding:8px!important;border-radius:16px!important}
   html[data-theme] body #notificationMenu.is-sheet .notification-empty{padding:16px 12px 20px}
 }
+
+/* ===== «បានមើលថ្មីៗ» (recently viewed) — side panel like the cart, list rows with thin dividers ===== */
+html body #viewedDrawer .cart-head h2{display:flex;align-items:baseline;gap:6px}
+html body #viewedDrawer #viewedHeadCount{color:var(--theme-muted);font-size:13px;font-weight:500}
+html body #viewedDrawer .viewed-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 16px}
+html body #viewedDrawer .viewed-group h3{position:sticky;top:0;z-index:1;margin:0;padding:12px 0 6px;background:var(--theme-surface);color:var(--theme-muted);font-size:12px;font-weight:500}
+html body #viewedDrawer .viewed-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--theme-border)}
+html body #viewedDrawer .viewed-group h3 + .viewed-row{border-top:0}
+html body #viewedDrawer .viewed-thumb{display:grid;place-items:center;flex:none;width:56px;height:56px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--theme-page);color:var(--theme-muted);cursor:pointer}
+html body #viewedDrawer .viewed-thumb img{width:100%;height:100%;object-fit:cover}
+html body #viewedDrawer .viewed-info{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;padding:0;border:0;background:transparent;color:var(--theme-text);text-align:left;cursor:pointer}
+html body #viewedDrawer .viewed-info b{overflow:hidden;color:var(--theme-heading);font-size:14px;font-weight:500;line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
+html body #viewedDrawer .viewed-price{color:var(--theme-product-price);font-size:13px;font-weight:600;line-height:1.4}
+html body #viewedDrawer .viewed-info small{overflow:hidden;color:var(--theme-muted);font-size:12px;font-weight:400;line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
+html body #viewedDrawer .viewed-actions{display:flex;align-items:center;gap:4px;flex:none}
+html body #viewedDrawer .viewed-cart{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border:1px solid var(--theme-accent);border-radius:10px;background:transparent;color:var(--theme-accent);font-size:12.5px;font-weight:500;white-space:nowrap;cursor:pointer}
+html body #viewedDrawer .viewed-cart:active{background:var(--theme-accent-soft)}
+html body #viewedDrawer .viewed-out{padding:0 6px;color:var(--theme-muted);font-size:12px}
+html body #viewedDrawer .viewed-go{display:grid;color:var(--theme-muted)}
+html body #viewedDrawer .viewed-remove{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--theme-muted);cursor:pointer}
+html body #viewedDrawer .viewed-remove:hover,html body #viewedDrawer .viewed-info:hover b{color:var(--theme-accent)}
+html body #viewedDrawer .viewed-remove:active{background:var(--theme-accent-soft)}
+html body #viewedDrawer .viewed-row.is-loading .viewed-info{gap:8px}
+html body #viewedDrawer .viewed-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 24px;color:var(--theme-muted);text-align:center}
+html body #viewedDrawer .viewed-empty b{color:var(--theme-heading);font-size:15px;font-weight:500}
+html body #viewedDrawer .viewed-empty small{font-size:13px;line-height:1.6}
+html body #viewedDrawer .viewed-foot{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border)}
+html body #viewedDrawer .viewed-foot[hidden]{display:none}
+html body #viewedDrawer .viewed-clear{width:100%;height:40px;border:0;background:transparent;color:var(--theme-muted);font-size:13px;font-weight:500;cursor:pointer}
+html body #viewedDrawer .viewed-clear:hover{color:var(--theme-danger,#dc2626)}
+@media (max-width:639px){
+  html body #viewedDrawer .viewed-list{padding:4px 14px 14px}
+  html body #viewedDrawer .viewed-thumb{width:52px;height:52px}
+  html body #viewedDrawer .viewed-cart{height:36px;padding:0 9px}
+  html body #viewedDrawer .viewed-remove{width:36px;height:36px}
+}
+/* Floating chat / post buttons stay out of the way while the panel is open */
+html body:has(#viewedDrawer.open) :is(#supportChatLauncher,#floatingPostBtn){display:none!important}
