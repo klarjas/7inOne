@@ -2295,7 +2295,8 @@ function syncHeader() {
   $('mobilePostBtn').classList.toggle('hidden', !logged);
 
   const menu = $('profileMenu');
-  menu.querySelector('[data-action="seller-dashboard"]').classList.toggle('hidden', !seller);
+  // Shop accounts: «គណនីរបស់ខ្ញុំ» is already the shop (with «គ្រប់គ្រងហាង» on the account page), so no second item.
+  menu.querySelector('[data-action="seller-dashboard"]').classList.toggle('hidden', !seller || Boolean(shopAccount()));
   menu.querySelector('[data-action="admin"]').classList.toggle('hidden', !admin);
   menu.querySelector('[data-action="profile"]').classList.toggle('hidden', !logged);
   menu.querySelector('[data-action="saved"]').classList.toggle('hidden', !logged);
