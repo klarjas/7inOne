@@ -1274,6 +1274,8 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ប្ដូរទៅងងឹត": { en: "Switch to dark theme", 'zh-CN': "切换到深色主题" },
   "ប្ដូរទៅពណ៌ស្រស់": { en: "Switch to light theme", 'zh-CN': "切换到浅色主题" },
   "ការវាយតម្លៃពីអ្នកទិញ": { en: "Buyer reviews", 'zh-CN': "买家评价" },
+  "ការធានា": { en: "Warranty", 'zh-CN': "保修" },
+  "ត្រឡប់ក្រោយ": { en: "Back", 'zh-CN': "返回" },
   "ការវាយតម្លៃ": { en: "Reviews", 'zh-CN': "评价" },
   "វាយតម្លៃ": { en: "Rate", 'zh-CN': "评价" },
   "ឆាតជាមួយអ្នកលក់": { en: "Chat with seller", 'zh-CN': "联系卖家" },
@@ -2120,6 +2122,7 @@ function restoreCategoryLayoutToHome() {
 }
 
 function showView(name, options = {}) {
+  if (name !== 'product') closeProductSheet();
   const leavingCategoryPage = name === 'home' && document.querySelector('.view.active')?.id === 'view-category';
   if (leavingCategoryPage) {
     state.jobsPage = null; $('view-category')?.classList.remove('is-jobs-page');
@@ -4703,6 +4706,71 @@ async function refreshProductStoreCount(vendorId) {
     console.warn('Could not refresh storefront product count:', error.message);
   }
 }
+// Phone product page: a section opens in a side panel (same look as the cart) instead of
+// stretching the page. The section node is moved in and moved back, so its listeners stay.
+const PRODUCT_SHEET_SECTIONS = {
+  spec: '.product-spec-section',
+  desc: '.product-description-copy',
+  warranty: '.product-warranty-section',
+  location: '.detail-location-layout',
+  reviews: '.product-trust-reviews-grid'
+};
+let productSheetPlaceholder = null;
+let productSheetHistory = false;
+let productSheetGlobalsBound = false;
+function ensureProductSheet() {
+  let sheet = $('productSheet');
+  if (sheet) return sheet;
+  sheet = document.createElement('div');
+  sheet.className = 'modal cart-drawer product-sheet';
+  sheet.id = 'productSheet';
+  sheet.setAttribute('aria-hidden', 'true');
+  sheet.innerHTML = `<section class="cart-panel product-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="productSheetTitle"><header class="cart-head product-sheet-head"><button type="button" class="product-sheet-back" data-close-product-sheet aria-label="ត្រឡប់ក្រោយ" title="ត្រឡប់ក្រោយ">${ic('chevronLeft', 20)}</button><h2 id="productSheetTitle"></h2><button type="button" class="cart-close" data-close-product-sheet aria-label="បិទ">${ic('x', 18)}</button></header><div class="product-sheet-body" id="productSheetBody"></div></section>`;
+  // Lives inside the product page so the sections keep their product-page styles.
+  const host = $('productDetail')?.querySelector('.product-detail-page') || $('productDetail') || document.body;
+  host.appendChild(sheet);
+  sheet.addEventListener('click', event => {
+    if (event.target === sheet || event.target.closest('[data-close-product-sheet]')) dismissProductSheet();
+  });
+  if (!productSheetGlobalsBound) {
+    productSheetGlobalsBound = true;
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('productSheet')?.classList.contains('open')) dismissProductSheet(); });
+    // Phone Back button closes the panel first, like an app.
+    window.addEventListener('popstate', () => { productSheetHistory = false; if ($('productSheet')?.classList.contains('open')) closeProductSheet(); });
+  }
+  return sheet;
+}
+function openProductSheet(key, title) {
+  const root = $('productDetail');
+  const section = root?.querySelector(PRODUCT_SHEET_SECTIONS[key] || '');
+  if (!section) return;
+  closeProductSheet();
+  const sheet = ensureProductSheet();
+  productSheetPlaceholder = document.createComment('product-sheet');
+  section.before(productSheetPlaceholder);
+  $('productSheetTitle').textContent = title;
+  const body = $('productSheetBody');
+  body.replaceChildren(section);
+  body.scrollTop = 0;
+  sheet.dataset.section = key;
+  openModal('productSheet');
+  try { history.pushState({ productSheet: key }, '', window.location.href); productSheetHistory = true; } catch {}
+}
+function dismissProductSheet() {
+  if (productSheetHistory && history.state?.productSheet) { history.back(); return; }
+  closeProductSheet();
+}
+function closeProductSheet() {
+  const sheet = $('productSheet');
+  if (!sheet) return;
+  const section = $('productSheetBody')?.firstElementChild;
+  if (section && productSheetPlaceholder?.isConnected) productSheetPlaceholder.replaceWith(section);
+  else productSheetPlaceholder?.remove();
+  $('productSheetBody')?.replaceChildren();
+  productSheetPlaceholder = null;
+  if (sheet.classList.contains('open')) closeModal('productSheet');
+}
+
 function renderProductDetail(options = {}) {
   const root = $('productDetail');
   const p = state.currentProduct;
@@ -4779,6 +4847,18 @@ function renderProductDetail(options = {}) {
 
   // Vehicles (cars, motorbikes, bikes…) are arranged by chat, not bought by cart.
   const contactOnly = p.category === 'vehicles';
+  // Phones: long sections open in a side panel (like the cart) from these rows.
+  const specEntries = productDetailSpecEntries(p);
+  const narrativeLine = String(detailContent.narrative || '').split(/\n/).map(line => line.trim()).find(Boolean) || '';
+  const locationLine = [p.location, p.address].filter(Boolean).join(' · ');
+  const sheetRows = [
+    ['spec', 'sliders', 'លក្ខណៈបច្ចេកទេស', specEntries.slice(0, 3).map(([, value]) => value).join(' · ') || (detailContent.freeGifts.length ? detailContent.freeGifts.slice(0, 2).join(' · ') : '')],
+    ['desc', 'file', 'ការពិពណ៌នា', narrativeLine],
+    detailContent.warranty.length ? ['warranty', 'shield-check', 'ការធានា', detailContent.warranty.join(' · ')] : null,
+    (locationLine || (p.specifications && p.specifications.google_map_url) || p.google_map_url) ? ['location', 'pin', 'ទីតាំង', locationLine] : null,
+    ['reviews', 'star', 'ការវាយតម្លៃពីអ្នកទិញ', reviewTotal ? '★ ' + average.toFixed(1) + ' · ' + reviewTotal + ' ការវាយតម្លៃ' : '']
+  ].filter(Boolean);
+  const sheetMenuHtml = `<nav class="product-sheet-menu" aria-label="ព័ត៌មានលម្អិត">${sheetRows.map(([key, icon, label, hint]) => `<button type="button" class="product-sheet-row" data-product-sheet="${key}"><span class="product-sheet-row-icon" aria-hidden="true">${ic(icon, 17)}</span><span class="product-sheet-row-text"><b>${label}</b>${hint ? `<small data-user-content>${esc(hint)}</small>` : ''}</span><span class="product-sheet-row-arrow" aria-hidden="true">${ic('chevronRight', 16)}</span></button>`).join('')}</nav>`;
   renderProductDetailMarkup($('productDetail'), `
   <div class="product-detail-page${contactOnly ? ' is-contact-only' : ''}">
     <section class="product-hero-grid">
@@ -4831,6 +4911,8 @@ function renderProductDetail(options = {}) {
           </div>
         </section>
 
+        ${sheetMenuHtml}
+
         <article class="product-detail-description">
           <section class="product-spec-section">
             <h2>${ic('sliders', 18)} លក្ខណៈបច្ចេកទេស</h2>
@@ -4868,11 +4950,13 @@ function renderProductDetail(options = {}) {
 
     <div class="product-mobile-actions">
       <button type="button" data-product-action="chat">${ic('chat', 16)}<span>ឆាត</span></button>
-      ${contactOnly ? `<button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="listing-mobile-save ')}>${ic('heart', 16)}<span>${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : `<button type="button" class="brand-gradient" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>`}
+      ${contactOnly ? `<button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="listing-mobile-save ')}>${ic('heart', 16)}<span>${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : `<button type="button" class="product-mobile-cart" data-product-action="cart">${ic('cart', 16)}<span>បញ្ចូលកន្ត្រក</span></button><button type="button" class="brand-gradient product-mobile-buy" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>`}
     </div>
   </div>`, options);
 
   // Populate the adjacent details popup for product listings as well as jobs/properties.
+  closeProductSheet();
+  $('productDetail').querySelectorAll('[data-product-sheet]').forEach(row => row.addEventListener('click', () => openProductSheet(row.dataset.productSheet, row.querySelector('b')?.textContent || '')));
 
   const copyProductIdButton = $('productDetail').querySelector('[data-copy-product-code]');
   copyProductIdButton?.addEventListener('click', event => {
