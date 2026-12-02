@@ -2323,6 +2323,15 @@ function syncHeader() {
     accountAction.dataset.action = logged ? 'logout' : 'login';
   }
   continueSellerSignup();
+  syncCartToAccount();
+}
+function syncCartToAccount() {
+  const owner = state.session?.user?.id || null;
+  if (state.cartOwner === owner && state.cart) return;
+  state.cartOwner = owner;
+  state.cart = loadCart();
+  updateCartCount();
+  if ($('cartDrawer')?.classList.contains('open')) { if (owner) renderCart(); else closeModal('cartDrawer'); }
 }
 
 function applyMaintenanceUI() {
@@ -8172,13 +8181,28 @@ function syncSellerChatComposer() {
    (POST /api/orders already takes several items).
    -------------------------------------------------------------------------- */
 const CART_KEY = '7inone.cart.v1';
+// The cart belongs to the signed-in account (kept per account on this device):
+// signed out → empty cart; signing in again brings that account's cart back.
+function cartStorageKey() {
+  const userId = state.session?.user?.id;
+  return userId ? CART_KEY + ':' + userId : null;
+}
 function loadCart() {
-  try { const rows = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); return Array.isArray(rows) ? rows.filter(row => row && row.product_id && row.quantity > 0) : []; }
+  const key = cartStorageKey();
+  if (!key) return [];
+  try {
+    // A cart made before carts were per account moves to the first account that signs in here.
+    const legacy = localStorage.getItem(CART_KEY);
+    if (legacy && !localStorage.getItem(key)) localStorage.setItem(key, legacy);
+    if (legacy) localStorage.removeItem(CART_KEY);
+  } catch {}
+  try { const rows = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(rows) ? rows.filter(row => row && row.product_id && row.quantity > 0) : []; }
   catch { return []; }
 }
 function saveCart(rows) {
   state.cart = rows;
-  try { localStorage.setItem(CART_KEY, JSON.stringify(rows)); } catch {}
+  const key = cartStorageKey();
+  if (key) { try { localStorage.setItem(key, JSON.stringify(rows)); } catch {} }
   updateCartCount();
   if ($('cartDrawer')?.classList.contains('open')) renderCart();
 }
@@ -8190,6 +8214,7 @@ function updateCartCount() {
 }
 function addToCart(p, { variant = null, price = null } = {}) {
   if (!p?.id) return;
+  if (!requireLogin()) return;
   const stockItem = variant || p;
   if (!isInStock(stockItem.stock, stockQuantityOf(stockItem))) { toast('ទំនិញនេះអស់ស្តុកហើយ។', 'warning'); return; }
   const rows = [...(state.cart || loadCart())];
@@ -8386,7 +8411,7 @@ function initCart() {
   });
   $('cartCheckout')?.addEventListener('click', checkoutCart);
   document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && drawer.classList.contains('open')) closeModal('cartDrawer'); });
-  window.addEventListener('storage', (event) => { if (event.key === CART_KEY) { state.cart = loadCart(); updateCartCount(); if (drawer.classList.contains('open')) renderCart(); } });
+  window.addEventListener('storage', (event) => { if (event.key && event.key === cartStorageKey()) { state.cart = loadCart(); updateCartCount(); if (drawer.classList.contains('open')) renderCart(); } });
 }
 
 function ensureCheckoutModal() {

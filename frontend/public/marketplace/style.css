@@ -11580,3 +11580,6 @@ html[data-theme] body .store-filter-link{position:relative}
 html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
 html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x)::before{content:"";position:absolute;left:0;top:50%;width:3px;height:60%;transform:translateY(-50%);border-radius:3px;background:var(--theme-accent)}
 html[data-theme] body #view-category #categorySubFilter .category-sub-link.active:not(#x){background:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
+
+/* «បានមើល» is for signed-in accounts only (the header shortcut style was overriding .hidden) */
+html body > header.hd .header-shortcuts [data-home-side="viewed"].hidden{display:none!important}
