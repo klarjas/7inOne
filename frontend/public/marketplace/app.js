@@ -137,6 +137,8 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "មានក្នុងកន្ត្រក": { 'zh-CN': "已在购物车", en: "In cart" },
+  "មានក្នុងកន្ត្រក · បើកកន្ត្រក": { 'zh-CN': "已在购物车 · 打开购物车", en: "In cart · open cart" },
   "បានមើល": { 'zh-CN': "浏览", en: "Viewed" },
   "បានមើលថ្មីៗ": { 'zh-CN': "最近浏览", en: "Recently viewed" },
   "ថ្ងៃនេះ": { 'zh-CN': "今天", en: "Today" },
@@ -8255,10 +8257,14 @@ function viewedRowMarkup(item) {
   const sub = item.listing_type === 'product' ? (item.store_name || '') : [item.listing_subtitle, cardLocation(item.location)].filter(Boolean).join(' · ');
   const inStock = item.listing_type === 'product' && isInStock(item.stock, item.stock_quantity ?? null);
   let action = `<span class="viewed-go" aria-hidden="true">${ic('chevronRight', 18)}</span>`;
-  if (item.listing_type === 'product' && !item.has_variants) {
-    action = inStock
-      ? `<button type="button" class="viewed-cart" data-viewed-cart="${key}">${ic('cart', 15)}<span>បញ្ចូលកន្ត្រក</span></button>`
-      : `<span class="viewed-out">អស់ស្តុក</span>`;
+  // Vehicles are arranged by chat (no cart), like on the product page.
+  if (item.listing_type === 'product' && !item.has_variants && item.category !== 'vehicles') {
+    const inCart = (state.cart || []).some(row => String(row.product_id) === String(item.id));
+    action = inCart
+      ? `<button type="button" class="viewed-cart is-in" data-viewed-gocart aria-label="មានក្នុងកន្ត្រក · បើកកន្ត្រក">${ic('check', 15)}<span>មានក្នុងកន្ត្រក</span></button>`
+      : inStock
+        ? `<button type="button" class="viewed-cart" data-viewed-cart="${key}">${ic('cart', 15)}<span>បញ្ចូលកន្ត្រក</span></button>`
+        : `<span class="viewed-out">អស់ស្តុក</span>`;
   }
   return `<article class="viewed-row" data-viewed-row="${key}">
     <button type="button" class="viewed-thumb" data-viewed-open="${key}" aria-label="${esc(item.title)}">${item.image_url ? `<img src="${esc(item.image_url)}" alt="" loading="lazy">` : ic(item.listing_type === 'job' ? 'briefcase' : item.listing_type === 'real_estate' ? 'building' : 'image', 20)}</button>
@@ -8310,7 +8316,8 @@ function bindViewedDrawer() {
       return;
     }
     const cart = event.target.closest('[data-viewed-cart]');
-    if (cart) { const item = find(cart.dataset.viewedCart); if (item?.product) addToCart(item.product); return; }
+    if (cart) { const item = find(cart.dataset.viewedCart); if (item?.product) { addToCart(item.product); renderViewedList(); } return; }
+    if (event.target.closest('[data-viewed-gocart]')) { closeModal('viewedDrawer'); openCart(); return; }
     const remove = event.target.closest('[data-viewed-remove]');
     if (remove) {
       const item = find(remove.dataset.viewedRemove); if (!item) return;

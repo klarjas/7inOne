@@ -11496,3 +11496,5 @@ html body #viewedDrawer .viewed-clear:hover{color:var(--theme-danger,#dc2626)}
 }
 /* Floating chat / post buttons stay out of the way while the panel is open */
 html body:has(#viewedDrawer.open) :is(#supportChatLauncher,#floatingPostBtn){display:none!important}
+/* «មានក្នុងកន្ត្រក»: already in the cart — soft tint, tap opens the cart */
+html body #viewedDrawer .viewed-cart.is-in{border-color:transparent;background:var(--theme-accent-soft);color:var(--theme-accent)}
