@@ -475,7 +475,7 @@
                 <div class="acc-badges" id="profileSellerBadge"></div>
               </div>
               <div class="acc-identity-actions">
-                <button type="button" class="acc-btn" data-open-profile-modal="profileInfoModal"><span data-icon="pencil" data-icon-size="14"></span> កែប្រវត្តិរូប</button>
+                <button type="button" class="acc-btn" id="profileEditBtn" data-open-profile-modal="profileInfoModal"><span data-icon="pencil" data-icon-size="14"></span> <span id="profileEditLabel">កែប្រវត្តិរូប</span></button>
                 <button type="button" class="acc-btn acc-btn-quiet" id="profileApplyTop">បើកហាងលក់នៅ 7inOne</button>
               </div>
             </section>
@@ -511,7 +511,7 @@
               </div>
               <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[9px] font-semibold text-slate-500">កែប្រែបាន</span>
             </div>
-            <div class="acc-cover-edit">
+            <div class="acc-cover-edit" data-personal-only>
               <div class="cover acc-cover-preview" aria-label="រូបគម្រប"></div>
               <label class="acc-cover-button">
                 <span id="coverCam"></span> ប្ដូររូបគម្រប
@@ -519,7 +519,7 @@
               </label>
             </div>
             <form class="space-y-3" id="profileForm">
-              <label class="block"><span class="label">ឈ្មោះពេញ</span><input class="field" id="profileName" maxlength="60" required /></label>
+              <label class="block" data-personal-only><span class="label">ឈ្មោះពេញ</span><input class="field" id="profileName" maxlength="60" required /></label>
               <label class="block"><span class="label">លេខទូរស័ព្ទ</span><input class="field" id="profilePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="012 345 678" /></label>
               <label class="block"><span class="label">ទីតាំង / ខេត្ត</span>
                 <select class="field" id="profileLocation">
@@ -527,7 +527,7 @@
                   <option>កំពង់ចាម</option><option>កំពត</option><option>តាកែវ</option><option>កណ្តាល</option><option>ផ្សេងៗ</option>
                 </select>
               </label>
-              <label class="block"><span class="label">អំពីខ្ញុំ</span><textarea class="field min-h-[90px]" id="profileBio" maxlength="250" placeholder="សរសេរព័ត៌មានខ្លីៗអំពីខ្លួនអ្នក..."></textarea></label>
+              <label class="block" data-personal-only><span class="label">អំពីខ្ញុំ</span><textarea class="field min-h-[90px]" id="profileBio" maxlength="250" placeholder="សរសេរព័ត៌មានខ្លីៗអំពីខ្លួនអ្នក..."></textarea></label>
               <button type="submit" class="brand-gradient w-full rounded-full py-3 text-[11px] font-bold text-white">រក្សាទុកការកែប្រែ</button>
             </form>
             </div>
@@ -1007,6 +1007,11 @@
       <div class="auth-tabs" role="tablist">
         <button class="auth-tab active" data-auth-mode="login">ចូលគណនី</button>
         <button class="auth-tab" data-auth-mode="register">បង្កើតគណនី</button>
+      </div>
+
+      <div class="auth-role-picker hidden" id="authRoleWrap" role="group" aria-label="ប្រភេទគណនី">
+        <button type="button" class="auth-role-option is-active" data-auth-role="buyer" aria-pressed="true"><span class="auth-role-icon" data-icon="bag" data-icon-size="18"></span><span class="auth-role-text"><b>អ្នកទិញ</b><small>ទិញ និងឆាតជាមួយហាង</small></span></button>
+        <button type="button" class="auth-role-option" data-auth-role="seller" aria-pressed="false"><span class="auth-role-icon" data-icon="store" data-icon-size="18"></span><span class="auth-role-text"><b>អ្នកលក់</b><small>បើកហាង និងលក់ទំនិញ</small></span></button>
       </div>
 
       <form class="auth-form" id="authForm">

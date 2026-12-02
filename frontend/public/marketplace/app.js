@@ -136,6 +136,10 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ប្រភេទគណនី": { 'zh-CN': "账户类型", en: "Account type" },
+  "ទិញ និងឆាតជាមួយហាង": { 'zh-CN': "购物并与店铺聊天", en: "Shop and chat with stores" },
+  "បើកហាង និងលក់ទំនិញ": { 'zh-CN': "开店并销售商品", en: "Open a shop and sell" },
+  "បង្កើតគណនី 7inOne": { 'zh-CN': "创建 7inOne 账户", en: "Create a 7inOne account" },
   "មានស្តុក": { 'zh-CN': "有货", en: "In stock" },
   "ឆាត": { 'zh-CN': "聊天", en: "Chat" },
   "កន្ត្រក": { 'zh-CN': "购物车", en: "Cart" },
@@ -2011,6 +2015,14 @@ async function apiUploadWithProgress(path, formData, onProgress, allowRefresh = 
 
 const isAdmin = () => Boolean(state.me?.isAdmin);
 const isSellerAccount = () => Boolean(state.me?.vendor && state.me.vendor.status !== 'blocked');
+// An account that opened a shop is shown as the shop (name, logo, cover), not as a person.
+const shopAccount = () => (isSellerAccount() && state.me.vendor.store_name ? state.me.vendor : null);
+const accountDisplayName = () => shopAccount()?.store_name || profileName();
+const accountAvatarUrl = () => { const shop = shopAccount(); return shop ? (shop.store_logo_url || '') : (state.me?.profile?.avatar_url || ''); };
+async function openShopSettings() {
+  await showView('seller');
+  document.querySelector('[data-seller-tab="shop"]')?.click();
+}
 const isVerifiedSeller = () => state.me?.vendor?.status === 'approved';
 const isInternalAuthEmail = (email) => /@auth\.7inone\.invalid$/i.test(String(email || '').trim());
 const profileName = () => state.me?.profile?.display_name || state.session?.user?.user_metadata?.display_name || (isInternalAuthEmail(state.session?.user?.email) ? '' : state.session?.user?.email?.split('@')[0]) || 'គណនីអ្នកប្រើប្រាស់';
@@ -2264,11 +2276,12 @@ function syncHeader() {
   document.body.classList.toggle('is-site-admin', admin);
 
   $('supportChatLauncher')?.classList.toggle('hidden', !logged);
-  $('navName').textContent = logged ? profileName() : 'ភ្ញៀវ';
-  $('menuUserName').textContent = logged ? profileName() : 'សួស្តី!';
+  document.body.classList.toggle('is-shop-account', Boolean(logged && shopAccount()));
+  $('navName').textContent = logged ? accountDisplayName() : 'ភ្ញៀវ';
+  $('menuUserName').textContent = logged ? accountDisplayName() : 'សួស្តី!';
   $('menuUserStatus').textContent = admin ? 'អ្នកគ្រប់គ្រង' : verified ? 'អ្នកលក់ផ្ទៀងផ្ទាត់' : seller ? 'អ្នកលក់ទូទៅ · អាចផ្ទៀងផ្ទាត់ដោយស្ម័គ្រចិត្ត' : logged ? 'អ្នកទិញ' : 'មិនទាន់ចូលគណនី';
   $('navRole').textContent = admin ? 'Admin' : seller ? 'Seller' : logged ? 'Buyer' : 'Guest';
-  setAvatar($('navAvatar'), state.me?.profile?.avatar_url, profileName());
+  setAvatar($('navAvatar'), accountAvatarUrl(), accountDisplayName());
 
   $('postAdBtn').classList.toggle('hidden', !logged);
   $('mobilePostBtn').classList.toggle('hidden', !logged);
@@ -2284,6 +2297,7 @@ function syncHeader() {
     accountAction.textContent = logged ? 'ចាកចេញ' : 'ចូលគណនី';
     accountAction.dataset.action = logged ? 'logout' : 'login';
   }
+  continueSellerSignup();
 }
 
 function applyMaintenanceUI() {
@@ -5847,9 +5861,23 @@ async function renderProfile() {
   $('profilePhone').value = p.phone || state.session.user.phone || '';
   $('profileLocation').value = p.province || 'ភ្នំពេញ';
   $('profileBio').value = p.bio || '';
-  setAvatar($('profileAvatar'), p.avatar_url, profileName());
-  $('profileHeadingName').textContent = profileName();
-  $('profileHeadingMeta').textContent = state.session.user.phone || (isInternalAuthEmail(state.session.user.email) ? '' : state.session.user.email) || 'សមាជិក 7inOne';
+  const shop = shopAccount();
+  const contactLine = state.session.user.phone || (isInternalAuthEmail(state.session.user.email) ? '' : state.session.user.email) || '';
+  setAvatar($('profileAvatar'), accountAvatarUrl(), accountDisplayName());
+  $('profileHeadingName').textContent = accountDisplayName();
+  $('profileHeadingMeta').textContent = shop
+    ? [shop.public_shop_id ? 'ID ' + shop.public_shop_id : '', shop.store_location || shop.address || '', contactLine].filter(Boolean).join(' · ')
+    : (contactLine || 'សមាជិក 7inOne');
+  // Shop accounts edit the shop (name, logo, cover) instead of a personal profile.
+  $('view-profile').classList.toggle('is-shop-account', Boolean(shop));
+  $('avatarCam')?.classList.toggle('hidden', Boolean(shop));
+  const editBtn = $('profileEditBtn');
+  if (editBtn) {
+    if (shop) { delete editBtn.dataset.openProfileModal; editBtn.dataset.openShopSettings = ''; }
+    else { editBtn.dataset.openProfileModal = 'profileInfoModal'; delete editBtn.dataset.openShopSettings; }
+  }
+  if ($('profileEditLabel')) $('profileEditLabel').textContent = shop ? 'កែព័ត៌មានហាង' : 'កែប្រវត្តិរូប';
+  document.querySelectorAll('#profileInfoModal [data-personal-only]').forEach(node => node.classList.toggle('hidden', Boolean(shop)));
 
   const badges = [];
   if (isAdmin()) badges.push(`<span class="account-role-chip bg-violet-50 text-violet-700">${ic('shield', 12)} អ្នកគ្រប់គ្រង</span>`);
@@ -5858,8 +5886,8 @@ async function renderProfile() {
   $('profileSellerBadge').innerHTML = badges.join('');
 
   const cover = $('view-profile').querySelector('.cover');
-  setProfileCover(cover, p.cover_url || '');
-  $('profileApplyTop').textContent = state.me.vendor ? 'មើលស្ថានភាពហាង' : 'បើកហាងលក់នៅ 7inOne';
+  setProfileCover(cover, shop ? (shop.store_cover_url || '') : (p.cover_url || ''));
+  $('profileApplyTop').textContent = shop ? 'គ្រប់គ្រងហាង' : state.me.vendor ? 'មើលស្ថានភាពហាង' : 'បើកហាងលក់នៅ 7inOne';
   state.accountSnapshot = loadAccountSnapshot();
   void renderAccountStats();
   await renderProfileTab();
@@ -8391,6 +8419,32 @@ async function completeTelegramLink(identity) {
 window.on7inOneTelegramLogin = identity => { void completeTelegramLogin(identity); };
 window.on7inOneTelegramLink = identity => { void completeTelegramLink(identity); }
 
+// Sign-up: buyer or seller. A seller is sent straight to the open-shop form after the
+// account exists (password, Google or Telegram), so the account becomes a shop account.
+const PENDING_SELLER_SIGNUP_KEY = '7inone.pendingSellerSignup';
+function setSignupRole(role) {
+  state.signupRole = role === 'seller' ? 'seller' : 'buyer';
+  document.querySelectorAll('[data-auth-role]').forEach(button => {
+    const active = button.dataset.authRole === state.signupRole;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  try {
+    if (state.signupRole === 'seller') localStorage.setItem(PENDING_SELLER_SIGNUP_KEY, String(Date.now()));
+    else localStorage.removeItem(PENDING_SELLER_SIGNUP_KEY);
+  } catch {}
+}
+function continueSellerSignup() {
+  if (!state.session || !state.me?.user) return;
+  let startedAt = 0;
+  try { startedAt = Number(localStorage.getItem(PENDING_SELLER_SIGNUP_KEY) || 0); } catch {}
+  if (!startedAt) return;
+  try { localStorage.removeItem(PENDING_SELLER_SIGNUP_KEY); } catch {}
+  state.signupRole = 'buyer';
+  if (Date.now() - startedAt > 24 * 60 * 60 * 1000 || state.me.vendor) return;
+  setTimeout(() => { if (!state.me?.vendor) openSellerModal(); }, 350);
+}
+
 function setAuthMode(mode) {
   state.authMode = mode;
   const reg = mode === 'register';
@@ -8400,6 +8454,8 @@ function setAuthMode(mode) {
   $('authPassword').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
   $('authTitle').textContent = reg ? 'បង្កើតគណនី 7inOne' : 'សូមស្វាគមន៍មកកាន់ 7inOne';
   $('authSubmit').textContent = reg ? 'បង្កើតគណនី' : 'ចូលគណនី';
+  $('authRoleWrap')?.classList.toggle('hidden', !reg);
+  setSignupRole(reg ? (state.signupRole || 'buyer') : 'buyer');
   document.querySelectorAll('[data-auth-mode]').forEach((b) => {
     const active = b.dataset.authMode === mode;
     b.classList.toggle('active', active);
@@ -9787,6 +9843,7 @@ function bindEvents() {
 
   // Auth Form
   document.querySelectorAll('[data-auth-mode]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.authMode)));
+  document.querySelectorAll('[data-auth-role]').forEach(button => button.addEventListener('click', () => setSignupRole(button.dataset.authRole)));
   $('googleLoginBtn').addEventListener('click', async () => {
     const button = $('googleLoginBtn');
     if (!state.supabase) {
@@ -10240,6 +10297,9 @@ function bindEvents() {
     catch (err) { toast(err.message || 'មិនអាចរក្សាទុកប្រវត្តិរូបបានទេ។', 'error'); }
   });
   // Profile settings dialogs (forms and Telegram widget IDs remain unchanged).
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-open-shop-settings]')) { event.preventDefault(); void openShopSettings(); }
+  });
   document.querySelectorAll('[data-open-profile-modal]').forEach((button) => {
     button.addEventListener('click', () => {
       const dialog = $(button.dataset.openProfileModal);
