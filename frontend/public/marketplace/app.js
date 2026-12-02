@@ -80,6 +80,7 @@ const ICON_PATHS = {
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   wrench: '<path d="m14.7 6.3 3 3M4 20l6.5-6.5m-1.2-1.2 4.8-4.8a4 4 0 0 0 5.3-5.3l-2.2 2.2-2.8-.7-.7-2.8L16 0.7a4 4 0 0 0-5.3 5.3L5.9 10.8a2.8 2.8 0 0 0 0 4L9.2 18a2.8 2.8 0 0 0 4 0l1.1-1.1"/>',
   flag: '<path d="M4 21V5"/><path d="M4 5c5-4 8 4 16 0v10c-8 4-11-4-16 0"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>',
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
   'external-link': '<path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
@@ -136,6 +137,12 @@ const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 
 
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ក្រោយបង្កើតគណនី អ្នកនឹងបំពេញព័ត៌មានហាង។": { 'zh-CN': "创建账户后，您将填写店铺信息。", en: "After creating the account, you'll fill in your shop details." },
+  "ចង់លក់? អាចបើកហាងពេលក្រោយបាន។": { 'zh-CN': "想卖东西？之后可以随时开店。", en: "Want to sell? You can open a shop later." },
+  "អ្នកបានជ្រើស «អ្នកលក់» ពេលបង្កើតគណនី។": { 'zh-CN': "您在创建账户时选择了“卖家”。", en: "You chose “Seller” when creating your account." },
+  "មិនទាន់ចង់បើកហាងទេ? គណនីនៅជាអ្នកទិញ ហើយអាចបើកហាងពេលក្រោយបាន។": { 'zh-CN': "还不想开店？账户将保持为买家，之后可以再开店。", en: "Not ready to open a shop? Your account stays a buyer and you can open one later." },
+  "ពេលក្រោយ": { 'zh-CN': "以后再说", en: "Later" },
+  "បានបង្កើតគណនីអ្នកទិញ។ ចង់លក់? អាចបើកហាងបាននៅក្នុងគណនី។": { 'zh-CN': "买家账户已创建。想卖东西？可在账户中开店。", en: "Buyer account created. Want to sell? Open a shop from your account." },
   "ប្រភេទគណនី": { 'zh-CN': "账户类型", en: "Account type" },
   "ទិញ និងឆាតជាមួយហាង": { 'zh-CN': "购物并与店铺聊天", en: "Shop and chat with stores" },
   "បើកហាង និងលក់ទំនិញ": { 'zh-CN': "开店并销售商品", en: "Open a shop and sell" },
@@ -6224,6 +6231,7 @@ function openSellerModal() {
   $('shopAddress').value = vendor?.address || '';
   $('sellerDocThumb').innerHTML = ic('file', 22);
   $('sellerDocPreview').classList.add('hidden');
+  $('sellerSignupNote')?.classList.add('hidden');
   openModal('sellerModal');
 }
 
@@ -8429,7 +8437,10 @@ function setSignupRole(role) {
     button.classList.toggle('is-active', active);
     button.setAttribute('aria-pressed', String(active));
   });
-  if ($('authRoleHint')) $('authRoleHint').textContent = state.signupRole === 'seller' ? 'បើកហាង និងលក់ទំនិញ' : 'ទិញ និងឆាតជាមួយហាង';
+  // Reminder under the switch, so nobody picks without reading: what this type does + that it can change.
+  if ($('authRoleHint')) $('authRoleHint').innerHTML = state.signupRole === 'seller'
+    ? `${ic('store', 15)}<span><b>បើកហាង និងលក់ទំនិញ</b><small>ក្រោយបង្កើតគណនី អ្នកនឹងបំពេញព័ត៌មានហាង។</small></span>`
+    : `${ic('bag', 15)}<span><b>ទិញ និងឆាតជាមួយហាង</b><small>ចង់លក់? អាចបើកហាងពេលក្រោយបាន។</small></span>`;
   try {
     if (state.signupRole === 'seller') localStorage.setItem(PENDING_SELLER_SIGNUP_KEY, String(Date.now()));
     else localStorage.removeItem(PENDING_SELLER_SIGNUP_KEY);
@@ -8443,7 +8454,11 @@ function continueSellerSignup() {
   try { localStorage.removeItem(PENDING_SELLER_SIGNUP_KEY); } catch {}
   state.signupRole = 'buyer';
   if (Date.now() - startedAt > 24 * 60 * 60 * 1000 || state.me.vendor) return;
-  setTimeout(() => { if (!state.me?.vendor) openSellerModal(); }, 350);
+  setTimeout(() => {
+    if (state.me?.vendor) return;
+    openSellerModal();
+    $('sellerSignupNote')?.classList.remove('hidden');
+  }, 350);
 }
 
 function setAuthMode(mode) {
@@ -9924,7 +9939,7 @@ function bindEvents() {
 
       syncHeader();
       closeModal('authModal');
-      if (profileLoaded) toast('បានចូលគណនីជោគជ័យ!');
+      if (profileLoaded) toast(isRegister && state.signupRole !== 'seller' ? 'បានបង្កើតគណនីអ្នកទិញ។ ចង់លក់? អាចបើកហាងបាននៅក្នុងគណនី។' : 'បានចូលគណនីជោគជ័យ!');
       else toast('បានចូលគណនី ប៉ុន្តែព័ត៌មានប្រវត្តិរូបមិនទាន់អាចទាញបានទេ។', 'warning');
       void syncVendorPresence();
     } catch (err) {

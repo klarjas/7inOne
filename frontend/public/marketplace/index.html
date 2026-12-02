@@ -1014,7 +1014,7 @@
           <button type="button" class="auth-role-option is-active" data-auth-role="buyer" aria-pressed="true"><span data-icon="bag" data-icon-size="16"></span><span>អ្នកទិញ</span></button>
           <button type="button" class="auth-role-option" data-auth-role="seller" aria-pressed="false"><span data-icon="store" data-icon-size="16"></span><span>អ្នកលក់</span></button>
         </div>
-        <p class="auth-role-hint" id="authRoleHint">ទិញ និងឆាតជាមួយហាង</p>
+        <p class="auth-role-hint" id="authRoleHint" role="note"></p>
       </div>
 
       <form class="auth-form" id="authForm">
@@ -1067,6 +1067,11 @@
           <h2 class="mt-1 text-xl font-bold" id="sellerModalTitle">ចុះឈ្មោះក្លាយជាអ្នកលក់</h2>
         </div>
         <button class="close-btn" data-close="sellerModal"></button>
+      </div>
+      <div class="seller-signup-note hidden" id="sellerSignupNote" role="note">
+        <span class="seller-signup-note-icon" data-icon="info" data-icon-size="16"></span>
+        <span class="seller-signup-note-text"><b>អ្នកបានជ្រើស «អ្នកលក់» ពេលបង្កើតគណនី។</b><small>មិនទាន់ចង់បើកហាងទេ? គណនីនៅជាអ្នកទិញ ហើយអាចបើកហាងពេលក្រោយបាន។</small></span>
+        <button type="button" class="seller-signup-later" data-close="sellerModal">ពេលក្រោយ</button>
       </div>
       <form class="space-y-3" id="sellerApplyForm">
         <div class="grid gap-3 sm:grid-cols-2">
