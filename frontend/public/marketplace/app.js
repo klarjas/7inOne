@@ -3839,7 +3839,6 @@ function jobCardHtml(job, dataAttr = '') {
     : esc(Array.from(posterName)[0] || '7');
   const summary = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).filter(Boolean).join(' ');
   const place = cardLocation(job.location) || '';
-  const employment = JOB_EMPLOYMENT_LABELS[job.employment_type] || (job.category ? jobCategoryLabel(job.category) : '');
   const applicantCount = job.applicant_count ?? job.applicants_count ?? job.application_count ?? job.applications_count;
   const applicantStat = applicantCount != null
     ? '<span class="jcb-applicants" title="អ្នកដាក់ពាក្យ">' + ic('users', 12) + '<span>' + Number(applicantCount).toLocaleString('en-US') + '</span></span>'
@@ -3849,7 +3848,6 @@ function jobCardHtml(job, dataAttr = '') {
     + '<span class="jcb-title-wrap"><b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + (companyName ? '<span class="jcb-company" data-user-content>' + esc(companyName) + '</span>' : '') + '</span>'
     + '<span class="jcb-open" aria-hidden="true">' + ic('chevronRight', 16) + '</span></span>'
-    + (employment ? '<span class="jcb-tag">' + esc(employment) + '</span>' : '')
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
     + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">' + ic('users', 12) + '<span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
