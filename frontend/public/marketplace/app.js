@@ -3847,7 +3847,7 @@ function jobCardHtml(job, dataAttr = '') {
     + '<span class="jcb-head"><span class="jcb-av">' + avatar + '</span>'
     + '<span class="jcb-title-wrap"><b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + '<span class="jcb-byline"><span class="jcb-name" data-user-content>' + esc(posterName) + '</span>'
-    + (meta ? '<span class="jcb-stats">' + meta + '</span>' : '') + '</span></span>'
+    + (meta ? '<span class="jcb-meta-dot">·</span><span class="jcb-stats">' + meta + '</span>' : '') + '</span></span>'
     + '<span class="jcb-open" aria-hidden="true">' + ic('chevronRight', 16) + '</span></span>'
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
