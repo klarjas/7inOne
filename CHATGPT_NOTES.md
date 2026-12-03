@@ -48,3 +48,9 @@
 - State what is known, what is uncertain, and what could not be tested.
 - Before any consequential implementation, show the scope and wait for the owner's approval.
 - When the owner asks to inspect, inspect first; do not silently start modifying files.
+
+## GitHub image links
+- When the owner shares an image link from GitHub, first try to inspect and display the image directly using the connected GitHub tools (for example, fetch the image file from its repository path and render the returned image bytes).
+- Do not ask the owner to upload the image before trying the GitHub route.
+- If direct access fails, explain the specific access limitation and only then ask for an alternative such as a direct upload.
+- Do not claim to have seen an image until its actual image content has been retrieved and inspected.
