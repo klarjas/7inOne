@@ -11893,3 +11893,65 @@ html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface)
   #view-home .home-main-content #categoryStrip{gap:10px;padding:8px 2px 10px}
   #view-home .home-main-content #categoryStrip .dk{flex-basis:88px;min-width:88px}
 }
+
+
+/* Job card poster-first header: same structure in both themes; existing theme colours remain untouched. */
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-head{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr);
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-av{
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  flex:none;
+  overflow:hidden;
+  border-radius:50%;
+  background:var(--theme-page);
+  color:var(--theme-muted);
+  font-size:12px;
+}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-av img{width:100%;height:100%;object-fit:cover}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-title-wrap{display:block;min-width:0}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-title{display:block;min-width:0}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-byline{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:3px 7px;
+  min-width:0;
+  margin-top:2px;
+  color:var(--theme-muted);
+  font-size:10.5px;
+  line-height:1.35;
+}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-name{
+  flex:0 1 auto;
+  min-width:0;
+  overflow:hidden;
+  color:var(--theme-text);
+  font-size:10.5px;
+  font-weight:650;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-stats{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px;
+  color:var(--theme-muted);
+  font-size:10px;
+}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-views{display:inline-flex;align-items:center;gap:3px}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-meta-dot{color:var(--theme-muted)}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-open{display:none!important}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster{display:none!important}
+@media(max-width:760px){
+  html body :is(#productGrid.job-card-grid,.job-cards) .jcb-head{grid-template-columns:34px minmax(0,1fr);gap:8px}
+  html body :is(#productGrid.job-card-grid,.job-cards) .jcb-av{width:34px;height:34px}
+}
