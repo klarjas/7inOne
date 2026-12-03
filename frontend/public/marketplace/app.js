@@ -3851,7 +3851,7 @@ function jobCardHtml(job, dataAttr = '') {
     + '<span class="jcb-open" aria-hidden="true">' + ic('chevronRight', 16) + '</span></span>'
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
-    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">' + ic('users', 12) + '<span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
+    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក"><span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
     + '</button>';
 }
@@ -9182,7 +9182,7 @@ async function syncVendorPresence() {
 
 // Home: latest job posts in the box beside the banner.
 function jobSalaryLabel(item) {
-  const period = ({ hourly: ' / ម៉ោង', daily: ' / ថ្ងៃ', monthly: ' / ខែ' })[item.salary_period] || '';
+  const period = ({ hourly: ' / ម៉ោង', daily: ' / ថ្ងៃ' })[item.salary_period] || '';
   const min = Number(item.salary_min), max = Number(item.salary_max);
   if (item.price_label === 'ចរចា' || item.salary_period === 'negotiable' || (!min && !max)) return 'ចរចាប្រាក់ខែ';
   if (min && max && min !== max) return '$' + min.toLocaleString('en') + ' - $' + max.toLocaleString('en') + period;
@@ -9276,7 +9276,7 @@ async function loadHomeProperties() {
     const items = (res.data || []).filter(item => item.listing_type === 'real_estate').slice(0, 6);
     list.innerHTML = items.length ? items.map(item => {
       const amount = item.price ?? item.rent_amount ?? item.price_label;
-      const period = ({ daily: ' / ថ្ងៃ', monthly: ' / ខែ', yearly: ' / ឆ្នាំ' })[item.price_period || item.rent_period] || '';
+      const period = ({ daily: ' / ថ្ងៃ', yearly: ' / ឆ្នាំ' })[item.price_period || item.rent_period] || '';
       const price = amount != null && amount !== '' && Number(amount) > 0 ? money(amount) + period : 'ទាក់ទងសួរតម្លៃ';
       const img = item.image_url ? '<img src="' + esc(item.image_url) + '" alt="" loading="lazy">' : ic('home', 18);
       const summary = String(item.short_description || item.description || item.summary || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
