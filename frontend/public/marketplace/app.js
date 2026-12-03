@@ -9242,7 +9242,7 @@ async function loadHomeHighlights() {
     const off = discountPercent(item.original_price, item.price);
     const store = item.store || item.shop || item.vendor || item.seller || {};
     const storeName = item.store_name || item.shop_name || store.store_name || store.name || item.seller_name || 'ហាង';
-    const storeImage = item.store_logo_url || item.shop_logo_url || store.store_logo_url || store.logo_url || store.avatar_url || item.seller_avatar_url || '';
+    const storeImage = item.store_logo_url || item.shop_logo_url || store.store_logo_url || store.logo_url || item.vendors?.store_logo_url || item.vendor?.store_logo_url || '';
     const summary = shortText(item.short_description || item.description || item.summary || item.title, 66);
     const storeMark = storeImage ? '<img src="' + esc(storeImage) + '" alt="" loading="lazy">' : ic('store', 11);
     return '<button type="button" class="home-hl-item" data-home-product="' + esc(item.id) + '" title="' + esc(item.title || '') + '">' +

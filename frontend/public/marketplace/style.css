@@ -11991,3 +11991,8 @@ html body #view-home .home-main-content #categoryStrip{display:none}
 
 /* Home latest-job summaries stay on a single line in both themes. */
 html body #view-home #homeJobsList .jcb-sum{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+
+
+/* Home jobs: keep long locations inside the card and truncate with an ellipsis. */
+html body #view-home #homeJobsList .jcb-place{flex:0 1 38%;max-width:38%;min-width:0;overflow:hidden}
+html body #view-home #homeJobsList .jcb-place > span{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
