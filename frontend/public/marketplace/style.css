@@ -11823,3 +11823,15 @@ html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface)
 :root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-open,
 :root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-tag{display:none}
 :root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-title-wrap{display:contents}
+
+/* Product cards: mirror the soft lift used by Colorful Job Cards. Dark theme stays unchanged. */
+:root:not([data-theme="dark"]) body .cd {
+  transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s cubic-bezier(.22,1,.36,1), border-color .22s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  :root:not([data-theme="dark"]) body .cd:hover {
+    transform: translateY(-2px);
+    border-color: #C9D8F1;
+    box-shadow: 0 8px 20px rgba(47,72,125,.12);
+  }
+}
