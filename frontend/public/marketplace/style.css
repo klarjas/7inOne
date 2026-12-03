@@ -11775,23 +11775,23 @@ html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface)
    Compact pastel marketplace cards. Existing listing data and click action are retained. */
 :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{
   gap:8px;
-  padding:13px;
+  padding:10px;
   border:1px solid #E4EAF4;
   border-radius:14px;
-  background:linear-gradient(145deg,#FFFFFF 0%,#F7F9FF 100%);
+  background:linear-gradient(145deg,#F8F9FC 0%,#EEF2F8 100%);
   box-shadow:0 3px 13px rgba(47,72,125,.07);
   color:#26344E;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
 }
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+2){background:linear-gradient(145deg,#FFFFFF,#F3FBF8);border-color:#E0EFE9}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+3){background:linear-gradient(145deg,#FFFFFF,#FFF8F1);border-color:#F1E7DC}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+4){background:linear-gradient(145deg,#FFFFFF,#FAF5FF);border-color:#ECE3F4}
+
+
+
 :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:hover{transform:translateY(-2px);border-color:#C9D8F1;box-shadow:0 8px 20px rgba(47,72,125,.12)}
 :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-head{display:grid;grid-template-columns:38px minmax(0,1fr) 25px;align-items:center;gap:9px;min-width:0}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#EAF0FF;color:#5576C8}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+2) .jcb-icon{background:#E4F5EE;color:#399779}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+3) .jcb-icon{background:#FFF0E2;color:#D88B4E}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+4) .jcb-icon{background:#F1E9FC;color:#9870C7}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#E3E9F3;color:#566A91}
+
+
+
 :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-title-wrap{display:block;min-width:0}
 :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-title{display:block;color:#1F2F4C;font-size:13.5px;font-weight:750;line-height:1.4}
 :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-company{display:block;overflow:hidden;margin-top:2px;color:#758198;font-size:10.5px;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
