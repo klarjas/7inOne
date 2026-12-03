@@ -3831,9 +3831,29 @@ function jobPostedLabel(value) {
   const d = new Date(t), two = n => String(n).padStart(2, '0');
   return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + two(d.getFullYear() % 100); // 12.10.26
 }
+function jobCardCategoryIcon(job) {
+  const key = [job.category, job.subcategory, job.detail_type, job.title].filter(Boolean).join(' ').toLowerCase();
+  const rules = [
+    [/driver|driving|delivery|courier|transport|logistics|អ្នកបើកបរ|ដឹកជញ្ជូន|ដឹកឥវ៉ាន់/, 'truck'],
+    [/software|developer|programmer|web|mobile|it support|network|technolog|កម្មវិធី|បច្ចេកវិទ្យា/, 'code'],
+    [/engineer|mechanic|technician|electric|plumb|repair|ជាង|វិស្វករ|ជួសជុល/, 'wrench'],
+    [/teacher|tutor|education|training|គ្រូ|បង្រៀន|អប់រំ/, 'graduationCap'],
+    [/doctor|nurse|medical|health|clinic|ពេទ្យ|គិលានុបដ្ឋាក|សុខាភិបាល/, 'heartPulse'],
+    [/account|finance|bank|audit|គណនេយ្យ|ហិរញ្ញវត្ថុ/, 'calculator'],
+    [/sales|retail|shop|cashier|លក់|ហាង|បេឡា/, 'shoppingBag'],
+    [/security|guard|សន្តិសុខ|យាម/, 'shield'],
+    [/cook|chef|restaurant|hotel|food|ចុងភៅ|ភោជនីយដ្ឋាន|សណ្ឋាគារ/, 'utensils'],
+    [/factory|production|warehouse|រោងចក្រ|ឃ្លាំង|ផលិតកម្ម/, 'factory'],
+    [/customer|support|call.?center|service|សេវាកម្ម|អតិថិជន/, 'headset'],
+    [/design|graphic|creative|រចនា|គំនូរ/, 'palette'],
+    [/marketing|media|content|advertis|ទីផ្សារ|ផ្សព្វផ្សាយ/, 'megaphone'],
+    [/admin|office|secretary|hr|human resource|រដ្ឋបាល|ការិយាល័យ/, 'building2']
+  ];
+  return (rules.find(([pattern]) => pattern.test(key)) || [null, 'briefcase'])[1];
+}
 function jobCardHtml(job, dataAttr = '') {
   const posterName = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
-  const companyName = job.company_name && job.company_name !== posterName ? job.company_name : '';
+  const companyName = job.company_name || '';
   const avatar = job.poster?.avatar_url
     ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">'
     : esc(Array.from(posterName)[0] || '7');
@@ -3844,7 +3864,7 @@ function jobCardHtml(job, dataAttr = '') {
     ? '<span class="jcb-applicants" title="អ្នកដាក់ពាក្យ">' + ic('users', 12) + '<span>' + Number(applicantCount).toLocaleString('en-US') + '</span></span>'
     : '';
   return '<button type="button" class="job-card-b" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
-    + '<span class="jcb-head"><span class="jcb-icon">' + ic('briefcase', 19) + '</span>'
+    + '<span class="jcb-head"><span class="jcb-icon">' + ic(jobCardCategoryIcon(job), 19) + '</span>'
     + '<span class="jcb-title-wrap"><b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + (companyName ? '<span class="jcb-company" data-user-content>' + esc(companyName) + '</span>' : '') + '</span>'
     + '<span class="jcb-open" aria-hidden="true">' + ic('chevronRight', 16) + '</span></span>'
