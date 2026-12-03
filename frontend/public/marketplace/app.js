@@ -11128,8 +11128,53 @@ function startSitePresence() {
   }, { once: true });
 }
 
+function initCategoryStripMouseDrag() {
+  const strip = $('categoryStrip');
+  if (!strip || strip.dataset.mouseDragReady === 'true') return;
+  strip.dataset.mouseDragReady = 'true';
+  let startX = 0;
+  let startScrollLeft = 0;
+  let dragging = false;
+  let moved = false;
+  let suppressClickUntil = 0;
+
+  strip.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    dragging = true;
+    moved = false;
+    startX = event.clientX;
+    startScrollLeft = strip.scrollLeft;
+    strip.classList.add('is-mouse-dragging');
+    strip.setPointerCapture?.(event.pointerId);
+  });
+  strip.addEventListener('pointermove', event => {
+    if (!dragging) return;
+    const delta = event.clientX - startX;
+    if (Math.abs(delta) > 5) moved = true;
+    if (moved) {
+      event.preventDefault();
+      strip.scrollLeft = startScrollLeft - delta;
+    }
+  });
+  const finishDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    strip.classList.remove('is-mouse-dragging');
+    if (moved) suppressClickUntil = Date.now() + 350;
+  };
+  strip.addEventListener('pointerup', finishDrag);
+  strip.addEventListener('pointercancel', finishDrag);
+  strip.addEventListener('click', event => {
+    if (Date.now() < suppressClickUntil) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+}
+
 async function boot() {
   renderMarketplaceTaxonomyNavigation();
+  initCategoryStripMouseDrag();
   initIcons();
   initHomeTopCarousel();
   void loadHomeJobs();
