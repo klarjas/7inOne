@@ -3837,7 +3837,7 @@ function jobCardHtml(job, dataAttr = '') {
   const avatar = job.poster?.avatar_url
     ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">'
     : esc(Array.from(posterName)[0] || '7');
-  const summary = String(job.short_description || job.description || '').split(/\\n/).map(line => line.trim()).filter(Boolean).join(' ');
+  const summary = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).filter(Boolean).join(' ');
   const place = cardLocation(job.location) || '';
   const employment = JOB_EMPLOYMENT_LABELS[job.employment_type] || (job.category ? jobCategoryLabel(job.category) : '');
   const applicantCount = job.applicant_count ?? job.applicants_count ?? job.application_count ?? job.applications_count;
