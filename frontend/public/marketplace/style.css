@@ -11771,208 +11771,55 @@ html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface)
    category cards use --theme-surface; home/similar cards use --theme-page above. */
 
 
-/* ===== Job Card · Colorful theme refresh only (Dark theme is intentionally untouched) =====
-   Pastel marketplace treatment: soft tinted cards, clear salary / vacancy chips,
-   compact location + poster metadata. All existing job data and click behavior stay intact. */
+/* ===== Job Card reference redesign · Colorful theme only =====
+   Compact pastel marketplace cards. Existing listing data and click action are retained. */
 :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{
-  position:relative;
-  isolation:isolate;
   gap:8px;
-  padding:14px 14px 12px;
-  overflow:hidden;
-  border:1px solid #E6E8F5;
-  border-radius:16px;
-  background:linear-gradient(145deg,#FFFFFF 0%,#F8FAFF 100%);
-  box-shadow:0 5px 18px rgba(71,85,150,.075),inset 0 1px 0 rgba(255,255,255,.9);
-  color:#26324B;
-  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+  padding:13px;
+  border:1px solid #E4EAF4;
+  border-radius:14px;
+  background:linear-gradient(145deg,#FFFFFF 0%,#F7F9FF 100%);
+  box-shadow:0 3px 13px rgba(47,72,125,.07);
+  color:#26344E;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
 }
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b::before{
-  content:"";
-  position:absolute;
-  z-index:-1;
-  top:0;left:0;bottom:0;
-  width:4px;
-  border-radius:16px 0 0 16px;
-  background:linear-gradient(180deg,#8B9CF6,#E6A7CF);
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+2){
-  background:linear-gradient(145deg,#FFFFFF 0%,#F2FBF8 100%);
-  border-color:#DDEFE9;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+2)::before{background:linear-gradient(180deg,#63C6AE,#A9DFCE)}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+3){
-  background:linear-gradient(145deg,#FFFFFF 0%,#FFF7F0 100%);
-  border-color:#F3E6D9;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+3)::before{background:linear-gradient(180deg,#F2B36F,#F5D4A6)}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+4){
-  background:linear-gradient(145deg,#FFFFFF 0%,#FBF5FF 100%);
-  border-color:#EDE2F5;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+4)::before{background:linear-gradient(180deg,#C49AE8,#E4C7F2)}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:hover{
-  transform:translateY(-2px);
-  border-color:#C8CEF4;
-  box-shadow:0 10px 24px rgba(71,85,150,.13);
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-title{
-  color:#29365A;
-  font-size:14px;
-  font-weight:700;
-  line-height:1.45;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-sum{
-  color:#68738A;
-  font-size:12px;
-  line-height:1.55;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-foot{
-  gap:7px;
-  padding-top:2px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-sal{
-  padding:4px 8px;
-  border-radius:7px;
-  background:#E8F7EF;
-  color:#168653;
-  font-size:12px;
-  font-weight:800;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-fact{
-  padding:4px 7px;
-  border-radius:7px;
-  background:#F0EDFF;
-  color:#6953B7;
-  font-size:11px;
-  font-weight:700;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-place{
-  color:#778198;
-  font-size:11px;
-  font-weight:500;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-place svg{color:#E28B65}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster{
-  gap:7px;
-  padding-top:8px;
-  border-top:1px solid rgba(126,139,170,.18);
-  color:#68738A;
-  font-size:11px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-av{
-  width:25px;height:25px;
-  border:1px solid rgba(125,139,180,.2);
-  background:#EEF1FF;
-  color:#5967B5;
-  font-size:10px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-name{
-  color:#46516C;
-  font-weight:600;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-stats{
-  gap:7px;
-  color:#929BB0;
-  font-size:10px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-views{
-  color:#7A86A2;
-}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+2){background:linear-gradient(145deg,#FFFFFF,#F3FBF8);border-color:#E0EFE9}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+3){background:linear-gradient(145deg,#FFFFFF,#FFF8F1);border-color:#F1E7DC}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+4){background:linear-gradient(145deg,#FFFFFF,#FAF5FF);border-color:#ECE3F4}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:hover{transform:translateY(-2px);border-color:#C9D8F1;box-shadow:0 8px 20px rgba(47,72,125,.12)}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-head{display:grid;grid-template-columns:38px minmax(0,1fr) 25px;align-items:center;gap:9px;min-width:0}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#EAF0FF;color:#5576C8}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+2) .jcb-icon{background:#E4F5EE;color:#399779}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+3) .jcb-icon{background:#FFF0E2;color:#D88B4E}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:nth-child(4n+4) .jcb-icon{background:#F1E9FC;color:#9870C7}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-title-wrap{display:block;min-width:0}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-title{display:block;color:#1F2F4C;font-size:13.5px;font-weight:750;line-height:1.4}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-company{display:block;overflow:hidden;margin-top:2px;color:#758198;font-size:10.5px;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-open{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#EDF2FB;color:#6E82A9}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-tag{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#EEF3FF;color:#5575B7;font-size:10px;font-weight:700;line-height:1.4}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-sum{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#68758B;font-size:11px;line-height:1.5;white-space:normal}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-foot{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px 9px;padding-top:1px}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-sal{padding:0;background:transparent;color:#E13E45;font-size:13px;font-weight:800;white-space:nowrap}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-fact{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:#F0EDFF;color:#6B58AE;font-size:10px;font-weight:700;white-space:nowrap}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-place{display:inline-flex;align-items:center;gap:3px;min-width:0;color:#77849A;font-size:10px}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-place svg{flex:none;color:#6386C7}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-place > span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster{gap:6px;padding-top:7px;border-top:1px solid #E8EDF5;color:#6E7B91;font-size:10px}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-av{width:23px;height:23px;border:1px solid #E1E8F3;background:#EDF2FC;color:#4F6FAE;font-size:9px}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-name{color:#46546D;font-weight:650}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-stats{display:flex;align-items:center;gap:7px;color:#929DB0;font-size:9px}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-stats > span{display:inline-flex;align-items:center;gap:3px}
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-views,
+:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-applicants{color:#7D8AA2}
 @media(max-width:760px){
-  :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{padding:13px 13px 11px}
+  :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{padding:12px;gap:7px}
+  :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-head{grid-template-columns:34px minmax(0,1fr) 23px;gap:8px}
+  :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-icon{width:34px;height:34px}
 }
-
-
-/* ===== Job Card reference preview · Colorful only =====
-   Match the supplied Phsar reference: clean white/ice-blue cards,
-   compact title, red salary, quiet metadata. Dark is deliberately excluded. */
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{
-  gap:7px;
-  padding:13px 13px 11px;
-  border:1px solid #E2E9F7;
-  border-radius:13px;
-  background:linear-gradient(155deg,#FFFFFF 0%,#F7F9FF 100%);
-  box-shadow:0 3px 12px rgba(44,76,132,.075),inset 0 1px 0 #FFFFFF;
-  color:#24324D;
-  text-align:left;
-  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b::before{content:none}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:hover{
-  transform:translateY(-2px);
-  border-color:#C8D8F5;
-  box-shadow:0 8px 20px rgba(44,76,132,.12);
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-title{
-  color:#172B4D;
-  font-size:13.5px;
-  font-weight:750;
-  line-height:1.4;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-sum{
-  color:#65738C;
-  font-size:11px;
-  line-height:1.5;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-foot{
-  display:flex;
-  align-items:center;
-  justify-content:flex-start;
-  flex-wrap:wrap;
-  gap:6px 8px;
-  padding-top:1px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-sal{
-  padding:0;
-  border-radius:0;
-  background:transparent;
-  color:#E23B3B;
-  font-size:13px;
-  font-weight:800;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-fact{
-  padding:3px 7px;
-  border:1px solid #DCE8FF;
-  border-radius:999px;
-  background:#EEF4FF;
-  color:#3767B8;
-  font-size:10px;
-  font-weight:700;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-place{
-  display:flex;
-  align-items:center;
-  gap:3px;
-  min-width:0;
-  color:#7A879D;
-  font-size:10px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-place svg{color:#4779D1}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster{
-  gap:6px;
-  padding-top:7px;
-  border-top:1px solid #E8EDF6;
-  color:#66748C;
-  font-size:10px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-av{
-  width:23px;height:23px;
-  border:1px solid #E2E9F7;
-  background:#EDF3FF;
-  color:#4169B2;
-  font-size:9px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-name{
-  color:#42516B;
-  font-weight:650;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-stats{
-  gap:6px;
-  color:#929DB0;
-  font-size:9px;
-}
-:root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .jcb-views{color:#7D8BA4}
-@media(max-width:760px){
-  :root:not([data-theme="dark"]) body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{padding:12px}
-}
+/* Dark theme keeps the original title → summary → salary/location → poster layout. */
+:root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-head{display:contents}
+:root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-icon,
+:root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-company,
+:root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-open,
+:root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-tag{display:none}
+:root[data-theme="dark"] body :is(#productGrid.job-card-grid,.job-cards) .jcb-title-wrap{display:contents}
