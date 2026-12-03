@@ -11835,3 +11835,13 @@ html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface)
     box-shadow: 0 8px 20px rgba(47,72,125,.12);
   }
 }
+
+/* Keep the entrance motion separate from transform so hover lift can work. */
+@keyframes productCardEnter {
+  from { opacity: 0; translate: 0 16px; scale: .985; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+:root:not([data-theme="dark"]) body .cd,
+:root:not([data-theme="dark"]) body #productGrid.is-revalidating .cd.cd-enter {
+  animation-name: productCardEnter;
+}
