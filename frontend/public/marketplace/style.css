@@ -11767,7 +11767,42 @@ html body :is(.cd .cb h3,.cart-title,.saved-item-title,.viewed-info b,.jcb-title
    give it the theme colours so the light theme panel is not see-through. */
 html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface);--aurora-text:var(--theme-text);--aurora-heading:var(--theme-heading);--aurora-muted:var(--theme-muted);--aurora-border:var(--theme-border);--aurora-control:var(--theme-page)}
 
-/* Job cards: restore requested dark translucent background */
-html body :is(#homeJobsList,.job-similar-list).job-cards .job-card-b {
-    background: #07080321;
+/* Home latest jobs: clean name-card treatment, theme-aware in light and dark */
+html body #view-home #homeJobsList.job-cards .job-card-b{
+  gap:8px;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--theme-border);
+  border-radius:14px;
+  background:var(--theme-surface-raised);
+  color:var(--theme-text);
+  box-shadow:none;
+}
+html body #view-home #homeJobsList.job-cards .job-card-b .jcb-title{
+  color:var(--theme-heading);
+  font-size:13px;
+  font-weight:600;
+}
+html body #view-home #homeJobsList.job-cards .job-card-b .jcb-sum{
+  color:var(--theme-muted);
+  font-size:11.5px;
+}
+html body #view-home #homeJobsList.job-cards .job-card-b .jcb-sal{
+  color:var(--theme-product-price);
+  font-size:12.5px;
+  font-weight:600;
+}
+html body #view-home #homeJobsList.job-cards .job-card-b .jcb-poster{
+  padding-top:7px;
+  border-top:1px solid var(--theme-border);
+  font-size:11px;
+}
+html body #view-home #homeJobsList.job-cards .job-card-b:hover .jcb-title{
+  color:var(--theme-accent);
+}
+@media(max-width:760px){
+  html body #view-home #homeJobsList.job-cards .job-card-b{
+    padding:12px;
+    border-radius:14px;
+  }
 }
