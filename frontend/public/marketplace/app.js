@@ -3832,17 +3832,31 @@ function jobPostedLabel(value) {
   return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + two(d.getFullYear() % 100); // 12.10.26
 }
 function jobCardHtml(job, dataAttr = '') {
-  const avatar = job.poster?.avatar_url ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">' : esc(Array.from(job.poster?.display_name || job.company_name || '7')[0]);
-  const summary = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).filter(Boolean).join(' ');
+  const posterName = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
+  const companyName = job.company_name && job.company_name !== posterName ? job.company_name : '';
+  const avatar = job.poster?.avatar_url
+    ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">'
+    : esc(Array.from(posterName)[0] || '7');
+  const summary = String(job.short_description || job.description || '').split(/\\n/).map(line => line.trim()).filter(Boolean).join(' ');
   const place = cardLocation(job.location) || '';
+  const employment = JOB_EMPLOYMENT_LABELS[job.employment_type] || (job.category ? jobCategoryLabel(job.category) : '');
+  const applicantCount = job.applicant_count ?? job.applicants_count ?? job.application_count ?? job.applications_count;
+  const applicantStat = applicantCount != null
+    ? '<span class="jcb-applicants" title="អ្នកដាក់ពាក្យ">' + ic('users', 12) + '<span>' + Number(applicantCount).toLocaleString('en-US') + '</span></span>'
+    : '';
   return '<button type="button" class="job-card-b" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
-    + '<b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
+    + '<span class="jcb-head"><span class="jcb-icon">' + ic('briefcase', 19) + '</span>'
+    + '<span class="jcb-title-wrap"><b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
+    + (companyName ? '<span class="jcb-company" data-user-content>' + esc(companyName) + '</span>' : '') + '</span>'
+    + '<span class="jcb-open" aria-hidden="true">' + ic('chevronRight', 16) + '</span></span>'
+    + (employment ? '<span class="jcb-tag">' + esc(employment) + '</span>' : '')
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
-    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">រើស ' + Number(job.vacancies) + ' នាក់</span>' : '')
+    + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">' + ic('users', 12) + '<span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
-    + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span class="jcb-name" data-user-content>' + esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់') + '</span>'
+    + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span class="jcb-name" data-user-content>' + esc(posterName) + '</span>'
     + '<span class="jcb-stats">' + (job.created_at ? '<span title="ថ្ងៃប្រកាស">' + esc(jobPostedLabel(job.created_at)) + '</span>' : '')
+    + applicantStat
     + (job.view_count != null ? '<span class="jcb-views" title="អ្នកចូលមើល">' + ic('eye', 13) + '<span>' + Number(job.view_count || 0).toLocaleString('en-US') + '</span></span>' : '') + '</span></span>'
     + '</button>';
 }
