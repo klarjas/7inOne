@@ -1115,6 +1115,7 @@ body{color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer",sans-serif;l
 
 .cd .im{position:relative;aspect-ratio:1.2;background:var(--theme-page);color:var(--theme-muted);display:grid;place-items:center;overflow:hidden}
 .cd .im .cd-image-wrap{position:absolute;inset:0;display:block;overflow:hidden}
+.cd .im .cd-image-wrap,.cd .im .cd-image-wrap img{pointer-events:none}
 .cd .im .cd-image-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .2s ease,transform .35s ease}
 .cd .im .cd-main-wrap{display:block;opacity:1;visibility:visible;z-index:1}
 .cd:hover .im .cd-main-wrap{opacity:1;visibility:visible}
