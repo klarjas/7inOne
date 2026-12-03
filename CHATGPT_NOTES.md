@@ -26,7 +26,9 @@
 - The owner prefers clean, restrained interfaces: subtle surfaces, thin dividers, limited borders, moderate font weights, and no unnecessary heavy/solid color blocks.
 - Use the existing theme variables and support both `colorful` (light) and `dark` themes. Do not hard-code colors when theme tokens exist.
 - Phone and PC layouts both matter; phone should be intentionally designed, not merely a shrunken desktop layout.
-- Before editing repository UI code, provide a real code-based preview when practical. Prefer HTML/CSS/JS rendered as a working UI over AI-generated concept images.
+- Never generate or edit an image unless the owner directly asks for image creation or image editing. A request to design or preview a website UI is not permission to generate an image.
+- For UI design work, use a real code-based Live Preview built with HTML/CSS/JS and rendered as a working interface, not an AI-generated image or static image mockup.
+- Before editing repository UI code, provide the Live Preview when practical and obtain the owner's approval. Prefer using the real repository components, styles, and data; if unavailable, label it clearly as a prototype.
 - A preview must be clearly labeled as a prototype/sample if it does not use the real repository components or data. Do not imply that a prototype is already integrated into the site.
 - Match the owner's approved reference and feedback closely. If a preview misses the agreed direction, correct the preview before proposing implementation.
 - For the current Jobs card discussion: the intended direction is a compact, simple name-card style that fits the existing Phsar design; keep the existing content hierarchy and avoid oversized icons, loud colorful fills, and bulky cards. Do not treat a generic redesign as approved.
