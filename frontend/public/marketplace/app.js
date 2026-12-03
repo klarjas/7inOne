@@ -3831,51 +3831,28 @@ function jobPostedLabel(value) {
   const d = new Date(t), two = n => String(n).padStart(2, '0');
   return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + two(d.getFullYear() % 100); // 12.10.26
 }
-function jobCardCategoryIcon(job) {
-  const key = [job.category, job.subcategory, job.detail_type, job.title].filter(Boolean).join(' ').toLowerCase();
-  const rules = [
-    [/driver|driving|delivery|courier|transport|logistics|អ្នកបើកបរ|ដឹកជញ្ជូន|ដឹកឥវ៉ាន់/, 'truck'],
-    [/software|developer|programmer|web|mobile|it support|network|technolog|កម្មវិធី|បច្ចេកវិទ្យា/, 'code'],
-    [/engineer|mechanic|technician|electric|plumb|repair|ជាង|វិស្វករ|ជួសជុល/, 'wrench'],
-    [/teacher|tutor|education|training|គ្រូ|បង្រៀន|អប់រំ/, 'graduationCap'],
-    [/doctor|nurse|medical|health|clinic|ពេទ្យ|គិលានុបដ្ឋាក|សុខាភិបាល/, 'heartPulse'],
-    [/account|finance|bank|audit|គណនេយ្យ|ហិរញ្ញវត្ថុ/, 'calculator'],
-    [/sales|retail|shop|cashier|លក់|ហាង|បេឡា/, 'shoppingBag'],
-    [/security|guard|សន្តិសុខ|យាម/, 'shield'],
-    [/cook|chef|restaurant|hotel|food|ចុងភៅ|ភោជនីយដ្ឋាន|សណ្ឋាគារ/, 'utensils'],
-    [/factory|production|warehouse|រោងចក្រ|ឃ្លាំង|ផលិតកម្ម/, 'factory'],
-    [/customer|support|call.?center|service|សេវាកម្ម|អតិថិជន/, 'headset'],
-    [/design|graphic|creative|រចនា|គំនូរ/, 'palette'],
-    [/marketing|media|content|advertis|ទីផ្សារ|ផ្សព្វផ្សាយ/, 'megaphone'],
-    [/admin|office|secretary|hr|human resource|រដ្ឋបាល|ការិយាល័យ/, 'building2']
-  ];
-  return (rules.find(([pattern]) => pattern.test(key)) || [null, 'briefcase'])[1];
-}
 function jobCardHtml(job, dataAttr = '') {
   const posterName = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
-  const companyName = job.company_name || '';
   const avatar = job.poster?.avatar_url
     ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">'
     : esc(Array.from(posterName)[0] || '7');
   const summary = String(job.short_description || job.description || '').split(/\n/).map(line => line.trim()).filter(Boolean).join(' ');
   const place = cardLocation(job.location) || '';
-  const applicantCount = job.applicant_count ?? job.applicants_count ?? job.application_count ?? job.applications_count;
-  const applicantStat = applicantCount != null
-    ? '<span class="jcb-applicants" title="អ្នកដាក់ពាក្យ">' + ic('users', 12) + '<span>' + Number(applicantCount).toLocaleString('en-US') + '</span></span>'
+  const posted = job.created_at ? jobPostedLabel(job.created_at) : '';
+  const views = job.view_count != null
+    ? '<span class="jcb-views" title="អ្នកចូលមើល">' + ic('eye', 12) + '<span>' + Number(job.view_count || 0).toLocaleString('en-US') + ' views</span></span>'
     : '';
+  const meta = [posted ? '<span class="jcb-posted">' + esc(posted) + '</span>' : '', views].filter(Boolean).join('<span class="jcb-meta-dot">·</span>');
   return '<button type="button" class="job-card-b" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
-    + '<span class="jcb-head"><span class="jcb-icon">' + ic(jobCardCategoryIcon(job), 19) + '</span>'
+    + '<span class="jcb-head"><span class="jcb-av">' + avatar + '</span>'
     + '<span class="jcb-title-wrap"><b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
-    + (companyName ? '<span class="jcb-company" data-user-content>' + esc(companyName) + '</span>' : '') + '</span>'
+    + '<span class="jcb-byline"><span class="jcb-name" data-user-content>' + esc(posterName) + '</span>'
+    + (meta ? '<span class="jcb-stats">' + meta + '</span>' : '') + '</span></span>'
     + '<span class="jcb-open" aria-hidden="true">' + ic('chevronRight', 16) + '</span></span>'
     + (summary ? '<span class="jcb-sum" data-user-content>' + esc(summary) + '</span>' : '')
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
     + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក">' + ic('users', 12) + '<span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
-    + '<span class="jcb-poster"><span class="jcb-av">' + avatar + '</span><span class="jcb-name" data-user-content>' + esc(posterName) + '</span>'
-    + '<span class="jcb-stats">' + (job.created_at ? '<span title="ថ្ងៃប្រកាស">' + esc(jobPostedLabel(job.created_at)) + '</span>' : '')
-    + applicantStat
-    + (job.view_count != null ? '<span class="jcb-views" title="អ្នកចូលមើល">' + ic('eye', 13) + '<span>' + Number(job.view_count || 0).toLocaleString('en-US') + '</span></span>' : '') + '</span></span>'
     + '</button>';
 }
 function jobPosterAvatarHtml(job, cls = 'job-avatar') {
