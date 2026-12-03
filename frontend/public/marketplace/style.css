@@ -11607,7 +11607,7 @@ html body > header.hd .header-shortcuts [data-home-side="viewed"].hidden{display
    Title → 2-line summary → salary (left) · place (right) → poster photo + name.
    4 per row from 1200px, 3 / 2 below, one column on phones. */
 html body #view-category #productGrid.job-card-grid.job-card-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;padding:0;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible}
-html body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{display:flex;flex-direction:column;gap:7px;min-width:0;margin:0;padding:14px;border:0;border-radius:12px;background:var(--theme-surface);box-shadow:none;color:var(--theme-text);text-align:left;cursor:pointer}
+html body :is(#productGrid.job-card-grid,.job-cards) .job-card-b{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;padding:12px;border:0;border-radius:12px;background:var(--theme-surface);box-shadow:none;color:var(--theme-text);text-align:left;cursor:pointer}
 html body :is(#productGrid.job-card-grid,.job-cards) .jcb-title{overflow:hidden;color:var(--theme-accent);font-size:14.5px;font-weight:500;line-height:1.45;white-space:nowrap;text-overflow:ellipsis}
 html body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster{display:flex;align-items:center;gap:7px;min-width:0;color:var(--theme-muted);font-size:12px;font-weight:400}
 html body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster > span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -11626,7 +11626,7 @@ html body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:hover .jcb-titl
   html body :is(#productGrid.job-card-grid,.job-cards) .job-card-b:active{background:var(--theme-accent-soft)}
 }
 /* order: salary · place sits above the poster row, both pushed to the bottom of the card */
-html body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster{padding-top:8px;border-top:1px solid var(--theme-border)}
+html body :is(#productGrid.job-card-grid,.job-cards) .jcb-poster{padding-top:6px;border-top:1px solid var(--theme-border)}
 /* no empty height: each card is as tall as its own content */
 html body #view-category #productGrid.job-card-grid.job-card-grid{align-items:start}
 html body :is(#productGrid.job-card-grid,.job-cards) .jcb-name{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -11767,7 +11767,5 @@ html body :is(.cd .cb h3,.cart-title,.saved-item-title,.viewed-info b,.jcb-title
    give it the theme colours so the light theme panel is not see-through. */
 html[data-theme] body > .aurora-edit-overlay{--aurora-panel:var(--theme-surface);--aurora-text:var(--theme-text);--aurora-heading:var(--theme-heading);--aurora-muted:var(--theme-muted);--aurora-border:var(--theme-border);--aurora-control:var(--theme-page)}
 
-/* Job cards: restore requested dark translucent background */
-html body :is(#homeJobsList,.job-similar-list).job-cards .job-card-b {
-    background: #07080321;
-}
+/* Job cards inherit the active theme:
+   category cards use --theme-surface; home/similar cards use --theme-page above. */
