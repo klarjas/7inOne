@@ -9235,7 +9235,7 @@ async function loadHomeHighlights() {
   if (!best.children.length) best.innerHTML = skeleton;
   if (!deals.children.length) deals.innerHTML = skeleton;
   const shortText = (value, max = 72) => {
-    const clean = String(value || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
+    const clean = String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     return clean.length > max ? clean.slice(0, max).trimEnd() + '…' : clean;
   };
   const tile = item => {
@@ -9279,7 +9279,7 @@ async function loadHomeProperties() {
       const period = ({ daily: ' / ថ្ងៃ', monthly: ' / ខែ', yearly: ' / ឆ្នាំ' })[item.price_period || item.rent_period] || '';
       const price = amount != null && amount !== '' && Number(amount) > 0 ? money(amount) + period : 'ទាក់ទងសួរតម្លៃ';
       const img = item.image_url ? '<img src="' + esc(item.image_url) + '" alt="" loading="lazy">' : ic('home', 18);
-      const summary = String(item.short_description || item.description || item.summary || '').replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();
+      const summary = String(item.short_description || item.description || item.summary || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
       const details = [item.bedrooms ? item.bedrooms + ' បន្ទប់គេង' : '', item.bathrooms ? item.bathrooms + ' បន្ទប់ទឹក' : ''].filter(Boolean).join(' · ');
       const brief = (summary || details || cardLocation(item.location) || 'ព័ត៌មានលម្អិតអចលនទ្រព្យ').slice(0, 82);
       return '<button type="button" class="home-store-row home-prop-row" data-home-property="' + esc(item.id) + '"><span class="home-prop-img">' + img + '</span><span class="home-store-text"><b>' + esc(item.title || 'អចលនទ្រព្យ') + '</b><span class="home-prop-summary">' + esc(brief) + '</span><span class="home-prop-price">' + esc(price) + '</span><small>' + ic('pin', 11) + ' ' + esc(cardLocation(item.location) || 'កម្ពុជា') + (details ? ' · ' + esc(details) : '') + '</small></span></button>';
