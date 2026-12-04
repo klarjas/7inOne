@@ -7444,7 +7444,6 @@ async function submitNewListing(form, endpoint, kind) {
   if (submit) { submit.disabled = true; submit.textContent = 'កំពុងបង្ហោះ...'; }
   try {
     const result = await api(endpoint, { method: 'POST', body: data });
-    const createdListingId = String(result.data?.id || '');
     revokeListingAlbum(kind);
     clearPostingDraft(kind, form);
     form.reset();
@@ -7458,7 +7457,6 @@ async function submitNewListing(form, endpoint, kind) {
     document.querySelectorAll('[data-listing-type]').forEach((button) => button.classList.toggle('active', button.dataset.listingType === state.activeListingType));
     document.querySelectorAll('[data-property-type]').forEach((button) => button.classList.toggle('active', button.dataset.propertyType === 'all'));
     await loadProducts({ force: true });
-    if (createdListingId) await openMarketplaceListing(kind === 'job' ? 'job' : 'real_estate', createdListingId);
     toast(kind === 'job' ? 'បានបង្ហោះប្រកាសការងារជោគជ័យ!' : 'បានបង្ហោះអចលនទ្រព្យជោគជ័យ!');
   } catch (error) {
     toast(error.message || 'មិនអាចបង្ហោះប្រកាសបានទេ។', 'error');
@@ -10650,7 +10648,6 @@ function bindEvents() {
       $('productFormModal').dataset.postingDraftKey = '';
       closeModal('productFormModal');
       await Promise.all([renderSeller(), loadProducts()]);
-      await openProduct(productId);
       toast('បានរក្សាទុកទំនិញជោគជ័យ!');
     } catch (err) {
       toast(err.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
