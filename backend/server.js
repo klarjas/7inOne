@@ -363,16 +363,23 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
   const sendDocument = async sourceFile => {
     const result = await telegram('sendDocument', { method: 'POST', body: createForm(sourceFile, 'document') });
     const message = unwrapTelegramMessage(result);
-    const document = message?.document;
-    if (!document?.file_id || !message?.message_id) {
+    // Telegram may classify a WEBP image sent as a document as a sticker.
+    // Its sticker.file_id is still a valid Telegram file reference for getFile.
+    const media = message?.document?.file_id
+      ? { type: 'document', fileId: message.document.file_id }
+      : message?.sticker?.file_id
+        ? { type: 'sticker', fileId: message.sticker.file_id }
+        : null;
+    if (!media?.fileId || !message?.message_id) {
       console.error('Telegram sendDocument returned an unexpected success payload:', telegramResponseShape(result, message));
-      throw new Error('Telegram accepted the image as a document but did not return a file_id/message_id.');
+      throw new Error('Telegram accepted the image but did not return a supported file_id/message_id.');
     }
     return {
       messageId: String(message.message_id),
-      fileId: document.file_id,
+      fileId: media.fileId,
       mimeType: sourceFile.mimetype,
-      method: 'sendDocument'
+      method: 'sendDocument',
+      telegramMediaType: media.type
     };
   };
 
@@ -382,6 +389,17 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
     return await sendDocument(uploadFile);
   } catch (documentError) {
     let fallbackDocumentError = null;
+    // A timeout/network failure has an unknown outcome: Telegram may already
+    // have stored the file even though the response never reached this server.
+    // Do not resend through another endpoint or format, which could duplicate it.
+    if (/timed out|network failure|network error|fetch failed|ECONNRESET|ECONNREFUSED|EAI_AGAIN|UND_ERR_CONNECT_TIMEOUT|socket hang up/i.test(String(documentError?.message || ''))) {
+      console.error('Telegram document upload ended with an unknown network outcome; skipping fallback to avoid duplicate uploads:', {
+        message: documentError.message,
+        originalMimeType: file.mimetype,
+        originalSize: file.size
+      });
+      throw new Error(friendlyTelegramUploadError(documentError) + ' Telegram may already have received the image; check the storage channel before retrying.');
+    }
     if (uploadFile.convertedToWebp) {
       try {
         console.warn('Telegram rejected converted WEBP; retrying original image as a document:', {
