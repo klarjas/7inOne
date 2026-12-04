@@ -11996,3 +11996,24 @@ html body #view-home #homeJobsList .jcb-sum{display:block;overflow:hidden;white-
 /* Home jobs: keep long locations inside the card and truncate with an ellipsis. */
 html body #view-home #homeJobsList .jcb-place{flex:0 1 38%;max-width:38%;min-width:0;overflow:hidden}
 html body #view-home #homeJobsList .jcb-place > span{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* Posting-form drafts: a light, theme-aware discard action beside the form controls. */
+html[data-theme] .posting-draft-clear {
+  border: 0;
+  padding: 8px 6px;
+  color: var(--theme-muted);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+html[data-theme] .posting-draft-clear:hover {
+  color: var(--theme-accent);
+}
+html[data-theme] .posting-draft-clear:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+html[data-theme] .posting-draft-clear[hidden] {
+  display: none;
+}
