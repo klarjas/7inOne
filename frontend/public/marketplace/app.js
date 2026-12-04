@@ -2190,9 +2190,11 @@ function showView(name, options = {}) {
   if (name !== 'product') closeProductSheet();
   const leavingCategoryPage = name === 'home' && document.querySelector('.view.active')?.id === 'view-category';
   if (name === 'home') {
-    if (leavingCategoryPage) {
+    // A job-category page can be left open underneath a detail route.
+    // Clear that stale state whenever Home is shown, not only on Category -> Home.
+    if (leavingCategoryPage || state.jobsPage) {
       state.jobsPage = null;
-      $('view-category')?.classList.remove('is-jobs-page');
+      $('view-category')?.classList.remove('is-jobs-page', 'is-subcategory-page');
       setListingType('all');
     }
     // Also restore the Home layout when returning from a product/detail route.
