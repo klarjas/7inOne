@@ -310,35 +310,12 @@ async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
-  const createForm = (fieldName) => {
-    const form = new FormData();
-    form.append('chat_id', telegramStorageChatId());
-    form.append(fieldName, new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'image.jpg');
-    return form;
-  };
+  const form = new FormData();
+  form.append('chat_id', telegramStorageChatId());
+  form.append('document', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'image');
 
-  let result;
   try {
-    if (file.size > 10 * 1024 * 1024) {
-      result = await telegram('sendDocument', { method: 'POST', body: createForm('document') });
-      const document = result.document;
-      if (!document?.file_id || !result.message_id) throw new Error('Telegram accepted the image as a document but did not return a file_id/message_id.');
-      return { messageId: String(result.message_id), fileId: document.file_id, mimeType: file.mimetype, method: 'sendDocument' };
-    }
-    result = await telegram('sendPhoto', { method: 'POST', body: createForm('photo') });
-  } catch (photoError) {
-    console.error('Telegram sendPhoto upload error:', photoError);
-    const photoMessage = String(photoError?.message || photoError);
-    const invalidDimensions = /PHOTO_INVALID_DIMENSIONS|invalid photo dimensions|photo.*dimensions|dimensions.*photo|aspect ratio/i.test(photoMessage);
-    if (!invalidDimensions) throw new Error(friendlyTelegramUploadError(photoError));
-
-    try {
-      result = await telegram('sendDocument', { method: 'POST', body: createForm('document') });
-    } catch (documentError) {
-      console.error('Telegram sendDocument fallback upload error:', documentError);
-      throw new Error(friendlyTelegramUploadError(documentError));
-    }
-
+    const result = await telegram('sendDocument', { method: 'POST', body: form });
     const document = result.document;
     if (!document?.file_id || !result.message_id) {
       throw new Error('Telegram accepted the image as a document but did not return a file_id/message_id.');
@@ -349,11 +326,10 @@ async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
       mimeType: file.mimetype,
       method: 'sendDocument'
     };
+  } catch (error) {
+    console.error('Telegram sendDocument upload error:', error);
+    throw new Error(friendlyTelegramUploadError(error));
   }
-
-  const media = result.photo?.at(-1);
-  if (!media?.file_id || !result.message_id) throw new Error('Telegram accepted the image but did not return a file_id/message_id.');
-  return { messageId: String(result.message_id), fileId: media.file_id, mimeType: file.mimetype, method: 'sendPhoto' };
 }
 
 async function deleteTelegramMessage(messageId) {
