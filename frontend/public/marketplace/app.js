@@ -7131,9 +7131,10 @@ function postingDraftOwnerId() {
 function postingDraftEntityId(kind, form) {
   return kind === 'product' ? String(form?.querySelector('#editProductId')?.value || 'new') : 'new';
 }
-function postingDraftStorageKey(kind, form) {
+function postingDraftStorageKey(kind, form, entityIdOverride = null) {
+  const entityId = entityIdOverride == null ? postingDraftEntityId(kind, form) : String(entityIdOverride || 'new');
   return '7inone:posting-draft:v1:' + encodeURIComponent(postingDraftOwnerId()) + ':' +
-    kind + ':' + encodeURIComponent(postingDraftEntityId(kind, form));
+    kind + ':' + encodeURIComponent(entityId);
 }
 function postingDraftFieldEntries(form) {
   const counts = new Map();
@@ -7190,8 +7191,7 @@ function savePostingDraftNow(form, kind) {
   const imageCount = postingDraftImageCount(kind);
   const meaningful = fields.some(item =>
     String(item.value ?? '').trim() !== '' &&
-    item.key !== 'id:productCondition#0' &&
-    item.key !== 'id:productStock#0'
+    !['id:productCondition#0','id:productStock#0','name:price_period#0'].includes(item.key)
   ) || tags.length > 0 || imageCount > 0;
   try {
     if (!meaningful) localStorage.removeItem(key);
@@ -7214,9 +7214,6 @@ function schedulePostingDraftSave(form, kind) {
     postingDraftTimers.delete(key);
     savePostingDraftNow(form, kind);
   }, 220));
-}
-function findPostingDraftField(form, key) {
-  return postingDraftFieldEntries(form).find(entry => entry.key === key)?.element || null;
 }
 function setPostingDraftField(form, key, value, dispatchChange = false) {
   const entries = Array.from(form?.elements || []);
@@ -7329,7 +7326,7 @@ function bindPostingDraftPersistence() {
         mode: 'confirm',
         title: 'លុបសេចក្តីព្រាង',
         message: 'តើអ្នកប្រាកដថាចង់លុបសេចក្តីព្រាងនេះមែនទេ?',
-        confirmLabel: 'លុប',
+        confirmLabel: 'លុបសេចក្តីព្រាង',
         danger: true
       });
       if (!confirmed) return;
@@ -7468,7 +7465,7 @@ async function submitNewListing(form, endpoint, kind) {
 async function renderProductForm(product = null) {
   if (!isSellerAccount()) { openSellerModal(); return; }
   const form = $('productForm'), modal = $('productFormModal');
-  const draftKey = postingDraftStorageKey('product', form);
+  const draftKey = postingDraftStorageKey('product', form, product?.id || 'new');
   if (modal.dataset.postingDraftKey === draftKey) { openModal('productFormModal'); return; }
   modal.dataset.postingDraftKey = draftKey;
   revokeProductImagePreviews();
