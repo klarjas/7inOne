@@ -851,7 +851,7 @@ async function getCategoryImages({ includeStorage = false } = {}) {
 app.post('/api/admin/category-image', authenticate, requireAdmin, upload.single('file'), async (req, res) => {
   const category = clean(req.body?.category, 40);
   if (!CATEGORY_IMAGE_KEYS.includes(category)) return fail(res, 400, 'Unknown category.');
-  const invalid = imageUploadError(req.file, 3 * 1024 * 1024);
+  const invalid = imageUploadError(req.file, 10 * 1024 * 1024);
   if (invalid) return fail(res, 400, invalid);
   let uploaded = null;
   try {
