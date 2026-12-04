@@ -1270,7 +1270,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ដករូបចេញ": { 'zh-CN': "移除图片", en: "Remove picture" },
   "បានប្តូររូបប្រភេទ": { 'zh-CN': "分类图片已更新", en: "Category picture updated" },
   "បានដករូបចេញ": { 'zh-CN': "图片已移除", en: "Picture removed" },
-  "សូមប្រើ JPG / PNG / WEBP មិនលើស 3MB។": { 'zh-CN': "请使用不超过 3MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 3MB." },
+  "សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។": { 'zh-CN': "请使用不超过 3MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 3MB." },
   "មិនអាចប្តូររូបបានទេ។": { 'zh-CN': "无法更换图片。", en: "Could not change the picture." },
   "មិនអាចដករូបបានទេ។": { 'zh-CN': "无法移除图片。", en: "Could not remove the picture." },
   "ប្តូររូប banner": { 'zh-CN': "更换横幅图片", en: "Change banner" },
@@ -6682,7 +6682,7 @@ async function removeHeroImage(slot) {
 }
 async function uploadCategoryImage(category, file) {
   if (!file) return;
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 3MB។', 'error'); return; }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។', 'error'); return; }
   const form = new FormData();
   form.append('category', category);
   form.append('file', file);
