@@ -882,7 +882,7 @@ app.post('/api/admin/category-image', authenticate, requireAdmin, upload.single(
     if (readError) throw readError;
     const value = prior?.value && typeof prior.value === 'object' ? { ...prior.value } : {};
     const oldMessageId = clean(value[category]?.messageId, 40);
-    value[category] = { fileId: uploaded.fileId, messageId: uploaded.messageId, mimeType: req.file.mimetype };
+    value[category] = { fileId: uploaded.fileId, messageId: uploaded.messageId, mimeType: uploaded.mimeType };
     const { error } = await supabase.from('site_settings').upsert({ key: 'category_images', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
     if (error) throw error;
     if (oldMessageId && oldMessageId !== String(uploaded.messageId)) await deleteTelegramMessage(oldMessageId);
@@ -946,7 +946,7 @@ app.post('/api/admin/favicon', authenticate, requireAdmin, upload.single('file')
     uploaded=await uploadToTelegram(file);
     const {data:prior}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();
     const old=prior?.value||{},version=randomUUID();
-    const value={...old,faviconUrl:'/api/site/favicon?v='+encodeURIComponent(version),faviconFileId:uploaded.fileId,faviconMessageId:uploaded.messageId,faviconMimeType:file.mimetype,faviconVersion:version};
+    const value={...old,faviconUrl:'/api/site/favicon?v='+encodeURIComponent(version),faviconFileId:uploaded.fileId,faviconMessageId:uploaded.messageId,faviconMimeType:uploaded.mimeType,faviconVersion:version};
     const {error:saveError}=await supabase.from('site_settings').upsert({key:'site_branding',value,updated_at:new Date().toISOString()},{onConflict:'key'});
     if(saveError)throw saveError;
     const oldMessageId=clean(old.faviconMessageId,40);
@@ -982,7 +982,7 @@ app.post('/api/admin/hero-image', authenticate, requireAdmin, upload.single('fil
   let uploaded = null;
   try {
     uploaded = await uploadToTelegram(req.file);
-    await updateHeroSlot(slot, { fileId: uploaded.fileId, messageId: uploaded.messageId, mimeType: req.file.mimetype, url: mediaProxyUrl(uploaded.fileId) });
+    await updateHeroSlot(slot, { fileId: uploaded.fileId, messageId: uploaded.messageId, mimeType: uploaded.mimeType, url: mediaProxyUrl(uploaded.fileId) });
     res.set('Cache-Control', 'no-store');
     return res.status(201).json({ data: await getSiteBranding() });
   } catch (error) {
