@@ -1729,11 +1729,9 @@ app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{
   const images=[...(req.files?.images||[]),...(req.files?.image||[])].slice(0,10);
   for(const image of images){const problem=imageUploadError(image,8*1024*1024);if(problem)return fail(res,400,problem);}
   const uploaded=[];
-  let failureStage='telegram_upload';
   try{
     for(const image of images)uploaded.push(await uploadToTelegram(image));
     const primary=uploaded[0]||null;
-    failureStage='database_insert';
     const row={
       user_id:req.user.id,title,company_name:listingText(body.company_name,160),description:listingText(body.description,5000),
       short_description:listingText(body.short_description,300),category,subcategory:listingText(body.subcategory,100),
@@ -1775,9 +1773,11 @@ app.post('/api/real-estate', authenticate, upload.fields([{name:'images',maxCoun
   const images=[...(req.files?.images||[]),...(req.files?.image||[])].slice(0,10);
   for(const image of images){const problem=imageUploadError(image,8*1024*1024);if(problem)return fail(res,400,problem);}
   const uploaded=[];
+  let failureStage='telegram_upload';
   try{
     for(const image of images)uploaded.push(await uploadToTelegram(image));
     const primary=uploaded[0]||null;
+    failureStage='database_insert';
     const row={
       user_id:req.user.id,title,description:listingText(body.description,5000),short_description:listingText(body.short_description,300),
       category,subcategory:listingText(body.subcategory,120),detail_type:listingText(body.detail_type,120),
