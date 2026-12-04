@@ -141,6 +141,11 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។": { 'zh-CN': "原价必须高于售价。", en: "The original price must be higher than the selling price." },
   "មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។": { 'zh-CN': "无法保存原价。", en: "Could not save the original price." },
   "តម្លៃដើម មុនបញ្ចុះ ($)": { 'zh-CN': "原价（折扣前）($)", en: "Original price before discount ($)" },
+  "បានស្ដារសេចក្តីព្រាងដែលបានរក្សាទុក។": { 'zh-CN': "已恢复保存的草稿。", en: "Your saved draft has been restored." },
+  "រូបភាពដែលបានជ្រើសរើសមុន មិនអាចស្ដារឡើងវិញបានទេ។ សូមជ្រើសរើសម្ដងទៀត។": { 'zh-CN': "之前选择的图片无法恢复，请重新选择。", en: "Previously selected images couldn't be restored. Please select them again." },
+  "លុបសេចក្តីព្រាង": { 'zh-CN': "删除草稿", en: "Delete draft" },
+  "តើអ្នកប្រាកដថាចង់លុបសេចក្តីព្រាងនេះមែនទេ?": { 'zh-CN': "确定要删除此草稿吗？", en: "Are you sure you want to delete this draft?" },
+  "បានលុបសេចក្តីព្រាង។": { 'zh-CN': "草稿已删除。", en: "Draft deleted." },
   "ចំនួនបុគ្គលិក": { 'zh-CN': "招聘人数", en: "Positions" },
   "ថ្ងៃប្រកាស": { 'zh-CN': "发布日期", en: "Posted on" },
   "អ្នកចូលមើល": { 'zh-CN': "浏览量", en: "Views" },
@@ -4138,6 +4143,7 @@ function addProductFormTag(value) {
   if (tags.length >= PRODUCT_TAG_LIMIT) { toast('អាចដាក់ស្លាកបានអតិបរមា ១០។', 'warning'); return; }
   tags.push(tag);
   renderProductTagPicker();
+  if ($('productForm')) savePostingDraftNow($('productForm'), 'product');
 }
 
 function renderProductDetailMarkup(root, markup, options = {}) {
@@ -7111,21 +7117,285 @@ async function initCambodiaLocationPicker(root, legacyLocation = '', preset = nu
     toast(error.message || 'មិនអាចផ្ទុកទីតាំងកម្ពុជាបានទេ។', 'error');
   }
 }
+
+const POSTING_DRAFT_CONFIG = Object.freeze({
+  product: { formId: 'productForm', modalId: 'productFormModal' },
+  job: { formId: 'jobListingForm', modalId: 'jobFormModal' },
+  property: { formId: 'propertyListingForm', modalId: 'propertyFormModal' }
+});
+const postingDraftTimers = new Map();
+
+function postingDraftOwnerId() {
+  return String(state.session?.user?.id || state.me?.id || 'guest');
+}
+function postingDraftEntityId(kind, form) {
+  return kind === 'product' ? String(form?.querySelector('#editProductId')?.value || 'new') : 'new';
+}
+function postingDraftStorageKey(kind, form) {
+  return '7inone:posting-draft:v1:' + encodeURIComponent(postingDraftOwnerId()) + ':' +
+    kind + ':' + encodeURIComponent(postingDraftEntityId(kind, form));
+}
+function postingDraftFieldEntries(form) {
+  const counts = new Map();
+  return Array.from(form?.elements || []).flatMap(element => {
+    if (!element || element.disabled || element.type === 'file' ||
+        ['button', 'submit', 'reset'].includes(element.type) ||
+        element.hasAttribute?.('data-location-default') || element.type === 'hidden' ||
+        !('value' in element)) return [];
+    let base = '';
+    if (element.dataset?.locationLevel) base = 'location-level:' + element.dataset.locationLevel;
+    else if (element.dataset?.listingSpec) base = 'listing-spec:' + element.dataset.listingSpec;
+    else if (element.id) base = 'id:' + element.id;
+    else if (element.name) base = 'name:' + element.name;
+    if (!base || base === 'id:productImage' || base === 'id:editProductId' ||
+        base === 'id:productProvinceCode' || base === 'id:productDistrictCode' ||
+        base === 'id:productCommuneCode' || base === 'id:productVillageCode' ||
+        base === 'id:productLocation' || base === 'name:location' ||
+        /name:(province_code|district_code|commune_code|village_code)$/.test(base)) return [];
+    const occurrence = counts.get(base) || 0;
+    counts.set(base, occurrence + 1);
+    const key = base + '#' + occurrence;
+    const value = element.type === 'checkbox' || element.type === 'radio'
+      ? Boolean(element.checked) : String(element.value ?? '');
+    return [{ key, value }];
+  });
+}
+function readPostingDraft(kind, form) {
+  try {
+    const raw = localStorage.getItem(postingDraftStorageKey(kind, form));
+    if (!raw) return null;
+    const draft = JSON.parse(raw);
+    return draft && draft.version === 1 && Array.isArray(draft.fields) ? draft : null;
+  } catch (_) { return null; }
+}
+function postingDraftImageCount(kind) {
+  if (kind === 'product') return (state.selectedProductImages || []).filter(item => item?.kind === 'new').length;
+  const root = listingAlbumRoot(kind);
+  return root ? (listingImageAlbums.get(root) || []).length : 0;
+}
+function updatePostingDraftClearButton(form, kind) {
+  const button = form?.querySelector('[data-posting-draft-clear]');
+  const key = form?.closest('.modal')?.dataset.postingDraftKey || postingDraftStorageKey(kind, form);
+  if (button) {
+    try { button.hidden = !localStorage.getItem(key); }
+    catch (_) { button.hidden = true; }
+  }
+}
+function savePostingDraftNow(form, kind) {
+  if (!form || form.dataset.restoringPostingDraft === 'true') return;
+  const modal = form.closest('.modal');
+  const key = modal?.dataset.postingDraftKey || postingDraftStorageKey(kind, form);
+  const fields = postingDraftFieldEntries(form);
+  const tags = kind === 'product' ? (state.productFormTags || []).slice(0, PRODUCT_TAG_LIMIT) : [];
+  const imageCount = postingDraftImageCount(kind);
+  const meaningful = fields.some(item =>
+    String(item.value ?? '').trim() !== '' &&
+    item.key !== 'id:productCondition#0' &&
+    item.key !== 'id:productStock#0'
+  ) || tags.length > 0 || imageCount > 0;
+  try {
+    if (!meaningful) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify({
+      version: 1, kind, entityId: postingDraftEntityId(kind, form),
+      fields, tags, imageCount, savedAt: Date.now()
+    }));
+  } catch (error) {
+    console.warn('Could not save posting draft locally:', error?.message || error);
+  }
+  updatePostingDraftClearButton(form, kind);
+}
+function schedulePostingDraftSave(form, kind) {
+  if (!form || form.dataset.restoringPostingDraft === 'true') return;
+  const modal = form.closest('.modal');
+  const key = modal?.dataset.postingDraftKey || postingDraftStorageKey(kind, form);
+  const previous = postingDraftTimers.get(key);
+  if (previous) clearTimeout(previous);
+  postingDraftTimers.set(key, setTimeout(() => {
+    postingDraftTimers.delete(key);
+    savePostingDraftNow(form, kind);
+  }, 220));
+}
+function findPostingDraftField(form, key) {
+  return postingDraftFieldEntries(form).find(entry => entry.key === key)?.element || null;
+}
+function setPostingDraftField(form, key, value, dispatchChange = false) {
+  const entries = Array.from(form?.elements || []);
+  const counts = new Map();
+  let match = null;
+  for (const element of entries) {
+    if (!element || element.disabled || element.type === 'file' ||
+        ['button', 'submit', 'reset'].includes(element.type) ||
+        element.hasAttribute?.('data-location-default') || element.type === 'hidden' ||
+        !('value' in element)) continue;
+    let base = '';
+    if (element.dataset?.locationLevel) base = 'location-level:' + element.dataset.locationLevel;
+    else if (element.dataset?.listingSpec) base = 'listing-spec:' + element.dataset.listingSpec;
+    else if (element.id) base = 'id:' + element.id;
+    else if (element.name) base = 'name:' + element.name;
+    if (!base || base === 'id:productImage' || base === 'id:editProductId' ||
+        base === 'id:productProvinceCode' || base === 'id:productDistrictCode' ||
+        base === 'id:productCommuneCode' || base === 'id:productVillageCode' ||
+        base === 'id:productLocation' || base === 'name:location' ||
+        /name:(province_code|district_code|commune_code|village_code)$/.test(base)) continue;
+    const occurrence = counts.get(base) || 0;
+    counts.set(base, occurrence + 1);
+    if (base + '#' + occurrence === key) { match = element; break; }
+  }
+  if (!match) return;
+  if (match.type === 'checkbox' || match.type === 'radio') match.checked = Boolean(value);
+  else match.value = String(value ?? '');
+  if (dispatchChange) match.dispatchEvent(new Event('change', { bubbles: true }));
+}
+async function restorePostingDraft(form, kind, draft) {
+  if (!form || !draft) return false;
+  const values = new Map(draft.fields.map(item => [item.key, item.value]));
+  form.dataset.restoringPostingDraft = 'true';
+  try {
+    const categoryId = kind === 'product' ? 'productCategory' : kind === 'job' ? 'jobCategory' : 'propertyCategory';
+    setPostingDraftField(form, 'id:' + categoryId + '#0', values.get('id:' + categoryId + '#0') || '', true);
+    if (kind === 'product') {
+      setPostingDraftField(form, 'id:productSubcategory#0', values.get('id:productSubcategory#0') || '', true);
+      setPostingDraftField(form, 'id:productDetailType#0', values.get('id:productDetailType#0') || '', true);
+    }
+    for (const item of draft.fields) {
+      if (item.key.startsWith('location-level:') || item.key.startsWith('listing-spec:')) continue;
+      if (item.key === 'id:' + categoryId + '#0' ||
+          (kind === 'product' && ['id:productSubcategory#0','id:productDetailType#0'].includes(item.key))) continue;
+      setPostingDraftField(form, item.key, item.value);
+    }
+    for (const item of draft.fields) {
+      if (item.key.startsWith('listing-spec:')) setPostingDraftField(form, item.key, item.value);
+    }
+    for (const level of ['province','district','commune','village']) {
+      const select = form.querySelector('[data-location-level="' + level + '"]');
+      const savedValue = values.get('location-level:' + level + '#0');
+      if (select && savedValue) {
+        select.value = String(savedValue);
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+    if (kind === 'product') {
+      state.productFormTags = Array.isArray(draft.tags) ? draft.tags.slice(0, PRODUCT_TAG_LIMIT) : [];
+      renderProductTagPicker();
+      renderProductImageAlbum();
+      updateShortDescriptionCounter();
+      updateProductYoutubePreview();
+    }
+  } finally {
+    form.dataset.restoringPostingDraft = 'false';
+  }
+  return true;
+}
+function clearPostingDraft(kind, form) {
+  const target = form || $(POSTING_DRAFT_CONFIG[kind]?.formId);
+  if (!target) return;
+  const key = target.closest('.modal')?.dataset.postingDraftKey || postingDraftStorageKey(kind, target);
+  const timer = postingDraftTimers.get(key);
+  if (timer) clearTimeout(timer);
+  postingDraftTimers.delete(key);
+  try { localStorage.removeItem(key); } catch (_) {}
+  updatePostingDraftClearButton(target, kind);
+}
+function bindPostingDraftPersistence() {
+  Object.entries(POSTING_DRAFT_CONFIG).forEach(([kind, config]) => {
+    const form = $(config.formId);
+    if (!form || form.dataset.postingDraftBound === 'true') return;
+    form.dataset.postingDraftBound = 'true';
+    form.addEventListener('input', () => schedulePostingDraftSave(form, kind));
+    form.addEventListener('change', () => schedulePostingDraftSave(form, kind));
+    const footer = form.querySelector('.flex.justify-end');
+    if (footer && !footer.querySelector('[data-posting-draft-clear]')) {
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.className = 'posting-draft-clear';
+      clear.dataset.postingDraftClear = kind;
+      clear.textContent = 'លុបសេចក្តីព្រាង';
+      clear.hidden = true;
+      footer.insertBefore(clear, footer.firstChild);
+    }
+  });
+  if (!document.documentElement.dataset.postingDraftActionsBound) {
+    document.documentElement.dataset.postingDraftActionsBound = 'true';
+    document.addEventListener('click', async event => {
+      const button = event.target.closest('[data-posting-draft-clear]');
+      if (!button) return;
+      event.preventDefault();
+      const kind = button.dataset.postingDraftClear;
+      const config = POSTING_DRAFT_CONFIG[kind];
+      const form = config ? $(config.formId) : null;
+      const modal = config ? $(config.modalId) : null;
+      if (!form || !modal) return;
+      const confirmed = await appDialog({
+        mode: 'confirm',
+        title: 'លុបសេចក្តីព្រាង',
+        message: 'តើអ្នកប្រាកដថាចង់លុបសេចក្តីព្រាងនេះមែនទេ?',
+        confirmLabel: 'លុប',
+        danger: true
+      });
+      if (!confirmed) return;
+      clearPostingDraft(kind, form);
+      if (kind === 'product') {
+        revokeProductImagePreviews();
+        state.selectedProductImages = [];
+        state.productFormTags = [];
+      } else revokeListingAlbum(kind);
+      form.reset();
+      modal.dataset.postingDraftKey = '';
+      closeModal(config.modalId);
+      toast('បានលុបសេចក្តីព្រាង។');
+    });
+    const flushAll = () => Object.entries(POSTING_DRAFT_CONFIG).forEach(([kind, config]) => {
+      const form = $(config.formId);
+      if (form && form.closest('.modal')?.dataset.postingDraftKey) savePostingDraftNow(form, kind);
+    });
+    window.addEventListener('pagehide', flushAll);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushAll();
+    });
+  }
+}
+function showPostingDraftRestoreNotice(draft, kind) {
+  toast('បានស្ដារសេចក្តីព្រាងដែលបានរក្សាទុក។');
+  if (Number(draft.imageCount || 0) > postingDraftImageCount(kind)) {
+    toast('រូបភាពដែលបានជ្រើសរើសមុន មិនអាចស្ដារឡើងវិញបានទេ។ សូមជ្រើសរើសម្ដងទៀត។', 'warning');
+  }
+}
+
 function openListingTypeChooser() { openModal('listingTypeModal'); }
-function openJobListingForm() {
-  revokeListingAlbum('job');
-  $('jobListingForm').reset();
+async function openJobListingForm() {
+  const form = $('jobListingForm'), modal = $('jobFormModal');
+  const key = postingDraftStorageKey('job', form);
+  if (modal.dataset.postingDraftKey === key) { openModal('jobFormModal'); return; }
+  if (modal.dataset.postingDraftKey && modal.dataset.postingDraftKey !== key) revokeListingAlbum('job');
+  modal.dataset.postingDraftKey = key;
+  form.reset();
   fillTaxonomySelect($('jobCategory'), $('jobSubcategory'), $('jobDetailType'), LISTING_TAXONOMY.jobs);
-  void initCambodiaLocationPicker($('jobListingForm').querySelector('[data-location-picker]'));
   $('jobSpecificationFields').innerHTML = '';
+  await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'));
+  const draft = readPostingDraft('job', form);
+  if (draft) {
+    await restorePostingDraft(form, 'job', draft);
+    showPostingDraftRestoreNotice(draft, 'job');
+  }
+  updatePostingDraftClearButton(form, 'job');
   openModal('jobFormModal');
 }
-function openPropertyListingForm() {
-  revokeListingAlbum('property');
-  $('propertyListingForm').reset();
+async function openPropertyListingForm() {
+  const form = $('propertyListingForm'), modal = $('propertyFormModal');
+  const key = postingDraftStorageKey('property', form);
+  if (modal.dataset.postingDraftKey === key) { openModal('propertyFormModal'); return; }
+  if (modal.dataset.postingDraftKey && modal.dataset.postingDraftKey !== key) revokeListingAlbum('property');
+  modal.dataset.postingDraftKey = key;
+  form.reset();
   fillTaxonomySelect($('propertyCategory'), $('propertySubcategory'), $('propertyDetailType'), LISTING_TAXONOMY.properties);
-  void initCambodiaLocationPicker($('propertyListingForm').querySelector('[data-location-picker]'));
   $('propertySpecificationFields').innerHTML = '';
+  await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'));
+  const draft = readPostingDraft('property', form);
+  if (draft) {
+    await restorePostingDraft(form, 'property', draft);
+    showPostingDraftRestoreNotice(draft, 'property');
+  }
+  updatePostingDraftClearButton(form, 'property');
   openModal('propertyFormModal');
 }
 function collectListingSpecs(form, extraFields) {
@@ -7177,7 +7447,10 @@ async function submitNewListing(form, endpoint, kind) {
   try {
     const result = await api(endpoint, { method: 'POST', body: data });
     revokeListingAlbum(kind);
-    closeModal(kind === 'job' ? 'jobFormModal' : 'propertyFormModal');
+    clearPostingDraft(kind, form);
+    const successModalId = kind === 'job' ? 'jobFormModal' : 'propertyFormModal';
+    $(successModalId).dataset.postingDraftKey = '';
+    closeModal(successModalId);
     toast(kind === 'job' ? 'បានបង្ហោះប្រកាសការងារជោគជ័យ!' : 'បានបង្ហោះអចលនទ្រព្យជោគជ័យ!');
     state.activeListingType = kind === 'job' ? 'job' : 'real_estate';
     state.activeCategory = 'all'; state.activeSubcategory = 'all';
@@ -7192,8 +7465,12 @@ async function submitNewListing(form, endpoint, kind) {
   }
 }
 
-function renderProductForm(product = null) {
+async function renderProductForm(product = null) {
   if (!isSellerAccount()) { openSellerModal(); return; }
+  const form = $('productForm'), modal = $('productFormModal');
+  const draftKey = postingDraftStorageKey('product', form);
+  if (modal.dataset.postingDraftKey === draftKey) { openModal('productFormModal'); return; }
+  modal.dataset.postingDraftKey = draftKey;
   revokeProductImagePreviews();
   state.selectedProductImages = [];
   $('productForm').reset();
@@ -7235,10 +7512,17 @@ function renderProductForm(product = null) {
     if (sub) { if (![...$('productSubcategory').options].some(o => o.value === sub)) $('productSubcategory').insertAdjacentHTML('beforeend', '<option value="' + esc(sub) + '">' + esc(sub) + '</option>'); $('productSubcategory').value = sub; }
     renderProductTypeOptions($('productCategory').value, productTypeOf(product, sub));
   }
-  void initCambodiaLocationPicker($('productForm').querySelector('[data-location-picker]'), product?.location || '');
-  renderProductImageAlbum();
-  updateShortDescriptionCounter();
-  updateProductYoutubePreview();
+  await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'), product?.location || '');
+  const draft = readPostingDraft('product', form);
+  if (draft) {
+    await restorePostingDraft(form, 'product', draft);
+    showPostingDraftRestoreNotice(draft, 'product');
+  } else {
+    renderProductImageAlbum();
+    updateShortDescriptionCounter();
+    updateProductYoutubePreview();
+  }
+  updatePostingDraftClearButton(form, 'product');
   openModal('productFormModal');
 }
 
@@ -10051,7 +10335,7 @@ function bindEvents() {
   }));
   $('productCategory').addEventListener('change', () => { renderProductTaxonomy($('productCategory').value); renderProductTagPicker(); });
   $('productTagSuggest')?.addEventListener('click', e => { const b = e.target.closest('[data-tag-add]'); if (b) addProductFormTag(b.dataset.tagAdd); });
-  $('productTagChosen')?.addEventListener('click', e => { const b = e.target.closest('[data-tag-remove]'); if (b) { state.productFormTags.splice(Number(b.dataset.tagRemove), 1); renderProductTagPicker(); } });
+  $('productTagChosen')?.addEventListener('click', e => { const b = e.target.closest('[data-tag-remove]'); if (b) { state.productFormTags.splice(Number(b.dataset.tagRemove), 1); renderProductTagPicker(); savePostingDraftNow($('productForm'), 'product'); } });
   $('productTagInput')?.addEventListener('keydown', e => {
     if (e.isComposing) return;
     if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addProductFormTag(e.target.value); e.target.value = ''; }
@@ -10072,6 +10356,7 @@ function bindEvents() {
   bindListingImageAlbums();
   $('jobListingForm').addEventListener('submit', (event) => { event.preventDefault(); void submitNewListing(event.currentTarget, '/api/jobs', 'job'); });
   $('propertyListingForm').addEventListener('submit', (event) => { event.preventDefault(); void submitNewListing(event.currentTarget, '/api/real-estate', 'property'); });
+  bindPostingDraftPersistence();
   applySiteTheme(document.documentElement.dataset.theme, false);
   $('themeToggleBtn')?.addEventListener('click', () => {
     const nextTheme = document.documentElement.dataset.theme === 'colorful' ? 'dark' : 'colorful';
@@ -10352,6 +10637,8 @@ function bindEvents() {
         console.warn('Product taxonomy details were not saved:', detailsError.message);
       }
       revokeProductImagePreviews();
+      clearPostingDraft('product', $('productForm'));
+      $('productFormModal').dataset.postingDraftKey = '';
       closeModal('productFormModal');
       toast('បានរក្សាទុកទំនិញជោគជ័យ!');
       await Promise.all([renderSeller(), loadProducts()]);
@@ -10464,12 +10751,24 @@ function bindEvents() {
   });
 
   // Modals & Lightbox Close
-  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
-  document.querySelectorAll('.modal').forEach((m) => m.addEventListener('mousedown', (e) => { if (e.target === m) closeModal(m.id); }));
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
+    const kind = Object.keys(POSTING_DRAFT_CONFIG).find(key => POSTING_DRAFT_CONFIG[key].modalId === b.dataset.close);
+    if (kind) savePostingDraftNow($(POSTING_DRAFT_CONFIG[kind].formId), kind);
+    closeModal(b.dataset.close);
+  }));
+  document.querySelectorAll('.modal').forEach((m) => m.addEventListener('mousedown', (e) => {
+    if (e.target !== m) return;
+    if (Object.values(POSTING_DRAFT_CONFIG).some(config => config.modalId === m.id)) return;
+    closeModal(m.id);
+  }));
   $('productLightboxClose')?.addEventListener('click', closeProductLightbox);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      document.querySelectorAll('.modal.open').forEach((m) => closeModal(m.id));
+      document.querySelectorAll('.modal.open').forEach((m) => {
+        const kind = Object.keys(POSTING_DRAFT_CONFIG).find(key => POSTING_DRAFT_CONFIG[key].modalId === m.id);
+        if (kind) savePostingDraftNow($(POSTING_DRAFT_CONFIG[kind].formId), kind);
+        closeModal(m.id);
+      });
       closeDropdowns();
       if (state.productLightboxOpen) closeProductLightbox();
       document.querySelector('.seller-chat-image-preview')?.remove();
