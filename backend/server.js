@@ -3591,7 +3591,7 @@ app.post('/api/vendors/:id/reviews', authenticate, upload.array('images', 5), as
   // Upload photos before saving so a review is never left half-done.
   const uploaded = [];
   try {
-    for (const file of files) uploaded.push(await uploadToTelegram(file, 10 * 1024 * 1024));
+    for (const file of files) uploaded.push(await uploadToTelegram(file, 20 * 1024 * 1024));
   } catch (uploadError) {
     return fail(res, 502, 'មិនអាចផ្ទុករូបភាពបានទេ។ សូមព្យាយាមម្តងទៀត។');
   }
