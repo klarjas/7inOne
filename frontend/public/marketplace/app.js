@@ -214,7 +214,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មុខងារនេះសម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ។": { 'zh-CN': "此功能仅限管理员使用。", en: "This feature is for Admins only." },
   "មិនអាចចម្លងលេខសម្គាល់ទំនិញបានទេ។": { 'zh-CN': "无法复制商品 ID。", en: "Could not copy Product ID." },
   "សូមជ្រើសរើសរូបភាព Story។": { 'zh-CN': "请选择动态图片。", en: "Please select a Story image." },
-  "សូមប្រើរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 20MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG、PNG 或 WEBP 图片。", en: "Use a JPG, PNG, or WEBP image no larger than 8MB." },
+  "សូមប្រើរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 20MB។": { 'zh-CN': "请使用不超过 20MB 的 JPG、PNG 或 WEBP 图片。", en: "Use a JPG, PNG, or WEBP image no larger than 20MB." },
   "បានផុស Story ជោគជ័យ! Story នឹងបាត់ក្រោយ 24 ម៉ោង។": { 'zh-CN': "动态发布成功！动态将在 24 小时后消失。", en: "Story posted successfully! It will disappear after 24 hours." },
   "សូមជ្រើសរើសរូបភាពជាមុនសិន។": { 'zh-CN': "请先选择图片。", en: "Please select an image first." },
   "បានផុសរូបភាពជោគជ័យ!": { 'zh-CN': "图片发布成功！", en: "Image posted successfully!" },
@@ -233,7 +233,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ហាងរបស់អ្នកបានផ្ទៀងផ្ទាត់រួចហើយ។": { 'zh-CN': "您的店铺已通过验证。", en: "Your shop is already verified." },
   "ហាងនេះត្រូវបានបិទដោយអ្នកគ្រប់គ្រង។": { 'zh-CN': "该店铺已被管理员停用。", en: "This shop has been disabled by Admin." },
   "សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។": { 'zh-CN': "仅支持 JPG、PNG 或 WEBP 格式。", en: "Only JPG, PNG, or WEBP files are allowed." },
-  "រូបភាពនីមួយៗមិនអាចធំជាង 20MB បានទេ។": { 'zh-CN': "每张图片不能超过 8MB。", en: "Each image must be no larger than 8MB." },
+  "រូបភាពនីមួយៗមិនអាចធំជាង 20MB បានទេ។": { 'zh-CN': "每张图片不能超过 20MB。", en: "Each image must be no larger than 20MB." },
   "អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។": { 'zh-CN': "最多可上传 10 张图片。", en: "You can upload up to 10 images." },
   "បានដកទីតាំងលំនាំដើមចេញ។": { 'zh-CN': "默认位置已移除。", en: "Default location removed." },
   "សូមជ្រើសរើសទីតាំងដល់កម្រិតភូមិជាមុនសិន។": { 'zh-CN': "请先选择到村级的位置。", en: "Please select a location down to the village level first." },
@@ -331,7 +331,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អត្ថប្រយោជន៍ (បំបែកដោយក្បៀស)": { 'zh-CN': "福利（用逗号分隔）", en: "Benefits (comma-separated)" },
   "មិនទាន់មានរូបភាព": { 'zh-CN': "暂无图片", en: "No images yet" },
   "រក្សារូបនេះ": { 'zh-CN': "保留此图片", en: "Keep this image" },
-  "ជ្រើសរើសរូបថ្មី (JPG / PNG / WEBP · 8MB)": { 'zh-CN': "选择新图片（JPG / PNG / WEBP · 8MB）", en: "Choose new image (JPG / PNG / WEBP · 8MB)" },
+  "ជ្រើសរើសរូបថ្មី (JPG / PNG / WEBP · 20MB)": { 'zh-CN': "选择新图片（JPG / PNG / WEBP · 20MB）", en: "Choose new image (JPG / PNG / WEBP · 20MB)" },
   "ប្រចាំថ្ងៃ": { 'zh-CN': "每日", en: "Daily" },
   "ប្រចាំឆ្នាំ": { 'zh-CN': "每年", en: "Yearly" },
   "ប្រភេទអចលនទ្រព្យលម្អិត": { 'zh-CN': "详细房产类型", en: "Detailed property type" },
@@ -736,7 +736,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ពិពណ៌នាអំពីតួនាទី ភារកិច្ច និងលក្ខខណ្ឌ...": { 'zh-CN': "描述职位、职责和要求...", en: "Describe the role, responsibilities and requirements..." },
   "ជំនាញដែលត្រូវការ (បំបែកដោយសញ្ញាក្បៀស)": { 'zh-CN': "所需技能（用逗号分隔）", en: "Required skills (comma-separated)" },
   "អត្ថប្រយោជន៍ (បំបែកដោយសញ្ញាក្បៀស)": { 'zh-CN': "福利待遇（用逗号分隔）", en: "Benefits (comma-separated)" },
-  "រូបភាពការងារ / រូបសញ្ញា (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 8MB/រូប)": { 'zh-CN': "职位图片 / Logo（JPG/PNG/WEBP · 最多 10 张 · 每张 8MB）", en: "Job images / Logo (JPG/PNG/WEBP · up to 10 · 8MB each)" },
+  "រូបភាពការងារ / រូបសញ្ញា (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 20MB/រូប)": { 'zh-CN': "职位图片 / Logo（JPG/PNG/WEBP · 最多 10 张 · 每张 20MB）", en: "Job images / Logo (JPG/PNG/WEBP · up to 10 · 20MB each)" },
   "ជ្រើសរើសរូបភាពច្រើន": { 'zh-CN': "选择多张图片", en: "Select multiple images" },
   "0 / ១០ រូបបានជ្រើសរើស": { 'zh-CN': "已选择 0 / 10 张图片", en: "0 / 10 images selected" },
   "មិនទាន់មានរូបភាពទេ": { 'zh-CN': "暂无图片", en: "No images yet" },
@@ -758,7 +758,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ភ្ជាប់វីដេអូណែនាំអចលនទ្រព្យ (16:9)": { 'zh-CN': "添加房产介绍视频 (16:9)", en: "Attach a property introduction video (16:9)" },
   "ការពិពណ៌នាលម្អិត *": { 'zh-CN': "详细描述 *", en: "Detailed description *" },
   "ពិពណ៌នាព័ត៌មានលម្អិត...": { 'zh-CN': "填写详细信息...", en: "Describe the details..." },
-  "រូបភាពអចលនទ្រព្យ (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 8MB/រូប)": { 'zh-CN': "房产图片（JPG/PNG/WEBP · 最多 10 张 · 每张 8MB）", en: "Property images (JPG/PNG/WEBP · up to 10 · 8MB each)" },
+  "រូបភាពអចលនទ្រព្យ (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 20MB/រូប)": { 'zh-CN': "房产图片（JPG/PNG/WEBP · 最多 10 张 · 每张 20MB）", en: "Property images (JPG/PNG/WEBP · up to 10 · 20MB each)" },
   "ស្នើសុំតម្លៃរបស់អ្នក": { 'zh-CN': "提交您的报价", en: "Make your offer" },
   "តម្លៃដែលអ្នកចង់ទិញ (USD)": { 'zh-CN': "您的购买报价 (USD)", en: "Your offer price (USD)" },
   "សារជូនអ្នកលក់": { 'zh-CN': "给卖家的留言", en: "Message to seller" },
@@ -934,7 +934,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "7INONE ACCOUNT": { km: "គណនី 7INONE", en: "7INONE ACCOUNT", 'zh-CN': "7INONE 账户" },
   "បន្តជាមួយ Google": { km: "បន្តជាមួយ Google", en: "Continue with Google", 'zh-CN': "使用 Google 继续" },
   "ឬ ប្រើអ៊ីមែល / លេខទូរស័ព្ទ": { km: "ឬប្រើអ៊ីមែល / លេខទូរស័ព្ទ", en: "Or use email / phone number", 'zh-CN': "或使用电子邮箱 / 手机号码" },
-  "JPG, PNG ឬ WEBP · ទំហំអតិបរមា 8MB": { km: "JPG, PNG ឬ WEBP · ទំហំអតិបរមា 8MB", en: "JPG, PNG, or WEBP · Maximum size 8MB", 'zh-CN': "JPG、PNG 或 WEBP · 最大 8MB" },
+  "JPG, PNG ឬ WEBP · ទំហំអតិបរមា 20MB": { km: "JPG, PNG ឬ WEBP · ទំហំអតិបរមា 20MB", en: "JPG, PNG, or WEBP · Maximum size 20MB", 'zh-CN': "JPG、PNG 或 WEBP · 最大 20MB" },
   "ប្រភព៖ DataEF / MLMUPC · Cambodia Geographical List 2025 · មិនត្រូវការលេខផ្ទះ/ផ្លូវ": { km: "ប្រភព៖ DataEF / MLMUPC · បញ្ជីភូមិសាស្ត្រកម្ពុជាឆ្នាំ ២០២៥ · មិនត្រូវការលេខផ្ទះ/ផ្លូវ", en: "Source: DataEF / MLMUPC · Cambodia Geographical List 2025 · House/street number not required", 'zh-CN': "来源：DataEF / MLMUPC · 2025 柬埔寨地理列表 · 无需填写门牌号或街道" },
   "0/140 · 1/3 ជួរ": { km: "0/140 · ជួរទី 1 ក្នុងចំណោម 3", en: "0/140 · Row 1 of 3", 'zh-CN': "0/140 · 第 1/3 行" },
   "JOB LISTING": { km: "ប្រកាសការងារ", en: "JOB LISTING", 'zh-CN': "招聘信息" },
@@ -1275,7 +1275,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចដករូបបានទេ។": { 'zh-CN': "无法移除图片。", en: "Could not remove the picture." },
   "ប្តូររូប banner": { 'zh-CN': "更换横幅图片", en: "Change banner" },
   "បានប្តូររូប banner": { 'zh-CN': "横幅已更新", en: "Banner updated" },
-  "សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 8MB." },
+  "សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។": { 'zh-CN': "请使用不超过 20MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 20MB." },
   "ព័ត៌មានអចលនទ្រព្យ": { 'zh-CN': "房产信息", en: "Property details" },
   "អចលនទ្រព្យស្រដៀងគ្នា": { 'zh-CN': "类似房产", en: "Similar properties" },
   "ប្រាក់ខែ": { 'zh-CN': "薪资", en: "Salary" },
@@ -6238,7 +6238,7 @@ function renderMyPostFullEditForm(post) {
       ${isJob ? '' : `      <div class="grid gap-2">
         <span class="label">រូបភាពបច្ចុប្បន្ន · ដោះធីករូបដែលចង់លុប</span>
         <div class="my-post-image-grid">${imageMarkup || '<span class="text-[10px] text-slate-400">មិនទាន់មានរូបភាព</span>'}</div>
-        <label><span class="label">បន្ថែមរូបភាព (JPG / PNG / WEBP · 8MB/រូប · អតិបរមា ១០ រូបសរុប)</span><input class="field mt-1" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <label><span class="label">បន្ថែមរូបភាព (JPG / PNG / WEBP · 20MB/រូប · អតិបរមា ១០ រូបសរុប)</span><input class="field mt-1" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple></label>
       </div>`}
       <div class="flex justify-end gap-2"><button type="button" data-my-post-action="cancel" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-bold">បោះបង់</button><button type="submit" class="brand-gradient rounded-full px-4 py-2 text-[10px] font-bold text-white">រក្សាទុកព័ត៌មានទាំងអស់</button></div>
     </form>`;
@@ -6272,7 +6272,7 @@ function renderMyPostLegacyRealEstateEditForm(post) {
       <div class="grid gap-2">
         <span class="label">រូបភាពបច្ចុប្បន្ន · ដោះធីកដើម្បីលុប</span>
         <div class="my-post-image-grid">${image ? `<label class="my-post-image-choice"><img src="${esc(image.image_url)}" alt="រូបភាពបច្ចុប្បន្ន"><span><input type="checkbox" data-keep-listing-image value="${esc(image.key)}" checked> រក្សារូបនេះ</span></label>` : '<span class="text-[10px] text-slate-400">មិនទាន់មានរូបភាព</span>'}</div>
-        <label><span class="label">ជ្រើសរើសរូបថ្មី (JPG / PNG / WEBP · 8MB)</span><input class="field mt-1" type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
+        <label><span class="label">ជ្រើសរើសរូបថ្មី (JPG / PNG / WEBP · 20MB)</span><input class="field mt-1" type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>
       </div>
       <div class="flex justify-end gap-2"><button type="button" data-my-post-action="cancel" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-bold">បោះបង់</button><button type="submit" class="brand-gradient rounded-full px-4 py-2 text-[10px] font-bold text-white">រក្សាទុកព័ត៌មានទាំងអស់</button></div>
     </form>`;
