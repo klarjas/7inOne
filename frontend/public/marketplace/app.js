@@ -4143,7 +4143,7 @@ function addProductFormTag(value) {
   if (tags.length >= PRODUCT_TAG_LIMIT) { toast('អាចដាក់ស្លាកបានអតិបរមា ១០។', 'warning'); return; }
   tags.push(tag);
   renderProductTagPicker();
-  if ($('productForm')) savePostingDraftNow($('productForm'), 'product');
+  if ($('productForm')) schedulePostingDraftSave($('productForm'), 'product');
 }
 
 function renderProductDetailMarkup(root, markup, options = {}) {
@@ -7189,10 +7189,11 @@ function savePostingDraftNow(form, kind) {
   const fields = postingDraftFieldEntries(form);
   const tags = kind === 'product' ? (state.productFormTags || []).slice(0, PRODUCT_TAG_LIMIT) : [];
   const imageCount = postingDraftImageCount(kind);
-  const meaningful = fields.some(item =>
-    String(item.value ?? '').trim() !== '' &&
-    !['id:productCondition#0','id:productStock#0','name:price_period#0'].includes(item.key)
-  ) || tags.length > 0 || imageCount > 0;
+  const meaningful = fields.some(item => {
+    if (typeof item.value === 'boolean') return item.value;
+    return String(item.value ?? '').trim() !== '' &&
+      !['id:productCondition#0','id:productStock#0','name:price_period#0'].includes(item.key);
+  }) || tags.length > 0 || imageCount > 0;
   try {
     if (!meaningful) localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify({
