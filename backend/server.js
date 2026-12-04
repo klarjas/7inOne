@@ -308,7 +308,10 @@ function friendlyTelegramUploadError(error) {
 
 async function prepareTelegramImage(file) {
   const originalName = String(file.originalname || 'image').replace(/\.[^.]*$/, '') || 'image';
-  if (file.mimetype === 'image/webp') {
+  const isWebp = file.buffer.length >= 12 &&
+    file.buffer.toString('ascii', 0, 4) === 'RIFF' &&
+    file.buffer.toString('ascii', 8, 12) === 'WEBP';
+  if (isWebp) {
     return { ...file, mimetype: 'image/webp', originalname: originalName + '.webp', convertedToWebp: false };
   }
 
