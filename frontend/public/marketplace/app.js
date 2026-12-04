@@ -2167,10 +2167,13 @@ function restoreCategoryLayoutToHome() {
   const layout=mount?.querySelector('.home-layout-shell');
   const anchor=$('homeCategoryReturnPoint');
   if(root && layout && anchor?.parentElement){ anchor.after(root); root.after(layout); root.hidden=true; }
+  document.querySelector('.home-top-sections')?.classList.remove('is-category-hidden');
+  document.querySelector('.home-layout-shell')?.classList.remove('is-category-results');
   state.activeCategory='all'; state.activeSubcategory='all';
 }
 
 function showView(name, options = {}) {
+  const previousView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
   if (name !== 'product') closeProductSheet();
   const leavingCategoryPage = name === 'home' && document.querySelector('.view.active')?.id === 'view-category';
   if (leavingCategoryPage) {
@@ -2206,6 +2209,9 @@ function showView(name, options = {}) {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
   document.documentElement.dataset.initialView = name;
+  if (name === 'home' && previousView !== 'home') {
+    void Promise.all([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]);
+  }
   const routeHash = name === 'category'
     ? (state.jobsPage ? jobsRoute() : categoryRoute(state.activeCategory, state.activeSubcategory))
     : name === 'product'
@@ -3516,10 +3522,10 @@ async function loadProducts(options = {}) {
     return;
   }
   state.productsWantedKey = cacheKey;
-  // Ignore duplicate route-triggered calls while the same listing request is pending.
-  if (state.productsPendingCacheKey === cacheKey) return;
+  // A forced refresh must replace an in-flight request for the same filters too.
+  if (!options.force && state.productsPendingCacheKey === cacheKey) return;
 
-  // Stop an older listing request as soon as a newer filter or route replaces it.
+  // Stop an older listing request as soon as a newer filter, forced refresh or route replaces it.
   state.productsAbortController?.abort();
   const controller = new AbortController();
   state.productsAbortController = controller;
@@ -7452,11 +7458,13 @@ async function submitNewListing(form, endpoint, kind) {
     $(successModalId).dataset.postingDraftKey = '';
     closeModal(successModalId);
     state.activeListingType = kind === 'job' ? 'job' : 'real_estate';
+    state.productsCacheByKey?.clear();
     state.activeCategory = 'all'; state.activeSubcategory = 'all';
     updateMarketplaceCategoryHeading();
     document.querySelectorAll('[data-listing-type]').forEach((button) => button.classList.toggle('active', button.dataset.listingType === state.activeListingType));
     document.querySelectorAll('[data-property-type]').forEach((button) => button.classList.toggle('active', button.dataset.propertyType === 'all'));
     await loadProducts({ force: true });
+    await Promise.all([loadHomeJobs(), loadHomeProperties()]);
     toast(kind === 'job' ? 'បានបង្ហោះប្រកាសការងារជោគជ័យ!' : 'បានបង្ហោះអចលនទ្រព្យជោគជ័យ!');
   } catch (error) {
     toast(error.message || 'មិនអាចបង្ហោះប្រកាសបានទេ។', 'error');
@@ -9472,17 +9480,24 @@ function jobSalaryLabel(item) {
   if (min && max && min !== max) return '$' + min.toLocaleString('en') + ' - $' + max.toLocaleString('en') + period;
   return '$' + (max || min).toLocaleString('en') + period;
 }
+let homeJobsRequestId = 0;
+let homePropertiesRequestId = 0;
+let homeHighlightsRequestId = 0;
+
 async function loadHomeJobs() {
+  const requestId = ++homeJobsRequestId;
   const list = $('homeJobsList');
   if (!list) return;
   if (!list.children.length) list.innerHTML = Array.from({ length: 4 }, () => '<div class="home-job-row is-loading"><span class="skeleton home-job-logo"></span><span class="home-job-text"><span class="skeleton" style="width:70%;height:10px"></span><span class="skeleton" style="width:45%;height:8px"></span></span></div>').join('');
   try {
     const res = await api('/api/marketplace/listings?type=job&limit=6');
+    if (requestId !== homeJobsRequestId) return;
     const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 6);
     list.innerHTML = jobs.length ? jobs.map(job => {
       return jobStdRowHtml(job, 'data-home-job="' + esc(job.id) + '"');
     }).join('') : '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>';
   } catch (error) {
+    if (requestId !== homeJobsRequestId) return;
     console.warn('Could not load home jobs:', error.message);
     list.innerHTML = '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>';
   }
@@ -9512,6 +9527,7 @@ function enableDragScroll(root) {
 document.querySelectorAll('[data-drag-scroll]').forEach(enableDragScroll);
 
 async function loadHomeHighlights() {
+  const requestId = ++homeHighlightsRequestId;
   const deals = $('homeDeals');
   if (!deals) return;
   const best = $('homeBestSellers') || document.createElement('div'); // «លក់ដាច់» block removed from home
@@ -9540,10 +9556,12 @@ async function loadHomeHighlights() {
   const empty = text => '<p class="home-hl-empty">' + text + '</p>';
   try {
     const res = await api('/api/products/highlights');
+    if (requestId !== homeHighlightsRequestId) return;
     const bestItems = (res.data?.best_sellers || []).slice(0, 4), dealItems = (res.data?.deals || []).slice(0, 4);
     best.innerHTML = bestItems.length ? bestItems.map(tile).join('') : empty('មិនទាន់មានទំនិញទេ');
     deals.innerHTML = dealItems.length ? dealItems.map(tile).join('') : empty('មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ');
   } catch (error) {
+    if (requestId !== homeHighlightsRequestId) return;
     console.warn('Could not load home highlights:', error.message);
     best.innerHTML = empty('មិនទាន់មានទំនិញទេ');
     deals.innerHTML = empty('មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ');
@@ -9552,11 +9570,13 @@ async function loadHomeHighlights() {
 
 // Home: newest rooms for rent / real estate (two per row), shown under the jobs block.
 async function loadHomeProperties() {
+  const requestId = ++homePropertiesRequestId;
   const list = $('homePropertyList');
   if (!list) return;
   if (!list.children.length) list.innerHTML = Array.from({ length: 6 }, () => '<div class="home-store-row is-loading"><span class="skeleton home-prop-img"></span><span class="home-store-text"><span class="skeleton" style="width:70%;height:10px"></span><span class="skeleton" style="width:40%;height:8px"></span></span></div>').join('');
   try {
     const res = await api('/api/marketplace/listings?type=real_estate&limit=6');
+    if (requestId !== homePropertiesRequestId) return;
     const items = (res.data || []).filter(item => item.listing_type === 'real_estate').slice(0, 6);
     list.innerHTML = items.length ? items.map(item => {
       const amount = item.price ?? item.rent_amount ?? item.price_label;
@@ -9569,6 +9589,7 @@ async function loadHomeProperties() {
       return '<button type="button" class="home-store-row home-prop-row" data-home-property="' + esc(item.id) + '"><span class="home-prop-img">' + img + '</span><span class="home-store-text"><b>' + esc(item.title || 'អចលនទ្រព្យ') + '</b><span class="home-prop-summary">' + esc(brief) + '</span><span class="home-prop-price">' + esc(price) + '</span><small>' + ic('pin', 11) + ' ' + esc(cardLocation(item.location) || 'កម្ពុជា') + (details ? ' · ' + esc(details) : '') + '</small></span></button>';
     }).join('') : '<div class="home-jobs-empty">' + ic('home', 22) + '<span>មិនទាន់មានអចលនទ្រព្យទេ</span></div>';
   } catch (error) {
+    if (requestId !== homePropertiesRequestId) return;
     console.warn('Could not load home properties:', error.message);
     list.innerHTML = '<div class="home-jobs-empty">' + ic('home', 22) + '<span>មិនទាន់មានអចលនទ្រព្យទេ</span></div>';
   }
@@ -10647,7 +10668,8 @@ function bindEvents() {
       updateProductYoutubePreview();
       $('productFormModal').dataset.postingDraftKey = '';
       closeModal('productFormModal');
-      await Promise.all([renderSeller(), loadProducts()]);
+      state.productsCacheByKey?.clear();
+      await Promise.all([renderSeller(), loadProducts({ force: true }), loadHomeHighlights()]);
       toast('បានរក្សាទុកទំនិញជោគជ័យ!');
     } catch (err) {
       toast(err.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
