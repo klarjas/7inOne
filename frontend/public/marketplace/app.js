@@ -214,7 +214,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មុខងារនេះសម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ។": { 'zh-CN': "此功能仅限管理员使用。", en: "This feature is for Admins only." },
   "មិនអាចចម្លងលេខសម្គាល់ទំនិញបានទេ។": { 'zh-CN': "无法复制商品 ID。", en: "Could not copy Product ID." },
   "សូមជ្រើសរើសរូបភាព Story។": { 'zh-CN': "请选择动态图片。", en: "Please select a Story image." },
-  "សូមប្រើរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 8MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG、PNG 或 WEBP 图片。", en: "Use a JPG, PNG, or WEBP image no larger than 8MB." },
+  "សូមប្រើរូប JPG, PNG ឬ WEBP ដែលមានទំហំមិនលើស 20MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG、PNG 或 WEBP 图片。", en: "Use a JPG, PNG, or WEBP image no larger than 8MB." },
   "បានផុស Story ជោគជ័យ! Story នឹងបាត់ក្រោយ 24 ម៉ោង។": { 'zh-CN': "动态发布成功！动态将在 24 小时后消失。", en: "Story posted successfully! It will disappear after 24 hours." },
   "សូមជ្រើសរើសរូបភាពជាមុនសិន។": { 'zh-CN': "请先选择图片。", en: "Please select an image first." },
   "បានផុសរូបភាពជោគជ័យ!": { 'zh-CN': "图片发布成功！", en: "Image posted successfully!" },
@@ -233,7 +233,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ហាងរបស់អ្នកបានផ្ទៀងផ្ទាត់រួចហើយ។": { 'zh-CN': "您的店铺已通过验证。", en: "Your shop is already verified." },
   "ហាងនេះត្រូវបានបិទដោយអ្នកគ្រប់គ្រង។": { 'zh-CN': "该店铺已被管理员停用。", en: "This shop has been disabled by Admin." },
   "សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។": { 'zh-CN': "仅支持 JPG、PNG 或 WEBP 格式。", en: "Only JPG, PNG, or WEBP files are allowed." },
-  "រូបភាពនីមួយៗមិនអាចធំជាង 8MB បានទេ។": { 'zh-CN': "每张图片不能超过 8MB。", en: "Each image must be no larger than 8MB." },
+  "រូបភាពនីមួយៗមិនអាចធំជាង 20MB បានទេ។": { 'zh-CN': "每张图片不能超过 8MB。", en: "Each image must be no larger than 8MB." },
   "អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។": { 'zh-CN': "最多可上传 10 张图片。", en: "You can upload up to 10 images." },
   "បានដកទីតាំងលំនាំដើមចេញ។": { 'zh-CN': "默认位置已移除。", en: "Default location removed." },
   "សូមជ្រើសរើសទីតាំងដល់កម្រិតភូមិជាមុនសិន។": { 'zh-CN': "请先选择到村级的位置。", en: "Please select a location down to the village level first." },
@@ -1004,8 +1004,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ដករូបនេះចេញ": { 'zh-CN': "移除此图片", en: "Remove this photo" },
   "ផ្ញើការវាយតម្លៃ": { 'zh-CN': "提交评价", en: "Submit review" },
   "អាចដាក់រូបបានអតិបរមា ៥ រូប។": { 'zh-CN': "最多可添加 5 张图片。", en: "You can add up to 5 photos." },
-  "សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។": { 'zh-CN': "请使用不超过 10MB 的 JPG / PNG / WEBP。", en: "Use JPG / PNG / WEBP up to 10MB." },
-  "រូបភាពត្រូវជា JPG, PNG ឬ WEBP មិនលើស ៥ រូប និងមិនលើស 10MB ក្នុងមួយរូប។": { 'zh-CN': "图片须为 JPG、PNG 或 WEBP，最多 5 张，每张不超过 10MB。", en: "Photos must be JPG, PNG or WEBP, up to 5 photos and 10MB each." },
+  "សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។": { 'zh-CN': "请使用不超过 10MB 的 JPG / PNG / WEBP。", en: "Use JPG / PNG / WEBP up to 10MB." },
+  "រូបភាពត្រូវជា JPG, PNG ឬ WEBP មិនលើស ៥ រូប និងមិនលើស 20MB ក្នុងមួយរូប។": { 'zh-CN': "图片须为 JPG、PNG 或 WEBP，最多 5 张，每张不超过 10MB。", en: "Photos must be JPG, PNG or WEBP, up to 5 photos and 10MB each." },
   "មិនអាចផ្ទុករូបភាពបានទេ។ សូមព្យាយាមម្តងទៀត។": { 'zh-CN': "无法上传图片，请重试。", en: "Could not upload the photos. Please try again." },
   // Chat: online + archive
   "អនឡាញ": { 'zh-CN': "在线", en: "Online" },
@@ -1270,12 +1270,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ដករូបចេញ": { 'zh-CN': "移除图片", en: "Remove picture" },
   "បានប្តូររូបប្រភេទ": { 'zh-CN': "分类图片已更新", en: "Category picture updated" },
   "បានដករូបចេញ": { 'zh-CN': "图片已移除", en: "Picture removed" },
-  "សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។": { 'zh-CN': "请使用不超过 3MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 3MB." },
+  "សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។": { 'zh-CN': "请使用不超过 3MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 3MB." },
   "មិនអាចប្តូររូបបានទេ។": { 'zh-CN': "无法更换图片。", en: "Could not change the picture." },
   "មិនអាចដករូបបានទេ។": { 'zh-CN': "无法移除图片。", en: "Could not remove the picture." },
   "ប្តូររូប banner": { 'zh-CN': "更换横幅图片", en: "Change banner" },
   "បានប្តូររូប banner": { 'zh-CN': "横幅已更新", en: "Banner updated" },
-  "សូមប្រើ JPG / PNG / WEBP មិនលើស 8MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 8MB." },
+  "សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។": { 'zh-CN': "请使用不超过 8MB 的 JPG / PNG / WEBP。", en: "Please use JPG / PNG / WEBP up to 8MB." },
   "ព័ត៌មានអចលនទ្រព្យ": { 'zh-CN': "房产信息", en: "Property details" },
   "អចលនទ្រព្យស្រដៀងគ្នា": { 'zh-CN': "类似房产", en: "Similar properties" },
   "ប្រាក់ខែ": { 'zh-CN': "薪资", en: "Salary" },
@@ -5138,7 +5138,7 @@ function renderProductDetail(options = {}) {
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     for (const file of Array.from(event.target.files || [])) {
       if (reviewPhotos.length >= 5) { toast('អាចដាក់រូបបានអតិបរមា ៥ រូប។', 'warning'); break; }
-      if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។', 'warning'); continue; }
+      if (!allowed.includes(file.type) || file.size > 20 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'warning'); continue; }
       reviewPhotos.push(file);
     }
     event.target.value = '';
@@ -6415,7 +6415,7 @@ function bindListingImageAlbums() {
       const allowed=new Set(['image/jpeg','image/png','image/webp']);
       for(const file of Array.from(input.files||[])){
         if(!allowed.has(file.type)){toast('សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។','error');continue;}
-        if(file.size>8*1024*1024){toast('រូបភាពនីមួយៗមិនអាចធំជាង 8MB បានទេ។','error');continue;}
+        if(file.size > 20 * 1024 * 1024){toast('រូបភាពនីមួយៗមិនអាចធំជាង 20MB បានទេ។','error');continue;}
         if(items.length>=10){toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។','error');break;}
         items.push({file,previewUrl:URL.createObjectURL(file)});
       }
@@ -6684,7 +6684,7 @@ function activeHeroSlot() {
 }
 async function uploadHeroImage(slot, file) {
   if (!file) return;
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 8MB។', 'error'); return; }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); return; }
   const form = new FormData();
   form.append('slot', String(slot));
   form.append('file', file);
@@ -6707,7 +6707,7 @@ async function removeHeroImage(slot) {
 }
 async function uploadCategoryImage(category, file) {
   if (!file) return;
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 10MB។', 'error'); return; }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 20 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); return; }
   const form = new FormData();
   form.append('category', category);
   form.append('file', file);
