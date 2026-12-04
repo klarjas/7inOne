@@ -338,12 +338,15 @@ async function prepareImageForUpload(file) {
   const image = sharp(file.buffer, { failOn: 'error' }).rotate();
   const metadata = await image.metadata();
   if (!metadata.width || !metadata.height) throw new Error('Could not read uploaded image dimensions.');
+  const swapsDimensions = [5, 6, 7, 8].includes(metadata.orientation);
+  const imageWidth = swapsDimensions ? metadata.height : metadata.width;
+  const imageHeight = swapsDimensions ? metadata.width : metadata.height;
   let pipeline = image;
   if (settings.enabled && settings.text) {
     const fontSize = settings.fontSize;
-    const estimatedWidth = Math.min(metadata.width, Math.max(fontSize, settings.text.length * fontSize * 0.68));
-    const left = Math.max(0, Math.min(metadata.width - estimatedWidth, metadata.width * settings.x / 100 - estimatedWidth / 2));
-    const top = Math.max(0, Math.min(metadata.height - fontSize * 1.6, metadata.height * settings.y / 100 - fontSize * 0.8));
+    const estimatedWidth = Math.min(imageWidth, Math.max(fontSize, settings.text.length * fontSize * 0.68));
+    const left = Math.max(0, Math.min(imageWidth - estimatedWidth, imageWidth * settings.x / 100 - estimatedWidth / 2));
+    const top = Math.max(0, Math.min(imageHeight - fontSize * 1.6, imageHeight * settings.y / 100 - fontSize * 0.8));
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + metadata.width + '" height="' + metadata.height + '"><text x="' + left + '" y="' + (top + fontSize) + '" font-family="Arial, sans-serif" font-size="' + fontSize + '" fill="' + settings.color + '" fill-opacity="' + settings.opacity + '" letter-spacing="0.2">' + escapeSvgText(settings.text) + '</text></svg>');
     pipeline = pipeline.composite([{ input: svg, blend: 'over' }]);
   }
@@ -362,7 +365,6 @@ async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
   file = await prepareImageForUpload(file);
-  if (file.size > maxBytes) throw new Error('Processed WebP image exceeds the upload size limit.');
 
   const createForm = fieldName => {
     const form = new FormData();
