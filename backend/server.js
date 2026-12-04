@@ -347,7 +347,7 @@ async function prepareImageForUpload(file) {
     const estimatedWidth = Math.min(imageWidth, Math.max(fontSize, settings.text.length * fontSize * 0.68));
     const left = Math.max(0, Math.min(imageWidth - estimatedWidth, imageWidth * settings.x / 100 - estimatedWidth / 2));
     const top = Math.max(0, Math.min(imageHeight - fontSize * 1.6, imageHeight * settings.y / 100 - fontSize * 0.8));
-    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + metadata.width + '" height="' + metadata.height + '"><text x="' + left + '" y="' + (top + fontSize) + '" font-family="Arial, sans-serif" font-size="' + fontSize + '" fill="' + settings.color + '" fill-opacity="' + settings.opacity + '" letter-spacing="0.2">' + escapeSvgText(settings.text) + '</text></svg>');
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + imageWidth + '" height="' + imageHeight + '"><text x="' + left + '" y="' + (top + fontSize) + '" font-family="Arial, sans-serif" font-size="' + fontSize + '" fill="' + settings.color + '" fill-opacity="' + settings.opacity + '" letter-spacing="0.2">' + escapeSvgText(settings.text) + '</text></svg>');
     pipeline = pipeline.composite([{ input: svg, blend: 'over' }]);
   }
   const buffer = await pipeline.webp({ lossless: true, effort: 4, smartSubsample: false }).toBuffer();
