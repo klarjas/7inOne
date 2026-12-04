@@ -155,7 +155,7 @@ function normalizeYoutubeVideoUrl(value) {
 }
 
 const IMAGE_MIME_TYPES = new Set(['image/jpeg','image/png','image/webp']);
-function imageUploadError(file, maxBytes = 8 * 1024 * 1024) {
+function imageUploadError(file, maxBytes = 20 * 1024 * 1024) {
   if (!file || !IMAGE_MIME_TYPES.has(file.mimetype)) return 'Only JPG, PNG or WEBP image uploads are allowed.';
   if (!Buffer.isBuffer(file.buffer) || !file.buffer.length) return 'The uploaded image is empty.';
   if (file.size > maxBytes) return `Image must be ${Math.floor(maxBytes / (1024 * 1024))}MB or smaller.`;
@@ -327,7 +327,7 @@ async function prepareTelegramImage(file) {
   };
 }
 
-async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
+async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
   const invalid = imageUploadError(file, maxBytes);
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
@@ -873,7 +873,7 @@ async function getCategoryImages({ includeStorage = false } = {}) {
 app.post('/api/admin/category-image', authenticate, requireAdmin, upload.single('file'), async (req, res) => {
   const category = clean(req.body?.category, 40);
   if (!CATEGORY_IMAGE_KEYS.includes(category)) return fail(res, 400, 'Unknown category.');
-  const invalid = imageUploadError(req.file, 10 * 1024 * 1024);
+  const invalid = imageUploadError(req.file, 20 * 1024 * 1024);
   if (invalid) return fail(res, 400, invalid);
   let uploaded = null;
   try {
@@ -941,7 +941,7 @@ app.get('/api/site/favicon', async (_req,res)=>{
 app.post('/api/admin/favicon', authenticate, requireAdmin, upload.single('file'), async (req,res)=>{
   let uploaded=null;
   try{
-    const file=req.file,invalid=imageUploadError(file,2*1024*1024);
+    const file=req.file,invalid=imageUploadError(file, 20 * 1024 * 1024);
     if(invalid)return fail(res,400,invalid);
     uploaded=await uploadToTelegram(file);
     const {data:prior}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();
@@ -977,7 +977,7 @@ async function updateHeroSlot(slot, image) {
 app.post('/api/admin/hero-image', authenticate, requireAdmin, upload.single('file'), async (req, res) => {
   const slot = Number(req.body?.slot);
   if (![0, 1, 2].includes(slot)) return fail(res, 400, 'Invalid banner slot.');
-  const invalid = imageUploadError(req.file, 8 * 1024 * 1024);
+  const invalid = imageUploadError(req.file, 20 * 1024 * 1024);
   if (invalid) return fail(res, 400, invalid);
   let uploaded = null;
   try {
@@ -1006,10 +1006,10 @@ app.delete('/api/admin/hero-image/:slot', authenticate, requireAdmin, async (req
 app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{name:'logo',maxCount:1},{name:'favicon',maxCount:1},{name:'heroImages',maxCount:3},{name:'posterTop',maxCount:1},{name:'posterMiddle',maxCount:1},{name:'posterTall',maxCount:1}]), async (req,res)=>{
   const files=req.files||{},logo=files.logo?.[0]||null,favicon=files.favicon?.[0]||null,bannerFiles=files.heroImages||[];
   const posterFiles={top:files.posterTop?.[0]||null,middle:files.posterMiddle?.[0]||null,tall:files.posterTall?.[0]||null};
-  const logoError=logo?imageUploadError(logo,2*1024*1024):null;if(logoError)return fail(res,400,'Logo: '+logoError);
-  const faviconError=favicon?imageUploadError(favicon,2*1024*1024):null;if(faviconError)return fail(res,400,'Favicon: '+faviconError);
-  const bannerError=bannerFiles.map(file=>imageUploadError(file,8*1024*1024)).find(Boolean);if(bannerError)return fail(res,400,'Banner: '+bannerError);
-  const posterError=Object.values(posterFiles).map(file=>file?imageUploadError(file,5*1024*1024):null).find(Boolean);if(posterError)return fail(res,400,'Poster: '+posterError);
+  const logoError=logo?imageUploadError(logo, 20 * 1024 * 1024):null;if(logoError)return fail(res,400,'Logo: '+logoError);
+  const faviconError=favicon?imageUploadError(favicon, 20 * 1024 * 1024):null;if(faviconError)return fail(res,400,'Favicon: '+faviconError);
+  const bannerError=bannerFiles.map(file=>imageUploadError(file, 20 * 1024 * 1024)).find(Boolean);if(bannerError)return fail(res,400,'Banner: '+bannerError);
+  const posterError=Object.values(posterFiles).map(file=>file?imageUploadError(file, 20 * 1024 * 1024):null).find(Boolean);if(posterError)return fail(res,400,'Poster: '+posterError);
   const clearHeroImages=String(req.body.clearHeroImages||'')==='true',newlyUploaded=[];
   try{
     const {data:priorRow,error:readError}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(readError)throw readError;
@@ -1750,7 +1750,7 @@ app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{
   if(title.length<2||!/^[a-z0-9_]{2,40}$/.test(category))return fail(res,400,'សូមបំពេញចំណងជើង និងប្រភេទការងារត្រឹមត្រូវ។');
   if(!Number.isInteger(vacancies)||vacancies<1||(salaryMin!=null&&(!Number.isFinite(salaryMin)||salaryMin<0))||(salaryMax!=null&&(!Number.isFinite(salaryMax)||salaryMax<0))||(salaryMin!=null&&salaryMax!=null&&salaryMax<salaryMin))return fail(res,400,'ព័ត៌មានប្រាក់ខែ ឬចំនួនបុគ្គលិកមិនត្រឹមត្រូវ។');
   const images=[...(req.files?.images||[]),...(req.files?.image||[])].slice(0,10);
-  for(const image of images){const problem=imageUploadError(image,8*1024*1024);if(problem)return fail(res,400,problem);}
+  for(const image of images){const problem=imageUploadError(image, 20 * 1024 * 1024);if(problem)return fail(res,400,problem);}
   const uploaded=[];
   try{
     for(const image of images)uploaded.push(await uploadToTelegram(image));
@@ -1794,7 +1794,7 @@ app.post('/api/real-estate', authenticate, upload.fields([{name:'images',maxCoun
   if(area!=null&&(!Number.isFinite(area)||area<0))return fail(res,400,'ទំហំផ្ទៃដីមិនត្រឹមត្រូវ។');
   if(['house_sale','house_rent','condo_sale','apartment_rent','land','land_rent','commercial_sale','commercial_rent','room_rent'].includes(category)&&price==null)return fail(res,400,'សូមបញ្ចូលតម្លៃលក់ ឬជួល។');
   const images=[...(req.files?.images||[]),...(req.files?.image||[])].slice(0,10);
-  for(const image of images){const problem=imageUploadError(image,8*1024*1024);if(problem)return fail(res,400,problem);}
+  for(const image of images){const problem=imageUploadError(image, 20 * 1024 * 1024);if(problem)return fail(res,400,problem);}
   const uploaded=[];
   let failureStage='telegram_upload';
   try{
@@ -1984,7 +1984,7 @@ app.post('/api/admin/products/:id/gift-image', authenticate, requireAdmin, uploa
   if (!db(res)) return;
   const giftName = clean(req.body?.gift_name, 180);
   if (!giftName) return fail(res, 400, 'Gift name is required');
-  const invalid = imageUploadError(req.file, 8 * 1024 * 1024);
+  const invalid = imageUploadError(req.file, 20 * 1024 * 1024);
   if (invalid) return fail(res, 400, invalid);
   const { data: product, error: productError } = await supabase.from('products').select('id').eq('id', req.params.id).maybeSingle();
   if (productError || !product) return fail(res, 404, 'Product not found');
@@ -3573,7 +3573,7 @@ app.get('/api/vendors/:id/ratings', async (req, res) => {
 });
 app.post('/api/vendors/:id/reviews', authenticate, upload.array('images', 5), async (req, res) => {
   const files = req.files || [];
-  if (files.length > 5 || files.some(file => imageUploadError(file, 10 * 1024 * 1024))) {
+  if (files.length > 5 || files.some(file => imageUploadError(file, 20 * 1024 * 1024))) {
     return fail(res, 400, 'រូបភាពត្រូវជា JPG, PNG ឬ WEBP មិនលើស ៥ រូប និងមិនលើស 10MB ក្នុងមួយរូប។');
   }
   const rating = Number(req.body.rating);
@@ -5359,9 +5359,9 @@ app.post('/api/admin/supplier-import/import', authenticate, requireAdmin, async 
         const extByMime = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
         if (!extByMime[contentType]) continue;
         const file = { buffer, mimetype: contentType, originalname: code.replace(/[^a-z0-9_-]/gi, '_') + '-' + (imageIndex + 1) + '.' + extByMime[contentType], size: buffer.length };
-        const invalid = imageUploadError(file, 8 * 1024 * 1024);
+        const invalid = imageUploadError(file, 20 * 1024 * 1024);
         if (invalid) continue;
-        uploaded.push(await uploadToTelegram(file, 8 * 1024 * 1024));
+        uploaded.push(await uploadToTelegram(file, 20 * 1024 * 1024));
       }
       if (!uploaded.length) throw new Error('No valid product images could be uploaded to Telegram.');
       const imageRows = uploaded.map((media, imageIndex) => ({
@@ -5478,9 +5478,9 @@ app.post('/api/admin/supplier-products/:id/sync-images', authenticate, requireAd
       const extByMime = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
       if (!extByMime[contentType]) throw new Error('Supplier image has an unsupported content type.');
       const file = { buffer, mimetype: contentType, originalname: sku.replace(/[^a-z0-9_-]/gi, '_') + '-' + (index + 1) + '.' + extByMime[contentType], size: buffer.length };
-      const invalid = imageUploadError(file, 8 * 1024 * 1024);
+      const invalid = imageUploadError(file, 20 * 1024 * 1024);
       if (invalid) throw new Error(invalid);
-      uploaded.push(await uploadToTelegram(file, 8 * 1024 * 1024));
+      uploaded.push(await uploadToTelegram(file, 20 * 1024 * 1024));
     }
     const { count: currentCount, error: currentError } = await supabase.from('product_images').select('id', { count: 'exact', head: true }).eq('product_id', productId);
     if (currentError) throw currentError;
