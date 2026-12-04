@@ -339,14 +339,37 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
     form.append(fieldName, new Blob([sourceFile.buffer], { type: sourceFile.mimetype }), sourceFile.originalname || 'image');
     return form;
   };
+  const unwrapTelegramMessage = payload => {
+    let message = payload;
+    // Telegram normally returns a Message directly. Unwrap common proxy/wrapper
+    // shapes as well, without assuming that every successful response is flat.
+    for (let depth = 0; depth < 3 && message && typeof message === 'object'; depth += 1) {
+      if (message.message && typeof message.message === 'object') message = message.message;
+      else if (message.channel_post && typeof message.channel_post === 'object') message = message.channel_post;
+      else if (message.result && typeof message.result === 'object') message = message.result;
+      else break;
+    }
+    return message;
+  };
+  const telegramResponseShape = (payload, message) => ({
+    responseKeys: payload && typeof payload === 'object' ? Object.keys(payload) : [],
+    messageKeys: message && typeof message === 'object' ? Object.keys(message) : [],
+    hasMessageId: Boolean(message?.message_id),
+    mediaKeys: ['document', 'photo', 'video', 'animation', 'audio', 'voice', 'video_note', 'sticker']
+      .filter(key => Boolean(message?.[key])),
+    hasFileId: ['document', 'video', 'animation', 'audio', 'voice', 'video_note', 'sticker']
+      .some(key => Boolean(message?.[key]?.file_id)) || Boolean(message?.photo?.some?.(item => item?.file_id))
+  });
   const sendDocument = async sourceFile => {
     const result = await telegram('sendDocument', { method: 'POST', body: createForm(sourceFile, 'document') });
-    const document = result.document;
-    if (!document?.file_id || !result.message_id) {
+    const message = unwrapTelegramMessage(result);
+    const document = message?.document;
+    if (!document?.file_id || !message?.message_id) {
+      console.error('Telegram sendDocument returned an unexpected success payload:', telegramResponseShape(result, message));
       throw new Error('Telegram accepted the image as a document but did not return a file_id/message_id.');
     }
     return {
-      messageId: String(result.message_id),
+      messageId: String(message.message_id),
       fileId: document.file_id,
       mimeType: sourceFile.mimetype,
       method: 'sendDocument'
@@ -389,12 +412,14 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
     try {
       console.warn('Telegram document upload failed; trying the original photo:', documentError.message);
       const result = await telegram('sendPhoto', { method: 'POST', body: createForm(file, 'photo') });
-      const photo = result.photo?.at(-1);
-      if (!photo?.file_id || !result.message_id) {
+      const message = unwrapTelegramMessage(result);
+      const photo = message?.photo?.at(-1);
+      if (!photo?.file_id || !message?.message_id) {
+        console.error('Telegram sendPhoto returned an unexpected success payload:', telegramResponseShape(result, message));
         throw new Error('Telegram accepted the image as a photo but did not return a file_id/message_id.');
       }
       return {
-        messageId: String(result.message_id),
+        messageId: String(message.message_id),
         fileId: photo.file_id,
         mimeType: file.mimetype,
         method: 'sendPhoto'
