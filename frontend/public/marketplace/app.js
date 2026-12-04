@@ -7444,18 +7444,22 @@ async function submitNewListing(form, endpoint, kind) {
   if (submit) { submit.disabled = true; submit.textContent = 'កំពុងបង្ហោះ...'; }
   try {
     const result = await api(endpoint, { method: 'POST', body: data });
+    const createdListingId = String(result.data?.id || '');
     revokeListingAlbum(kind);
     clearPostingDraft(kind, form);
+    form.reset();
+    $(kind === 'job' ? 'jobSpecificationFields' : 'propertySpecificationFields').innerHTML = '';
     const successModalId = kind === 'job' ? 'jobFormModal' : 'propertyFormModal';
     $(successModalId).dataset.postingDraftKey = '';
     closeModal(successModalId);
-    toast(kind === 'job' ? 'បានបង្ហោះប្រកាសការងារជោគជ័យ!' : 'បានបង្ហោះអចលនទ្រព្យជោគជ័យ!');
     state.activeListingType = kind === 'job' ? 'job' : 'real_estate';
     state.activeCategory = 'all'; state.activeSubcategory = 'all';
     updateMarketplaceCategoryHeading();
     document.querySelectorAll('[data-listing-type]').forEach((button) => button.classList.toggle('active', button.dataset.listingType === state.activeListingType));
     document.querySelectorAll('[data-property-type]').forEach((button) => button.classList.toggle('active', button.dataset.propertyType === 'all'));
     await loadProducts({ force: true });
+    if (createdListingId) await openMarketplaceListing(kind === 'job' ? 'job' : 'real_estate', createdListingId);
+    toast(kind === 'job' ? 'បានបង្ហោះប្រកាសការងារជោគជ័យ!' : 'បានបង្ហោះអចលនទ្រព្យជោគជ័យ!');
   } catch (error) {
     toast(error.message || 'មិនអាចបង្ហោះប្រកាសបានទេ។', 'error');
   } finally {
@@ -10636,10 +10640,18 @@ function bindEvents() {
       }
       revokeProductImagePreviews();
       clearPostingDraft('product', $('productForm'));
+      $('productForm').reset();
+      state.selectedProductImages = [];
+      state.productFormTags = [];
+      renderProductTagPicker();
+      renderProductImageAlbum();
+      updateShortDescriptionCounter();
+      updateProductYoutubePreview();
       $('productFormModal').dataset.postingDraftKey = '';
       closeModal('productFormModal');
-      toast('បានរក្សាទុកទំនិញជោគជ័យ!');
       await Promise.all([renderSeller(), loadProducts()]);
+      await openProduct(productId);
+      toast('បានរក្សាទុកទំនិញជោគជ័យ!');
     } catch (err) {
       toast(err.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
     } finally {
