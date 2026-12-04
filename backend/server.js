@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import multer from 'multer';
+import sharp from 'sharp';
 import next from 'next';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
@@ -305,20 +306,41 @@ function friendlyTelegramUploadError(error) {
   return message;
 }
 
+async function prepareTelegramImage(file) {
+  if (file.mimetype === 'image/webp') return { ...file, convertedToWebp: false };
+
+  // Lossless encoding preserves decoded pixels, transparency and original dimensions.
+  // Keep EXIF, ICC and other metadata; never resize or auto-rotate the uploaded image.
+  const converted = await sharp(file.buffer, { failOn: 'error' })
+    .webp({ lossless: true, effort: 4 })
+    .keepMetadata()
+    .toBuffer();
+
+  const originalName = String(file.originalname || 'image').replace(/\.(?:jpe?g|png)$/i, '');
+  return {
+    ...file,
+    buffer: converted,
+    size: converted.length,
+    mimetype: 'image/webp',
+    originalname: originalName + '.webp',
+    convertedToWebp: true
+  };
+}
+
 async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
   const invalid = imageUploadError(file, maxBytes);
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
+  const uploadFile = await prepareTelegramImage(file);
   const createForm = fieldName => {
     const form = new FormData();
     form.append('chat_id', telegramStorageChatId());
-    form.append(fieldName, new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'image');
+    form.append(fieldName, new Blob([uploadFile.buffer], { type: uploadFile.mimetype }), uploadFile.originalname || 'image.webp');
     return form;
   };
 
   try {
-    // Keep the original file intact whenever Telegram accepts it as a document.
     const result = await telegram('sendDocument', { method: 'POST', body: createForm('document') });
     const document = result.document;
     if (!document?.file_id || !result.message_id) {
@@ -327,13 +349,14 @@ async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
     return {
       messageId: String(result.message_id),
       fileId: document.file_id,
-      mimeType: file.mimetype,
+      mimeType: uploadFile.mimetype,
       method: 'sendDocument'
     };
   } catch (documentError) {
+    // Telegram's photo endpoint is not a reliable fallback for WebP documents.
+    if (uploadFile.convertedToWebp) throw new Error(friendlyTelegramUploadError(documentError));
     console.warn('Telegram sendDocument upload failed; trying the legacy photo path:', documentError.message);
     try {
-      // Compatibility fallback for Telegram/API cases where document upload is rejected.
       const result = await telegram('sendPhoto', { method: 'POST', body: createForm('photo') });
       const photo = result.photo?.at(-1);
       if (!photo?.file_id || !result.message_id) {
@@ -342,7 +365,7 @@ async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
       return {
         messageId: String(result.message_id),
         fileId: photo.file_id,
-        mimeType: file.mimetype,
+        mimeType: uploadFile.mimetype,
         method: 'sendPhoto'
       };
     } catch (photoError) {
