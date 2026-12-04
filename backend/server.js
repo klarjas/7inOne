@@ -333,15 +333,14 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
   assertTelegramStorageConfig();
 
   const uploadFile = await prepareTelegramImage(file);
-  const createForm = fieldName => {
+  const createForm = (sourceFile, fieldName) => {
     const form = new FormData();
     form.append('chat_id', telegramStorageChatId());
-    form.append(fieldName, new Blob([uploadFile.buffer], { type: uploadFile.mimetype }), uploadFile.originalname || 'image.webp');
+    form.append(fieldName, new Blob([sourceFile.buffer], { type: sourceFile.mimetype }), sourceFile.originalname || 'image');
     return form;
   };
-
-  try {
-    const result = await telegram('sendDocument', { method: 'POST', body: createForm('document') });
+  const sendDocument = async sourceFile => {
+    const result = await telegram('sendDocument', { method: 'POST', body: createForm(sourceFile, 'document') });
     const document = result.document;
     if (!document?.file_id || !result.message_id) {
       throw new Error('Telegram accepted the image as a document but did not return a file_id/message_id.');
@@ -349,15 +348,47 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
     return {
       messageId: String(result.message_id),
       fileId: document.file_id,
-      mimeType: uploadFile.mimetype,
+      mimeType: sourceFile.mimetype,
       method: 'sendDocument'
     };
+  };
+
+  try {
+    // Prefer the lossless WEBP output, but keep the original upload available
+    // as a Telegram document fallback if Telegram rejects the converted file.
+    return await sendDocument(uploadFile);
   } catch (documentError) {
-    // Telegram's photo endpoint is not a reliable fallback for WebP documents.
-    if (uploadFile.convertedToWebp) throw new Error(friendlyTelegramUploadError(documentError));
-    console.warn('Telegram sendDocument upload failed; trying the legacy photo path:', documentError.message);
+    let fallbackDocumentError = null;
+    if (uploadFile.convertedToWebp) {
+      try {
+        console.warn('Telegram rejected converted WEBP; retrying original image as a document:', {
+          message: documentError.message,
+          originalMimeType: file.mimetype,
+          originalSize: file.size,
+          webpSize: uploadFile.size
+        });
+        return await sendDocument(file);
+      } catch (error) {
+        fallbackDocumentError = error;
+        console.error('Telegram original-image document fallback failed:', {
+          message: error.message,
+          originalMimeType: file.mimetype
+        });
+      }
+    }
+
+    // sendPhoto only supports photo formats; never send a WEBP document through
+    // the photo endpoint. The original JPG/PNG remains the safe photo fallback.
+    if (!['image/jpeg', 'image/png'].includes(file.mimetype)) {
+      const detail = fallbackDocumentError
+        ? friendlyTelegramUploadError(fallbackDocumentError)
+        : friendlyTelegramUploadError(documentError);
+      throw new Error(detail);
+    }
+
     try {
-      const result = await telegram('sendPhoto', { method: 'POST', body: createForm('photo') });
+      console.warn('Telegram document upload failed; trying the original photo:', documentError.message);
+      const result = await telegram('sendPhoto', { method: 'POST', body: createForm(file, 'photo') });
       const photo = result.photo?.at(-1);
       if (!photo?.file_id || !result.message_id) {
         throw new Error('Telegram accepted the image as a photo but did not return a file_id/message_id.');
@@ -365,15 +396,22 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
       return {
         messageId: String(result.message_id),
         fileId: photo.file_id,
-        mimeType: uploadFile.mimetype,
+        mimeType: file.mimetype,
         method: 'sendPhoto'
       };
     } catch (photoError) {
-      console.error('Telegram document and photo uploads failed:', {
+      console.error('Telegram image upload attempts failed:', {
         documentError: documentError.message,
-        photoError: photoError.message
+        fallbackDocumentError: fallbackDocumentError?.message || null,
+        photoError: photoError.message,
+        originalMimeType: file.mimetype,
+        originalSize: file.size,
+        webpSize: uploadFile.size
       });
-      throw new Error(friendlyTelegramUploadError(documentError) + ' Photo fallback failed: ' + friendlyTelegramUploadError(photoError));
+      throw new Error(
+        friendlyTelegramUploadError(fallbackDocumentError || documentError) +
+        ' Photo fallback failed: ' + friendlyTelegramUploadError(photoError)
+      );
     }
   }
 }
