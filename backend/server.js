@@ -154,11 +154,11 @@ function normalizeYoutubeVideoUrl(value) {
   } catch { return false; }
 }
 
-const IMAGE_MIME_TYPES = new Set(['image/jpeg','image/png','image/webp']);
 function imageUploadError(file, maxBytes = 20 * 1024 * 1024) {
-  if (!file || !IMAGE_MIME_TYPES.has(file.mimetype)) return 'Only JPG, PNG or WEBP image uploads are allowed.';
-  if (!Buffer.isBuffer(file.buffer) || !file.buffer.length) return 'The uploaded image is empty.';
+  if (!file || !Buffer.isBuffer(file.buffer) || !file.buffer.length) return 'The uploaded image is empty.';
   if (file.size > maxBytes) return `Image must be ${Math.floor(maxBytes / (1024 * 1024))}MB or smaller.`;
+  // Validate the actual bytes instead of trusting the browser MIME label or extension.
+  // This also accepts JPEG aliases such as .jpe, .jif, .jfif and .jfi safely.
   const buffer = file.buffer;
   const jpeg = buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
   const png = buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]));
@@ -307,7 +307,10 @@ function friendlyTelegramUploadError(error) {
 }
 
 async function prepareTelegramImage(file) {
-  if (file.mimetype === 'image/webp') return { ...file, convertedToWebp: false };
+  const originalName = String(file.originalname || 'image').replace(/\.[^.]*$/, '') || 'image';
+  if (file.mimetype === 'image/webp') {
+    return { ...file, mimetype: 'image/webp', originalname: originalName + '.webp', convertedToWebp: false };
+  }
 
   // Lossless encoding preserves decoded pixels, transparency and original dimensions.
   // Keep EXIF, ICC and other metadata; never resize or auto-rotate the uploaded image.
@@ -316,7 +319,6 @@ async function prepareTelegramImage(file) {
     .keepMetadata()
     .toBuffer();
 
-  const originalName = String(file.originalname || 'image').replace(/\.(?:jpe?g|png)$/i, '');
   return {
     ...file,
     buffer: converted,
@@ -384,78 +386,29 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
   };
 
   try {
-    // Prefer the lossless WEBP output, but keep the original upload available
-    // as a Telegram document fallback if Telegram rejects the converted file.
+    // Every image must reach Telegram as WEBP. Never fall back to the original JPG/PNG.
     return await sendDocument(uploadFile);
-  } catch (documentError) {
-    let fallbackDocumentError = null;
+  } catch (uploadError) {
     // A timeout/network failure has an unknown outcome: Telegram may already
-    // have stored the file even though the response never reached this server.
-    // Do not resend through another endpoint or format, which could duplicate it.
-    if (/timed out|network failure|network error|fetch failed|ECONNRESET|ECONNREFUSED|EAI_AGAIN|UND_ERR_CONNECT_TIMEOUT|socket hang up/i.test(String(documentError?.message || ''))) {
-      console.error('Telegram document upload ended with an unknown network outcome; skipping fallback to avoid duplicate uploads:', {
-        message: documentError.message,
-        originalMimeType: file.mimetype,
-        originalSize: file.size
-      });
-      throw new Error(friendlyTelegramUploadError(documentError) + ' Telegram may already have received the image; check the storage channel before retrying.');
-    }
-    if (uploadFile.convertedToWebp) {
-      try {
-        console.warn('Telegram rejected converted WEBP; retrying original image as a document:', {
-          message: documentError.message,
-          originalMimeType: file.mimetype,
-          originalSize: file.size,
-          webpSize: uploadFile.size
-        });
-        return await sendDocument(file);
-      } catch (error) {
-        fallbackDocumentError = error;
-        console.error('Telegram original-image document fallback failed:', {
-          message: error.message,
-          originalMimeType: file.mimetype
-        });
-      }
-    }
-
-    // sendPhoto only supports photo formats; never send a WEBP document through
-    // the photo endpoint. The original JPG/PNG remains the safe photo fallback.
-    if (!['image/jpeg', 'image/png'].includes(file.mimetype)) {
-      const detail = fallbackDocumentError
-        ? friendlyTelegramUploadError(fallbackDocumentError)
-        : friendlyTelegramUploadError(documentError);
-      throw new Error(detail);
-    }
-
-    try {
-      console.warn('Telegram document upload failed; trying the original photo:', documentError.message);
-      const result = await telegram('sendPhoto', { method: 'POST', body: createForm(file, 'photo') });
-      const message = unwrapTelegramMessage(result);
-      const photo = message?.photo?.at(-1);
-      if (!photo?.file_id || !message?.message_id) {
-        console.error('Telegram sendPhoto returned an unexpected success payload:', telegramResponseShape(result, message));
-        throw new Error('Telegram accepted the image as a photo but did not return a file_id/message_id.');
-      }
-      return {
-        messageId: String(message.message_id),
-        fileId: photo.file_id,
-        mimeType: file.mimetype,
-        method: 'sendPhoto'
-      };
-    } catch (photoError) {
-      console.error('Telegram image upload attempts failed:', {
-        documentError: documentError.message,
-        fallbackDocumentError: fallbackDocumentError?.message || null,
-        photoError: photoError.message,
+    // have stored the WEBP even though the response never reached this server.
+    // Never retry through another endpoint or format, which could duplicate it.
+    if (/timed out|network failure|network error|fetch failed|ECONNRESET|ECONNREFUSED|EAI_AGAIN|UND_ERR_CONNECT_TIMEOUT|socket hang up/i.test(String(uploadError?.message || ''))) {
+      console.error('Telegram WEBP upload ended with an unknown network outcome; skipping retries to avoid duplicate uploads:', {
+        message: uploadError.message,
         originalMimeType: file.mimetype,
         originalSize: file.size,
         webpSize: uploadFile.size
       });
-      throw new Error(
-        friendlyTelegramUploadError(fallbackDocumentError || documentError) +
-        ' Photo fallback failed: ' + friendlyTelegramUploadError(photoError)
-      );
+      throw new Error(friendlyTelegramUploadError(uploadError) + ' Telegram may already have received the WEBP image; check the storage channel before retrying.');
     }
+
+    console.error('Telegram rejected the WEBP image; refusing to upload the original format:', {
+      message: uploadError.message,
+      originalMimeType: file.mimetype,
+      originalSize: file.size,
+      webpSize: uploadFile.size
+    });
+    throw new Error(friendlyTelegramUploadError(uploadError) + ' The original JPG/PNG was not uploaded; Phsar stores images as WEBP only.');
   }
 }
 
