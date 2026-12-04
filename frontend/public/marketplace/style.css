@@ -12017,3 +12017,100 @@ html[data-theme] .posting-draft-clear:focus-visible {
 html[data-theme] .posting-draft-clear[hidden] {
   display: none;
 }
+
+
+/* ===== Home categories: compact Apple-style icon tiles (both themes) ===== */
+html body #view-home .home-categories-grid{
+  column-gap:3px;
+  row-gap:4px;
+  padding:8px 8px 10px;
+}
+html body #view-home .home-categories-grid .home-category-wrap{
+  min-width:0;
+}
+html body #view-home .home-categories-grid .home-category-cell{
+  box-sizing:border-box;
+  min-height:108px;
+  gap:6px;
+  padding:6px 2px;
+  border:0;
+  border-radius:12px;
+  background:transparent;
+  color:var(--theme-text);
+}
+html body #view-home .home-categories-grid .home-category-image{
+  box-sizing:border-box;
+  width:60px;
+  height:60px;
+  flex:0 0 60px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid var(--theme-border);
+  border-radius:19px;
+  background:var(--theme-surface-raised);
+  color:var(--theme-accent);
+  box-shadow:none;
+}
+html body #view-home .home-categories-grid .home-category-wrap.has-image .home-category-image{
+  background:var(--theme-surface-raised);
+}
+html body #view-home .home-categories-grid .home-category-image svg{
+  width:26px;
+  height:26px;
+}
+html body #view-home .home-categories-grid .home-category-image img{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  height:100%;
+  padding:6px;
+  object-fit:contain;
+}
+html body #view-home .home-categories-grid .home-category-name{
+  display:-webkit-box;
+  width:100%;
+  min-height:2.6em;
+  max-height:2.6em;
+  overflow:hidden;
+  color:var(--theme-text);
+  font-size:11.5px;
+  font-weight:500;
+  line-height:1.3;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+html body #view-home .home-categories-grid .home-category-cell:hover .home-category-name{
+  color:var(--theme-accent);
+}
+@media(max-width:1023px){
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{
+    column-gap:2px;
+    row-gap:4px;
+    padding:4px 6px 10px;
+  }
+  html body #view-home .home-hero-grid .home-categories-grid > *{
+    flex:0 0 82px;
+  }
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{
+    min-height:94px;
+    gap:5px;
+    padding:4px 2px;
+  }
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{
+    width:52px;
+    height:52px;
+    flex:0 0 52px;
+    border-radius:17px;
+  }
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{
+    min-height:2.6em;
+    max-height:2.6em;
+    font-size:11px;
+    line-height:1.3;
+    white-space:normal;
+  }
+}
