@@ -310,12 +310,16 @@ async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
-  const form = new FormData();
-  form.append('chat_id', telegramStorageChatId());
-  form.append('document', new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'image');
+  const createForm = fieldName => {
+    const form = new FormData();
+    form.append('chat_id', telegramStorageChatId());
+    form.append(fieldName, new Blob([file.buffer], { type: file.mimetype }), file.originalname || 'image');
+    return form;
+  };
 
   try {
-    const result = await telegram('sendDocument', { method: 'POST', body: form });
+    // Keep the original file intact whenever Telegram accepts it as a document.
+    const result = await telegram('sendDocument', { method: 'POST', body: createForm('document') });
     const document = result.document;
     if (!document?.file_id || !result.message_id) {
       throw new Error('Telegram accepted the image as a document but did not return a file_id/message_id.');
@@ -326,9 +330,28 @@ async function uploadToTelegram(file, maxBytes = 8 * 1024 * 1024) {
       mimeType: file.mimetype,
       method: 'sendDocument'
     };
-  } catch (error) {
-    console.error('Telegram sendDocument upload error:', error);
-    throw new Error(friendlyTelegramUploadError(error));
+  } catch (documentError) {
+    console.warn('Telegram sendDocument upload failed; trying the legacy photo path:', documentError.message);
+    try {
+      // Compatibility fallback for Telegram/API cases where document upload is rejected.
+      const result = await telegram('sendPhoto', { method: 'POST', body: createForm('photo') });
+      const photo = result.photo?.at(-1);
+      if (!photo?.file_id || !result.message_id) {
+        throw new Error('Telegram accepted the image as a photo but did not return a file_id/message_id.');
+      }
+      return {
+        messageId: String(result.message_id),
+        fileId: photo.file_id,
+        mimeType: file.mimetype,
+        method: 'sendPhoto'
+      };
+    } catch (photoError) {
+      console.error('Telegram document and photo uploads failed:', {
+        documentError: documentError.message,
+        photoError: photoError.message
+      });
+      throw new Error(friendlyTelegramUploadError(documentError) + ' Photo fallback failed: ' + friendlyTelegramUploadError(photoError));
+    }
   }
 }
 
@@ -1750,9 +1773,11 @@ app.post('/api/real-estate', authenticate, upload.fields([{name:'images',maxCoun
   const images=[...(req.files?.images||[]),...(req.files?.image||[])].slice(0,10);
   for(const image of images){const problem=imageUploadError(image,8*1024*1024);if(problem)return fail(res,400,problem);}
   const uploaded=[];
+  let failureStage='telegram_upload';
   try{
     for(const image of images)uploaded.push(await uploadToTelegram(image));
     const primary=uploaded[0]||null;
+    failureStage='database_insert';
     const row={
       user_id:req.user.id,title,description:listingText(body.description,5000),short_description:listingText(body.short_description,300),
       category,subcategory:listingText(body.subcategory,120),detail_type:listingText(body.detail_type,120),
@@ -1771,7 +1796,10 @@ app.post('/api/real-estate', authenticate, upload.fields([{name:'images',maxCoun
     return res.status(201).json({data:{...data,image_url:primary?mediaProxyUrl(primary.fileId,primary.mimeType):null,image_urls:uploaded.map(item=>mediaProxyUrl(item.fileId,item.mimeType))}});
   }catch(error){
     for(const item of uploaded)if(item?.messageId)await deleteTelegramMessage(item.messageId);
-    console.error('Real-estate listing create failed:',error.message);
+    console.error('Real-estate listing create failed:', {
+      stage:failureStage,message:error.message,code:error.code||null,
+      details:error.details||null,hint:error.hint||null
+    });
     return fail(res,400,'មិនអាចបង្ហោះអចលនទ្រព្យបានទេ។ សូមពិនិត្យ Database migration និងព័ត៌មានដែលបានបំពេញ។');
   }
 });
