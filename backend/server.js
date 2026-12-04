@@ -316,7 +316,7 @@ async function prepareTelegramImage(file) {
     .keepMetadata()
     .toBuffer();
 
-  const originalName = String(file.originalname || 'image').replace(/\\.(?:jpe?g|png)$/i, '');
+  const originalName = String(file.originalname || 'image').replace(/\.(?:jpe?g|png)$/i, '');
   return {
     ...file,
     buffer: converted,
