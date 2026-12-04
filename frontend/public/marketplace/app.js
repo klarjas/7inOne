@@ -2162,24 +2162,41 @@ async function refreshSession() {
    5. Navigation & Routing
    -------------------------------------------------------------------------- */
 function restoreCategoryLayoutToHome() {
-  const root=$('marketplaceCategoryPage');
-  const mount=$('categoryViewMount');
-  const layout=mount?.querySelector('.home-layout-shell');
-  const anchor=$('homeCategoryReturnPoint');
-  if(root && layout && anchor?.parentElement){ anchor.after(root); root.after(layout); root.hidden=true; }
+  const root = $('marketplaceCategoryPage');
+  const mount = $('categoryViewMount');
+  const anchor = $('homeCategoryReturnPoint');
+  const layout = mount?.querySelector('.home-layout-shell')
+    || document.querySelector('#view-home > .home-layout-shell');
+
+  // Category navigation moves the shared Home layout into categoryViewMount.
+  // Always put it back before showing Home, including Detail -> Home history navigation.
+  if (root && anchor?.parentElement) {
+    anchor.after(root);
+    if (layout) root.after(layout);
+  }
+
+  if (root) root.hidden = true;
+  if (layout) {
+    layout.hidden = false;
+    layout.classList.remove('is-category-results');
+  }
   document.querySelector('.home-top-sections')?.classList.remove('is-category-hidden');
-  document.querySelector('.home-layout-shell')?.classList.remove('is-category-results');
-  state.activeCategory='all'; state.activeSubcategory='all';
+  state.activeCategory = 'all';
+  state.activeSubcategory = 'all';
 }
 
 function showView(name, options = {}) {
   const previousView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
   if (name !== 'product') closeProductSheet();
   const leavingCategoryPage = name === 'home' && document.querySelector('.view.active')?.id === 'view-category';
-  if (leavingCategoryPage) {
-    state.jobsPage = null; $('view-category')?.classList.remove('is-jobs-page');
+  if (name === 'home') {
+    if (leavingCategoryPage) {
+      state.jobsPage = null;
+      $('view-category')?.classList.remove('is-jobs-page');
+      setListingType('all');
+    }
+    // Also restore the Home layout when returning from a product/detail route.
     restoreCategoryLayoutToHome();
-    setListingType('all');
   }
   const allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category'];
   if (!allowed.includes(name)) name = 'home';
