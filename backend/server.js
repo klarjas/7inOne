@@ -388,13 +388,13 @@ async function prepareTelegramImage(file) {
   };
 }
 
-async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
+async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024, { watermark = true } = {}) {
   const invalid = imageUploadError(file, maxBytes);
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
   const preparedWebp = await prepareTelegramImage(file);
-  const uploadFile = await applyImageWatermarkToWebp(preparedWebp);
+  const uploadFile = watermark ? await applyImageWatermarkToWebp(preparedWebp) : preparedWebp;
   const createForm = (sourceFile, fieldName) => {
     const form = new FormData();
     form.append('chat_id', telegramStorageChatId());
@@ -971,7 +971,8 @@ app.post('/api/admin/category-image', authenticate, requireAdmin, upload.single(
   if (invalid) return fail(res, 400, invalid);
   let uploaded = null;
   try {
-    uploaded = await uploadToTelegram(req.file);
+    // Category banner artwork stays clean: no watermark or added logo.
+    uploaded = await uploadToTelegram(req.file, 20 * 1024 * 1024, { watermark: false });
     const { data: prior, error: readError } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();
     if (readError) throw readError;
     const value = prior?.value && typeof prior.value === 'object' ? { ...prior.value } : {};
