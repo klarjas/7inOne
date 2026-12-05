@@ -4133,6 +4133,85 @@ function renderProductReviewsSection(v, formHtml) {
       '<div class="rv-list">' + list + '</div>' +
     '</div></div></section>';
 }
+// One image-zoom controller shared by product, job, property and review photo viewers.
+function createDetailImageZoomController(viewer, onChange = () => {}) {
+  let image = null, zoom = 1, panX = 0, panY = 0, drag = null;
+  let pinchDistance = 0, pinchZoom = 1;
+  const apply = () => {
+    if (!image) return;
+    image.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
+    image.style.cursor = zoom > 1 ? (drag ? 'grabbing' : 'grab') : 'zoom-in';
+    viewer.querySelectorAll('[data-detail-zoom="reset"]').forEach(button => { button.disabled = zoom === 1; });
+    onChange({ zoom, panX, panY });
+  };
+  const setZoom = (value, resetPan = false) => {
+    zoom = Math.min(5, Math.max(1, Number(value) || 1));
+    if (resetPan || zoom === 1) { panX = 0; panY = 0; }
+    apply();
+  };
+  const reset = () => setZoom(1, true);
+  viewer.addEventListener('wheel', event => {
+    if (!image || event.target !== image) return;
+    event.preventDefault();
+    setZoom(zoom * (event.deltaY < 0 ? 1.15 : 1 / 1.15));
+  }, { passive: false });
+  viewer.addEventListener('click', event => {
+    const control = event.target.closest('[data-detail-zoom]');
+    if (!control || !viewer.contains(control)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (control.dataset.detailZoom === 'in') setZoom(zoom + 0.5);
+    else if (control.dataset.detailZoom === 'out') setZoom(zoom - 0.5);
+    else reset();
+  });
+  const setImage = nextImage => {
+    image = nextImage || null;
+    drag = null; pinchDistance = 0;
+    reset();
+    if (!image || image.dataset.detailZoomBound === 'true') return;
+    image.dataset.detailZoomBound = 'true';
+    image.style.touchAction = 'none';
+    image.style.userSelect = 'none';
+    image.draggable = false;
+    image.addEventListener('pointerdown', event => {
+      if (zoom <= 1 || event.pointerType === 'touch' || event.button !== 0) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, panX, panY };
+      try { image.setPointerCapture(event.pointerId); } catch {}
+      event.preventDefault();
+    });
+    image.addEventListener('pointermove', event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      panX = drag.panX + event.clientX - drag.x;
+      panY = drag.panY + event.clientY - drag.y;
+      apply();
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(name => image.addEventListener(name, event => {
+      if (!drag || drag.id === event.pointerId) { drag = null; apply(); }
+    }));
+    image.addEventListener('dblclick', event => {
+      event.preventDefault();
+      setZoom(zoom > 1 ? 1 : 2, true);
+    });
+    image.addEventListener('touchstart', event => {
+      if (event.touches.length !== 2) return;
+      const dx = event.touches[0].clientX - event.touches[1].clientX;
+      const dy = event.touches[0].clientY - event.touches[1].clientY;
+      pinchDistance = Math.hypot(dx, dy);
+      pinchZoom = zoom;
+      event.preventDefault();
+    }, { passive: false });
+    image.addEventListener('touchmove', event => {
+      if (event.touches.length !== 2 || !pinchDistance) return;
+      const dx = event.touches[0].clientX - event.touches[1].clientX;
+      const dy = event.touches[0].clientY - event.touches[1].clientY;
+      setZoom(pinchZoom * Math.hypot(dx, dy) / pinchDistance);
+      event.preventDefault();
+    }, { passive: false });
+    ['touchend', 'touchcancel'].forEach(name => image.addEventListener(name, () => { pinchDistance = 0; }));
+  };
+  return { setImage, reset, setZoom, zoomIn: () => setZoom(zoom + 0.5), zoomOut: () => setZoom(zoom - 0.5) };
+}
+
 function openReviewPhotoViewer(urls, index = 0) {
   const list = (urls || []).filter(Boolean);
   if (!list.length) return;
@@ -4144,13 +4223,25 @@ function openReviewPhotoViewer(urls, index = 0) {
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', 'រូបពីអ្នកទិញ');
+  const zoomController = createDetailImageZoomController(box);
   const draw = () => {
     box.innerHTML = '<button type="button" class="rv-viewer-btn rv-viewer-close" data-rv-close aria-label="បិទ">' + ic('x', 18) + '</button>' +
       (list.length > 1 ? '<button type="button" class="rv-viewer-btn rv-viewer-prev" data-rv-step="-1" aria-label="រូបមុន">' + ic('chevronLeft', 20) + '</button><button type="button" class="rv-viewer-btn rv-viewer-next" data-rv-step="1" aria-label="រូបបន្ទាប់">' + ic('chevronRight', 20) + '</button>' : '') +
-      '<img src="' + esc(list[current]) + '" alt="រូបពីអ្នកទិញ">' + (list.length > 1 ? '<span class="rv-viewer-count">' + (current + 1) + ' / ' + list.length + '</span>' : '');
+      '<img src="' + esc(list[current]) + '" alt="រូបពីអ្នកទិញ">' +
+      '<div class="rv-viewer-zoom-controls" aria-label="គ្រប់គ្រងទំហំរូបភាព"><button type="button" data-detail-zoom="out" aria-label="បង្រួមរូបភាព">−</button><button type="button" data-detail-zoom="reset" aria-label="កំណត់ទំហំដើម" disabled>↺</button><button type="button" data-detail-zoom="in" aria-label="ពង្រីករូបភាព">+</button></div>' +
+      (list.length > 1 ? '<span class="rv-viewer-count">' + (current + 1) + ' / ' + list.length + '</span>' : '');
+    zoomController.setImage(box.querySelector('img'));
   };
   const close = () => { box.remove(); document.removeEventListener('keydown', onKey); syncBodyScrollLock(); };
-  const onKey = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') { current = (current + 1) % list.length; draw(); } if (e.key === 'ArrowLeft') { current = (current - 1 + list.length) % list.length; draw(); } };
+  const onKey = e => {
+    if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'ArrowRight' && list.length > 1) { e.preventDefault(); current = (current + 1) % list.length; draw(); return; }
+    if (e.key === 'ArrowLeft' && list.length > 1) { e.preventDefault(); current = (current - 1 + list.length) % list.length; draw(); return; }
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomController.zoomIn(); }
+    else if (e.key === '-') { e.preventDefault(); zoomController.zoomOut(); }
+    else if (e.key === '0') { e.preventDefault(); zoomController.reset(); }
+  };
   box.addEventListener('click', e => {
     if (e.target === box || e.target.closest('[data-rv-close]')) { close(); return; }
     const step = e.target.closest('[data-rv-step]');
@@ -4280,9 +4371,11 @@ function renderProductDetailSkeleton() {
     </div>`;
 }
 
-async function openMarketplaceListing(type, id, options = {}) {
-  if (!id || !['job', 'real_estate'].includes(type)) return false;
-  const listingId = String(id);
+// Shared detail-page lifecycle: one route context and shell for every listing type.
+const DETAIL_PAGE_TYPES = new Set(['product', 'job', 'real_estate']);
+function createDetailPageContext(type, id, options = {}, cachedItem = null) {
+  const listingId = String(id || '');
+  if (!DETAIL_PAGE_TYPES.has(type) || !listingId) return null;
   setSelectedMarketplaceCard(type, listingId);
   const detailKey = type + ':' + listingId;
   const requestId = ++state.detailRequestId;
@@ -4290,30 +4383,61 @@ async function openMarketplaceListing(type, id, options = {}) {
     (options.routeSyncNavigationId == null || options.routeSyncNavigationId === state.routeSyncNavigationId) &&
     String(state.currentProduct?.id || '') === listingId &&
     state.currentProduct?.listing_type === type;
-  const cachedItem = state.products.find(row => row.listing_type === type && String(row.id) === listingId)
-    || state.jobs.find(row => row.listing_type === type && String(row.id) === listingId);
-
   state.detailHydratedKey = null;
-  state.currentMarketplaceListing = cachedItem ? { ...cachedItem, listing_type: type } : null;
-  state.currentProduct = cachedItem ? { ...cachedItem, listing_type: type } : { id: listingId, listing_type: type };
+  state.currentProduct = type === 'product'
+    ? { id: listingId, listing_type: type }
+    : cachedItem ? { ...cachedItem, listing_type: type } : { id: listingId, listing_type: type };
+  state.currentMarketplaceListing = type === 'product'
+    ? null
+    : cachedItem ? { ...cachedItem, listing_type: type } : null;
   state.currentVendor = null;
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
+  // A detail route must never inherit variant selection from the previously opened product.
+  state.currentVariantId = null;
+  return { type, listingId, detailKey, requestId, options, cachedItem, isCurrent };
+}
 
-  await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
-  recordRecentlyViewed(type, listingId);
-  if (type === 'job') countJobView(listingId);
-  if (!isCurrent()) return false;
-  if (!cachedItem) renderProductDetailSkeleton();
-  else renderProductDetail();
-  if (!isCurrent()) return false;
+async function showDetailPageShell(context, { renderCachedListing = false } = {}) {
+  if (!context) return false;
+  await showView('product', {
+    preserveScroll: Boolean(context.options.preserveScroll),
+    deferLoad: true
+  });
+  if (!context.isCurrent()) return false;
+  if (renderCachedListing && context.cachedItem) renderProductDetail();
+  else renderProductDetailSkeleton();
+  return context.isCurrent();
+}
 
+function persistDetailPageRoute(context) {
+  if (!context) return;
   try {
     sessionStorage.setItem('ecomstore.activeView', 'product');
-    sessionStorage.setItem('ecomstore.currentProductId', listingId);
-    sessionStorage.setItem('ecomstore.currentListingType', type);
-    sessionStorage.setItem('ecomstore.currentListingId', listingId);
+    sessionStorage.setItem('ecomstore.currentProductId', context.listingId);
+    if (context.type !== 'product') {
+      sessionStorage.setItem('ecomstore.currentListingType', context.type);
+      sessionStorage.setItem('ecomstore.currentListingId', context.listingId);
+    } else {
+      sessionStorage.removeItem('ecomstore.currentListingType');
+      sessionStorage.removeItem('ecomstore.currentListingId');
+    }
   } catch {}
+}
+
+async function openMarketplaceListing(type, id, options = {}) {
+  if (!id || !['job', 'real_estate'].includes(type)) return false;
+  const cachedItem = state.products.find(row => row.listing_type === type && String(row.id) === String(id))
+    || state.jobs.find(row => row.listing_type === type && String(row.id) === String(id));
+  const context = createDetailPageContext(type, id, options, cachedItem);
+  if (!context) return false;
+  const { listingId, detailKey, isCurrent } = context;
+
+  const shellReady = await showDetailPageShell(context, { renderCachedListing: true });
+  recordRecentlyViewed(type, listingId);
+  if (type === 'job') countJobView(listingId);
+  if (!shellReady || !isCurrent()) return false;
+  persistDetailPageRoute(context);
 
   try {
     const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type));
@@ -4352,34 +4476,15 @@ async function openProduct(id, options = {}) {
   state.reviewFilter = 'all';
   if (!id) { toast('មិនមានលេខសម្គាល់ទំនិញទេ។', 'warning'); return false; }
   const productId = String(id);
-  setSelectedMarketplaceCard('product', productId);
-  const detailKey = 'product:' + productId;
-  const requestId = ++state.detailRequestId;
-  const isCurrent = () => requestId === state.detailRequestId &&
-    (options.routeSyncNavigationId == null || options.routeSyncNavigationId === state.routeSyncNavigationId) &&
-    String(state.currentProduct?.id || '') === productId &&
-    state.currentProduct?.listing_type === 'product';
   const cachedItem = state.products.find(row => row.listing_type === 'product' && String(row.id) === productId) || null;
+  const context = createDetailPageContext('product', productId, options, cachedItem);
+  if (!context) return false;
+  const { detailKey, isCurrent } = context;
 
-  // Never render cached/incomplete product data as the final detail page.
-  // Keep the detail view in skeleton state until every required request finishes.
-  state.detailHydratedKey = null;
-  state.currentProduct = { id: productId, listing_type: 'product' };
-  state.currentVendor = null;
-  state.currentMarketplaceListing = null;
-  state.currentVariantId = null;
-  state.productGalleryIndex = 0;
-  state.productGalleryVideoActive = false;
-
-  await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
+  // Product detail always waits for its authoritative product and seller data.
+  await showDetailPageShell(context);
   if (!isCurrent()) return false;
-  renderProductDetailSkeleton();
-  if (!isCurrent()) return false;
-
-  try {
-    sessionStorage.setItem('ecomstore.currentProductId', productId);
-    sessionStorage.setItem('ecomstore.activeView', 'product');
-  } catch {}
+  persistDetailPageRoute(context);
 
   try {
     // Fetch the authoritative product record and buyer order history together.
@@ -5354,21 +5459,22 @@ function renderProductDetail(options = {}) {
   void refreshProductStoreCount(v.id);
 }
 
+let productDetailZoomController = null;
 function applyProductLightboxTransform() {
+  if (productDetailZoomController) {
+    productDetailZoomController.setZoom(state.productLightboxZoom || 1);
+    return;
+  }
   const image = $('productLightboxImage');
   if (!image) return;
   image.style.transform = `translate3d(${state.productLightboxPanX || 0}px, ${state.productLightboxPanY || 0}px, 0) scale(${state.productLightboxZoom || 1})`;
-  const reset = $('productLightboxZoomReset');
-  if (reset) reset.disabled = state.productLightboxZoom === 1;
 }
-
 function setProductLightboxZoom(nextZoom, resetPan = false) {
-  state.productLightboxZoom = Math.min(5, Math.max(1, Number(nextZoom) || 1));
-  if (resetPan || state.productLightboxZoom === 1) {
-    state.productLightboxPanX = 0;
-    state.productLightboxPanY = 0;
-  }
-  applyProductLightboxTransform();
+  const zoom = Math.min(5, Math.max(1, Number(nextZoom) || 1));
+  state.productLightboxZoom = zoom;
+  if (resetPan || zoom === 1) { state.productLightboxPanX = 0; state.productLightboxPanY = 0; }
+  if (productDetailZoomController) productDetailZoomController.setZoom(zoom, resetPan);
+  else applyProductLightboxTransform();
 }
 
 function updateProductLightbox() {
@@ -10956,9 +11062,9 @@ function bindEvents() {
   $('productLightboxClose')?.addEventListener('click', closeProductLightbox);
   document.addEventListener('keydown', (e) => {
     if (state.productLightboxOpen && !e.target.closest('input, textarea, select, [contenteditable="true"]')) {
-      if (e.key === '+' || e.key === '=') { e.preventDefault(); setProductLightboxZoom((state.productLightboxZoom || 1) + 0.5); }
-      else if (e.key === '-') { e.preventDefault(); setProductLightboxZoom((state.productLightboxZoom || 1) - 0.5); }
-      else if (e.key === '0') { e.preventDefault(); setProductLightboxZoom(1, true); }
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); productDetailZoomController?.zoomIn(); }
+      else if (e.key === '-') { e.preventDefault(); productDetailZoomController?.zoomOut(); }
+      else if (e.key === '0') { e.preventDefault(); productDetailZoomController?.reset(); }
     }
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal.open').forEach((m) => {
@@ -10984,56 +11090,17 @@ function bindEvents() {
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
   $('productLightboxPrev')?.addEventListener('click', () => moveProductGallery(-1));
   $('productLightboxNext')?.addEventListener('click', () => moveProductGallery(1));
-  $('productLightboxZoomIn')?.addEventListener('click', () => setProductLightboxZoom((state.productLightboxZoom || 1) + 0.5));
-  $('productLightboxZoomOut')?.addEventListener('click', () => setProductLightboxZoom((state.productLightboxZoom || 1) - 0.5));
-  $('productLightboxZoomReset')?.addEventListener('click', () => setProductLightboxZoom(1, true));
-
   const lightbox = $('productLightbox');
   const lightboxImage = $('productLightboxImage');
-  lightbox?.addEventListener('wheel', (event) => {
-    if (!state.productLightboxOpen) return;
-    event.preventDefault();
-    const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15;
-    setProductLightboxZoom((state.productLightboxZoom || 1) * factor);
-  }, { passive: false });
-
-  let lightboxDrag = null;
-  lightboxImage?.addEventListener('pointerdown', (event) => {
-    if ((state.productLightboxZoom || 1) <= 1 || event.pointerType === 'touch') return;
-    lightboxDrag = { x: event.clientX, y: event.clientY, panX: state.productLightboxPanX || 0, panY: state.productLightboxPanY || 0 };
-    lightboxImage.setPointerCapture(event.pointerId);
-    event.preventDefault();
+  productDetailZoomController = createDetailImageZoomController(lightbox, ({ zoom, panX, panY }) => {
+    state.productLightboxZoom = zoom;
+    state.productLightboxPanX = panX;
+    state.productLightboxPanY = panY;
   });
-  lightboxImage?.addEventListener('pointermove', (event) => {
-    if (!lightboxDrag) return;
-    state.productLightboxPanX = lightboxDrag.panX + event.clientX - lightboxDrag.x;
-    state.productLightboxPanY = lightboxDrag.panY + event.clientY - lightboxDrag.y;
-    applyProductLightboxTransform();
-  });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => lightboxImage?.addEventListener(name, () => { lightboxDrag = null; }));
-  lightboxImage?.addEventListener('dblclick', (event) => {
-    event.preventDefault();
-    setProductLightboxZoom((state.productLightboxZoom || 1) > 1 ? 1 : 2, true);
-  });
-
-  let pinchStartDistance = 0;
-  let pinchStartZoom = 1;
-  lightboxImage?.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 2) return;
-    const dx = event.touches[0].clientX - event.touches[1].clientX;
-    const dy = event.touches[0].clientY - event.touches[1].clientY;
-    pinchStartDistance = Math.hypot(dx, dy);
-    pinchStartZoom = state.productLightboxZoom || 1;
-    event.preventDefault();
-  }, { passive: false });
-  lightboxImage?.addEventListener('touchmove', (event) => {
-    if (event.touches.length !== 2 || !pinchStartDistance) return;
-    const dx = event.touches[0].clientX - event.touches[1].clientX;
-    const dy = event.touches[0].clientY - event.touches[1].clientY;
-    setProductLightboxZoom(pinchStartZoom * Math.hypot(dx, dy) / pinchStartDistance);
-    event.preventDefault();
-  }, { passive: false });
-  ['touchend', 'touchcancel'].forEach((name) => lightboxImage?.addEventListener(name, () => { pinchStartDistance = 0; }));
+  productDetailZoomController.setImage(lightboxImage);
+  $('productLightboxZoomIn')?.setAttribute('data-detail-zoom', 'in');
+  $('productLightboxZoomOut')?.setAttribute('data-detail-zoom', 'out');
+  $('productLightboxZoomReset')?.setAttribute('data-detail-zoom', 'reset');
 
   $('offerForm')?.addEventListener('submit', async (e) => {
     e.preventDefault(); if (!requireLogin()) return;
