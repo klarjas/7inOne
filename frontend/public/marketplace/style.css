@@ -12106,3 +12106,93 @@ html body #view-home .home-categories-grid .home-category-cell:hover .home-categ
     white-space:normal;
   }
 }
+
+
+/* Shared multi-store Inventory Center — vendor products remain scoped by /api/vendor/products. */
+#view-seller .inventory-workspace{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:540px;background:var(--theme-surface);color:var(--theme-text)}
+#view-seller .inventory-sidebar{display:flex;flex-direction:column;gap:5px;padding:18px 12px;border-right:1px solid var(--theme-border);background:var(--theme-header)}
+#view-seller .inventory-sidebar-label{margin:0 8px 8px;color:var(--theme-muted);font-size:10px;font-weight:600;letter-spacing:.08em}
+#view-seller .inventory-nav-item{display:flex;align-items:center;gap:10px;min-height:40px;padding:9px 11px;border:0;border-radius:10px;background:transparent;color:var(--theme-muted);font-size:12px;font-weight:500;text-align:left;transition:color .15s ease}
+#view-seller .inventory-nav-item svg{width:16px;height:16px;flex:0 0 16px}
+#view-seller .inventory-nav-item:hover{color:var(--theme-accent)}
+#view-seller .inventory-nav-item.is-active{background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
+#view-seller .inventory-sidebar-note{margin:auto 8px 0;padding-top:14px;border-top:1px solid var(--theme-border);color:var(--theme-muted);font-size:10px;line-height:1.6}
+#view-seller .inventory-main{min-width:0;padding:22px}
+#view-seller .inventory-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+#view-seller .inventory-heading h2{margin:2px 0;color:var(--theme-heading);font-size:18px;font-weight:600}
+#view-seller .inventory-heading p{margin:3px 0 0;color:var(--theme-muted);font-size:11px}
+#view-seller .inventory-eyebrow{font-size:9px;font-weight:600;letter-spacing:.09em;color:var(--theme-accent)}
+#view-seller .inventory-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:12px 0;border-top:1px solid var(--theme-border);border-bottom:1px solid var(--theme-border)}
+#view-seller .inventory-summary>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#view-seller .inventory-summary span{color:var(--theme-muted);font-size:10px;line-height:1.35}
+#view-seller .inventory-summary b{color:var(--theme-heading);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+#view-seller .inventory-summary b.is-warning{color:var(--theme-warning,#d69b32)}
+#view-seller .inventory-summary b.is-danger{color:var(--theme-danger,#dc6262)}
+#view-seller .inventory-view{padding-top:18px}
+#view-seller .inventory-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#view-seller .inventory-overview-head h3,#view-seller .inventory-attention h3{margin:0;color:var(--theme-heading);font-size:13px;font-weight:600}
+#view-seller .inventory-overview-head p{margin:3px 0 0;color:var(--theme-muted);font-size:11px}
+#view-seller .inventory-text-link{padding:5px 0;border:0;background:transparent;color:var(--theme-accent);font-size:11px;font-weight:600}
+#view-seller .inventory-overview-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 0;border-bottom:1px solid var(--theme-border)}
+#view-seller .inventory-overview-stats>div{display:flex;flex-direction:column;gap:4px}
+#view-seller .inventory-overview-stats span{color:var(--theme-muted);font-size:10px}
+#view-seller .inventory-overview-stats b{color:var(--theme-heading);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#view-seller .inventory-attention{padding-top:16px}
+#view-seller .inventory-attention-list{margin-top:8px}
+#view-seller .inventory-attention-row{display:flex;align-items:center;gap:9px;min-height:38px;border-bottom:1px solid var(--theme-border);font-size:11px;color:var(--theme-text)}
+#view-seller .inventory-attention-row small{margin-left:auto;color:var(--theme-muted);font-size:10px}
+#view-seller .inventory-attention-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%}
+#view-seller .inventory-attention-dot.is-warning{background:var(--theme-warning,#d69b32)}
+#view-seller .inventory-attention-dot.is-danger{background:var(--theme-danger,#dc6262)}
+#view-seller .inventory-empty{color:var(--theme-muted);font-size:11px}
+#view-seller .inventory-bulk-toolbar{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 0;border-bottom:1px solid var(--theme-border);color:var(--theme-muted);font-size:10px}
+#view-seller .inventory-bulk-toolbar>label{display:flex;align-items:center;gap:7px;min-width:0}
+#view-seller .inventory-bulk-toolbar>span{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#view-seller .inventory-bulk-toolbar input,#view-seller .inventory-row-select input{width:15px;height:15px;accent-color:var(--theme-accent)}
+#view-seller .inventory-row-select{display:flex;align-items:center;justify-content:center;flex:0 0 20px}
+#view-seller .inventory-renew-button{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--theme-accent);border-radius:9px;background:transparent;color:var(--theme-accent);font-size:10px;font-weight:600}
+#view-seller .inventory-renew-button:disabled{opacity:.42;cursor:not-allowed}
+#view-seller .inventory-renew-button:active{background:var(--theme-accent-soft)}
+#view-seller .inventory-view[hidden]{display:none}
+#view-seller .inventory-main .seller-toolbar{padding:14px 0 10px}
+#view-seller .inventory-main .seller-table-wrap{border-top:0}
+#view-seller .inventory-main .seller-product-main{gap:8px}
+#view-seller .inventory-main .seller-product-copy b{color:var(--theme-heading)}
+#view-seller .inventory-main .seller-product-copy small{color:var(--theme-muted)}
+@media(min-width:761px){
+ #view-seller .inventory-main .seller-product-row{grid-template-columns:minmax(180px,1.5fr) minmax(70px,.55fr) minmax(100px,.8fr) minmax(145px,1fr) minmax(145px,1fr)}
+}
+@media(max-width:760px){
+ #view-seller .inventory-workspace{grid-template-columns:minmax(0,1fr);min-height:0}
+ #view-seller .inventory-sidebar{flex-direction:row;align-items:center;gap:5px;overflow-x:auto;padding:8px 10px;border-right:0;border-bottom:1px solid var(--theme-border);scroll-snap-type:x mandatory}
+ #view-seller .inventory-sidebar-label,#view-seller .inventory-sidebar-note{display:none}
+ #view-seller .inventory-nav-item{flex:0 0 auto;min-height:40px;padding:8px 11px;scroll-snap-align:start;white-space:nowrap}
+ #view-seller .inventory-main{padding:14px 12px}
+ #view-seller .inventory-heading{align-items:flex-start}
+ #view-seller .inventory-heading h2{font-size:16px}
+ #view-seller .inventory-summary{gap:7px;padding:10px 0}
+ #view-seller .inventory-summary span{font-size:9px}
+ #view-seller .inventory-summary b{font-size:16px}
+ #view-seller .inventory-overview-stats{gap:7px}
+ #view-seller .inventory-bulk-toolbar{flex-wrap:wrap;gap:8px}
+ #view-seller .inventory-bulk-toolbar>span{margin-left:auto}
+ #view-seller .inventory-main .seller-product-main{grid-template-columns:20px 46px minmax(0,1fr)}
+}
+@media(max-width:380px){
+ #view-seller .inventory-summary{gap:5px}
+ #view-seller .inventory-summary span{font-size:8px}
+ #view-seller .inventory-summary b{font-size:14px}
+ #view-seller .inventory-heading .seller-add-button{padding:8px 9px;font-size:10px}
+}
+
+/* Inventory actions follow the shared light-outline button style. */
+#view-seller .inventory-heading .seller-add-button{border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);box-shadow:none;font-weight:600}
+#view-seller .inventory-heading .seller-add-button:hover{background:transparent;color:var(--theme-accent)}
+#view-seller .inventory-heading .seller-add-button:active{background:var(--theme-accent-soft)}
+#view-seller .inventory-heading .seller-add-button:focus-visible,
+#view-seller .inventory-nav-item:focus-visible,
+#view-seller .inventory-text-link:focus-visible,
+#view-seller .inventory-renew-button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(max-width:639px){
+ #view-seller .inventory-heading .seller-add-button{width:auto;flex:0 0 auto;white-space:nowrap}
+}

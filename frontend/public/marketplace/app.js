@@ -963,6 +963,29 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Good finds. One marketplace.": { km: "ទំនិញល្អៗ នៅក្នុងផ្សារតែមួយ។", en: "Good finds. One marketplace.", 'zh-CN': "好物汇聚，一站购齐。" },
   "Shop across categories in one place.": { km: "ទិញទំនិញគ្រប់ប្រភេទនៅកន្លែងតែមួយ។", en: "Shop across categories in one place.", 'zh-CN': "一个平台，选购多个品类。" },
   "EXPLORE MORE": { km: "ស្វែងយល់បន្ថែម", en: "EXPLORE MORE", 'zh-CN': "探索更多" },
+  // Shared multi-store inventory interface
+  "គ្រប់គ្រងស្តុក": { km: "គ្រប់គ្រងស្តុក", en: "Stock Management", 'zh-CN': "库存管理" },
+  "INVENTORY MANAGEMENT": { km: "គ្រប់គ្រងស្តុក", en: "INVENTORY MANAGEMENT", 'zh-CN': "库存管理" },
+  "ការបន្តសុពលភាព": { km: "ការបន្តសុពលភាព", en: "Renewals", 'zh-CN': "商品续期" },
+  "តាមដានផលិតផល និងកាលបរិច្ឆេទបន្តសុពលភាព": { km: "តាមដានផលិតផល និងកាលបរិច្ឆេទបន្តសុពលភាព", en: "Track products and listing renewal dates", 'zh-CN': "跟踪商品和续期日期" },
+  "បន្ថែមផលិតផល": { km: "បន្ថែមផលិតផល", en: "Add product", 'zh-CN': "添加商品" },
+  "ផលិតផលសរុប": { km: "ផលិតផលសរុប", en: "Total products", 'zh-CN': "商品总数" },
+  "ដល់ពេល Renew": { km: "ដល់ពេល Renew", en: "Due to renew", 'zh-CN': "待续期" },
+  "ផុតសុពលភាព": { km: "ផុតសុពលភាព", en: "Expired", 'zh-CN': "已过期" },
+  "ទិន្នន័យបង្ហាញតាមហាងដែលអ្នកកំពុងគ្រប់គ្រង": { km: "ទិន្នន័យបង្ហាញតាមហាងដែលអ្នកកំពុងគ្រប់គ្រង", en: "Showing data for the shop you manage", 'zh-CN': "仅显示您所管理店铺的数据" },
+  "ទិដ្ឋភាពស្តុក": { km: "ទិដ្ឋភាពស្តុក", en: "Inventory overview", 'zh-CN': "库存概览" },
+  "សង្ខេបស្ថានភាពផលិតផលក្នុងហាងរបស់អ្នក": { km: "សង្ខេបស្ថានភាពផលិតផលក្នុងហាងរបស់អ្នក", en: "A summary of your shop's products", 'zh-CN': "您店铺商品状态摘要" },
+  "មើលផលិតផល": { km: "មើលផលិតផល", en: "View products", 'zh-CN': "查看商品" },
+  "ស្តុកជិតអស់": { km: "ស្តុកជិតអស់", en: "Low stock", 'zh-CN': "库存不足" },
+  "ត្រូវការយកចិត្តទុកដាក់": { km: "ត្រូវការយកចិត្តទុកដាក់", en: "Needs attention", 'zh-CN': "需要关注" },
+  "ជ្រើសរើសផលិតផលដែលអាច Renew ទាំងអស់": { km: "ជ្រើសរើសផលិតផលដែលអាច Renew ទាំងអស់", en: "Select all renewable products", 'zh-CN': "选择所有可续期商品" },
+  "Renew ដែលបានជ្រើស": { km: "Renew ដែលបានជ្រើស", en: "Renew selected", 'zh-CN': "续期所选商品" },
+  "មិនមានផលិតផលដល់ពេល Renew ទេ": { km: "មិនមានផលិតផលដល់ពេល Renew ទេ", en: "No products are due for renewal", 'zh-CN': "目前没有到期商品" },
+  "Renew ផលិតផលជាក្រុម": { km: "Renew ផលិតផលជាក្រុម", en: "Bulk renew products", 'zh-CN': "批量续期商品" },
+  "សូមជ្រើសរើសផលិតផលដែលអាច Renew បាន។": { km: "សូមជ្រើសរើសផលិតផលដែលអាច Renew បាន។", en: "Select products that are eligible for renewal.", 'zh-CN': "请选择符合续期条件的商品。" },
+  "ផលិតផលអាច Renew បាន": { km: "ផលិតផលអាច Renew បាន", en: "Products eligible for renewal", 'zh-CN': "符合续期条件的商品" },
+  "ជ្រើសរើសផលិតផលអាច Renew ក្នុងបញ្ជីនេះទាំងអស់": { km: "ជ្រើសរើសផលិតផលអាច Renew ក្នុងបញ្ជីនេះទាំងអស់", en: "Select all renewable products in this view", 'zh-CN': "选择此列表中所有可续期商品" },
+  "មិនកំណត់ចំនួន": { km: "មិនកំណត់ចំនួន", en: "Unlimited quantity", 'zh-CN': "不限数量" },
   // Stock, store catalogue, buyer reviews
   "ស្តុក": { 'zh-CN': "库存", en: "Stock" },
   "ចំនួនស្តុក": { 'zh-CN': "库存数量", en: "Stock quantity" },
@@ -1475,6 +1498,11 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^រើស (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^(\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
   [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
+  [/^បានជ្រើសរើស (\d+)$/, (m, l) => l === 'en' ? `${m[1]} selected` : `已选择 ${m[1]} 项`],
+  [/^ស្តុកនៅសល់ (\d+)$/, (m, l) => l === 'en' ? `${m[1]} left in stock` : `库存剩余 ${m[1]}`],
+  [/^Renew បាន (\d+)\/(\d+) ផលិតផល(?: · បរាជ័យ (\d+) មុខ)?$/, (m, l) => l === 'en' ? `Renewed ${m[1]} of ${m[2]} products${m[3] ? ` · ${m[3]} failed` : ""}` : `已续期 ${m[1]}/${m[2]} 件商品${m[3] ? ` · ${m[3]} 件失败` : ""}`],
+  [/^តើអ្នកចង់ Renew ផលិតផលចំនួន (\d+) មុខ រយៈពេល ៧ ថ្ងៃទៀតមែនទេ\?$/, (m, l) => l === 'en' ? `Renew ${m[1]} products for another 7 days?` : `要将 ${m[1]} 件商品再续期 7 天吗？`],
+  [/^Renew (\d+) ផលិតផល$/, (m, l) => l === 'en' ? `Renew ${m[1]} products` : `续期 ${m[1]} 件商品`],
   [/^(\d+) ម៉ោងមុន$/, (m, l) => l === 'en' ? `${m[1]} h ago` : `${m[1]} 小时前`],
   [/^(\d+) ថ្ងៃមុន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'day' : 'days'} ago` : `${m[1]} 天前`],
   [/^(\d+) សប្តាហ៍មុន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'week' : 'weeks'} ago` : `${m[1]} 周前`],
@@ -1587,6 +1615,8 @@ const state = {
   // Seller
   sellerProductCache: [],
   sellerActiveFilter: 'all',
+  sellerSelectedProductIds: [],
+  sellerInventoryView: 'overview',
   sellerActiveTab: 'products',
   currentOfferProduct: null,
   selectedProductImages: [],
@@ -7632,7 +7662,9 @@ async function renderSeller() {
     $('sellerOffersCount').textContent = String(received.length);
     $('sellerOrdersCount').textContent = String(sellerOrders.length);
 
+    renderSellerInventorySummary();
     renderSellerProductList();
+    applySellerInventoryView();
     renderSellerShopProfile(productsRes.vendor || v);
 
     $('sellerOffers').innerHTML = received.map((o) => `
@@ -7899,33 +7931,98 @@ function openAdminAuroraProductEditor(productId) {
   document.body.appendChild(modal);syncBodyScrollLock();
 }
 
+function sellerInventoryStatus(product) {
+  const expiry = auroraProductExpiry(product);
+  const due = product?.status === 'active' && expiry.daysLeft !== null && expiry.daysLeft <= 0 && expiry.canRenew;
+  const expired = product?.status === 'active' && expiry.daysLeft !== null && expiry.daysLeft <= 0 && !expiry.canRenew;
+  return { ...expiry, due, expired };
+}
+
+function applySellerInventoryView() {
+  const view = state.sellerInventoryView || 'overview';
+  const overview = $('inventoryViewOverview');
+  const products = $('inventoryViewProducts');
+  if (overview) overview.hidden = view !== 'overview';
+  if (products) products.hidden = view === 'overview';
+  document.querySelectorAll('[data-inventory-nav]').forEach(button => button.classList.toggle('is-active', button.dataset.inventoryNav === view));
+  if (view === 'renewals') {
+    state.sellerActiveFilter = 'due';
+    document.querySelectorAll('[data-seller-filter]').forEach(button => button.classList.toggle('is-active', button.dataset.sellerFilter === 'due'));
+    renderSellerProductList();
+  }
+}
+
+function renderSellerInventorySummary() {
+  const products = state.sellerProductCache || [];
+  const rows = products.map(product => ({ product, renewal: sellerInventoryStatus(product) }));
+  const set = (id, value) => { const node = $(id); if (node) node.textContent = Number(value || 0).toLocaleString(); };
+  set('inventoryTotalProducts', products.length);
+  set('inventoryActiveProducts', rows.filter(x => x.product.status === 'active' && !x.renewal.due && !x.renewal.expired).length);
+  set('inventoryDueProducts', rows.filter(x => x.renewal.due).length);
+  set('inventoryExpiredProducts', rows.filter(x => x.renewal.expired).length);
+  set('inventoryInStockCount', products.filter(p => isInStock(p.stock, stockQuantityOf(p))).length);
+  set('inventoryOutOfStockCount', products.filter(p => !isInStock(p.stock, stockQuantityOf(p))).length);
+  set('inventoryUnlimitedStockCount', products.filter(p => isInStock(p.stock, stockQuantityOf(p)) && stockQuantityOf(p) === null).length);
+  const attention = $('inventoryAttentionList');
+  if (attention) {
+    const due = rows.filter(x => x.renewal.due).slice(0, 3);
+    const outOfStock = products.filter(p => !isInStock(p.stock, stockQuantityOf(p))).slice(0, 3);
+    attention.innerHTML = [
+      ...due.map(({product}) => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-warning"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small data-i18n="ដល់ពេល Renew">ដល់ពេល Renew</small></div>'),
+      ...outOfStock.map(product => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-danger"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small data-i18n="អស់ស្តុក">អស់ស្តុក</small></div>')
+    ].join('') || '<p class="inventory-empty" data-i18n="មិនមានផលិតផលដល់ពេល Renew ទេ">មិនមានផលិតផលដល់ពេល Renew ទេ</p>';
+  }
+}
+
+function renderSellerProductSelectionState() {
+  const inputs = Array.from(document.querySelectorAll('#sellerProducts [data-seller-product-select]'));
+  const eligible = inputs.filter(input => !input.disabled);
+  const selected = eligible.filter(input => input.checked);
+  const count = $('sellerBulkSelectionCount');
+  const bulk = $('sellerBulkRenew');
+  const selectAll = $('sellerSelectAllEligible');
+  if (count) count.textContent = 'បានជ្រើសរើស ' + selected.length.toLocaleString();
+  if (bulk) bulk.disabled = selected.length === 0;
+  if (selectAll) {
+    selectAll.checked = eligible.length > 0 && selected.length === eligible.length;
+    selectAll.indeterminate = selected.length > 0 && selected.length < eligible.length;
+    selectAll.disabled = eligible.length === 0;
+  }
+  state.sellerSelectedProductIds = selected.map(input => input.value);
+}
+
 function renderSellerProductList() {
   const target = $('sellerProducts');
   if (!target) return;
   const term = String($('sellerProductSearch')?.value || '').trim().toLowerCase();
-  const filtered = state.sellerProductCache.filter((p) => {
-    const matchesTerm = !term || String(p.title || '').toLowerCase().includes(term);
-    const expiry = auroraProductExpiry(p);
+  const filtered = state.sellerProductCache.filter(p => {
+    const matchesTerm = !term || [p.title, p.category, p.sku].some(value => String(value || '').toLowerCase().includes(term));
+    const renewal = sellerInventoryStatus(p);
     const matchesFilter = state.sellerActiveFilter === 'all'
-      || (state.sellerActiveFilter === 'renew' ? p.status === 'active' && expiry.daysLeft !== null && expiry.daysLeft <= 0 : p.status === state.sellerActiveFilter);
+      || (state.sellerActiveFilter === 'due' ? renewal.due : state.sellerActiveFilter === 'expired' ? renewal.expired : state.sellerActiveFilter === 'active' ? p.status === 'active' && !renewal.due && !renewal.expired : p.status === state.sellerActiveFilter);
     return matchesTerm && matchesFilter;
   });
-
-  target.innerHTML = filtered.map((p) => `
+  target.innerHTML = filtered.map(p => {
+    const expiry = sellerInventoryStatus(p);
+    const selected = (state.sellerSelectedProductIds || []).includes(String(p.id));
+    return `
     <article class="seller-product-row">
       <div class="seller-product-main">
+        <label class="inventory-row-select"><input type="checkbox" data-seller-product-select value="${esc(p.id)}" ${expiry.canRenew && p.status === 'active' ? '' : 'disabled'} ${selected ? 'checked' : ''} aria-label="ជ្រើសរើស ${esc(p.title || 'ផលិតផល')}"></label>
         <div class="seller-product-thumb">${productImage(p) ? `<img src="${esc(productImage(p))}" alt="">` : ic('image', 20)}</div>
         <div class="seller-product-copy"><b>${esc(p.title)}</b><small>${esc(CATEGORIES[p.category] || p.category || 'ទូទៅ')}</small></div>
       </div>
       <div class="seller-product-price">${money(p.price)}</div>
       <div class="seller-product-metrics"><span>${!isInStock(p.stock, stockQuantityOf(p)) ? 'អស់ស្តុក' : stockQuantityOf(p) !== null ? 'នៅសល់ ' + stockQuantityOf(p) : 'មានស្តុក'}</span><span title="ចំនួនអ្នកមើល">${ic('eye', 12)} ${Number(p.view_count || 0)}</span></div>
-      <div class="seller-product-validity">${(() => { const expiry = auroraProductExpiry(p); const started = p.renewed_at || p.created_at; const startDate = started ? new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(started)) : '—'; return '<span class="seller-status-badge ' + ({active:'is-active',sold:'is-sold',archived:'is-muted',pending:'is-pending',rejected:'is-expired',hidden:'is-muted'}[p.status] || 'is-muted') + '">' + esc(({active:'កំពុងលក់',sold:'លក់ដាច់',archived:'បានរក្សាទុក',pending:'រង់ចាំពិនិត្យ',rejected:'បានបដិសេធ',hidden:'លាក់'})[p.status] || p.status || '') + '</span><small>ចាប់ផ្តើម៖ ' + esc(startDate) + '</small><small>ផុតកំណត់៖ ' + esc(expiry.date) + '</small><small class="' + (expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-expired' : 'is-valid') + '">' + esc(expiry.label) + '</small>'; })()}</div>
+      <div class="seller-product-validity">${(() => { const started = p.renewed_at || p.created_at; const startDate = started ? new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(started)) : '—'; return '<span class="seller-status-badge ' + ({active:'is-active',sold:'is-sold',archived:'is-muted',pending:'is-pending',rejected:'is-expired',hidden:'is-muted'}[p.status] || 'is-muted') + '">' + esc(({active:'កំពុងលក់',sold:'លក់ដាច់',archived:'បានរក្សាទុក',pending:'រង់ចាំពិនិត្យ',rejected:'បានបដិសេធ',hidden:'លាក់'})[p.status] || p.status || '') + '</span><small>ចាប់ផ្តើម៖ ' + esc(startDate) + '</small><small>ផុតកំណត់៖ ' + esc(expiry.date) + '</small><small class="' + (expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-expired' : 'is-valid') + '">' + esc(expiry.label) + '</small>'; })()}</div>
       <div class="seller-product-actions">
-        ${(() => { const expiry = auroraProductExpiry(p); return expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ បន្តសុពលភាព · ៧ ថ្ងៃ</button>' : ''; })()}
+        ${expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ បន្តសុពលភាព · ៧ ថ្ងៃ</button>' : ''}
         <button type="button" data-seller-action="edit" data-id="${esc(p.id)}" class="seller-action-button">${ic('edit', 13)} កែប្រែ</button>
         <button type="button" data-seller-action="delete" data-id="${esc(p.id)}" class="seller-action-button is-delete">${ic('trash', 13)} លុប</button>
       </div>
-    </article>`).join('') || '<div class="seller-empty-state">មិនមានទំនិញក្នុងបញ្ជីនេះទេ</div>';
+    </article>`;
+  }).join('') || '<div class="seller-empty-state">មិនមានទំនិញក្នុងបញ្ជីនេះទេ</div>';
+  renderSellerProductSelectionState();
 }
 
 function renderSellerShopProfile(vendor) {
@@ -10559,6 +10656,38 @@ function bindEvents() {
   });
 
   $('sellerDashboardContent').addEventListener('click', async (e) => {
+    const inventoryNav = e.target.closest('[data-inventory-nav]');
+    if (inventoryNav) {
+      const view = inventoryNav.dataset.inventoryNav;
+      state.sellerInventoryView = view;
+      state.sellerActiveFilter = view === 'renewals' ? 'due' : 'all';
+      document.querySelectorAll('[data-seller-filter]').forEach(button => button.classList.toggle('is-active', button.dataset.sellerFilter === state.sellerActiveFilter));
+      applySellerInventoryView();
+      renderSellerProductList();
+      return;
+    }
+    const bulkRenew = e.target.closest('#sellerBulkRenew');
+    if (bulkRenew) {
+      const ids = (state.sellerSelectedProductIds || []).slice();
+      const eligible = ids.filter(id => {
+        const product = state.sellerProductCache.find(item => String(item.id) === String(id));
+        return product && product.status === 'active' && sellerInventoryStatus(product).canRenew;
+      });
+      if (!eligible.length) { toast('សូមជ្រើសរើសផលិតផលដែលអាច Renew បាន។', 'error'); return; }
+      const confirmed = await appDialog({ mode: 'confirm', title: 'Renew ផលិតផលជាក្រុម', message: 'តើអ្នកចង់ Renew ផលិតផលចំនួន ' + eligible.length + ' មុខ រយៈពេល ៧ ថ្ងៃទៀតមែនទេ?', confirmLabel: 'Renew ' + eligible.length + ' ផលិតផល' });
+      if (!confirmed) return;
+      bulkRenew.disabled = true;
+      let succeeded = 0;
+      const failed = [];
+      for (const id of eligible) {
+        try { await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ renew: true }) }); succeeded++; }
+        catch (error) { failed.push(error.message || id); }
+      }
+      state.sellerSelectedProductIds = [];
+      toast('Renew បាន ' + succeeded + '/' + eligible.length + ' ផលិតផល' + (failed.length ? ' · បរាជ័យ ' + failed.length + ' មុខ' : ''));
+      await Promise.all([renderSeller(), loadProducts()]);
+      return;
+    }
     const tab = e.target.closest('[data-seller-tab]');
     if (tab) {
       state.sellerActiveTab = tab.dataset.sellerTab;
@@ -10577,6 +10706,7 @@ function bindEvents() {
         actionBtn.disabled = true;
         try {
           await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ renew: true }) });
+          state.sellerSelectedProductIds = [];
           toast('បានបន្តសុពលភាពផលិតផល ៧ ថ្ងៃជោគជ័យ។');
           await Promise.all([renderSeller(), loadProducts()]);
         } catch (error) {
@@ -11008,7 +11138,12 @@ function bindEvents() {
   $('telegramRecoveryForm')?.addEventListener('submit', async (e) => { e.preventDefault(); try { await api('/api/auth/telegram/recovery/confirm', { method: 'POST', body: JSON.stringify({ email: $('recoveryEmail')?.value.trim() || '', code: $('recoveryOtp')?.value.trim() || '', password: $('recoveryNewPassword')?.value || '' }) }); $('telegramRecoveryForm').reset(); $('backToLoginBtn')?.click(); toast('បានសង្គ្រោះពាក្យសម្ងាត់ជោគជ័យ។ សូមចូលគណនីម្ដងទៀត។'); } catch (err) { toast(err.message || 'មិនអាចសង្គ្រោះពាក្យសម្ងាត់បានទេ។', 'error'); } });
 
   $('sellerProductSearch')?.addEventListener('input', () => renderSellerProductList());
-  document.querySelectorAll('[data-seller-filter]').forEach((b) => b.addEventListener('click', () => { state.sellerActiveFilter = b.dataset.sellerFilter; document.querySelectorAll('[data-seller-filter]').forEach((x) => x.classList.toggle('is-active', x === b)); renderSellerProductList(); }));
+  document.querySelectorAll('[data-seller-filter]').forEach((b) => b.addEventListener('click', () => { state.sellerActiveFilter = b.dataset.sellerFilter; state.sellerSelectedProductIds = []; document.querySelectorAll('[data-seller-filter]').forEach((x) => x.classList.toggle('is-active', x === b)); renderSellerProductList(); }));
+  $('sellerProducts')?.addEventListener('change', event => { if (event.target.matches('[data-seller-product-select]')) renderSellerProductSelectionState(); });
+  $('sellerSelectAllEligible')?.addEventListener('change', event => {
+    document.querySelectorAll('#sellerProducts [data-seller-product-select]:not(:disabled)').forEach(input => { input.checked = event.target.checked; });
+    renderSellerProductSelectionState();
+  });
   $('sellerOffers')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-offer-action]'); if (!b) return; try { await api('/api/offers/' + encodeURIComponent(b.dataset.id), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.offerAction }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពសំណើតម្លៃ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពសំណើបានទេ។', 'error'); } });
   $('sellerOrders')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-order-status]'); if (!b) return; try { await api('/api/vendor/orders/' + encodeURIComponent(b.dataset.orderId), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.orderStatus }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពការបញ្ជាទិញ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពការបញ្ជាទិញបានទេ។', 'error'); } });
   $('sellerShopProfileForm')?.addEventListener('submit', async (e) => { e.preventDefault(); const form = new FormData(); form.append('store_name', $('sellerShopName')?.value.trim() || ''); form.append('store_location', $('sellerShopLocation')?.value.trim() || ''); form.append('description', $('sellerShopDescription')?.value.trim() || ''); const logo = $('sellerShopLogo')?.files?.[0], cover = $('sellerShopCover')?.files?.[0]; if (logo) form.append('logo', logo); if (cover) form.append('cover', cover); try { await api('/api/vendor/profile', { method: 'PATCH', body: form }); await refreshSession(); await renderSeller(); toast('បានរក្សាទុកព័ត៌មានហាង។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); } });
