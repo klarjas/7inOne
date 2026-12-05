@@ -7750,7 +7750,7 @@ async function renderAdminSupplierProducts() {
     );
     const published = allAurora.filter(p => p.status === 'active');
     const pending = allAurora.filter(p => p.status === 'pending');
-    const source = adminAuroraTab === 'published' ? published : scanned;
+    const source = adminAuroraTab === 'published' ? published : pending;
     const filtered = source.filter(p => !term || [p.title,p.category,p.supplier_source?.supplier_name,p.supplier_source?.supplier_product_code].join(' ').toLowerCase().includes(term));
     const pageSize = 10;
     const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
