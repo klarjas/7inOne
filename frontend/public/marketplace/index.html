@@ -875,37 +875,6 @@
             <div><p class="text-[10px] font-bold theme-accent-text">AURORA COMPUTER · PRODUCT MANAGEMENT</p><h2 class="mt-1 text-xl font-bold">គ្រប់គ្រងផលិតផល AURORA Computer</h2><p class="mt-1 text-[10px] text-slate-500">បែងចែកផលិតផលបានផុសរួច និងផលិតផលទើបស្កេន។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រង។</p></div>
             <button type="button" id="adminSupplierRefresh" class="rounded-full border border-slate-200 px-4 py-2 text-[11px] font-bold">ផ្ទុកឡើងវិញ</button>
           </div>
-          <section class="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4" id="adminSupplierRegistryPanel">
-            <div class="mb-3"><b class="text-[12px]">SUPPLIER REGISTRY · គ្រប់គ្រងប្រភពអ្នកផ្គត់ផ្គង់</b><p class="mt-1 text-[10px] text-slate-500">បន្ថែម និងផ្ទៀងផ្ទាត់ដែនជាមុន។ អ្នកផ្គត់ផ្គង់ដែលមិនទាន់មានកម្មវិធីភ្ជាប់រួចរាល់ នឹងមិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែអ្នកគ្រប់គ្រង។</p></div>
-            <div id="adminSupplierRegistryList" class="mb-4 space-y-2" aria-live="polite"><p class="text-[10px] text-slate-400">កំពុងផ្ទុកបញ្ជីអ្នកផ្គត់ផ្គង់...</p></div>
-            <form id="adminSupplierRegistryForm" class="grid gap-2 sm:grid-cols-2">
-              <input class="field bg-white" name="supplier_name" aria-label="ឈ្មោះអ្នកផ្គត់ផ្គង់" required maxlength="120" placeholder="ឈ្មោះអ្នកផ្គត់ផ្គង់">
-              <input class="field bg-white" name="supplier_key" aria-label="លេខកូដអ្នកផ្គត់ផ្គង់" required maxlength="64" pattern="[a-z0-9][a-z0-9_-]{1,63}" placeholder="supplier_key ឧ. new_supplier">
-              <input class="field bg-white sm:col-span-2" name="base_url" aria-label="អាសយដ្ឋានវេបសាយអ្នកផ្គត់ផ្គង់" type="url" required placeholder="https://supplier-website.com/">
-              <select class="field bg-white" name="parser_key" aria-label="ជ្រើសរើសកម្មវិធីភ្ជាប់អ្នកផ្គត់ផ្គង់" required><option value="opencart">OpenCart Adapter</option><option value="cc_computer">CC COMPUTER Adapter</option></select>
-              <button class="rounded-full bg-slate-900 px-4 py-2 text-[11px] font-bold text-white" type="submit">＋ បន្ថែមអ្នកផ្គត់ផ្គង់</button>
-            </form>
-            <p id="adminSupplierRegistryMessage" class="mt-2 text-[10px] text-slate-500" aria-live="polite"></p>
-          </section>
-          <div class="mb-5 rounded-2xl border theme-border-color theme-surface-soft-bg p-4">
-            <div class="mb-3"><b class="text-[12px]">នាំចូលផលិតផលពីអ្នកផ្គត់ផ្គង់តាម URL</b><p class="mt-1 text-[10px] text-slate-600">តំណកាតាឡុកបង្ហាញ ១០ ផលិតផលក្នុងមួយលើក ហើយអាចបង្ហាញ ១០ បន្ទាប់។ តំណ ផលិតផលផ្ទាល់យកតែ ១ មុខ។ ប្រព័ន្ធស្វែងរកប្រភពវេបសាយខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/ភាពជឿជាក់។ ប្រភេទដែលមិនមានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យអ្នកគ្រប់គ្រងជ្រើសប្រភេទនិងប្រភេទលម្អិតមុននាំចូល។ អ្នកគ្រប់គ្រងពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = អ្នកផ្គត់ផ្គង់ + $5។</p></div>
-            <form id="adminSupplierImportForm" class="flex flex-col gap-2 sm:flex-row">
-              <input class="field min-w-0 flex-1 bg-white" name="url" type="url" required value="https://cccomputerkh.com/" aria-label="URL សម្រាប់ស្កេនផលិតផលពីអ្នកផ្គត់ផ្គង់" placeholder="https://supplier-website.com/">
-              <button class="rounded-full bg-slate-900 px-5 py-2.5 text-[11px] font-bold text-white" type="submit">ស្កេនផលិតផល</button>
-            </form>
-            <div id="adminSupplierImportResults" class="mt-3 space-y-2" aria-live="polite"></div>
-          </div>
-          <div id="adminSupplierAutoSyncPanel" class="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div><b class="text-[12px]">CC COMPUTER · AUTO PRODUCT UPDATE</b><p class="mt-1 text-[10px] text-slate-600">ស្កេន MSI, Dell និង Lenovo រៀងរាល់ ១២ ម៉ោង។ ផ្ទៀងផ្ទាត់ ៣ ដំណាក់កាល មុន Update តម្លៃ/ស្តុក។ ផលិតផលបាត់ជាប់គ្នា ១៤ ថ្ងៃ នឹងលាក់ចេញពីហាង។</p></div>
-              <button type="button" id="adminSupplierAutoSyncRun" class="rounded-full bg-slate-900 px-4 py-2 text-[11px] font-bold text-white">ស្កេនឥឡូវនេះ</button>
-            </div>
-            <div id="adminSupplierAutoSyncStatus" class="mt-3 text-[10px] text-slate-500" aria-live="polite">ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិកំណត់ពេលរៀងរាល់ ១២ ម៉ោង។</div>
-            <div class="mt-3 border-t border-slate-200 pt-3">
-              <div class="mb-2 text-[11px] font-bold">ការផ្លាស់ប្តូរដែលត្រូវការអ្នកគ្រប់គ្រងពិនិត្យ</div>
-              <div id="adminSupplierReviewList" class="space-y-2"><p class="text-[10px] text-slate-400">កំពុងផ្ទុក...</p></div>
-            </div>
-          </div>
           <details class="mb-5 rounded-2xl border border-slate-200 bg-slate-50">
             <summary class="cursor-pointer px-4 py-3 text-[11px] font-bold">＋ បន្ថែមផលិតផលថ្មី</summary>
           <form id="adminSupplierCreateForm" class="grid gap-3 border-t border-slate-200 p-4 sm:grid-cols-2">
@@ -916,7 +885,7 @@
             <label><span class="label">ស្តុក</span><select class="field bg-white" name="stock"><option value="1" selected>មានស្តុក</option><option value="0">អស់ស្តុក</option></select></label>
             <label><span class="label">ចំនួនស្តុក</span><input class="field bg-white" name="stock_quantity" type="number" min="0" step="1" placeholder="មិនកំណត់"></label>
             <label class="sm:col-span-2"><span class="label">ពិពណ៌នា</span><textarea class="field bg-white" name="description" rows="2" maxlength="5000"></textarea></label>
-            <label><span class="label">ឈ្មោះអ្នកផ្គត់ផ្គង់</span><input class="field bg-white" name="supplier_name" aria-label="ឈ្មោះអ្នកផ្គត់ផ្គង់" value="CC COMPUTER"></label>
+            <label><span class="label">ឈ្មោះអ្នកផ្គត់ផ្គង់</span><input class="field bg-white" name="supplier_name" aria-label="ឈ្មោះអ្នកផ្គត់ផ្គង់" value=""></label>
             <label><span class="label">Supplier URL (Admin only)</span><input class="field bg-white" name="supplier_url" type="url" placeholder="https://..."></label>
             <label><span class="label">Supplier Price ($)</span><input class="field bg-white" name="supplier_price" type="number" min="0" step="0.01" value="0"></label>
             <label><span class="label">Supplier Product Code</span><input class="field bg-white" name="supplier_product_code"></label>
