@@ -4727,7 +4727,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const galleryHtml = gallery.length ? `<section class="job-card job-album"><h2>${ic('image', 17)} រូបភាព <small>${gallery.length}</small></h2><button type="button" class="job-album-main" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" loading="lazy"></button>${albumThumbs.length ? `<div class="job-album-thumbs">${albumThumbs.map((url, k) => `<button type="button" data-job-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === albumThumbs.length - 1 && albumMore > 0 ? `<span>+${albumMore}</span>` : ''}</button>`).join('')}</div>` : ''}</section>` : '';
   const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
   const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 12);
-  const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job, 'data-similar-job="' + esc(job.id) + '"')).join('')}</div></section>` : '';
+  const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
@@ -4838,11 +4838,6 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
       </div>
     </div>`, options);
   bindListingDetailActions(root, item);
-  root.querySelector('.property-detail-page .product-related-grid')?.addEventListener('click', (e) => {
-    if (e.target.closest('[data-save-listing],[data-action="save"],.save-btn')) return;
-    const view = e.target.closest('[data-action="view-listing"]');
-    if (view) void openMarketplaceListing(view.dataset.type, view.dataset.id);
-  });
   root.querySelectorAll('[data-listing-chat]').forEach(button => button.addEventListener('click', () => { void startListingPosterChat(item); }));
   root.querySelectorAll('[data-job-photo]').forEach(button => button.addEventListener('click', () => openReviewPhotoViewer(gallery, Number(button.dataset.jobPhoto) || 0)));
   root.querySelectorAll('[data-shared-listing-image]').forEach(button => button.addEventListener('click', () => {
@@ -10187,8 +10182,6 @@ function bindEvents() {
   if (homeProduct) { void openProduct(homeProduct.dataset.homeProduct); return; }
   const homeStore = e.target.closest('[data-home-store]');
   if (homeStore) { void openStorefront(homeStore.dataset.homeStore); return; }
-  const similarJob = e.target.closest('[data-similar-job]');
-  if (similarJob) { void openMarketplaceListing('job', similarJob.dataset.similarJob); return; }
   const locPick = e.target.closest('[data-jobs-loc-pick]');
   if (locPick && state.jobsPage) {
     const at = JOB_LOCATION_LEVELS.indexOf(locPick.dataset.jobsLocPick);
