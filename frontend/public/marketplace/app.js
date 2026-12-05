@@ -6690,17 +6690,11 @@ async function loadMarketplaceSidebarCategoryCounts() {
   marketplaceSidebarCategoryCountsPromise = (async () => {
     const counts = Object.fromEntries(Object.keys(MARKETPLACE_TAXONOMY).map(category => [category, 0]));
     try {
-      const pageSize = 50;
-      for (let offset = 0; offset < 5000; offset += pageSize) {
-        const params = new URLSearchParams({ limit: String(pageSize), type: 'product', offset: String(offset) });
-        const response = await api('/api/marketplace/listings?' + params.toString());
-        const rows = Array.isArray(response?.data) ? response.data : [];
-        rows.forEach(item => {
-          const category = String(item.category || '').trim();
-          if (Object.prototype.hasOwnProperty.call(counts, category)) counts[category] += 1;
-        });
-        if (rows.length < pageSize) break;
-      }
+      const params = new URLSearchParams({ categories: Object.keys(counts).join(',') });
+      const response = await api('/api/marketplace/category-counts?' + params.toString());
+      Object.entries(response?.data || {}).forEach(([category, count]) => {
+        if (Object.prototype.hasOwnProperty.call(counts, category)) counts[category] = Number(count) || 0;
+      });
       document.querySelectorAll('[data-category-count]').forEach(node => {
         node.textContent = Number(counts[node.dataset.categoryCount] || 0).toLocaleString('km-KH');
       });
