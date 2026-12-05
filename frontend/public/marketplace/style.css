@@ -10467,6 +10467,14 @@ html body #view-product .rv-summary .product-review-submit{width:100%;margin-top
 .rv-viewer-prev{left:16px;top:50%;transform:translateY(-50%)}
 .rv-viewer-next{right:16px;top:50%;transform:translateY(-50%)}
 .rv-viewer-count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;backdrop-filter:blur(10px)}
+.rv-viewer img{transform-origin:center center;touch-action:none;user-select:none;-webkit-user-drag:none;transition:transform .08s ease-out}
+.rv-viewer-zoom-controls{position:absolute;right:22px;bottom:18px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+.rv-viewer-zoom-controls button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.rv-viewer-zoom-controls button:hover{color:var(--theme-accent)}
+.rv-viewer-zoom-controls button:disabled{opacity:.4;cursor:not-allowed}
+.rv-viewer-zoom-controls button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(max-width:639px){.rv-viewer-zoom-controls{right:50%;bottom:14px;transform:translateX(50%)}.rv-viewer-zoom-controls button{width:42px;height:42px}.rv-viewer-count{bottom:68px}}
+
 html body #view-product .rv-summary .product-review-star-picker{display:flex;gap:2px;margin:4px 0 2px}
 html body #view-product .rv-summary .product-review-star-picker button{width:auto!important;height:auto!important;padding:0 2px!important;border:0!important;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--theme-muted) 40%,transparent)!important;font-size:28px!important;line-height:1!important;cursor:pointer}
 html body #view-product .rv-summary .product-review-star-picker button.active{color:#f5a524!important}
