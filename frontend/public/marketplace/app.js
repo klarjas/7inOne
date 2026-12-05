@@ -8116,6 +8116,8 @@ function bindImageWatermarkControls() {
   if (!stage || !marker || stage.dataset.bound) return;
   stage.dataset.bound = 'true';
   const modal = $('imageWatermarkModal');
+  // Keep the fixed dialog outside transformed Admin ancestors so its position is viewport-relative.
+  if (modal && modal.parentElement !== document.body) document.body.appendChild(modal);
   const openButton = $('openImageWatermarkSettings');
   const closeModal = () => {
     if (!modal) return;
