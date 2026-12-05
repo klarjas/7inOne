@@ -305,6 +305,63 @@ function friendlyTelegramUploadError(error) {
   return message;
 }
 
+
+const DEFAULT_IMAGE_WATERMARK = Object.freeze({
+  enabled: true, text: 'Phsar', fontSize: 12, color: '#ffffff', opacity: 0.12, x: 50, y: 50
+});
+let imageWatermarkCache = null;
+let imageWatermarkCacheAt = 0;
+async function getImageWatermarkSettings(force = false) {
+  if (!force && imageWatermarkCache && Date.now() - imageWatermarkCacheAt < 30_000) return imageWatermarkCache;
+  const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'image_watermark').maybeSingle();
+  if (error) throw error;
+  const raw = data?.value && typeof data.value === 'object' ? data.value : {};
+  imageWatermarkCache = {
+    enabled: raw.enabled !== false,
+    text: clean(raw.text, 80) || DEFAULT_IMAGE_WATERMARK.text,
+    fontSize: Math.min(96, Math.max(8, Number(raw.fontSize) || DEFAULT_IMAGE_WATERMARK.fontSize)),
+    color: /^#[0-9a-f]{6}$/i.test(String(raw.color || '')) ? raw.color : DEFAULT_IMAGE_WATERMARK.color,
+    opacity: Math.min(0.5, Math.max(0.03, Number(raw.opacity) || DEFAULT_IMAGE_WATERMARK.opacity)),
+    x: Math.min(100, Math.max(0, Number.isFinite(Number(raw.x)) ? Number(raw.x) : 50)),
+    y: Math.min(100, Math.max(0, Number.isFinite(Number(raw.y)) ? Number(raw.y) : 50))
+  };
+  imageWatermarkCacheAt = Date.now();
+  return imageWatermarkCache;
+}
+function escapeImageWatermarkText(value) {
+  return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));
+}
+// Runs only AFTER the existing prepareTelegramImage() has produced WEBP.
+// If settings lookup or watermark rendering fails, the already-prepared WEBP
+// continues through the unchanged Telegram upload path.
+async function applyImageWatermarkToWebp(file) {
+  let settings;
+  try { settings = await getImageWatermarkSettings(); }
+  catch (error) {
+    console.warn('Image watermark settings unavailable; continuing with existing WEBP upload:', clean(error.message, 200));
+    return file;
+  }
+  if (!settings.enabled || !settings.text) return file;
+  try {
+    const metadata = await sharp(file.buffer, { failOn: 'error' }).metadata();
+    if (!metadata.width || !metadata.height) return file;
+    const width = metadata.width, height = metadata.height, fontSize = settings.fontSize;
+    const estimatedWidth = Math.min(width, Math.max(fontSize, settings.text.length * fontSize * 0.68));
+    const left = Math.max(0, Math.min(width - estimatedWidth, width * settings.x / 100 - estimatedWidth / 2));
+    const top = Math.max(0, Math.min(height - fontSize * 1.6, height * settings.y / 100 - fontSize * 0.8));
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><text x="' + left + '" y="' + (top + fontSize) + '" font-family="Arial,sans-serif" font-size="' + fontSize + '" fill="' + settings.color + '" fill-opacity="' + settings.opacity + '">' + escapeImageWatermarkText(settings.text) + '</text></svg>');
+    const buffer = await sharp(file.buffer, { failOn: 'error' })
+      .composite([{ input: svg, blend: 'over' }])
+      .webp({ lossless: true, effort: 4 })
+      .keepMetadata()
+      .toBuffer();
+    return { ...file, buffer, size: buffer.length, mimetype: 'image/webp', originalname: file.originalname || 'image.webp' };
+  } catch (error) {
+    console.warn('Image watermark processing failed; continuing with existing WEBP upload:', clean(error.message, 200));
+    return file;
+  }
+}
+
 async function prepareTelegramImage(file) {
   const originalName = String(file.originalname || 'image').replace(/\.[^.]*$/, '') || 'image';
   const isWebp = file.buffer.length >= 12 &&
@@ -336,7 +393,8 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
-  const uploadFile = await prepareTelegramImage(file);
+  const preparedWebp = await prepareTelegramImage(file);
+  const uploadFile = await applyImageWatermarkToWebp(preparedWebp);
   const createForm = (sourceFile, fieldName) => {
     const form = new FormData();
     form.append('chat_id', telegramStorageChatId());
@@ -968,6 +1026,43 @@ app.patch('/api/admin/settings', authenticate, requireAdmin, async (req, res) =>
   if (error) { console.error('Could not save maintenance settings:', error.message); return fail(res, 500, 'Could not save system status. Apply the site_settings database migration first.'); }
   res.json({ data: settings });
 });
+
+app.get('/api/admin/image-watermark', authenticate, requireAdmin, async (_req, res) => {
+  try {
+    const settings = await getImageWatermarkSettings(true);
+    res.set('Cache-Control', 'no-store');
+    return res.json({ data: settings });
+  } catch (error) {
+    console.error('Could not load image watermark settings:', error.message);
+    return fail(res, 500, 'Could not load image watermark settings.');
+  }
+});
+app.patch('/api/admin/image-watermark', authenticate, requireAdmin, async (req, res) => {
+  const body = req.body || {};
+  const text = clean(body.text, 80);
+  const color = String(body.color || '');
+  const fontSize = Number(body.fontSize), opacity = Number(body.opacity);
+  const x = Number(body.x), y = Number(body.y);
+  if (typeof body.enabled !== 'boolean' || !text || !/^#[0-9a-f]{6}$/i.test(color)
+    || !Number.isFinite(fontSize) || fontSize < 8 || fontSize > 96
+    || !Number.isFinite(opacity) || opacity < 0.03 || opacity > 0.5
+    || !Number.isFinite(x) || x < 0 || x > 100 || !Number.isFinite(y) || y < 0 || y > 100) {
+    return fail(res, 400, 'Invalid image watermark settings.');
+  }
+  const settings = { enabled: body.enabled, text, fontSize, color, opacity, x, y };
+  const { error } = await supabase.from('site_settings').upsert({
+    key: 'image_watermark', value: settings, updated_at: new Date().toISOString()
+  }, { onConflict: 'key' });
+  if (error) {
+    console.error('Could not save image watermark settings:', error.message);
+    return fail(res, 500, 'Could not save image watermark settings.');
+  }
+  imageWatermarkCache = settings;
+  imageWatermarkCacheAt = Date.now();
+  res.set('Cache-Control', 'no-store');
+  return res.json({ data: settings });
+});
+
 app.get('/api/site/logo', async (_req,res)=>{
   try{if(!supabase)return fail(res,503,'Website logo is unavailable.');const {data,error}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(error)throw error;const value=data?.value||{};const fileId=clean(value.siteLogoFileId,2048)||(value.siteLogoFileId&&value.siteLogoFileId===value.faviconFileId?clean(value.faviconFileId,2048):'');if(!fileId)return res.status(404).end();return await streamTelegramFile(fileId,res,clean(value.siteLogoMimeType,80)||(value.siteLogoFileId&&value.siteLogoFileId===value.faviconFileId?clean(value.faviconMimeType,80):'')||'image/png','inline','public, max-age=300, stale-while-revalidate=3600')}catch(error){console.error('Website logo proxy failed:',error.message);return fail(res,502,'Could not load website logo.')}
 });
