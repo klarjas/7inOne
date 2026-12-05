@@ -351,7 +351,11 @@ async function applyImageWatermarkToWebp(file) {
   try {
     const metadata = await sharp(file.buffer, { failOn: 'error' }).metadata();
     if (!metadata.width || !metadata.height) return file;
-    const width = metadata.width, height = metadata.height, fontSize = settings.fontSize;
+    const width = metadata.width, height = metadata.height;
+    // Treat the Admin font size as the reference size on a 1440px short edge.
+    // Scaling by the shorter image edge keeps the watermark's visible proportion
+    // consistent across portrait, landscape, square and different resolutions.
+    const fontSize = settings.fontSize * Math.min(width, height) / 1440;
     const centerX = width * settings.x / 100, centerY = height * settings.y / 100;
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><text x="' + centerX + '" y="' + centerY + '" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="' + fontSize + '" font-weight="700" fill="' + settings.color + '" fill-opacity="' + settings.opacity + '">' + escapeImageWatermarkText(settings.text) + '</text></svg>');
     const buffer = await sharp(file.buffer, { failOn: 'error' })
