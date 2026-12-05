@@ -316,12 +316,18 @@ async function getImageWatermarkSettings(force = false) {
   const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'image_watermark').maybeSingle();
   if (error) throw error;
   const raw = data?.value && typeof data.value === 'object' ? data.value : {};
+  // Upgrade the untouched original defaults to the approved modern Phsar style,
+  // while preserving any watermark settings the Admin has customized.
+  const legacyDefaultStyle = clean(raw.text, 80) === 'Phsar'
+    && Number(raw.fontSize) === 12 && String(raw.color || '').toLowerCase() === '#ffffff'
+    && Number(raw.opacity) === 0.12
+    && Number(raw.x ?? 50) === 50 && Number(raw.y ?? 50) === 50;
   imageWatermarkCache = {
     enabled: raw.enabled !== false,
     text: clean(raw.text, 80) || DEFAULT_IMAGE_WATERMARK.text,
-    fontSize: Math.min(96, Math.max(8, Number(raw.fontSize) || DEFAULT_IMAGE_WATERMARK.fontSize)),
-    color: /^#[0-9a-f]{6}$/i.test(String(raw.color || '')) ? raw.color : DEFAULT_IMAGE_WATERMARK.color,
-    opacity: Math.min(0.5, Math.max(0.03, Number(raw.opacity) || DEFAULT_IMAGE_WATERMARK.opacity)),
+    fontSize: legacyDefaultStyle ? DEFAULT_IMAGE_WATERMARK.fontSize : Math.min(96, Math.max(8, Number(raw.fontSize) || DEFAULT_IMAGE_WATERMARK.fontSize)),
+    color: legacyDefaultStyle ? DEFAULT_IMAGE_WATERMARK.color : (/^#[0-9a-f]{6}$/i.test(String(raw.color || '')) ? raw.color : DEFAULT_IMAGE_WATERMARK.color),
+    opacity: legacyDefaultStyle ? DEFAULT_IMAGE_WATERMARK.opacity : Math.min(0.5, Math.max(0.03, Number(raw.opacity) || DEFAULT_IMAGE_WATERMARK.opacity)),
     x: Math.min(100, Math.max(0, Number.isFinite(Number(raw.x)) ? Number(raw.x) : 50)),
     y: Math.min(100, Math.max(0, Number.isFinite(Number(raw.y)) ? Number(raw.y) : 50))
   };
