@@ -138,6 +138,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Watermark រូបភាព": { 'zh-CN': "图片水印", en: "Image watermark" },
   "កំណត់ Watermark": { 'zh-CN': "设置水印", en: "Watermark settings" },
   "បិទ": { 'zh-CN': "关闭", en: "Close" },
+  "ពង្រីករូបភាព": { 'zh-CN': "放大图片", en: "Zoom in" },
+  "បង្រួមរូបភាព": { 'zh-CN': "缩小图片", en: "Zoom out" },
+  "កំណត់ទំហំដើម": { 'zh-CN': "恢复原始大小", en: "Reset zoom" },
   "កំណត់រូបរាង និងទីតាំង Watermark សម្រាប់រូបភាពថ្មី": { 'zh-CN': "设置新图片水印的样式和位置", en: "Configure the watermark style and position for new images" },
 
   "កំណត់ Watermark សម្រាប់រូបភាព Upload ថ្មីៗទាំងអស់": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set a watermark for all newly uploaded images" },
@@ -1594,6 +1597,8 @@ const state = {
   productGalleryVideoActive: false,
   productLightboxOpen: false,
   productLightboxZoom: 1,
+  productLightboxPanX: 0,
+  productLightboxPanY: 0,
 
   // Storefront
   currentStoreId: null,
@@ -5349,6 +5354,23 @@ function renderProductDetail(options = {}) {
   void refreshProductStoreCount(v.id);
 }
 
+function applyProductLightboxTransform() {
+  const image = $('productLightboxImage');
+  if (!image) return;
+  image.style.transform = `translate3d(${state.productLightboxPanX || 0}px, ${state.productLightboxPanY || 0}px, 0) scale(${state.productLightboxZoom || 1})`;
+  const reset = $('productLightboxZoomReset');
+  if (reset) reset.disabled = state.productLightboxZoom === 1;
+}
+
+function setProductLightboxZoom(nextZoom, resetPan = false) {
+  state.productLightboxZoom = Math.min(5, Math.max(1, Number(nextZoom) || 1));
+  if (resetPan || state.productLightboxZoom === 1) {
+    state.productLightboxPanX = 0;
+    state.productLightboxPanY = 0;
+  }
+  applyProductLightboxTransform();
+}
+
 function updateProductLightbox() {
   const images = (state.currentProduct?.product_images || []).filter((item) => item.image_url);
   const image = images[state.productGalleryIndex];
@@ -5356,7 +5378,9 @@ function updateProductLightbox() {
   $('productLightboxImage').src = image.image_url;
   $('productLightboxCount').textContent = `${state.productGalleryIndex + 1} / ${images.length}`;
   state.productLightboxZoom = 1;
-  $('productLightboxImage').style.transform = 'scale(1)';
+  state.productLightboxPanX = 0;
+  state.productLightboxPanY = 0;
+  applyProductLightboxTransform();
 }
 
 function openProductLightbox() {
@@ -10931,6 +10955,11 @@ function bindEvents() {
   }));
   $('productLightboxClose')?.addEventListener('click', closeProductLightbox);
   document.addEventListener('keydown', (e) => {
+    if (state.productLightboxOpen && !e.target.closest('input, textarea, select, [contenteditable="true"]')) {
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); setProductLightboxZoom((state.productLightboxZoom || 1) + 0.5); }
+      else if (e.key === '-') { e.preventDefault(); setProductLightboxZoom((state.productLightboxZoom || 1) - 0.5); }
+      else if (e.key === '0') { e.preventDefault(); setProductLightboxZoom(1, true); }
+    }
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal.open').forEach((m) => {
         const kind = Object.keys(POSTING_DRAFT_CONFIG).find(key => POSTING_DRAFT_CONFIG[key].modalId === m.id);
@@ -10955,6 +10984,56 @@ function bindEvents() {
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
   $('productLightboxPrev')?.addEventListener('click', () => moveProductGallery(-1));
   $('productLightboxNext')?.addEventListener('click', () => moveProductGallery(1));
+  $('productLightboxZoomIn')?.addEventListener('click', () => setProductLightboxZoom((state.productLightboxZoom || 1) + 0.5));
+  $('productLightboxZoomOut')?.addEventListener('click', () => setProductLightboxZoom((state.productLightboxZoom || 1) - 0.5));
+  $('productLightboxZoomReset')?.addEventListener('click', () => setProductLightboxZoom(1, true));
+
+  const lightbox = $('productLightbox');
+  const lightboxImage = $('productLightboxImage');
+  lightbox?.addEventListener('wheel', (event) => {
+    if (!state.productLightboxOpen) return;
+    event.preventDefault();
+    const factor = event.deltaY < 0 ? 1.15 : 1 / 1.15;
+    setProductLightboxZoom((state.productLightboxZoom || 1) * factor);
+  }, { passive: false });
+
+  let lightboxDrag = null;
+  lightboxImage?.addEventListener('pointerdown', (event) => {
+    if ((state.productLightboxZoom || 1) <= 1 || event.pointerType === 'touch') return;
+    lightboxDrag = { x: event.clientX, y: event.clientY, panX: state.productLightboxPanX || 0, panY: state.productLightboxPanY || 0 };
+    lightboxImage.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  lightboxImage?.addEventListener('pointermove', (event) => {
+    if (!lightboxDrag) return;
+    state.productLightboxPanX = lightboxDrag.panX + event.clientX - lightboxDrag.x;
+    state.productLightboxPanY = lightboxDrag.panY + event.clientY - lightboxDrag.y;
+    applyProductLightboxTransform();
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((name) => lightboxImage?.addEventListener(name, () => { lightboxDrag = null; }));
+  lightboxImage?.addEventListener('dblclick', (event) => {
+    event.preventDefault();
+    setProductLightboxZoom((state.productLightboxZoom || 1) > 1 ? 1 : 2, true);
+  });
+
+  let pinchStartDistance = 0;
+  let pinchStartZoom = 1;
+  lightboxImage?.addEventListener('touchstart', (event) => {
+    if (event.touches.length !== 2) return;
+    const dx = event.touches[0].clientX - event.touches[1].clientX;
+    const dy = event.touches[0].clientY - event.touches[1].clientY;
+    pinchStartDistance = Math.hypot(dx, dy);
+    pinchStartZoom = state.productLightboxZoom || 1;
+    event.preventDefault();
+  }, { passive: false });
+  lightboxImage?.addEventListener('touchmove', (event) => {
+    if (event.touches.length !== 2 || !pinchStartDistance) return;
+    const dx = event.touches[0].clientX - event.touches[1].clientX;
+    const dy = event.touches[0].clientY - event.touches[1].clientY;
+    setProductLightboxZoom(pinchStartZoom * Math.hypot(dx, dy) / pinchStartDistance);
+    event.preventDefault();
+  }, { passive: false });
+  ['touchend', 'touchcancel'].forEach((name) => lightboxImage?.addEventListener(name, () => { pinchStartDistance = 0; }));
 
   $('offerForm')?.addEventListener('submit', async (e) => {
     e.preventDefault(); if (!requireLogin()) return;
