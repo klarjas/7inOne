@@ -4280,9 +4280,11 @@ function renderProductDetailSkeleton() {
     </div>`;
 }
 
-async function openMarketplaceListing(type, id, options = {}) {
-  if (!id || !['job', 'real_estate'].includes(type)) return false;
-  const listingId = String(id);
+// Shared detail-page lifecycle: one route context and shell for every listing type.
+const DETAIL_PAGE_TYPES = new Set(['product', 'job', 'real_estate']);
+function createDetailPageContext(type, id, options = {}, cachedItem = null) {
+  const listingId = String(id || '');
+  if (!DETAIL_PAGE_TYPES.has(type) || !listingId) return null;
   setSelectedMarketplaceCard(type, listingId);
   const detailKey = type + ':' + listingId;
   const requestId = ++state.detailRequestId;
@@ -4290,30 +4292,60 @@ async function openMarketplaceListing(type, id, options = {}) {
     (options.routeSyncNavigationId == null || options.routeSyncNavigationId === state.routeSyncNavigationId) &&
     String(state.currentProduct?.id || '') === listingId &&
     state.currentProduct?.listing_type === type;
-  const cachedItem = state.products.find(row => row.listing_type === type && String(row.id) === listingId)
-    || state.jobs.find(row => row.listing_type === type && String(row.id) === listingId);
-
   state.detailHydratedKey = null;
-  state.currentMarketplaceListing = cachedItem ? { ...cachedItem, listing_type: type } : null;
-  state.currentProduct = cachedItem ? { ...cachedItem, listing_type: type } : { id: listingId, listing_type: type };
+  state.currentProduct = type === 'product'
+    ? { id: listingId, listing_type: type }
+    : cachedItem ? { ...cachedItem, listing_type: type } : { id: listingId, listing_type: type };
+  state.currentMarketplaceListing = type === 'product'
+    ? null
+    : cachedItem ? { ...cachedItem, listing_type: type } : null;
   state.currentVendor = null;
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
+  if (type === 'product') state.currentVariantId = null;
+  return { type, listingId, detailKey, requestId, options, cachedItem, isCurrent };
+}
+
+async function showDetailPageShell(context, { renderCachedListing = false } = {}) {
+  if (!context) return false;
+  await showView('product', {
+    preserveScroll: Boolean(context.options.preserveScroll),
+    deferLoad: true
+  });
+  if (!context.isCurrent()) return false;
+  if (renderCachedListing && context.cachedItem) renderProductDetail();
+  else renderProductDetailSkeleton();
+  return context.isCurrent();
+}
+
+function persistDetailPageRoute(context) {
+  if (!context) return;
+  try {
+    sessionStorage.setItem('ecomstore.activeView', 'product');
+    sessionStorage.setItem('ecomstore.currentProductId', context.listingId);
+    if (context.type !== 'product') {
+      sessionStorage.setItem('ecomstore.currentListingType', context.type);
+      sessionStorage.setItem('ecomstore.currentListingId', context.listingId);
+    }
+  } catch {}
+}
+
+async function openMarketplaceListing(type, id, options = {}) {
+  if (!id || !['job', 'real_estate'].includes(type)) return false;
+  const cachedItem = state.products.find(row => row.listing_type === type && String(row.id) === String(id))
+    || state.jobs.find(row => row.listing_type === type && String(row.id) === String(id));
+  const context = createDetailPageContext(type, id, options, cachedItem);
+  if (!context) return false;
+  const { listingId, detailKey, isCurrent } = context;
 
   await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
   recordRecentlyViewed(type, listingId);
   if (type === 'job') countJobView(listingId);
   if (!isCurrent()) return false;
-  if (!cachedItem) renderProductDetailSkeleton();
-  else renderProductDetail();
+  if (cachedItem) renderProductDetail();
+  else renderProductDetailSkeleton();
   if (!isCurrent()) return false;
-
-  try {
-    sessionStorage.setItem('ecomstore.activeView', 'product');
-    sessionStorage.setItem('ecomstore.currentProductId', listingId);
-    sessionStorage.setItem('ecomstore.currentListingType', type);
-    sessionStorage.setItem('ecomstore.currentListingId', listingId);
-  } catch {}
+  persistDetailPageRoute(context);
 
   try {
     const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type));
@@ -4352,34 +4384,15 @@ async function openProduct(id, options = {}) {
   state.reviewFilter = 'all';
   if (!id) { toast('មិនមានលេខសម្គាល់ទំនិញទេ។', 'warning'); return false; }
   const productId = String(id);
-  setSelectedMarketplaceCard('product', productId);
-  const detailKey = 'product:' + productId;
-  const requestId = ++state.detailRequestId;
-  const isCurrent = () => requestId === state.detailRequestId &&
-    (options.routeSyncNavigationId == null || options.routeSyncNavigationId === state.routeSyncNavigationId) &&
-    String(state.currentProduct?.id || '') === productId &&
-    state.currentProduct?.listing_type === 'product';
   const cachedItem = state.products.find(row => row.listing_type === 'product' && String(row.id) === productId) || null;
+  const context = createDetailPageContext('product', productId, options, cachedItem);
+  if (!context) return false;
+  const { detailKey, isCurrent } = context;
 
-  // Never render cached/incomplete product data as the final detail page.
-  // Keep the detail view in skeleton state until every required request finishes.
-  state.detailHydratedKey = null;
-  state.currentProduct = { id: productId, listing_type: 'product' };
-  state.currentVendor = null;
-  state.currentMarketplaceListing = null;
-  state.currentVariantId = null;
-  state.productGalleryIndex = 0;
-  state.productGalleryVideoActive = false;
-
-  await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
+  // Product detail always waits for its authoritative product and seller data.
+  await showDetailPageShell(context);
   if (!isCurrent()) return false;
-  renderProductDetailSkeleton();
-  if (!isCurrent()) return false;
-
-  try {
-    sessionStorage.setItem('ecomstore.currentProductId', productId);
-    sessionStorage.setItem('ecomstore.activeView', 'product');
-  } catch {}
+  persistDetailPageRoute(context);
 
   try {
     // Fetch the authoritative product record and buyer order history together.
