@@ -1797,7 +1797,7 @@ app.get('/api/marketplace/category-counts', async (req, res) => {
   try {
     const cutoff = new Date(Date.now() - PRODUCT_PUBLIC_MAX_AGE_MS).toISOString();
     const countForCategory = async (category, legacy = false) => {
-      let query = supabase.from('products').select('id', { count: 'exact', head: true })
+      let query = supabase.from('products').select('id,vendors!inner(status)', { count: 'exact', head: true })
         .eq('status', 'active')
         .in('vendors.status', ['approved', 'pending', 'rejected'])
         .gt('stock', 0)
