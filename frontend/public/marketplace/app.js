@@ -144,7 +144,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កម្រិតស្រាល (Opacity)": { 'zh-CN': "透明度", en: "Opacity" },
   "អូសអក្សរនៅក្នុង Preview ដើម្បីកំណត់ទីតាំងតាមចិត្ត។": { 'zh-CN': "拖动预览中的文字以设置水印位置。", en: "Drag the text in the preview to position the watermark." },
   "រក្សាទុក Watermark": { 'zh-CN': "保存水印", en: "Save watermark" },
-  "ការកំណត់ថ្មីអនុវត្តលើរូបភាព Upload បន្ទាប់ប៉ុណ្ណោះ។ រូបចាស់មិនត្រូវបានកែប្រែឡើយ。": { 'zh-CN': "新设置仅应用于之后上传的图片。旧图片不会更改。", en: "New settings apply only to future uploads. Existing images are unchanged." },
+  "ការកំណត់ថ្មីអនុវត្តលើរូបភាព Upload បន្ទាប់ប៉ុណ្ណោះ។ រូបចាស់មិនត្រូវបានកែប្រែឡើយ។": { 'zh-CN': "新设置仅应用于之后上传的图片。旧图片不会更改。", en: "New settings apply only to future uploads. Existing images are unchanged." },
   "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
   "តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។": { 'zh-CN': "原价必须高于售价。", en: "The original price must be higher than the selling price." },
   "មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។": { 'zh-CN': "无法保存原价。", en: "Could not save the original price." },
