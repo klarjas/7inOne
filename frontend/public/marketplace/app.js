@@ -982,6 +982,11 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ជ្រើសរើសផលិតផលដែលអាច Renew ទាំងអស់": { km: "ជ្រើសរើសផលិតផលដែលអាច Renew ទាំងអស់", en: "Select all renewable products", 'zh-CN': "选择所有可续期商品" },
   "Renew ដែលបានជ្រើស": { km: "Renew ដែលបានជ្រើស", en: "Renew selected", 'zh-CN': "续期所选商品" },
   "មិនមានផលិតផលដល់ពេល Renew ទេ": { km: "មិនមានផលិតផលដល់ពេល Renew ទេ", en: "No products are due for renewal", 'zh-CN': "目前没有到期商品" },
+  "Renew ផលិតផលជាក្រុម": { km: "Renew ផលិតផលជាក្រុម", en: "Bulk renew products", 'zh-CN': "批量续期商品" },
+  "សូមជ្រើសរើសផលិតផលដែលអាច Renew បាន។": { km: "សូមជ្រើសរើសផលិតផលដែលអាច Renew បាន។", en: "Select products that are eligible for renewal.", 'zh-CN': "请选择符合续期条件的商品。" },
+  "ផលិតផលអាច Renew បាន": { km: "ផលិតផលអាច Renew បាន", en: "Products eligible for renewal", 'zh-CN': "符合续期条件的商品" },
+  "ជ្រើសរើសផលិតផលអាច Renew ក្នុងបញ្ជីនេះទាំងអស់": { km: "ជ្រើសរើសផលិតផលអាច Renew ក្នុងបញ្ជីនេះទាំងអស់", en: "Select all renewable products in this view", 'zh-CN': "选择此列表中所有可续期商品" },
+  "មិនកំណត់ចំនួន": { km: "មិនកំណត់ចំនួន", en: "Unlimited quantity", 'zh-CN': "不限数量" },
   // Stock, store catalogue, buyer reviews
   "ស្តុក": { 'zh-CN': "库存", en: "Stock" },
   "ចំនួនស្តុក": { 'zh-CN': "库存数量", en: "Stock quantity" },
@@ -1494,6 +1499,9 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^រើស (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^(\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
   [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
+  [/^បានជ្រើសរើស (\d+)$/, (m, l) => l === 'en' ? `${m[1]} selected` : `已选择 ${m[1]} 项`],
+  [/^ស្តុកនៅសល់ (\d+)$/, (m, l) => l === 'en' ? `${m[1]} left in stock` : `库存剩余 ${m[1]}`],
+  [/^Renew បាន (\d+)\/(\d+) ផលិតផល(?: · បរាជ័យ (\d+) មុខ)?$/, (m, l) => l === 'en' ? `Renewed ${m[1]} of ${m[2]} products${m[3] ? ` · ${m[3]} failed` : ""}` : `已续期 ${m[1]}/${m[2]} 件商品${m[3] ? ` · ${m[3]} 件失败` : ""}`],
   [/^(\d+) ម៉ោងមុន$/, (m, l) => l === 'en' ? `${m[1]} h ago` : `${m[1]} 小时前`],
   [/^(\d+) ថ្ងៃមុន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'day' : 'days'} ago` : `${m[1]} 天前`],
   [/^(\d+) សប្តាហ៍មុន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'week' : 'weeks'} ago` : `${m[1]} 周前`],
@@ -7938,14 +7946,14 @@ function renderSellerInventorySummary() {
   set('inventoryExpiredProducts', rows.filter(x => x.renewal.expired).length);
   set('inventoryInStockCount', products.filter(p => isInStock(p.stock, stockQuantityOf(p))).length);
   set('inventoryOutOfStockCount', products.filter(p => !isInStock(p.stock, stockQuantityOf(p))).length);
-  set('inventoryLowStockCount', products.filter(p => isInStock(p.stock, stockQuantityOf(p)) && stockQuantityOf(p) !== null && stockQuantityOf(p) > 0 && stockQuantityOf(p) <= 5).length);
+  set('inventoryUnlimitedStockCount', products.filter(p => isInStock(p.stock, stockQuantityOf(p)) && stockQuantityOf(p) === null).length);
   const attention = $('inventoryAttentionList');
   if (attention) {
     const due = rows.filter(x => x.renewal.due).slice(0, 3);
-    const low = products.filter(p => isInStock(p.stock, stockQuantityOf(p)) && stockQuantityOf(p) !== null && stockQuantityOf(p) > 0 && stockQuantityOf(p) <= 5).slice(0, 3);
+    const outOfStock = products.filter(p => !isInStock(p.stock, stockQuantityOf(p))).slice(0, 3);
     attention.innerHTML = [
       ...due.map(({product}) => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-warning"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small>ដល់ពេល Renew</small></div>'),
-      ...low.map(product => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-danger"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small>ស្តុកនៅសល់ ' + stockQuantityOf(product) + '</small></div>')
+      ...outOfStock.map(product => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-danger"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small>អស់ស្តុក</small></div>')
     ].join('') || '<p class="inventory-empty">មិនមានផលិតផលដល់ពេល Renew ទេ</p>';
   }
 }
@@ -7957,7 +7965,7 @@ function renderSellerProductSelectionState() {
   const count = $('sellerBulkSelectionCount');
   const bulk = $('sellerBulkRenew');
   const selectAll = $('sellerSelectAllEligible');
-  if (count) count.textContent = selected.length.toLocaleString() + ' selected';
+  if (count) count.textContent = 'បានជ្រើសរើស ' + selected.length.toLocaleString();
   if (bulk) bulk.disabled = selected.length === 0;
   if (selectAll) {
     selectAll.checked = eligible.length > 0 && selected.length === eligible.length;
