@@ -4234,12 +4234,13 @@ function openReviewPhotoViewer(urls, index = 0) {
   };
   const close = () => { box.remove(); document.removeEventListener('keydown', onKey); syncBodyScrollLock(); };
   const onKey = e => {
-    if (e.key === 'Escape') close();
-    if (e.key === 'ArrowRight') { current = (current + 1) % list.length; draw(); }
-    if (e.key === 'ArrowLeft') { current = (current - 1 + list.length) % list.length; draw(); }
-    if (e.target === box && (e.key === '+' || e.key === '=')) zoomController.zoomIn();
-    if (e.target === box && e.key === '-') zoomController.zoomOut();
-    if (e.target === box && e.key === '0') zoomController.reset();
+    if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'ArrowRight' && list.length > 1) { e.preventDefault(); current = (current + 1) % list.length; draw(); return; }
+    if (e.key === 'ArrowLeft' && list.length > 1) { e.preventDefault(); current = (current - 1 + list.length) % list.length; draw(); return; }
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomController.zoomIn(); }
+    else if (e.key === '-') { e.preventDefault(); zoomController.zoomOut(); }
+    else if (e.key === '0') { e.preventDefault(); zoomController.reset(); }
   };
   box.addEventListener('click', e => {
     if (e.target === box || e.target.closest('[data-rv-close]')) { close(); return; }
@@ -4392,7 +4393,8 @@ function createDetailPageContext(type, id, options = {}, cachedItem = null) {
   state.currentVendor = null;
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
-  if (type === 'product') state.currentVariantId = null;
+  // A detail route must never inherit variant selection from the previously opened product.
+  state.currentVariantId = null;
   return { type, listingId, detailKey, requestId, options, cachedItem, isCurrent };
 }
 
@@ -4416,6 +4418,9 @@ function persistDetailPageRoute(context) {
     if (context.type !== 'product') {
       sessionStorage.setItem('ecomstore.currentListingType', context.type);
       sessionStorage.setItem('ecomstore.currentListingId', context.listingId);
+    } else {
+      sessionStorage.removeItem('ecomstore.currentListingType');
+      sessionStorage.removeItem('ecomstore.currentListingId');
     }
   } catch {}
 }
