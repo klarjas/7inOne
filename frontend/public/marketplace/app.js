@@ -3409,7 +3409,7 @@ function renderProducts() {
   $('productGrid').classList.toggle('is-job-list', Boolean(state.jobsPage && inCategoryView));
   $('productGrid').classList.toggle('job-card-grid', Boolean(state.jobsPage && inCategoryView));
   // Jobs category page: soft cards (title, poster, 2-line summary, salary + place).
-  const productGridHtml = state.jobsPage && inCategoryView ? visibleList.map(jobCardHtml).join('') : visibleList.map(marketplaceCard).join('');
+  const productGridHtml = state.jobsPage && inCategoryView ? visibleList.map(job => jobCardHtml(job)).join('') : visibleList.map(marketplaceCard).join('');
   if (productGridHtml !== state.lastProductGridHtml) {
     const previous = state.lastProductGridHtml || '';
     const grid = $('productGrid');
@@ -3897,6 +3897,7 @@ function jobPostedLabel(value) {
   return two(d.getDate()) + '.' + two(d.getMonth() + 1) + '.' + two(d.getFullYear() % 100); // 12.10.26
 }
 function jobCardHtml(job, dataAttr = '') {
+  dataAttr = typeof dataAttr === 'string' ? dataAttr : '';
   const posterName = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
   const avatar = job.poster?.avatar_url
     ? '<img src="' + esc(job.poster.avatar_url) + '" alt="" loading="lazy">'
