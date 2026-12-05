@@ -8091,10 +8091,20 @@ function syncImageWatermarkPreview() {
   const marker = $('imageWatermarkPreviewText'), stage = $('imageWatermarkPreview');
   if (!marker || !stage) return;
   const position = window.imageWatermarkPosition || { x: 50, y: 50 };
+  const sampleImage = $('imageWatermarkPreviewImage');
+  const homeProductImage = (Array.isArray(state.products) ? state.products : []).map(productImage).find(Boolean)
+    || document.querySelector('#productGrid .cd-main, #view-home .cd-main')?.currentSrc
+    || document.querySelector('#productGrid .cd-main, #view-home .cd-main')?.src
+    || '';
+  if (sampleImage && homeProductImage && sampleImage.dataset.source !== homeProductImage) {
+    sampleImage.src = homeProductImage;
+    sampleImage.dataset.source = homeProductImage;
+  }
   marker.textContent = $('imageWatermarkText')?.value || 'Phsar';
   marker.style.left = position.x + '%'; marker.style.top = position.y + '%';
   marker.style.fontSize = Math.max(8, Number($('imageWatermarkFontSize')?.value) || 12) + 'px';
   marker.style.color = $('imageWatermarkColor')?.value || '#ffffff';
+  marker.style.textShadow = 'none';
   const opacity = Math.max(3, Number($('imageWatermarkOpacity')?.value) || 12);
   marker.style.opacity = String(opacity / 100);
   if ($('imageWatermarkOpacityValue')) $('imageWatermarkOpacityValue').textContent = opacity + '%';
