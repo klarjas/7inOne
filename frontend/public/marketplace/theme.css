@@ -1865,157 +1865,150 @@ html[data-theme="colorful"] .admin-aurora-image-strip img {
 
 
 
-/* AURORA Computer Product Management — complete blue/black Colorful theme.
-   Scoped to the AURORA admin workspace; other admin panels and themes are untouched. */
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel {
-  --aurora-bg: #0B1422;
-  --aurora-panel: #111F31;
-  --aurora-raised: #172A40;
-  --aurora-control: #091321;
-  --aurora-border: #294A68;
-  --aurora-text: #D8E8F5;
-  --aurora-heading: #F2F8FD;
-  --aurora-muted: #91A9BE;
-  --aurora-blue: #55BDF4;
-  --aurora-blue-strong: #1976B5;
-  background: var(--aurora-bg);
-  color: var(--aurora-text);
-  border: 1px solid var(--aurora-border);
-  box-shadow: 0 16px 42px rgba(2,8,18,.22);
+/* AURORA Computer product management — theme-aware surfaces for both site themes.
+   Keep the panel calm and layered; all colours come from the shared theme tokens. */
+html[data-theme] #view-admin #adminSupplierProductsPanel {
+  --supplier-panel-bg: var(--theme-surface);
+  --supplier-panel-raised: var(--theme-surface-raised);
+  --supplier-panel-soft: var(--theme-surface-soft);
+  --supplier-panel-control: var(--theme-control);
+  --supplier-panel-border: var(--theme-border);
+  --supplier-panel-text: var(--theme-text);
+  --supplier-panel-heading: var(--theme-heading);
+  --supplier-panel-muted: var(--theme-muted);
+  --supplier-panel-accent: var(--theme-accent);
+  background: var(--supplier-panel-bg);
+  color: var(--supplier-panel-text);
+  border: 1px solid var(--supplier-panel-border);
+  box-shadow: none;
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(h2,h3,h4,b,strong,summary) {
-  color: var(--aurora-heading);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(h2,h3,h4,b,strong,summary) {
+  color: var(--supplier-panel-heading);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(p,small,.text-slate-400,.text-slate-500,.text-gray-500) {
-  color: var(--aurora-muted);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(p,small,label,.label,.text-slate-400,.text-slate-500,.text-gray-500) {
+  color: var(--supplier-panel-muted);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-slate-100) {
-  background-color: var(--aurora-panel);
-  color: var(--aurora-text);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-slate-100) {
+  background: var(--supplier-panel-raised);
+  color: var(--supplier-panel-text);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is([class*="border-slate-"],[class*="border-gray-"]) {
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is([class*="border-slate-"],[class*="border-gray-"],.border) {
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea,.field) {
-  background: var(--aurora-control);
-  color: var(--aurora-heading);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel details {
+  background: var(--supplier-panel-raised);
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(input,select,textarea)::placeholder {
-  color: var(--aurora-muted);
+html[data-theme] #view-admin #adminSupplierProductsPanel form {
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(input,select,textarea):focus {
-  border-color: var(--aurora-blue);
-  outline-color: rgba(85,189,244,.28);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea,.field) {
+  background: var(--supplier-panel-control);
+  color: var(--supplier-panel-heading);
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(button:not(.admin-aurora-publish-link),summary) {
-  color: var(--aurora-text);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(input,select,textarea)::placeholder {
+  color: var(--supplier-panel-muted);
 }
-
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-tabs,.admin-aurora-list-toolbar,.admin-aurora-pagination) {
-  color: var(--aurora-muted);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(input,select,textarea):focus {
+  border-color: var(--supplier-panel-accent);
+  outline-color: var(--theme-accent-soft);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-tab {
-  color: var(--aurora-muted);
+html[data-theme] #view-admin #adminSupplierProductsPanel button {
+  background: transparent;
+  color: var(--supplier-panel-text);
+  border-color: var(--supplier-panel-border);
+  box-shadow: none;
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-tab.is-active,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-publish-link {
-  color: var(--aurora-blue);
+html[data-theme] #view-admin #adminSupplierProductsPanel button:hover {
+  color: var(--supplier-panel-accent);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-row,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-group,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-empty {
-  background: var(--aurora-panel);
-  color: var(--aurora-text);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel button:active {
+  background: var(--theme-accent-soft);
 }
-
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-thumb,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-row .admin-aurora-select,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-edit,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-sync-images {
-  background: var(--aurora-raised);
-  color: var(--aurora-text);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-tabs,.admin-aurora-list-toolbar,.admin-aurora-pagination) {
+  color: var(--supplier-panel-muted);
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-info span,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-meta > span,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-pagination {
-  color: var(--aurora-muted);
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-tab {
+  color: var(--supplier-panel-muted);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-meta strong,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-group > header strong {
-  color: var(--aurora-heading);
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-tab.is-active,
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-publish-link {
+  color: var(--supplier-panel-accent);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-delete {
-  background: rgba(220,70,85,.14);
-  color: #FF9BA8;
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-row,.admin-aurora-group,.admin-aurora-empty) {
+  background: var(--supplier-panel-raised);
+  color: var(--supplier-panel-text);
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-drawer-overlay {
-  background: rgba(2,8,18,.78);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-thumb,.admin-aurora-row .admin-aurora-select,.admin-aurora-edit,.admin-aurora-sync-images) {
+  background: var(--supplier-panel-soft);
+  color: var(--supplier-panel-text);
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-dialog {
-  background: var(--aurora-panel);
-  color: var(--aurora-text);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-info span,.admin-aurora-meta > span,.admin-aurora-pagination) {
+  color: var(--supplier-panel-muted);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-dialog-head,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-form-footer {
-  background: var(--aurora-panel);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-meta strong,.admin-aurora-group > header strong) {
+  color: var(--supplier-panel-heading);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-dialog-head :is(h2,small,p) {
-  color: var(--aurora-heading);
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-delete {
+  color: var(--theme-danger);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-form-section,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-variant,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-add-variant {
-  background: var(--aurora-raised);
-  border-color: var(--aurora-border);
-  color: var(--aurora-text);
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-drawer-overlay {
+  background: color-mix(in srgb, var(--theme-page) 78%, transparent);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-form-section :is(label,small),
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-section-title span,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-no-variants {
-  color: var(--aurora-muted);
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-dialog {
+  background: var(--supplier-panel-bg);
+  color: var(--supplier-panel-text);
+  border-color: var(--supplier-panel-border);
+  box-shadow: var(--theme-shadow);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-form-section h3,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-add-variant > strong {
-  color: var(--aurora-heading);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-dialog-head,.admin-aurora-form-footer) {
+  background: var(--supplier-panel-bg);
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-form-section,.admin-aurora-variant) .field,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel #adminAuroraProductEditForm .field {
-  background: var(--aurora-control);
-  color: var(--aurora-heading);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-dialog-head :is(h2,small,p) {
+  color: var(--supplier-panel-heading);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel #adminAuroraProductEditForm .field::placeholder {
-  color: var(--aurora-muted);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-form-section,.admin-aurora-variant,.admin-aurora-add-variant) {
+  background: var(--supplier-panel-raised);
+  border-color: var(--supplier-panel-border);
+  color: var(--supplier-panel-text);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel #adminAuroraProductEditForm select.field option {
-  background: var(--aurora-control);
-  color: var(--aurora-heading);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-form-section label,.admin-aurora-form-section small,.admin-aurora-section-title span,.admin-aurora-no-variants) {
+  color: var(--supplier-panel-muted);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-image-strip img {
-  background: var(--aurora-control);
-  border: 1px solid var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-form-section h3,.admin-aurora-add-variant > strong) {
+  color: var(--supplier-panel-heading);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-dialog-head > button,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-variant-actions button,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-form-footer button:not(.is-primary) {
-  background: var(--aurora-raised);
-  color: var(--aurora-text);
-  border-color: var(--aurora-border);
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-form-section .field,.admin-aurora-variant .field,#adminAuroraProductEditForm .field) {
+  background: var(--supplier-panel-control);
+  color: var(--supplier-panel-heading);
+  border-color: var(--supplier-panel-border);
 }
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-add-variant > button,
-html[data-theme="colorful"] #view-admin #adminSupplierProductsPanel .admin-aurora-form-footer button.is-primary {
-  background: linear-gradient(135deg,#147EBB,#15558A);
-  color: #F4FAFF;
-  border-color: #398FC4;
+html[data-theme] #view-admin #adminSupplierProductsPanel #adminAuroraProductEditForm .field::placeholder {
+  color: var(--supplier-panel-muted);
 }
-
-
+html[data-theme] #view-admin #adminSupplierProductsPanel #adminAuroraProductEditForm select.field option {
+  background: var(--supplier-panel-control);
+  color: var(--supplier-panel-heading);
+}
+html[data-theme] #view-admin #adminSupplierProductsPanel .admin-aurora-image-strip img {
+  background: var(--supplier-panel-control);
+  border-color: var(--supplier-panel-border);
+}
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-dialog-head > button,.admin-aurora-variant-actions button,.admin-aurora-form-footer button:not(.is-primary)) {
+  background: transparent;
+  color: var(--supplier-panel-text);
+  border-color: var(--supplier-panel-border);
+}
+html[data-theme] #view-admin #adminSupplierProductsPanel :is(.admin-aurora-add-variant > button,.admin-aurora-form-footer button.is-primary) {
+  background: transparent;
+  color: var(--supplier-panel-accent);
+  border: 1px solid var(--supplier-panel-accent);
+}
 /* Public AURORA catalog and its compact product editor use the same palette. */
 html[data-theme="colorful"] #view-store :is(.aurora-list-group h3,.aurora-product-row,.aurora-edit-panel) {
   color: var(--aurora-text);
