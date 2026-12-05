@@ -7968,9 +7968,9 @@ function renderSellerInventorySummary() {
     const due = rows.filter(x => x.renewal.due).slice(0, 3);
     const outOfStock = products.filter(p => !isInStock(p.stock, stockQuantityOf(p))).slice(0, 3);
     attention.innerHTML = [
-      ...due.map(({product}) => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-warning"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small>ដល់ពេល Renew</small></div>'),
-      ...outOfStock.map(product => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-danger"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small>អស់ស្តុក</small></div>')
-    ].join('') || '<p class="inventory-empty">មិនមានផលិតផលដល់ពេល Renew ទេ</p>';
+      ...due.map(({product}) => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-warning"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small data-i18n="ដល់ពេល Renew">ដល់ពេល Renew</small></div>'),
+      ...outOfStock.map(product => '<div class="inventory-attention-row"><span class="inventory-attention-dot is-danger"></span><span>' + esc(product.title || 'ផលិតផល') + '</span><small data-i18n="អស់ស្តុក">អស់ស្តុក</small></div>')
+    ].join('') || '<p class="inventory-empty" data-i18n="មិនមានផលិតផលដល់ពេល Renew ទេ">មិនមានផលិតផលដល់ពេល Renew ទេ</p>';
   }
 }
 
