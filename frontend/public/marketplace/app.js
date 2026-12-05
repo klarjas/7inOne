@@ -4717,7 +4717,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job, 'data-similar-job="' + esc(job.id) + '"')).join('')}</div></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
-      <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-view="home">ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
+      <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
       <div class="job-body job-layout-a">
         <div class="job-main">
           <section class="job-card job-main-card">
@@ -10138,6 +10138,8 @@ function bindEvents() {
   document.addEventListener('click', (e) => {
   const homeLanding = e.target.closest('[data-home-nav="home"]');
   if (homeLanding) { leaveCategoryPage(); return; }
+  const jobHome = e.target.closest('[data-job-home]');
+  if (jobHome) { void showView('home'); return; }
   if (e.target.closest('[data-hero-image-edit]')) {
     const slot = activeHeroSlot();
     const input = document.createElement('input');
