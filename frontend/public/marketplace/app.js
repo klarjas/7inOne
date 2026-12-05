@@ -266,7 +266,6 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បានរក្សាទុក Brand ជោគជ័យ!": { 'zh-CN': "品牌保存成功！", en: "Brand saved successfully!" },
   "បានអនុម័ត និងបង្ហោះរូបទៅ Telegram រួចរាល់។": { 'zh-CN': "已批准并将图片上传至 Telegram。", en: "Image approved and uploaded to Telegram." },
   "បានបដិសេធរូបភាព។": { 'zh-CN': "图片已拒绝。", en: "Image rejected." },
-  "បានបញ្ចប់ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិ។": { 'zh-CN': "自动同步已完成。", en: "Auto Sync completed." },
   "បានបង្កើតផលិតផលអ្នកផ្គត់ផ្គង់ជោគជ័យ។": { 'zh-CN': "供应商商品创建成功。", en: "Supplier product created successfully." },
   "បានធ្វើបច្ចុប្បន្នភាពពាក្យស្នើសុំ។": { 'zh-CN': "申请已更新。", en: "Application updated." },
   "មិនអាចភ្ជាប់ប្រព័ន្ធបានទេ៖ ": { 'zh-CN': "系统连接失败：", en: "Could not connect to the system: " },
@@ -406,8 +405,6 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចបង្ហោះប្រកាសបានទេ។": { 'zh-CN': "无法发布帖子。", en: "Could not publish the listing." },
   "មិនអាចផ្ទុកផលិតផលបានទេ។": { 'zh-CN': "无法加载商品。", en: "Could not load products." },
   " រូបក្នុង Telegram។": { 'zh-CN': " 张图片已上传至 Telegram。", en: " images uploaded to Telegram." },
-  "មិនអាចទាញរូបពីអ្នកផ្គត់ផ្គង់បានទេ។": { 'zh-CN': "无法从供应商获取图片。", en: "Could not fetch images from the supplier." },
-  "ទាញរូបពី CC COMPUTER → Telegram": { 'zh-CN': "从 CC COMPUTER 获取图片 → Telegram", en: "Fetch images from CC COMPUTER → Telegram" },
   "មិនអាចលុប ជម្រើស បានទេ។": { 'zh-CN': "无法删除变体。", en: "Could not delete the variant." },
   "មិនអាចរក្សាទុក ជម្រើស បានទេ។": { 'zh-CN': "无法保存变体。", en: "Could not save the variant." },
   "មិនអាចបន្ថែម ជម្រើស បានទេ។": { 'zh-CN': "无法添加变体。", en: "Could not add the variant." },
@@ -910,16 +907,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "SELLER VERIFICATION": { km: "ការផ្ទៀងផ្ទាត់អ្នកលក់", en: "SELLER VERIFICATION", 'zh-CN': "卖家认证" },
   "ពិនិត្យ និងគ្រប់គ្រងសំណើចុះឈ្មោះអ្នកលក់": { km: "ពិនិត្យ និងគ្រប់គ្រងសំណើចុះឈ្មោះអ្នកលក់", en: "Review and manage seller registration requests", 'zh-CN': "审核和管理卖家注册申请" },
   "បែងចែកផលិតផលបានផុសរួច និងផលិតផលទើបស្កេន។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រង។": { km: "បែងចែកផលិតផលដែលបានផុស និងផលិតផលដែលទើបស្កេន។ បង្ហាញ ១០ មុខក្នុងមួយទំព័រ និងកែតាមផ្ទាំង Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ។", en: "Separate published products from newly scanned products. Show 10 per page and edit in the drawer. Supplier details are Admin-only.", 'zh-CN': "区分已发布商品和新扫描商品。每页显示 10 件，并通过侧边编辑面板修改。供应商信息仅管理员可见。" },
-  "SUPPLIER REGISTRY · គ្រប់គ្រងប្រភពអ្នកផ្គត់ផ្គង់": { km: "បញ្ជីអ្នកផ្គត់ផ្គង់ · គ្រប់គ្រងប្រភពផ្គត់ផ្គង់", en: "SUPPLIER REGISTRY · Manage supplier sources", 'zh-CN': "供应商目录 · 管理供应来源" },
-  "បន្ថែម និងផ្ទៀងផ្ទាត់ដែនជាមុន។ អ្នកផ្គត់ផ្គង់ដែលមិនទាន់មានកម្មវិធីភ្ជាប់រួចរាល់ នឹងមិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែអ្នកគ្រប់គ្រង។": { km: "បន្ថែម និងផ្ទៀងផ្ទាត់ដែនជាមុន។ អ្នកផ្គត់ផ្គង់ដែលមិនទាន់មានកម្មវិធីភ្ជាប់មិនអាចបើក Scanner បានទេ។ ព័ត៌មាននេះបង្ហាញតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ។", en: "Add and verify the domain first. Suppliers without a ready adapter cannot use the scanner. Admin-only information.", 'zh-CN': "请先添加并验证域名。尚未配置可用适配器的供应商无法启用扫描器。此信息仅管理员可见。" },
-  "កំពុងផ្ទុកបញ្ជីអ្នកផ្គត់ផ្គង់...": { km: "កំពុងផ្ទុកបញ្ជីអ្នកផ្គត់ផ្គង់...", en: "Loading supplier registry...", 'zh-CN': "正在加载供应商目录..." },
   "OpenCart Adapter": { km: "អាដាប់ទ័រ OpenCart", en: "OpenCart Adapter", 'zh-CN': "OpenCart 适配器" },
-  "CC COMPUTER Adapter": { km: "អាដាប់ទ័រ CC COMPUTER", en: "CC COMPUTER Adapter", 'zh-CN': "CC COMPUTER 适配器" },
-  "＋ បន្ថែមអ្នកផ្គត់ផ្គង់": { km: "＋ បន្ថែមអ្នកផ្គត់ផ្គង់", en: "＋ Add Supplier", 'zh-CN': "＋ 添加供应商" },
-  "តំណកាតាឡុកបង្ហាញ ១០ ផលិតផលក្នុងមួយលើក ហើយអាចបង្ហាញ ១០ បន្ទាប់។ តំណ ផលិតផលផ្ទាល់យកតែ ១ មុខ។ ប្រព័ន្ធស្វែងរកប្រភពវេបសាយខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/ភាពជឿជាក់។ ប្រភេទដែលមិនមានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យអ្នកគ្រប់គ្រងជ្រើសប្រភេទនិងប្រភេទលម្អិតមុននាំចូល។ អ្នកគ្រប់គ្រងពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = អ្នកផ្គត់ផ្គង់ + $5។": { km: "តំណកាតាឡុកនាំចូលផលិតផល ១០ មុខក្នុងមួយលើក ហើយអាចបន្ត ១០ មុខទៀត។ តំណ ផលិតផលផ្ទាល់នាំចូលតែមួយមុខ។ ប្រព័ន្ធស្វែងរកប្រភពខាងក្រៅ ដើម្បីផ្ទៀងផ្ទាត់ប្រភេទផលិតផល និងបង្ហាញ URL យោង/កម្រិតជឿជាក់។ ប្រភេទដែលគ្មានភស្តុតាងគ្រប់គ្រាន់ ត្រូវឱ្យអ្នកគ្រប់គ្រងជ្រើសប្រភេទនិងប្រភេទលម្អិតមុននាំចូល។ អ្នកគ្រប់គ្រងត្រូវពិនិត្យមុននាំចូល។ រំលងផលិតផលស្ទួន និងទិន្នន័យមិនច្បាស់។ តម្លៃលក់ = តម្លៃអ្នកផ្គត់ផ្គង់ + $5។", en: "A catalog link imports 10 products at a time, with another 10 available on the next page. A direct product link imports one item only. The system checks external sources to verify product categories and provide reference URLs and confidence. If evidence is insufficient, an Admin must select the category and subcategory before import. Admin review is required. Duplicates and unclear records are skipped. Selling price = supplier price + $5.", 'zh-CN': "目录链接每次导入 10 件商品，并可继续加载下一批 10 件。单个商品链接仅导入一件。系统会查询外部网站以核实商品分类，并提供参考网址和可信度。证据不足时，管理员必须在导入前选择分类和子分类。所有商品均需管理员审核。重复或信息不明确的记录将被跳过。售价 = 供应商价格 + 5 美元。" },
-  "CC COMPUTER · AUTO PRODUCT UPDATE": { km: "CC COMPUTER · ធ្វើបច្ចុប្បន្នភាពផលិតផលស្វ័យប្រវត្តិ", en: "CC COMPUTER · AUTO PRODUCT UPDATE", 'zh-CN': "CC COMPUTER · 商品自动更新" },
   "ស្កេន MSI, Dell និង Lenovo រៀងរាល់ ១២ ម៉ោង។ ផ្ទៀងផ្ទាត់ ៣ ដំណាក់កាល មុន Update តម្លៃ/ស្តុក។ ផលិតផលបាត់ជាប់គ្នា ១៤ ថ្ងៃ នឹងលាក់ចេញពីហាង។": { km: "ស្កេន MSI, Dell និង Lenovo រៀងរាល់ ១២ ម៉ោង។ ផ្ទៀងផ្ទាត់ ៣ ដំណាក់កាល មុនធ្វើបច្ចុប្បន្នភាពតម្លៃ/ស្តុក។ ផលិតផលដែលបាត់ជាប់គ្នា ១៤ ថ្ងៃ នឹងត្រូវលាក់ពីហាង។", en: "Scan MSI, Dell, and Lenovo every 12 hours. Verify through three stages before updating prices or stock. Products missing for 14 consecutive days will be hidden from the shop.", 'zh-CN': "每 12 小时扫描 MSI、Dell 和 Lenovo。更新价格或库存前需经过三阶段验证。连续 14 天未找到的商品将从店铺隐藏。" },
-  "ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិកំណត់ពេលរៀងរាល់ ១២ ម៉ោង។": { km: "ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិកំណត់ពេលរៀងរាល់ ១២ ម៉ោង។", en: "Auto Sync runs every 12 hours.", 'zh-CN': "自动同步每 12 小时运行一次。" },
   "Category *": { km: "ប្រភេទទំនិញ *", en: "Category *", 'zh-CN': "商品分类 *" },
   "Supplier URL (Admin only)": { km: "URL របស់អ្នកផ្គត់ផ្គង់ (សម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ)", en: "Supplier URL (Admin only)", 'zh-CN': "供应商网址（仅管理员）" },
   "Supplier Price ($)": { km: "តម្លៃអ្នកផ្គត់ផ្គង់ ($)", en: "Supplier Price ($)", 'zh-CN': "供应商价格（美元）" },
@@ -7677,96 +7666,6 @@ async function renderSeller() {
 }
 
 
-function renderSupplierImportResults(result, catalogUrl) {
-  const target = $('adminSupplierImportResults');
-  if (!target) return;
-  const items = result.data || [];
-  const summary = result.summary || {};
-  const page = result.pagination || {};
-  const importable = Number(summary.ready || 0) + Number(summary.update_existing || 0);
-  const scan = result.scan || {};
-  const scanSummary = scan.pages_scanned
-    ? '<div class="mt-2 text-slate-500">ស្កេនបាន '+Number(scan.pages_scanned)+' ទំព័រ · រកឃើញ/ដាក់ជួរ '+Number(scan.pages_discovered||0)+' ទំព័រ · ផលិតផលសរុប '+Number(summary.total||0)+'</div>'
-      + (scan.page_limit_reached || scan.time_limit_reached || scan.pages_remaining ? '<div class="mt-1 font-semibold text-amber-700">ការស្កេនមិនទាន់ចប់ទាំងស្រុងទេ។ នៅសល់ '+Number(scan.pages_remaining||0)+' ទំព័រ។ សូមស្កេនម្ដងទៀត ឬបន្តការស្កេន។</div>' : '')
-      + (scan.failed_pages ? '<div class="mt-1 text-amber-700">ទំព័រដែលមិនអាចអានបាន '+Number(scan.failed_pages)+'</div>' : '')
-    : '';
-  target.innerHTML = '<div class="mb-3 rounded-xl bg-slate-100 p-3 text-[11px]">រកឃើញសរុប '+Number(summary.total||0)+' ម៉ូដែល · បង្ហាញ '+Number(summary.batch||items.length)+' ម៉ូដែល · អាចនាំចូល/បន្ថែម '+importable+' · ស្ទួន '+Number(summary.duplicate||0)+' · ត្រូវពិនិត្យ '+Number(summary.needs_review||0)+scanSummary+'</div>' +
-    (items.length ? '<div class="space-y-2">'+items.map(item => {
-      const statusLabels = {ready:'ផលិតផលថ្មី · អាចនាំចូល',update_existing:'មានផលិតផលមេរួច · អាចបន្ថែម ជម្រើស',duplicate:'ផលិតផល និង Variants មានរួចហើយ',needs_review:'ត្រូវឱ្យអ្នកគ្រប់គ្រងពិនិត្យ'};
-      const statusClasses = {ready:'theme-accent-text',update_existing:'text-blue-700',duplicate:'text-amber-700',needs_review:'text-rose-700'};
-      const variants = item.variants || [item];
-      const specs = item.specifications || {};
-      const attrs = ['Category: '+(item.category || 'other'), item.subcategory ? 'Subcategory: '+item.subcategory : '', item.detail_type ? 'ប្រភេទលម្អិត: '+item.detail_type : '', specs.cpu_model ? 'CPU: '+specs.cpu_model : '', specs.gpu_model_vram ? 'GPU: '+specs.gpu_model_vram : '', specs.color ? 'ពណ៌: '+specs.color : '', specs.weight ? 'ទម្ងន់: '+specs.weight : '', specs.battery ? 'ថ្ម: '+specs.battery : ''].filter(Boolean).join(' · ');
-      const importVariant = variants.find(variant => !variant.already_imported) || variants[0];
-      const uniqueVariantCount = variants.filter(variant => !variant.duplicate_configuration).length;
-      const variantRows = variants.map(variant => {
-        const variantSpecs = variant.specifications || {};
-        const label = [variantSpecs.ram_type_capacity,variantSpecs.storage_type_capacity].filter(Boolean).join(' · ') || variant.configuration_label || variant.option_value || 'ជម្រើសទូទៅ';
-        return '<li class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 py-2"><span><b>'+esc(label)+'</b><small class="block text-slate-500">Code: '+esc(variant.supplier_product_code||'—')+' · '+(variant.availability==='out_of_stock'?'<span class="text-rose-600">អ្នកផ្គត់ផ្គង់អស់ស្តុក</span>':'<span class="theme-accent-text">អ្នកផ្គត់ផ្គង់មានលក់</span>')+(variant.duplicate_configuration?' · Configuration ស្ទួន':variant.already_imported?' · មានរួចហើយ':'')+'</small></span><span class="text-right"><b>'+money(variant.selling_price)+'</b><small class="block text-slate-500">Supplier '+money(variant.supplier_price)+'</small></span></li>';
-      }).join('');
-      const status = item.status || 'needs_review';
-      const research = item.external_research || {};
-      const researchMarkup = '<div class="mt-2 rounded-lg border border-sky-100 bg-sky-50/70 p-2"><b class="text-sky-900">External Research · '+esc(research.confidence || 'low').toUpperCase()+'</b><p class="mt-1 text-slate-600">'+esc(research.summary || 'មិនទាន់មានលទ្ធផលស្រាវជ្រាវ')+'</p>'+(research.sources?.length ? '<ul class="mt-1 space-y-1">'+research.sources.slice(0,4).map(source=>'<li><a class="text-sky-700 underline" href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title)+' · '+esc(source.domain)+'</a></li>').join('')+'</ul>' : '')+'</div>';
-      const categoryReviewMarkup = item.classification_status === 'confirmed' ? '' : '<div class="mt-2 grid gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2"><b class="text-amber-800">ត្រូវការការបញ្ជាក់ប្រភេទពីអ្នកគ្រប់គ្រង</b><label>Category<select class="field bg-white" data-research-category><option value="">ជ្រើសប្រភេទ...</option>'+[['computers','Computer'],['computer_accessories','Computer Accessories'],['mobile','Mobile'],['mobile_accessories','Mobile Accessories'],['audio','Audio'],['networking','Networking'],['storage','Storage'],['components','Components'],['other','Other']].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select></label><label>Subcategory<input class="field bg-white" data-research-subcategory placeholder="ឧ. monitor_arm"></label><label>ប្រភេទលម្អិត<input class="field bg-white" data-research-detail-type placeholder="ឧ. Monitor Arm"></label></div>';
-      const canImport = !item.import_blocked && Boolean(importVariant);
-      return '<article class="rounded-xl border border-slate-200 p-3 text-[11px]"><div class="flex gap-3">'+
-        (item.image_urls?.[0] ? '<img src="'+esc(item.image_urls[0])+'" alt="" class="h-16 w-16 rounded-lg object-cover">' : '<div class="grid h-16 w-16 place-items-center rounded-lg bg-slate-100">រូបភាព</div>')+
-        '<div class="min-w-0 flex-1"><b class="block">'+esc(item.title||'មិនស្គាល់ឈ្មោះផលិតផល')+'</b>'+
-        '<div class="mt-1 text-slate-600">'+esc(attrs)+'</div>'+
-        '<div class="mt-1 font-semibold">ផលិតផលមេ ១ · '+variants.length+' Variants</div>'+
-        '<div class="mt-1 '+(statusClasses[status]||'text-slate-600')+'">'+(statusLabels[status]||status)+'</div></div></div>'+
-        researchMarkup+categoryReviewMarkup+
-        '<ul class="mt-2">'+variantRows+'</ul>'+
-        (canImport ? '<button type="button" class="mt-3 rounded-full bg-slate-900 px-4 py-2 font-bold text-white" data-supplier-import-code="'+esc(importVariant.supplier_product_code)+'" data-supplier-import-price="'+Number(importVariant.supplier_price)+'">'+(status==='duplicate'?'ធ្វើបច្ចុប្បន្នភាពស្ថានភាពស្តុក':(status==='update_existing'||item.existing_product_id)?'បន្ថែម '+Number(item.new_variant_count||0)+' Variants ទៅផលិតផលមេ':'នាំចូលជាផលិតផលមេ ១ មាន '+uniqueVariantCount+' Variants')+'</button>' : item.import_blocked ? '<p class="mt-3 text-rose-700">មិនអាចនាំចូលដោយស្វ័យប្រវត្តិទេ ព្រោះមានទិន្នន័យស្ទួន ឬមិនអាចផ្ទៀងផ្ទាត់បាន។</p>' : '')+
-      '</article>';
-    }).join('')+'</div>' : '<p class="py-4 text-center text-slate-500">មិនបានរកឃើញផលិតផលក្នុងបាច់នេះទេ។</p>')+
-    (page.has_more ? '<div class="pt-3 text-center"><button type="button" class="rounded-full border border-slate-300 px-5 py-2.5 text-[11px] font-bold" data-supplier-import-next="'+Number(page.next_offset||0)+'">បង្ហាញផលិតផល ១០ ម៉ូដែលបន្ទាប់</button></div>' : '');
-  target.dataset.catalogUrl = catalogUrl;
-}
-async function renderAdminSupplierRegistry() {
-  const target = $('adminSupplierRegistryList');
-  if (!target || !isAdmin()) return;
-  try {
-    const result = await api('/api/admin/suppliers');
-    const suppliers = result.data || [];
-    target.innerHTML = suppliers.length ? suppliers.map(item => {
-      const ready = item.adapter_ready === true;
-      const status = !item.is_verified ? 'មិនទាន់ផ្ទៀងផ្ទាត់' : !ready ? 'ដែនផ្ទៀងផ្ទាត់រួច · កម្មវិធីភ្ជាប់មិនទាន់រួច' : item.is_active ? 'សកម្ម' : 'បានផ្ទៀងផ្ទាត់ · បិទ Scanner';
-      const tone = item.is_active ? 'theme-accent-text theme-surface-soft-bg' : 'text-amber-700 bg-amber-50';
-      return '<article class="rounded-xl border border-slate-200 bg-white p-3">' +
-        '<div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><b class="block text-[11px]">' + esc(item.supplier_name) + '</b>' +
-        '<p class="mt-1 break-all text-[10px] text-slate-500">' + esc(item.base_url) + '</p><p class="mt-1 text-[9px] text-slate-400">Adapter: ' + esc(item.parser_key) + ' · Domain: ' + esc((item.allowed_domains || []).join(', ')) + '</p></div>' +
-        '<span class="rounded-full px-2 py-1 text-[9px] font-bold ' + tone + '">' + status + '</span></div>' +
-        '<div class="mt-3 flex flex-wrap gap-2">' +
-        '<button type="button" data-supplier-registry-verify="' + esc(item.id) + '" data-next="' + (!item.is_verified) + '" class="rounded-full border border-slate-300 px-3 py-1.5 text-[10px] font-bold">' + (item.is_verified ? 'ដកការផ្ទៀងផ្ទាត់' : 'ផ្ទៀងផ្ទាត់ដែន') + '</button>' +
-        '<button type="button" data-supplier-registry-active="' + esc(item.id) + '" data-next="' + (!item.is_active) + '" ' + (!ready || !item.is_verified ? 'disabled' : '') + ' class="rounded-full border border-slate-300 px-3 py-1.5 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-40">' + (item.is_active ? 'បិទ Scanner' : 'បើក Scanner') + '</button>' +
-        '</div></article>';
-    }).join('') : '<p class="text-[10px] text-slate-400">មិនទាន់មានអ្នកផ្គត់ផ្គង់ទេ។</p>';
-  } catch (error) {
-    target.innerHTML = '<p class="text-[10px] text-rose-600">' + esc(error.message || 'មិនអាចផ្ទុកអ្នកផ្គត់ផ្គង់ Registry បានទេ។') + '</p>';
-  }
-}
-async function updateAdminSupplierRegistry(id, payload) {
-  try {
-    await api('/api/admin/suppliers/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(payload) });
-    toast('បានរក្សាទុកអ្នកផ្គត់ផ្គង់ Registry។');
-    await renderAdminSupplierRegistry();
-  } catch (error) {
-    toast(error.message || 'មិនអាចកែប្រែអ្នកផ្គត់ផ្គង់បានទេ។', 'error');
-  }
-}
-async function scanAuroraSupplierCatalog(url, offset = 0) {
-  const target = $('adminSupplierImportResults');
-  if (target) target.innerHTML = '<p class="py-5 text-center text-xs text-slate-500">កំពុងស្កេន និងផ្ទៀងផ្ទាត់ទិន្នន័យពីអ្នកផ្គត់ផ្គង់...</p>';
-  try {
-    const result = await api('/api/admin/supplier-import/scan', { method: 'POST', body: JSON.stringify({ url, offset }) });
-    renderSupplierImportResults(result, url);
-  } catch (error) {
-    if (target) target.innerHTML = '<p class="py-4 text-center text-xs text-rose-600">'+esc(error.message||'មិនអាចស្កេនវេបសាយបានទេ។')+'</p>';
-  }
-}
-
-
 async function renderAdminGalleryCandidates() {
   const target = $('adminGalleryCandidates');
   if (!target || !isAdmin()) return;
@@ -7825,36 +7724,6 @@ async function searchAdminGalleryProducts() {
   }
 }
 
-async function renderSupplierUpdateReviews() {
-  const target = $('adminSupplierReviewList');
-  if (!target || !isAdmin()) return;
-  try {
-    const result = await api('/api/admin/supplier-update-reviews?status=pending');
-    const reviews = result.data || [];
-    if (!reviews.length) {
-      target.innerHTML = '<p class="text-[10px] text-slate-400">មិនមានការផ្លាស់ប្តូររង់ចាំពិនិត្យទេ។</p>';
-      return;
-    }
-    target.innerHTML = reviews.map(item => {
-      const product = (state.adminSupplierProducts || []).find(p => String(p.id) === String(item.product_id));
-      const fieldLabel = item.field_name === 'price' ? 'តម្លៃលក់' : item.field_name === 'stock' ? 'ស្តុក' : item.field_name;
-      const oldValue = item.field_name === 'price' ? money(item.old_value) : String(item.old_value ?? '—');
-      const newValue = item.field_name === 'price' ? money(item.new_value) : String(item.new_value ?? '—');
-      const verification = item.verification || {};
-      const reasons = [];
-      if (!verification.exact_product_code) reasons.push('Product Code មិនត្រូវគ្នា');
-      if (!verification.model_and_specs?.ok) reasons.push('Model/Specs ត្រូវការពិនិត្យ');
-      if (!verification.fresh_second_read?.same_price_and_stock) reasons.push('ការឆែកម្ដងទៀតមិនដូចគ្នា');
-      return '<article class="rounded-xl border border-amber-200 bg-white p-3">'+
-        '<div class="flex flex-wrap items-start justify-between gap-2"><div><b class="text-[11px]">'+esc(product?.title || item.product_id)+'</b><p class="mt-1 text-[10px] text-slate-500">'+esc(item.supplier_product_code)+' · '+esc(fieldLabel)+'</p></div><strong class="text-[11px]">'+esc(oldValue)+' → '+esc(newValue)+'</strong></div>'+
-        (reasons.length?'<p class="mt-2 text-[10px] text-amber-700">'+esc(reasons.join(' · '))+'</p>':'')+
-        '<div class="mt-3 flex gap-2"><button type="button" class="rounded-full bg-slate-900 px-3 py-1.5 text-[10px] font-bold text-white" data-supplier-review-decision="approved" data-review-id="'+esc(item.id)+'">អនុម័ត</button><button type="button" class="rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-bold" data-supplier-review-decision="rejected" data-review-id="'+esc(item.id)+'">បដិសេធ</button></div></article>';
-    }).join('');
-  } catch (error) {
-    target.innerHTML = '<p class="text-[10px] text-rose-500">'+esc(error.message || 'មិនអាចផ្ទុកការពិនិត្យបានទេ។')+'</p>';
-  }
-}
-
 function auroraProductExpiry(product) {
   const source = product?.renewed_at || product?.created_at;
   const baseTime = Date.parse(source || '');
@@ -7876,7 +7745,6 @@ async function renderAdminSupplierProducts() {
   try {
     const result = await api('/api/admin/supplier-products');
     state.adminSupplierProducts = result.data || [];
-    void renderSupplierUpdateReviews();
     void renderAdminGalleryCandidates();
     const term = String($('adminSupplierSearch')?.value || '').trim().toLowerCase();
     const allAurora = state.adminSupplierProducts.filter(p =>
@@ -7956,10 +7824,9 @@ function openAdminAuroraProductEditor(productId) {
     '<label>CPU<input class="field" name="cpu_model" value="'+esc(specs.cpu_model||specs.processor||'')+'"></label><label>RAM<input class="field" name="ram_type_capacity" value="'+esc(specs.ram_type_capacity||specs.ram||'')+'"></label>'+
     '<label>Storage<input class="field" name="storage_type_capacity" value="'+esc(specs.storage_type_capacity||specs.storage||specs.ssd||'')+'"></label><label>Display<input class="field" name="screen_size" value="'+esc(specs.screen_size||specs.display||'')+'"></label><label>GPU<input class="field" name="gpu_model_vram" value="'+esc(specs.gpu_model_vram||specs.gpu||'')+'"></label></div></section>'+
     '<section class="admin-aurora-form-section"><h3>ព័ត៌មានអ្នកផ្គត់ផ្គង់ (សម្រាប់អ្នកគ្រប់គ្រងប៉ុណ្ណោះ)</h3><div class="admin-aurora-form-grid">'+
-    '<label>Supplier<input class="field" name="supplier_name" value="'+esc(source.supplier_name||'CC COMPUTER')+'"></label><label>Supplier Price ($)<input class="field" name="supplier_price" type="number" min="0" step="0.01" value="'+Number(source.supplier_price||0)+'"></label>'+
+    '<label>Supplier<input class="field" name="supplier_name" value="'+esc(source.supplier_name||'')+'"></label><label>Supplier Price ($)<input class="field" name="supplier_price" type="number" min="0" step="0.01" value="'+Number(source.supplier_price||0)+'"></label>'+
     '<label>Supplier Product Code<input class="field" name="supplier_product_code" value="'+esc(source.supplier_product_code||'')+'"></label><label>Supplier URL<input class="field" name="supplier_url" type="url" value="'+esc(source.supplier_url||'')+'"></label></div></section>'+
     '<section class="admin-aurora-form-section"><h3>រូបភាពផលិតផល</h3><div class="admin-aurora-image-strip">'+(images.map(img=>'<img src="'+esc(img.image_url)+'" alt="">').join('')||'<span>មិនទាន់មានរូបភាព</span>')+'</div>'+
-    (source.supplier_name==='CC COMPUTER'&&!images.length?'<button type="button" class="admin-aurora-sync-images" data-admin-sync-images>ទាញរូបពី CC COMPUTER → Telegram</button><small>ប្រព័ន្ធនឹងស្វែងរកតាម Product Code រួចបង្ហោះរូបទៅ Telegram channel ដើម។</small>':'')+
     '<input class="field" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple><small>រូបថ្មីបង្ហោះតាម Telegram channel ដើម។ អាចមានរូបសរុបមិនលើស ១០។</small></section>'+
     '<section class="admin-aurora-form-section"><div class="admin-aurora-section-title"><h3>Variants / ជម្រើសផលិតផល</h3><span>'+variants.length+' ជម្រើស</span></div>'+
     '<div class="admin-aurora-variants">'+(variantRows||'<p class="admin-aurora-no-variants">មិនទាន់មាន ជម្រើស ទេ។</p>')+'</div>'+
@@ -7979,16 +7846,6 @@ function openAdminAuroraProductEditor(productId) {
         toast('បានបន្តសុពលភាពផលិតផល និងបន្តការផ្សាយ ៧ ថ្ងៃទៀត។');
         closeAdminAuroraProductEditor();await renderAdminSupplierProducts();
       }catch(error){toast(error.message||'មិនអាចបន្តសុពលភាពផលិតផលបានទេ។','error');renewButton.disabled=false;renewButton.textContent='↻ បន្តសុពលភាព · បន្ត ៧ ថ្ងៃ';}
-      return;
-    }
-    const syncButton=event.target.closest('[data-admin-sync-images]');
-    if(syncButton){
-      syncButton.disabled=true;syncButton.textContent='កំពុងទាញរូប និងបង្ហោះទៅ Telegram...';
-      try{
-        const result=await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/sync-images',{method:'POST',body:JSON.stringify({})});
-        toast('បានទាញ និងរក្សាទុករូប '+Number(result.count||0)+' រូបក្នុង Telegram។');
-        closeAdminAuroraProductEditor();await renderAdminSupplierProducts();openAdminAuroraProductEditor(p.id);
-      }catch(error){toast(error.message||'មិនអាចទាញរូបពីអ្នកផ្គត់ផ្គង់បានទេ។','error');syncButton.disabled=false;syncButton.textContent='ទាញរូបពី CC COMPUTER → Telegram';}
       return;
     }
     const remove=event.target.closest('[data-admin-variant-delete]');
@@ -11174,46 +11031,6 @@ function bindEvents() {
     }
   });
   
-  $('adminSupplierImportForm')?.addEventListener('submit', event => {
-    event.preventDefault();
-    const url = String(new FormData(event.currentTarget).get('url') || '').trim();
-    if (url) void scanAuroraSupplierCatalog(url);
-  });
-  $('adminSupplierImportResults')?.addEventListener('click', async event => {
-    const target = $('adminSupplierImportResults');
-    const nextButton = event.target.closest('[data-supplier-import-next]');
-    if (nextButton) {
-      const catalogUrl = target?.dataset.catalogUrl || '';
-      if (catalogUrl) await scanAuroraSupplierCatalog(catalogUrl, Number(nextButton.dataset.supplierImportNext || 0));
-      return;
-    }
-    const button = event.target.closest('[data-supplier-import-code]');
-    if (!button) return;
-    const catalogUrl = target?.dataset.catalogUrl || '';
-    const code = button.dataset.supplierImportCode;
-    const supplierPrice = Number(button.dataset.supplierImportPrice);
-    if (!catalogUrl || !code || !Number.isFinite(supplierPrice)) return;
-    const card = button.closest('article');
-    const categoryField = card?.querySelector('[data-research-category]');
-    const category = categoryField?.value || '';
-    const subcategory = card?.querySelector('[data-research-subcategory]')?.value?.trim() || '';
-    const detailType = card?.querySelector('[data-research-detail-type]')?.value?.trim() || '';
-    if (categoryField && (!category || !detailType)) { toast('សូមជ្រើសប្រភេទនិងបំពេញប្រភេទលម្អិតជាមុន។','error'); return; }
-    button.disabled = true; button.textContent = 'កំពុងនាំចូល...';
-    try {
-      const result = await api('/api/admin/supplier-import/import', { method: 'POST', body: JSON.stringify({ catalog_url: catalogUrl, supplier_product_code: code, expected_supplier_price: supplierPrice, category, subcategory, detail_type: detailType }) });
-      toast(result.data?.availability_updated
-        ? 'បានធ្វើបច្ចុប្បន្នភាពស្ថានភាពស្តុកតាម CC COMPUTER សម្រាប់ '+(result.data?.title||code)+' ជោគជ័យ។'
-        : result.data?.existing_product
-          ? 'បានបន្ថែម '+Number(result.data?.created_variants||0)+' Variants ទៅផលិតផល '+(result.data?.title||code)+' ជោគជ័យ។'
-          : 'បាននាំចូល '+(result.data?.title||code)+' ជាផលិតផលមេ និង '+Number(result.data?.created_variants||0)+' Variants ជោគជ័យ។');
-      await scanAuroraSupplierCatalog(catalogUrl);
-      await renderAdminSupplierProducts();
-    } catch (error) {
-      button.disabled = false; button.textContent = 'នាំចូលផលិតផលនេះ';
-      toast(error.message||'មិនអាចនាំចូលផលិតផលបានទេ។','error');
-    }
-  });
   $('adminGalleryProductSearchRun')?.addEventListener('click', () => void searchAdminGalleryProducts());
   $('adminGalleryProductSearch')?.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); void searchAdminGalleryProducts(); } });
   $('adminGalleryCandidatesRefresh')?.addEventListener('click', () => void renderAdminGalleryCandidates());
@@ -11255,64 +11072,7 @@ function bindEvents() {
       toast(error.message || 'មិនអាចរក្សាទុកការសម្រេចបានទេ។', 'error');
     }
   });
-  $('adminSupplierAutoSyncRun')?.addEventListener('click', async event => {
-    const button = event.currentTarget, status = $('adminSupplierAutoSyncStatus');
-    button.disabled = true; button.textContent = 'កំពុងស្កេន...';
-    if (status) status.textContent = 'កំពុងស្កេន CC COMPUTER និងផ្ទៀងផ្ទាត់តម្លៃ/ស្តុក...';
-    try {
-      const result = await api('/api/admin/supplier-auto-sync/run', { method: 'POST', body: JSON.stringify({}) });
-      const data = result.data || {};
-      if (status) status.textContent = 'ស្កេន '+Number(data.scanned||0)+' មុខ · Update '+Number(data.updated||0)+' · ត្រូវពិនិត្យ '+Number(data.review||0)+' · បាត់ '+Number(data.missing||0)+' · លាក់ '+Number(data.archived||0);
-      toast('បានបញ្ចប់ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិ។');
-      await renderAdminSupplierProducts();
-      await renderSupplierUpdateReviews();
-    } catch (error) {
-      if (status) status.textContent = error.message || 'ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិបរាជ័យ។';
-      toast(error.message || 'ការធ្វើសមកាលកម្មស្វ័យប្រវត្តិបរាជ័យ។', 'error');
-    } finally {
-      button.disabled = false; button.textContent = 'ស្កេនឥឡូវនេះ';
-    }
-  });
-  $('adminSupplierReviewList')?.addEventListener('click', async event => {
-    const button = event.target.closest('[data-supplier-review-decision]');
-    if (!button) return;
-    button.disabled = true;
-    try {
-      await api('/api/admin/supplier-update-reviews/' + encodeURIComponent(button.dataset.reviewId), {
-        method: 'PATCH', body: JSON.stringify({ status: button.dataset.supplierReviewDecision })
-      });
-      toast(button.dataset.supplierReviewDecision === 'approved' ? 'បានអនុម័តការផ្លាស់ប្តូរ។' : 'បានបដិសេធការផ្លាស់ប្តូរ។');
-      await renderAdminSupplierProducts();
-      await renderSupplierUpdateReviews();
-    } catch (error) {
-      button.disabled = false;
-      toast(error.message || 'មិនអាចរក្សាទុកការសម្រេចបានទេ។', 'error');
-    }
-  });
-
-  $('adminSupplierRefresh')?.addEventListener('click',()=>{void renderAdminSupplierProducts();void renderAdminSupplierRegistry();});
-  $('adminSupplierRegistryForm')?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-    const message = $('adminSupplierRegistryMessage');
-    if (message) message.textContent = 'កំពុងរក្សាទុកអ្នកផ្គត់ផ្គង់...';
-    try {
-      await api('/api/admin/suppliers', { method: 'POST', body: JSON.stringify(data) });
-      form.reset();
-      if (message) message.textContent = 'បានបន្ថែមអ្នកផ្គត់ផ្គង់។ ដែនត្រូវផ្ទៀងផ្ទាត់ ហើយកម្មវិធីភ្ជាប់ត្រូវរួចរាល់ មុនបើក Scanner។';
-      await renderAdminSupplierRegistry();
-    } catch (error) {
-      if (message) message.textContent = error.message || 'មិនអាចបន្ថែមអ្នកផ្គត់ផ្គង់បានទេ។';
-    }
-  });
-  $('adminSupplierRegistryList')?.addEventListener('click', event => {
-    const verify = event.target.closest('[data-supplier-registry-verify]');
-    if (verify) return void updateAdminSupplierRegistry(verify.dataset.supplierRegistryVerify, { is_verified: verify.dataset.next === 'true' });
-    const active = event.target.closest('[data-supplier-registry-active]');
-    if (active && !active.disabled) void updateAdminSupplierRegistry(active.dataset.supplierRegistryActive, { is_active: active.dataset.next === 'true' });
-  });
-  void renderAdminSupplierRegistry();
+  $('adminSupplierRefresh')?.addEventListener('click',()=>{void renderAdminSupplierProducts();});
   $('adminSupplierSearch')?.addEventListener('input',()=>{adminAuroraPages[adminAuroraTab]=1;void renderAdminSupplierProducts();});
   $('adminSupplierProductsPanel')?.addEventListener('click', async event => {
     const tab=event.target.closest('[data-aurora-tab]');
