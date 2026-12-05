@@ -965,8 +965,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "EXPLORE MORE": { km: "ស្វែងយល់បន្ថែម", en: "EXPLORE MORE", 'zh-CN': "探索更多" },
   // Shared multi-store inventory interface
   "គ្រប់គ្រងស្តុក": { km: "គ្រប់គ្រងស្តុក", en: "Stock Management", 'zh-CN': "库存管理" },
-  "ទិដ្ឋភាពទូទៅ": { km: "ទិដ្ឋភាពទូទៅ", en: "Overview", 'zh-CN': "总览" },
-  "ផលិតផល": { km: "ផលិតផល", en: "Products", 'zh-CN': "商品" },
+  "INVENTORY MANAGEMENT": { km: "គ្រប់គ្រងស្តុក", en: "INVENTORY MANAGEMENT", 'zh-CN': "库存管理" },
+  "ស្តុក & អ្នកមើល": { km: "ស្តុក & អ្នកមើល", en: "Stock & views", 'zh-CN': "库存与浏览量" },
+  "ស្ថានភាព & សុពលភាព": { km: "ស្ថានភាព & សុពលភាព", en: "Status & validity", 'zh-CN': "状态与有效期" },
   "ការបន្តសុពលភាព": { km: "ការបន្តសុពលភាព", en: "Renewals", 'zh-CN': "商品续期" },
   "តាមដានផលិតផល និងកាលបរិច្ឆេទបន្តសុពលភាព": { km: "តាមដានផលិតផល និងកាលបរិច្ឆេទបន្តសុពលភាព", en: "Track products and listing renewal dates", 'zh-CN': "跟踪商品和续期日期" },
   "បន្ថែមផលិតផល": { km: "បន្ថែមផលិតផល", en: "Add product", 'zh-CN': "添加商品" },
