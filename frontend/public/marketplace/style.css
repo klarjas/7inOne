@@ -12193,3 +12193,6 @@ html body #view-home .home-categories-grid .home-category-cell:hover .home-categ
 #view-seller .inventory-nav-item:focus-visible,
 #view-seller .inventory-text-link:focus-visible,
 #view-seller .inventory-renew-button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(max-width:639px){
+ #view-seller .inventory-heading .seller-add-button{width:auto;flex:0 0 auto;white-space:nowrap}
+}
