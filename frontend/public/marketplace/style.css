@@ -12182,3 +12182,12 @@ html body #view-home .home-categories-grid .home-category-cell:hover .home-categ
  #view-seller .inventory-summary b{font-size:14px}
  #view-seller .inventory-heading .seller-add-button{padding:8px 9px;font-size:10px}
 }
+
+/* Inventory actions follow the shared light-outline button style. */
+#view-seller .inventory-heading .seller-add-button{border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);box-shadow:none;font-weight:600}
+#view-seller .inventory-heading .seller-add-button:hover{background:transparent;color:var(--theme-accent)}
+#view-seller .inventory-heading .seller-add-button:active{background:var(--theme-accent-soft)}
+#view-seller .inventory-heading .seller-add-button:focus-visible,
+#view-seller .inventory-nav-item:focus-visible,
+#view-seller .inventory-text-link:focus-visible,
+#view-seller .inventory-renew-button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
