@@ -7665,6 +7665,7 @@ async function renderSeller() {
 
     renderSellerInventorySummary();
     renderSellerProductList();
+    applySellerInventoryView();
     renderSellerShopProfile(productsRes.vendor || v);
 
     $('sellerOffers').innerHTML = received.map((o) => `
@@ -7936,6 +7937,20 @@ function sellerInventoryStatus(product) {
   const due = product?.status === 'active' && expiry.daysLeft !== null && expiry.daysLeft <= 0 && expiry.canRenew;
   const expired = product?.status === 'active' && expiry.daysLeft !== null && expiry.daysLeft <= 0 && !expiry.canRenew;
   return { ...expiry, due, expired };
+}
+
+function applySellerInventoryView() {
+  const view = state.sellerInventoryView || 'overview';
+  const overview = $('inventoryViewOverview');
+  const products = $('inventoryViewProducts');
+  if (overview) overview.hidden = view !== 'overview';
+  if (products) products.hidden = view === 'overview';
+  document.querySelectorAll('[data-inventory-nav]').forEach(button => button.classList.toggle('is-active', button.dataset.inventoryNav === view));
+  if (view === 'renewals') {
+    state.sellerActiveFilter = 'due';
+    document.querySelectorAll('[data-seller-filter]').forEach(button => button.classList.toggle('is-active', button.dataset.sellerFilter === 'due'));
+    renderSellerProductList();
+  }
 }
 
 function renderSellerInventorySummary() {
@@ -10645,20 +10660,11 @@ function bindEvents() {
     const inventoryNav = e.target.closest('[data-inventory-nav]');
     if (inventoryNav) {
       const view = inventoryNav.dataset.inventoryNav;
-      if (view === 'products' || view === 'renewals') {
-        state.sellerInventoryView = 'products';
-        state.sellerActiveFilter = view === 'renewals' ? 'due' : 'all';
-        document.querySelectorAll('[data-seller-filter]').forEach(button => button.classList.toggle('is-active', button.dataset.sellerFilter === state.sellerActiveFilter));
-        $('inventoryViewOverview')?.setAttribute('hidden', '');
-        $('inventoryViewProducts')?.removeAttribute('hidden');
-        document.querySelectorAll('[data-inventory-nav]').forEach(button => button.classList.toggle('is-active', button.dataset.inventoryNav === view));
-        renderSellerProductList();
-      } else {
-        state.sellerInventoryView = 'overview';
-        $('inventoryViewOverview')?.removeAttribute('hidden');
-        $('inventoryViewProducts')?.setAttribute('hidden', '');
-        document.querySelectorAll('[data-inventory-nav]').forEach(button => button.classList.toggle('is-active', button.dataset.inventoryNav === 'overview'));
-      }
+      state.sellerInventoryView = view;
+      state.sellerActiveFilter = view === 'renewals' ? 'due' : 'all';
+      document.querySelectorAll('[data-seller-filter]').forEach(button => button.classList.toggle('is-active', button.dataset.sellerFilter === state.sellerActiveFilter));
+      applySellerInventoryView();
+      renderSellerProductList();
       return;
     }
     const bulkRenew = e.target.closest('#sellerBulkRenew');
@@ -10701,6 +10707,7 @@ function bindEvents() {
         actionBtn.disabled = true;
         try {
           await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ renew: true }) });
+          state.sellerSelectedProductIds = [];
           toast('បានបន្តសុពលភាពផលិតផល ៧ ថ្ងៃជោគជ័យ។');
           await Promise.all([renderSeller(), loadProducts()]);
         } catch (error) {
