@@ -4838,6 +4838,18 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
       </div>
     </div>`, options);
   bindListingDetailActions(root, item);
+  // Similar job/property cards live inside #productDetail, outside #productGrid.
+  // Keep one delegated handler here so both listing types can open their detail page.
+  if (root.dataset.similarListingClickReady !== 'true') {
+    root.dataset.similarListingClickReady = 'true';
+    root.addEventListener('click', event => {
+      if (event.target.closest('[data-save-listing],[data-action="save"],.save-btn')) return;
+      const listing = event.target.closest('[data-action="view-listing"]');
+      if (!listing || !root.contains(listing)) return;
+      event.preventDefault();
+      void openMarketplaceListing(listing.dataset.type, listing.dataset.id);
+    });
+  }
   root.querySelectorAll('[data-listing-chat]').forEach(button => button.addEventListener('click', () => { void startListingPosterChat(item); }));
   root.querySelectorAll('[data-job-photo]').forEach(button => button.addEventListener('click', () => openReviewPhotoViewer(gallery, Number(button.dataset.jobPhoto) || 0)));
   root.querySelectorAll('[data-shared-listing-image]').forEach(button => button.addEventListener('click', () => {
