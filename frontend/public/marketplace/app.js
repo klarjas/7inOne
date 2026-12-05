@@ -134,9 +134,17 @@ const CATEGORIES = {
 
 const DEFAULT_MAINTENANCE_MSG = 'ប្រព័ន្ធកំពុងធ្វើការអភិវឌ្ឍន៍ និងបន្ថែមមុខងារថ្មីៗ សូមអធ្យាស្រ័យចំពោះការរំខាន!';
 const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
-
-
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "Watermark រូបភាព": { 'zh-CN': "图片水印", en: "Image watermark" },
+  "កំណត់ Watermark សម្រាប់រូបភាព Upload ថ្មីៗទាំងអស់": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set a watermark for all newly uploaded images" },
+  "បើក Watermark": { 'zh-CN': "启用水印", en: "Enable watermark" },
+  "អក្សរ Watermark": { 'zh-CN': "水印文字", en: "Watermark text" },
+  "ទំហំអក្សរ (px)": { 'zh-CN': "文字大小（px）", en: "Font size (px)" },
+  "ពណ៌": { 'zh-CN': "颜色", en: "Color" },
+  "កម្រិតស្រាល (Opacity)": { 'zh-CN': "透明度", en: "Opacity" },
+  "អូសអក្សរនៅក្នុង Preview ដើម្បីកំណត់ទីតាំងតាមចិត្ត។": { 'zh-CN': "拖动预览中的文字以设置水印位置。", en: "Drag the text in the preview to position the watermark." },
+  "រក្សាទុក Watermark": { 'zh-CN': "保存水印", en: "Save watermark" },
+  "ការកំណត់ថ្មីអនុវត្តលើរូបភាព Upload បន្ទាប់ប៉ុណ្ណោះ។ រូបចាស់មិនត្រូវបានកែប្រែឡើយ។": { 'zh-CN': "新设置仅应用于之后上传的图片。旧图片不会更改。", en: "New settings apply only to future uploads. Existing images are unchanged." },
   "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
   "តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។": { 'zh-CN': "原价必须高于售价。", en: "The original price must be higher than the selling price." },
   "មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។": { 'zh-CN': "无法保存原价。", en: "Could not save the original price." },
@@ -8061,6 +8069,56 @@ async function renderAdminManagedShop(vendors = null) {
   }
 }
 
+
+async function loadAdminImageWatermark() {
+  try {
+    const result = await api('/api/admin/image-watermark');
+    const value = result.data || {};
+    $('imageWatermarkEnabled').checked = value.enabled !== false;
+    $('imageWatermarkText').value = value.text || 'Phsar';
+    $('imageWatermarkFontSize').value = value.fontSize || 12;
+    $('imageWatermarkColor').value = value.color || '#ffffff';
+    $('imageWatermarkOpacity').value = Math.round((value.opacity || 0.12) * 100);
+    window.imageWatermarkPosition = { x: Number.isFinite(Number(value.x)) ? Number(value.x) : 50, y: Number.isFinite(Number(value.y)) ? Number(value.y) : 50 };
+    syncImageWatermarkPreview();
+  } catch (error) { toast(error.message || 'មិនអាចផ្ទុកការកំណត់ Watermark បានទេ។', 'error'); }
+}
+function syncImageWatermarkPreview() {
+  const marker = $('imageWatermarkPreviewText'), stage = $('imageWatermarkPreview');
+  if (!marker || !stage) return;
+  const position = window.imageWatermarkPosition || { x: 50, y: 50 };
+  marker.textContent = $('imageWatermarkText')?.value || 'Phsar';
+  marker.style.left = position.x + '%'; marker.style.top = position.y + '%';
+  marker.style.fontSize = Math.max(8, Number($('imageWatermarkFontSize')?.value) || 12) + 'px';
+  marker.style.color = $('imageWatermarkColor')?.value || '#ffffff';
+  const opacity = Math.max(3, Number($('imageWatermarkOpacity')?.value) || 12);
+  marker.style.opacity = String(opacity / 100);
+  if ($('imageWatermarkOpacityValue')) $('imageWatermarkOpacityValue').textContent = opacity + '%';
+  if ($('imageWatermarkPosition')) $('imageWatermarkPosition').textContent = 'X: ' + Math.round(position.x) + '% · Y: ' + Math.round(position.y) + '%';
+  marker.style.display = $('imageWatermarkEnabled')?.checked === false ? 'none' : '';
+}
+function bindImageWatermarkControls() {
+  const stage = $('imageWatermarkPreview'), marker = $('imageWatermarkPreviewText');
+  if (!stage || !marker || stage.dataset.bound) return;
+  stage.dataset.bound = 'true';
+  ['imageWatermarkText','imageWatermarkFontSize','imageWatermarkColor','imageWatermarkOpacity','imageWatermarkEnabled'].forEach(id => $(id)?.addEventListener('input', syncImageWatermarkPreview));
+  let dragging = false;
+  marker.addEventListener('pointerdown', event => { dragging = true; marker.setPointerCapture(event.pointerId); event.preventDefault(); });
+  marker.addEventListener('pointermove', event => {
+    if (!dragging) return;
+    const rect = stage.getBoundingClientRect();
+    window.imageWatermarkPosition = { x: Math.min(100, Math.max(0, (event.clientX - rect.left) / rect.width * 100)), y: Math.min(100, Math.max(0, (event.clientY - rect.top) / rect.height * 100)) };
+    syncImageWatermarkPreview();
+  });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(name => marker.addEventListener(name, () => { dragging = false; }));
+  $('saveImageWatermark')?.addEventListener('click', async () => {
+    const position = window.imageWatermarkPosition || { x: 50, y: 50 };
+    const payload = { enabled: Boolean($('imageWatermarkEnabled')?.checked), text: $('imageWatermarkText')?.value || 'Phsar', fontSize: Number($('imageWatermarkFontSize')?.value) || 12, color: $('imageWatermarkColor')?.value || '#ffffff', opacity: (Number($('imageWatermarkOpacity')?.value) || 12) / 100, x: position.x, y: position.y };
+    try { await api('/api/admin/image-watermark', { method: 'PATCH', body: JSON.stringify(payload) }); toast('បានរក្សាទុក Watermark ជោគជ័យ។'); }
+    catch (error) { toast(error.message || 'មិនអាចរក្សាទុក Watermark បានទេ។', 'error'); }
+  });
+}
+
 async function renderAdmin() {
   if (!isAdmin()) return;
   const b = state.siteBranding;
@@ -8071,6 +8129,7 @@ async function renderAdmin() {
   $('heroSubtitleInput').value = b.heroSubtitle || '';
   $('maintenanceToggle').checked = state.maintenanceMode;
   $('maintenanceMessageInput').value = state.maintenanceMessage;
+  loadAdminImageWatermark();
 
   const managedPanel = $('adminManagedShopPanel');
   const adminPopupPanels = ['siteBrandingPanel', 'adminManagedShopPanel', 'adminVendorApplicationsPanel']
@@ -9795,6 +9854,7 @@ function applySiteTheme(theme, persist = true) {
 }
 
 function bindEvents() {
+  bindImageWatermarkControls();
   // Keep the visible language control connected to the shared translation engine.
   const languageSelect = $('siteLanguageSelect');
   // Modern language switch: globe button + small menu; the hidden select keeps the old wiring.

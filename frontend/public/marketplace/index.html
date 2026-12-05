@@ -729,6 +729,28 @@
           <span class="rounded-full bg-rose-50 px-3 py-1.5 text-[10px] font-bold text-rose-600">សិទ្ធិអ្នកគ្រប់គ្រង</span>
         </div>
 
+
+        <section class="mb-6 p-5 sm:p-6" id="adminImageWatermarkPanel">
+          <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-semibold">Watermark រូបភាព</h2><p class="mt-1 text-[11px] text-slate-500">កំណត់ Watermark សម្រាប់រូបភាព Upload ថ្មីៗទាំងអស់</p></div><label class="flex items-center gap-2 text-xs"><input id="imageWatermarkEnabled" type="checkbox" checked /> បើក Watermark</label></div>
+          <div class="mt-4 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(220px,0.8fr)]">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="col-span-2 block"><span class="label">អក្សរ Watermark</span><input class="field" id="imageWatermarkText" maxlength="80" value="Phsar" /></label>
+              <label class="block"><span class="label">ទំហំអក្សរ (px)</span><input class="field" id="imageWatermarkFontSize" type="number" min="8" max="96" value="12" /></label>
+              <label class="block"><span class="label">ពណ៌</span><input class="field h-11 p-1" id="imageWatermarkColor" type="color" value="#ffffff" /></label>
+              <label class="col-span-2 block"><span class="label">កម្រិតស្រាល (Opacity)</span><input class="w-full" id="imageWatermarkOpacity" type="range" min="3" max="50" value="12" /><small class="text-[10px] text-slate-500" id="imageWatermarkOpacityValue">12%</small></label>
+              <p class="col-span-2 text-[10px] text-slate-500">អូសអក្សរនៅក្នុង Preview ដើម្បីកំណត់ទីតាំងតាមចិត្ត។</p>
+            </div>
+            <div><span class="label">Preview · អូស Watermark</span>
+              <div id="imageWatermarkPreview" class="relative mt-2 aspect-video w-full overflow-hidden rounded-xl border border-[var(--theme-border)]" style="background:var(--theme-surface);touch-action:pan-y">
+                <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] tracking-[0.2em] text-slate-500/40">IMAGE PREVIEW</span>
+                <span id="imageWatermarkPreviewText" class="absolute cursor-move select-none whitespace-nowrap" style="left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;color:#fff;opacity:.12;font-size:12px;text-shadow:0 1px 3px #555" role="slider" aria-label="ទីតាំង Watermark" tabindex="0">Phsar</span>
+              </div><p class="mt-2 text-[10px] text-slate-500" id="imageWatermarkPosition">X: 50% · Y: 50%</p>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end"><button id="saveImageWatermark" type="button" class="rounded-xl border border-[var(--theme-accent)] px-5 py-2.5 text-[11px] font-semibold text-[var(--theme-accent)]">រក្សាទុក Watermark</button></div>
+          <p class="mt-2 text-[10px] text-slate-400">ការកំណត់ថ្មីអនុវត្តលើរូបភាព Upload បន្ទាប់ប៉ុណ្ណោះ។ រូបចាស់មិនត្រូវបានកែប្រែឡើយ។</p>
+        </section>
+
         <!-- Maintenance Mode -->
         <div class="mb-6 rounded-3xl bg-white p-5 soft-shadow sm:p-6">
           <h2 class="text-lg font-bold">ស្ថានភាពប្រព័ន្ធ (របៀបថែទាំ)</h2>
