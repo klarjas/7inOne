@@ -143,7 +143,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំណត់ Watermark សម្រាប់រូបភាព Upload ថ្មីៗទាំងអស់": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set a watermark for all newly uploaded images" },
   "បើក Watermark": { 'zh-CN': "启用水印", en: "Enable watermark" },
   "អក្សរ Watermark": { 'zh-CN': "水印文字", en: "Watermark text" },
-  "ទំហំអក្សរ (px)": { 'zh-CN': "文字大小（px）", en: "Font size (px)" },
+  "ទំហំអក្សរ (គោល 1440px)": { 'zh-CN': "文字大小（以短边 1440px 为基准）", en: "Font size (1440px reference)" },
   "ពណ៌": { 'zh-CN': "颜色", en: "Color" },
   "កម្រិតស្រាល (Opacity)": { 'zh-CN': "透明度", en: "Opacity" },
   "អូសអក្សរនៅក្នុង Preview ដើម្បីកំណត់ទីតាំងតាមចិត្ត។": { 'zh-CN': "拖动预览中的文字以设置水印位置。", en: "Drag the text in the preview to position the watermark." },
@@ -8102,7 +8102,20 @@ function syncImageWatermarkPreview() {
   }
   marker.textContent = $('imageWatermarkText')?.value || 'Phsar';
   marker.style.left = position.x + '%'; marker.style.top = position.y + '%';
-  marker.style.fontSize = Math.max(8, Number($('imageWatermarkFontSize')?.value) || 12) + 'px';
+  const configuredSize = Math.max(8, Number($('imageWatermarkFontSize')?.value) || 72);
+  const stageRect = stage.getBoundingClientRect();
+  const imageWidth = sampleImage?.naturalWidth || 0, imageHeight = sampleImage?.naturalHeight || 0;
+  const imageScale = imageWidth && imageHeight
+    ? Math.max(stageRect.width / imageWidth, stageRect.height / imageHeight)
+    : 1;
+  const previewFontSize = imageWidth && imageHeight
+    ? configuredSize * Math.min(imageWidth, imageHeight) / 1440 * imageScale
+    : configuredSize * Math.min(stageRect.width, stageRect.height) / 1440;
+  marker.style.fontSize = Math.max(1, previewFontSize) + 'px';
+  if (sampleImage && !sampleImage.dataset.watermarkLoadBound) {
+    sampleImage.dataset.watermarkLoadBound = 'true';
+    sampleImage.addEventListener('load', syncImageWatermarkPreview);
+  }
   marker.style.color = $('imageWatermarkColor')?.value || '#ffffff';
   marker.style.textShadow = 'none';
   marker.style.fontWeight = '700';
