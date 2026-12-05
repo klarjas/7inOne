@@ -610,7 +610,6 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បញ្ជីផលិតផល ASUS ទាំងអស់រៀបជា List។ ចុចលើផលិតផលដើម្បីបើក Popup កែប្រែ។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រង។": { 'zh-CN': "所有 ASUS 商品以列表显示。点击商品打开编辑弹窗。供应商信息仅管理员可见。", en: "All ASUS products are listed. Select a product to open the edit popup. Supplier details are Admin-only." },
   "ផ្ទុកឡើងវិញ": { 'zh-CN': "刷新", en: "Refresh" },
   "នាំចូលផលិតផលពីអ្នកផ្គត់ផ្គង់តាម URL": { 'zh-CN': "通过 URL 从供应商导入商品", en: "Import products from supplier URL" },
-  "ស្កេនផលិតផល": { 'zh-CN': "扫描商品", en: "Scan products" },
   "ស្កេនឥឡូវនេះ": { 'zh-CN': "立即扫描", en: "Scan now" },
   "ការផ្លាស់ប្តូរដែលត្រូវការអ្នកគ្រប់គ្រងពិនិត្យ": { 'zh-CN': "需要管理员审核的变更", en: "Changes requiring Admin review" },
   "កំពុងផ្ទុក...": { 'zh-CN': "加载中...", en: "Loading..." },
@@ -906,7 +905,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "គម្របហាង": { km: "រូបភាពគម្របហាង", en: "Shop cover", 'zh-CN': "店铺封面" },
   "SELLER VERIFICATION": { km: "ការផ្ទៀងផ្ទាត់អ្នកលក់", en: "SELLER VERIFICATION", 'zh-CN': "卖家认证" },
   "ពិនិត្យ និងគ្រប់គ្រងសំណើចុះឈ្មោះអ្នកលក់": { km: "ពិនិត្យ និងគ្រប់គ្រងសំណើចុះឈ្មោះអ្នកលក់", en: "Review and manage seller registration requests", 'zh-CN': "审核和管理卖家注册申请" },
-  "បែងចែកផលិតផលបានផុសរួច និងផលិតផលទើបស្កេន។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រង។": { km: "បែងចែកផលិតផលដែលបានផុស និងផលិតផលដែលទើបស្កេន។ បង្ហាញ ១០ មុខក្នុងមួយទំព័រ និងកែតាមផ្ទាំង Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ។", en: "Separate published products from newly scanned products. Show 10 per page and edit in the drawer. Supplier details are Admin-only.", 'zh-CN': "区分已发布商品和新扫描商品。每页显示 10 件，并通过侧边编辑面板修改。供应商信息仅管理员可见。" },
+  "បែងចែកផលិតផលបានផុសរួច និងផលិតផលរង់ចាំពិនិត្យ។ បង្ហាញ ១០ ក្នុងមួយទំព័រ និងកែប្រែតាម Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រង។": { km: "បែងចែកផលិតផលដែលបានផុស និងផលិតផលរង់ចាំពិនិត្យ។ បង្ហាញ ១០ មុខក្នុងមួយទំព័រ និងកែតាមផ្ទាំង Drawer។ ព័ត៌មានអ្នកផ្គត់ផ្គង់បង្ហាញតែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ។", en: "Separate published products from products pending review. Show 10 per page and edit in the drawer. Supplier details are Admin-only.", 'zh-CN': "区分已发布商品和待审核商品。每页显示 10 件，并通过侧边编辑面板修改。供应商信息仅管理员可见。" },
   "OpenCart Adapter": { km: "អាដាប់ទ័រ OpenCart", en: "OpenCart Adapter", 'zh-CN': "OpenCart 适配器" },
   "ស្កេន MSI, Dell និង Lenovo រៀងរាល់ ១២ ម៉ោង។ ផ្ទៀងផ្ទាត់ ៣ ដំណាក់កាល មុន Update តម្លៃ/ស្តុក។ ផលិតផលបាត់ជាប់គ្នា ១៤ ថ្ងៃ នឹងលាក់ចេញពីហាង។": { km: "ស្កេន MSI, Dell និង Lenovo រៀងរាល់ ១២ ម៉ោង។ ផ្ទៀងផ្ទាត់ ៣ ដំណាក់កាល មុនធ្វើបច្ចុប្បន្នភាពតម្លៃ/ស្តុក។ ផលិតផលដែលបាត់ជាប់គ្នា ១៤ ថ្ងៃ នឹងត្រូវលាក់ពីហាង។", en: "Scan MSI, Dell, and Lenovo every 12 hours. Verify through three stages before updating prices or stock. Products missing for 14 consecutive days will be hidden from the shop.", 'zh-CN': "每 12 小时扫描 MSI、Dell 和 Lenovo。更新价格或库存前需经过三阶段验证。连续 14 天未找到的商品将从店铺隐藏。" },
   "Category *": { km: "ប្រភេទទំនិញ *", en: "Category *", 'zh-CN': "商品分类 *" },
@@ -914,7 +913,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Supplier Price ($)": { km: "តម្លៃអ្នកផ្គត់ផ្គង់ ($)", en: "Supplier Price ($)", 'zh-CN': "供应商价格（美元）" },
   "Supplier Product Code": { km: "លេខកូដផលិតផលរបស់អ្នកផ្គត់ផ្គង់", en: "Supplier Product Code", 'zh-CN': "供应商商品编号" },
   "ផលិតផលបានផុសរួច": { km: "ផលិតផលដែលបានផុសរួច", en: "Published products", 'zh-CN': "已发布商品" },
-  "ផលិតផលទើបស្កេន": { km: "ផលិតផលដែលទើបស្កេន", en: "Newly scanned products", 'zh-CN': "新扫描商品" },
+  "ផលិតផលរង់ចាំពិនិត្យ": { km: "ផលិតផលរង់ចាំពិនិត្យ", en: "Products pending review", 'zh-CN': "待审核商品" },
   "កំពុងផ្ទុកផលិតផល...": { km: "កំពុងផ្ទុកផលិតផល...", en: "Loading products...", 'zh-CN': "正在加载商品..." },
   "7inOne · ទីផ្សារទិញលក់អនឡាញទំនុកចិត្តខ្ពស់នៅកម្ពុជា": { km: "7inOne · ទីផ្សារអនឡាញដែលអាចទុកចិត្តបាននៅកម្ពុជា", en: "7inOne · Trusted online marketplace in Cambodia", 'zh-CN': "7inOne · 柬埔寨值得信赖的在线交易市场" },
   "គណនី": { km: "គណនី", en: "Account", 'zh-CN': "账户" },
@@ -1340,7 +1339,6 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ស្វែងរកទំនិញ": { en: "Search products", 'zh-CN': "搜索商品" },
   "ស្វែងរកឈ្មោះផលិតផលក្នុងវិចិត្រសាលរូបភាព": { en: "Search product names in the gallery", 'zh-CN': "在图库中搜索商品名称" },
   "អាសយដ្ឋានវេបសាយអ្នកផ្គត់ផ្គង់": { en: "Supplier website address", 'zh-CN': "供应商网站地址" },
-  "URL សម្រាប់ស្កេនផលិតផលពីអ្នកផ្គត់ផ្គង់": { en: "Supplier URL to scan for products", 'zh-CN': "用于扫描商品的供应商网址" },
   "ជ្រើសរើសកម្មវិធីភ្ជាប់អ្នកផ្គត់ផ្គង់": { en: "Choose supplier adapter", 'zh-CN': "选择供应商适配器" },
   "supplier_key ឧ. new_supplier": { en: "supplier_key, e.g. new_supplier", 'zh-CN': "supplier_key，例如 new_supplier" },
   "ឧ. ASUS ExpertBook B3605CCA": { en: "e.g. ASUS ExpertBook B3605CCA", 'zh-CN': "例如 ASUS ExpertBook B3605CCA" },
@@ -7736,7 +7734,7 @@ function auroraProductExpiry(product) {
 }
 
 let adminAuroraTab = 'published';
-const adminAuroraPages = { published: 1, scanned: 1 };
+const adminAuroraPages = { published: 1, pending: 1 };
 
 async function renderAdminSupplierProducts() {
   const target = $('adminSupplierProductsList');
@@ -7751,7 +7749,7 @@ async function renderAdminSupplierProducts() {
       String(p.vendors?.store_name || '').trim().toLowerCase() === 'aurora computer'
     );
     const published = allAurora.filter(p => p.status === 'active');
-    const scanned = allAurora.filter(p => p.status === 'pending');
+    const pending = allAurora.filter(p => p.status === 'pending');
     const source = adminAuroraTab === 'published' ? published : scanned;
     const filtered = source.filter(p => !term || [p.title,p.category,p.supplier_source?.supplier_name,p.supplier_source?.supplier_product_code].join(' ').toLowerCase().includes(term));
     const pageSize = 10;
@@ -7763,19 +7761,19 @@ async function renderAdminSupplierProducts() {
     const selectedIds = new Set();
     target.innerHTML =
       '<div class="admin-aurora-list-toolbar"><span>បង្ហាញ '+(filtered.length ? ((page-1)*pageSize+1)+'–'+Math.min(page*pageSize,filtered.length) : '0')+' ក្នុង '+filtered.length+' ផលិតផល</span>'+
-      (adminAuroraTab === 'scanned' ? '<div class="admin-aurora-bulk-tools"><label><input type="checkbox" data-aurora-select-page> ជ្រើសរើសទាំង ១០</label><button type="button" class="admin-aurora-publish-link" data-aurora-publish-selected><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> ផុសផលិតផលដែលបានជ្រើស</button></div>' : '')+
+      (adminAuroraTab === 'pending' ? '<div class="admin-aurora-bulk-tools"><label><input type="checkbox" data-aurora-select-page> ជ្រើសរើសទាំង ១០</label><button type="button" class="admin-aurora-publish-link" data-aurora-publish-selected><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 14v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> ផុសផលិតផលដែលបានជ្រើស</button></div>' : '')+
       '</div>'+
       (pageItems.length ? '<div class="admin-aurora-list">'+pageItems.map(p=>{
         const image=productImage(p);
         return '<article class="admin-aurora-row" data-admin-aurora-edit="'+esc(p.id)+'" tabindex="0" role="button">'+
-          (adminAuroraTab === 'scanned' ? '<label class="admin-aurora-select" aria-label="ជ្រើសរើស '+esc(p.title||'ផលិតផល')+'"><input type="checkbox" data-aurora-product-select="'+esc(p.id)+'"></label>' : '')+
+          (adminAuroraTab === 'pending' ? '<label class="admin-aurora-select" aria-label="ជ្រើសរើស '+esc(p.title||'ផលិតផល')+'"><input type="checkbox" data-aurora-product-select="'+esc(p.id)+'"></label>' : '')+
           '<div class="admin-aurora-thumb">'+(image?'<img src="'+esc(image)+'" alt="">':ic('image',24))+'</div>'+
           '<div class="admin-aurora-info"><strong>'+esc(p.title||'')+'</strong><span>'+esc(p.category==='computers'?'Computer':p.category||'Computer')+' · '+esc(p.listing_details?.detail_type||'Laptop')+' · '+esc(p.supplier_source?.supplier_product_code||'គ្មាន Product Code')+'</span></div>'+
           '<div class="admin-aurora-meta"><strong>'+money(p.price)+'</strong><span>'+(Number(p.stock)>0?'មានលក់':'អស់ស្តុក')+'</span><small class="admin-aurora-status is-'+esc(p.status||'pending')+'">'+esc(labels[p.status]||p.status||'—')+'</small>'+(p.status==='active'?'<small>ផុតកំណត់៖ '+esc(auroraProductExpiry(p).date)+' · '+esc(auroraProductExpiry(p).label)+'</small>':'')+'</div>'+
           '<div class="admin-aurora-actions"><button type="button" class="admin-aurora-edit" data-admin-aurora-edit="'+esc(p.id)+'">'+ic('pencil',14)+' កែប្រែ</button><button type="button" class="admin-aurora-delete" data-admin-aurora-delete="'+esc(p.id)+'" aria-label="លុបផលិតផល">'+ic('trash-2',14)+' លុប</button></div></article>';
-      }).join('')+'</div>' : '<div class="admin-aurora-empty">'+(adminAuroraTab==='published'?'មិនទាន់មានផលិតផលដែលបានផុសទេ។':'មិនមានផលិតផលទើបស្កេនរង់ចាំអ្នកគ្រប់គ្រងទេ។')+'</div>')+
+      }).join('')+'</div>' : '<div class="admin-aurora-empty">'+(adminAuroraTab==='published'?'មិនទាន់មានផលិតផលដែលបានផុសទេ។':'មិនមានផលិតផលរង់ចាំអ្នកគ្រប់គ្រងពិនិត្យទេ។')+'</div>')+
       (pageCount>1 ? '<nav class="admin-aurora-pagination" aria-label="ទំព័រផលិតផល"><span>ទំព័រ '+page+' / '+pageCount+'</span><div><button type="button" data-aurora-page="'+(page-1)+'" '+(page<=1?'disabled':'')+'>Previous</button><button type="button" data-aurora-page="'+(page+1)+'" '+(page>=pageCount?'disabled':'')+'>Next</button></div></nav>' : '');
-    const count=$('adminAuroraScannedCount'); if(count) count.textContent=String(scanned.length);
+    const count=$('adminAuroraPendingCount'); if(count) count.textContent=String(pending.length);
     document.querySelectorAll('[data-aurora-tab]').forEach(button=>button.classList.toggle('is-active',button.dataset.auroraTab===adminAuroraTab));
   } catch(error) {
     target.innerHTML='<p class="py-6 text-center text-xs text-rose-500">មិនអាចផ្ទុកផលិតផល AURORA បានទេ។</p>';
