@@ -755,9 +755,9 @@
                   <p class="col-span-2 text-[10px] text-slate-500">អូសអក្សរនៅក្នុង Preview ដើម្បីកំណត់ទីតាំងតាមចិត្ត។</p>
                 </div>
                 <div><span class="label">Preview · អូស Watermark</span>
-                  <div id="imageWatermarkPreview" class="relative mt-2 aspect-video w-full overflow-hidden rounded-xl border border-[var(--theme-border)]">
-                    <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] tracking-[0.2em] text-slate-500/40">IMAGE PREVIEW</span>
-                    <span id="imageWatermarkPreviewText" class="absolute cursor-move select-none whitespace-nowrap" style="left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;color:#fff;opacity:.12;font-size:12px;text-shadow:0 1px 3px #555" role="slider" aria-label="ទីតាំង Watermark" tabindex="0">Phsar</span>
+                  <div id="imageWatermarkPreview" class="relative mt-2 aspect-square w-full overflow-hidden rounded-xl border border-[var(--theme-border)]">
+                    <img id="imageWatermarkPreviewImage" class="absolute inset-0 h-full w-full object-cover" alt="" aria-hidden="true" />
+                    <span id="imageWatermarkPreviewText" class="absolute cursor-move select-none whitespace-nowrap" style="left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;color:#fff;opacity:.12;font-size:12px;text-shadow:none" role="slider" aria-label="ទីតាំង Watermark" tabindex="0">Phsar</span>
                   </div><p class="mt-2 text-[10px] text-slate-500" id="imageWatermarkPosition">X: 50% · Y: 50%</p>
                 </div>
               </div>
