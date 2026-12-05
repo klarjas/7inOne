@@ -8080,9 +8080,9 @@ async function loadAdminImageWatermark() {
     const value = result.data || {};
     $('imageWatermarkEnabled').checked = value.enabled !== false;
     $('imageWatermarkText').value = value.text || 'Phsar';
-    $('imageWatermarkFontSize').value = value.fontSize || 12;
-    $('imageWatermarkColor').value = value.color || '#ffffff';
-    $('imageWatermarkOpacity').value = Math.round((value.opacity || 0.12) * 100);
+    $('imageWatermarkFontSize').value = value.fontSize || 72;
+    $('imageWatermarkColor').value = value.color || '#e5e7eb';
+    $('imageWatermarkOpacity').value = Math.round((value.opacity || 0.22) * 100);
     window.imageWatermarkPosition = { x: Number.isFinite(Number(value.x)) ? Number(value.x) : 50, y: Number.isFinite(Number(value.y)) ? Number(value.y) : 50 };
     syncImageWatermarkPreview();
   } catch (error) { toast(error.message || 'មិនអាចផ្ទុកការកំណត់ Watermark បានទេ។', 'error'); }
@@ -8105,6 +8105,7 @@ function syncImageWatermarkPreview() {
   marker.style.fontSize = Math.max(8, Number($('imageWatermarkFontSize')?.value) || 12) + 'px';
   marker.style.color = $('imageWatermarkColor')?.value || '#ffffff';
   marker.style.textShadow = 'none';
+  marker.style.fontWeight = '700';
   const opacity = Math.max(3, Number($('imageWatermarkOpacity')?.value) || 12);
   marker.style.opacity = String(opacity / 100);
   if ($('imageWatermarkOpacityValue')) $('imageWatermarkOpacityValue').textContent = opacity + '%';
