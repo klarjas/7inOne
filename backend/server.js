@@ -594,6 +594,48 @@ const TELEGRAM_FILE_PATH_CACHE_TTL_MS = 45 * 60 * 1000;
 const TELEGRAM_FILE_PATH_CACHE_MAX = 2000;
 const telegramFilePathCache = new Map();
 
+// Reuse frequently requested immutable Telegram images within this Render process.
+// Keep the cache strictly bounded so image traffic cannot grow process memory forever.
+const TELEGRAM_IMAGE_CACHE_TTL_MS = 10 * 60 * 1000;
+const TELEGRAM_IMAGE_CACHE_MAX_ENTRIES = 120;
+const TELEGRAM_IMAGE_CACHE_MAX_BYTES = 32 * 1024 * 1024;
+const TELEGRAM_IMAGE_CACHE_MAX_ITEM_BYTES = 8 * 1024 * 1024;
+const telegramImageResponseCache = new Map();
+let telegramImageResponseCacheBytes = 0;
+
+function getCachedTelegramImage(fileId) {
+  const entry = telegramImageResponseCache.get(fileId);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    telegramImageResponseCache.delete(fileId);
+    telegramImageResponseCacheBytes -= entry.buffer.length;
+    return null;
+  }
+  // Refresh insertion order for least-recently-used eviction.
+  telegramImageResponseCache.delete(fileId);
+  telegramImageResponseCache.set(fileId, entry);
+  return entry;
+}
+
+function cacheTelegramImage(fileId, entry) {
+  if (!entry?.buffer?.length || entry.buffer.length > TELEGRAM_IMAGE_CACHE_MAX_ITEM_BYTES) return;
+  const previous = telegramImageResponseCache.get(fileId);
+  if (previous) telegramImageResponseCacheBytes -= previous.buffer.length;
+  telegramImageResponseCache.delete(fileId);
+  const cached = { ...entry, expiresAt: Date.now() + TELEGRAM_IMAGE_CACHE_TTL_MS };
+  telegramImageResponseCache.set(fileId, cached);
+  telegramImageResponseCacheBytes += cached.buffer.length;
+  while (
+    telegramImageResponseCache.size > TELEGRAM_IMAGE_CACHE_MAX_ENTRIES ||
+    telegramImageResponseCacheBytes > TELEGRAM_IMAGE_CACHE_MAX_BYTES
+  ) {
+    const oldestKey = telegramImageResponseCache.keys().next().value;
+    const oldest = telegramImageResponseCache.get(oldestKey);
+    telegramImageResponseCache.delete(oldestKey);
+    telegramImageResponseCacheBytes -= oldest?.buffer?.length || 0;
+  }
+}
+
 function cacheTelegramFilePath(fileId, filePath) {
   telegramFilePathCache.delete(fileId);
   telegramFilePathCache.set(fileId, { filePath, expiresAt: Date.now() + TELEGRAM_FILE_PATH_CACHE_TTL_MS });
@@ -644,6 +686,17 @@ function detectSupportedImageMimeType(buffer) {
 
 async function streamTelegramFile(fileId, res, mimeType = 'application/octet-stream', disposition = 'inline', cacheControl = 'public, max-age=86400, stale-while-revalidate=604800') {
   assertTelegramBotConfig();
+  const cachedImage = getCachedTelegramImage(fileId);
+  if (cachedImage) {
+    res.set('Content-Type', cachedImage.mimeType);
+    res.set('Content-Disposition', disposition);
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', cacheControl);
+    res.set('ETag', cachedImage.etag);
+    if (reqHeaderMatchesEtag(res.req?.headers?.['if-none-match'], cachedImage.etag)) return res.status(304).end();
+    res.set('Content-Length', String(cachedImage.buffer.length));
+    return res.send(cachedImage.buffer);
+  }
   const token = process.env.TELEGRAM_BOT_TOKEN;
   let filePath = cachedTelegramFilePath(fileId);
   const cacheHit = Boolean(filePath);
@@ -679,6 +732,7 @@ async function streamTelegramFile(fileId, res, mimeType = 'application/octet-str
     console.warn('Telegram media Content-Type corrected from file signature:', { upstreamType, detectedType: sniffedImageType });
   }
   const etag = '"' + createHash('sha256').update(buffer).digest('base64url') + '"';
+  if (sniffedImageType) cacheTelegramImage(fileId, { buffer, mimeType: detectedType, etag });
 
   res.set('Content-Type', detectedType);
   res.set('Content-Disposition', disposition);
@@ -1724,6 +1778,53 @@ app.get('/api/vendors/:id/categories', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   return res.json({ data });
 });
+// Lightweight, cached category totals for the marketplace sidebar.
+// Count-only queries avoid downloading product rows, images and listing metadata.
+let marketplaceCategoryCountsCache = { at: 0, categoriesKey: '', data: null };
+app.get('/api/marketplace/category-counts', async (req, res) => {
+  if (!db(res)) return;
+  const categories = [...new Set(String(req.query.categories || '').split(',')
+    .map(value => clean(value, 80)).filter(Boolean))].slice(0, 40);
+  if (!categories.length) return res.json({ data: {} });
+  const categoriesKey = [...categories].sort().join(',');
+  if (marketplaceCategoryCountsCache.data &&
+      marketplaceCategoryCountsCache.categoriesKey === categoriesKey &&
+      Date.now() - marketplaceCategoryCountsCache.at < 2 * 60_000) {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+    return res.json({ data: marketplaceCategoryCountsCache.data });
+  }
+
+  try {
+    const cutoff = new Date(Date.now() - PRODUCT_PUBLIC_MAX_AGE_MS).toISOString();
+    const countForCategory = async (category, legacy = false) => {
+      let query = supabase.from('products').select('id', { count: 'exact', head: true })
+        .eq('status', 'active')
+        .in('vendors.status', ['approved', 'pending', 'rejected'])
+        .gt('stock', 0)
+        .eq('category', category);
+      query = query.or(legacy
+        ? `and(created_at.gte.${cutoff})`
+        : `and(or(renewed_at.gte.${cutoff},and(renewed_at.is.null,created_at.gte.${cutoff})))`);
+      return query;
+    };
+    const results = await Promise.all(categories.map(async category => {
+      let result = await countForCategory(category, false);
+      if (result.error && (/renewed_at/i.test(result.error.message || '') || result.error.code === '42703')) {
+        result = await countForCategory(category, true);
+      }
+      if (result.error) throw result.error;
+      return [category, Number(result.count || 0)];
+    }));
+    const data = Object.fromEntries(results);
+    marketplaceCategoryCountsCache = { at: Date.now(), categoriesKey, data };
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+    return res.json({ data });
+  } catch (error) {
+    console.error('Could not load marketplace category counts:', error.message);
+    return fail(res, 500, 'Could not load marketplace category counts');
+  }
+});
+
 // Unified home feed: merge independent listing tables without changing product APIs.
 app.get('/api/marketplace/listings', async (req, res) => {
   if (!db(res)) return;
