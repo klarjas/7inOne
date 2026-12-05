@@ -4536,6 +4536,19 @@ function renderProductDetailLocation(item) {
   </section>`;
 }
 function bindListingDetailActions(root, item) {
+  // Shared job and real-estate galleries should open the same full-screen photo viewer as job albums.
+  const listingMainImage = item.listing_type !== 'product'
+    ? root.querySelector('.product-listing-main-image')
+    : null;
+  listingMainImage?.addEventListener('click', () => {
+    const imageUrls = [
+      listingMainImage.currentSrc || listingMainImage.src,
+      ...Array.from(root.querySelectorAll('[data-shared-listing-image] img'), image => image.currentSrc || image.src)
+    ].filter(Boolean);
+    const currentUrl = listingMainImage.currentSrc || listingMainImage.src;
+    const uniqueUrls = [...new Set(imageUrls)];
+    openReviewPhotoViewer(uniqueUrls, Math.max(0, uniqueUrls.indexOf(currentUrl)));
+  });
   root.querySelectorAll('[data-detail-action]').forEach(button => button.addEventListener('click', async () => {
     const action = button.dataset.detailAction;
     if (action === 'map') {
