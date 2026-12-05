@@ -136,6 +136,10 @@ const DEFAULT_MAINTENANCE_MSG = 'ប្រព័ន្ធកំពុងធ្�
 const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Watermark រូបភាព": { 'zh-CN': "图片水印", en: "Image watermark" },
+  "កំណត់ Watermark": { 'zh-CN': "设置水印", en: "Watermark settings" },
+  "បិទ": { 'zh-CN': "关闭", en: "Close" },
+  "កំណត់រូបរាង និងទីតាំង Watermark សម្រាប់រូបភាពថ្មី": { 'zh-CN': "设置新图片水印的样式和位置", en: "Configure the watermark style and position for new images" },
+
   "កំណត់ Watermark សម្រាប់រូបភាព Upload ថ្មីៗទាំងអស់": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set a watermark for all newly uploaded images" },
   "បើក Watermark": { 'zh-CN': "启用水印", en: "Enable watermark" },
   "អក្សរ Watermark": { 'zh-CN': "水印文字", en: "Watermark text" },
@@ -8101,6 +8105,36 @@ function bindImageWatermarkControls() {
   const stage = $('imageWatermarkPreview'), marker = $('imageWatermarkPreviewText');
   if (!stage || !marker || stage.dataset.bound) return;
   stage.dataset.bound = 'true';
+  const modal = $('imageWatermarkModal');
+  const openButton = $('openImageWatermarkSettings');
+  const closeModal = () => {
+    if (!modal) return;
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('admin-watermark-modal-open');
+    openButton?.focus();
+  };
+  const openModal = () => {
+    if (!modal) return;
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('admin-watermark-modal-open');
+    syncImageWatermarkPreview();
+    modal.querySelector('.admin-watermark-close')?.focus();
+  };
+  openButton?.addEventListener('click', openModal);
+  modal?.querySelectorAll('[data-close-watermark-modal]').forEach(button => button.addEventListener('click', closeModal));
+  if (!document.body.dataset.watermarkEscapeBound) {
+    document.body.dataset.watermarkEscapeBound = 'true';
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('imageWatermarkModal')?.hidden) {
+        $('imageWatermarkModal').hidden = true;
+        $('imageWatermarkModal').setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('admin-watermark-modal-open');
+        $('openImageWatermarkSettings')?.focus();
+      }
+    });
+  }
   ['imageWatermarkText','imageWatermarkFontSize','imageWatermarkColor','imageWatermarkOpacity','imageWatermarkEnabled'].forEach(id => $(id)?.addEventListener('input', syncImageWatermarkPreview));
   let dragging = false;
   marker.addEventListener('pointerdown', event => { dragging = true; marker.setPointerCapture(event.pointerId); event.preventDefault(); });
@@ -8114,7 +8148,7 @@ function bindImageWatermarkControls() {
   $('saveImageWatermark')?.addEventListener('click', async () => {
     const position = window.imageWatermarkPosition || { x: 50, y: 50 };
     const payload = { enabled: Boolean($('imageWatermarkEnabled')?.checked), text: $('imageWatermarkText')?.value || 'Phsar', fontSize: Number($('imageWatermarkFontSize')?.value) || 12, color: $('imageWatermarkColor')?.value || '#ffffff', opacity: (Number($('imageWatermarkOpacity')?.value) || 12) / 100, x: position.x, y: position.y };
-    try { await api('/api/admin/image-watermark', { method: 'PATCH', body: JSON.stringify(payload) }); toast('បានរក្សាទុក Watermark ជោគជ័យ។'); }
+    try { await api('/api/admin/image-watermark', { method: 'PATCH', body: JSON.stringify(payload) }); toast('បានរក្សាទុក Watermark ជោគជ័យ។'); closeModal(); }
     catch (error) { toast(error.message || 'មិនអាចរក្សាទុក Watermark បានទេ។', 'error'); }
   });
 }
