@@ -307,7 +307,7 @@ function friendlyTelegramUploadError(error) {
 
 
 const DEFAULT_IMAGE_WATERMARK = Object.freeze({
-  enabled: true, text: 'Phsar', fontSize: 12, color: '#ffffff', opacity: 0.12, x: 50, y: 50
+  enabled: true, text: 'Phsar', fontSize: 72, color: '#e5e7eb', opacity: 0.22, x: 50, y: 50
 });
 let imageWatermarkCache = null;
 let imageWatermarkCacheAt = 0;
@@ -346,10 +346,8 @@ async function applyImageWatermarkToWebp(file) {
     const metadata = await sharp(file.buffer, { failOn: 'error' }).metadata();
     if (!metadata.width || !metadata.height) return file;
     const width = metadata.width, height = metadata.height, fontSize = settings.fontSize;
-    const estimatedWidth = Math.min(width, Math.max(fontSize, settings.text.length * fontSize * 0.68));
-    const left = Math.max(0, Math.min(width - estimatedWidth, width * settings.x / 100 - estimatedWidth / 2));
-    const top = Math.max(0, Math.min(height - fontSize * 1.6, height * settings.y / 100 - fontSize * 0.8));
-    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><text x="' + left + '" y="' + (top + fontSize) + '" font-family="Arial,sans-serif" font-size="' + fontSize + '" fill="' + settings.color + '" fill-opacity="' + settings.opacity + '">' + escapeImageWatermarkText(settings.text) + '</text></svg>');
+    const centerX = width * settings.x / 100, centerY = height * settings.y / 100;
+    const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><text x="' + centerX + '" y="' + centerY + '" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="' + fontSize + '" font-weight="700" fill="' + settings.color + '" fill-opacity="' + settings.opacity + '">' + escapeImageWatermarkText(settings.text) + '</text></svg>');
     const buffer = await sharp(file.buffer, { failOn: 'error' })
       .composite([{ input: svg, blend: 'over' }])
       .webp({ lossless: true, effort: 4 })
