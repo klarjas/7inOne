@@ -4338,13 +4338,10 @@ async function openMarketplaceListing(type, id, options = {}) {
   if (!context) return false;
   const { listingId, detailKey, isCurrent } = context;
 
-  await showView('product', { preserveScroll: Boolean(options.preserveScroll), deferLoad: true });
+  const shellReady = await showDetailPageShell(context, { renderCachedListing: true });
   recordRecentlyViewed(type, listingId);
   if (type === 'job') countJobView(listingId);
-  if (!isCurrent()) return false;
-  if (cachedItem) renderProductDetail();
-  else renderProductDetailSkeleton();
-  if (!isCurrent()) return false;
+  if (!shellReady || !isCurrent()) return false;
   persistDetailPageRoute(context);
 
   try {
