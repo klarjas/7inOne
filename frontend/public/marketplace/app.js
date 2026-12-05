@@ -4384,12 +4384,10 @@ function createDetailPageContext(type, id, options = {}, cachedItem = null) {
     String(state.currentProduct?.id || '') === listingId &&
     state.currentProduct?.listing_type === type;
   state.detailHydratedKey = null;
-  state.currentProduct = type === 'product'
-    ? { id: listingId, listing_type: type }
-    : cachedItem ? { ...cachedItem, listing_type: type } : { id: listingId, listing_type: type };
-  state.currentMarketplaceListing = type === 'product'
-    ? null
-    : cachedItem ? { ...cachedItem, listing_type: type } : null;
+  // Product, job and real-estate details all start from an empty shell: the skeleton is shown
+  // until the real record arrives, so cached card data is never rendered as the detail page.
+  state.currentProduct = { id: listingId, listing_type: type };
+  state.currentMarketplaceListing = null;
   state.currentVendor = null;
   state.productGalleryIndex = 0;
   state.productGalleryVideoActive = false;
@@ -4398,15 +4396,14 @@ function createDetailPageContext(type, id, options = {}, cachedItem = null) {
   return { type, listingId, detailKey, requestId, options, cachedItem, isCurrent };
 }
 
-async function showDetailPageShell(context, { renderCachedListing = false } = {}) {
+async function showDetailPageShell(context) {
   if (!context) return false;
   await showView('product', {
     preserveScroll: Boolean(context.options.preserveScroll),
     deferLoad: true
   });
   if (!context.isCurrent()) return false;
-  if (renderCachedListing && context.cachedItem) renderProductDetail();
-  else renderProductDetailSkeleton();
+  renderProductDetailSkeleton();
   return context.isCurrent();
 }
 
@@ -4433,7 +4430,7 @@ async function openMarketplaceListing(type, id, options = {}) {
   if (!context) return false;
   const { listingId, detailKey, isCurrent } = context;
 
-  const shellReady = await showDetailPageShell(context, { renderCachedListing: true });
+  const shellReady = await showDetailPageShell(context);
   recordRecentlyViewed(type, listingId);
   if (type === 'job') countJobView(listingId);
   if (!shellReady || !isCurrent()) return false;
@@ -4446,20 +4443,12 @@ async function openMarketplaceListing(type, id, options = {}) {
     if (type === 'real_estate') state.recentProperties = result.data || [];
     const freshItem = (result.data || []).find(row => String(row.id) === listingId);
     if (!freshItem && !cachedItem) throw new Error('មិនមានព័ត៌មានប្រកាសនេះទេ។');
-    const current = state.currentProduct || cachedItem || {};
-    const fresh = freshItem || cachedItem || {};
-    const merged = { ...current, ...fresh, listing_type: type };
-    const oldImages = Array.isArray(current.image_urls) ? current.image_urls : (current.image_url ? [current.image_url] : []);
-    const newImages = Array.isArray(fresh.image_urls) ? fresh.image_urls : (fresh.image_url ? [fresh.image_url] : []);
-    if (oldImages.length && oldImages.length === newImages.length && oldImages.every((url, index) => url === newImages[index])) {
-      merged.image_urls = current.image_urls;
-      merged.image_url = current.image_url || fresh.image_url;
-    }
+    const merged = { ...(cachedItem || {}), ...(freshItem || {}), listing_type: type };
     if (!isCurrent()) return false;
     state.currentMarketplaceListing = merged;
     state.currentProduct = merged;
     state.detailHydratedKey = detailKey;
-    renderProductDetail({ isBackgroundHydration: true });
+    renderProductDetail();
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
@@ -4468,6 +4457,12 @@ async function openMarketplaceListing(type, id, options = {}) {
       void showView('home');
       return false;
     }
+    // The request failed but the card already holds this listing: show it instead of an endless skeleton.
+    const fallback = { ...cachedItem, listing_type: type };
+    state.currentMarketplaceListing = fallback;
+    state.currentProduct = fallback;
+    state.detailHydratedKey = detailKey;
+    renderProductDetail();
     return true;
   }
 }
