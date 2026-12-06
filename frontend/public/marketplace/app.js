@@ -300,6 +300,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទិញឥឡូវនេះ": { 'zh-CN': "立即购买", en: "Buy now" },
   "មិនបានបញ្ជាក់": { 'zh-CN': "未注明", en: "Not specified" },
   "រក្សាទុករូបភាព": { 'zh-CN': "保存图片", en: "Save image" },
+  "រក្សាទុករូបភាពជា…": { 'zh-CN': "另存图片为…", en: "Save image as…" },
   "ពង្រីករូបភាព": { 'zh-CN': "放大图片", en: "Zoom image" },
   "ចូលគណនី និងទិញទំនិញពីហាងនេះ ដើម្បីអាចវាយតម្លៃអ្នកលក់បាន។": { 'zh-CN': "请登录并购买该店铺的商品后，才能评价卖家。", en: "Sign in and purchase from this shop to review the seller." },
   "ចូលគណនី": { 'zh-CN': "登录", en: "Sign in" },
@@ -5289,6 +5290,63 @@ function productImageDownloadUrl(imageUrl) {
   return token ? '/api/media/download/' + token : '';
 }
 
+function initProductImageSaveContextMenu() {
+  if (document.documentElement.dataset.productImageSaveMenuReady === 'true') return;
+  document.documentElement.dataset.productImageSaveMenuReady = 'true';
+
+  const menu = document.createElement('div');
+  menu.id = 'productImageSaveMenu';
+  menu.className = 'product-image-save-menu';
+  menu.hidden = true;
+  menu.innerHTML = `<button type="button" data-save-image-context><span class="product-image-save-menu-icon">${ic('download', 16)}</span><span>រក្សាទុករូបភាពជា…</span></button>`;
+  document.body.append(menu);
+
+  let pendingUrl = '';
+  const closeMenu = () => {
+    menu.hidden = true;
+    pendingUrl = '';
+  };
+
+  document.addEventListener('contextmenu', event => {
+    const image = event.target.closest?.('#productMainImage, .product-gallery-thumb img, .product-lightbox img');
+    if (!image) return;
+    const downloadUrl = productImageDownloadUrl(image.currentSrc || image.src);
+    if (!downloadUrl) return;
+
+    event.preventDefault();
+    pendingUrl = downloadUrl;
+    menu.hidden = false;
+    const left = Math.max(8, Math.min(event.clientX, window.innerWidth - menu.offsetWidth - 8));
+    const top = Math.max(8, Math.min(event.clientY, window.innerHeight - menu.offsetHeight - 8));
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+  });
+
+  document.addEventListener('click', event => {
+    if (event.target.closest?.('[data-save-image-context]')) {
+      event.preventDefault();
+      if (pendingUrl) {
+        const link = document.createElement('a');
+        link.href = pendingUrl;
+        link.download = 'phsar-image.webp';
+        link.hidden = true;
+        document.body.append(link);
+        link.click();
+        link.remove();
+      }
+      closeMenu();
+      return;
+    }
+    if (!event.target.closest?.('#productImageSaveMenu')) closeMenu();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
+  window.addEventListener('scroll', closeMenu, true);
+  window.addEventListener('resize', closeMenu);
+}
+
 function renderProductDetail(options = {}) {
   const root = $('productDetail');
   const p = state.currentProduct;
@@ -5321,7 +5379,6 @@ function renderProductDetail(options = {}) {
   const galleryCount = images.length + (hasVideo ? 1 : 0);
   if (!images.length && hasVideo) state.productGalleryVideoActive = true;
   const activeImage = images[state.productGalleryIndex] || images[0];
-  const activeImageDownloadUrl = activeImage ? productImageDownloadUrl(activeImage.image_url) : '';
   const saved = state.savedIds.has(p.id);
   const selectedVariant = (p.variants || []).find(item => String(item.id) === String(state.currentVariantId)) || (p.variants || [])[0] || null;
   if (selectedVariant && !state.currentVariantId) state.currentVariantId = selectedVariant.id;
@@ -5334,7 +5391,7 @@ function renderProductDetail(options = {}) {
   const related = state.products.filter((item) => String(item.id) !== String(p.id) && (item.category === p.category || String(item.vendor_id) === String(p.vendor_id))).slice(0, 6);
 
   const galleryHtml = galleryCount
-    ? `<div class="product-gallery-stage ${state.productGalleryVideoActive && hasVideo ? 'is-video' : ''}">${activeImage ? `<img id="productMainImage" src="${esc(activeImage.image_url)}" alt="${esc(p.title)}" data-gallery-zoom>` : ic('image', 48)}<span class="product-gallery-condition">${esc(p.condition || 'មិនបានបញ្ជាក់')}</span>${activeImageDownloadUrl ? `<a class="product-gallery-download" href="${esc(activeImageDownloadUrl)}" download aria-label="រក្សាទុករូបភាព" title="រក្សាទុករូបភាព">${ic('download', 18)}</a>` : ''}<button type="button" class="product-gallery-save ${saved ? 'is-saved saved' : ''}" data-product-action="save" aria-label="${saved ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" aria-pressed="${saved}">${ic('heart', 18)}</button><button type="button" class="product-gallery-zoom" data-gallery-zoom-button aria-label="ពង្រីករូបភាព" title="ពង្រីករូបភាព">${ic('maximize', 17)}</button>${galleryCount > 1 ? `<button type="button" class="product-gallery-arrow prev" data-gallery-step="-1" aria-label="រូបភាពមុន">${ic('chevronLeft', 18)}</button><button type="button" class="product-gallery-arrow next" data-gallery-step="1" aria-label="រូបភាពបន្ទាប់">${ic('chevronRight', 18)}</button>` : ''}<span class="product-gallery-counter">${state.productGalleryVideoActive && hasVideo ? galleryCount : state.productGalleryIndex + 1} / ${galleryCount}</span></div><div class="product-gallery-thumbs" id="productGalleryThumbs">${images.map((im, i) => `<button type="button" class="product-gallery-thumb ${!state.productGalleryVideoActive && i === state.productGalleryIndex ? 'active' : ''}" data-image="${i}"><img src="${esc(im.image_url)}" alt=""></button>`).join('')}${hasVideo ? `<button type="button" class="product-gallery-thumb product-gallery-video-thumb ${state.productGalleryVideoActive ? 'active' : ''}" data-gallery-video aria-label="មើលវីដេអូ YouTube"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="YouTube video"><span>${ic('play',18)}</span></button>` : ''}</div>`
+    ? `<div class="product-gallery-stage ${state.productGalleryVideoActive && hasVideo ? 'is-video' : ''}">${activeImage ? `<img id="productMainImage" src="${esc(activeImage.image_url)}" alt="${esc(p.title)}" data-gallery-zoom>` : ic('image', 48)}<span class="product-gallery-condition">${esc(p.condition || 'មិនបានបញ្ជាក់')}</span><button type="button" class="product-gallery-save ${saved ? 'is-saved saved' : ''}" data-product-action="save" aria-label="${saved ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" aria-pressed="${saved}">${ic('heart', 18)}</button><button type="button" class="product-gallery-zoom" data-gallery-zoom-button aria-label="ពង្រីករូបភាព" title="ពង្រីករូបភាព">${ic('maximize', 17)}</button>${galleryCount > 1 ? `<button type="button" class="product-gallery-arrow prev" data-gallery-step="-1" aria-label="រូបភាពមុន">${ic('chevronLeft', 18)}</button><button type="button" class="product-gallery-arrow next" data-gallery-step="1" aria-label="រូបភាពបន្ទាប់">${ic('chevronRight', 18)}</button>` : ''}<span class="product-gallery-counter">${state.productGalleryVideoActive && hasVideo ? galleryCount : state.productGalleryIndex + 1} / ${galleryCount}</span></div><div class="product-gallery-thumbs" id="productGalleryThumbs">${images.map((im, i) => `<button type="button" class="product-gallery-thumb ${!state.productGalleryVideoActive && i === state.productGalleryIndex ? 'active' : ''}" data-image="${i}"><img src="${esc(im.image_url)}" alt=""></button>`).join('')}${hasVideo ? `<button type="button" class="product-gallery-thumb product-gallery-video-thumb ${state.productGalleryVideoActive ? 'active' : ''}" data-gallery-video aria-label="មើលវីដេអូ YouTube"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="YouTube video"><span>${ic('play',18)}</span></button>` : ''}</div>`
     : `<div class="product-gallery-stage">${ic('image', 48)}</div>`;
 
   const reviewItems = (v.reviews || []).slice(0, 5);
@@ -5594,12 +5651,6 @@ function renderProductDetail(options = {}) {
       }
     } else if (!state.productGalleryVideoActive && currentImage) {
       currentImage.src = images[state.productGalleryIndex].image_url;
-    }
-    const downloadLink = stage?.querySelector('.product-gallery-download');
-    if (downloadLink) {
-      const nextDownloadUrl = state.productGalleryVideoActive ? '' : productImageDownloadUrl(images[state.productGalleryIndex]?.image_url);
-      if (nextDownloadUrl) { downloadLink.href = nextDownloadUrl; downloadLink.hidden = false; }
-      else downloadLink.hidden = true;
     }
     if (state.productGalleryVideoActive) {
       const popupVendor = p.vendors || p.vendor || {};
@@ -12105,3 +12156,4 @@ async function boot() {
 
 void boot();
 initCart();
+initProductImageSaveContextMenu();
