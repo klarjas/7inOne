@@ -12871,3 +12871,21 @@ html body #view-product .product-detail-page:not(.job-detail-page):not(.property
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-item{grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 0}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-item > span{font-size:14px}
 }
+
+/* Save (heart) sits right after "Add to cart": icon-only, outline like the other actions; saved = red heart. */
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-primary-actions:has(> .product-save-icon){grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}
+html body #view-product .product-detail-page .product-primary-actions > button.product-save-icon{display:inline-grid;place-items:center;width:44px;min-width:44px;min-height:44px;padding:0;border:1px solid var(--theme-border);border-radius:12px;background:transparent;color:var(--theme-muted)}
+html body #view-product .product-detail-page .product-primary-actions > button.product-save-icon:hover{background:transparent;color:var(--theme-danger)}
+html body #view-product .product-detail-page .product-primary-actions > button.product-save-icon:active{background:var(--theme-accent-soft)}
+html body #view-product .product-detail-page :is(.product-primary-actions > button.product-save-icon, .product-mobile-actions > button.product-mobile-save):is(.is-saved,.saved){color:var(--theme-danger)}
+html body #view-product .product-detail-page :is(.product-primary-actions > button.product-save-icon, .product-mobile-actions > button.product-mobile-save):is(.is-saved,.saved) svg{fill:currentColor}
+html body #view-product .product-detail-page :is(.product-primary-actions > button.product-save-icon, .product-mobile-actions > button.product-mobile-save) svg{width:20px;height:20px;fill:none;stroke:currentColor}
+/* Phone bar: ឆាត | បញ្ចូលកន្ត្រក | ♡ | ទិញឥឡូវនេះ */
+@media (max-width:860px){
+  html body #view-product .product-mobile-actions:has(> .product-mobile-save){grid-template-columns:auto minmax(0,1fr) 46px minmax(0,1fr)}
+  html[data-theme] body #view-product .product-mobile-actions > button.product-mobile-save{display:grid;place-items:center;width:46px;min-width:46px;min-height:46px;padding:0;border:1px solid var(--theme-border);border-radius:12px;background:transparent;color:var(--theme-muted);box-shadow:none}
+  html[data-theme] body #view-product .product-mobile-actions > button.product-mobile-save:active{background:var(--theme-accent-soft)}
+  html[data-theme] body #view-product .product-mobile-actions > button.product-mobile-save:is(.is-saved,.saved){color:var(--theme-danger)}
+}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-primary-actions > button.product-save-icon:hover{color:var(--theme-danger)}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-primary-actions > button.product-save-icon:is(.is-saved,.saved){color:var(--theme-danger)}
