@@ -12643,3 +12643,8 @@ html body .job-list-save {
   min-width: 34px !important;
   min-height: 34px !important;
 }
+/* Listing cards: place the save heart inline after the price. */
+html body .cd .cd-price-save-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+html body .cd .cd-price-save-row > .pr{display:flex;flex:1 1 auto;align-items:center;flex-wrap:wrap;min-width:0;margin:0}
+html body .cd .cd-price-save-row > .hv.heart{position:relative;inset:auto;display:inline-grid;flex:0 0 34px;place-items:center;width:34px;min-width:34px;height:34px;min-height:34px;margin:0;padding:0}
+html body .cd .cd-price-save-row > .hv.heart svg{width:19px;height:19px}
