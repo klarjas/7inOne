@@ -12643,3 +12643,119 @@ async function boot() {
 void boot();
 initCart();
 initProductImageSaveContextMenu();
+
+// Modern dropdown for sort and filter selects. The native <select> stays (hidden) as the source of
+// truth, so existing "change" handlers keep working. PC: a small list under the button.
+// Phone: a bottom sheet with large rows.
+const MODERN_SELECT_TARGETS = '#categorySortSelect, #jobsSortSelect, [data-location-filter], [data-jobs-loc-select], [data-detail-type-filter]';
+let modernSelectOpen = null;
+function modernSelectLabel(select) { return select.selectedOptions[0]?.textContent?.trim() || select.options[0]?.textContent?.trim() || ''; }
+function syncModernSelect(select) {
+  const trigger = select?._modernTrigger;
+  if (!trigger) return;
+  trigger.querySelector('.modern-select-value').textContent = modernSelectLabel(select);
+  trigger.disabled = select.disabled;
+}
+function closeModernSelect({ focus = false } = {}) {
+  if (!modernSelectOpen) return;
+  const { select, menu, backdrop } = modernSelectOpen;
+  modernSelectOpen = null;
+  menu.remove(); backdrop?.remove();
+  document.documentElement.classList.remove('modern-select-sheet-open');
+  select._modernTrigger?.setAttribute('aria-expanded', 'false');
+  if (focus) select._modernTrigger?.focus();
+}
+function openModernSelect(select) {
+  closeModernSelect();
+  const trigger = select._modernTrigger;
+  const sheet = window.matchMedia('(max-width: 640px)').matches;
+  const title = select.getAttribute('aria-label') || '';
+  const menu = document.createElement('div');
+  menu.className = 'modern-select-menu' + (sheet ? ' is-sheet' : '');
+  menu.setAttribute('role', 'listbox');
+  if (title) menu.setAttribute('aria-label', title);
+  menu.innerHTML = (sheet ? '<div class="modern-select-sheet-head"><span class="modern-select-handle" aria-hidden="true"></span>' + (title ? '<b>' + esc(title) + '</b>' : '') + '</div>' : '') +
+    '<div class="modern-select-options">' + [...select.options].map((option, index) =>
+      '<button type="button" class="modern-select-option' + (option.selected ? ' is-selected' : '') + '" role="option" aria-selected="' + option.selected + '" data-index="' + index + '"' + (option.disabled ? ' disabled' : '') + '><span>' + esc(option.textContent.trim()) + '</span>' + ic('check', 16) + '</button>'
+    ).join('') + '</div>';
+  let backdrop = null;
+  if (sheet) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'modern-select-backdrop';
+    backdrop.addEventListener('click', () => closeModernSelect());
+    document.body.append(backdrop);
+    document.documentElement.classList.add('modern-select-sheet-open');
+  }
+  document.body.append(menu);
+  if (!sheet) {
+    const rect = trigger.getBoundingClientRect();
+    const width = Math.max(rect.width, 200);
+    const left = Math.max(8, rect.left + width > window.innerWidth - 8 ? rect.right - width : rect.left);
+    menu.style.minWidth = width + 'px';
+    menu.style.left = left + 'px';
+    const below = window.innerHeight - rect.bottom;
+    if (below < Math.min(menu.offsetHeight, 300) + 12 && rect.top > below) menu.style.bottom = (window.innerHeight - rect.top + 6) + 'px';
+    else menu.style.top = (rect.bottom + 6) + 'px';
+  }
+  trigger.setAttribute('aria-expanded', 'true');
+  modernSelectOpen = { select, menu, backdrop };
+  const current = menu.querySelector('.modern-select-option.is-selected') || menu.querySelector('.modern-select-option:not([disabled])');
+  current?.scrollIntoView({ block: 'nearest' });
+  current?.focus({ preventScroll: true });
+  menu.addEventListener('click', event => {
+    const option = event.target.closest('.modern-select-option');
+    if (!option || option.disabled) return;
+    const index = Number(option.dataset.index);
+    closeModernSelect({ focus: !sheet });
+    if (select.selectedIndex !== index) {
+      select.selectedIndex = index;
+      syncModernSelect(select);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  menu.addEventListener('keydown', event => {
+    const items = [...menu.querySelectorAll('.modern-select-option:not([disabled])')];
+    const at = items.indexOf(document.activeElement);
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeModernSelect({ focus: true }); }
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[Math.max(0, Math.min(items.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus(); }
+    else if (event.key === 'Tab') closeModernSelect();
+  });
+}
+function upgradeSelect(select) {
+  if (!select || select._modernTrigger || select.multiple) return;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'modern-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  if (select.getAttribute('aria-label')) trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+  trigger.innerHTML = '<span class="modern-select-value"></span>' + ic('chevronDown', 16);
+  select._modernTrigger = trigger;
+  select.classList.add('modern-select-native');
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  select.after(trigger);
+  // Code sets .value / .selectedIndex directly in places; keep the button text in step.
+  ['value', 'selectedIndex'].forEach(prop => {
+    const base = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+    Object.defineProperty(select, prop, { configurable: true, get() { return base.get.call(this); }, set(v) { base.set.call(this, v); syncModernSelect(this); } });
+  });
+  select.addEventListener('change', () => syncModernSelect(select));
+  new MutationObserver(() => syncModernSelect(select)).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
+  trigger.addEventListener('click', () => (modernSelectOpen?.select === select ? closeModernSelect() : openModernSelect(select)));
+  trigger.addEventListener('keydown', event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); openModernSelect(select); } });
+  syncModernSelect(select);
+}
+function upgradeSelectsIn(root) {
+  if (!root?.querySelectorAll) return;
+  if (root.matches?.(MODERN_SELECT_TARGETS)) upgradeSelect(root);
+  root.querySelectorAll(MODERN_SELECT_TARGETS).forEach(upgradeSelect);
+}
+upgradeSelectsIn(document);
+new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if (node.nodeType === 1) upgradeSelectsIn(node); })))
+  .observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('pointerdown', event => {
+  if (modernSelectOpen && !event.target.closest('.modern-select-menu, .modern-select-trigger, .modern-select-backdrop')) closeModernSelect();
+}, true);
+window.addEventListener('resize', () => closeModernSelect());
+document.addEventListener('scroll', event => { if (modernSelectOpen && !modernSelectOpen.menu.classList.contains('is-sheet') && !modernSelectOpen.menu.contains(event.target)) closeModernSelect(); }, true);
