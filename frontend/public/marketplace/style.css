@@ -12839,3 +12839,7 @@ html body #productSpecificationFields .spec-menu.is-drill .spec-option-group + .
 html body #productSpecificationFields .spec-option > .spec-option-short{display:none}
 html body #productSpecificationFields .spec-menu.is-drill .spec-option:has(> .spec-option-short) > .spec-option-full{display:none}
 html body #productSpecificationFields .spec-menu.is-drill .spec-option > .spec-option-short{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Hint under CPU after picking a generation: the seller finishes the model code (e.g. i5-13 + 34U). */
+html body #productSpecificationFields .spec-code-hint{display:none;margin-top:5px;color:var(--theme-accent);font-size:11px;line-height:1.4}
+html body #productSpecificationFields .spec-field.is-awaiting-code .spec-code-hint{display:block}
+@media (max-width:640px){html body #productSpecificationFields .spec-code-hint{font-size:12px}}

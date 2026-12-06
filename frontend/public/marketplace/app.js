@@ -1336,6 +1336,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "វាយលេខកូដបន្ត ឧ. 34U ឬ 500H (មិនដឹងកូដ ទុកដូច្នេះក៏បាន)": { en: "Type the rest of the code, e.g. 34U or 500H (or leave it if you don't know)", 'zh-CN': "继续输入型号代码，例如 34U 或 500H（不知道可留空）" },
   // Product spec labels (form + product page)
   "Battery (Wh)": { en: "Battery (Wh)", 'zh-CN': "电池 (Wh)" },
   "ម៉ូដែល": { en: "Model", 'zh-CN': "型号" },
@@ -7566,12 +7567,21 @@ function specPresetValues(label, category) {
   const unit = parts[parts.length - 1].match(/^[\d.]+\s*([A-Za-z"].*)$/)?.[1] || '';
   return parts.map(part => /^[\d.]+$/.test(part) && unit ? part + (/^[A-Za-z]{1,3}$/.test(unit) ? '' : ' ') + unit : part);
 }
+// Generation picks start the model code for the seller to finish:
+// "Intel Core i5 13th Gen" → "Intel Core i5-13" (+ "34U" typed = i5-1334U); "AMD Ryzen 5 5000 Series" → "AMD Ryzen 5 5" (+ "600H").
+function specCodePrefix(value) {
+  const intel = String(value).match(/^Intel Core (i[3579]) (\d{1,2})th Gen$/);
+  if (intel) return 'Intel Core ' + intel[1] + '-' + intel[2];
+  const ryzen = String(value).match(/^AMD Ryzen ([3579]) (\d)000 Series$/);
+  return ryzen ? 'AMD Ryzen ' + ryzen[1] + ' ' + ryzen[2] : '';
+}
 function specOptionsHtml(values) {
   if (!values.length) return '';
   // Inside a family the repeated family name is dropped ("Intel Core i9 14th Gen" → "14th Gen"); search shows the full name.
   const option = (value, family = '') => {
     const short = family && value.startsWith(family + ' ') ? value.slice(family.length + 1) : '';
-    return '<button type="button" class="spec-option" role="option" tabindex="-1" aria-selected="false" data-spec-option="' + esc(value) + '"><span class="spec-option-full">' + esc(value) + '</span>' + (short ? '<span class="spec-option-short">' + esc(short) + '</span>' : '') + ic('check', 15) + '</button>';
+    const prefix = specCodePrefix(value);
+    return '<button type="button" class="spec-option" role="option" tabindex="-1" aria-selected="false" data-spec-option="' + esc(value) + '"' + (prefix ? ' data-spec-prefix="' + esc(prefix) + '"' : '') + '><span class="spec-option-full">' + esc(value) + '</span>' + (short ? '<span class="spec-option-short">' + esc(short) + '</span>' : '') + ic('check', 15) + '</button>';
   };
   const groups = values.filter(entry => entry && typeof entry === 'object');
   if (!groups.length) return '<div class="spec-menu" role="listbox" hidden>' + values.map(value => option(value)).join('') + '</div>';
@@ -7636,7 +7646,8 @@ function openSpecMenu(field, { filter = false } = {}) {
     const match = !words.length || words.every(word => hayWords.some(hay => hay.startsWith(word)));
     option.hidden = !match;
     option.classList.remove('is-highlighted');
-    const selected = Boolean(current) && value === current;
+    const prefix = (option.dataset.specPrefix || '').toLowerCase();
+    const selected = Boolean(current) && (value === current || (prefix && current.startsWith(prefix) && /^[0-9]/.test(current.slice(prefix.length))));
     option.classList.toggle('is-selected', selected);
     option.setAttribute('aria-selected', String(selected));
     if (match) shown += 1;
@@ -7669,10 +7680,33 @@ function chooseSpecOption(option) {
   const field = option.closest('.spec-field');
   const input = field?.querySelector('[data-listing-spec]');
   if (!input) return;
-  input.value = option.dataset.specOption;
+  const prefix = option.dataset.specPrefix || '';
+  input.value = prefix || option.dataset.specOption;
+  input.dataset.specFallback = prefix ? option.dataset.specOption : '';
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
   closeSpecMenus();
+  field.classList.toggle('is-awaiting-code', Boolean(prefix));
+  if (prefix) {
+    input.focus({ preventScroll: true });
+    const end = input.value.length;
+    try { input.setSelectionRange(end, end); } catch (_) {}
+  }
+}
+// Leaving a generation without a code keeps the generation ("Intel Core i5-13" → "Intel Core i5 13th Gen").
+function settleSpecCode(field) {
+  const input = field?.querySelector('[data-listing-spec]');
+  if (!input) return;
+  field.classList.remove('is-awaiting-code');
+  const fallback = input.dataset.specFallback;
+  if (!fallback) return;
+  input.dataset.specFallback = '';
+  const prefix = specCodePrefix(fallback);
+  if (input.value.trim().replace(/[-\s]+$/, '') === prefix.replace(/[-\s]+$/, '')) {
+    input.value = fallback;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 }
 function bindSpecMenus(container) {
   if (!container || container.dataset.specMenusBound) return;
@@ -7730,7 +7764,7 @@ function bindSpecMenus(container) {
   });
   container.addEventListener('focusout', event => {
     const field = event.target.closest?.('.spec-field');
-    if (field && !field.contains(event.relatedTarget)) setTimeout(() => { if (!field.contains(document.activeElement)) closeSpecMenu(field); }, 0);
+    if (field && !field.contains(event.relatedTarget)) setTimeout(() => { if (!field.contains(document.activeElement)) { closeSpecMenu(field); settleSpecCode(field); } }, 0);
   });
   document.addEventListener('pointerdown', event => { if (!event.target.closest?.('#productSpecificationFields .spec-field')) closeSpecMenus(); });
 }
@@ -7744,7 +7778,7 @@ function renderProductSpecFields(category) {
         const combo = options.length ? ' role="combobox" aria-autocomplete="list" aria-expanded="false"' : '';
         return '<div class="spec-field' + (options.length ? ' has-options' : '') + '"><label><span class="label">' + esc(label) + '</span><span class="spec-input-wrap"><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '" autocomplete="off"' + combo + '>' +
           (options.length ? '<button type="button" class="spec-toggle" data-spec-toggle tabindex="-1" aria-label="បង្ហាញជម្រើស" title="បង្ហាញជម្រើស">' + ic('chevronDown', 16) + '</button>' : '') +
-          '</span></label>' + specOptionsHtml(options) + '</div>';
+          '</span></label>' + specOptionsHtml(options) + (options.some(entry => entry && typeof entry === 'object' && entry.items.some(specCodePrefix)) ? '<small class="spec-code-hint">វាយលេខកូដបន្ត ឧ. 34U ឬ 500H (មិនដឹងកូដ ទុកដូច្នេះក៏បាន)</small>' : '') + '</div>';
       }).join('')
     : '';
   bindSpecMenus($('productSpecificationFields'));
