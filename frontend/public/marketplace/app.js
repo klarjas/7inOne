@@ -4868,7 +4868,7 @@ function renderProductDetailLocation(item) {
 }
 function setImageGalleryBlur(target, url) {
   if (!target || !url) return;
-  target.style.setProperty('--gallery-bg', 'url("' + String(url).replace(/["\\]/g, '\\function bindListingDetailActions(root, item) {') + '")');
+  target.style.setProperty('--gallery-bg', 'url("' + String(url).replace(/["\\]/g, '\\$&') + '")');
 }
 
 function bindListingDetailActions(root, item) {
