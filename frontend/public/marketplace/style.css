@@ -12637,3 +12637,9 @@ html body .job-list-save:focus-visible {
   outline: 2px solid var(--theme-accent) !important;
   outline-offset: 2px !important;
 }
+
+html body .cd .hv.heart,
+html body .job-list-save {
+  min-width: 34px !important;
+  min-height: 34px !important;
+}
