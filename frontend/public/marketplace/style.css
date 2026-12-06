@@ -12335,3 +12335,14 @@ html body.product-transition-lock>*{pointer-events:none}
 /* Shared listing-detail transition state: also suppresses the view entrance animation
    while the desktop reverse FLIP is running. */
 html body #view-product.is-product-transition-active{animation:none}
+
+@media(min-width:861px){
+  html body .view.is-product-transition-underlay{
+    display:block;position:absolute;top:var(--product-transition-scroll-offset,0px);left:0;width:100%;
+    z-index:1;pointer-events:none;transform:scale(.98);transform-origin:center top;opacity:.6;animation:none;
+  }
+  html body .view.is-product-transition-underlay.is-product-transition-returning{
+    transform:none;opacity:1;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .45s cubic-bezier(.32,.72,0,1);
+  }
+  html body .view.is-product-transition-underlay.is-product-transition-settled{opacity:0;transition:opacity .18s ease}
+}
