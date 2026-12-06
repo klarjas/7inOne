@@ -12439,3 +12439,22 @@ html body .rv-viewer::before{
 }
 /* Category names: wrap only between words (never in the middle of a Khmer word), PC and phone */
 html body #view-home .home-categories-grid .home-category-name{overflow-wrap:break-word;word-break:normal;line-break:auto}
+
+
+/* Product detail: align shop actions on one quiet, shared row. */
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-actions{
+  display:flex;align-items:center;justify-content:flex-end;gap:18px;flex:0 0 auto;margin-left:auto;
+}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-chat,
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-store-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:4px 0;
+  border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--theme-accent);font-weight:500;
+}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-chat:hover,
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-store-button:hover{color:var(--theme-heading)}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-posted-date{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+html body #view-product .product-detail-page:has(.product-primary-actions) .product-posted-date .product-category-badge{color:var(--theme-accent);font-size:12px;font-weight:500}
+@media(max-width:860px){
+  html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-actions{gap:14px}
+  html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-heading{align-items:center;flex-wrap:wrap}
+}
