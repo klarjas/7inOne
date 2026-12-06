@@ -2288,7 +2288,7 @@ function showView(name, options = {}) {
   }
 
   closeDropdowns();
-  if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: name === 'store' ? 'instant' : 'smooth' });
+  if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: (name === 'store' || name === 'product') ? 'instant' : 'smooth' });
 
   const tasks = [];
   if (!options.deferLoad) {
@@ -4397,6 +4397,189 @@ function createDetailPageContext(type, id, options = {}, cachedItem = null) {
   return { type, listingId, detailKey, requestId, options, cachedItem, isCurrent };
 }
 
+
+/* iPhone-style product detail transition. Source elements are captured before the
+   route changes so the same card can be measured again when returning. */
+let productDetailTransition = null;
+let productDetailTransitionTimer = null;
+
+function captureProductDetailTransitionSource(sourceElement) {
+  const card = sourceElement?.closest('.cd');
+  const image = card?.querySelector('.cd-main');
+  const sourceView = sourceElement?.closest('.view');
+  if (!image || !sourceView || !sourceView.classList.contains('active')) return null;
+  const rect = image.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return null;
+  return {
+    sourceElement: card,
+    image,
+    sourceView,
+    sourceViewName: sourceView.id.replace(/^view-/, ''),
+    scrollY: window.scrollY,
+    rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }
+  };
+}
+
+function resetProductDetailTransitionView() {
+  const view = $('view-product');
+  if (!view) return;
+  view.classList.remove(
+    'is-product-transition-active',
+    'is-product-transition-content-hidden',
+    'is-product-transition-desktop-enter',
+    'is-product-transition-done',
+    'is-product-transition-exiting'
+  );
+  ['width', 'height', 'overflow', 'position', 'z-index', 'transform-origin', 'transform', 'border-radius', 'transition']
+    .forEach(property => view.style.removeProperty(property));
+}
+
+function clearProductDetailTransition() {
+  if (productDetailTransitionTimer) clearTimeout(productDetailTransitionTimer);
+  productDetailTransitionTimer = null;
+  resetProductDetailTransitionView();
+  const previousSourceView = productDetailTransition?.sourceView;
+  previousSourceView?.classList.remove('is-product-transition-underlay', 'is-product-transition-returning', 'is-product-transition-settled');
+  previousSourceView?.style.removeProperty('--product-transition-scroll-offset');
+  productDetailTransition = null;
+  document.body.classList.remove('product-transition-lock');
+}
+
+function finishProductDetailOpen() {
+  const view = $('view-product');
+  view?.classList.remove('is-product-transition-active', 'is-product-transition-content-hidden', 'is-product-transition-desktop-enter');
+  view?.classList.add('is-product-transition-done');
+  if (view) {
+    ['width', 'height', 'overflow', 'position', 'z-index', 'transform-origin', 'transform', 'border-radius', 'transition']
+      .forEach(property => view.style.removeProperty(property));
+  }
+  document.body.classList.remove('product-transition-lock');
+  if (productDetailTransition?.canReturn) {
+    productDetailTransition.sourceView.classList.add('is-product-transition-settled');
+  }
+  if (productDetailTransition?.sourceView?.id === 'view-product') productDetailTransition = null;
+}
+
+function startProductDetailTransition(source) {
+  const view = $('view-product');
+  if (!source || !view || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    document.body.classList.remove('product-transition-lock');
+    return;
+  }
+
+  if (window.innerWidth > 860) {
+    view.classList.add('is-product-transition-desktop-enter');
+    productDetailTransitionTimer = setTimeout(finishProductDetailOpen, 450);
+    return;
+  }
+
+  const canReturn = source.sourceView?.id !== 'view-product' && source.sourceElement?.isConnected;
+  productDetailTransition = { ...source, canReturn };
+  if (canReturn) {
+    source.sourceView.style.setProperty('--product-transition-scroll-offset', '-' + source.scrollY + 'px');
+    source.sourceView.classList.add('is-product-transition-underlay');
+  }
+
+  view.style.width = '100vw';
+  view.style.height = '100vh';
+  view.style.overflow = 'hidden';
+  view.style.position = 'relative';
+  view.style.zIndex = '79';
+  view.style.transformOrigin = '0 0';
+  view.style.transition = 'none';
+  view.classList.add('is-product-transition-active', 'is-product-transition-content-hidden');
+
+  const target = view.getBoundingClientRect();
+  const scaleX = source.rect.width / Math.max(1, target.width);
+  const scaleY = source.rect.height / Math.max(1, target.height);
+  view.style.transform = 'translate3d(' + (source.rect.left - target.left) + 'px,' +
+    (source.rect.top - target.top) + 'px,0) scale(' + scaleX + ',' + scaleY + ')';
+  view.style.borderRadius = '16px';
+  void view.offsetWidth;
+
+  requestAnimationFrame(() => {
+    view.style.transition = 'transform .5s cubic-bezier(.32,.72,0,1), border-radius .5s cubic-bezier(.32,.72,0,1)';
+    view.style.transform = 'none';
+    view.style.borderRadius = '0';
+    view.classList.remove('is-product-transition-content-hidden');
+  });
+  productDetailTransitionTimer = setTimeout(finishProductDetailOpen, 520);
+}
+
+function beginProductDetailBack(targetName, fromHistory = false) {
+  const source = productDetailTransition;
+  const view = $('view-product');
+  if (!source?.canReturn || source.sourceViewName !== targetName ||
+      !source.sourceElement?.isConnected || !view?.classList.contains('active') ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+
+  const image = source.sourceElement.querySelector('.cd-main') || source.image;
+  source.sourceView.style.removeProperty('--product-transition-scroll-offset');
+  window.scrollTo({ top: source.scrollY, behavior: 'instant' });
+  const measuredRect = image?.getBoundingClientRect();
+  if (!measuredRect || measuredRect.width < 2 || measuredRect.height < 2) return false;
+  const underlayScale = .94;
+  const rect = {
+    left: measuredRect.left - (measuredRect.width * (1 / underlayScale - 1) / 2),
+    top: measuredRect.top,
+    width: measuredRect.width / underlayScale,
+    height: measuredRect.height / underlayScale
+  };
+
+  if (productDetailTransitionTimer) clearTimeout(productDetailTransitionTimer);
+  document.body.classList.add('product-transition-lock');
+  view.style.width = '100vw';
+  view.style.height = '100vh';
+  view.style.overflow = 'hidden';
+  view.style.position = 'relative';
+  view.style.zIndex = '79';
+  view.style.transformOrigin = '0 0';
+  view.style.transition = 'none';
+  view.style.transform = 'none';
+  view.style.borderRadius = '0';
+  view.classList.add('is-product-transition-active', 'is-product-transition-exiting');
+  source.sourceView.classList.remove('is-product-transition-settled');
+  source.sourceView.classList.add('is-product-transition-returning');
+  void view.offsetWidth;
+
+  requestAnimationFrame(() => {
+    const target = view.getBoundingClientRect();
+    const scaleX = rect.width / Math.max(1, target.width);
+    const scaleY = rect.height / Math.max(1, target.height);
+    view.style.transition = 'transform .5s cubic-bezier(.32,.72,0,1), border-radius .5s cubic-bezier(.32,.72,0,1)';
+    view.style.transform = 'translate3d(' + (rect.left - target.left) + 'px,' +
+      (rect.top - target.top) + 'px,0) scale(' + scaleX + ',' + scaleY + ')';
+    view.style.borderRadius = '16px';
+  });
+
+  productDetailTransitionTimer = setTimeout(() => {
+    const destination = source.sourceView;
+    resetProductDetailTransitionView();
+    destination.classList.remove('is-product-transition-underlay', 'is-product-transition-returning', 'is-product-transition-settled');
+    destination.style.removeProperty('--product-transition-scroll-offset');
+    productDetailTransition = null;
+    productDetailTransitionTimer = null;
+    document.body.classList.remove('product-transition-lock');
+    void showView(targetName, { fromHistory, preserveScroll: true });
+  }, 520);
+  return true;
+}
+
+function bindProductDetailTransitionNavigation() {
+  document.addEventListener('click', event => {
+    if (document.body.classList.contains('product-transition-lock')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
+    const homeBack = event.target.closest('#view-product [data-view="home"]');
+    if (homeBack && beginProductDetailBack('home', false)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+}
+
 async function showDetailPageShell(context) {
   if (!context) return false;
   await showView('product', {
@@ -4404,6 +4587,9 @@ async function showDetailPageShell(context) {
     deferLoad: true
   });
   if (!context.isCurrent()) return false;
+  if (context.type === 'product' && context.options.transitionSource) {
+    startProductDetailTransition(context.options.transitionSource);
+  }
   renderProductDetailSkeleton();
   return context.isCurrent();
 }
@@ -4469,17 +4655,24 @@ async function openMarketplaceListing(type, id, options = {}) {
 }
 
 async function openProduct(id, options = {}) {
+  if (document.body.classList.contains('product-transition-lock')) return false;
   state.reviewFilter = 'all';
   if (!id) { toast('មិនមានលេខសម្គាល់ទំនិញទេ។', 'warning'); return false; }
   const productId = String(id);
+  const transitionSource = (options.fromHistory || options.routeSyncNavigationId != null)
+    ? null : (options.transitionSource || captureProductDetailTransitionSource(options.sourceElement));
+  clearProductDetailTransition();
+  if (transitionSource && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    document.body.classList.add('product-transition-lock');
+  }
   const cachedItem = state.products.find(row => row.listing_type === 'product' && String(row.id) === productId) || null;
-  const context = createDetailPageContext('product', productId, options, cachedItem);
-  if (!context) return false;
+  const context = createDetailPageContext('product', productId, { ...options, transitionSource }, cachedItem);
+  if (!context) { clearProductDetailTransition(); return false; }
   const { detailKey, isCurrent } = context;
 
   // Product detail always waits for its authoritative product and seller data.
-  await showDetailPageShell(context);
-  if (!isCurrent()) return false;
+  const shellReady = await showDetailPageShell(context);
+  if (!shellReady || !isCurrent()) { clearProductDetailTransition(); return false; }
   persistDetailPageRoute(context);
 
   try {
@@ -5448,7 +5641,7 @@ function renderProductDetail(options = {}) {
     const save = e.target.closest('[data-action="save"]');
     if (save) { e.preventDefault(); e.stopPropagation(); Promise.resolve(saveAction(save.dataset.id, save)); return; }
     const view = e.target.closest('[data-action="view"]');
-    if (view) { void openProduct(view.dataset.id); return; }
+    if (view) { void openProduct(view.dataset.id, { sourceElement: view }); return; }
     const store = e.target.closest('[data-action="store"]');
     if (store) void openStorefront(store.dataset.vendorId);
   });
@@ -5927,7 +6120,7 @@ function handleStorefrontAction(event) {
   const heart = event.target.closest('[data-action="save"]');
   if (heart) { event.preventDefault(); event.stopPropagation(); Promise.resolve(saveAction(heart.dataset.id, heart)); return; }
   const view = event.target.closest('[data-action="view"]');
-  if (view) void openProduct(view.dataset.id);
+  if (view) void openProduct(view.dataset.id, { sourceElement: view });
 }
 
 /* --------------------------------------------------------------------------
@@ -10484,6 +10677,8 @@ function bindEvents() {
     renderProducts();
   });
 
+  bindProductDetailTransitionNavigation();
+
   // Product Grid Delegation
   document.querySelectorAll('[data-condition-filter]').forEach((input) => {
     input.addEventListener('change', () => {
@@ -10504,7 +10699,7 @@ function bindEvents() {
     const store = e.target.closest('[data-action="store"]');
     if (store) { e.preventDefault(); e.stopPropagation(); void openStorefront(store.dataset.vendorId); return; }
     const view = e.target.closest('[data-action="view"]');
-    if (view) void openProduct(view.dataset.id);
+    if (view) void openProduct(view.dataset.id, { sourceElement: view });
   });
 
   // Keep the visible view in sync with browser Back / Forward navigation.
@@ -10518,6 +10713,9 @@ function bindEvents() {
     try { routeId = routeParts[1] ? decodeURIComponent(routeParts[1]) : ''; } catch {}
 
     const activeView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
+    if (activeView === 'product' && productDetailTransition?.canReturn &&
+        routeName === productDetailTransition.sourceViewName &&
+        beginProductDetailBack(routeName, true)) return;
     if (routeName === 'category' && routeId === 'jobs') {
       let jobCat='all'; try { jobCat=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       if (activeView === 'category' && state.jobsPage && state.jobsPage.category === (LISTING_TAXONOMY.jobs?.[jobCat] ? jobCat : 'all')) return;
