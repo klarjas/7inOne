@@ -5485,9 +5485,9 @@ function renderProductDetail(options = {}) {
             <div class="product-seller-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="${esc(v.store_name)}" loading="lazy" decoding="async">` : `<span class="product-seller-logo-fallback">${ic('store', 22)}</span>`}</div>
             <div class="product-seller-identity">
               <b>${esc(v.store_name || 'ហាងអ្នកលក់')}${v.status === 'approved' ? verifiedStoreBadge('') : ''}</b>
+              <div class="product-seller-actions"><button type="button" class="product-chat-primary product-seller-chat" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button><button type="button" class="product-store-button" data-product-action="store">${ic('store', 15)} មើលហាង</button></div>
             </div>
           </div>
-          <div class="product-seller-actions"><button type="button" class="product-chat-primary product-seller-chat" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button><button type="button" class="product-store-button" data-product-action="store">${ic('store', 15)} មើលហាង</button></div>
           <div class="product-seller-metrics" aria-label="ស្ថិតិហាង">
             <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('package', 12)}</span><b data-store-product-count="${esc(v.id || '')}">${Number(v.active_listings || 0).toLocaleString('km-KH')}</b><small>ទំនិញ</small></div>
             <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('eye', 12)}</span><b>${Number(v.total_views || 0).toLocaleString()}</b><small>អ្នកមើល</small></div>
