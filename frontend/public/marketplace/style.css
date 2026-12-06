@@ -12562,3 +12562,28 @@ html body #view-product .product-detail-page:has(.product-primary-actions) .prod
     font-size: 11px;
   }
 }
+
+
+/* Product cards: save heart stays as a clean, unfilled icon in both themes. */
+html body .cd .hv.heart{
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  color:var(--theme-text);
+}
+html body .cd .hv.heart:hover{
+  background:transparent;
+  box-shadow:none;
+  color:var(--theme-accent);
+}
+html body .cd .hv.heart:active{
+  background:transparent;
+  box-shadow:none;
+}
+html body .cd .hv.heart.saved,
+html body .cd .hv.heart.saved:hover{
+  background:transparent;
+  box-shadow:none;
+  color:var(--theme-danger);
+}
+html body .cd .hv.heart.saved svg{fill:currentColor}
