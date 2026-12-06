@@ -12843,3 +12843,11 @@ html body #productSpecificationFields .spec-menu.is-drill .spec-option > .spec-o
 html body #productSpecificationFields .spec-code-hint{display:none;margin-top:5px;color:var(--theme-accent);font-size:11px;line-height:1.4}
 html body #productSpecificationFields .spec-field.is-awaiting-code .spec-code-hint{display:block}
 @media (max-width:640px){html body #productSpecificationFields .spec-code-hint{font-size:12px}}
+
+/* Admin › buyer safety tips: outline main button (like #authSubmit), plain text reset. */
+html body #adminBuyerSafetyPanel .admin-safety-save{min-height:44px;padding:0 20px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-size:13px;font-weight:600;cursor:pointer}
+html body #adminBuyerSafetyPanel .admin-safety-save:active{background:var(--theme-accent-soft)}
+html body #adminBuyerSafetyPanel .admin-safety-save:disabled{opacity:.55;cursor:wait}
+html body #adminBuyerSafetyPanel .admin-safety-reset{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--theme-muted);font-size:13px;font-weight:500;cursor:pointer}
+html body #adminBuyerSafetyPanel :is(.admin-safety-save,.admin-safety-reset):hover{color:var(--theme-accent)}
+html body #adminBuyerSafetyPanel :is(.admin-safety-save,.admin-safety-reset):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}

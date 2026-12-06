@@ -784,6 +784,16 @@
           </div>
         </div>
 
+        <!-- Buyer safety tips shown on every product page -->
+        <div class="mb-6 rounded-3xl bg-white p-5 soft-shadow sm:p-6" id="adminBuyerSafetyPanel">
+          <h2 class="text-lg font-bold">ការណែនាំសុវត្ថិភាពអ្នកទិញ</h2>
+          <label class="mt-4 block"><span class="label">ការណែនាំនីមួយៗ ១ បន្ទាត់ (អតិបរមា ៨) · បង្ហាញលើទំព័រផលិតផលទាំងអស់</span><textarea class="field min-h-[130px]" id="buyerSafetyTipsInput" maxlength="1800" rows="5"></textarea></label>
+          <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+            <button class="admin-safety-reset" id="resetBuyerSafetyTips" type="button">ប្រើអត្ថបទដើម</button>
+            <button class="admin-safety-save" id="saveBuyerSafetyTips" type="button">រក្សាទុកការណែនាំ</button>
+          </div>
+        </div>
+
         <!-- Three distinct admin management cards in one responsive row -->
         <div class="admin-control-row admin-management-launchers">
           <button type="button" class="admin-management-launcher" data-admin-popup-open="siteBrandingPanel"><span data-icon="image" data-icon-size="18"></span><span>Brand &amp; Hero Banner</span><span data-icon="chevron-right" data-icon-size="15"></span></button>

@@ -1067,9 +1067,34 @@ app.delete('/api/admin/category-image/:category', authenticate, requireAdmin, as
     return fail(res, 500, 'Could not remove category image.');
   }
 });
+// Buyer safety tips on the product page. Admin edits them; stored in site_settings (no extra table).
+const DEFAULT_BUYER_SAFETY_TIPS = [
+  'ហាងបានផ្ទៀងផ្ទាត់ មានសុវត្ថិភាពនិងធានាត្រឹមត្រូវ',
+  'ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់',
+  'មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់',
+  'បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ'
+];
+function cleanBuyerSafetyTips(list) {
+  return (Array.isArray(list) ? list : []).map(tip => clean(tip, 200)).filter(Boolean).slice(0, 8);
+}
+async function getBuyerSafetyTips() {
+  if (!supabase) return { tips: DEFAULT_BUYER_SAFETY_TIPS, custom: false };
+  const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'buyer_safety_tips').maybeSingle();
+  if (error) { console.error('Could not read buyer safety tips:', error.message); return { tips: DEFAULT_BUYER_SAFETY_TIPS, custom: false }; }
+  const tips = cleanBuyerSafetyTips(data?.value?.tips);
+  return tips.length ? { tips, custom: true } : { tips: DEFAULT_BUYER_SAFETY_TIPS, custom: false };
+}
+app.put('/api/admin/buyer-safety-tips', authenticate, requireAdmin, async (req, res) => {
+  if (!db(res)) return;
+  const tips = cleanBuyerSafetyTips(req.body?.tips);
+  // An empty list means "use the default text again".
+  const { error } = await supabase.from('site_settings').upsert({ key: 'buyer_safety_tips', value: { tips }, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) { console.error('Could not save buyer safety tips:', error.message); return fail(res, 500, 'មិនអាចរក្សាទុកការណែនាំសុវត្ថិភាពបានទេ។'); }
+  return res.json({ data: await getBuyerSafetyTips() });
+});
 app.get('/api/config', async (_req, res) => {
-  const [maintenance,branding,telegramBotUsername,categoryImages] = await Promise.all([
-    getMaintenanceSettings(), getSiteBranding(), getTelegramBotUsername(), getCategoryImages()
+  const [maintenance,branding,telegramBotUsername,categoryImages,buyerSafety] = await Promise.all([
+    getMaintenanceSettings(), getSiteBranding(), getTelegramBotUsername(), getCategoryImages(), getBuyerSafetyTips()
   ]);
   res.set('Cache-Control', 'no-store');
   res.json({
@@ -1077,6 +1102,8 @@ app.get('/api/config', async (_req, res) => {
     supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || null,
     telegramBotUsername,
     categoryImages,
+    buyerSafetyTips: buyerSafety.tips,
+    buyerSafetyTipsCustom: buyerSafety.custom,
     ...maintenance,
     ...branding
   });
