@@ -4469,15 +4469,15 @@ function startProductDetailTransition(source) {
 
   const canReturn = source.sourceView?.id !== 'view-product' && source.sourceElement?.isConnected;
   productDetailTransition = { ...source, canReturn };
+  if (canReturn) {
+    source.sourceView.style.setProperty('--product-transition-scroll-offset', '-' + source.scrollY + 'px');
+    source.sourceView.classList.add('is-product-transition-underlay');
+  }
 
   if (window.innerWidth > 860) {
     view.classList.add('is-product-transition-desktop-enter');
     productDetailTransitionTimer = setTimeout(finishProductDetailOpen, 450);
     return;
-  }
-  if (canReturn) {
-    source.sourceView.style.setProperty('--product-transition-scroll-offset', '-' + source.scrollY + 'px');
-    source.sourceView.classList.add('is-product-transition-underlay');
   }
 
   view.style.width = '100vw';
@@ -4518,7 +4518,7 @@ function beginProductDetailBack(targetName, fromHistory = false) {
   window.scrollTo({ top: source.scrollY, behavior: 'instant' });
   const measuredRect = image?.getBoundingClientRect();
   if (!measuredRect || measuredRect.width < 2 || measuredRect.height < 2) return false;
-  const underlayScale = window.innerWidth <= 860 ? .94 : 1;
+  const underlayScale = window.innerWidth <= 860 ? .94 : .98;
   const rect = {
     left: measuredRect.left - (measuredRect.width * (1 / underlayScale - 1) / 2),
     top: measuredRect.top,
@@ -4623,7 +4623,6 @@ async function openMarketplaceListing(type, id, options = {}) {
     || state.jobs.find(row => row.listing_type === type && String(row.id) === String(id));
   const context = createDetailPageContext(type, id, { ...options, transitionSource }, cachedItem);
   if (!context) { clearProductDetailTransition(); return false; }
-  if (!context) return false;
   const { listingId, detailKey, isCurrent } = context;
 
   const shellReady = await showDetailPageShell(context);
