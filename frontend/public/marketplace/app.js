@@ -1336,6 +1336,27 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "វាយលេខកូដបន្ត ឧ. 34U ឬ 500H (មិនដឹងកូដ ទុកដូច្នេះក៏បាន)": { en: "Type the rest of the code, e.g. 34U or 500H (or leave it if you don't know)", 'zh-CN': "继续输入型号代码，例如 34U 或 500H（不知道可留空）" },
+  // Product spec labels (form + product page)
+  "Battery (Wh)": { en: "Battery (Wh)", 'zh-CN': "电池 (Wh)" },
+  "ម៉ូដែល": { en: "Model", 'zh-CN': "型号" },
+  "ស៊េរី": { en: "Series", 'zh-CN': "系列" },
+  "អេក្រង់": { en: "Display", 'zh-CN': "屏幕" },
+  "កម្រិតបង្ហាញ": { en: "Resolution", 'zh-CN': "分辨率" },
+  "ក្រាហ្វិក (GPU)": { en: "Graphics (GPU)", 'zh-CN': "显卡 (GPU)" },
+  "ថ្ម": { en: "Battery", 'zh-CN': "电池" },
+  "សុខភាពថ្ម": { en: "Battery health", 'zh-CN': "电池健康度" },
+  "អាយុកាលថ្ម": { en: "Battery life", 'zh-CN': "续航时间" },
+  "ប្រព័ន្ធប្រតិបត្តិការ": { en: "Operating system", 'zh-CN': "操作系统" },
+  "ការតភ្ជាប់": { en: "Connectivity", 'zh-CN': "连接" },
+  "កាមេរ៉ា": { en: "Camera", 'zh-CN': "摄像头" },
+  "ធន់នឹងទឹក": { en: "Water resistance", 'zh-CN': "防水" },
+  "វិមាត្រ": { en: "Dimensions", 'zh-CN': "尺寸" },
+  "ទំហំផ្ទុក": { en: "Storage capacity", 'zh-CN': "存储容量" },
+  "ប្រើជាមួយ": { en: "Compatibility", 'zh-CN': "兼容性" },
+  "ម៉ាស៊ីន": { en: "Engine", 'zh-CN': "发动机" },
+  "ចម្ងាយបើកបរ": { en: "Mileage", 'zh-CN': "行驶里程" },
+  "សម្រាប់ភេទ": { en: "Gender", 'zh-CN': "性别" },
   // Product spec dropdown values
   "បង្ហាញជម្រើស": { en: "Show options", 'zh-CN': "显示选项" },
   "ខ្មៅ": { en: "Black", 'zh-CN': "黑色" },
@@ -1573,6 +1594,8 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  // Spec labels on the product page end in " :" (e.g. "ថ្ម :"); translate the label, keep the colon.
+  [/^([^:：]+?) :$/, (m, l) => { const label = marketplaceUiTextForLocale(m[1], l); return (label === m[1] && /[\u1780-\u17FF]/.test(m[1])) ? m[0] : label + (l === 'en' ? ':' : '：'); }],
   [/^៣ បន្ទាត់ · (.+) · កំណត់តាមទំហំកាត$/, (m, l) => {
     const lines = m[1].replace(/បន្ទាត់ (\d+): (\d+)/g, (_, n, c) => l === 'en' ? `Line ${n}: ${c}` : `第 ${n} 行：${c}`);
     return l === 'en' ? `3 lines · ${lines} · fits the card` : `3 行 · ${lines} · 按卡片尺寸限制`;
@@ -2664,6 +2687,13 @@ function normalizedProductSpecs(product = {}) {
       ? { cpu_model:'spec_0', ram_type_capacity:'spec_1', gpu_model_vram:'spec_2', storage_type_capacity:'spec_3' }
       : {};
   for (const [key, legacy] of Object.entries(legacyKeys)) if (specs[key] == null && specs[legacy] != null) specs[key] = specs[legacy];
+  // Category fields used to be saved as spec_<index> only; give them their named key so they show.
+  if (!PRODUCT_DETAIL_SPEC_FIELDS[detailType]) {
+    (PRODUCT_SPEC_FIELDS[String(product.category || '')] || []).forEach((label, index) => {
+      const key = PRODUCT_SPEC_KEYS[label];
+      if (key && specs[key] == null && specs['spec_' + index] != null && String(specs['spec_' + index]).trim()) specs[key] = specs['spec_' + index];
+    });
+  }
   return specs;
 }
 function supplierCaptionSpecs(product = {}) {
@@ -2783,8 +2813,10 @@ function productDetailSpecEntries(product = {}) {
     battery:'battery', batterycapacity:'battery', batterylife:'battery_life',
     batteryhealth:'battery_health', weight:'weight', color:'color', colour:'color',
     os:'os', operatingsystem:'os', warranty:'warranty', warrantyperiod:'warranty',
-    dimensions:'dimensions', size:'dimensions', connectivity:'connectivity',
-    camera:'camera', cameras:'camera', material:'material', waterresistance:'water_resistance'
+    dimensions:'dimensions', size:'size', connectivity:'connectivity',
+    camera:'camera', cameras:'camera', material:'material', waterresistance:'water_resistance',
+    capacity:'capacity', compatibility:'compatibility', year:'year', engine:'engine', transmission:'transmission',
+    fueltype:'fuel_type', mileage:'mileage', taxdocuments:'tax_documents', gender:'gender'
   };
   const cleanKey = key => String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const values = new Map();
@@ -2816,13 +2848,16 @@ function productDetailSpecEntries(product = {}) {
     battery_health:'សុខភាពថ្ម', battery_life:'អាយុកាលថ្ម', weight:'ទម្ងន់',
     color:'ពណ៌', os:'ប្រព័ន្ធប្រតិបត្តិការ', connectivity:'ការតភ្ជាប់',
     camera:'កាមេរ៉ា', water_resistance:'ធន់នឹងទឹក', material:'សម្ភារៈ',
-    warranty:'ការធានា', dimensions:'វិមាត្រ'
+    warranty:'ការធានា', dimensions:'វិមាត្រ', size:'ទំហំ', capacity:'ទំហំផ្ទុក', compatibility:'ប្រើជាមួយ',
+    year:'ឆ្នាំផលិត', engine:'ម៉ាស៊ីន', transmission:'ប្រអប់លេខ', fuel_type:'ប្រភេទប្រេង', mileage:'ចម្ងាយបើកបរ',
+    tax_documents:'ឯកសារពន្ធ', gender:'សម្រាប់ភេទ'
   };
   const order = [
     'condition','brand','model','series','cpu','ram','storage','display',
     'resolution','gpu','battery','battery_health','battery_life','weight',
-    'color','os','connectivity','camera','water_resistance','material',
-    'dimensions'
+    'capacity','year','engine','transmission','fuel_type','mileage','tax_documents',
+    'size','gender','color','os','connectivity','compatibility','camera','water_resistance','material',
+    'dimensions','warranty'
   ];
   const seen = new Set();
   return order.filter(key => {
@@ -7287,8 +7322,23 @@ async function removeCategoryImage(category) {
     toast('បានដករូបចេញ');
   } catch (error) { toast(error.message || 'មិនអាចដករូបបានទេ។', 'error'); }
 }
+// Named keys for spec fields, so the product page knows what each value is.
+// Fields without a key are saved as spec_<index> (older products use that for every field).
+const PRODUCT_SPEC_KEYS = {
+  'Brand':'brand','ម៉ាក / Brand':'brand','ម៉ូដែល / Model':'model',
+  'CPU':'cpu','CPU Model':'cpu_model','RAM':'ram','RAM Type & Capacity':'ram_type_capacity',
+  'Storage':'storage','Storage Type & Capacity':'storage_type_capacity','ទំហំ / Capacity':'capacity',
+  'GPU':'gpu','GPU Model & VRAM':'gpu_model_vram',
+  'ទំហំអេក្រង់':'screen_size','Screen Size':'screen_size','Resolution':'resolution','Operating System':'operating_system',
+  'ពណ៌':'color','Color':'color','ទម្ងន់':'weight','Weight':'weight',
+  'Battery (Wh)':'battery','Battery Health':'battery_health',
+  'ស្ថានភាពធានា':'warranty','Warranty':'warranty','ប្រភេទ Connection':'connectivity','Compatibility':'compatibility',
+  'ឆ្នាំផលិត':'year','ចំណុះម៉ាស៊ីន (cc)':'engine','ប្រអប់លេខ':'transmission','ប្រភេទប្រេង':'fuel_type',
+  'ចម្ងាយបើកបរ (km)':'mileage','ឯកសារពន្ធ':'tax_documents',
+  'ទំហំ / Size':'size','សម្រាប់ភេទ / Gender':'gender','សម្ភារៈ':'material','ទំហំ (បណ្តោយ × ទទឹង × កម្ពស់)':'dimensions'
+};
 const PRODUCT_SPEC_FIELDS = {
-  computers: ['ម៉ាក / Brand','ម៉ូដែល / Model','CPU','RAM','Storage','GPU','ទំហំអេក្រង់','Operating System','ពណ៌','ទម្ងន់','Battery'],
+  computers: ['ម៉ាក / Brand','ម៉ូដែល / Model','CPU','RAM','Storage','GPU','ទំហំអេក្រង់','Operating System','ពណ៌','ទម្ងន់','Battery (Wh)'],
   computer_accessories: ['ម៉ាក / Brand','ម៉ូដែល / Model','ប្រភេទ Connection','ពណ៌','Compatibility','Warranty'],
   phones: ['ម៉ាក / Brand','ម៉ូដែល / Model','ទំហំ / Capacity','RAM','Storage','ពណ៌','ស្ថានភាពធានា'],
   vehicles: ['ម៉ាក / Brand','ម៉ូដែល / Model','ឆ្នាំផលិត','ចំណុះម៉ាស៊ីន (cc)','ប្រអប់លេខ','ប្រភេទប្រេង','ចម្ងាយបើកបរ (km)','ពណ៌','ឯកសារពន្ធ'],
@@ -7308,7 +7358,7 @@ const PRODUCT_DETAIL_SPEC_FIELDS = {
   'Motherboard': ['Brand & Model','CPU Socket','Chipset','Form Factor (ATX / mATX / ITX)','RAM Type & Slots','M.2 / SATA Slots'],
   'Power Supply': ['Wattage (W)','80 PLUS Rating','Modular Type (Full / Semi / Non)','Connector Support'],
   'Monitor': ['Screen Size (inch)','Resolution (FHD / QHD / 4K)','Refresh Rate (Hz)','Panel (IPS / VA / OLED)','Ports (HDMI / DP / USB-C)'],
-  'Laptop': ['Brand','CPU Model','RAM Type & Capacity','GPU Model & VRAM','Storage Type & Capacity','Screen Size','Resolution','Operating System','Color','Weight','Battery Health'],
+  'Laptop': ['Brand','CPU Model','RAM Type & Capacity','GPU Model & VRAM','Storage Type & Capacity','Screen Size','Resolution','Operating System','Color','Weight','Battery Health','Battery (Wh)'],
   'Desktop PC': ['CPU Model','RAM Type & Capacity','GPU Model & VRAM','Storage Type & Capacity','Motherboard','Power Supply Wattage']
 };
 // Third level: product type inside each sub-category (stored in detail_type).
@@ -7416,30 +7466,77 @@ function renderProductTypeOptions(category = $('productCategory')?.value, keep =
 // Suggested values offered in each product spec dropdown (the seller can still type anything).
 const SPEC_PRESETS = (() => {
   const year = new Date().getFullYear();
-  const cpu = ['Intel Core i3','Intel Core i5','Intel Core i7','Intel Core i9','Intel Core Ultra 5','Intel Core Ultra 7','AMD Ryzen 3','AMD Ryzen 5','AMD Ryzen 7','AMD Ryzen 9','Apple M1','Apple M2','Apple M3','Apple M4'];
-  const gpu = ['Intel UHD','Intel Iris Xe','Intel Arc','AMD Radeon','RTX 3050','RTX 4050','RTX 4060','RTX 4070','RTX 5050','RTX 5060','RTX 5070','Apple GPU'];
+  const group = (title, items) => ({ group: title, items });
+  const gens = (tier, from, to) => Array.from({ length: from - to + 1 }, (_, i) => 'Intel Core ' + tier + ' ' + (from - i) + 'th Gen');
+  const ryzen = (tier, series) => series.map(s => 'AMD Ryzen ' + tier + ' ' + s + ' Series');
+  const cpu = [
+    group('Intel Core i9', gens('i9', 14, 8)),
+    group('Intel Core i7', gens('i7', 14, 4)),
+    group('Intel Core i5', gens('i5', 14, 4)),
+    group('Intel Core i3', gens('i3', 14, 4)),
+    group('Intel Core Ultra · Series 3 (2026)', ['Intel Core Ultra X9 388H','Intel Core Ultra X7 358H','Intel Core Ultra 9 386H','Intel Core Ultra 7 366H','Intel Core Ultra 7 365','Intel Core Ultra 7 355','Intel Core Ultra 5 338H','Intel Core Ultra 5 335','Intel Core Ultra 5 332','Intel Core Ultra 5 325','Intel Core Ultra 5 322']),
+    group('Intel Core Ultra · Series 2', ['Intel Core Ultra 9 285HX','Intel Core Ultra 9 275HX','Intel Core Ultra 7 255HX','Intel Core Ultra 9 285H','Intel Core Ultra 7 255H','Intel Core Ultra 5 225H','Intel Core Ultra 9 288V','Intel Core Ultra 7 268V','Intel Core Ultra 7 258V','Intel Core Ultra 7 256V','Intel Core Ultra 5 228V','Intel Core Ultra 5 226V','Intel Core Ultra 7 255U','Intel Core Ultra 5 225U']),
+    group('Intel Core Ultra · Series 1', ['Intel Core Ultra 9 185H','Intel Core Ultra 7 165H','Intel Core Ultra 7 155H','Intel Core Ultra 7 155U','Intel Core Ultra 5 135H','Intel Core Ultra 5 125H','Intel Core Ultra 5 125U']),
+    group('Intel Core 5 / 7 · N-Series · Celeron', ['Intel Core 7 240H','Intel Core 5 210H','Intel Core 7 150U','Intel Core 5 120U','Intel N200','Intel N150','Intel N100','Intel Celeron','Intel Pentium']),
+    group('AMD Ryzen AI 400', ['AMD Ryzen AI 9 HX 475','AMD Ryzen AI 9 HX 470','AMD Ryzen AI 9 465','AMD Ryzen AI 7 450','AMD Ryzen AI 7 445','AMD Ryzen AI 5 435','AMD Ryzen AI 5 430']),
+    group('AMD Ryzen AI 300 · AI Max', ['AMD Ryzen AI Max+ 395','AMD Ryzen AI Max 390','AMD Ryzen AI Max 385','AMD Ryzen AI 9 HX 375','AMD Ryzen AI 9 HX 370','AMD Ryzen AI 9 365','AMD Ryzen AI 7 350','AMD Ryzen AI 5 340']),
+    group('AMD Ryzen 9', ryzen(9, [8000, 7000, 6000, 5000, 4000])),
+    group('AMD Ryzen 7', ryzen(7, [8000, 7000, 6000, 5000, 4000, 3000])),
+    group('AMD Ryzen 5', ryzen(5, [8000, 7000, 6000, 5000, 4000, 3000])),
+    group('AMD Ryzen 3', ryzen(3, [7000, 5000, 4000, 3000])),
+    group('Apple', ['Apple M5 Max','Apple M5 Pro','Apple M5','Apple M4 Max','Apple M4 Pro','Apple M4','Apple M3 Max','Apple M3 Pro','Apple M3','Apple M2 Max','Apple M2 Pro','Apple M2','Apple M1 Max','Apple M1 Pro','Apple M1']),
+    group('Qualcomm Snapdragon', ['Snapdragon X2 Elite','Snapdragon X Elite','Snapdragon X Plus'])
+  ];
+  const gpu = [
+    group('NVIDIA RTX 50', ['NVIDIA RTX 5090 24GB','NVIDIA RTX 5080 16GB','NVIDIA RTX 5070 Ti 12GB','NVIDIA RTX 5070 8GB','NVIDIA RTX 5060 8GB','NVIDIA RTX 5050 8GB']),
+    group('NVIDIA RTX 40', ['NVIDIA RTX 4090 16GB','NVIDIA RTX 4080 12GB','NVIDIA RTX 4070 8GB','NVIDIA RTX 4060 8GB','NVIDIA RTX 4050 6GB']),
+    group('NVIDIA RTX 30', ['NVIDIA RTX 3080 Ti 16GB','NVIDIA RTX 3080 16GB','NVIDIA RTX 3080 8GB','NVIDIA RTX 3070 Ti 8GB','NVIDIA RTX 3070 8GB','NVIDIA RTX 3060 6GB','NVIDIA RTX 3050 Ti 4GB','NVIDIA RTX 3050 6GB','NVIDIA RTX 3050 4GB']),
+    group('NVIDIA RTX 20 · GTX · MX', ['NVIDIA RTX 2080 8GB','NVIDIA RTX 2070 8GB','NVIDIA RTX 2060 6GB','NVIDIA RTX 2050 4GB','NVIDIA GTX 1660 Ti 6GB','NVIDIA GTX 1650 4GB','NVIDIA MX550 2GB','NVIDIA MX450 2GB']),
+    group('Intel', ['Intel Arc B390','Intel Arc B370','Intel Arc 140V','Intel Arc 130V','Intel Arc Graphics','Intel Iris Xe','Intel UHD Graphics']),
+    group('AMD Radeon', ['AMD Radeon 8060S','AMD Radeon 890M','AMD Radeon 880M','AMD Radeon 860M','AMD Radeon 840M','AMD Radeon 780M','AMD Radeon 760M','AMD Radeon 680M','AMD Radeon 660M','AMD Radeon RX 7600S 8GB','AMD Radeon Graphics']),
+    group('Apple · Qualcomm', ['Apple GPU (Integrated)','Qualcomm Adreno'])
+  ];
+  const ram = ['4GB','8GB','12GB','16GB','18GB','24GB','32GB','36GB','48GB','64GB','96GB','128GB'];
+  const ramTyped = [
+    group('DDR5', ['8GB DDR5','16GB DDR5','32GB DDR5','64GB DDR5']),
+    group('LPDDR5 / LPDDR5X', ['8GB LPDDR5','16GB LPDDR5X','32GB LPDDR5X','64GB LPDDR5X']),
+    group('DDR4', ['4GB DDR4','8GB DDR4','16GB DDR4','32GB DDR4','64GB DDR4']),
+    group('Apple Unified Memory', ['8GB Unified','16GB Unified','18GB Unified','24GB Unified','32GB Unified','36GB Unified','48GB Unified','64GB Unified','128GB Unified'])
+  ];
+  const storage = ['64GB','128GB','256GB','512GB','1TB','2TB','4TB','8TB'];
+  const storageTyped = [
+    group('SSD', ['128GB SSD','256GB SSD','512GB SSD','1TB SSD','2TB SSD','4TB SSD']),
+    group('HDD · SSD + HDD', ['500GB HDD','1TB HDD','2TB HDD','256GB SSD + 1TB HDD','512GB SSD + 1TB HDD'])
+  ];
+  const laptopScreen = ['11.6"','13"','13.3"','13.4"','13.6"','14"','14.2"','14.5"','15"','15.3"','15.6"','16"','16.2"','17.3"','18"'];
+  const resolution = ['HD 1366×768','FHD 1920×1080','FHD+ 1920×1200','2K 2560×1440','2.5K 2560×1600','2.8K 2880×1800','3K','4K 3840×2160','Retina'];
+  const batteryWh = ['38Wh','41Wh','45Wh','50Wh','53Wh','56Wh','60Wh','65Wh','70Wh','75Wh','80Wh','86Wh','90Wh','99.9Wh'];
+  const batteryHealth = ['100%','95%+','90%+','85%+','80%+','70%+'];
+  const weight = ['1.0kg','1.2kg','1.4kg','1.6kg','1.8kg','2.0kg','2.3kg','2.5kg','3.0kg'];
+  const os = ['Windows 11 Home','Windows 11 Pro','Windows 10','macOS','ChromeOS','Linux / Ubuntu','No OS'];
   const colors = ['ខ្មៅ','ស','ប្រផេះ','ប្រាក់','មាស','ខៀវ','ក្រហម','បៃតង','ផ្កាឈូក'];
-  const storage = ['64GB','128GB','256GB','512GB','1TB','2TB'];
   const rooms = ['1','2','3','4','5+'];
+  const socket = ['LGA1851','LGA1700','LGA1200','AM5','AM4'];
   return {
-    'CPU': cpu, 'CPU Model': cpu,
-    'RAM': ['4GB','6GB','8GB','12GB','16GB','32GB','64GB'],
-    'RAM Type & Capacity': ['8GB DDR4','16GB DDR4','16GB DDR5','32GB DDR4','32GB DDR5','64GB DDR5'],
+    'CPU': cpu, 'CPU Model': cpu, 'CPU Series & Model': cpu,
+    'RAM': ram, 'Capacity (4 / 8 / 16 / 32 / 64GB)': ram,
+    'RAM Type & Capacity': ramTyped,
     'Storage': storage, 'ទំហំ / Capacity': storage,
-    'Storage Type & Capacity': ['256GB SSD','512GB SSD','1TB SSD','2TB SSD','1TB HDD','512GB SSD + 1TB HDD'],
+    'Storage Type & Capacity': storageTyped,
     'GPU': gpu, 'GPU Model & VRAM': gpu,
-    'ទំហំអេក្រង់': ['13.3"','14"','15.6"','16"','17.3"'], 'Screen Size': ['13.3"','14"','15.6"','16"','17.3"'],
-    'Screen Size (inch)': ['22"','24"','27"','32"','34"'],
-    'Resolution': ['HD','FHD 1080p','2K / QHD','2.5K','3K','4K UHD'],
-    'Refresh Rate (Hz)': ['60Hz','75Hz','100Hz','144Hz','165Hz','180Hz','240Hz'],
-    'Operating System': ['Windows 11','Windows 10','macOS','Linux','ChromeOS','No OS'],
+    'ទំហំអេក្រង់': laptopScreen, 'Screen Size': laptopScreen,
+    'Screen Size (inch)': ['21.5"','23.8"','24"','27"','32"','34"','49"'],
+    'Resolution': resolution, 'Resolution (FHD / QHD / 4K)': ['FHD 1080p','QHD 1440p','4K UHD','WQHD Ultrawide'],
+    'Refresh Rate (Hz)': ['60Hz','75Hz','100Hz','120Hz','144Hz','165Hz','180Hz','240Hz','360Hz'],
+    'Operating System': os,
     'ពណ៌': colors, 'Color': colors,
-    'Battery': ['100%','90%+','80%+','70%+'], 'Battery Health': ['100%','90%+','80%+','70%+'],
+    'Battery (Wh)': batteryWh, 'Battery Health': batteryHealth,
+    'ទម្ងន់': weight, 'Weight': weight,
     'ប្រភេទ Connection': ['Wireless','Bluetooth','2.4GHz','USB','USB-C'],
     'Compatibility': ['Windows','macOS','Android','iOS'],
     'Warranty': ['គ្មានធានា','៣ ខែ','៦ ខែ','១ ឆ្នាំ','២ ឆ្នាំ'],
     'ស្ថានភាពធានា': ['នៅធានា','អស់ធានា','ធានា ៦ ខែ','ធានា ១ ឆ្នាំ'],
-    'ឆ្នាំផលិត': Array.from({ length: 12 }, (_, i) => String(year - i)),
+    'ឆ្នាំផលិត': Array.from({ length: 20 }, (_, i) => String(year - i)),
     'ចំណុះម៉ាស៊ីន (cc)': ['110cc','125cc','150cc','1500cc','2000cc','2500cc','3000cc'],
     'ប្រអប់លេខ': ['អូតូ','លេខដៃ'],
     'ប្រភេទប្រេង': ['សាំង','ម៉ាស៊ូត','Hybrid','អគ្គិសនី'],
@@ -7452,12 +7549,12 @@ const SPEC_PRESETS = (() => {
     'ស្ថានភាព': ['ថ្មី','ប្រើរួចស្អាត'], 'Condition': ['ថ្មី','ប្រើរួចស្អាត'],
     'Capacity (GB / TB)': ['500GB','1TB','2TB','4TB'],
     'Interface (NVMe PCIe 3.0 / 4.0 / 5.0)': ['NVMe PCIe 3.0','NVMe PCIe 4.0','NVMe PCIe 5.0'],
-    'Speed (MHz)': ['2666MHz','3200MHz','4800MHz','5600MHz','6000MHz'],
-    'Wattage (W)': ['450W','550W','650W','750W','850W','1000W'],
+    'Speed (MHz)': ['2666MHz','3200MHz','4800MHz','5600MHz','6000MHz','6400MHz'],
+    'Wattage (W)': ['450W','550W','650W','750W','850W','1000W'], 'Power Supply Wattage': ['450W','550W','650W','750W','850W','1000W'],
     '80 PLUS Rating': ['80 PLUS','Bronze','Silver','Gold','Platinum'],
-    'CPU Socket': ['LGA1700','LGA1851','AM4','AM5'], 'Socket': ['LGA1700','LGA1851','AM4','AM5'],
-    'Chipset': ['H610','B760','Z790','B650','X670','B550'],
-    'Generation': ['10th Gen','11th Gen','12th Gen','13th Gen','14th Gen','Ultra Series 2']
+    'CPU Socket': socket, 'Socket': socket,
+    'Chipset': ['H610','B760','Z790','B860','Z890','A620','B650','X670','B850','X870','B550'],
+    'Generation': ['10th Gen','11th Gen','12th Gen','13th Gen','14th Gen','Core Ultra Series 1','Core Ultra Series 2','Core Ultra Series 3']
   };
 })();
 // Brands come from the category list; labels ending in "(A / B / C)" offer A, B and C.
@@ -7470,12 +7567,39 @@ function specPresetValues(label, category) {
   const unit = parts[parts.length - 1].match(/^[\d.]+\s*([A-Za-z"].*)$/)?.[1] || '';
   return parts.map(part => /^[\d.]+$/.test(part) && unit ? part + (/^[A-Za-z]{1,3}$/.test(unit) ? '' : ' ') + unit : part);
 }
+// Generation picks start the model code for the seller to finish:
+// "Intel Core i5 13th Gen" → "Intel Core i5-13" (+ "34U" typed = i5-1334U); "AMD Ryzen 5 5000 Series" → "AMD Ryzen 5 5" (+ "600H").
+function specCodePrefix(value) {
+  const intel = String(value).match(/^Intel Core (i[3579]) (\d{1,2})th Gen$/);
+  if (intel) return 'Intel Core ' + intel[1] + '-' + intel[2];
+  const ryzen = String(value).match(/^AMD Ryzen ([3579]) (\d)000 Series$/);
+  return ryzen ? 'AMD Ryzen ' + ryzen[1] + ' ' + ryzen[2] : '';
+}
 function specOptionsHtml(values) {
   if (!values.length) return '';
-  return '<div class="spec-menu" role="listbox" hidden>' + values.map(value =>
-    '<button type="button" class="spec-option" role="option" tabindex="-1" aria-selected="false" data-spec-option="' + esc(value) + '"><span>' + esc(value) + '</span>' + ic('check', 15) + '</button>'
-  ).join('') + '</div>';
+  // Inside a family the repeated family name is dropped ("Intel Core i9 14th Gen" → "14th Gen"); search shows the full name.
+  const option = (value, family = '') => {
+    const short = family && value.startsWith(family + ' ') ? value.slice(family.length + 1) : '';
+    const prefix = specCodePrefix(value);
+    return '<button type="button" class="spec-option" role="option" tabindex="-1" aria-selected="false" data-spec-option="' + esc(value) + '"' + (prefix ? ' data-spec-prefix="' + esc(prefix) + '"' : '') + '><span class="spec-option-full">' + esc(value) + '</span>' + (short ? '<span class="spec-option-short">' + esc(short) + '</span>' : '') + ic('check', 15) + '</button>';
+  };
+  const groups = values.filter(entry => entry && typeof entry === 'object');
+  if (!groups.length) return '<div class="spec-menu" role="listbox" hidden>' + values.map(value => option(value)).join('') + '</div>';
+  // Long lists are two steps: pick the family (e.g. "Intel Core i9"), then its item (e.g. "14th Gen").
+  // Typing skips the steps and searches every item.
+  return '<div class="spec-menu is-grouped" role="listbox" hidden>' +
+    '<div class="spec-family-list">' + groups.map((entry, index) =>
+      '<button type="button" class="spec-family" role="option" tabindex="-1" data-spec-family="' + index + '"><span>' + esc(entry.group) + '</span><small>' + entry.items.length + '</small>' + ic('chevronRight', 15) + '</button>'
+    ).join('') + '</div>' +
+    groups.map((entry, index) =>
+      '<div class="spec-option-group" role="group" aria-label="' + esc(entry.group) + '" data-spec-group="' + index + '" hidden>' +
+        '<button type="button" class="spec-option-back" tabindex="-1" data-spec-back aria-label="ត្រឡប់ក្រោយ">' + ic('chevronLeft', 15) + '<span>' + esc(entry.group) + '</span></button>' +
+        '<div class="spec-option-heading" aria-hidden="true">' + esc(entry.group) + '</div>' + entry.items.map(value => option(value, entry.group)).join('') +
+      '</div>'
+    ).join('') + '</div>';
 }
+// Every typed word must start a word of the option (so "i7 12" finds "Intel Core i7 12th Gen"); dashes count as spaces.
+function specSearchText(value) { return String(value || '').toLowerCase().replace(/[-_/·]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 // Product spec dropdowns: tap the arrow (or the field) to pick, or type to filter; any typed value is kept.
 function closeSpecMenus(except = null) {
   document.querySelectorAll('#productSpecificationFields .spec-field.is-open').forEach(field => { if (field !== except) closeSpecMenu(field); });
@@ -7486,29 +7610,69 @@ function closeSpecMenu(field) {
   field.querySelector('.spec-menu')?.setAttribute('hidden', '');
   field.querySelector('[data-listing-spec]')?.setAttribute('aria-expanded', 'false');
 }
+function specMenuItems(menu) {
+  return [...menu.querySelectorAll('.spec-family, .spec-option-back, [data-spec-option]')].filter(item => !item.hidden && !item.closest('[hidden]') && item.offsetParent !== null);
+}
+// Grouped menus: show the family list, or one family's items with a back row.
+function showSpecFamilies(menu) {
+  menu.classList.remove('is-search', 'is-drill');
+  menu.querySelector('.spec-family-list')?.removeAttribute('hidden');
+  menu.querySelectorAll('.spec-option-group').forEach(group => { group.hidden = true; });
+  menu.querySelectorAll('.spec-family').forEach(family => family.classList.remove('is-highlighted'));
+  menu.scrollTop = 0;
+}
+function showSpecGroup(menu, index) {
+  menu.classList.remove('is-search');
+  menu.classList.add('is-drill');
+  menu.querySelector('.spec-family-list')?.setAttribute('hidden', '');
+  menu.querySelectorAll('.spec-option-group').forEach(group => { group.hidden = group.dataset.specGroup !== String(index); });
+  menu.querySelectorAll('[data-spec-option]').forEach(option => { option.hidden = false; option.classList.remove('is-highlighted'); });
+  menu.scrollTop = 0;
+  menu.querySelector('.spec-option-group:not([hidden]) .spec-option.is-selected')?.scrollIntoView({ block: 'nearest' });
+}
 function openSpecMenu(field, { filter = false } = {}) {
   const menu = field?.querySelector('.spec-menu');
   const input = field?.querySelector('[data-listing-spec]');
   if (!menu || !input) return;
   closeSpecMenus(field);
-  const query = filter ? input.value.trim().toLowerCase() : '';
+  const words = filter ? specSearchText(input.value).split(' ').filter(Boolean) : [];
   const current = input.value.trim().toLowerCase();
+  const grouped = menu.classList.contains('is-grouped');
   let shown = 0;
   menu.querySelectorAll('[data-spec-option]').forEach(option => {
     const value = option.dataset.specOption.toLowerCase();
-    const match = !query || value.includes(query) || option.textContent.trim().toLowerCase().includes(query);
+    const haystack = specSearchText(option.dataset.specOption + ' ' + option.textContent + ' ' + (option.closest('.spec-option-group')?.getAttribute('aria-label') || ''));
+    const hayWords = haystack.split(' ');
+    const match = !words.length || words.every(word => hayWords.some(hay => hay.startsWith(word)));
     option.hidden = !match;
     option.classList.remove('is-highlighted');
-    const selected = Boolean(current) && value === current;
+    const prefix = (option.dataset.specPrefix || '').toLowerCase();
+    const selected = Boolean(current) && (value === current || (prefix && current.startsWith(prefix) && /^[0-9]/.test(current.slice(prefix.length))));
     option.classList.toggle('is-selected', selected);
     option.setAttribute('aria-selected', String(selected));
     if (match) shown += 1;
   });
+  if (grouped) {
+    menu.querySelectorAll('.spec-family').forEach(family => {
+      family.classList.toggle('is-selected', Boolean(menu.querySelector('.spec-option-group[data-spec-group="' + family.dataset.specFamily + '"] .spec-option.is-selected')));
+    });
+    if (words.length) {
+      menu.classList.add('is-search');
+      menu.classList.remove('is-drill');
+      menu.querySelector('.spec-family-list')?.setAttribute('hidden', '');
+      menu.querySelectorAll('.spec-option-group').forEach(group => { group.hidden = !group.querySelector('[data-spec-option]:not([hidden])'); });
+    } else {
+      // Re-opening with a chosen value goes straight to its family; otherwise start at the family list.
+      const selectedGroup = menu.querySelector('.spec-option.is-selected')?.closest('.spec-option-group')?.dataset.specGroup;
+      if (selectedGroup != null) showSpecGroup(menu, selectedGroup); else showSpecFamilies(menu);
+      shown = 1;
+    }
+  }
   if (!shown) { closeSpecMenus(); return; }
   field.classList.add('is-open');
   menu.removeAttribute('hidden');
   input.setAttribute('aria-expanded', 'true');
-  menu.querySelector('.spec-option.is-selected:not([hidden])')?.scrollIntoView({ block: 'nearest' });
+  if (!grouped) menu.querySelector('.spec-option.is-selected:not([hidden])')?.scrollIntoView({ block: 'nearest' });
   // Bring the whole list on screen when it opens below the fold (mostly on phones).
   if (!filter) requestAnimationFrame(() => menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
@@ -7516,10 +7680,33 @@ function chooseSpecOption(option) {
   const field = option.closest('.spec-field');
   const input = field?.querySelector('[data-listing-spec]');
   if (!input) return;
-  input.value = option.dataset.specOption;
+  const prefix = option.dataset.specPrefix || '';
+  input.value = prefix || option.dataset.specOption;
+  input.dataset.specFallback = prefix ? option.dataset.specOption : '';
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
   closeSpecMenus();
+  field.classList.toggle('is-awaiting-code', Boolean(prefix));
+  if (prefix) {
+    input.focus({ preventScroll: true });
+    const end = input.value.length;
+    try { input.setSelectionRange(end, end); } catch (_) {}
+  }
+}
+// Leaving a generation without a code keeps the generation ("Intel Core i5-13" → "Intel Core i5 13th Gen").
+function settleSpecCode(field) {
+  const input = field?.querySelector('[data-listing-spec]');
+  if (!input) return;
+  field.classList.remove('is-awaiting-code');
+  const fallback = input.dataset.specFallback;
+  if (!fallback) return;
+  input.dataset.specFallback = '';
+  const prefix = specCodePrefix(fallback);
+  if (input.value.trim().replace(/[-\s]+$/, '') === prefix.replace(/[-\s]+$/, '')) {
+    input.value = fallback;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 }
 function bindSpecMenus(container) {
   if (!container || container.dataset.specMenusBound) return;
@@ -7529,6 +7716,10 @@ function bindSpecMenus(container) {
   container.addEventListener('click', event => {
     const option = event.target.closest('[data-spec-option]');
     if (option) { chooseSpecOption(option); return; }
+    const family = event.target.closest('[data-spec-family]');
+    if (family) { showSpecGroup(family.closest('.spec-menu'), family.dataset.specFamily); return; }
+    const back = event.target.closest('[data-spec-back]');
+    if (back) { showSpecFamilies(back.closest('.spec-menu')); return; }
     const toggle = event.target.closest('[data-spec-toggle]');
     if (toggle) {
       event.preventDefault();
@@ -7550,41 +7741,44 @@ function bindSpecMenus(container) {
     const menu = field?.querySelector('.spec-menu');
     if (!menu) return;
     if (event.key === 'Escape' && field.classList.contains('is-open')) { event.preventDefault(); event.stopPropagation(); closeSpecMenus(); return; }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
-    if (!field.classList.contains('is-open')) { if (event.key !== 'Enter') { event.preventDefault(); openSpecMenu(field); } return; }
-    const options = [...menu.querySelectorAll('[data-spec-option]:not([hidden])')];
-    const index = options.findIndex(option => option.classList.contains('is-highlighted'));
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(event.key)) return;
+    if (!field.classList.contains('is-open')) { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); openSpecMenu(field); } return; }
+    const items = specMenuItems(menu);
+    const index = items.findIndex(item => item.classList.contains('is-highlighted'));
+    const current = items[index];
+    if (event.key === 'ArrowLeft' && menu.classList.contains('is-drill') && input.selectionStart === 0) { event.preventDefault(); showSpecFamilies(menu); return; }
+    if (event.key === 'ArrowRight' && current?.matches('.spec-family')) { event.preventDefault(); showSpecGroup(menu, current.dataset.specFamily); return; }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') return;
     if (event.key === 'Enter') {
-      if (index >= 0) { event.preventDefault(); chooseSpecOption(options[index]); }
-      else closeSpecMenus();
+      if (!current) { closeSpecMenus(); return; }
+      event.preventDefault();
+      if (current.matches('[data-spec-option]')) chooseSpecOption(current);
+      else if (current.matches('.spec-family')) showSpecGroup(menu, current.dataset.specFamily);
+      else if (current.matches('[data-spec-back]')) showSpecFamilies(menu);
       return;
     }
     event.preventDefault();
-    const next = event.key === 'ArrowDown' ? Math.min(options.length - 1, index + 1) : Math.max(0, index - 1);
-    options.forEach((option, i) => option.classList.toggle('is-highlighted', i === next));
-    options[next]?.scrollIntoView({ block: 'nearest' });
+    const next = event.key === 'ArrowDown' ? Math.min(items.length - 1, index + 1) : Math.max(0, index - 1);
+    items.forEach((item, i) => item.classList.toggle('is-highlighted', i === next));
+    items[next]?.scrollIntoView({ block: 'nearest' });
   });
   container.addEventListener('focusout', event => {
     const field = event.target.closest?.('.spec-field');
-    if (field && !field.contains(event.relatedTarget)) setTimeout(() => { if (!field.contains(document.activeElement)) closeSpecMenu(field); }, 0);
+    if (field && !field.contains(event.relatedTarget)) setTimeout(() => { if (!field.contains(document.activeElement)) { closeSpecMenu(field); settleSpecCode(field); } }, 0);
   });
   document.addEventListener('pointerdown', event => { if (!event.target.closest?.('#productSpecificationFields .spec-field')) closeSpecMenus(); });
 }
 function renderProductSpecFields(category) {
   const detail = $('productDetailType')?.value || '';
   const fields = PRODUCT_DETAIL_SPEC_FIELDS[detail] || PRODUCT_SPEC_FIELDS[category] || [];
-  const stableKeys = {
-    'Brand':'brand','ម៉ាក / Brand':'brand','CPU Model':'cpu_model','RAM Type & Capacity':'ram_type_capacity',
-    'GPU Model & VRAM':'gpu_model_vram','Storage Type & Capacity':'storage_type_capacity',
-    'Screen Size':'screen_size','Resolution':'resolution','Operating System':'operating_system','Color':'color','Weight':'weight','Battery Health':'battery_health'
-  };
+  const stableKeys = PRODUCT_SPEC_KEYS;
   $('productSpecificationFields').innerHTML = fields.length
     ? '<h3 class="sm:col-span-2 text-xs font-bold text-slate-300">លក្ខណៈសម្បត្តិផលិតផល</h3>' + fields.map((label,index) => {
         const options = specPresetValues(label, category);
         const combo = options.length ? ' role="combobox" aria-autocomplete="list" aria-expanded="false"' : '';
         return '<div class="spec-field' + (options.length ? ' has-options' : '') + '"><label><span class="label">' + esc(label) + '</span><span class="spec-input-wrap"><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '" autocomplete="off"' + combo + '>' +
           (options.length ? '<button type="button" class="spec-toggle" data-spec-toggle tabindex="-1" aria-label="បង្ហាញជម្រើស" title="បង្ហាញជម្រើស">' + ic('chevronDown', 16) + '</button>' : '') +
-          '</span></label>' + specOptionsHtml(options) + '</div>';
+          '</span></label>' + specOptionsHtml(options) + (options.some(entry => entry && typeof entry === 'object' && entry.items.some(specCodePrefix)) ? '<small class="spec-code-hint">វាយលេខកូដបន្ត ឧ. 34U ឬ 500H (មិនដឹងកូដ ទុកដូច្នេះក៏បាន)</small>' : '') + '</div>';
       }).join('')
     : '';
   bindSpecMenus($('productSpecificationFields'));
@@ -8278,6 +8472,12 @@ async function renderProductForm(product = null) {
     const sub = product.subcategory || product.listing_details?.subcategory || inferMarketplaceSubcategory(product);
     if (sub) { if (![...$('productSubcategory').options].some(o => o.value === sub)) $('productSubcategory').insertAdjacentHTML('beforeend', '<option value="' + esc(sub) + '">' + esc(sub) + '</option>'); $('productSubcategory').value = sub; }
     renderProductTypeOptions($('productCategory').value, productTypeOf(product, sub));
+    // Put the saved specs back, so saving the edit does not wipe them.
+    const savedSpecs = normalizedProductSpecs(product);
+    $('productSpecificationFields').querySelectorAll('[data-listing-spec]').forEach(input => {
+      const value = savedSpecs[input.dataset.listingSpec];
+      if (value != null && typeof value !== 'object') input.value = String(value);
+    });
   }
   await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'), product?.location || '');
   const draft = readPostingDraft('product', form);
