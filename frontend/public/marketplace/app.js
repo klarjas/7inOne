@@ -4931,7 +4931,7 @@ function renderProductDetailLocation(item, { productSafety = false } = {}) {
       <h3>${ic('shield',17)} ការណែនាំសុវត្ថិភាពអ្នកទិញ</h3>
       <ul>
         ${productSafety ? buyerSafetyTips().map(tip => `
-          <li><span class="buyer-safety-icon">${ic('shield-check',17)}</span><span>${esc(tip)}</span></li>`).join('') + `
+          <li><span class="buyer-safety-icon">${ic('checkcircle',17)}</span><span>${esc(tip)}</span></li>`).join('') + `
         ` : `
           <li>${ic('checkcircle',14)} <span>ពិនិត្យទំនិញដោយផ្ទាល់ មុនពេលទូទាត់ប្រាក់</span></li>
           <li>${ic('checkcircle',14)} <span>ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់</span></li>

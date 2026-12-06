@@ -12856,3 +12856,5 @@ html body #adminBuyerSafetyPanel :is(.admin-safety-save,.admin-safety-reset):foc
 html body #view-product .product-detail-page .buyer-safety-card li .buyer-safety-icon,
 html body #view-product .product-detail-page .buyer-safety-card li .buyer-safety-icon svg,
 html body #view-product .product-detail-page .buyer-safety-card li:last-child .buyer-safety-icon svg{color:var(--theme-success)}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .buyer-safety-card li .buyer-safety-icon{border:0;border-radius:0;background:transparent;box-shadow:none}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .buyer-safety-card li .buyer-safety-icon svg{width:17px;height:17px}
