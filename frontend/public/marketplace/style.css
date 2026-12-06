@@ -12801,3 +12801,16 @@ html body #productSpecificationFields .spec-option:active{background:var(--theme
   html body #productSpecificationFields .spec-option{min-height:44px;padding:10px 12px;font-size:14px}
   html body #productSpecificationFields .spec-toggle{width:44px}
 }
+
+/* Grouped spec dropdown (e.g. CPU: "Intel Core i7" → 14th Gen … 4th Gen). Headings are plain small muted text. */
+html body #productSpecificationFields .spec-option-group{display:flex;flex-direction:column}
+html body #productSpecificationFields .spec-option-group[hidden]{display:none}
+html body #productSpecificationFields .spec-option-group + .spec-option-group{margin-top:4px;padding-top:4px;border-top:1px solid var(--theme-border)}
+html body #productSpecificationFields .spec-option-heading{position:sticky;top:-4px;z-index:1;padding:6px 10px 3px;background:inherit;color:var(--theme-muted);font-size:11px;font-weight:600;letter-spacing:.01em}
+html body #productSpecificationFields .spec-menu{max-height:280px}
+html body #productSpecificationFields .spec-menu .spec-option-heading{background:var(--theme-surface)}
+html[data-theme="dark"] body #productSpecificationFields .spec-menu .spec-option-heading{background:var(--theme-surface-raised)}
+@media (max-width:640px){
+  html body #productSpecificationFields .spec-menu{max-height:320px}
+  html body #productSpecificationFields .spec-option-heading{font-size:12px;padding:8px 12px 4px}
+}
