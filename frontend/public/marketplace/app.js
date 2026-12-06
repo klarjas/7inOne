@@ -5641,7 +5641,7 @@ function renderProductDetail(options = {}) {
     state.productGalleryVideoActive = Boolean(hasVideo && nextIndex === images.length);
     if (!state.productGalleryVideoActive) state.productGalleryIndex = nextIndex;
     const stage = $('productDetail').querySelector('.product-gallery-stage');
-    stage?.classList.remove('is-video');
+    stage?.classList.toggle('is-video', state.productGalleryVideoActive);
     const currentFrame = stage?.querySelector('[data-product-gallery-video]');
     const currentImage = stage?.querySelector('#productMainImage');
     if (currentFrame) {
