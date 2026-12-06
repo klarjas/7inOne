@@ -136,6 +136,14 @@ const CATEGORIES = {
 
 const DEFAULT_MAINTENANCE_MSG = 'ប្រព័ន្ធកំពុងធ្វើការអភិវឌ្ឍន៍ និងបន្ថែមមុខងារថ្មីៗ សូមអធ្យាស្រ័យចំពោះការរំខាន!';
 const PRODUCT_DESC_SEPARATOR = '\n<!--7INONE:MORE-->\n';
+// The marker splits the short caption from the full description. Edits and trimming can leave it with
+// different spacing or repeated, so read it loosely and never show it to people.
+const PRODUCT_DESC_MARKER_PATTERN = /\s*<!--\s*(?:7INONE:)?MORE\s*-->\s*/g;
+function stripProductDescMarkers(text) { return String(text || '').replace(PRODUCT_DESC_MARKER_PATTERN, '\n').trim(); }
+function composeProductDescription(short, full) {
+  const head = stripProductDescMarkers(short), body = stripProductDescMarkers(full);
+  return head ? head + PRODUCT_DESC_SEPARATOR + body : body;
+}
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Watermark រូបភាព": { 'zh-CN': "图片水印", en: "Image watermark" },
   "កំណត់ Watermark": { 'zh-CN': "设置水印", en: "Watermark settings" },
@@ -2659,19 +2667,13 @@ function productCardShortCaption(product = {}) {
 
 function productDescriptionParts(product = {}) {
   const raw = String(product.description || '');
-  if (raw.includes(PRODUCT_DESC_SEPARATOR)) {
-    const idx = raw.indexOf(PRODUCT_DESC_SEPARATOR);
+  if (/<!--\s*(?:7INONE:)?MORE\s*-->/.test(raw)) {
+    const parts = raw.split(PRODUCT_DESC_MARKER_PATTERN).map(part => part.trim());
+    const head = parts[0];
+    const rest = parts.slice(1).filter(Boolean).join('\n\n');
     return {
-      short: String(product.short_description || raw.slice(0, idx)).trim(),
-      full: raw.slice(idx + PRODUCT_DESC_SEPARATOR.length).trim()
-    };
-  }
-  const legacyMarker = '\n<!--MORE-->\n';
-  if (raw.includes(legacyMarker)) {
-    const idx = raw.indexOf(legacyMarker);
-    return {
-      short: String(product.short_description || raw.slice(0, idx)).trim(),
-      full: raw.slice(idx + legacyMarker.length).trim()
+      short: stripProductDescMarkers(product.short_description || head),
+      full: rest
     };
   }
   const legacyShort = String(product.short_description || raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 3).join('\n')).trim();
@@ -6131,7 +6133,7 @@ function openAuroraProductEditor(productId){
   '<label>ឈ្មោះផលិតផល<input class="field" name="title" required value="'+esc(p.title||'')+'"></label>'+
   '<div class="aurora-edit-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+esc(p.display_price??p.price??0)+'"></label><label>តម្លៃដើម មុនបញ្ចុះ ($)<input class="field" name="original_price" type="number" min="0" step="0.01" placeholder="មិនចាំបាច់" value="'+esc(p.original_price??'')+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label></div>'+
   '<label>ប្រភេទ<input class="field" name="category" value="'+esc(p.category||'computers')+'"></label>'+
-  '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(desc.full||desc.short||'')+'</textarea></label>'+
+  '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(desc.full)+'</textarea></label>'+
   '<div class="aurora-edit-section"><strong>លក្ខណៈបច្ចេកទេស</strong><div class="aurora-edit-grid">'+
   '<label>CPU<input class="field" name="cpu_model" value="'+esc(specs.cpu_model||specs.processor||'')+'"></label><label>RAM<input class="field" name="ram_type_capacity" value="'+esc(specs.ram_type_capacity||specs.ram||'')+'"></label>'+
   '<label>Storage<input class="field" name="storage_type_capacity" value="'+esc(specs.storage_type_capacity||specs.storage||specs.ssd||'')+'"></label><label>Display<input class="field" name="screen_size" value="'+esc(specs.screen_size||specs.display||'')+'"></label><label>GPU<input class="field" name="gpu_model_vram" value="'+esc(specs.gpu_model_vram||specs.gpu||'')+'"></label></div></div>'+
@@ -6147,7 +6149,7 @@ function openAuroraProductEditor(productId){
     try{
       const opRaw=String(data.get('original_price')||'').trim();
       if(opRaw&&Number(opRaw)>0&&!(Number(opRaw)>Number(data.get('price')))){toast('តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។','error');btn.disabled=false;btn.textContent='រក្សាទុក';return;}
-      const payload={original_price:opRaw===''?null:Number(opRaw),title:String(data.get('title')||'').trim(),price:Number(data.get('price')),stock:Number(data.get('stock')),stock_quantity:stockQuantityPayload(data.get('stock_quantity')),category:String(data.get('category')||'').trim(),description:String(data.get('description')||'').trim(),location:p.location||'កម្ពុជា',condition:p.condition||'ថ្មី'};
+      const payload={original_price:opRaw===''?null:Number(opRaw),title:String(data.get('title')||'').trim(),price:Number(data.get('price')),stock:Number(data.get('stock')),stock_quantity:stockQuantityPayload(data.get('stock_quantity')),category:String(data.get('category')||'').trim(),description:composeProductDescription(desc.short,data.get('description')),location:p.location||'កម្ពុជា',condition:p.condition||'ថ្មី'};
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(k=>{const v=String(data.get(k)||'').trim();if(v)next[k]=v;else delete next[k];});
       await api('/api/products/'+encodeURIComponent(p.id)+'/listing-details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:p.subcategory||p.listing_details?.subcategory||'',detail_type:p.detail_type||p.listing_details?.detail_type||'Laptop',specifications:next})});
@@ -6724,7 +6726,7 @@ function renderMyPostSimpleEditForm(post) {
       ${post.type === 'social_post'
         ? `<label class="text-[10px] font-semibold">Caption<textarea name="caption" class="field mt-1" maxlength="500" rows="3">${esc(post.caption || '')}</textarea></label>`
         : `<label class="text-[10px] font-semibold">ចំណងជើង<input name="title" class="field mt-1" maxlength="160" required value="${esc(post.title || '')}"></label>
-           <label class="text-[10px] font-semibold">ពិពណ៌នា<textarea name="description" class="field mt-1" rows="3" maxlength="5000">${esc(post.description || '')}</textarea></label>
+           <label class="text-[10px] font-semibold">ពិពណ៌នា<textarea name="description" class="field mt-1" rows="3" maxlength="5000">${esc(post.type === 'product' ? productDescriptionParts(post).full : stripProductDescMarkers(post.description))}</textarea></label>
            <label class="text-[10px] font-semibold">ទីតាំង<input name="location" class="field mt-1" maxlength="300" value="${esc(post.location || '')}"></label>
            <label class="text-[10px] font-semibold">YouTube Video Link<input name="youtube_video_url" class="field mt-1" type="url" maxlength="1000" value="${esc(post.youtube_video_url || '')}"></label>
            ${post.type === 'job'
@@ -6864,7 +6866,7 @@ function renderMyPostsList() {
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2"><span class="text-[9px] font-bold text-slate-500">${esc(post.type_label || post.type)}</span><span class="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-bold text-slate-600">${esc(status)}</span></div>
             <b class="mt-1 block truncate text-xs">${esc(post.title || post.caption || 'Story')}</b>
-            <p class="mt-1 line-clamp-2 text-[10px] text-slate-500">${esc(post.description || post.caption || '')}</p>
+            <p class="mt-1 line-clamp-2 text-[10px] text-slate-500">${esc(stripProductDescMarkers(post.description) || post.caption || '')}</p>
             <div class="mt-1 text-[9px] text-slate-400">${post.created_at ? fmtDate(post.created_at) : ''}${amount != null ? ' · ' + money(amount) : ''}</div>
           </div>
         </div>
@@ -8728,7 +8730,7 @@ function openAdminAuroraProductEditor(productId) {
     '<section class="admin-aurora-form-section"><h3>ព័ត៌មានផលិតផល</h3><label>ឈ្មោះផលិតផល<input class="field" name="title" required maxlength="160" value="'+esc(p.title||'')+'"></label>'+
     '<div class="admin-aurora-form-grid"><label>តម្លៃលក់ ($)<input class="field" name="price" type="number" min="0" step="0.01" required value="'+Number(p.price||0)+'"></label><label>តម្លៃដើម មុនបញ្ចុះ ($)<input class="field" name="original_price" type="number" min="0" step="0.01" placeholder="មិនចាំបាច់" value="'+esc(p.original_price??'')+'"></label><label>ស្តុក'+stockSelectMarkup('class="field" name="stock"',p.stock)+'</label><label>ចំនួនស្តុក'+stockQuantityInputMarkup('class="field" name="stock_quantity"',p.stock_quantity)+'</label>'+
     '<label>Category<select class="field" name="category">'+categoryOptions+'</select></label><label>Subcategory<input class="field" name="subcategory" value="'+esc(details.subcategory||'laptop')+'"></label><label>ប្រភេទលម្អិត<input class="field" name="detail_type" value="'+esc(details.detail_type||'Laptop')+'"></label></div>'+
-    '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(p.description||'')+'</textarea></label><label>ស្ថានភាពលក់<select class="field" name="status">'+statusOptions+'</select></label></section>'+
+    '<label>ការពិពណ៌នា<textarea class="field" name="description" rows="3">'+esc(productDescriptionParts(p).full)+'</textarea></label><label>ស្ថានភាពលក់<select class="field" name="status">'+statusOptions+'</select></label></section>'+
     (p.status==='active'?(()=>{const expiry=auroraProductExpiry(p);const started=p.renewed_at||p.created_at;return '<section class="admin-aurora-form-section"><h3>កាលកំណត់ការផ្សាយ</h3><div class="admin-aurora-expiry-info"><p>ថ្ងៃចាប់ផ្តើម៖ <strong>'+esc(started?new Intl.DateTimeFormat('km-KH',{dateStyle:'medium',timeZone:'Asia/Phnom_Penh'}).format(new Date(started)):'—')+'</strong></p><p>ថ្ងៃផុតកំណត់៖ <strong>'+esc(expiry.date)+'</strong></p><p>'+esc(expiry.label)+'</p><button type="button" data-admin-product-renew '+(expiry.canRenew?'':'disabled')+'>↻ បន្តសុពលភាព · បន្ត ៧ ថ្ងៃ</button>'+(expiry.canRenew?'':'<small>មិនអាចបន្តសុពលភាពបានទេ ព្រោះផលិតផលលើសរយៈពេល ១៤ ថ្ងៃ ឬមិនស្ថិតក្នុងស្ថានភាព Active។</small>')+'</div></section>';})():'')+
     '<section class="admin-aurora-form-section"><h3>លក្ខណៈបច្ចេកទេស</h3><div class="admin-aurora-form-grid">'+
     '<label>CPU<input class="field" name="cpu_model" value="'+esc(specs.cpu_model||specs.processor||'')+'"></label><label>RAM<input class="field" name="ram_type_capacity" value="'+esc(specs.ram_type_capacity||specs.ram||'')+'"></label>'+
@@ -8797,7 +8799,7 @@ function openAdminAuroraProductEditor(productId) {
     button.disabled=true;button.textContent='កំពុងរក្សាទុក...';
     try{
       if(get('original_price')&&Number(get('original_price'))>0&&!(Number(get('original_price'))>Number(get('price')))){toast('តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។','error');button.disabled=false;button.textContent='រក្សាទុកផលិតផល';return;}
-      const payload={original_price:get('original_price')===''?null:Number(get('original_price')),title:get('title'),price:Number(get('price')),stock:Number(get('stock')),stock_quantity:stockQuantityPayload(get('stock_quantity')),category:get('category'),description:get('description')};
+      const payload={original_price:get('original_price')===''?null:Number(get('original_price')),title:get('title'),price:Number(get('price')),stock:Number(get('stock')),stock_quantity:stockQuantityPayload(get('stock_quantity')),category:get('category'),description:composeProductDescription(productDescriptionParts(p).short,get('description'))};
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(key=>{const value=get(key);if(value)next[key]=value;else delete next[key];});
       await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:get('subcategory')||'other',detail_type:get('detail_type')||'Laptop',specifications:next})});
@@ -11551,8 +11553,8 @@ function bindEvents() {
       title: $('productTitle').value.trim(), price: Number($('productPrice').value),
       original_price: $('productOriginalPrice')?.value === '' ? null : Number($('productOriginalPrice')?.value),
       category: $('productCategory').value, location: $('productLocation').value,
-      condition: $('productCondition').value, short_description: shortDesc,
-      description: shortDesc + PRODUCT_DESC_SEPARATOR + fullDesc,
+      condition: $('productCondition').value, short_description: stripProductDescMarkers(shortDesc),
+      description: composeProductDescription(shortDesc, fullDesc),
       stock: Number($('productStock')?.value ?? 1), stock_quantity: stockQuantityPayload($('productStockQuantity')?.value),
       tags: (state.productFormTags || []).slice(0, PRODUCT_TAG_LIMIT),
       youtube_video_url: $('productYoutubeVideoUrl').value.trim()
@@ -12119,6 +12121,11 @@ function bindEvents() {
       else {
         payload.title = values.get('title') || '';
         payload.description = values.get('description') || '';
+        if (type === 'product') {
+          // Keep the short caption; the textarea only holds the full description.
+          const original = (state.myPosts || []).find(post => post.type === 'product' && String(post.id) === String(id));
+          payload.description = composeProductDescription(original ? productDescriptionParts(original).short : '', payload.description);
+        }
         payload.location = values.get('location') || '';
         if (type === 'job') {
           payload.salary_min = values.get('salary_min');
