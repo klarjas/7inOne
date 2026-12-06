@@ -1336,6 +1336,15 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  // Admin: buyer safety tips
+  "សូមសរសេរយ៉ាងហោចណាស់ ១ បន្ទាត់។": { en: "Please write at least 1 line.", 'zh-CN': "请至少填写 1 行。" },
+  "អាចដាក់បានអតិបរមា ៨ បន្ទាត់។": { en: "You can add up to 8 lines.", 'zh-CN': "最多可填写 8 行。" },
+  "បានរក្សាទុកការណែនាំសុវត្ថិភាព។": { en: "Safety tips saved.", 'zh-CN': "安全提示已保存。" },
+  "បានប្រើអត្ថបទដើមវិញ។": { en: "Default text restored.", 'zh-CN': "已恢复默认文字。" },
+  "មិនអាចរក្សាទុកការណែនាំសុវត្ថិភាពបានទេ។": { en: "Could not save the safety tips.", 'zh-CN': "无法保存安全提示。" },
+  "ការណែនាំនីមួយៗ ១ បន្ទាត់ (អតិបរមា ៨) · បង្ហាញលើទំព័រផលិតផលទាំងអស់": { en: "One tip per line (up to 8) · shown on every product page", 'zh-CN': "每行一条提示（最多 8 条）· 显示在所有商品页面" },
+  "ប្រើអត្ថបទដើម": { en: "Use default text", 'zh-CN': "使用默认文字" },
+  "រក្សាទុកការណែនាំ": { en: "Save tips", 'zh-CN': "保存提示" },
   "វាយលេខកូដបន្ត ឧ. 34U ឬ 500H (មិនដឹងកូដ ទុកដូច្នេះក៏បាន)": { en: "Type the rest of the code, e.g. 34U or 500H (or leave it if you don't know)", 'zh-CN': "继续输入型号代码，例如 34U 或 500H（不知道可留空）" },
   // Product spec labels (form + product page)
   "Battery (Wh)": { en: "Battery (Wh)", 'zh-CN': "电池 (Wh)" },
@@ -2734,62 +2743,6 @@ function supplierCaptionSpecs(product = {}) {
   return parsed;
 }
 
-function renderProductUpgradePanel(product = {}) {
-  // Upgrade information is displayed only when explicitly supplied in structured data.
-  // Never infer RAM slots, maximum capacity, soldered memory, or replaceability from a product name.
-  const sources = [
-    product.listing_details?.specifications,
-    product.specifications,
-    product.listing_details?.upgradeability,
-    product.upgradeability
-  ].filter(source => source && typeof source === 'object' && !Array.isArray(source));
-  const values = new Map();
-  const aliases = {
-    ramtype:'ram_type', memorytype:'ram_type', ddrtype:'ram_type',
-    ramonboard:'ram_onboard', onboardram:'ram_onboard', solderedram:'ram_onboard',
-    ramslots:'ram_slots', memoryslots:'ram_slots',
-    ramslotsused:'ram_slots_used', ramslotsfree:'ram_slots_free', freeramslots:'ram_slots_free',
-    maxram:'ram_max', maximumram:'ram_max', maxmemory:'ram_max', maximummemory:'ram_max',
-    ramupgrade:'ram_upgrade', memoryupgrade:'ram_upgrade',
-    m2slots:'ssd_slots', m2slotcount:'ssd_slots', storageslots:'ssd_slots', ssdslots:'ssd_slots',
-    freem2slots:'ssd_slots_free', storageslotsfree:'ssd_slots_free', ssdslotsfree:'ssd_slots_free',
-    storageupgrade:'ssd_upgrade', ssdupgrade:'ssd_upgrade', maxstorage:'ssd_max',
-    pcieversion:'pcie_version', satabay:'sata_bay',
-    cpuupgrade:'cpu_upgrade', cpusocket:'cpu_socket',
-    gpuupgrade:'gpu_upgrade', gputype:'gpu_type',
-    wificard:'wifi_card', wifiupgrade:'wifi_upgrade',
-    batteryreplaceable:'battery_replaceable', batteryupgrade:'battery_replaceable',
-    coolingsystem:'cooling', coolingupgrade:'cooling_upgrade', fancount:'fan_count',
-    ports:'ports', expansionports:'ports'
-  };
-  const clean = key => String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  for (const source of sources) {
-    for (const [key, value] of Object.entries(source)) {
-      const canonical = aliases[clean(key)];
-      if (canonical && value != null && String(value).trim()) values.set(canonical, String(value).trim());
-    }
-  }
-  const groups = [
-    { key:'ram', title:'RAM Upgrade', icon:'package', fields:[['ram_type','ប្រភេទ RAM'],['ram_onboard','RAM ជាប់ Board'],['ram_slots','ចំនួន RAM Slot'],['ram_slots_used','Slot កំពុងប្រើ'],['ram_slots_free','Slot ទំនេរ'],['ram_max','RAM អតិបរមា'],['ram_upgrade','លទ្ធភាព Upgrade']] },
-    { key:'ssd', title:'SSD / Storage Upgrade', icon:'hard-drive', fields:[['ssd_slots','ចំនួន M.2 Slot'],['ssd_slots_free','Slot ទំនេរ'],['pcie_version','PCIe Version'],['sata_bay','SATA Bay'],['ssd_max','Storage អតិបរមា'],['ssd_upgrade','លទ្ធភាព Upgrade']] },
-    { key:'cpu', title:'CPU Upgrade', icon:'cpu', fields:[['cpu_socket','CPU Socket'],['cpu_upgrade','លទ្ធភាព Upgrade']] },
-    { key:'gpu', title:'GPU / Graphics', icon:'monitor', fields:[['gpu_type','ប្រភេទ GPU'],['gpu_upgrade','លទ្ធភាព Upgrade']] },
-    { key:'wireless', title:'Wi-Fi Card', icon:'wifi', fields:[['wifi_card','Wi-Fi Card'],['wifi_upgrade','លទ្ធភាពប្តូរ']] },
-    { key:'battery', title:'Battery', icon:'battery-charging', fields:[['battery_replaceable','អាចប្តូរថ្មបានឬទេ']] },
-    { key:'cooling', title:'Cooling System', icon:'fan', fields:[['cooling','ប្រព័ន្ធ Cooling'],['fan_count','ចំនួន Fan'],['cooling_upgrade','ការថែទាំ / Upgrade']] },
-    { key:'ports', title:'Ports & Expansion', icon:'plug', fields:[['ports','រន្ធភ្ជាប់ / Expansion']] }
-  ];
-  const cards = groups.map(group => {
-    const present = group.fields.filter(([key]) => values.has(key));
-    if (!present.length) return '';
-    const explicitStatus = values.get(group.key === 'ram' ? 'ram_upgrade' : group.key === 'ssd' ? 'ssd_upgrade' : group.key === 'cpu' ? 'cpu_upgrade' : group.key === 'gpu' ? 'gpu_upgrade' : group.key === 'wireless' ? 'wifi_upgrade' : group.key === 'battery' ? 'battery_replaceable' : group.key === 'cooling' ? 'cooling_upgrade' : '');
-    const status = explicitStatus ? `<span class="upgrade-status">${esc(explicitStatus)}</span>` : '';
-    return `<article class="upgrade-detail-card"><header><span class="upgrade-detail-icon">${ic(group.icon,17)}</span><b>${esc(group.title)}</b>${status}</header><dl>${present.map(([key,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(values.get(key))}</dd></div>`).join('')}</dl></article>`;
-  }).filter(Boolean).join('');
-  // The "no verified upgrade data" notice only makes sense for computers; hide the panel on motorbikes, houses, clothes, etc.
-  if (!cards && String(product.category || '').toLowerCase() !== 'computers') return '';
-  return `<aside class="product-upgrade-panel"><div class="product-upgrade-heading"><span>${ic('wrench',18)}</span><div><h3>លទ្ធភាព Upgrade និងពង្រីក</h3><p>ព័ត៌មានអំពីការបន្ថែម និងការប្តូរគ្រឿងបន្លាស់</p></div></div>${cards || '<div class="upgrade-data-empty"><b>មិនទាន់មានព័ត៌មាន Upgrade ដែលបានផ្ទៀងផ្ទាត់</b><p>ត្រូវការលេខម៉ូដែលពេញលេញ និងឯកសារបច្ចេកទេសរបស់ក្រុមហ៊ុន ដើម្បីបញ្ជាក់ RAM ជាប់ Board, Slot, SSD និងគ្រឿងបន្លាស់ដែលអាច Upgrade បាន។</p></div>'}<p class="upgrade-data-note">${ic('shield',13)} បង្ហាញតែព័ត៌មានដែលមានក្នុងទិន្នន័យបច្ចេកទេសដែលបានបញ្ជាក់ប៉ុណ្ណោះ។</p></aside>`;
-}
 
 function productDetailSpecEntries(product = {}) {
   // Technical specifications must come from explicit structured fields only.
@@ -2911,14 +2864,11 @@ function productGiftIcon(giftName = '') {
   return 'package';
 }
 
-/* Right side of the specifications card: free gifts first; the upgrade panel
-   only when it has real data (its 'no data yet' notice gives way to gifts). */
+/* Right side of the specifications card: free gifts only. */
 function renderProductSpecSidePanel(product = {}, gifts = []) {
+  // Only free gifts here; the "Upgrade & Expandability" panel was removed from the product page.
   const giftCard = renderProductGiftCard(gifts);
-  if (!giftCard) return renderProductUpgradePanel(product);
-  const upgrade = renderProductUpgradePanel(product);
-  const upgradeHasData = upgrade && !upgrade.includes('upgrade-data-empty');
-  return `<aside class="product-spec-side">${giftCard}${upgradeHasData ? upgrade : ''}</aside>`;
+  return giftCard ? `<aside class="product-spec-side">${giftCard}</aside>` : '';
 }
 function renderProductGiftCard(gifts = []) {
   if (!Array.isArray(gifts) || !gifts.length) return '';
@@ -4950,6 +4900,17 @@ function renderDetailMapSection(item) {
   const embedUrl = extractGoogleMapEmbedUrl(rawUrl, location || 'Cambodia');
   return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}<div class="detail-map-frame">${embedUrl ? `<iframe src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}<button type="button" class="detail-map-open" data-detail-action="map" data-map-url="${esc(rawUrl)}">បង្ហាញទីតាំងនៅលើផែនទី</button></div></section>`;
 }
+// Product-page safety tips: Admin can change them (Admin › ការណែនាំសុវត្ថិភាពអ្នកទិញ); these are the defaults.
+const DEFAULT_BUYER_SAFETY_TIPS = [
+  'ហាងបានផ្ទៀងផ្ទាត់ មានសុវត្ថិភាពនិងធានាត្រឹមត្រូវ',
+  'ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់',
+  'មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់',
+  'បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ'
+];
+function buyerSafetyTips() {
+  const tips = (state.siteBranding?.buyerSafetyTips || []).map(tip => String(tip || '').trim()).filter(Boolean);
+  return tips.length ? tips : DEFAULT_BUYER_SAFETY_TIPS;
+}
 function renderProductDetailLocation(item, { productSafety = false } = {}) {
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const rawUrl = specs.google_map_url || item.google_map_url || '';
@@ -4964,17 +4925,13 @@ function renderProductDetailLocation(item, { productSafety = false } = {}) {
       </div>
       <div class="detail-map-frame">
         ${embedUrl ? `<iframe src="${esc(embedUrl)}" title="ផែនទីទីតាំងផលិតផល" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}
-        ${embedUrl && rawUrl ? `<button type="button" class="detail-map-open" data-detail-action="map" data-map-url="${esc(rawUrl)}">មើលផែនទី</button>` : ''}
       </div>
     </div>
     <aside class="buyer-safety-card" aria-label="ការណែនាំសុវត្ថិភាពអ្នកទិញ">
       <h3>${ic('shield',17)} ការណែនាំសុវត្ថិភាពអ្នកទិញ</h3>
       <ul>
-        ${productSafety ? `
-          <li><span class="buyer-safety-icon">${ic('shield-check',17)}</span><span>ហាងបានផ្ទៀងផ្ទាត់ មានសុវត្ថិភាពនិងធានាត្រឹមត្រូវ</span></li>
-          <li><span class="buyer-safety-icon">${ic('image',17)}</span><span>ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់</span></li>
-          <li><span class="buyer-safety-icon">${ic('info',17)}</span><span>មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់</span></li>
-          <li><span class="buyer-safety-icon">${ic('flag',17)}</span><span>បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ</span></li>
+        ${productSafety ? buyerSafetyTips().map(tip => `
+          <li><span class="buyer-safety-icon">${ic('checkcircle',17)}</span><span>${esc(tip)}</span></li>`).join('') + `
         ` : `
           <li>${ic('checkcircle',14)} <span>ពិនិត្យទំនិញដោយផ្ទាល់ មុនពេលទូទាត់ប្រាក់</span></li>
           <li>${ic('checkcircle',14)} <span>ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់</span></li>
@@ -9099,6 +9056,7 @@ async function renderAdmin() {
   $('heroSubtitleInput').value = b.heroSubtitle || '';
   $('maintenanceToggle').checked = state.maintenanceMode;
   $('maintenanceMessageInput').value = state.maintenanceMessage;
+  if ($('buyerSafetyTipsInput')) $('buyerSafetyTipsInput').value = buyerSafetyTips().join('\n');
   loadAdminImageWatermark();
 
   const managedPanel = $('adminManagedShopPanel');
@@ -12202,6 +12160,25 @@ function bindEvents() {
   $('sellerOrders')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-order-status]'); if (!b) return; try { await api('/api/vendor/orders/' + encodeURIComponent(b.dataset.orderId), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.orderStatus }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពការបញ្ជាទិញ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពការបញ្ជាទិញបានទេ។', 'error'); } });
   $('sellerShopProfileForm')?.addEventListener('submit', async (e) => { e.preventDefault(); const form = new FormData(); form.append('store_name', $('sellerShopName')?.value.trim() || ''); form.append('store_location', $('sellerShopLocation')?.value.trim() || ''); form.append('description', $('sellerShopDescription')?.value.trim() || ''); const logo = $('sellerShopLogo')?.files?.[0], cover = $('sellerShopCover')?.files?.[0]; if (logo) form.append('logo', logo); if (cover) form.append('cover', cover); try { await api('/api/vendor/profile', { method: 'PATCH', body: form }); await refreshSession(); await renderSeller(); toast('បានរក្សាទុកព័ត៌មានហាង។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); } });
   $('maintenanceAdminLogin')?.addEventListener('click', (event) => { event.preventDefault(); openAuth(); });
+  const saveBuyerSafetyTips = async (tips, message) => {
+    const button = $('saveBuyerSafetyTips');
+    if (button) button.disabled = true;
+    try {
+      const res = await api('/api/admin/buyer-safety-tips', { method: 'PUT', body: JSON.stringify({ tips }) });
+      state.siteBranding = { ...state.siteBranding, buyerSafetyTips: res.data?.tips || [], buyerSafetyTipsCustom: Boolean(res.data?.custom) };
+      if ($('buyerSafetyTipsInput')) $('buyerSafetyTipsInput').value = buyerSafetyTips().join('\n');
+      if (state.currentProduct && document.querySelector('#view-product.active')) renderProductDetail();
+      toast(message);
+    } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកការណែនាំសុវត្ថិភាពបានទេ។', 'error'); }
+    finally { if (button) button.disabled = false; }
+  };
+  $('saveBuyerSafetyTips')?.addEventListener('click', () => {
+    const tips = String($('buyerSafetyTipsInput')?.value || '').split('\n').map(line => line.trim()).filter(Boolean);
+    if (!tips.length) { toast('សូមសរសេរយ៉ាងហោចណាស់ ១ បន្ទាត់។', 'error'); return; }
+    if (tips.length > 8) { toast('អាចដាក់បានអតិបរមា ៨ បន្ទាត់។', 'error'); return; }
+    void saveBuyerSafetyTips(tips, 'បានរក្សាទុកការណែនាំសុវត្ថិភាព។');
+  });
+  $('resetBuyerSafetyTips')?.addEventListener('click', () => void saveBuyerSafetyTips([], 'បានប្រើអត្ថបទដើមវិញ។'));
   $('saveMaintenanceSettings')?.addEventListener('click', async () => { try { const payload = { maintenanceMode: Boolean($('maintenanceToggle')?.checked), maintenanceMessage: $('maintenanceMessageInput')?.value || '' }; const res = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(payload) }); state.maintenanceMode = payload.maintenanceMode; state.maintenanceMessage = payload.maintenanceMessage; applyMaintenanceUI(); if ($('maintenanceStatusHint')) $('maintenanceStatusHint').textContent = state.maintenanceMode ? 'ស្ថានភាពបច្ចុប្បន្ន៖ការថែទាំ' : 'ស្ថានភាពបច្ចុប្បន្ន៖ កំពុងដំណើរការ'; toast(res.message || 'បានរក្សាទុកការកំណត់ការថែទាំ។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកការកំណត់ការថែទាំបានទេ។', 'error'); } });
   $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); applySiteBranding(res.data || {}); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និងបដាជោគជ័យ'; toast('បានរក្សាទុក Brand ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
   $('telegramDiagnosticsBtn')?.addEventListener('click', async () => {
