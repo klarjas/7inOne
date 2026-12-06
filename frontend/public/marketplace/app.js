@@ -4998,9 +4998,9 @@ function listingSaveButtonAttrs(item) {
   const saved = isItemSaved(item.listing_type, item.id);
   return `data-detail-action="save" data-save-type="${esc(item.listing_type)}" data-save-id="${esc(item.id)}" aria-pressed="${saved}" class="${saved ? 'is-saved saved' : ''}"`;
 }
-function detailBottomActions(item) {
+function detailBottomActions(item, { save = true } = {}) {
   const saved = isItemSaved(item.listing_type, item.id);
-  return `<div class="detail-bottom-actions"><button type="button" ${listingSaveButtonAttrs(item)}>${ic('heart',16)} <span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>`;
+  return `<div class="detail-bottom-actions${save ? '' : ' no-save'}">${save ? `<button type="button" ${listingSaveButtonAttrs(item)}>${ic('heart',16)} <span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : ''}<button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>`;
 }
 
 // Modern job detail: header card (logo, title, company, salary, location, actions),
@@ -5551,6 +5551,7 @@ function renderProductDetail(options = {}) {
             ${contactOnly ? `
             <button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="product-chat-primary ')}>${ic('heart', 18)} ${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</button>` : `<button type="button" class="product-buy-primary" data-product-action="buy">${ic('bag', 18)} ទិញឥឡូវនេះ</button>
             <button type="button" class="product-chat-primary product-cart-primary" data-product-action="cart">${ic('cart', 18)} បញ្ចូលកន្ត្រក</button>
+            <button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="product-save-icon ')} aria-label="${isItemSaved('product', p.id) ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក'}" title="${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 20)}</button>
             `}
           </div>
           ${detailContent.promotions.length ? `<div class="product-short-caption-offers" aria-label="ប្រូម៉ូសិន">
@@ -5599,7 +5600,7 @@ function renderProductDetail(options = {}) {
             <p>${detailContent.warranty.map(esc).join(' · ')}</p>
           </section>` : ''}
           ${renderProductDetailLocation(p, { productSafety: true })}
-          ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>` : detailBottomActions({...p,listing_type:'product'})}
+          ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>` : detailBottomActions({...p,listing_type:'product'}, { save: false })}
         </article>
       </div>
     </section>
@@ -5613,7 +5614,7 @@ function renderProductDetail(options = {}) {
 
     <div class="product-mobile-actions">
       <button type="button" data-product-action="chat">${ic('chat', 16)}<span>ឆាត</span></button>
-      ${contactOnly ? `<button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="listing-mobile-save ')}>${ic('heart', 16)}<span>${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : `<button type="button" class="product-mobile-cart" data-product-action="cart">${ic('cart', 16)}<span>បញ្ចូលកន្ត្រក</span></button><button type="button" class="brand-gradient product-mobile-buy" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>`}
+      ${contactOnly ? `<button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="listing-mobile-save ')}>${ic('heart', 16)}<span>${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : `<button type="button" class="product-mobile-cart" data-product-action="cart">${ic('cart', 16)}<span>បញ្ចូលកន្ត្រក</span></button><button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'}).replace('class="', 'class="product-mobile-save ')} aria-label="${isItemSaved('product', p.id) ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក'}" title="${isItemSaved('product', p.id) ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button><button type="button" class="brand-gradient product-mobile-buy" data-product-action="buy">${ic('bag', 16)}<span>ទិញឥឡូវនេះ</span></button>`}
     </div>
   </div>`, options);
 
@@ -6336,8 +6337,9 @@ function syncProductSaveButtons(productId, isSaved) {
   queueMicrotask(updateSavedCount);
   const id = String(productId || '');
   const currentDetailId = String(state.currentProduct?.id || '');
-  document.querySelectorAll('[data-action="save"][data-id], [data-product-action="save"]').forEach(node => {
-    const nodeId = String(node.dataset.id || (node.hasAttribute('data-product-action') ? currentDetailId : ''));
+  // Product-page hearts use data-save-type="product" / data-save-id, so include them too.
+  document.querySelectorAll('[data-action="save"][data-id], [data-product-action="save"], [data-save-type="product"][data-save-id]').forEach(node => {
+    const nodeId = String(node.dataset.id || node.dataset.saveId || (node.hasAttribute('data-product-action') ? currentDetailId : ''));
     if (nodeId !== id) return;
     node.classList.toggle('is-saved', Boolean(isSaved));
     node.classList.toggle('saved', Boolean(isSaved));
