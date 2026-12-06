@@ -2236,8 +2236,15 @@ function showView(name, options = {}) {
   if (name === 'home') {
     // A job-category page can be left open underneath a detail route.
     // Clear that stale state whenever Home is shown, not only on Category -> Home.
-    if (leavingCategoryPage || state.jobsPage) {
+    // Also when a category filter is still set after a Category -> Product -> Home trip:
+    // restoreCategoryLayoutToHome() below only resets the state, it does not reload the product list.
+    const homeFilterDirty = leavingCategoryPage || state.jobsPage
+      || state.activeCategory !== 'all' || state.activeSubcategory !== 'all' || state.activeListingType !== 'all'
+      || state.categoryUnsortedOnly || state.activeDetailType !== 'all'
+      || state.specPriceMin || state.specPriceMax || Object.keys(state.activeSpecFilters || {}).length > 0;
+    if (homeFilterDirty) {
       state.jobsPage = null;
+      state.categoryUnsortedOnly = false;
       $('view-category')?.classList.remove('is-jobs-page', 'is-subcategory-page');
       setListingType('all');
     }
