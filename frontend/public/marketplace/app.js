@@ -144,7 +144,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំណត់ទំហំដើម": { 'zh-CN': "恢复原始大小", en: "Reset zoom" },
   "កំណត់រូបរាង និងទីតាំង Watermark សម្រាប់រូបភាពទាញយក": { 'zh-CN': "设置下载图片水印的样式和位置", en: "Configure the watermark style and position for downloaded images" },
 
-  "កំណត់ Watermark សម្រាប់រូបភាពដែលអ្នកប្រើទាញយក": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set the watermark for images users download" },
+  "កំណត់ Watermark សម្រាប់រូបភាពដែលអ្នកប្រើទាញយក": { 'zh-CN': "设置用户下载图片的水印", en: "Set the watermark for images users download" },
   "បើក Watermark": { 'zh-CN': "启用水印", en: "Enable watermark" },
   "អក្សរ Watermark": { 'zh-CN': "水印文字", en: "Watermark text" },
   "ទំហំអក្សរ (គោល 1440px)": { 'zh-CN': "文字大小（以短边 1440px 为基准）", en: "Font size (1440px reference)" },
