@@ -12814,3 +12814,28 @@ html[data-theme="dark"] body #productSpecificationFields .spec-menu .spec-option
   html body #productSpecificationFields .spec-menu{max-height:320px}
   html body #productSpecificationFields .spec-option-heading{font-size:12px;padding:8px 12px 4px}
 }
+
+/* Two-step spec dropdown: family list → items (with a back row). Typing shows grouped search results. */
+html body #productSpecificationFields .spec-family-list{display:flex;flex-direction:column}
+html body #productSpecificationFields .spec-family-list[hidden]{display:none}
+html body #productSpecificationFields :is(.spec-family,.spec-option-back){display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:36px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--theme-text);font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+html body #productSpecificationFields .spec-family > span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #productSpecificationFields .spec-family > small{color:var(--theme-muted);font-size:11px;font-weight:500}
+html body #productSpecificationFields .spec-family > svg{flex:0 0 auto;color:var(--theme-muted)}
+html body #productSpecificationFields .spec-family.is-selected{color:var(--theme-accent);font-weight:600}
+html body #productSpecificationFields :is(.spec-family,.spec-option-back):hover{color:var(--theme-accent)}
+html body #productSpecificationFields :is(.spec-family,.spec-option-back).is-highlighted{background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #productSpecificationFields :is(.spec-family,.spec-option-back):active{background:var(--theme-accent-soft)}
+html body #productSpecificationFields .spec-option-back{position:sticky;top:-4px;z-index:2;margin-bottom:2px;border-bottom:1px solid var(--theme-border);border-radius:8px 8px 0 0;background:var(--theme-surface);color:var(--theme-muted);font-weight:600}
+html[data-theme="dark"] body #productSpecificationFields .spec-option-back{background:var(--theme-surface-raised)}
+html body #productSpecificationFields .spec-option-back > span{color:var(--theme-heading)}
+/* Back row only while drilled in; small headings only in search results. */
+html body #productSpecificationFields .spec-menu:not(.is-drill) .spec-option-back{display:none}
+html body #productSpecificationFields .spec-menu:not(.is-search) .spec-option-heading{display:none}
+html body #productSpecificationFields .spec-menu.is-drill .spec-option-group + .spec-option-group{margin-top:0;padding-top:0;border-top:0}
+@media (max-width:640px){
+  html body #productSpecificationFields :is(.spec-family,.spec-option-back){min-height:44px;padding:10px 12px;font-size:14px}
+}
+html body #productSpecificationFields .spec-option > .spec-option-short{display:none}
+html body #productSpecificationFields .spec-menu.is-drill .spec-option:has(> .spec-option-short) > .spec-option-full{display:none}
+html body #productSpecificationFields .spec-menu.is-drill .spec-option > .spec-option-short{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

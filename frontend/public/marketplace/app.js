@@ -7568,12 +7568,25 @@ function specPresetValues(label, category) {
 }
 function specOptionsHtml(values) {
   if (!values.length) return '';
-  const option = value => '<button type="button" class="spec-option" role="option" tabindex="-1" aria-selected="false" data-spec-option="' + esc(value) + '"><span>' + esc(value) + '</span>' + ic('check', 15) + '</button>';
-  // Long lists come in groups (e.g. "Intel Core i7"), each with a small heading.
-  return '<div class="spec-menu" role="listbox" hidden>' + values.map(entry => entry && typeof entry === 'object'
-    ? '<div class="spec-option-group" role="group" aria-label="' + esc(entry.group) + '"><div class="spec-option-heading" aria-hidden="true">' + esc(entry.group) + '</div>' + entry.items.map(option).join('') + '</div>'
-    : option(entry)
-  ).join('') + '</div>';
+  // Inside a family the repeated family name is dropped ("Intel Core i9 14th Gen" → "14th Gen"); search shows the full name.
+  const option = (value, family = '') => {
+    const short = family && value.startsWith(family + ' ') ? value.slice(family.length + 1) : '';
+    return '<button type="button" class="spec-option" role="option" tabindex="-1" aria-selected="false" data-spec-option="' + esc(value) + '"><span class="spec-option-full">' + esc(value) + '</span>' + (short ? '<span class="spec-option-short">' + esc(short) + '</span>' : '') + ic('check', 15) + '</button>';
+  };
+  const groups = values.filter(entry => entry && typeof entry === 'object');
+  if (!groups.length) return '<div class="spec-menu" role="listbox" hidden>' + values.map(value => option(value)).join('') + '</div>';
+  // Long lists are two steps: pick the family (e.g. "Intel Core i9"), then its item (e.g. "14th Gen").
+  // Typing skips the steps and searches every item.
+  return '<div class="spec-menu is-grouped" role="listbox" hidden>' +
+    '<div class="spec-family-list">' + groups.map((entry, index) =>
+      '<button type="button" class="spec-family" role="option" tabindex="-1" data-spec-family="' + index + '"><span>' + esc(entry.group) + '</span><small>' + entry.items.length + '</small>' + ic('chevronRight', 15) + '</button>'
+    ).join('') + '</div>' +
+    groups.map((entry, index) =>
+      '<div class="spec-option-group" role="group" aria-label="' + esc(entry.group) + '" data-spec-group="' + index + '" hidden>' +
+        '<button type="button" class="spec-option-back" tabindex="-1" data-spec-back aria-label="ត្រឡប់ក្រោយ">' + ic('chevronLeft', 15) + '<span>' + esc(entry.group) + '</span></button>' +
+        '<div class="spec-option-heading" aria-hidden="true">' + esc(entry.group) + '</div>' + entry.items.map(value => option(value, entry.group)).join('') +
+      '</div>'
+    ).join('') + '</div>';
 }
 // Every typed word must start a word of the option (so "i7 12" finds "Intel Core i7 12th Gen"); dashes count as spaces.
 function specSearchText(value) { return String(value || '').toLowerCase().replace(/[-_/·]+/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -7587,6 +7600,26 @@ function closeSpecMenu(field) {
   field.querySelector('.spec-menu')?.setAttribute('hidden', '');
   field.querySelector('[data-listing-spec]')?.setAttribute('aria-expanded', 'false');
 }
+function specMenuItems(menu) {
+  return [...menu.querySelectorAll('.spec-family, .spec-option-back, [data-spec-option]')].filter(item => !item.hidden && !item.closest('[hidden]') && item.offsetParent !== null);
+}
+// Grouped menus: show the family list, or one family's items with a back row.
+function showSpecFamilies(menu) {
+  menu.classList.remove('is-search', 'is-drill');
+  menu.querySelector('.spec-family-list')?.removeAttribute('hidden');
+  menu.querySelectorAll('.spec-option-group').forEach(group => { group.hidden = true; });
+  menu.querySelectorAll('.spec-family').forEach(family => family.classList.remove('is-highlighted'));
+  menu.scrollTop = 0;
+}
+function showSpecGroup(menu, index) {
+  menu.classList.remove('is-search');
+  menu.classList.add('is-drill');
+  menu.querySelector('.spec-family-list')?.setAttribute('hidden', '');
+  menu.querySelectorAll('.spec-option-group').forEach(group => { group.hidden = group.dataset.specGroup !== String(index); });
+  menu.querySelectorAll('[data-spec-option]').forEach(option => { option.hidden = false; option.classList.remove('is-highlighted'); });
+  menu.scrollTop = 0;
+  menu.querySelector('.spec-option-group:not([hidden]) .spec-option.is-selected')?.scrollIntoView({ block: 'nearest' });
+}
 function openSpecMenu(field, { filter = false } = {}) {
   const menu = field?.querySelector('.spec-menu');
   const input = field?.querySelector('[data-listing-spec]');
@@ -7594,6 +7627,7 @@ function openSpecMenu(field, { filter = false } = {}) {
   closeSpecMenus(field);
   const words = filter ? specSearchText(input.value).split(' ').filter(Boolean) : [];
   const current = input.value.trim().toLowerCase();
+  const grouped = menu.classList.contains('is-grouped');
   let shown = 0;
   menu.querySelectorAll('[data-spec-option]').forEach(option => {
     const value = option.dataset.specOption.toLowerCase();
@@ -7607,12 +7641,27 @@ function openSpecMenu(field, { filter = false } = {}) {
     option.setAttribute('aria-selected', String(selected));
     if (match) shown += 1;
   });
-  menu.querySelectorAll('.spec-option-group').forEach(group => { group.hidden = !group.querySelector('[data-spec-option]:not([hidden])'); });
+  if (grouped) {
+    menu.querySelectorAll('.spec-family').forEach(family => {
+      family.classList.toggle('is-selected', Boolean(menu.querySelector('.spec-option-group[data-spec-group="' + family.dataset.specFamily + '"] .spec-option.is-selected')));
+    });
+    if (words.length) {
+      menu.classList.add('is-search');
+      menu.classList.remove('is-drill');
+      menu.querySelector('.spec-family-list')?.setAttribute('hidden', '');
+      menu.querySelectorAll('.spec-option-group').forEach(group => { group.hidden = !group.querySelector('[data-spec-option]:not([hidden])'); });
+    } else {
+      // Re-opening with a chosen value goes straight to its family; otherwise start at the family list.
+      const selectedGroup = menu.querySelector('.spec-option.is-selected')?.closest('.spec-option-group')?.dataset.specGroup;
+      if (selectedGroup != null) showSpecGroup(menu, selectedGroup); else showSpecFamilies(menu);
+      shown = 1;
+    }
+  }
   if (!shown) { closeSpecMenus(); return; }
   field.classList.add('is-open');
   menu.removeAttribute('hidden');
   input.setAttribute('aria-expanded', 'true');
-  menu.querySelector('.spec-option.is-selected:not([hidden])')?.scrollIntoView({ block: 'nearest' });
+  if (!grouped) menu.querySelector('.spec-option.is-selected:not([hidden])')?.scrollIntoView({ block: 'nearest' });
   // Bring the whole list on screen when it opens below the fold (mostly on phones).
   if (!filter) requestAnimationFrame(() => menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
@@ -7633,6 +7682,10 @@ function bindSpecMenus(container) {
   container.addEventListener('click', event => {
     const option = event.target.closest('[data-spec-option]');
     if (option) { chooseSpecOption(option); return; }
+    const family = event.target.closest('[data-spec-family]');
+    if (family) { showSpecGroup(family.closest('.spec-menu'), family.dataset.specFamily); return; }
+    const back = event.target.closest('[data-spec-back]');
+    if (back) { showSpecFamilies(back.closest('.spec-menu')); return; }
     const toggle = event.target.closest('[data-spec-toggle]');
     if (toggle) {
       event.preventDefault();
@@ -7654,19 +7707,26 @@ function bindSpecMenus(container) {
     const menu = field?.querySelector('.spec-menu');
     if (!menu) return;
     if (event.key === 'Escape' && field.classList.contains('is-open')) { event.preventDefault(); event.stopPropagation(); closeSpecMenus(); return; }
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
-    if (!field.classList.contains('is-open')) { if (event.key !== 'Enter') { event.preventDefault(); openSpecMenu(field); } return; }
-    const options = [...menu.querySelectorAll('[data-spec-option]:not([hidden])')];
-    const index = options.findIndex(option => option.classList.contains('is-highlighted'));
+    if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(event.key)) return;
+    if (!field.classList.contains('is-open')) { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); openSpecMenu(field); } return; }
+    const items = specMenuItems(menu);
+    const index = items.findIndex(item => item.classList.contains('is-highlighted'));
+    const current = items[index];
+    if (event.key === 'ArrowLeft' && menu.classList.contains('is-drill') && input.selectionStart === 0) { event.preventDefault(); showSpecFamilies(menu); return; }
+    if (event.key === 'ArrowRight' && current?.matches('.spec-family')) { event.preventDefault(); showSpecGroup(menu, current.dataset.specFamily); return; }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') return;
     if (event.key === 'Enter') {
-      if (index >= 0) { event.preventDefault(); chooseSpecOption(options[index]); }
-      else closeSpecMenus();
+      if (!current) { closeSpecMenus(); return; }
+      event.preventDefault();
+      if (current.matches('[data-spec-option]')) chooseSpecOption(current);
+      else if (current.matches('.spec-family')) showSpecGroup(menu, current.dataset.specFamily);
+      else if (current.matches('[data-spec-back]')) showSpecFamilies(menu);
       return;
     }
     event.preventDefault();
-    const next = event.key === 'ArrowDown' ? Math.min(options.length - 1, index + 1) : Math.max(0, index - 1);
-    options.forEach((option, i) => option.classList.toggle('is-highlighted', i === next));
-    options[next]?.scrollIntoView({ block: 'nearest' });
+    const next = event.key === 'ArrowDown' ? Math.min(items.length - 1, index + 1) : Math.max(0, index - 1);
+    items.forEach((item, i) => item.classList.toggle('is-highlighted', i === next));
+    items[next]?.scrollIntoView({ block: 'nearest' });
   });
   container.addEventListener('focusout', event => {
     const field = event.target.closest?.('.spec-field');
