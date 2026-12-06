@@ -5595,6 +5595,12 @@ function renderProductDetail(options = {}) {
     } else if (!state.productGalleryVideoActive && currentImage) {
       currentImage.src = images[state.productGalleryIndex].image_url;
     }
+    const downloadLink = stage?.querySelector('.product-gallery-download');
+    if (downloadLink) {
+      const nextDownloadUrl = state.productGalleryVideoActive ? '' : productImageDownloadUrl(images[state.productGalleryIndex]?.image_url);
+      if (nextDownloadUrl) { downloadLink.href = nextDownloadUrl; downloadLink.hidden = false; }
+      else downloadLink.hidden = true;
+    }
     if (state.productGalleryVideoActive) {
       const popupVendor = p.vendors || p.vendor || {};
       openListingVideoPopup(p.youtube_video_url, p.title, {
