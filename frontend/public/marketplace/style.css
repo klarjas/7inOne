@@ -9689,9 +9689,9 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx) {
   height: 18px;
   min-height: 18px;
   margin: 0;
-  border: 1.5px solid var(--theme-border, #718096);
+  border: 1.5px solid var(--theme-muted, #8995A5);
   border-radius: 50%;
-  background: transparent;
+  background-color: transparent;
   color: #fff;
   vertical-align: middle;
   cursor: pointer;
@@ -9708,9 +9708,15 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx)::after {
   transform: rotate(45deg) scale(.65);
   transition: opacity .16s ease, transform .16s ease;
 }
-input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):checked {
-  border-color: #258BE8;
-  background: #258BE8;
+html[data-theme="dark"] input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):checked {
+  border-color: #66C0F4;
+  background-color: #66C0F4;
+  color: #fff;
+  animation: marketplace-checkbox-splash .48s ease;
+}
+html[data-theme="colorful"] input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):checked {
+  border-color: #1677FF;
+  background-color: #1677FF;
   color: #fff;
   animation: marketplace-checkbox-splash .48s ease;
 }
@@ -9728,7 +9734,7 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx):disabled {
 }
 @keyframes marketplace-checkbox-splash {
   35% {
-    box-shadow: 0 -7px 0 -4px #258BE8, 7px 0 0 -4px #258BE8, 0 7px 0 -4px #258BE8, -7px 0 0 -4px #258BE8;
+    box-shadow: 0 -7px 0 -4px #1677FF, 7px 0 0 -4px #1677FF, 0 7px 0 -4px #1677FF, -7px 0 0 -4px #1677FF;
   }
   100% {
     box-shadow: 0 -15px 0 -7px transparent, 15px 0 0 -7px transparent, 0 15px 0 -7px transparent, -15px 0 0 -7px transparent;
