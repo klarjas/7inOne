@@ -4402,7 +4402,6 @@ function createDetailPageContext(type, id, options = {}, cachedItem = null) {
    route changes so the same card can be measured again when returning. */
 let productDetailTransition = null;
 let productDetailTransitionTimer = null;
-let productDetailTransitionPending = false;
 
 function captureProductDetailTransitionSource(sourceElement) {
   const card = sourceElement?.closest('.cd');
@@ -4440,10 +4439,9 @@ function clearProductDetailTransition() {
   productDetailTransitionTimer = null;
   resetProductDetailTransitionView();
   const previousSourceView = productDetailTransition?.sourceView;
-  previousSourceView?.classList.remove('is-product-transition-underlay', 'is-product-transition-returning');
+  previousSourceView?.classList.remove('is-product-transition-underlay', 'is-product-transition-returning', 'is-product-transition-settled');
   previousSourceView?.style.removeProperty('--product-transition-scroll-offset');
   productDetailTransition = null;
-  productDetailTransitionPending = false;
   document.body.classList.remove('product-transition-lock');
 }
 
@@ -4455,8 +4453,10 @@ function finishProductDetailOpen() {
     ['width', 'height', 'overflow', 'position', 'z-index', 'transform-origin', 'transform', 'border-radius', 'transition']
       .forEach(property => view.style.removeProperty(property));
   }
-  productDetailTransitionPending = false;
   document.body.classList.remove('product-transition-lock');
+  if (productDetailTransition?.canReturn) {
+    productDetailTransition.sourceView.classList.add('is-product-transition-settled');
+  }
   if (productDetailTransition?.sourceView?.id === 'view-product') productDetailTransition = null;
 }
 
@@ -4539,6 +4539,7 @@ function beginProductDetailBack(targetName, fromHistory = false) {
   view.style.transform = 'none';
   view.style.borderRadius = '0';
   view.classList.add('is-product-transition-active', 'is-product-transition-exiting');
+  source.sourceView.classList.remove('is-product-transition-settled');
   source.sourceView.classList.add('is-product-transition-returning');
   void view.offsetWidth;
 
@@ -4555,7 +4556,7 @@ function beginProductDetailBack(targetName, fromHistory = false) {
   productDetailTransitionTimer = setTimeout(() => {
     const destination = source.sourceView;
     resetProductDetailTransitionView();
-    destination.classList.remove('is-product-transition-underlay', 'is-product-transition-returning');
+    destination.classList.remove('is-product-transition-underlay', 'is-product-transition-returning', 'is-product-transition-settled');
     destination.style.removeProperty('--product-transition-scroll-offset');
     productDetailTransition = null;
     productDetailTransitionTimer = null;
@@ -4663,7 +4664,6 @@ async function openProduct(id, options = {}) {
     ? null : (options.transitionSource || captureProductDetailTransitionSource(options.sourceElement));
   clearProductDetailTransition();
   if (transitionSource && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    productDetailTransitionPending = true;
     document.body.classList.add('product-transition-lock');
   }
   const cachedItem = state.products.find(row => row.listing_type === 'product' && String(row.id) === productId) || null;
