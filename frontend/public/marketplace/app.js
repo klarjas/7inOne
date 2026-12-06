@@ -5582,8 +5582,8 @@ function renderProductDetail(options = {}) {
             <div class="product-spec-layout">
               <div class="product-spec-primary">
                 <h3>ព័ត៌មានបច្ចេកទេសសំខាន់ៗ</h3>
-                <div class="product-spec-list">
-                  ${productDetailSpecEntries(p).map(([key,value])=>`<p><strong>${esc(key)} :</strong> ${esc(value)}</p>`).join('') || '<p class="product-spec-empty">មិនទាន់មានទិន្នន័យបច្ចេកទេសដែលបានបញ្ជាក់ទេ។</p>'}
+                <div class="product-spec-list is-two-col">
+                  ${productDetailSpecEntries(p).map(([key,value])=>`<p class="product-spec-item"><strong>${esc(key)}</strong><span>${esc(value)}</span></p>`).join('') || '<p class="product-spec-empty">មិនទាន់មានទិន្នន័យបច្ចេកទេសដែលបានបញ្ជាក់ទេ។</p>'}
                 </div>
               </div>
               ${renderProductSpecSidePanel(p, detailContent.freeGifts)}
