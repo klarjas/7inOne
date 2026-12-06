@@ -12738,3 +12738,37 @@ html[data-theme] body #productLightbox .product-lightbox-count{border:0;backgrou
 html[data-theme] body #productLightbox .product-lightbox-zoom-controls{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);box-shadow:none}
 html[data-theme] body #productLightbox .product-lightbox-zoom-controls button{background:transparent;color:#fff}
 html[data-theme] body #productLightbox .product-lightbox-zoom-controls button:hover{color:var(--theme-accent)}
+
+
+/* Product detail loading skeleton: the bar sizes above target the old ".product-detail-skeleton" wrapper,
+   but the skeleton now renders ".product-detail-skeleton-page", so every bar collapsed to 0 height. */
+html body #view-product .product-detail-skeleton-page .sk-meta { width: 112px; height: 22px; border-radius: 999px; }
+html body #view-product .product-detail-skeleton-page .sk-meta.short { width: 82px; }
+html body #view-product .product-detail-skeleton-page .sk-title { width: 92%; height: 25px; }
+html body #view-product .product-detail-skeleton-page .sk-title.medium { width: 64%; height: 20px; }
+html body #view-product .product-detail-skeleton-page .sk-price { width: 138px; height: 30px; }
+html body #view-product .product-detail-skeleton-page .sk-stock { width: 108px; height: 25px; border-radius: 999px; }
+html body #view-product .product-detail-skeleton-page .sk-variant { width: 100%; height: 36px; border-radius: 999px; }
+html body #view-product .product-detail-skeleton-page .sk-summary { width: 94%; height: 12px; }
+html body #view-product .product-detail-skeleton-page .sk-summary.short { width: 61%; }
+html body #view-product .product-detail-skeleton-page .sk-action { height: 48px; border-radius: 12px; }
+html body #view-product .product-detail-skeleton-page .sk-action.secondary { opacity: .65; }
+html body #view-product .product-detail-skeleton-page .sk-avatar { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; }
+html body #view-product .product-detail-skeleton-page .sk-seller-copy { display: grid; flex: 1; gap: 8px; }
+html body #view-product .product-detail-skeleton-page .sk-line { width: 76%; height: 11px; }
+html body #view-product .product-detail-skeleton-page .sk-line.short { width: 42%; }
+html body #view-product .product-detail-skeleton-page .sk-store-button { width: 86px; height: 34px; border-radius: 10px; }
+html body #view-product .product-detail-skeleton-page .sk-section-title { width: 42%; height: 18px; margin-bottom: 4px; }
+html body #view-product .product-detail-skeleton-page .sk-spec-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+html body #view-product .product-detail-skeleton-page .sk-spec-grid > div { display: grid; gap: 8px; }
+html body #view-product .product-detail-skeleton-page .sk-paragraph { width: 100%; height: 11px; }
+html body #view-product .product-detail-skeleton-page .sk-paragraph.short { width: 68%; }
+html body #view-product .product-detail-skeleton-page .sk-review-layout { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; }
+html body #view-product .product-detail-skeleton-page .sk-rating { width: 100px; height: 88px; }
+html body #view-product .product-detail-skeleton-page .sk-review-lines { height: 88px; }
+html body #view-product .product-detail-skeleton-page .sk-related-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+html body #view-product .product-detail-skeleton-page .sk-related-grid > div { display: grid; gap: 10px; }
+html body #view-product .product-detail-skeleton-page .sk-related-image { width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; }
+@media (max-width: 560px) {
+  html body #view-product .product-detail-skeleton-page .sk-related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
