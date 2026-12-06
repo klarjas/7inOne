@@ -12511,7 +12511,11 @@ html body #view-product .product-detail-page:has(.product-primary-actions) .prod
   gap: 12px;
 }
 html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-identity > b {
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-actions {
   display: inline-flex;
@@ -12546,8 +12550,8 @@ html body #view-product .product-detail-page:has(.product-primary-actions) .prod
     gap: 8px;
   }
   html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-identity {
-    flex-wrap: wrap;
-    gap: 5px 10px;
+    flex-wrap: nowrap;
+    gap: 5px 8px;
   }
   html body #view-product .product-detail-page:has(.product-primary-actions) .product-seller-actions {
     gap: 10px;
