@@ -12342,3 +12342,5 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
 }
 html body #view-product .product-detail-page .product-detail-gallery .product-gallery-download:hover{color:var(--theme-accent)}
 html body #view-product .product-detail-page .product-detail-gallery .product-gallery-download:active{transform:scale(.94)}
+
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-download[hidden]{display:none}
