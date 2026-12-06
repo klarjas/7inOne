@@ -12301,6 +12301,7 @@ html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*:nth-chil
   html body .view.is-product-transition-underlay.is-product-transition-returning{
     transform:none;opacity:1;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1);
   }
+  html body .view.is-product-transition-underlay.is-product-transition-settled{opacity:0;transition:opacity .18s ease}
   html body #view-product.is-product-transition-active{
     animation:none;transform-origin:0 0;overflow:hidden;background:var(--theme-page);
     transition:transform .5s cubic-bezier(.32,.72,0,1),border-radius .5s cubic-bezier(.32,.72,0,1);
