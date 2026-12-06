@@ -12960,3 +12960,51 @@ html body .modern-select-option.is-placeholder{color:var(--theme-muted);font-wei
   html body #view-product .product-related-grid > :nth-child(n+6){display:none}
 }
 @media (min-width:761px) and (max-width:1099px){html body #view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Account › shop: one look for the shop everywhere (logo or first letter, same buttons, plain status text). */
+html body #view-profile .acc-avatar.is-shop-logo{display:grid;place-items:center;overflow:hidden;border-radius:18px;background:var(--theme-accent-soft)}
+html body #view-profile .acc-avatar.is-shop-logo img{width:100%;height:100%;object-fit:cover}
+html body #view-profile .acc-shop-initial{color:var(--theme-accent);font-size:28px;font-weight:700;line-height:1}
+html body #view-profile .acc-identity-actions .acc-btn,html body #view-profile .acc-shop-actions .acc-btn{min-height:40px;padding:0 16px;border:1px solid var(--theme-border);border-radius:12px;background:transparent;color:var(--theme-text);font-size:13px;font-weight:500;box-shadow:none}
+html body #view-profile .acc-identity-actions #profileApplyTop,html body #view-profile .acc-shop-actions .acc-btn-primary{border-color:var(--theme-accent);color:var(--theme-accent);font-weight:600}
+html body #view-profile :is(.acc-identity-actions,.acc-shop-actions) .acc-btn:hover{background:transparent;color:var(--theme-accent)}
+html body #view-profile :is(.acc-identity-actions,.acc-shop-actions) .acc-btn:active{background:var(--theme-accent-soft)}
+html body #view-profile #profileSellerBadge .account-role-chip{padding:0;border:0;background:transparent!important;font-size:12px;font-weight:500}
+html body #view-profile .acc-shop-card{display:flex;flex-direction:column;gap:16px}
+html body #view-profile .acc-shop-head{display:flex;align-items:center;gap:14px}
+html body #view-profile .acc-shop-logo{display:grid;place-items:center;flex:0 0 auto;width:56px;height:56px;overflow:hidden;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-accent-soft)}
+html body #view-profile .acc-shop-logo img{width:100%;height:100%;object-fit:cover}
+html body #view-profile .acc-shop-logo .acc-shop-initial{font-size:22px}
+html body #view-profile .acc-shop-id h3{margin:0;color:var(--theme-heading);font-size:16px;font-weight:600}
+html body #view-profile .acc-shop-status{display:flex;align-items:center;gap:5px;margin:4px 0 0;font-size:12px;font-weight:500}
+html body #view-profile .acc-shop-status em{color:var(--theme-muted);font-style:normal;font-weight:400}
+html body #view-profile .acc-shop-status.is-approved{color:var(--theme-success)}
+html body #view-profile .acc-shop-status.is-pending{color:var(--theme-warning,#b45309)}
+html body #view-profile .acc-shop-status.is-rejected{color:var(--theme-danger)}
+html body #view-profile .acc-shop-facts{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+html body #view-profile .acc-shop-facts li{display:flex;align-items:flex-start;gap:8px;color:var(--theme-text);font-size:13px;line-height:1.5}
+html body #view-profile .acc-shop-facts li svg{flex:0 0 auto;margin-top:2px;color:var(--theme-muted)}
+html body #view-profile .acc-shop-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--theme-border);border-bottom:1px solid var(--theme-border)}
+html body #view-profile .acc-shop-stat{display:flex;flex-direction:column;gap:2px;padding:12px 0}
+html body #view-profile .acc-shop-stat + .acc-shop-stat{padding-left:16px;border-left:1px solid var(--theme-border)}
+html body #view-profile .acc-shop-stat span{color:var(--theme-muted);font-size:12px}
+html body #view-profile .acc-shop-stat b{color:var(--theme-heading);font-size:17px;font-weight:600}
+html body #view-profile .acc-shop-stat b small{color:var(--theme-muted);font-size:12px;font-weight:400}
+html body #view-profile .acc-shop-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){
+  html body #view-profile .acc-shop-actions .acc-btn{flex:1 1 100%;justify-content:center;min-height:44px}
+  html body #view-profile .acc-identity-actions .acc-btn{min-height:44px}
+  html body #view-profile .acc-shop-stat + .acc-shop-stat{padding-left:10px}
+  html body #view-profile .acc-shop-stat b{font-size:15px}
+}
+/* Header buttons: same outline shape; "គ្រប់គ្រងហាង" in the accent colour (was a filled pill next to a grey box). */
+html[data-theme] body #view-profile .acc-identity-actions :is(#profileEditBtn,#profileApplyTop){min-height:40px;padding:0 16px;border:1px solid var(--theme-border)!important;border-radius:12px!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--theme-text)!important;font-size:13px;font-weight:500}
+html[data-theme] body #view-profile .acc-identity-actions #profileApplyTop{border-color:var(--theme-accent)!important;color:var(--theme-accent)!important;font-weight:600}
+html[data-theme] body #view-profile .acc-identity-actions :is(#profileEditBtn,#profileApplyTop):hover{color:var(--theme-accent)!important}
+html[data-theme] body #view-profile .acc-identity-actions :is(#profileEditBtn,#profileApplyTop):active{background:var(--theme-accent-soft)!important}
+@media (max-width:640px){html[data-theme] body #view-profile .acc-identity-actions :is(#profileEditBtn,#profileApplyTop){min-height:44px}}
+/* Shop status uses the same colours as the header badge. */
+html body #view-profile .acc-shop-card .acc-shop-status.is-approved{color:var(--theme-accent)}
+html body #view-profile .acc-shop-card .acc-shop-status.is-pending{color:#b45309}
+html[data-theme="dark"] body #view-profile .acc-shop-card .acc-shop-status.is-pending{color:#fbbf24}
+html body #view-profile .acc-shop-card .acc-shop-status.is-rejected{color:var(--theme-danger)}
