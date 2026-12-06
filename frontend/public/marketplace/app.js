@@ -5632,7 +5632,7 @@ function renderProductDetail(options = {}) {
   // A blurred copy of the current photo fills the empty bands around it (see .product-gallery-stage::before).
   const setGalleryBlur = (stage, url) => {
     if (!stage || !url) return;
-    stage.style.setProperty('--gallery-bg', 'url("' + String(url).replace(/["\\]/g, '\\  const updateGallery = (idx) => {') + '")');
+    stage.style.setProperty('--gallery-bg', 'url("' + String(url).replace(/["\\]/g, '\\$&') + '")');
   };
 
   const updateGallery = (idx) => {
