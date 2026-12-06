@@ -4907,7 +4907,6 @@ const DEFAULT_BUYER_SAFETY_TIPS = [
   'មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់',
   'បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ'
 ];
-const BUYER_SAFETY_ICONS = ['shield-check', 'image', 'info', 'flag'];
 function buyerSafetyTips() {
   const tips = (state.siteBranding?.buyerSafetyTips || []).map(tip => String(tip || '').trim()).filter(Boolean);
   return tips.length ? tips : DEFAULT_BUYER_SAFETY_TIPS;
@@ -4931,8 +4930,8 @@ function renderProductDetailLocation(item, { productSafety = false } = {}) {
     <aside class="buyer-safety-card" aria-label="ការណែនាំសុវត្ថិភាពអ្នកទិញ">
       <h3>${ic('shield',17)} ការណែនាំសុវត្ថិភាពអ្នកទិញ</h3>
       <ul>
-        ${productSafety ? buyerSafetyTips().map((tip, index) => `
-          <li><span class="buyer-safety-icon">${ic(BUYER_SAFETY_ICONS[index % BUYER_SAFETY_ICONS.length],17)}</span><span>${esc(tip)}</span></li>`).join('') + `
+        ${productSafety ? buyerSafetyTips().map(tip => `
+          <li><span class="buyer-safety-icon">${ic('shield-check',17)}</span><span>${esc(tip)}</span></li>`).join('') + `
         ` : `
           <li>${ic('checkcircle',14)} <span>ពិនិត្យទំនិញដោយផ្ទាល់ មុនពេលទូទាត់ប្រាក់</span></li>
           <li>${ic('checkcircle',14)} <span>ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់</span></li>

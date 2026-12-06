@@ -12851,3 +12851,8 @@ html body #adminBuyerSafetyPanel .admin-safety-save:disabled{opacity:.55;cursor:
 html body #adminBuyerSafetyPanel .admin-safety-reset{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--theme-muted);font-size:13px;font-weight:500;cursor:pointer}
 html body #adminBuyerSafetyPanel :is(.admin-safety-save,.admin-safety-reset):hover{color:var(--theme-accent)}
 html body #adminBuyerSafetyPanel :is(.admin-safety-save,.admin-safety-reset):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+
+/* Buyer safety tips: every row uses the same shield icon and colour (PC and phone). */
+html body #view-product .product-detail-page .buyer-safety-card li .buyer-safety-icon,
+html body #view-product .product-detail-page .buyer-safety-card li .buyer-safety-icon svg,
+html body #view-product .product-detail-page .buyer-safety-card li:last-child .buyer-safety-icon svg{color:var(--theme-success)}
