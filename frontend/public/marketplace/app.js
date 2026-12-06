@@ -3093,12 +3093,11 @@ function productCard(p, index) {
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
       ${conditionLabel ? `<span class="cd-condition-badge">${conditionLabel}</span>` : ''}
-      ${saveHeartButton('product', p.id)}
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
       ${specLine ? `<p class="cd-spec-line">${esc(specLine)}</p>` : ''}
-      <p class="pr"><span>${money(cardPrice)}</span>${discountPercent(p.original_price, cardPrice) ? `<s>${money(p.original_price)}</s><em class="pr-off">-${discountPercent(p.original_price, cardPrice)}%</em>` : ''}</p>
+      <div class="cd-price-save-row"><p class="pr"><span>${money(cardPrice)}</span>${discountPercent(p.original_price, cardPrice) ? `<s>${money(p.original_price)}</s><em class="pr-off">-${discountPercent(p.original_price, cardPrice)}%</em>` : ''}</p>${saveHeartButton('product', p.id)}</div>
       ${description ? `<p class="cd-description">${description.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 3).map(line => `<span class="cd-caption-line">${esc(line)}</span>`).join('')}</p>` : ''}
       <div class="sh">
         <span class="sp" role="img" aria-label="រូបសញ្ញាហាង">
@@ -3136,11 +3135,10 @@ function marketplaceCard(item, index) {
       <button class="absolute inset-0 z-[1] h-full w-full" type="button" data-action="view-listing" data-id="${esc(item.id)}" data-type="${esc(item.listing_type)}" aria-label="មើល ${esc(item.title)}"></button>
       ${image ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(item.title)}" loading="lazy" decoding="async" class="cd-main"></span>` : ic('image', 36)}
       <span class="marketplace-type-badge">${labels[item.listing_type] || 'ផ្សារ'}</span>
-      ${saveHeartButton(item.listing_type, item.id)}
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view-listing" data-id="${esc(item.id)}" data-type="${esc(item.listing_type)}">${esc(item.title)}</h3>
-      <p class="pr"><span>${esc(price)}</span></p>
+      <div class="cd-price-save-row"><p class="pr"><span>${esc(price)}</span></p>${saveHeartButton(item.listing_type, item.id)}</div>
       ${description ? `<p class="cd-description">${esc(description)}</p>` : ''}
       <div class="sh listing-poster-row">
         <span class="listing-poster-avatar">${item.poster?.avatar_url ? `<img src="${esc(item.poster.avatar_url)}" alt="">` : esc(Array.from(item.poster?.display_name || '7')[0])}</span>
