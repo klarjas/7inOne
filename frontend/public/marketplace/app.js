@@ -1335,6 +1335,36 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  // Posting forms: spec fields, job categories, salary check
+  "ចម្ងាយបើកបរ (km)": { en: "Mileage (km)", 'zh-CN': "行驶里程 (km)" },
+  "ចំណុះម៉ាស៊ីន (cc)": { en: "Engine capacity (cc)", 'zh-CN': "发动机排量 (cc)" },
+  "ឆ្នាំផលិត": { en: "Year of manufacture", 'zh-CN': "生产年份" },
+  "តុ": { en: "Tables", 'zh-CN': "桌子" },
+  "ទម្ងន់": { en: "Weight", 'zh-CN': "重量" },
+  "ទីតាំងលម្អិត": { en: "Detailed location", 'zh-CN': "详细位置" },
+  "ទូដាក់ឥវ៉ាន់": { en: "Cabinets & wardrobes", 'zh-CN': "柜子与衣柜" },
+  "ទូរទស្សន៍": { en: "TVs", 'zh-CN': "电视" },
+  "ទំហំ (បណ្តោយ × ទទឹង × កម្ពស់)": { en: "Dimensions (L × W × H)", 'zh-CN': "尺寸 (长 × 宽 × 高)" },
+  "ទំហំ / Capacity": { en: "Capacity", 'zh-CN': "容量" },
+  "ទំហំ / Size": { en: "Size", 'zh-CN': "尺码" },
+  "ទំហំអេក្រង់": { en: "Screen size", 'zh-CN': "屏幕尺寸" },
+  "ប្រភេទ Connection": { en: "Connection type", 'zh-CN': "连接方式" },
+  "ប្រភេទប្រេង": { en: "Fuel type", 'zh-CN': "燃料类型" },
+  "ប្រអប់លេខ": { en: "Transmission", 'zh-CN': "变速箱" },
+  "លក្ខណៈសម្បត្តិផលិតផល": { en: "Product specifications", 'zh-CN': "商品规格" },
+  "សម្រាប់ភេទ / Gender": { en: "Gender", 'zh-CN': "性别" },
+  "ស្ថានភាពធានា": { en: "Warranty status", 'zh-CN': "保修状态" },
+  "អគារពាណិជ្ជកម្ម": { en: "Commercial buildings", 'zh-CN': "商业楼" },
+  "អាផាតមិន": { en: "Apartments", 'zh-CN': "公寓" },
+  "ឯកសារពន្ធ": { en: "Tax documents", 'zh-CN': "税务文件" },
+  "បច្ចេកវិទ្យាព័ត៌មាន": { en: "IT & Technology", 'zh-CN': "信息技术" },
+  "ការិយាល័យ និងរដ្ឋបាល": { en: "Office & Administration", 'zh-CN': "办公与行政" },
+  "លក់ និងទីផ្សារ": { en: "Sales & Marketing", 'zh-CN': "销售与市场" },
+  "ភោជនីយដ្ឋាន និងសណ្ឋាគារ": { en: "Restaurants & Hotels", 'zh-CN': "餐饮与酒店" },
+  "សំណង់ និងវិស្វកម្ម": { en: "Construction & Engineering", 'zh-CN': "建筑与工程" },
+  "រោងចក្រ និងផលិតកម្ម": { en: "Factory & Manufacturing", 'zh-CN': "工厂与制造" },
+  "សម្រស់ និងសេវាកម្ម": { en: "Beauty & Services", 'zh-CN': "美容与服务" },
+  "ប្រាក់ខែអតិបរមា ត្រូវតែធំជាង ឬស្មើប្រាក់ខែអប្បបរមា។": { en: "Maximum salary must be greater than or equal to the minimum salary.", 'zh-CN': "最高薪资必须大于或等于最低薪资。" },
   "ចែករំលែក": { en: "Share", 'zh-CN': "分享" },
   "ការពិពណ៌នា": { en: "Description", 'zh-CN': "描述" },
   "លុប": { en: "Delete", 'zh-CN': "删除" },
@@ -1505,6 +1535,10 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^៣ បន្ទាត់ · (.+) · កំណត់តាមទំហំកាត$/, (m, l) => {
+    const lines = m[1].replace(/បន្ទាត់ (\d+): (\d+)/g, (_, n, c) => l === 'en' ? `Line ${n}: ${c}` : `第 ${n} 行：${c}`);
+    return l === 'en' ? `3 lines · ${lines} · fits the card` : `3 行 · ${lines} · 按卡片尺寸限制`;
+  }],
   [/^(\d[\d,]*) ទំនិញ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'item' : 'items'}` : `${m[1]} 件商品`],
   [/^(\d[\d,]*) ការងារ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'job' : 'jobs'}` : `${m[1]} 个职位`],
   [/^ត្រូវការ (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
@@ -4281,7 +4315,7 @@ const PRODUCT_TAG_SUGGESTIONS = {
 };
 const PRODUCT_TAG_LIMIT = 10;
 function productTagSuggestions(category) {
-  return [...new Set([...(PRODUCT_TAG_SUGGESTIONS[category] || PRODUCT_TAG_SUGGESTIONS.computers), ...PRODUCT_TAG_SUGGESTIONS._common])];
+  return [...new Set([...(PRODUCT_TAG_SUGGESTIONS[category] || []), ...PRODUCT_TAG_SUGGESTIONS._common])];
 }
 function productTagsOf(item) {
   return Array.isArray(item?.tags) ? item.tags.filter(Boolean) : [];
@@ -6896,7 +6930,7 @@ function renderListingAlbum(root) {
   const grid=root.querySelector('[data-listing-image-grid]');
   const input=root.querySelector('[data-listing-image-input]');
   if(count)count.textContent=items.length+' / ១០ រូបបានជ្រើសរើស';
-  if(grid)grid.innerHTML=items.length?items.map((item,index)=>'<div class="product-album-item '+(index===0?'is-main':'')+'"><img src="'+esc(item.previewUrl)+'" alt="រូបភាព '+(index+1)+'">'+(index===0?'<span class="product-album-main-badge">រូបមេ</span>':'<button type="button" class="product-album-set-main" data-listing-image-main="'+index+'">កំណត់ជារូបមេ</button>')+'<span class="product-album-index">'+(index+1)+'</span><button type="button" class="product-album-remove" data-listing-image-remove="'+index+'" aria-label="លុបរូបភាព">'+ic('x',14)+'</button></div>').join(''):'<div class="product-album-empty"><span>▧</span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div>';
+  if(grid)grid.innerHTML=items.length?items.map((item,index)=>'<div class="product-album-item '+(index===0?'is-main':'')+'"><img src="'+esc(item.previewUrl)+'" alt="រូបភាព '+(index+1)+'">'+(index===0?'<span class="product-album-main-badge">រូបមេ</span>':'<button type="button" class="product-album-set-main" data-listing-image-main="'+index+'">កំណត់ជារូបមេ</button>')+'<span class="product-album-index">'+(index+1)+'</span><button type="button" class="product-album-remove" data-listing-image-remove="'+index+'" aria-label="លុបរូបភាព">'+ic('x',14)+'</button></div>').join(''):'<div class="product-album-empty"><span>'+ic('images',25)+'</span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div>';
   root.querySelector('[data-listing-image-picker]')?.classList.toggle('is-full',items.length>=10);
   if(input)input.disabled=items.length>=10;
 }
@@ -7943,6 +7977,14 @@ async function submitNewListing(form, endpoint, kind) {
   const phone = String(data.get('contact_phone') || '').trim();
   const telegram = String(data.get('contact_telegram') || '').trim().replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '').replace(/^@/, '');
   data.delete('contact_phone'); data.delete('contact_telegram');
+  if (kind === 'job') {
+    const salaryMin = String(data.get('salary_min') || '').trim(), salaryMax = String(data.get('salary_max') || '').trim();
+    if (salaryMin !== '' && salaryMax !== '' && Number(salaryMax) < Number(salaryMin)) {
+      toast('ប្រាក់ខែអតិបរមា ត្រូវតែធំជាង ឬស្មើប្រាក់ខែអប្បបរមា។', 'error');
+      form.querySelector('[name="salary_max"]')?.focus();
+      return;
+    }
+  }
   if (phone && !/^[+\d][\d\s\-().]{5,30}$/.test(phone)) { toast('លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។', 'error'); return; }
   if (telegram && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) { toast('Telegram username មិនត្រឹមត្រូវទេ។', 'error'); return; }
   if (phone) listingSpecifications.contact_phone = phone; else delete listingSpecifications.contact_phone;
@@ -11663,6 +11705,9 @@ function bindEvents() {
       }
       payload.specifications = specifications;
       if (type === 'job') {
+        if (get('salary_min').trim() !== '' && get('salary_max').trim() !== '' && Number(get('salary_max')) < Number(get('salary_min'))) {
+          toast('ប្រាក់ខែអតិបរមា ត្រូវតែធំជាង ឬស្មើប្រាក់ខែអប្បបរមា។', 'error'); return;
+        }
         payload.company_name = get('company_name');
         payload.vacancies = get('vacancies');
         payload.salary_min = get('salary_min');
