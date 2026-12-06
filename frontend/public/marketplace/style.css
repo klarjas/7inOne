@@ -12720,3 +12720,11 @@ html body .cd .cd-price-save-row > .hv.heart svg{width:19px;height:19px}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .buyer-safety-icon { display: inline-grid; flex: 0 0 20px; place-items: center; width: 20px; height: 20px; border: 1px solid var(--theme-border); border-radius: 50%; background: var(--theme-accent-soft); color: var(--theme-accent); }
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .buyer-safety-icon svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 }
+
+/* Product detail info column — fixes for legacy rules that still win over the demo block above (desktop only). */
+@media (min-width: 861px) {
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-seller-identity { flex-direction: row; text-align: left; }
+  html[data-theme] body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-posted-date .product-detail-id { display: inline-flex; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-spec-list > p.product-spec-empty { display: block; grid-column: 1 / -1; color: var(--theme-muted); }
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-detail-description > section:first-child { margin-top: 0; }
+}
