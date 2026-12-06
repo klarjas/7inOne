@@ -4515,8 +4515,15 @@ function beginProductDetailBack(targetName, fromHistory = false) {
   const image = source.sourceElement.querySelector('.cd-main') || source.image;
   source.sourceView.style.removeProperty('--product-transition-scroll-offset');
   window.scrollTo({ top: source.scrollY, behavior: 'instant' });
-  const rect = image?.getBoundingClientRect();
-  if (!rect || rect.width < 2 || rect.height < 2) return false;
+  const measuredRect = image?.getBoundingClientRect();
+  if (!measuredRect || measuredRect.width < 2 || measuredRect.height < 2) return false;
+  const underlayScale = .94;
+  const rect = {
+    left: measuredRect.left - (measuredRect.width * (1 / underlayScale - 1) / 2),
+    top: measuredRect.top,
+    width: measuredRect.width / underlayScale,
+    height: measuredRect.height / underlayScale
+  };
 
   if (productDetailTransitionTimer) clearTimeout(productDetailTransitionTimer);
   document.body.classList.add('product-transition-lock');
