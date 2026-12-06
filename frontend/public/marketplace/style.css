@@ -12858,3 +12858,16 @@ html body #view-product .product-detail-page .buyer-safety-card li .buyer-safety
 html body #view-product .product-detail-page .buyer-safety-card li:last-child .buyer-safety-icon svg{color:var(--theme-success)}
 html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .buyer-safety-card li .buyer-safety-icon{border:0;border-radius:0;background:transparent;box-shadow:none}
 html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .buyer-safety-card li .buyer-safety-icon svg{width:17px;height:17px}
+
+/* Product specs as a two-column list (items are short).
+   PC: label beside value, two pairs per row. Phone (and the phone sheet): label above value, two per row. */
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:0;margin:0;padding:0;font-size:13px}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-item{display:grid;grid-template-columns:minmax(72px,40%) minmax(0,1fr);align-items:baseline;gap:10px;min-width:0;margin:0;padding:9px 0;border:0;border-bottom:1px solid var(--theme-border);color:var(--theme-text);line-height:1.45}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-item > strong{min-width:0;color:var(--theme-muted);font-size:12px;font-weight:400;overflow-wrap:anywhere}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-item > span{min-width:0;color:var(--theme-heading);font-weight:500;overflow-wrap:anywhere}
+html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-empty{grid-column:1 / -1}
+@media (max-width:860px){
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col{column-gap:18px}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-item{grid-template-columns:minmax(0,1fr);gap:2px;padding:10px 0}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-spec-list.is-two-col > p.product-spec-item > span{font-size:14px}
+}
