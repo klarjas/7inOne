@@ -12356,3 +12356,50 @@ html body #view-product .product-detail-page .product-detail-gallery .product-ga
 html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage::before{content:"";position:absolute;inset:-28px;z-index:-1;background:var(--gallery-bg) center / cover no-repeat;filter:blur(22px);opacity:.85;pointer-events:none}
 html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage.is-video::before{display:none}
 html body #view-product .product-detail-page .product-detail-gallery .product-gallery-stage > img{background:transparent}
+
+/* Extend blurred-photo fill to every displayed album viewer, not only product detail. */
+html body #view-product .job-detail-page .job-album-main{
+  position:relative;
+  isolation:isolate;
+  background:var(--theme-surface-raised);
+}
+html body #view-product .job-detail-page .job-album-main::before{
+  content:"";
+  position:absolute;
+  inset:-24px;
+  z-index:-1;
+  background:var(--gallery-bg) center / cover no-repeat;
+  filter:blur(20px);
+  opacity:.88;
+  pointer-events:none;
+}
+html body #view-product .job-detail-page .job-album-main img{
+  position:relative;
+  z-index:1;
+  object-fit:contain;
+  background:transparent;
+}
+.rv-viewer{
+  isolation:isolate;
+  overflow:hidden;
+}
+.rv-viewer::before{
+  content:"";
+  position:absolute;
+  inset:-30px;
+  z-index:0;
+  background:var(--gallery-bg) center / cover no-repeat;
+  filter:blur(26px);
+  opacity:.9;
+  pointer-events:none;
+}
+.rv-viewer > img{
+  position:relative;
+  z-index:1;
+  background:transparent;
+}
+.rv-viewer > .rv-viewer-btn,
+.rv-viewer > .rv-viewer-count,
+.rv-viewer > .rv-viewer-zoom-controls{
+  z-index:2;
+}
