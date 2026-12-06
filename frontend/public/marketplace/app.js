@@ -4628,7 +4628,10 @@ async function openMarketplaceListing(type, id, options = {}) {
   const shellReady = await showDetailPageShell(context);
   recordRecentlyViewed(type, listingId);
   if (type === 'job') countJobView(listingId);
-  if (!shellReady || !isCurrent()) return false;
+  if (!shellReady || !isCurrent()) {
+    if (!isCurrent()) clearProductDetailTransition();
+    return false;
+  }
   persistDetailPageRoute(context);
 
   try {
@@ -4648,6 +4651,7 @@ async function openMarketplaceListing(type, id, options = {}) {
   } catch (error) {
     if (!isCurrent()) return false;
     if (!cachedItem) {
+      clearProductDetailTransition();
       toast(error.message || 'មិនអាចបើកព័ត៌មានប្រកាសបានទេ។', 'error');
       void showView('home');
       return false;
