@@ -4467,7 +4467,17 @@ function startProductDetailTransition(source) {
     return;
   }
 
-  const isDesktop = window.innerWidth > 860;
+  if (window.innerWidth > 860) {
+    // Keep the original desktop behavior: only product cards use the subtle enter effect.
+    if (source.sourceElement?.matches('.cd')) {
+      view.classList.add('is-product-transition-desktop-enter');
+      productDetailTransitionTimer = setTimeout(finishProductDetailOpen, 450);
+    } else {
+      document.body.classList.remove('product-transition-lock');
+    }
+    return;
+  }
+
   const canReturn = source.sourceView?.id !== 'view-product' && source.sourceElement?.isConnected;
   productDetailTransition = { ...source, canReturn };
   if (canReturn) {
@@ -4475,9 +4485,8 @@ function startProductDetailTransition(source) {
     source.sourceView.classList.add('is-product-transition-underlay');
   }
 
-  const naturalRect = view.getBoundingClientRect();
-  view.style.width = isDesktop ? naturalRect.width + 'px' : '100vw';
-  view.style.height = isDesktop ? naturalRect.height + 'px' : '100vh';
+  view.style.width = '100vw';
+  view.style.height = '100vh';
   view.style.overflow = 'hidden';
   view.style.position = 'relative';
   view.style.zIndex = '79';
@@ -4493,8 +4502,8 @@ function startProductDetailTransition(source) {
   view.style.borderRadius = '16px';
   void view.offsetWidth;
 
-  const duration = isDesktop ? '.45s' : '.5s';
-  const timeout = isDesktop ? 470 : 520;
+  const duration = '.5s';
+  const timeout = 520;
   requestAnimationFrame(() => {
     view.style.transition = 'transform ' + duration + ' cubic-bezier(.32,.72,0,1), border-radius ' + duration + ' cubic-bezier(.32,.72,0,1)';
     view.style.transform = 'none';
