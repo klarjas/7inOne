@@ -337,9 +337,8 @@ async function getImageWatermarkSettings(force = false) {
 function escapeImageWatermarkText(value) {
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));
 }
-// Runs only AFTER the existing prepareTelegramImage() has produced WEBP.
-// If settings lookup or watermark rendering fails, the already-prepared WEBP
-// continues through the unchanged Telegram upload path.
+// Used only for the user-facing download endpoint. Telegram uploads and website image responses
+// always keep the original, unwatermarked image.
 async function applyImageWatermarkToWebp(file) {
   let settings;
   try { settings = await getImageWatermarkSettings(); }
@@ -396,13 +395,13 @@ async function prepareTelegramImage(file) {
   };
 }
 
-async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024, { watermark = false } = {}) {
+async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
   const invalid = imageUploadError(file, maxBytes);
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
   const preparedWebp = await prepareTelegramImage(file);
-  const uploadFile = watermark ? await applyImageWatermarkToWebp(preparedWebp) : preparedWebp;
+  const uploadFile = preparedWebp;
   const createForm = (sourceFile, fieldName) => {
     const form = new FormData();
     form.append('chat_id', telegramStorageChatId());
