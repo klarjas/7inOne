@@ -12331,3 +12331,7 @@ html body.product-transition-lock>*{pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   html body #view-product.active{animation:none}
 }
+
+/* Shared listing-detail transition state: also suppresses the view entrance animation
+   while the desktop reverse FLIP is running. */
+html body #view-product.is-product-transition-active{animation:none}
