@@ -396,7 +396,7 @@ async function prepareTelegramImage(file) {
   };
 }
 
-async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024, { watermark = true } = {}) {
+async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024, { watermark = false } = {}) {
   const invalid = imageUploadError(file, maxBytes);
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
@@ -1489,6 +1489,40 @@ app.get('/api/locations/cambodia', async (_req, res) => {
   }
 });
 
+app.get('/api/media/download/:mediaId', telegramMediaRateLimit, async (req, res) => {
+  try {
+    if (!process.env.TELEGRAM_BOT_TOKEN) return fail(res, 503, 'Image service is temporarily unavailable. Please try again later.');
+    const fileId = clean(decodeMediaToken(req.params.mediaId), 2048);
+    if (!fileId) return fail(res, 400, 'Invalid image reference.');
+    let filePath = cachedTelegramFilePath(fileId);
+    const cacheHit = Boolean(filePath);
+    if (!filePath) filePath = await lookupTelegramFilePath(fileId);
+    let fileResponse;
+    try {
+      fileResponse = await fetchTelegramWithRetry('https://api.telegram.org/file/bot' + process.env.TELEGRAM_BOT_TOKEN + '/' + filePath, { method: 'GET' }, 'image download');
+    } catch (error) {
+      if (!cacheHit || !/HTTP (?:403|404)/i.test(error.message || '')) throw error;
+      telegramFilePathCache.delete(fileId);
+      filePath = await lookupTelegramFilePath(fileId);
+      fileResponse = await fetchTelegramWithRetry('https://api.telegram.org/file/bot' + process.env.TELEGRAM_BOT_TOKEN + '/' + filePath, { method: 'GET' }, 'image download refresh');
+    }
+    const originalBuffer = Buffer.from(await fileResponse.arrayBuffer());
+    const mimeType = detectSupportedImageMimeType(originalBuffer);
+    if (!mimeType) return fail(res, 415, 'Only JPG, PNG, and WEBP images can be downloaded.');
+    const originalFile = { buffer: originalBuffer, size: originalBuffer.length, mimetype: mimeType, originalname: 'phsar-image' };
+    const preparedWebp = await prepareTelegramImage(originalFile);
+    const downloadFile = await applyImageWatermarkToWebp(preparedWebp);
+    res.set('Content-Type', 'image/webp');
+    res.set('Content-Disposition', 'attachment; filename="phsar-image.webp"');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Content-Length', String(downloadFile.buffer.length));
+    return res.send(downloadFile.buffer);
+  } catch (error) {
+    console.error('Watermarked image download failed:', error.message);
+    return fail(res, 502, 'Could not prepare this image for download. Please try again.');
+  }
+});
 app.get(['/api/media/image/:mediaId', '/api/media/telegram/:fileId'], telegramMediaRateLimit, async (req, res) => {
   try {
     if (!process.env.TELEGRAM_BOT_TOKEN) return fail(res, 503, 'Image service is temporarily unavailable. Please try again later.');
