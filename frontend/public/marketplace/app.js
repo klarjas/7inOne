@@ -1436,6 +1436,9 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "កំពុងផ្ទុកព័ត៌មានលម្អិត": { en: "Loading details", 'zh-CN': "正在加载详情" },
   "ផែនទីទីតាំងផលិតផល": { en: "Product location map", 'zh-CN': "商品位置地图" },
   "ការណែនាំសុវត្ថិភាពអ្នកទិញ": { en: "Buyer safety tips", 'zh-CN': "买家安全提示" },
+  "ហាងបានផ្ទៀងផ្ទាត់ មានសុវត្ថិភាពនិងធានាត្រឹមត្រូវ": { en: "This shop is verified; its identity and details have been checked.", 'zh-CN': "该店铺已通过验证，身份及资料已核实。" },
+  "មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់": { en: "We are not responsible for accounts that have not been verified.", 'zh-CN': "对于未经验证的账户，我们不承担责任。" },
+  "បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ": { en: "If a verified shop does not deliver the product, report it to the admin for review.", 'zh-CN': "如果已验证店铺未发货，请向管理员举报以便处理。" },
   "សកម្មភាពប្រកាស": { en: "Post actions", 'zh-CN': "帖子操作" },
   "ប្រូម៉ូសិន": { en: "Promotions", 'zh-CN': "促销" },
   "លុបរូបភាព": { en: "Remove image", 'zh-CN': "删除图片" },
@@ -4840,7 +4843,7 @@ function renderDetailMapSection(item) {
   const embedUrl = extractGoogleMapEmbedUrl(rawUrl, location || 'Cambodia');
   return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}<div class="detail-map-frame">${embedUrl ? `<iframe src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}<button type="button" class="detail-map-open" data-detail-action="map" data-map-url="${esc(rawUrl)}">បង្ហាញទីតាំងនៅលើផែនទី</button></div></section>`;
 }
-function renderProductDetailLocation(item) {
+function renderProductDetailLocation(item, { productSafety = false } = {}) {
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const rawUrl = specs.google_map_url || item.google_map_url || '';
   const location = [item.location, item.address].filter(Boolean).join(' · ');
@@ -4860,9 +4863,16 @@ function renderProductDetailLocation(item) {
     <aside class="buyer-safety-card" aria-label="ការណែនាំសុវត្ថិភាពអ្នកទិញ">
       <h3>${ic('shield',17)} ការណែនាំសុវត្ថិភាពអ្នកទិញ</h3>
       <ul>
-        <li>${ic('checkcircle',14)} <span>ពិនិត្យទំនិញដោយផ្ទាល់ មុនពេលទូទាត់ប្រាក់</span></li>
-        <li>${ic('checkcircle',14)} <span>ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់</span></li>
-        <li>${ic('alert',14)} <span>កុំផ្ញើប្រាក់ជាមុន ទៅគណនីដែលមិនអាចផ្ទៀងផ្ទាត់បាន</span></li>
+        ${productSafety ? `
+          <li><span class="buyer-safety-icon">${ic('shield-check',17)}</span><span>ហាងបានផ្ទៀងផ្ទាត់ មានសុវត្ថិភាពនិងធានាត្រឹមត្រូវ</span></li>
+          <li><span class="buyer-safety-icon">${ic('image',17)}</span><span>ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់</span></li>
+          <li><span class="buyer-safety-icon">${ic('info',17)}</span><span>មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់</span></li>
+          <li><span class="buyer-safety-icon">${ic('flag',17)}</span><span>បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ</span></li>
+        ` : `
+          <li>${ic('checkcircle',14)} <span>ពិនិត្យទំនិញដោយផ្ទាល់ មុនពេលទូទាត់ប្រាក់</span></li>
+          <li>${ic('checkcircle',14)} <span>ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់</span></li>
+          <li>${ic('alert',14)} <span>កុំផ្ញើប្រាក់ជាមុន ទៅគណនីដែលមិនអាចផ្ទៀងផ្ទាត់បាន</span></li>
+        `}
       </ul>
     </aside>
   </section>`;
@@ -5456,13 +5466,15 @@ function renderProductDetail(options = {}) {
 
         <div class="product-heading-block">
           <h1 class="product-detail-title">${esc(p.title)}</h1>
-          <div class="product-posted-date">${ic('clock', 14)} <time datetime="${esc(p.created_at || '')}">${fmtDate(p.created_at)}</time><span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span></div>
-          <div class="product-id-meta-row">
-            <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
-              <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
+          <div class="product-posted-date">
+            <time datetime="${esc(p.created_at || '')}">${fmtDate(p.created_at)}</time>
+            <span class="product-meta-separator" aria-hidden="true">·</span>
+            <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
+            <span class="product-meta-separator" aria-hidden="true">·</span>
+            <span class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
               <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
-              <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard', 13)}</button>
-            </div>
+              <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard',13)}</button>
+            </span>
           </div>
           <div class="product-price-stock-row">
             <strong class="product-facts-price">${money(effectivePrice)}</strong>${!selectedVariant && discountPercent(p.original_price, effectivePrice) ? `<s class="product-facts-old">${money(p.original_price)}</s><em class="pr-off">-${discountPercent(p.original_price, effectivePrice)}%</em>` : ''}
@@ -5520,7 +5532,7 @@ function renderProductDetail(options = {}) {
             <h2>${ic('shield-check', 18)} ការធានា</h2>
             <p>${detailContent.warranty.map(esc).join(' · ')}</p>
           </section>` : ''}
-          ${renderProductDetailLocation(p)}
+          ${renderProductDetailLocation(p, { productSafety: true })}
           ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>` : detailBottomActions({...p,listing_type:'product'})}
         </article>
       </div>
