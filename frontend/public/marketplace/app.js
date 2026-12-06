@@ -4404,10 +4404,10 @@ let productDetailTransition = null;
 let productDetailTransitionTimer = null;
 
 function captureProductDetailTransitionSource(sourceElement) {
-  const card = sourceElement?.closest('.cd');
-  const image = card?.querySelector('.cd-main');
-  const sourceView = sourceElement?.closest('.view');
-  if (!image || !sourceView || !sourceView.classList.contains('active')) return null;
+  const card = sourceElement?.closest('.cd, .jobs-result-card, .job-card-b, .home-prop-row');
+  const image = card?.querySelector('.cd-main, .jobs-result-image, .home-prop-img, .jcb-av') || card;
+  const sourceView = card?.closest('.view') || sourceElement?.closest('.view');
+  if (!card || !image || !sourceView || !sourceView.classList.contains('active')) return null;
   const rect = image.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return null;
   return {
@@ -4467,14 +4467,14 @@ function startProductDetailTransition(source) {
     return;
   }
 
+  const canReturn = source.sourceView?.id !== 'view-product' && source.sourceElement?.isConnected;
+  productDetailTransition = { ...source, canReturn };
+
   if (window.innerWidth > 860) {
     view.classList.add('is-product-transition-desktop-enter');
     productDetailTransitionTimer = setTimeout(finishProductDetailOpen, 450);
     return;
   }
-
-  const canReturn = source.sourceView?.id !== 'view-product' && source.sourceElement?.isConnected;
-  productDetailTransition = { ...source, canReturn };
   if (canReturn) {
     source.sourceView.style.setProperty('--product-transition-scroll-offset', '-' + source.scrollY + 'px');
     source.sourceView.classList.add('is-product-transition-underlay');
@@ -4513,12 +4513,12 @@ function beginProductDetailBack(targetName, fromHistory = false) {
       !source.sourceElement?.isConnected || !view?.classList.contains('active') ||
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
 
-  const image = source.sourceElement.querySelector('.cd-main') || source.image;
+  const image = source.sourceElement.querySelector('.cd-main, .jobs-result-image, .home-prop-img, .jcb-av') || source.image;
   source.sourceView.style.removeProperty('--product-transition-scroll-offset');
   window.scrollTo({ top: source.scrollY, behavior: 'instant' });
   const measuredRect = image?.getBoundingClientRect();
   if (!measuredRect || measuredRect.width < 2 || measuredRect.height < 2) return false;
-  const underlayScale = .94;
+  const underlayScale = window.innerWidth <= 860 ? .94 : 1;
   const rect = {
     left: measuredRect.left - (measuredRect.width * (1 / underlayScale - 1) / 2),
     top: measuredRect.top,
@@ -4572,8 +4572,9 @@ function bindProductDetailTransitionNavigation() {
       event.stopImmediatePropagation();
       return;
     }
-    const homeBack = event.target.closest('#view-product [data-view="home"]');
-    if (homeBack && beginProductDetailBack('home', false)) {
+    const detailBack = event.target.closest('#view-product [data-view]');
+    const returnView = productDetailTransition?.sourceViewName;
+    if (detailBack && returnView && beginProductDetailBack(returnView, false)) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
@@ -4587,7 +4588,7 @@ async function showDetailPageShell(context) {
     deferLoad: true
   });
   if (!context.isCurrent()) return false;
-  if (context.type === 'product' && context.options.transitionSource) {
+  if (context.options.transitionSource) {
     startProductDetailTransition(context.options.transitionSource);
   }
   renderProductDetailSkeleton();
@@ -4610,10 +4611,18 @@ function persistDetailPageRoute(context) {
 }
 
 async function openMarketplaceListing(type, id, options = {}) {
+  if (document.body.classList.contains('product-transition-lock')) return false;
   if (!id || !['job', 'real_estate'].includes(type)) return false;
+  const transitionSource = (options.fromHistory || options.routeSyncNavigationId != null)
+    ? null : (options.transitionSource || captureProductDetailTransitionSource(options.sourceElement));
+  clearProductDetailTransition();
+  if (transitionSource && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    document.body.classList.add('product-transition-lock');
+  }
   const cachedItem = state.products.find(row => row.listing_type === type && String(row.id) === String(id))
     || state.jobs.find(row => row.listing_type === type && String(row.id) === String(id));
-  const context = createDetailPageContext(type, id, options, cachedItem);
+  const context = createDetailPageContext(type, id, { ...options, transitionSource }, cachedItem);
+  if (!context) { clearProductDetailTransition(); return false; }
   if (!context) return false;
   const { listingId, detailKey, isCurrent } = context;
 
@@ -10336,7 +10345,7 @@ function bindEvents() {
   $('jobsList')?.addEventListener('click', event => {
     const card = event.target.closest('[data-job-open]');
     if (!card) return;
-    void openMarketplaceListing('job', card.dataset.jobOpen);
+    void openMarketplaceListing('job', card.dataset.jobOpen, { sourceElement: card });
   });
 
   // Search & Category Filters
@@ -10502,7 +10511,7 @@ function bindEvents() {
   const jobsEmp = e.target.closest('[data-jobs-employment]');
   if (jobsEmp && state.jobsPage) { state.jobsPage.employment = jobsEmp.dataset.jobsEmployment; renderProducts(); return; }
   const homeProperty = e.target.closest('[data-home-property]');
-  if (homeProperty) { void openMarketplaceListing('real_estate', homeProperty.dataset.homeProperty); return; }
+  if (homeProperty) { void openMarketplaceListing('real_estate', homeProperty.dataset.homeProperty, { sourceElement: homeProperty }); return; }
   const homeProduct = e.target.closest('[data-home-product]');
   if (homeProduct) { void openProduct(homeProduct.dataset.homeProduct); return; }
   const homeStore = e.target.closest('[data-home-store]');
@@ -10693,7 +10702,7 @@ function bindEvents() {
     const listingHeart = e.target.closest('[data-action="save-listing"]');
     if (listingHeart) { e.preventDefault(); e.stopPropagation(); void toggleSave(listingHeart.dataset.saveType, listingHeart.dataset.saveId, listingHeart).catch(() => {}); return; }
     const otherListing = e.target.closest('[data-action="view-listing"]');
-    if (otherListing) { openMarketplaceListing(otherListing.dataset.type, otherListing.dataset.id); return; }
+    if (otherListing) { openMarketplaceListing(otherListing.dataset.type, otherListing.dataset.id, { sourceElement: otherListing }); return; }
     const heart = e.target.closest('[data-action="save"]');
     if (heart) { e.preventDefault(); e.stopPropagation(); Promise.resolve(saveAction(heart.dataset.id, heart)); return; }
     const store = e.target.closest('[data-action="store"]');
@@ -11910,7 +11919,7 @@ async function boot() {
   void loadHomeJobs();
   void loadHomeProperties();
   void loadHomeHighlights();
-  $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob); });
+  $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob, { sourceElement: row }); });
   bindEvents();
   startSitePresence();
 
