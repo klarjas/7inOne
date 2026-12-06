@@ -12908,7 +12908,7 @@ html body #specificationFilters .spec-location-filter > b svg{display:inline-blo
 
 /* Modern dropdown (sort + filters). The native select is kept but hidden. */
 html body select.modern-select-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;opacity:0!important;pointer-events:none!important}
-html body .modern-select-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:40px;padding:0 12px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+html body .modern-select-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:auto;min-width:0;max-width:100%;min-height:40px;padding:0 12px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);font-size:13px;font-weight:500;text-align:left;cursor:pointer}
 html body .modern-select-trigger .modern-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body .modern-select-trigger > svg{flex:0 0 auto;color:var(--theme-muted);transition:transform .15s ease}
 html body .modern-select-trigger[aria-expanded="true"]{border-color:var(--theme-accent)}
@@ -12944,3 +12944,11 @@ html.modern-select-sheet-open body{overflow:hidden}
   html body .modern-select-trigger{min-height:44px;font-size:14px}
   html body #categorySortSelect + .modern-select-trigger,html body #jobsSortSelect + .modern-select-trigger{min-width:0}
 }
+/* Form fields and filter panels: full width, same height as text fields. */
+html body .modern-select-trigger.field,html body .spec-filter-field .modern-select-trigger,html body label > .modern-select-trigger{width:100%}
+html body .modern-select-trigger.field{min-height:44px;margin-top:0}
+html body label > .modern-select-trigger.mt-1{margin-top:4px}
+html body .modern-select-trigger.hidden,html body .modern-select-trigger[hidden]{display:none!important}
+html body .modern-select-trigger.is-placeholder .modern-select-value{color:var(--theme-muted)}
+html body .modern-select-trigger.is-invalid{border-color:var(--theme-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-danger) 14%,transparent)}
+html body .modern-select-option.is-placeholder{color:var(--theme-muted);font-weight:400}
