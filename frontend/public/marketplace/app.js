@@ -142,9 +142,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ពង្រីករូបភាព": { 'zh-CN': "放大图片", en: "Zoom in" },
   "បង្រួមរូបភាព": { 'zh-CN': "缩小图片", en: "Zoom out" },
   "កំណត់ទំហំដើម": { 'zh-CN': "恢复原始大小", en: "Reset zoom" },
-  "កំណត់រូបរាង និងទីតាំង Watermark សម្រាប់រូបភាពថ្មី": { 'zh-CN': "设置新图片水印的样式和位置", en: "Configure the watermark style and position for new images" },
+  "កំណត់រូបរាង និងទីតាំង Watermark សម្រាប់រូបភាពទាញយក": { 'zh-CN': "设置下载图片水印的样式和位置", en: "Configure the watermark style and position for downloaded images" },
 
-  "កំណត់ Watermark សម្រាប់រូបភាព Upload ថ្មីៗទាំងអស់": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set a watermark for all newly uploaded images" },
+  "កំណត់ Watermark សម្រាប់រូបភាពដែលអ្នកប្រើទាញយក": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set the watermark for images users download" },
   "បើក Watermark": { 'zh-CN': "启用水印", en: "Enable watermark" },
   "អក្សរ Watermark": { 'zh-CN': "水印文字", en: "Watermark text" },
   "ទំហំអក្សរ (គោល 1440px)": { 'zh-CN': "文字大小（以短边 1440px 为基准）", en: "Font size (1440px reference)" },
@@ -152,7 +152,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កម្រិតស្រាល (Opacity)": { 'zh-CN': "透明度", en: "Opacity" },
   "អូសអក្សរនៅក្នុង Preview ដើម្បីកំណត់ទីតាំងតាមចិត្ត។": { 'zh-CN': "拖动预览中的文字以设置水印位置。", en: "Drag the text in the preview to position the watermark." },
   "រក្សាទុក Watermark": { 'zh-CN': "保存水印", en: "Save watermark" },
-  "ការកំណត់ថ្មីអនុវត្តលើរូបភាព Upload បន្ទាប់ប៉ុណ្ណោះ។ រូបចាស់មិនត្រូវបានកែប្រែឡើយ។": { 'zh-CN': "新设置仅应用于之后上传的图片。旧图片不会更改。", en: "New settings apply only to future uploads. Existing images are unchanged." },
+  "Watermark នឹងបន្ថែមតែពេលអ្នកប្រើទាញយករូបភាពប៉ុណ្ណោះ។ រូបដើមក្នុង Telegram និងរូបលើ Website មិនត្រូវបានកែប្រែទេ។": { 'zh-CN': "水印仅在用户下载图片时添加。Telegram 中的原图和网站显示的图片不会被修改。", en: "Watermarks are added only when users download images. Telegram originals and website images remain unchanged." },
   "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
   "តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។": { 'zh-CN': "原价必须高于售价。", en: "The original price must be higher than the selling price." },
   "មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។": { 'zh-CN': "无法保存原价。", en: "Could not save the original price." },
@@ -5281,8 +5281,12 @@ function closeProductSheet() {
 }
 
 function productImageDownloadUrl(imageUrl) {
-  const match = String(imageUrl || '').match(/\\/api\\/media\\/image\\/([^/?#]+)/);
-  return match ? '/api/media/download/' + match[1] : '';
+  const marker = '/api/media/image/';
+  const source = String(imageUrl || '');
+  const markerIndex = source.indexOf(marker);
+  if (markerIndex < 0) return '';
+  const token = source.slice(markerIndex + marker.length).split(/[/?#]/, 1)[0];
+  return token ? '/api/media/download/' + token : '';
 }
 
 function renderProductDetail(options = {}) {
