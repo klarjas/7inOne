@@ -4461,7 +4461,6 @@ function finishProductDetailOpen() {
 }
 
 function startProductDetailTransition(source) {
-  productDetailTransitionPending = false;
   const view = $('view-product');
   if (!source || !view || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     document.body.classList.remove('product-transition-lock');
