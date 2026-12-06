@@ -4743,6 +4743,10 @@ async function openMarketplaceListing(type, id, options = {}) {
     state.detailHydratedKey = detailKey;
     renderProductDetail();
   };
+  // "Similar" lists come from recentJobs / recentProperties; until the refresh lands, use what the page already has.
+  const similarKey = type === 'job' ? 'recentJobs' : 'recentProperties';
+  if (!(state[similarKey] || []).length) state[similarKey] = state.products.filter(row => row.listing_type === type);
+  const similarCountAtFirstRender = (state[similarKey] || []).length;
   if (cachedItem) showListing({ ...cachedItem, listing_type: type });
   try {
     const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type));
@@ -4753,7 +4757,7 @@ async function openMarketplaceListing(type, id, options = {}) {
     if (!freshItem && !cachedItem) throw new Error('មិនមានព័ត៌មានប្រកាសនេះទេ។');
     const merged = { ...(cachedItem || {}), ...(freshItem || {}), listing_type: type };
     if (!isCurrent()) return Boolean(cachedItem);
-    if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct)) showListing(merged);
+    if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct) || (result.data || []).length !== similarCountAtFirstRender) showListing(merged);
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
@@ -5105,7 +5109,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
   const rows = facts.map(([key, value]) => [key === 'ប្រភេទអចលនទ្រព្យ' ? key : key, key === 'ប្រភេទអចលនទ្រព្យ' ? (MARKETPLACE_TAXONOMY.property?.types?.[value] || value) : value])
     .filter(([key, value]) => key !== 'អាសយដ្ឋាន' && value !== null && value !== undefined && String(value).trim() !== '');
   const pool = (state.recentProperties || []).filter(row => row.listing_type === 'real_estate' && String(row.id) !== String(item.id));
-  const similar = [...pool.filter(row => (row.real_estate_type || row.category) === typeKey), ...pool.filter(row => (row.real_estate_type || row.category) !== typeKey)].slice(0, 5);
+  const similar = [...pool.filter(row => (row.real_estate_type || row.category) === typeKey), ...pool.filter(row => (row.real_estate_type || row.category) !== typeKey)].slice(0, 6);
   return `
     <div class="product-detail-page property-detail-page">
       <section class="product-hero-grid">
