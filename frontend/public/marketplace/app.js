@@ -3082,8 +3082,6 @@ function productCard(p, index) {
   const cardPrice = p.display_price ?? p.price;
 
   const location = p.location || 'ភ្នំពេញ';
-  const conditionText = String(p.condition || '').toLowerCase();
-  const conditionLabel = !conditionText ? '' : (/new|ថ្មី/.test(conditionText) && !/ប្រើ|used|មួយទឹក/.test(conditionText) ? 'ថ្មី' : 'ប្រើរួច');
   const specLine = cardSpecs.slice(0, 3).map(([, value]) => String(value).trim()).filter(Boolean).join(' · ');
   return `
   <article class="cd" style="animation-delay:${Math.min(index, 12) * 30}ms">
@@ -3092,7 +3090,6 @@ function productCard(p, index) {
       ${image
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
-      ${conditionLabel ? `<span class="cd-condition-badge">${conditionLabel}</span>` : ''}
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
@@ -3134,7 +3131,6 @@ function marketplaceCard(item, index) {
     <div class="ph im">
       <button class="absolute inset-0 z-[1] h-full w-full" type="button" data-action="view-listing" data-id="${esc(item.id)}" data-type="${esc(item.listing_type)}" aria-label="មើល ${esc(item.title)}"></button>
       ${image ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(item.title)}" loading="lazy" decoding="async" class="cd-main"></span>` : ic('image', 36)}
-      <span class="marketplace-type-badge">${labels[item.listing_type] || 'ផ្សារ'}</span>
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view-listing" data-id="${esc(item.id)}" data-type="${esc(item.listing_type)}">${esc(item.title)}</h3>
