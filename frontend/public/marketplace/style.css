@@ -12889,3 +12889,19 @@ html body #view-product .product-detail-page :is(.product-primary-actions > butt
 }
 html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-primary-actions > button.product-save-icon:hover{color:var(--theme-danger)}
 html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-primary-actions > button.product-save-icon:is(.is-saved,.saved){color:var(--theme-danger)}
+
+/* Category page location filter: province then district dropdowns. */
+html body #specificationFilters .spec-location-filter .spec-location-selects{display:flex;flex-direction:column;gap:10px}
+html body .spec-location-filter .spec-location-select{display:flex;flex-direction:column;gap:4px;margin:0}
+html body .spec-location-filter .spec-location-select > span{color:var(--theme-muted);font-size:11px;font-weight:500}
+html body .spec-location-filter .spec-location-select select{width:100%;min-height:40px;padding:0 34px 0 12px;border:1px solid var(--theme-border);border-radius:12px;background-color:var(--theme-surface);color:var(--theme-text);font-size:13px}
+html body .spec-location-filter .spec-location-select select:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
+html body #specificationFilters .spec-location-filter > b{display:flex;align-items:center;gap:6px}
+html body #specificationFilters .spec-location-filter > b svg{display:inline-block;flex:0 0 auto}
+/* Phone: main category chips are one swipe row instead of four wrapped rows. */
+@media (max-width:640px){
+  html body #view-category #categorySubcategoryTiles.category-subcategory-chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-16px;padding-right:16px;padding-bottom:2px}
+  html body #view-category #categorySubcategoryTiles.category-subcategory-chips::-webkit-scrollbar{display:none}
+  html body #view-category #categorySubcategoryTiles .category-subcategory-tile{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
+  html body .spec-location-filter .spec-location-select select{min-height:44px;font-size:14px}
+}
