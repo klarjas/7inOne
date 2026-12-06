@@ -337,14 +337,13 @@ async function getImageWatermarkSettings(force = false) {
 function escapeImageWatermarkText(value) {
   return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[char]));
 }
-// Runs only AFTER the existing prepareTelegramImage() has produced WEBP.
-// If settings lookup or watermark rendering fails, the already-prepared WEBP
-// continues through the unchanged Telegram upload path.
+// Used only for the user-facing download endpoint. Telegram uploads and website image responses
+// always keep the original, unwatermarked image.
 async function applyImageWatermarkToWebp(file) {
   let settings;
   try { settings = await getImageWatermarkSettings(); }
   catch (error) {
-    console.warn('Image watermark settings unavailable; continuing with existing WEBP upload:', clean(error.message, 200));
+    console.warn('Image watermark settings unavailable; downloading the clean original image: ', clean(error.message, 200));
     return file;
   }
   if (!settings.enabled || !settings.text) return file;
@@ -365,7 +364,7 @@ async function applyImageWatermarkToWebp(file) {
       .toBuffer();
     return { ...file, buffer, size: buffer.length, mimetype: 'image/webp', originalname: file.originalname || 'image.webp' };
   } catch (error) {
-    console.warn('Image watermark processing failed; continuing with existing WEBP upload:', clean(error.message, 200));
+    console.warn('Image watermark processing failed; downloading the clean original image: ', clean(error.message, 200));
     return file;
   }
 }
@@ -396,13 +395,13 @@ async function prepareTelegramImage(file) {
   };
 }
 
-async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024, { watermark = true } = {}) {
+async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
   const invalid = imageUploadError(file, maxBytes);
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
   const preparedWebp = await prepareTelegramImage(file);
-  const uploadFile = watermark ? await applyImageWatermarkToWebp(preparedWebp) : preparedWebp;
+  const uploadFile = preparedWebp;
   const createForm = (sourceFile, fieldName) => {
     const form = new FormData();
     form.append('chat_id', telegramStorageChatId());
@@ -1034,7 +1033,7 @@ app.post('/api/admin/category-image', authenticate, requireAdmin, upload.single(
   let uploaded = null;
   try {
     // Category banner artwork stays clean: no watermark or added logo.
-    uploaded = await uploadToTelegram(req.file, 20 * 1024 * 1024, { watermark: false });
+    uploaded = await uploadToTelegram(req.file, 20 * 1024 * 1024);
     const { data: prior, error: readError } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();
     if (readError) throw readError;
     const value = prior?.value && typeof prior.value === 'object' ? { ...prior.value } : {};
@@ -1489,6 +1488,40 @@ app.get('/api/locations/cambodia', async (_req, res) => {
   }
 });
 
+app.get('/api/media/download/:mediaId', telegramMediaRateLimit, async (req, res) => {
+  try {
+    if (!process.env.TELEGRAM_BOT_TOKEN) return fail(res, 503, 'Image service is temporarily unavailable. Please try again later.');
+    const fileId = clean(decodeMediaToken(req.params.mediaId), 2048);
+    if (!fileId) return fail(res, 400, 'Invalid image reference.');
+    let filePath = cachedTelegramFilePath(fileId);
+    const cacheHit = Boolean(filePath);
+    if (!filePath) filePath = await lookupTelegramFilePath(fileId);
+    let fileResponse;
+    try {
+      fileResponse = await fetchTelegramWithRetry('https://api.telegram.org/file/bot' + process.env.TELEGRAM_BOT_TOKEN + '/' + filePath, { method: 'GET' }, 'image download');
+    } catch (error) {
+      if (!cacheHit || !/HTTP (?:403|404)/i.test(error.message || '')) throw error;
+      telegramFilePathCache.delete(fileId);
+      filePath = await lookupTelegramFilePath(fileId);
+      fileResponse = await fetchTelegramWithRetry('https://api.telegram.org/file/bot' + process.env.TELEGRAM_BOT_TOKEN + '/' + filePath, { method: 'GET' }, 'image download refresh');
+    }
+    const originalBuffer = Buffer.from(await fileResponse.arrayBuffer());
+    const mimeType = detectSupportedImageMimeType(originalBuffer);
+    if (!mimeType) return fail(res, 415, 'Only JPG, PNG, and WEBP images can be downloaded.');
+    const originalFile = { buffer: originalBuffer, size: originalBuffer.length, mimetype: mimeType, originalname: 'phsar-image' };
+    const preparedWebp = await prepareTelegramImage(originalFile);
+    const downloadFile = await applyImageWatermarkToWebp(preparedWebp);
+    res.set('Content-Type', 'image/webp');
+    res.set('Content-Disposition', 'attachment; filename="phsar-image.webp"');
+    res.set('X-Content-Type-Options', 'nosniff');
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Content-Length', String(downloadFile.buffer.length));
+    return res.send(downloadFile.buffer);
+  } catch (error) {
+    console.error('Watermarked image download failed:', error.message);
+    return fail(res, 502, 'Could not prepare this image for download. Please try again.');
+  }
+});
 app.get(['/api/media/image/:mediaId', '/api/media/telegram/:fileId'], telegramMediaRateLimit, async (req, res) => {
   try {
     if (!process.env.TELEGRAM_BOT_TOKEN) return fail(res, 503, 'Image service is temporarily unavailable. Please try again later.');

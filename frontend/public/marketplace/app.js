@@ -87,6 +87,7 @@ const ICON_PATHS = {
   pencil: '<path d="m16 4 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z"/>',
   'refresh-cw': '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>',
   save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
   'shield-check': '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
   'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
   images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21M7 3v-1h14v14h-1"/>',
@@ -141,9 +142,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ពង្រីករូបភាព": { 'zh-CN': "放大图片", en: "Zoom in" },
   "បង្រួមរូបភាព": { 'zh-CN': "缩小图片", en: "Zoom out" },
   "កំណត់ទំហំដើម": { 'zh-CN': "恢复原始大小", en: "Reset zoom" },
-  "កំណត់រូបរាង និងទីតាំង Watermark សម្រាប់រូបភាពថ្មី": { 'zh-CN': "设置新图片水印的样式和位置", en: "Configure the watermark style and position for new images" },
+  "កំណត់រូបរាង និងទីតាំង Watermark សម្រាប់រូបភាពទាញយក": { 'zh-CN': "设置下载图片水印的样式和位置", en: "Configure the watermark style and position for downloaded images" },
 
-  "កំណត់ Watermark សម្រាប់រូបភាព Upload ថ្មីៗទាំងអស់": { 'zh-CN': "为所有新上传的图片设置水印", en: "Set a watermark for all newly uploaded images" },
+  "កំណត់ Watermark សម្រាប់រូបភាពដែលអ្នកប្រើទាញយក": { 'zh-CN': "设置用户下载图片的水印", en: "Set the watermark for images users download" },
   "បើក Watermark": { 'zh-CN': "启用水印", en: "Enable watermark" },
   "អក្សរ Watermark": { 'zh-CN': "水印文字", en: "Watermark text" },
   "ទំហំអក្សរ (គោល 1440px)": { 'zh-CN': "文字大小（以短边 1440px 为基准）", en: "Font size (1440px reference)" },
@@ -151,7 +152,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កម្រិតស្រាល (Opacity)": { 'zh-CN': "透明度", en: "Opacity" },
   "អូសអក្សរនៅក្នុង Preview ដើម្បីកំណត់ទីតាំងតាមចិត្ត។": { 'zh-CN': "拖动预览中的文字以设置水印位置。", en: "Drag the text in the preview to position the watermark." },
   "រក្សាទុក Watermark": { 'zh-CN': "保存水印", en: "Save watermark" },
-  "ការកំណត់ថ្មីអនុវត្តលើរូបភាព Upload បន្ទាប់ប៉ុណ្ណោះ។ រូបចាស់មិនត្រូវបានកែប្រែឡើយ។": { 'zh-CN': "新设置仅应用于之后上传的图片。旧图片不会更改。", en: "New settings apply only to future uploads. Existing images are unchanged." },
+  "Watermark នឹងបន្ថែមតែពេលអ្នកប្រើទាញយករូបភាពប៉ុណ្ណោះ។ រូបដើមក្នុង Telegram និងរូបលើ Website មិនត្រូវបានកែប្រែទេ។": { 'zh-CN': "水印仅在用户下载图片时添加。Telegram 中的原图和网站显示的图片不会被修改。", en: "Watermarks are added only when users download images. Telegram originals and website images remain unchanged." },
   "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
   "តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។": { 'zh-CN': "原价必须高于售价。", en: "The original price must be higher than the selling price." },
   "មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។": { 'zh-CN': "无法保存原价。", en: "Could not save the original price." },
@@ -299,6 +300,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទិញឥឡូវនេះ": { 'zh-CN': "立即购买", en: "Buy now" },
   "មិនបានបញ្ជាក់": { 'zh-CN': "未注明", en: "Not specified" },
   "រក្សាទុករូបភាព": { 'zh-CN': "保存图片", en: "Save image" },
+  "រក្សាទុករូបភាពជា…": { 'zh-CN': "另存图片为…", en: "Save image as…" },
   "ពង្រីករូបភាព": { 'zh-CN': "放大图片", en: "Zoom image" },
   "ចូលគណនី និងទិញទំនិញពីហាងនេះ ដើម្បីអាចវាយតម្លៃអ្នកលក់បាន។": { 'zh-CN': "请登录并购买该店铺的商品后，才能评价卖家。", en: "Sign in and purchase from this shop to review the seller." },
   "ចូលគណនី": { 'zh-CN': "登录", en: "Sign in" },
@@ -5277,6 +5279,72 @@ function closeProductSheet() {
   $('productSheetBody')?.replaceChildren();
   productSheetPlaceholder = null;
   if (sheet.classList.contains('open')) closeModal('productSheet');
+}
+
+function productImageDownloadUrl(imageUrl) {
+  const marker = '/api/media/image/';
+  const source = String(imageUrl || '');
+  const markerIndex = source.indexOf(marker);
+  if (markerIndex < 0) return '';
+  const token = source.slice(markerIndex + marker.length).split(/[/?#]/, 1)[0];
+  return token ? '/api/media/download/' + token : '';
+}
+
+function initProductImageSaveContextMenu() {
+  if (document.documentElement.dataset.productImageSaveMenuReady === 'true') return;
+  document.documentElement.dataset.productImageSaveMenuReady = 'true';
+
+  const menu = document.createElement('div');
+  menu.id = 'productImageSaveMenu';
+  menu.className = 'product-image-save-menu';
+  menu.hidden = true;
+  menu.innerHTML = `<button type="button" data-save-image-context><span class="product-image-save-menu-icon">${ic('download', 16)}</span><span>រក្សាទុករូបភាពជា…</span></button>`;
+  document.body.append(menu);
+
+  let pendingUrl = '';
+  const closeMenu = () => {
+    menu.hidden = true;
+    pendingUrl = '';
+  };
+
+  document.addEventListener('contextmenu', event => {
+    const image = event.target.closest?.('#productMainImage, .product-gallery-thumb img, .product-lightbox img');
+    if (!image) return;
+    const downloadUrl = productImageDownloadUrl(image.currentSrc || image.src);
+    if (!downloadUrl) return;
+
+    event.preventDefault();
+    pendingUrl = downloadUrl;
+    menu.hidden = false;
+    const left = Math.max(8, Math.min(event.clientX, window.innerWidth - menu.offsetWidth - 8));
+    const top = Math.max(8, Math.min(event.clientY, window.innerHeight - menu.offsetHeight - 8));
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+  });
+
+  document.addEventListener('click', event => {
+    if (event.target.closest?.('[data-save-image-context]')) {
+      event.preventDefault();
+      if (pendingUrl) {
+        const link = document.createElement('a');
+        link.href = pendingUrl;
+        link.download = 'phsar-image.webp';
+        link.hidden = true;
+        document.body.append(link);
+        link.click();
+        link.remove();
+      }
+      closeMenu();
+      return;
+    }
+    if (!event.target.closest?.('#productImageSaveMenu')) closeMenu();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
+  window.addEventListener('scroll', closeMenu, true);
+  window.addEventListener('resize', closeMenu);
 }
 
 function renderProductDetail(options = {}) {
@@ -12088,3 +12156,4 @@ async function boot() {
 
 void boot();
 initCart();
+initProductImageSaveContextMenu();
