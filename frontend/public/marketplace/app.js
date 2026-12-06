@@ -5629,6 +5629,12 @@ function renderProductDetail(options = {}) {
       }
     });
   }
+  // A blurred copy of the current photo fills the empty bands around it (see .product-gallery-stage::before).
+  const setGalleryBlur = (stage, url) => {
+    if (!stage || !url) return;
+    stage.style.setProperty('--gallery-bg', 'url("' + String(url).replace(/["\\]/g, '\\  const updateGallery = (idx) => {') + '")');
+  };
+
   const updateGallery = (idx) => {
     if (!galleryCount) return;
     const nextIndex = (idx + galleryCount) % galleryCount;
@@ -5652,6 +5658,7 @@ function renderProductDetail(options = {}) {
     } else if (!state.productGalleryVideoActive && currentImage) {
       currentImage.src = images[state.productGalleryIndex].image_url;
     }
+    if (!state.productGalleryVideoActive && images[state.productGalleryIndex]) setGalleryBlur(stage, images[state.productGalleryIndex].image_url);
     if (state.productGalleryVideoActive) {
       const popupVendor = p.vendors || p.vendor || {};
       openListingVideoPopup(p.youtube_video_url, p.title, {
@@ -5687,6 +5694,7 @@ function renderProductDetail(options = {}) {
   }));
   // Swipe left/right on the main image (phones and tablets) moves through the album.
   const galleryStage = $('productDetail').querySelector('.product-gallery-stage');
+  if (galleryStage && !state.productGalleryVideoActive) setGalleryBlur(galleryStage, images[state.productGalleryIndex]?.image_url);
   // Size the photo frame to the album's first photo (between portrait 4:5 and wide 16:10),
   // so photos fill the frame instead of floating in empty bands. Stays fixed while browsing.
   if (galleryStage && images[0]?.image_url) {
