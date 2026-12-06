@@ -12403,3 +12403,16 @@ html body #view-product .job-detail-page .job-album-main img{
 .rv-viewer > .rv-viewer-zoom-controls{
   z-index:2;
 }
+
+/* Full-screen photo viewers: keep the backdrop neutral and translucent black. */
+html body #view-product .product-lightbox{
+  background:rgba(0,0,0,.75);
+  backdrop-filter:none;
+}
+html body .rv-viewer{
+  background:rgba(0,0,0,.75);
+  backdrop-filter:none;
+}
+html body .rv-viewer::before{
+  display:none;
+}
