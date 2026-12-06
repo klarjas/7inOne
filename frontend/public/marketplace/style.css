@@ -12273,3 +12273,20 @@ body.admin-watermark-modal-open{overflow:hidden}
   .product-lightbox-zoom-controls button{width:42px;height:42px}
   .product-lightbox-count{bottom:68px}
 }
+
+
+/* ===== Home hero banner: Fade + slow zoom (Ken Burns) ===== */
+html body #homeTopCarousel .home-hero-slide{transition:opacity .9s ease,visibility 0s linear .9s}
+html body #homeTopCarousel .home-hero-slide.is-active{transition:opacity .9s ease,visibility 0s}
+html body #homeTopCarousel .home-hero-slide>img{transform:scale(1.08);transform-origin:50% 50%;will-change:transform}
+html body #homeTopCarousel .home-hero-slide.is-active>img{animation:heroKenBurns 5.5s ease-out both}
+html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*{animation:heroCopyIn .8s ease-out both}
+html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*:nth-child(2){animation-delay:.12s}
+html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*:nth-child(3){animation-delay:.24s}
+@keyframes heroKenBurns{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes heroCopyIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  html body #homeTopCarousel .home-hero-slide>img{transform:none;will-change:auto}
+  html body #homeTopCarousel .home-hero-slide.is-active>img,
+  html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*{animation:none}
+}
