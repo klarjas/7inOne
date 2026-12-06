@@ -12952,3 +12952,7 @@ html body .modern-select-trigger.hidden,html body .modern-select-trigger[hidden]
 html body .modern-select-trigger.is-placeholder .modern-select-value{color:var(--theme-muted)}
 html body .modern-select-trigger.is-invalid{border-color:var(--theme-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-danger) 14%,transparent)}
 html body .modern-select-option.is-placeholder{color:var(--theme-muted);font-weight:400}
+
+/* Similar items: one row of 6 on laptops too (14" screens are often 1280–1366px wide); 3 + 3 below that. */
+@media (min-width:1100px){html body #view-product .product-related-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}}
+@media (min-width:761px) and (max-width:1099px){html body #view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
