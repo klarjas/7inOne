@@ -343,7 +343,7 @@ async function applyImageWatermarkToWebp(file) {
   let settings;
   try { settings = await getImageWatermarkSettings(); }
   catch (error) {
-    console.warn('Image watermark settings unavailable; continuing with existing WEBP upload:', clean(error.message, 200));
+    console.warn('Image watermark settings unavailable; downloading the clean original image: ', clean(error.message, 200));
     return file;
   }
   if (!settings.enabled || !settings.text) return file;
@@ -364,7 +364,7 @@ async function applyImageWatermarkToWebp(file) {
       .toBuffer();
     return { ...file, buffer, size: buffer.length, mimetype: 'image/webp', originalname: file.originalname || 'image.webp' };
   } catch (error) {
-    console.warn('Image watermark processing failed; continuing with existing WEBP upload:', clean(error.message, 200));
+    console.warn('Image watermark processing failed; downloading the clean original image: ', clean(error.message, 200));
     return file;
   }
 }
@@ -1033,7 +1033,7 @@ app.post('/api/admin/category-image', authenticate, requireAdmin, upload.single(
   let uploaded = null;
   try {
     // Category banner artwork stays clean: no watermark or added logo.
-    uploaded = await uploadToTelegram(req.file, 20 * 1024 * 1024, { watermark: false });
+    uploaded = await uploadToTelegram(req.file, 20 * 1024 * 1024);
     const { data: prior, error: readError } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();
     if (readError) throw readError;
     const value = prior?.value && typeof prior.value === 'object' ? { ...prior.value } : {};
