@@ -4235,6 +4235,7 @@ function openReviewPhotoViewer(urls, index = 0) {
   box.setAttribute('aria-label', 'រូបពីអ្នកទិញ');
   const zoomController = createDetailImageZoomController(box);
   const draw = () => {
+    setImageGalleryBlur(box, list[current]);
     box.innerHTML = '<button type="button" class="rv-viewer-btn rv-viewer-close" data-rv-close aria-label="បិទ">' + ic('x', 18) + '</button>' +
       (list.length > 1 ? '<button type="button" class="rv-viewer-btn rv-viewer-prev" data-rv-step="-1" aria-label="រូបមុន">' + ic('chevronLeft', 20) + '</button><button type="button" class="rv-viewer-btn rv-viewer-next" data-rv-step="1" aria-label="រូបបន្ទាប់">' + ic('chevronRight', 20) + '</button>' : '') +
       '<img src="' + esc(list[current]) + '" alt="រូបពីអ្នកទិញ">' +
@@ -4865,11 +4866,20 @@ function renderProductDetailLocation(item) {
     </aside>
   </section>`;
 }
+function setImageGalleryBlur(target, url) {
+  if (!target || !url) return;
+  target.style.setProperty('--gallery-bg', 'url("' + String(url).replace(/["\\]/g, '\\$&') + '")');
+}
+
 function bindListingDetailActions(root, item) {
   // Shared job and real-estate galleries should open the same full-screen photo viewer as job albums.
   const listingMainImage = item.listing_type !== 'product'
     ? root.querySelector('.product-listing-main-image')
     : null;
+  const listingGalleryStage = listingMainImage?.closest('.product-gallery-stage');
+  if (listingMainImage) setImageGalleryBlur(listingGalleryStage, listingMainImage.currentSrc || listingMainImage.src);
+  const jobAlbumMain = root.querySelector('.job-album-main');
+  if (jobAlbumMain) setImageGalleryBlur(jobAlbumMain, jobAlbumMain.querySelector('img')?.currentSrc || jobAlbumMain.querySelector('img')?.src);
   listingMainImage?.addEventListener('click', () => {
     const imageUrls = [
       listingMainImage.currentSrc || listingMainImage.src,
@@ -5186,7 +5196,10 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
     const index = Number(button.dataset.sharedListingImage);
     if (!gallery[index]) return;
     const main = root.querySelector('.product-listing-main-image');
-    if (main) main.src = gallery[index];
+    if (main) {
+      main.src = gallery[index];
+      setImageGalleryBlur(main.closest('.product-gallery-stage'), gallery[index]);
+    }
     root.querySelectorAll('[data-shared-listing-image]').forEach(node => node.classList.toggle('active', node === button));
   }));
 }
