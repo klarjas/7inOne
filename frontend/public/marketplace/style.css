@@ -12587,3 +12587,53 @@ html body .cd .hv.heart.saved:hover{
   color:var(--theme-danger);
 }
 html body .cd .hv.heart.saved svg{fill:currentColor}
+
+
+/* Unified save hearts: product, real-estate and job listing cards. */
+html body .cd .hv.heart,
+html body .cd .hv.heart:hover,
+html body .cd .hv.heart:active,
+html body .cd .hv.heart.saved,
+html body .cd .hv.heart.is-saved,
+html body .cd .hv.heart.saved:hover,
+html body .cd .hv.heart.is-saved:hover,
+html body .job-list-save,
+html body .job-list-save:hover,
+html body .job-list-save:active,
+html body .job-list-save.is-saved,
+html body .job-list-save.is-saved:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body .cd .hv.heart,
+html body .job-list-save {
+  color: var(--theme-text) !important;
+}
+html body .cd .hv.heart:hover,
+html body .job-list-save:hover {
+  color: var(--theme-accent) !important;
+}
+html body .cd .hv.heart.saved,
+html body .cd .hv.heart.is-saved,
+html body .cd .hv.heart.saved:hover,
+html body .cd .hv.heart.is-saved:hover,
+html body .job-list-save.is-saved,
+html body .job-list-save.is-saved:hover {
+  color: var(--theme-danger) !important;
+}
+html body .cd .hv.heart svg,
+html body .cd .hv.heart.saved svg,
+html body .cd .hv.heart.is-saved svg,
+html body .job-list-save svg {
+  fill: none !important;
+  stroke: currentColor !important;
+  filter: drop-shadow(0 1px 2px var(--theme-surface));
+}
+html body .cd .hv.heart:focus-visible,
+html body .job-list-save:focus-visible {
+  outline: 2px solid var(--theme-accent) !important;
+  outline-offset: 2px !important;
+}
