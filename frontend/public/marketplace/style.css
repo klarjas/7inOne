@@ -12332,3 +12332,13 @@ html body.product-transition-lock>*{pointer-events:none}
   html body #view-product.active{animation:none}
 }
 
+
+
+/* Watermarked image download action (download-only; original gallery stays untouched). */
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-download{
+  position:absolute;top:12px;right:104px;z-index:3;display:grid;width:38px;height:38px;place-items:center;
+  border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-surface);color:var(--theme-heading);
+  box-shadow:0 4px 14px rgba(15,23,42,.12);text-decoration:none;transition:color .2s,transform .2s;
+}
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-download:hover{color:var(--theme-accent)}
+html body #view-product .product-detail-page .product-detail-gallery .product-gallery-download:active{transform:scale(.94)}
