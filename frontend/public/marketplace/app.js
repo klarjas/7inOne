@@ -4467,6 +4467,7 @@ function startProductDetailTransition(source) {
     return;
   }
 
+  const isDesktop = window.innerWidth > 860;
   const canReturn = source.sourceView?.id !== 'view-product' && source.sourceElement?.isConnected;
   productDetailTransition = { ...source, canReturn };
   if (canReturn) {
@@ -4474,14 +4475,9 @@ function startProductDetailTransition(source) {
     source.sourceView.classList.add('is-product-transition-underlay');
   }
 
-  if (window.innerWidth > 860) {
-    view.classList.add('is-product-transition-desktop-enter');
-    productDetailTransitionTimer = setTimeout(finishProductDetailOpen, 450);
-    return;
-  }
-
-  view.style.width = '100vw';
-  view.style.height = '100vh';
+  const naturalRect = view.getBoundingClientRect();
+  view.style.width = isDesktop ? naturalRect.width + 'px' : '100vw';
+  view.style.height = isDesktop ? naturalRect.height + 'px' : '100vh';
   view.style.overflow = 'hidden';
   view.style.position = 'relative';
   view.style.zIndex = '79';
@@ -4497,13 +4493,15 @@ function startProductDetailTransition(source) {
   view.style.borderRadius = '16px';
   void view.offsetWidth;
 
+  const duration = isDesktop ? '.45s' : '.5s';
+  const timeout = isDesktop ? 470 : 520;
   requestAnimationFrame(() => {
-    view.style.transition = 'transform .5s cubic-bezier(.32,.72,0,1), border-radius .5s cubic-bezier(.32,.72,0,1)';
+    view.style.transition = 'transform ' + duration + ' cubic-bezier(.32,.72,0,1), border-radius ' + duration + ' cubic-bezier(.32,.72,0,1)';
     view.style.transform = 'none';
     view.style.borderRadius = '0';
     view.classList.remove('is-product-transition-content-hidden');
   });
-  productDetailTransitionTimer = setTimeout(finishProductDetailOpen, 520);
+  productDetailTransitionTimer = setTimeout(finishProductDetailOpen, timeout);
 }
 
 function beginProductDetailBack(targetName, fromHistory = false) {
@@ -4528,8 +4526,10 @@ function beginProductDetailBack(targetName, fromHistory = false) {
 
   if (productDetailTransitionTimer) clearTimeout(productDetailTransitionTimer);
   document.body.classList.add('product-transition-lock');
-  view.style.width = '100vw';
-  view.style.height = '100vh';
+  const isDesktop = window.innerWidth > 860;
+  const detailRect = view.getBoundingClientRect();
+  view.style.width = isDesktop ? detailRect.width + 'px' : '100vw';
+  view.style.height = isDesktop ? detailRect.height + 'px' : '100vh';
   view.style.overflow = 'hidden';
   view.style.position = 'relative';
   view.style.zIndex = '79';
@@ -4546,7 +4546,8 @@ function beginProductDetailBack(targetName, fromHistory = false) {
     const target = view.getBoundingClientRect();
     const scaleX = rect.width / Math.max(1, target.width);
     const scaleY = rect.height / Math.max(1, target.height);
-    view.style.transition = 'transform .5s cubic-bezier(.32,.72,0,1), border-radius .5s cubic-bezier(.32,.72,0,1)';
+    const duration = isDesktop ? '.45s' : '.5s';
+    view.style.transition = 'transform ' + duration + ' cubic-bezier(.32,.72,0,1), border-radius ' + duration + ' cubic-bezier(.32,.72,0,1)';
     view.style.transform = 'translate3d(' + (rect.left - target.left) + 'px,' +
       (rect.top - target.top) + 'px,0) scale(' + scaleX + ',' + scaleY + ')';
     view.style.borderRadius = '16px';
@@ -4561,7 +4562,7 @@ function beginProductDetailBack(targetName, fromHistory = false) {
     productDetailTransitionTimer = null;
     document.body.classList.remove('product-transition-lock');
     void showView(targetName, { fromHistory, preserveScroll: true });
-  }, 520);
+  }, isDesktop ? 470 : 520);
   return true;
 }
 
@@ -4588,10 +4589,10 @@ async function showDetailPageShell(context) {
     deferLoad: true
   });
   if (!context.isCurrent()) return false;
+  renderProductDetailSkeleton();
   if (context.options.transitionSource) {
     startProductDetailTransition(context.options.transitionSource);
   }
-  renderProductDetailSkeleton();
   return context.isCurrent();
 }
 
