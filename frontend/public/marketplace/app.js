@@ -825,6 +825,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ចម្លងលេខសម្គាល់ទំនិញ": { 'zh-CN': "复制商品 ID", en: "Copy Product ID" },
   "ផ្សេងៗ": { 'zh-CN': "其他", en: "Other" },
   "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存...", en: "Saving..." },
+  "កំពុងបង្ហោះ...": { 'zh-CN': "正在上传...", en: "Uploading..." },
   "ផ្ទះ": { 'zh-CN': "房屋", en: "House" },
   "ដី": { 'zh-CN': "土地", en: "Land" },
   "ខុនដូ": { 'zh-CN': "公寓楼", en: "Condominium" },
@@ -1510,6 +1511,12 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^(\d+) ការវាយតម្លៃ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'review' : 'reviews'}` : `${m[1]} 条评价`],
   [/^(\d+) ក្នុង 5 ផ្កាយ$/, (m, l) => l === 'en' ? `${m[1]} out of 5 stars` : `${m[1]} / 5 星`],
   [/^កំពុងផ្ញើ (\d+)%$/, (m, l) => l === 'en' ? `Sending ${m[1]}%` : `正在发送 ${m[1]}%`],
+  [/^កំពុងបង្ហោះរូបភាព (?:(\d+) រូប · )?(\d+)%$/, (m, l) => {
+    if (m[1]) return l === 'en'
+      ? `Uploading ${m[1]} ${m[1] === '1' ? 'image' : 'images'} · ${m[2]}%`
+      : `正在上传 ${m[1]} 张图片 · ${m[2]}%`;
+    return l === 'en' ? `Uploading ${m[2]}%` : `正在上传 ${m[2]}%`;
+  }],
   [/^រើស (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^(\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
   [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
@@ -5974,7 +5981,7 @@ function openAuroraProductEditor(productId){
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(k=>{const v=String(data.get(k)||'').trim();if(v)next[k]=v;else delete next[k];});
       await api('/api/products/'+encodeURIComponent(p.id)+'/listing-details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:p.subcategory||p.listing_details?.subcategory||'',detail_type:p.detail_type||p.listing_details?.detail_type||'Laptop',specifications:next})});
-      if(files.length){const fd=new FormData();files.forEach(f=>fd.append('images',f));await apiUploadWithProgress('/api/products/'+encodeURIComponent(p.id)+'/images',fd,n=>{btn.textContent='Upload '+n+'%';});}
+      if(files.length){const fd=new FormData();files.forEach(f=>fd.append('images',f));await apiUploadWithProgress('/api/products/'+encodeURIComponent(p.id)+'/images',fd,n=>{btn.textContent=n>=100?'កំពុងរក្សាទុក...':'កំពុងបង្ហោះរូបភាព '+n+'%';});}
       if(Boolean(data.get('active'))!==(p.status==='active'))await api('/api/admin/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify({status:data.get('active')?'active':'archived'})});
       toast('បានរក្សាទុកការកែប្រែផលិតផល។');closeAuroraProductEditor();await openStorefront(state.currentStoreId,{preserveScroll:true});
     }catch(err){toast(err.message||'មិនអាចរក្សាទុកផលិតផលបានទេ។','error');btn.disabled=false;btn.textContent='រក្សាទុក';}
@@ -7844,7 +7851,16 @@ async function submitNewListing(form, endpoint, kind) {
   }
   if (submit) { submit.disabled = true; submit.textContent = 'កំពុងបង្ហោះ...'; }
   try {
-    const result = await api(endpoint, { method: 'POST', body: data });
+    if (albumItems.length) {
+      if (submit) submit.textContent = 'កំពុងបង្ហោះរូបភាព ' + albumItems.length + ' រូប · 0%';
+    }
+    const result = albumItems.length
+      ? await apiUploadWithProgress(endpoint, data, percent => {
+          if (submit) submit.textContent = percent >= 100
+            ? 'កំពុងបង្ហោះ...'
+            : 'កំពុងបង្ហោះរូបភាព ' + albumItems.length + ' រូប · ' + percent + '%';
+        })
+      : await api(endpoint, { method: 'POST', body: data });
     revokeListingAlbum(kind);
     clearPostingDraft(kind, form);
     form.reset();
@@ -8282,7 +8298,7 @@ function openAdminAuroraProductEditor(productId) {
       await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:get('subcategory')||'other',detail_type:get('detail_type')||'Laptop',specifications:next})});
       await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/source',{method:'PUT',body:JSON.stringify({supplier_name:get('supplier_name'),supplier_url:get('supplier_url'),supplier_price:Number(get('supplier_price')||0),supplier_product_code:get('supplier_product_code')})});
       if(get('status')!==p.status)await api('/api/admin/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify({status:get('status')})});
-      if(files.length){const upload=new FormData();files.forEach(file=>upload.append('images',file));await apiUploadWithProgress('/api/products/'+encodeURIComponent(p.id)+'/images',upload,progress=>{button.textContent='Upload '+progress+'%';});}
+      if(files.length){const upload=new FormData();files.forEach(file=>upload.append('images',file));await apiUploadWithProgress('/api/products/'+encodeURIComponent(p.id)+'/images',upload,progress=>{button.textContent=progress>=100?'កំពុងរក្សាទុក...':'កំពុងបង្ហោះរូបភាព '+progress+'%';});}
       toast('បានរក្សាទុកព័ត៌មានផលិតផល AURORA។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();
     }catch(error){toast(error.message||'មិនអាចរក្សាទុកផលិតផលបានទេ។','error');button.disabled=false;button.textContent='រក្សាទុកផលិតផល';}
   });
