@@ -12428,3 +12428,11 @@ html body .rv-viewer{
 html body .rv-viewer::before{
   display:none;
 }
+
+/* ===== Home categories strip (PC): equal-width items, long names wrap to 2 lines (no more uneven gaps) ===== */
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{gap:0;padding:10px 6px}
+  html body #view-home .home-hero-grid .home-categories-grid > *{flex:1 0 68px;min-width:0}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{padding:4px 2px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;min-height:2.6em;max-height:2.6em;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere}
+}
