@@ -12773,24 +12773,31 @@ html body #view-product .product-detail-skeleton-page .sk-related-image { width:
   html body #view-product .product-detail-skeleton-page .sk-related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 
-/* Product spec quick-pick chips (replaces the long native brand list).
-   PC: chips wrap, first 8 shown with "+ More". Phone: one swipe row with every chip. */
-html body #productSpecificationFields .spec-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+/* Product spec dropdowns: a light list under the field (no native datalist).
+   PC: compact rows; phone: taller rows that are easy to tap. Hover changes colour only. */
+html body #productSpecificationFields .spec-field{position:relative;min-width:0}
 html body #productSpecificationFields .spec-field > label{display:block;min-width:0}
-html body #productSpecificationFields .spec-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-html body #productSpecificationFields .spec-chip{min-height:28px;padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}
-html body #productSpecificationFields .spec-chip.is-extra{display:none}
-html body #productSpecificationFields .spec-chips.is-expanded .spec-chip.is-extra{display:inline-flex}
-html body #productSpecificationFields .spec-chip.is-active{font-weight:600}
-html body #productSpecificationFields .spec-chip:active{background:var(--theme-accent-soft)}
-html body #productSpecificationFields .spec-chip:focus-visible,
-html body #productSpecificationFields .spec-chip-more:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
-html body #productSpecificationFields .spec-chip-more{display:inline-flex;align-items:center;min-height:28px;padding:3px 4px;border:0;background:transparent;color:var(--theme-accent);font-size:12px;font-weight:500;cursor:pointer}
-html body #productSpecificationFields .spec-chips.is-expanded .spec-chip-more{display:none}
+html body #productSpecificationFields .spec-input-wrap{position:relative;display:block}
+html body #productSpecificationFields .spec-field.has-options .spec-input-wrap > .field{padding-right:42px}
+html body #productSpecificationFields .spec-toggle{position:absolute;top:0;right:0;bottom:0;display:grid;place-items:center;width:40px;padding:0;border:0;background:transparent;color:var(--theme-muted);cursor:pointer}
+html body #productSpecificationFields .spec-toggle svg{transition:transform .15s ease}
+html body #productSpecificationFields .spec-toggle:hover{color:var(--theme-accent)}
+html body #productSpecificationFields .spec-field.is-open .spec-toggle{color:var(--theme-accent)}
+html body #productSpecificationFields .spec-field.is-open .spec-toggle svg{transform:rotate(180deg)}
+html body #productSpecificationFields .spec-menu{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;display:flex;flex-direction:column;max-height:232px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);box-shadow:0 12px 28px rgba(15,23,42,.14)}
+html[data-theme="dark"] body #productSpecificationFields .spec-menu{background:var(--theme-surface-raised);box-shadow:0 14px 32px rgba(0,0,0,.42)}
+html body #productSpecificationFields .spec-menu[hidden]{display:none}
+html body #productSpecificationFields .spec-option{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;min-height:36px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--theme-text);font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+html body #productSpecificationFields .spec-option[hidden]{display:none}
+html body #productSpecificationFields .spec-option > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #productSpecificationFields .spec-option > svg{flex:0 0 auto;visibility:hidden;color:var(--theme-accent)}
+html body #productSpecificationFields .spec-option:hover{color:var(--theme-accent)}
+html body #productSpecificationFields .spec-option.is-highlighted{background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #productSpecificationFields .spec-option.is-selected{color:var(--theme-accent);font-weight:600}
+html body #productSpecificationFields .spec-option.is-selected > svg{visibility:visible}
+html body #productSpecificationFields .spec-option:active{background:var(--theme-accent-soft)}
 @media (max-width:640px){
-  html body #productSpecificationFields .spec-chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-2px;padding-bottom:2px}
-  html body #productSpecificationFields .spec-chips::-webkit-scrollbar{display:none}
-  html body #productSpecificationFields .spec-chip{flex:0 0 auto;min-height:36px;padding:6px 13px;font-size:13px;scroll-snap-align:start}
-  html body #productSpecificationFields .spec-chip.is-extra{display:inline-flex}
-  html body #productSpecificationFields .spec-chip-more{display:none}
+  html body #productSpecificationFields .spec-menu{max-height:264px}
+  html body #productSpecificationFields .spec-option{min-height:44px;padding:10px 12px;font-size:14px}
+  html body #productSpecificationFields .spec-toggle{width:44px}
 }

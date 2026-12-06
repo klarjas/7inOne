@@ -78,6 +78,7 @@ const ICON_PATHS = {
   arrowUpRight: '<path d="M7 17 17 7M7 7h10v10"/>',
   chevronLeft: '<path d="m15 18-6-6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
   wrench: '<path d="m14.7 6.3 3 3M4 20l6.5-6.5m-1.2-1.2 4.8-4.8a4 4 0 0 0 5.3-5.3l-2.2 2.2-2.8-.7-.7-2.8L16 0.7a4 4 0 0 0-5.3 5.3L5.9 10.8a2.8 2.8 0 0 0 0 4L9.2 18a2.8 2.8 0 0 0 4 0l1.1-1.1"/>',
   flag: '<path d="M4 21V5"/><path d="M4 5c5-4 8 4 16 0v10c-8 4-11-4-16 0"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
@@ -1335,9 +1336,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
-  // Product spec quick-pick chips
-  "ជ្រើសរើសរហ័ស": { en: "Quick pick", 'zh-CN': "快速选择" },
-  "+ ច្រើនទៀត": { en: "+ More", 'zh-CN': "+ 更多" },
+  // Product spec dropdown values
+  "បង្ហាញជម្រើស": { en: "Show options", 'zh-CN': "显示选项" },
   "ខ្មៅ": { en: "Black", 'zh-CN': "黑色" },
   "ស": { en: "White", 'zh-CN': "白色" },
   "ប្រផេះ": { en: "Gray", 'zh-CN': "灰色" },
@@ -7413,8 +7413,7 @@ function renderProductTypeOptions(category = $('productCategory')?.value, keep =
   select.innerHTML = '<option value="">ជ្រើសរើសប្រភេទ</option>' + values.map(value => '<option value="' + esc(value) + '"' + (value === keep ? ' selected' : '') + '>' + esc(value) + '</option>').join('');
   renderProductSpecFields(category);
 }
-// Quick-pick values shown as chips under each product spec field (the seller can still type anything).
-const SPEC_CHIP_VISIBLE = 8;
+// Suggested values offered in each product spec dropdown (the seller can still type anything).
 const SPEC_PRESETS = (() => {
   const year = new Date().getFullYear();
   const cpu = ['Intel Core i3','Intel Core i5','Intel Core i7','Intel Core i9','Intel Core Ultra 5','Intel Core Ultra 7','AMD Ryzen 3','AMD Ryzen 5','AMD Ryzen 7','AMD Ryzen 9','Apple M1','Apple M2','Apple M3','Apple M4'];
@@ -7471,43 +7470,105 @@ function specPresetValues(label, category) {
   const unit = parts[parts.length - 1].match(/^[\d.]+\s*([A-Za-z"].*)$/)?.[1] || '';
   return parts.map(part => /^[\d.]+$/.test(part) && unit ? part + (/^[A-Za-z]{1,3}$/.test(unit) ? '' : ' ') + unit : part);
 }
-function specChipsHtml(values) {
+function specOptionsHtml(values) {
   if (!values.length) return '';
-  // Collapse only when it hides a real handful of chips (not one or two).
-  const visible = values.length > SPEC_CHIP_VISIBLE + 2 ? SPEC_CHIP_VISIBLE : values.length;
-  return '<div class="spec-chips" role="group" aria-label="ជ្រើសរើសរហ័ស">' + values.map((value, index) =>
-    '<button type="button" class="tag-chip spec-chip' + (index >= visible ? ' is-extra' : '') + '" data-spec-chip="' + esc(value) + '" aria-pressed="false">' + esc(value) + '</button>'
-  ).join('') + (values.length > visible ? '<button type="button" class="spec-chip-more" data-spec-chip-more>+ ច្រើនទៀត</button>' : '') + '</div>';
+  return '<div class="spec-menu" role="listbox" hidden>' + values.map(value =>
+    '<button type="button" class="spec-option" role="option" tabindex="-1" aria-selected="false" data-spec-option="' + esc(value) + '"><span>' + esc(value) + '</span>' + ic('check', 15) + '</button>'
+  ).join('') + '</div>';
 }
-function syncSpecChips(field) {
+// Product spec dropdowns: tap the arrow (or the field) to pick, or type to filter; any typed value is kept.
+function closeSpecMenus(except = null) {
+  document.querySelectorAll('#productSpecificationFields .spec-field.is-open').forEach(field => { if (field !== except) closeSpecMenu(field); });
+}
+function closeSpecMenu(field) {
+  if (!field?.classList.contains('is-open')) return;
+  field.classList.remove('is-open');
+  field.querySelector('.spec-menu')?.setAttribute('hidden', '');
+  field.querySelector('[data-listing-spec]')?.setAttribute('aria-expanded', 'false');
+}
+function openSpecMenu(field, { filter = false } = {}) {
+  const menu = field?.querySelector('.spec-menu');
+  const input = field?.querySelector('[data-listing-spec]');
+  if (!menu || !input) return;
+  closeSpecMenus(field);
+  const query = filter ? input.value.trim().toLowerCase() : '';
+  const current = input.value.trim().toLowerCase();
+  let shown = 0;
+  menu.querySelectorAll('[data-spec-option]').forEach(option => {
+    const value = option.dataset.specOption.toLowerCase();
+    const match = !query || value.includes(query) || option.textContent.trim().toLowerCase().includes(query);
+    option.hidden = !match;
+    option.classList.remove('is-highlighted');
+    const selected = Boolean(current) && value === current;
+    option.classList.toggle('is-selected', selected);
+    option.setAttribute('aria-selected', String(selected));
+    if (match) shown += 1;
+  });
+  if (!shown) { closeSpecMenus(); return; }
+  field.classList.add('is-open');
+  menu.removeAttribute('hidden');
+  input.setAttribute('aria-expanded', 'true');
+  menu.querySelector('.spec-option.is-selected:not([hidden])')?.scrollIntoView({ block: 'nearest' });
+  // Bring the whole list on screen when it opens below the fold (mostly on phones).
+  if (!filter) requestAnimationFrame(() => menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+}
+function chooseSpecOption(option) {
+  const field = option.closest('.spec-field');
   const input = field?.querySelector('[data-listing-spec]');
   if (!input) return;
-  const value = input.value.trim().toLowerCase();
-  field.querySelectorAll('[data-spec-chip]').forEach(chip => {
-    const active = Boolean(value) && chip.dataset.specChip.toLowerCase() === value;
-    chip.classList.toggle('is-active', active);
-    chip.setAttribute('aria-pressed', String(active));
-    if (active && chip.classList.contains('is-extra')) field.querySelector('.spec-chips')?.classList.add('is-expanded');
-  });
+  input.value = option.dataset.specOption;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+  closeSpecMenus();
 }
-function bindSpecChips(container) {
-  if (!container || container.dataset.specChipsBound) return;
-  container.dataset.specChipsBound = 'true';
+function bindSpecMenus(container) {
+  if (!container || container.dataset.specMenusBound) return;
+  container.dataset.specMenusBound = 'true';
+  // mousedown keeps focus in the input, so the menu does not close before the click lands.
+  container.addEventListener('mousedown', event => { if (event.target.closest('.spec-menu, [data-spec-toggle]')) event.preventDefault(); });
   container.addEventListener('click', event => {
-    const more = event.target.closest('[data-spec-chip-more]');
-    if (more) { more.closest('.spec-chips')?.classList.add('is-expanded'); return; }
-    const chip = event.target.closest('[data-spec-chip]');
-    if (!chip) return;
-    const field = chip.closest('.spec-field');
-    const input = field?.querySelector('[data-listing-spec]');
-    if (!input) return;
-    input.value = input.value.trim().toLowerCase() === chip.dataset.specChip.toLowerCase() ? '' : chip.dataset.specChip;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
+    const option = event.target.closest('[data-spec-option]');
+    if (option) { chooseSpecOption(option); return; }
+    const toggle = event.target.closest('[data-spec-toggle]');
+    if (toggle) {
+      event.preventDefault();
+      const field = toggle.closest('.spec-field');
+      if (field.classList.contains('is-open')) closeSpecMenus();
+      else { openSpecMenu(field); field.querySelector('[data-listing-spec]')?.focus({ preventScroll: true }); }
+      return;
+    }
+    const input = event.target.closest('[data-listing-spec]');
+    if (input && !input.closest('.spec-field').classList.contains('is-open')) openSpecMenu(input.closest('.spec-field'));
   });
-  const sync = event => { if (event.target.matches?.('[data-listing-spec]')) syncSpecChips(event.target.closest('.spec-field')); };
-  container.addEventListener('input', sync);
-  container.addEventListener('change', sync);
+  container.addEventListener('input', event => {
+    if (!event.isTrusted || !event.target.matches?.('[data-listing-spec]')) return;
+    openSpecMenu(event.target.closest('.spec-field'), { filter: true });
+  });
+  container.addEventListener('keydown', event => {
+    const input = event.target.closest?.('[data-listing-spec]');
+    const field = input?.closest('.spec-field');
+    const menu = field?.querySelector('.spec-menu');
+    if (!menu) return;
+    if (event.key === 'Escape' && field.classList.contains('is-open')) { event.preventDefault(); event.stopPropagation(); closeSpecMenus(); return; }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Enter') return;
+    if (!field.classList.contains('is-open')) { if (event.key !== 'Enter') { event.preventDefault(); openSpecMenu(field); } return; }
+    const options = [...menu.querySelectorAll('[data-spec-option]:not([hidden])')];
+    const index = options.findIndex(option => option.classList.contains('is-highlighted'));
+    if (event.key === 'Enter') {
+      if (index >= 0) { event.preventDefault(); chooseSpecOption(options[index]); }
+      else closeSpecMenus();
+      return;
+    }
+    event.preventDefault();
+    const next = event.key === 'ArrowDown' ? Math.min(options.length - 1, index + 1) : Math.max(0, index - 1);
+    options.forEach((option, i) => option.classList.toggle('is-highlighted', i === next));
+    options[next]?.scrollIntoView({ block: 'nearest' });
+  });
+  container.addEventListener('focusout', event => {
+    const field = event.target.closest?.('.spec-field');
+    if (field && !field.contains(event.relatedTarget)) setTimeout(() => { if (!field.contains(document.activeElement)) closeSpecMenu(field); }, 0);
+  });
+  document.addEventListener('pointerdown', event => { if (!event.target.closest?.('#productSpecificationFields .spec-field')) closeSpecMenus(); });
 }
 function renderProductSpecFields(category) {
   const detail = $('productDetailType')?.value || '';
@@ -7518,12 +7579,15 @@ function renderProductSpecFields(category) {
     'Screen Size':'screen_size','Resolution':'resolution','Operating System':'operating_system','Color':'color','Weight':'weight','Battery Health':'battery_health'
   };
   $('productSpecificationFields').innerHTML = fields.length
-    ? '<h3 class="sm:col-span-2 text-xs font-bold text-slate-300">លក្ខណៈសម្បត្តិផលិតផល</h3>' + fields.map((label,index) =>
-      '<div class="spec-field"><label><span class="label">' + esc(label) + '</span><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '" autocomplete="off"></label>' + specChipsHtml(specPresetValues(label, category)) + '</div>'
-    ).join('')
+    ? '<h3 class="sm:col-span-2 text-xs font-bold text-slate-300">លក្ខណៈសម្បត្តិផលិតផល</h3>' + fields.map((label,index) => {
+        const options = specPresetValues(label, category);
+        const combo = options.length ? ' role="combobox" aria-autocomplete="list" aria-expanded="false"' : '';
+        return '<div class="spec-field' + (options.length ? ' has-options' : '') + '"><label><span class="label">' + esc(label) + '</span><span class="spec-input-wrap"><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '" autocomplete="off"' + combo + '>' +
+          (options.length ? '<button type="button" class="spec-toggle" data-spec-toggle tabindex="-1" aria-label="បង្ហាញជម្រើស" title="បង្ហាញជម្រើស">' + ic('chevronDown', 16) + '</button>' : '') +
+          '</span></label>' + specOptionsHtml(options) + '</div>';
+      }).join('')
     : '';
-  bindSpecChips($('productSpecificationFields'));
-  $('productSpecificationFields').querySelectorAll('.spec-field').forEach(syncSpecChips);
+  bindSpecMenus($('productSpecificationFields'));
 }
 
 const LISTING_TAXONOMY = {
