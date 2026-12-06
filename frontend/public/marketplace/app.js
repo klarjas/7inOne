@@ -4428,6 +4428,7 @@ function resetProductDetailTransitionView() {
     'is-product-transition-active',
     'is-product-transition-content-hidden',
     'is-product-transition-desktop-enter',
+    'is-product-transition-done',
     'is-product-transition-exiting'
   );
   ['width', 'height', 'overflow', 'position', 'z-index', 'transform-origin', 'transform', 'border-radius', 'transition']
@@ -4449,6 +4450,7 @@ function clearProductDetailTransition() {
 function finishProductDetailOpen() {
   const view = $('view-product');
   view?.classList.remove('is-product-transition-active', 'is-product-transition-content-hidden', 'is-product-transition-desktop-enter');
+  view?.classList.add('is-product-transition-done');
   if (view) {
     ['width', 'height', 'overflow', 'position', 'z-index', 'transform-origin', 'transform', 'border-radius', 'transition']
       .forEach(property => view.style.removeProperty(property));
