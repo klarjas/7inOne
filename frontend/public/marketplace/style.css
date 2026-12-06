@@ -12728,3 +12728,13 @@ html body .cd .cd-price-save-row > .hv.heart svg{width:19px;height:19px}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-spec-list > p.product-spec-empty { display: block; grid-column: 1 / -1; color: var(--theme-muted); }
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .product-detail-description > section:first-child { margin-top: 0; }
 }
+
+/* Product photo viewer: same backdrop and glass controls as the property / job photo viewer (.rv-viewer).
+   #productLightbox lives outside #view-product, so the earlier "#view-product .product-lightbox" rule never applied. */
+html[data-theme] body #productLightbox.product-lightbox{background:rgba(0,0,0,.75);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] body #productLightbox :is(.product-lightbox-close,.product-lightbox-nav){border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html[data-theme] body #productLightbox :is(.product-lightbox-close,.product-lightbox-nav):hover{background:rgba(255,255,255,.14);color:var(--theme-accent)}
+html[data-theme] body #productLightbox .product-lightbox-count{border:0;background:rgba(255,255,255,.14);color:#fff;box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html[data-theme] body #productLightbox .product-lightbox-zoom-controls{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);box-shadow:none}
+html[data-theme] body #productLightbox .product-lightbox-zoom-controls button{background:transparent;color:#fff}
+html[data-theme] body #productLightbox .product-lightbox-zoom-controls button:hover{color:var(--theme-accent)}
