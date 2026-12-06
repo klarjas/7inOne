@@ -12311,13 +12311,13 @@ html body #view-product.is-product-transition-content-hidden>.shell{opacity:0;tr
 html body #view-product.is-product-transition-desktop-enter{
   animation:productDetailDesktopEnter .45s cubic-bezier(.32,.72,0,1) both;
 }
+html body #view-product.is-product-transition-done{animation:none}
 @keyframes productDetailDesktopEnter{
   from{opacity:0;transform:translateY(14px)}
   to{opacity:1;transform:translateY(0)}
 }
 html body.product-transition-lock{cursor:wait}
-html body.product-transition-lock .view,
-html body.product-transition-lock #mobileMarketNav{pointer-events:none}
+html body.product-transition-lock>*{pointer-events:none}
 @media(prefers-reduced-motion:reduce){
   html body .view.is-product-transition-underlay,
   html body #view-product.is-product-transition-active,
@@ -12325,4 +12325,5 @@ html body.product-transition-lock #mobileMarketNav{pointer-events:none}
     animation:none;transition:none;transform:none;opacity:1;
   }
   html body #view-product.is-product-transition-active>.shell{opacity:1;transition:none}
+  html body #view-product.active{animation:none}
 }
