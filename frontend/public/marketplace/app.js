@@ -5403,7 +5403,7 @@ function renderProductDetail(options = {}) {
   const related = state.products.filter((item) => String(item.id) !== String(p.id) && (item.category === p.category || String(item.vendor_id) === String(p.vendor_id))).slice(0, 6);
 
   const galleryHtml = galleryCount
-    ? `<div class="product-gallery-stage ${state.productGalleryVideoActive && hasVideo ? 'is-video' : ''}">${activeImage ? `<img id="productMainImage" src="${esc(activeImage.image_url)}" alt="${esc(p.title)}" data-gallery-zoom>` : ic('image', 48)}<span class="product-gallery-condition">${esc(p.condition || 'មិនបានបញ្ជាក់')}</span><span class="product-gallery-views" title="អ្នកចូលមើល" aria-label="អ្នកចូលមើល">${ic('eye', 14)} <b>${Number(p.view_count || 0).toLocaleString()}</b></span><button type="button" class="product-gallery-zoom" data-gallery-zoom-button aria-label="ពង្រីករូបភាព" title="ពង្រីករូបភាព">${ic('maximize', 17)}</button>${galleryCount > 1 ? `<button type="button" class="product-gallery-arrow prev" data-gallery-step="-1" aria-label="រូបភាពមុន">${ic('chevronLeft', 18)}</button><button type="button" class="product-gallery-arrow next" data-gallery-step="1" aria-label="រូបភាពបន្ទាប់">${ic('chevronRight', 18)}</button>` : ''}<span class="product-gallery-counter">${state.productGalleryVideoActive && hasVideo ? galleryCount : state.productGalleryIndex + 1} / ${galleryCount}</span></div><div class="product-gallery-thumbs" id="productGalleryThumbs">${images.map((im, i) => `<button type="button" class="product-gallery-thumb ${!state.productGalleryVideoActive && i === state.productGalleryIndex ? 'active' : ''}" data-image="${i}"><img src="${esc(im.image_url)}" alt=""></button>`).join('')}${hasVideo ? `<button type="button" class="product-gallery-thumb product-gallery-video-thumb ${state.productGalleryVideoActive ? 'active' : ''}" data-gallery-video aria-label="មើលវីដេអូ YouTube"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="YouTube video"><span>${ic('play',18)}</span></button>` : ''}</div>`
+    ? `<div class="product-gallery-stage ${state.productGalleryVideoActive && hasVideo ? 'is-video' : ''}">${activeImage ? `<img id="productMainImage" src="${esc(activeImage.image_url)}" alt="${esc(p.title)}" data-gallery-zoom>` : ic('image', 48)}<span class="product-gallery-views" title="អ្នកចូលមើល" aria-label="អ្នកចូលមើល">${ic('eye', 14)} <b>${Number(p.view_count || 0).toLocaleString()}</b></span><button type="button" class="product-gallery-zoom" data-gallery-zoom-button aria-label="ពង្រីករូបភាព" title="ពង្រីករូបភាព">${ic('maximize', 17)}</button>${galleryCount > 1 ? `<button type="button" class="product-gallery-arrow prev" data-gallery-step="-1" aria-label="រូបភាពមុន">${ic('chevronLeft', 18)}</button><button type="button" class="product-gallery-arrow next" data-gallery-step="1" aria-label="រូបភាពបន្ទាប់">${ic('chevronRight', 18)}</button>` : ''}<span class="product-gallery-counter">${state.productGalleryVideoActive && hasVideo ? galleryCount : state.productGalleryIndex + 1} / ${galleryCount}</span></div><div class="product-gallery-thumbs" id="productGalleryThumbs">${images.map((im, i) => `<button type="button" class="product-gallery-thumb ${!state.productGalleryVideoActive && i === state.productGalleryIndex ? 'active' : ''}" data-image="${i}"><img src="${esc(im.image_url)}" alt=""></button>`).join('')}${hasVideo ? `<button type="button" class="product-gallery-thumb product-gallery-video-thumb ${state.productGalleryVideoActive ? 'active' : ''}" data-gallery-video aria-label="មើលវីដេអូ YouTube"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="YouTube video"><span>${ic('play',18)}</span></button>` : ''}</div>`
     : `<div class="product-gallery-stage">${ic('image', 48)}</div>`;
 
   const reviewItems = (v.reviews || []).slice(0, 5);
@@ -5455,15 +5455,12 @@ function renderProductDetail(options = {}) {
 
         <div class="product-heading-block">
           <h1 class="product-detail-title">${esc(p.title)}</h1>
-          <div class="product-posted-date">${ic('clock', 14)} <time datetime="${esc(p.created_at || '')}">${fmtDate(p.created_at)}</time></div>
+          <div class="product-posted-date">${ic('clock', 14)} <time datetime="${esc(p.created_at || '')}">${fmtDate(p.created_at)}</time><span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span></div>
           <div class="product-id-meta-row">
             <div class="product-detail-id" aria-label="លេខសម្គាល់ទំនិញ">
               <span class="product-detail-id-icon" aria-hidden="true">${ic('tag', 14)}</span>
               <code>${esc(selectedVariant?.sku || displayProductCode(p))}</code>
               <button type="button" data-copy-product-code="${esc(selectedVariant?.sku || displayProductCode(p))}" aria-label="ចម្លងលេខសម្គាល់ទំនិញ" title="ចម្លងលេខសម្គាល់ទំនិញ">${ic('clipboard', 13)}</button>
-            </div>
-            <div class="product-top-meta">
-              <span class="product-category-badge">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>
             </div>
           </div>
           <div class="product-price-stock-row">
@@ -5489,14 +5486,13 @@ function renderProductDetail(options = {}) {
             <div class="product-seller-identity">
               <b>${esc(v.store_name || 'ហាងអ្នកលក់')}${v.status === 'approved' ? verifiedStoreBadge('') : ''}</b>
             </div>
-            <button type="button" class="product-chat-primary product-seller-chat" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button>
           </div>
+          <div class="product-seller-actions"><button type="button" class="product-chat-primary product-seller-chat" data-product-action="chat" aria-label="ឆាតជាមួយអ្នកលក់">${ic('chat', 18)} ឆាត</button><button type="button" class="product-store-button" data-product-action="store">${ic('store', 15)} មើលហាង</button></div>
           <div class="product-seller-metrics" aria-label="ស្ថិតិហាង">
             <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('package', 12)}</span><b data-store-product-count="${esc(v.id || '')}">${Number(v.active_listings || 0).toLocaleString('km-KH')}</b><small>ទំនិញ</small></div>
             <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('eye', 12)}</span><b>${Number(v.total_views || 0).toLocaleString()}</b><small>អ្នកមើល</small></div>
             <div class="product-seller-metric"><span class="product-seller-metric-icon" aria-hidden="true">${ic('star', 12)}</span><b>${reviewTotal}</b><small>វាយតម្លៃ</small></div>
           </div>
-          <button type="button" class="product-store-button" data-product-action="store">${ic('store', 15)} មើលហាង</button>
         </section>
 
         ${sheetMenuHtml}
