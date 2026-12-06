@@ -1335,6 +1335,44 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  // Product spec quick-pick chips
+  "ជ្រើសរើសរហ័ស": { en: "Quick pick", 'zh-CN': "快速选择" },
+  "+ ច្រើនទៀត": { en: "+ More", 'zh-CN': "+ 更多" },
+  "ខ្មៅ": { en: "Black", 'zh-CN': "黑色" },
+  "ស": { en: "White", 'zh-CN': "白色" },
+  "ប្រផេះ": { en: "Gray", 'zh-CN': "灰色" },
+  "ប្រាក់": { en: "Silver", 'zh-CN': "银色" },
+  "មាស": { en: "Gold", 'zh-CN': "金色" },
+  "ខៀវ": { en: "Blue", 'zh-CN': "蓝色" },
+  "ក្រហម": { en: "Red", 'zh-CN': "红色" },
+  "បៃតង": { en: "Green", 'zh-CN': "绿色" },
+  "ផ្កាឈូក": { en: "Pink", 'zh-CN': "粉色" },
+  "គ្មានធានា": { en: "No warranty", 'zh-CN': "无保修" },
+  "៣ ខែ": { en: "3 months", 'zh-CN': "3 个月" },
+  "៦ ខែ": { en: "6 months", 'zh-CN': "6 个月" },
+  "១ ឆ្នាំ": { en: "1 year", 'zh-CN': "1 年" },
+  "២ ឆ្នាំ": { en: "2 years", 'zh-CN': "2 年" },
+  "នៅធានា": { en: "Under warranty", 'zh-CN': "在保修期内" },
+  "អស់ធានា": { en: "Warranty expired", 'zh-CN': "已过保" },
+  "ធានា ៦ ខែ": { en: "6-month warranty", 'zh-CN': "保修 6 个月" },
+  "ធានា ១ ឆ្នាំ": { en: "1-year warranty", 'zh-CN': "保修 1 年" },
+  "អូតូ": { en: "Automatic", 'zh-CN': "自动挡" },
+  "លេខដៃ": { en: "Manual", 'zh-CN': "手动挡" },
+  "សាំង": { en: "Petrol", 'zh-CN': "汽油" },
+  "ម៉ាស៊ូត": { en: "Diesel", 'zh-CN': "柴油" },
+  "អគ្គិសនី": { en: "Electric", 'zh-CN': "电动" },
+  "ពន្ធគ្រប់": { en: "Tax paid", 'zh-CN': "已缴税" },
+  "មានផ្លាកលេខ": { en: "Has plate number", 'zh-CN': "有车牌" },
+  "មិនទាន់មានពន្ធ": { en: "Tax not paid", 'zh-CN': "未缴税" },
+  "ប្លង់រឹង": { en: "Hard title", 'zh-CN': "硬地契" },
+  "ប្លង់ទន់": { en: "Soft title", 'zh-CN': "软地契" },
+  "ឈើ": { en: "Wood", 'zh-CN': "木材" },
+  "ដែក": { en: "Metal", 'zh-CN': "金属" },
+  "ប្លាស្ទិក": { en: "Plastic", 'zh-CN': "塑料" },
+  "កញ្ចក់": { en: "Glass", 'zh-CN': "玻璃" },
+  "ក្រណាត់": { en: "Fabric", 'zh-CN': "布料" },
+  "ស្បែក": { en: "Leather", 'zh-CN': "皮革" },
+  "កប្បាស": { en: "Cotton", 'zh-CN': "棉" },
   // Posting forms: spec fields, job categories, salary check
   "ចម្ងាយបើកបរ (km)": { en: "Mileage (km)", 'zh-CN': "行驶里程 (km)" },
   "ចំណុះម៉ាស៊ីន (cc)": { en: "Engine capacity (cc)", 'zh-CN': "发动机排量 (cc)" },
@@ -7375,6 +7413,102 @@ function renderProductTypeOptions(category = $('productCategory')?.value, keep =
   select.innerHTML = '<option value="">ជ្រើសរើសប្រភេទ</option>' + values.map(value => '<option value="' + esc(value) + '"' + (value === keep ? ' selected' : '') + '>' + esc(value) + '</option>').join('');
   renderProductSpecFields(category);
 }
+// Quick-pick values shown as chips under each product spec field (the seller can still type anything).
+const SPEC_CHIP_VISIBLE = 8;
+const SPEC_PRESETS = (() => {
+  const year = new Date().getFullYear();
+  const cpu = ['Intel Core i3','Intel Core i5','Intel Core i7','Intel Core i9','Intel Core Ultra 5','Intel Core Ultra 7','AMD Ryzen 3','AMD Ryzen 5','AMD Ryzen 7','AMD Ryzen 9','Apple M1','Apple M2','Apple M3','Apple M4'];
+  const gpu = ['Intel UHD','Intel Iris Xe','Intel Arc','AMD Radeon','RTX 3050','RTX 4050','RTX 4060','RTX 4070','RTX 5050','RTX 5060','RTX 5070','Apple GPU'];
+  const colors = ['ខ្មៅ','ស','ប្រផេះ','ប្រាក់','មាស','ខៀវ','ក្រហម','បៃតង','ផ្កាឈូក'];
+  const storage = ['64GB','128GB','256GB','512GB','1TB','2TB'];
+  const rooms = ['1','2','3','4','5+'];
+  return {
+    'CPU': cpu, 'CPU Model': cpu,
+    'RAM': ['4GB','6GB','8GB','12GB','16GB','32GB','64GB'],
+    'RAM Type & Capacity': ['8GB DDR4','16GB DDR4','16GB DDR5','32GB DDR4','32GB DDR5','64GB DDR5'],
+    'Storage': storage, 'ទំហំ / Capacity': storage,
+    'Storage Type & Capacity': ['256GB SSD','512GB SSD','1TB SSD','2TB SSD','1TB HDD','512GB SSD + 1TB HDD'],
+    'GPU': gpu, 'GPU Model & VRAM': gpu,
+    'ទំហំអេក្រង់': ['13.3"','14"','15.6"','16"','17.3"'], 'Screen Size': ['13.3"','14"','15.6"','16"','17.3"'],
+    'Screen Size (inch)': ['22"','24"','27"','32"','34"'],
+    'Resolution': ['HD','FHD 1080p','2K / QHD','2.5K','3K','4K UHD'],
+    'Refresh Rate (Hz)': ['60Hz','75Hz','100Hz','144Hz','165Hz','180Hz','240Hz'],
+    'Operating System': ['Windows 11','Windows 10','macOS','Linux','ChromeOS','No OS'],
+    'ពណ៌': colors, 'Color': colors,
+    'Battery': ['100%','90%+','80%+','70%+'], 'Battery Health': ['100%','90%+','80%+','70%+'],
+    'ប្រភេទ Connection': ['Wireless','Bluetooth','2.4GHz','USB','USB-C'],
+    'Compatibility': ['Windows','macOS','Android','iOS'],
+    'Warranty': ['គ្មានធានា','៣ ខែ','៦ ខែ','១ ឆ្នាំ','២ ឆ្នាំ'],
+    'ស្ថានភាពធានា': ['នៅធានា','អស់ធានា','ធានា ៦ ខែ','ធានា ១ ឆ្នាំ'],
+    'ឆ្នាំផលិត': Array.from({ length: 12 }, (_, i) => String(year - i)),
+    'ចំណុះម៉ាស៊ីន (cc)': ['110cc','125cc','150cc','1500cc','2000cc','2500cc','3000cc'],
+    'ប្រអប់លេខ': ['អូតូ','លេខដៃ'],
+    'ប្រភេទប្រេង': ['សាំង','ម៉ាស៊ូត','Hybrid','អគ្គិសនី'],
+    'ឯកសារពន្ធ': ['ពន្ធគ្រប់','មានផ្លាកលេខ','មិនទាន់មានពន្ធ'],
+    'ប្រភេទប្លង់': ['ប្លង់រឹង','ប្លង់ទន់'],
+    'បន្ទប់គេង': rooms, 'បន្ទប់ទឹក': rooms,
+    'ទំហំ / Size': ['XS','S','M','L','XL','XXL'],
+    'សម្រាប់ភេទ / Gender': ['បុរស','នារី','Unisex','កុមារ'],
+    'សម្ភារៈ': ['ឈើ','ដែក','ប្លាស្ទិក','កញ្ចក់','ក្រណាត់','ស្បែក','កប្បាស'],
+    'ស្ថានភាព': ['ថ្មី','ប្រើរួចស្អាត'], 'Condition': ['ថ្មី','ប្រើរួចស្អាត'],
+    'Capacity (GB / TB)': ['500GB','1TB','2TB','4TB'],
+    'Interface (NVMe PCIe 3.0 / 4.0 / 5.0)': ['NVMe PCIe 3.0','NVMe PCIe 4.0','NVMe PCIe 5.0'],
+    'Speed (MHz)': ['2666MHz','3200MHz','4800MHz','5600MHz','6000MHz'],
+    'Wattage (W)': ['450W','550W','650W','750W','850W','1000W'],
+    '80 PLUS Rating': ['80 PLUS','Bronze','Silver','Gold','Platinum'],
+    'CPU Socket': ['LGA1700','LGA1851','AM4','AM5'], 'Socket': ['LGA1700','LGA1851','AM4','AM5'],
+    'Chipset': ['H610','B760','Z790','B650','X670','B550'],
+    'Generation': ['10th Gen','11th Gen','12th Gen','13th Gen','14th Gen','Ultra Series 2']
+  };
+})();
+// Brands come from the category list; labels ending in "(A / B / C)" offer A, B and C.
+function specPresetValues(label, category) {
+  if (label === 'ម៉ាក / Brand' || label === 'Brand') return KNOWN_BRANDS[category] || [];
+  if (SPEC_PRESETS[label]) return SPEC_PRESETS[label];
+  const inner = String(label).match(/\(([^()]+)\)\s*$/)?.[1];
+  const parts = inner ? inner.split(' / ').map(part => part.trim()).filter(Boolean) : [];
+  if (parts.length < 2) return [];
+  const unit = parts[parts.length - 1].match(/^[\d.]+\s*([A-Za-z"].*)$/)?.[1] || '';
+  return parts.map(part => /^[\d.]+$/.test(part) && unit ? part + (/^[A-Za-z]{1,3}$/.test(unit) ? '' : ' ') + unit : part);
+}
+function specChipsHtml(values) {
+  if (!values.length) return '';
+  // Collapse only when it hides a real handful of chips (not one or two).
+  const visible = values.length > SPEC_CHIP_VISIBLE + 2 ? SPEC_CHIP_VISIBLE : values.length;
+  return '<div class="spec-chips" role="group" aria-label="ជ្រើសរើសរហ័ស">' + values.map((value, index) =>
+    '<button type="button" class="tag-chip spec-chip' + (index >= visible ? ' is-extra' : '') + '" data-spec-chip="' + esc(value) + '" aria-pressed="false">' + esc(value) + '</button>'
+  ).join('') + (values.length > visible ? '<button type="button" class="spec-chip-more" data-spec-chip-more>+ ច្រើនទៀត</button>' : '') + '</div>';
+}
+function syncSpecChips(field) {
+  const input = field?.querySelector('[data-listing-spec]');
+  if (!input) return;
+  const value = input.value.trim().toLowerCase();
+  field.querySelectorAll('[data-spec-chip]').forEach(chip => {
+    const active = Boolean(value) && chip.dataset.specChip.toLowerCase() === value;
+    chip.classList.toggle('is-active', active);
+    chip.setAttribute('aria-pressed', String(active));
+    if (active && chip.classList.contains('is-extra')) field.querySelector('.spec-chips')?.classList.add('is-expanded');
+  });
+}
+function bindSpecChips(container) {
+  if (!container || container.dataset.specChipsBound) return;
+  container.dataset.specChipsBound = 'true';
+  container.addEventListener('click', event => {
+    const more = event.target.closest('[data-spec-chip-more]');
+    if (more) { more.closest('.spec-chips')?.classList.add('is-expanded'); return; }
+    const chip = event.target.closest('[data-spec-chip]');
+    if (!chip) return;
+    const field = chip.closest('.spec-field');
+    const input = field?.querySelector('[data-listing-spec]');
+    if (!input) return;
+    input.value = input.value.trim().toLowerCase() === chip.dataset.specChip.toLowerCase() ? '' : chip.dataset.specChip;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  const sync = event => { if (event.target.matches?.('[data-listing-spec]')) syncSpecChips(event.target.closest('.spec-field')); };
+  container.addEventListener('input', sync);
+  container.addEventListener('change', sync);
+}
 function renderProductSpecFields(category) {
   const detail = $('productDetailType')?.value || '';
   const fields = PRODUCT_DETAIL_SPEC_FIELDS[detail] || PRODUCT_SPEC_FIELDS[category] || [];
@@ -7385,9 +7519,11 @@ function renderProductSpecFields(category) {
   };
   $('productSpecificationFields').innerHTML = fields.length
     ? '<h3 class="sm:col-span-2 text-xs font-bold text-slate-300">លក្ខណៈសម្បត្តិផលិតផល</h3>' + fields.map((label,index) =>
-      '<label><span class="label">' + esc(label) + '</span><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '"' + ((stableKeys[label] || '') === 'brand' ? ' list="productBrandOptions" autocomplete="off"' : '') + '></label>'
-    ).join('') + '<datalist id="productBrandOptions">' + (KNOWN_BRANDS[category] || []).map(b => '<option value="' + esc(b) + '">').join('') + '</datalist>'
+      '<div class="spec-field"><label><span class="label">' + esc(label) + '</span><input class="field" data-listing-spec="' + esc(stableKeys[label] || 'spec_' + index) + '" placeholder="' + esc(label) + '" autocomplete="off"></label>' + specChipsHtml(specPresetValues(label, category)) + '</div>'
+    ).join('')
     : '';
+  bindSpecChips($('productSpecificationFields'));
+  $('productSpecificationFields').querySelectorAll('.spec-field').forEach(syncSpecChips);
 }
 
 const LISTING_TAXONOMY = {

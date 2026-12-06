@@ -12772,3 +12772,25 @@ html body #view-product .product-detail-skeleton-page .sk-related-image { width:
 @media (max-width: 560px) {
   html body #view-product .product-detail-skeleton-page .sk-related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+/* Product spec quick-pick chips (replaces the long native brand list).
+   PC: chips wrap, first 8 shown with "+ More". Phone: one swipe row with every chip. */
+html body #productSpecificationFields .spec-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+html body #productSpecificationFields .spec-field > label{display:block;min-width:0}
+html body #productSpecificationFields .spec-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+html body #productSpecificationFields .spec-chip{min-height:28px;padding:3px 10px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}
+html body #productSpecificationFields .spec-chip.is-extra{display:none}
+html body #productSpecificationFields .spec-chips.is-expanded .spec-chip.is-extra{display:inline-flex}
+html body #productSpecificationFields .spec-chip.is-active{font-weight:600}
+html body #productSpecificationFields .spec-chip:active{background:var(--theme-accent-soft)}
+html body #productSpecificationFields .spec-chip:focus-visible,
+html body #productSpecificationFields .spec-chip-more:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+html body #productSpecificationFields .spec-chip-more{display:inline-flex;align-items:center;min-height:28px;padding:3px 4px;border:0;background:transparent;color:var(--theme-accent);font-size:12px;font-weight:500;cursor:pointer}
+html body #productSpecificationFields .spec-chips.is-expanded .spec-chip-more{display:none}
+@media (max-width:640px){
+  html body #productSpecificationFields .spec-chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-right:-2px;padding-bottom:2px}
+  html body #productSpecificationFields .spec-chips::-webkit-scrollbar{display:none}
+  html body #productSpecificationFields .spec-chip{flex:0 0 auto;min-height:36px;padding:6px 13px;font-size:13px;scroll-snap-align:start}
+  html body #productSpecificationFields .spec-chip.is-extra{display:inline-flex}
+  html body #productSpecificationFields .spec-chip-more{display:none}
+}
