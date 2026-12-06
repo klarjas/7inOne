@@ -12293,21 +12293,23 @@ html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*:nth-chil
 
 
 /* ===== Product detail: iPhone-style card-to-app transition ===== */
-html body .view.is-product-transition-underlay{
-  display:block;position:absolute;top:var(--product-transition-scroll-offset,0px);left:0;width:100%;
-  z-index:1;pointer-events:none;transform:scale(.94);transform-origin:center top;opacity:.6;animation:none;
+@media(max-width:860px){
+  html body .view.is-product-transition-underlay{
+    display:block;position:absolute;top:var(--product-transition-scroll-offset,0px);left:0;width:100%;
+    z-index:1;pointer-events:none;transform:scale(.94);transform-origin:center top;opacity:.6;animation:none;
+  }
+  html body .view.is-product-transition-underlay.is-product-transition-returning{
+    transform:none;opacity:1;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1);
+  }
+  html body #view-product.is-product-transition-active{
+    animation:none;transform-origin:0 0;overflow:hidden;background:var(--theme-page);
+    transition:transform .5s cubic-bezier(.32,.72,0,1),border-radius .5s cubic-bezier(.32,.72,0,1);
+  }
+  html body #view-product.is-product-transition-active>.shell{
+    opacity:1;transition:opacity .2s ease .2s;
+  }
+  html body #view-product.is-product-transition-content-hidden>.shell{opacity:0;transition:none}
 }
-html body .view.is-product-transition-underlay.is-product-transition-returning{
-  transform:none;opacity:1;transition:transform .5s cubic-bezier(.32,.72,0,1),opacity .5s cubic-bezier(.32,.72,0,1);
-}
-html body #view-product.is-product-transition-active{
-  animation:none;transform-origin:0 0;overflow:hidden;background:var(--theme-page);
-  transition:transform .5s cubic-bezier(.32,.72,0,1),border-radius .5s cubic-bezier(.32,.72,0,1);
-}
-html body #view-product.is-product-transition-active>.shell{
-  opacity:1;transition:opacity .2s ease .2s;
-}
-html body #view-product.is-product-transition-content-hidden>.shell{opacity:0;transition:none}
 html body #view-product.is-product-transition-desktop-enter{
   animation:productDetailDesktopEnter .45s cubic-bezier(.32,.72,0,1) both;
 }
@@ -12318,12 +12320,13 @@ html body #view-product.is-product-transition-done{animation:none}
 }
 html body.product-transition-lock{cursor:wait}
 html body.product-transition-lock>*{pointer-events:none}
-@media(prefers-reduced-motion:reduce){
+@media(max-width:860px) and (prefers-reduced-motion:reduce){
   html body .view.is-product-transition-underlay,
-  html body #view-product.is-product-transition-active,
-  html body #view-product.is-product-transition-desktop-enter{
+  html body #view-product.is-product-transition-active{
     animation:none;transition:none;transform:none;opacity:1;
   }
   html body #view-product.is-product-transition-active>.shell{opacity:1;transition:none}
+}
+@media(prefers-reduced-motion:reduce){
   html body #view-product.active{animation:none}
 }
