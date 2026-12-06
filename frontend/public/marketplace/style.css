@@ -12905,3 +12905,50 @@ html body #specificationFilters .spec-location-filter > b svg{display:inline-blo
   html body #view-category #categorySubcategoryTiles .category-subcategory-tile{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}
   html body .spec-location-filter .spec-location-select select{min-height:44px;font-size:14px}
 }
+
+/* Modern dropdown (sort + filters). The native select is kept but hidden. */
+html body select.modern-select-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;opacity:0!important;pointer-events:none!important}
+html body .modern-select-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;width:auto;min-width:0;max-width:100%;min-height:40px;padding:0 12px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+html body .modern-select-trigger .modern-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .modern-select-trigger > svg{flex:0 0 auto;color:var(--theme-muted);transition:transform .15s ease}
+html body .modern-select-trigger[aria-expanded="true"]{border-color:var(--theme-accent)}
+html body .modern-select-trigger[aria-expanded="true"] > svg{transform:rotate(180deg);color:var(--theme-accent)}
+html body .modern-select-trigger:hover{color:var(--theme-accent)}
+html body .modern-select-trigger:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+html body .modern-select-trigger:disabled{opacity:.5;cursor:not-allowed}
+html body #categorySortSelect + .modern-select-trigger,html body #jobsSortSelect + .modern-select-trigger{width:auto;min-width:168px}
+html body .modern-select-menu{position:fixed;z-index:1200;max-height:300px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);box-shadow:0 14px 32px rgba(15,23,42,.16);animation:modernSelectIn .12s ease-out}
+html[data-theme="dark"] body .modern-select-menu{background:var(--theme-surface-raised,var(--theme-surface));box-shadow:0 16px 36px rgba(0,0,0,.45)}
+html body .modern-select-options{display:flex;flex-direction:column}
+html body .modern-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--theme-text);font-size:13px;font-weight:500;text-align:left;cursor:pointer}
+html body .modern-select-option > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .modern-select-option > svg{flex:0 0 auto;visibility:hidden;color:var(--theme-accent)}
+html body .modern-select-option:hover{color:var(--theme-accent)}
+html body .modern-select-option:focus-visible{outline:0;background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body .modern-select-option:active{background:var(--theme-accent-soft)}
+html body .modern-select-option.is-selected{color:var(--theme-accent);font-weight:600}
+html body .modern-select-option.is-selected > svg{visibility:visible}
+html body .modern-select-option[disabled]{opacity:.45;cursor:not-allowed}
+@keyframes modernSelectIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* Phone: bottom sheet */
+html body .modern-select-backdrop{position:fixed;inset:0;z-index:1199;background:rgba(15,23,42,.42);animation:modernSelectFade .15s ease-out}
+html body .modern-select-menu.is-sheet{top:auto!important;right:0;bottom:0!important;left:0!important;min-width:0!important;max-height:70vh;padding:0 10px calc(12px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);animation:modernSelectUp .2s ease-out}
+html body .modern-select-menu.is-sheet .modern-select-sheet-head{position:sticky;top:0;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 6px 10px;background:inherit}
+html body .modern-select-menu.is-sheet .modern-select-handle{width:38px;height:4px;border-radius:99px;background:var(--theme-border)}
+html body .modern-select-menu.is-sheet .modern-select-sheet-head b{align-self:flex-start;padding:0 6px;color:var(--theme-heading);font-size:15px;font-weight:600}
+html body .modern-select-menu.is-sheet .modern-select-option{min-height:50px;padding:12px 14px;font-size:15px;border-radius:12px}
+html.modern-select-sheet-open body{overflow:hidden}
+@keyframes modernSelectUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes modernSelectFade{from{opacity:0}to{opacity:1}}
+@media (max-width:640px){
+  html body .modern-select-trigger{min-height:44px;font-size:14px}
+  html body #categorySortSelect + .modern-select-trigger,html body #jobsSortSelect + .modern-select-trigger{min-width:0}
+}
+/* Form fields and filter panels: full width, same height as text fields. */
+html body .modern-select-trigger.field,html body .spec-filter-field .modern-select-trigger,html body label > .modern-select-trigger{width:100%}
+html body .modern-select-trigger.field{min-height:44px;margin-top:0}
+html body label > .modern-select-trigger.mt-1{margin-top:4px}
+html body .modern-select-trigger.hidden,html body .modern-select-trigger[hidden]{display:none!important}
+html body .modern-select-trigger.is-placeholder .modern-select-value{color:var(--theme-muted)}
+html body .modern-select-trigger.is-invalid{border-color:var(--theme-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-danger) 14%,transparent)}
+html body .modern-select-option.is-placeholder{color:var(--theme-muted);font-weight:400}

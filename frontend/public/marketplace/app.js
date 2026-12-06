@@ -1344,6 +1344,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "សូមជ្រើសរើសជម្រើសមួយ": { en: "Please choose an option", 'zh-CN': "请选择一个选项" },
   // Admin: buyer safety tips
   "សូមសរសេរយ៉ាងហោចណាស់ ១ បន្ទាត់។": { en: "Please write at least 1 line.", 'zh-CN': "请至少填写 1 行。" },
   "អាចដាក់បានអតិបរមា ៨ បន្ទាត់។": { en: "You can add up to 8 lines.", 'zh-CN': "最多可填写 8 行。" },
@@ -1611,6 +1612,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^សូមជ្រើសរើស (.+)$/, (m, l) => (l === 'en' ? 'Please choose ' : '请选择') + marketplaceUiTextForLocale(m[1], l)],
   // Spec labels on the product page end in " :" (e.g. "ថ្ម :"); translate the label, keep the colon.
   [/^([^:：]+?) :$/, (m, l) => { const label = marketplaceUiTextForLocale(m[1], l); return (label === m[1] && /[\u1780-\u17FF]/.test(m[1])) ? m[0] : label + (l === 'en' ? ':' : '：'); }],
   [/^៣ បន្ទាត់ · (.+) · កំណត់តាមទំហំកាត$/, (m, l) => {
@@ -4733,19 +4735,25 @@ async function openMarketplaceListing(type, id, options = {}) {
   }
   persistDetailPageRoute(context);
 
+  // Speed: the card already holds this listing (same rows as the list API), so show it at once and
+  // refresh from the server in the background; only a deep link has to wait for the request.
+  const showListing = item => {
+    state.currentMarketplaceListing = item;
+    state.currentProduct = item;
+    state.detailHydratedKey = detailKey;
+    renderProductDetail();
+  };
+  if (cachedItem) showListing({ ...cachedItem, listing_type: type });
   try {
     const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type));
-    if (!isCurrent()) return false;
+    if (!isCurrent()) return Boolean(cachedItem);
     if (type === 'job') state.recentJobs = result.data || [];
     if (type === 'real_estate') state.recentProperties = result.data || [];
     const freshItem = (result.data || []).find(row => String(row.id) === listingId);
     if (!freshItem && !cachedItem) throw new Error('មិនមានព័ត៌មានប្រកាសនេះទេ។');
     const merged = { ...(cachedItem || {}), ...(freshItem || {}), listing_type: type };
-    if (!isCurrent()) return false;
-    state.currentMarketplaceListing = merged;
-    state.currentProduct = merged;
-    state.detailHydratedKey = detailKey;
-    renderProductDetail();
+    if (!isCurrent()) return Boolean(cachedItem);
+    if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct)) showListing(merged);
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
@@ -4755,16 +4763,43 @@ async function openMarketplaceListing(type, id, options = {}) {
       void showView('home');
       return false;
     }
-    // The request failed but the card already holds this listing: show it instead of an endless skeleton.
-    const fallback = { ...cachedItem, listing_type: type };
-    state.currentMarketplaceListing = fallback;
-    state.currentProduct = fallback;
-    state.detailHydratedKey = detailKey;
-    renderProductDetail();
+    // The request failed, but the listing from the card is already on screen.
+    console.warn('Could not refresh listing:', error);
     return true;
   }
 }
 
+// Start loading a product (and its seller's ratings) as soon as the pointer rests on or presses its
+// card, so the detail page is often ready by the time the click lands. Entries live 20 seconds.
+const detailPrefetch = new Map();
+function takeDetailPrefetch(key) {
+  const entry = detailPrefetch.get(key);
+  if (!entry) return null;
+  detailPrefetch.delete(key);
+  return Date.now() - entry.at < 20000 ? entry.promise : null;
+}
+function prefetchProductDetail(id) {
+  const productId = String(id || '');
+  if (!productId || detailPrefetch.has('p:' + productId)) return;
+  const at = Date.now();
+  detailPrefetch.set('p:' + productId, { at, promise: api('/api/products/' + encodeURIComponent(productId)).catch(() => null) });
+  const card = state.products.find(row => row.listing_type === 'product' && String(row.id) === productId);
+  const vendor = String(card?.vendor_id || card?.vendors?.id || '');
+  if (vendor && !detailPrefetch.has('v:' + vendor)) detailPrefetch.set('v:' + vendor, { at, promise: api('/api/vendors/' + encodeURIComponent(vendor) + '/ratings').catch(() => null) });
+  setTimeout(() => { for (const [key, entry] of detailPrefetch) if (Date.now() - entry.at >= 20000) detailPrefetch.delete(key); }, 21000);
+}
+{
+  const productIdFrom = target => target?.closest?.('[data-action="view"][data-id], [data-open-product], [data-home-product]');
+  const idOf = node => node.dataset.id || node.dataset.openProduct || node.dataset.homeProduct;
+  let hoverTimer = 0;
+  document.addEventListener('pointerdown', event => { const node = productIdFrom(event.target); if (node) prefetchProductDetail(idOf(node)); }, { capture: true, passive: true });
+  document.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'mouse') return;
+    const node = productIdFrom(event.target);
+    clearTimeout(hoverTimer);
+    if (node) hoverTimer = setTimeout(() => prefetchProductDetail(idOf(node)), 120);
+  }, { passive: true });
+}
 async function openProduct(id, options = {}) {
   if (document.body.classList.contains('product-transition-lock')) return false;
   state.reviewFilter = 'all';
@@ -4787,11 +4822,13 @@ async function openProduct(id, options = {}) {
   persistDetailPageRoute(context);
 
   try {
-    // Fetch the authoritative product record and buyer order history together.
-    const [productResult] = await Promise.all([
-      api('/api/products/' + encodeURIComponent(productId)),
-      state.session ? loadOrders() : Promise.resolve()
-    ]);
+    // Speed: fetch the product and (when the card already names the seller) the seller's ratings at the
+    // same time. Order history is only for the review form, so it loads in the background.
+    const ratingsFor = vendor => takeDetailPrefetch('v:' + vendor) || api('/api/vendors/' + encodeURIComponent(vendor) + '/ratings').catch(error => { console.warn('Seller ratings failed:', error); return null; });
+    const guessedVendor = String(cachedItem?.vendor_id || cachedItem?.vendors?.id || '');
+    const earlyRatings = guessedVendor ? ratingsFor(guessedVendor) : null;
+    const ordersLoad = state.session ? loadOrders().catch(() => state.myOrders || []) : null;
+    const productResult = (await takeDetailPrefetch('p:' + productId)) || await api('/api/products/' + encodeURIComponent(productId));
     if (!isCurrent()) return false;
 
     const fetched = productResult?.data;
@@ -4802,7 +4839,7 @@ async function openProduct(id, options = {}) {
     const vendorId = fetched.vendor_id || fetched.vendors?.id || null;
     let trust = null;
     if (vendorId) {
-      trust = await api('/api/vendors/' + encodeURIComponent(vendorId) + '/ratings');
+      trust = await (earlyRatings && String(vendorId) === guessedVendor ? earlyRatings : ratingsFor(vendorId));
       if (!isCurrent()) return false;
     }
 
@@ -4821,6 +4858,12 @@ async function openProduct(id, options = {}) {
 
     if (!isCurrent()) return false;
     renderProductDetail();
+    // When the order history arrives and makes this buyer able to review the seller, show the form.
+    ordersLoad?.then(() => {
+      if (!isCurrent() || state.detailHydratedKey !== detailKey) return;
+      if (!document.getElementById('productReviewForm') && (state.myOrders || []).some(order => order.status === 'completed' &&
+        (order.order_items || []).some(item => String(item.vendor_id) === String(state.currentVendor?.id) && item.fulfillment_status === 'completed'))) renderProductDetail();
+    });
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
@@ -12643,3 +12686,145 @@ async function boot() {
 void boot();
 initCart();
 initProductImageSaveContextMenu();
+
+// Modern dropdown for sort and filter selects. The native <select> stays (hidden) as the source of
+// truth, so existing "change" handlers keep working. PC: a small list under the button.
+// Phone: a bottom sheet with large rows.
+// Every single-choice select on the site, except the two that already have their own picker
+// (header category, language). Add data-native-select to keep a browser select.
+const MODERN_SELECT_TARGETS = 'select:not([multiple]):not(#searchCategory):not(#siteLanguageSelect):not([data-native-select])';
+let modernSelectOpen = null;
+function modernSelectLabel(select) { return select.selectedOptions[0]?.textContent?.trim() || select.options[0]?.textContent?.trim() || ''; }
+function syncModernSelect(select) {
+  const trigger = select?._modernTrigger;
+  if (!trigger) return;
+  trigger.querySelector('.modern-select-value').textContent = modernSelectLabel(select);
+  trigger.disabled = select.disabled;
+  // Mirror the select's own classes (field, hidden, sizes…) so it looks and hides the same way.
+  const keep = ['is-invalid'].filter(name => trigger.classList.contains(name) && !(select.value || !select.required));
+  trigger.className = ['modern-select-trigger', ...[...select.classList].filter(name => name !== 'modern-select-native'), ...keep, !select.value ? 'is-placeholder' : ''].filter(Boolean).join(' ');
+  trigger.hidden = select.hidden;
+  trigger.style.display = select.style.display === 'none' ? 'none' : '';
+}
+function closeModernSelect({ focus = false } = {}) {
+  if (!modernSelectOpen) return;
+  const { select, menu, backdrop } = modernSelectOpen;
+  modernSelectOpen = null;
+  menu.remove(); backdrop?.remove();
+  document.documentElement.classList.remove('modern-select-sheet-open');
+  select._modernTrigger?.setAttribute('aria-expanded', 'false');
+  if (focus) select._modernTrigger?.focus();
+}
+// Keep the PC list attached to its button (also while the page or a modal scrolls).
+function positionModernMenu(trigger, menu) {
+  const rect = trigger.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight) { closeModernSelect(); return; }
+  const width = Math.max(rect.width, 200);
+  menu.style.minWidth = width + 'px';
+  menu.style.left = Math.max(8, rect.left + width > window.innerWidth - 8 ? rect.right - width : rect.left) + 'px';
+  const below = window.innerHeight - rect.bottom;
+  if (below < Math.min(menu.offsetHeight, 300) + 12 && rect.top > below) { menu.style.top = ''; menu.style.bottom = (window.innerHeight - rect.top + 6) + 'px'; }
+  else { menu.style.bottom = ''; menu.style.top = (rect.bottom + 6) + 'px'; }
+}
+function openModernSelect(select) {
+  closeModernSelect();
+  const trigger = select._modernTrigger;
+  const sheet = window.matchMedia('(max-width: 640px)').matches;
+  const title = select.getAttribute('aria-label') || select.closest('label')?.querySelector('.label')?.textContent?.replace('*', '').trim() || '';
+  const menu = document.createElement('div');
+  menu.className = 'modern-select-menu' + (sheet ? ' is-sheet' : '');
+  menu.setAttribute('role', 'listbox');
+  if (title) menu.setAttribute('aria-label', title);
+  menu.innerHTML = (sheet ? '<div class="modern-select-sheet-head"><span class="modern-select-handle" aria-hidden="true"></span>' + (title ? '<b>' + esc(title) + '</b>' : '') + '</div>' : '') +
+    '<div class="modern-select-options">' + [...select.options].map((option, index) =>
+      '<button type="button" class="modern-select-option' + (option.selected && option.value ? ' is-selected' : '') + (!option.value ? ' is-placeholder' : '') + '" role="option" aria-selected="' + option.selected + '" data-index="' + index + '"' + (option.disabled ? ' disabled' : '') + '><span>' + esc(option.textContent.trim()) + '</span>' + ic('check', 16) + '</button>'
+    ).join('') + '</div>';
+  let backdrop = null;
+  if (sheet) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'modern-select-backdrop';
+    backdrop.addEventListener('click', () => closeModernSelect());
+    document.body.append(backdrop);
+    document.documentElement.classList.add('modern-select-sheet-open');
+  }
+  document.body.append(menu);
+  if (!sheet) positionModernMenu(trigger, menu);
+  trigger.setAttribute('aria-expanded', 'true');
+  modernSelectOpen = { select, menu, backdrop };
+  const current = menu.querySelector('.modern-select-option.is-selected') || menu.querySelector('.modern-select-option:not([disabled])');
+  current?.scrollIntoView({ block: 'nearest' });
+  current?.focus({ preventScroll: true });
+  menu.addEventListener('click', event => {
+    const option = event.target.closest('.modern-select-option');
+    if (!option || option.disabled) return;
+    const index = Number(option.dataset.index);
+    closeModernSelect({ focus: !sheet });
+    if (select.selectedIndex !== index) {
+      select.selectedIndex = index;
+      syncModernSelect(select);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  menu.addEventListener('keydown', event => {
+    const items = [...menu.querySelectorAll('.modern-select-option:not([disabled])')];
+    const at = items.indexOf(document.activeElement);
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeModernSelect({ focus: true }); }
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[Math.max(0, Math.min(items.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus(); }
+    else if (event.key === 'Tab') closeModernSelect();
+  });
+}
+function upgradeSelect(select) {
+  if (!select || select._modernTrigger || select.multiple) return;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'modern-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  if (select.getAttribute('aria-label')) trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+  trigger.innerHTML = '<span class="modern-select-value"></span>' + ic('chevronDown', 16);
+  select._modernTrigger = trigger;
+  select.classList.add('modern-select-native');
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  select.after(trigger);
+  // Code sets .value / .selectedIndex directly in places; keep the button text in step.
+  ['value', 'selectedIndex'].forEach(prop => {
+    const base = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+    Object.defineProperty(select, prop, { configurable: true, get() { return base.get.call(this); }, set(v) { base.set.call(this, v); syncModernSelect(this); } });
+  });
+  select.addEventListener('change', () => syncModernSelect(select));
+  // A label click or code calling select.focus() lands on the button instead.
+  select.addEventListener('focus', () => trigger.focus());
+  // The hidden select cannot show the browser's "please select" bubble, so mark the button and say so.
+  select.addEventListener('invalid', event => {
+    event.preventDefault();
+    trigger.classList.add('is-invalid');
+    // When a text field above is also empty, the browser points at that one first; just mark this button.
+    if (select.form && select.form.querySelector(':invalid') !== select) return;
+    if (document.documentElement.dataset.selectInvalidShown) return;
+    document.documentElement.dataset.selectInvalidShown = '1';
+    setTimeout(() => delete document.documentElement.dataset.selectInvalidShown, 600);
+    trigger.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    trigger.focus({ preventScroll: true });
+    const label = select.closest('label')?.querySelector('.label')?.textContent?.replace('*', '').trim() || select.getAttribute('aria-label') || '';
+    toast(label ? 'សូមជ្រើសរើស ' + label : 'សូមជ្រើសរើសជម្រើសមួយ', 'error');
+  });
+  select.form?.addEventListener('reset', () => setTimeout(() => syncModernSelect(select), 0));
+  new MutationObserver(() => syncModernSelect(select)).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'class', 'hidden', 'style', 'required'] });
+  trigger.addEventListener('click', () => (modernSelectOpen?.select === select ? closeModernSelect() : openModernSelect(select)));
+  trigger.addEventListener('keydown', event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); openModernSelect(select); } });
+  syncModernSelect(select);
+}
+function upgradeSelectsIn(root) {
+  if (!root?.querySelectorAll) return;
+  if (root.matches?.(MODERN_SELECT_TARGETS)) upgradeSelect(root);
+  root.querySelectorAll(MODERN_SELECT_TARGETS).forEach(upgradeSelect);
+}
+upgradeSelectsIn(document);
+new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if (node.nodeType === 1) upgradeSelectsIn(node); })))
+  .observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('pointerdown', event => {
+  if (modernSelectOpen && !event.target.closest('.modern-select-menu, .modern-select-trigger, .modern-select-backdrop')) closeModernSelect();
+}, true);
+window.addEventListener('resize', () => closeModernSelect());
+document.addEventListener('scroll', event => { if (modernSelectOpen && !modernSelectOpen.menu.classList.contains('is-sheet') && !modernSelectOpen.menu.contains(event.target)) positionModernMenu(modernSelectOpen.select._modernTrigger, modernSelectOpen.menu); }, true);
