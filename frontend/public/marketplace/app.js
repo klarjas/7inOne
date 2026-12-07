@@ -2373,8 +2373,54 @@ function toggleDrop(id) {
 /* --------------------------------------------------------------------------
    4. API & Authentication Helpers
    -------------------------------------------------------------------------- */
+// ---- Action feedback («ប្រតិកម្ម»): every save/upload/delete shows a spinner on the button the person
+// pressed, then ✓ (or a shake on error). Works for every api() call that changes something.
+const uxAction = { el: null, at: 0 };
+document.addEventListener('pointerdown', event => { const el = event.target.closest?.('button, a[href], [role="button"]'); if (el) { uxAction.el = el; uxAction.at = performance.now(); } }, true);
+document.addEventListener('click', event => { const el = event.target.closest?.('button, a[href], [role="button"]'); if (el) { uxAction.el = el; uxAction.at = performance.now(); } }, true);
+document.addEventListener('submit', event => { const el = event.submitter || event.target.querySelector?.('[type="submit"]'); if (el) { uxAction.el = el; uxAction.at = performance.now(); } }, true);
+const uxReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function uxBusy(el) {
+  if (!el?.isConnected || el.classList.contains('ux-busy')) return null;
+  if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; el.dataset.uxPos = '1'; }
+  el.classList.add('ux-busy'); el.setAttribute('aria-busy', 'true');
+  return el;
+}
+function uxDone(el, ok = true) {
+  if (!el) return;
+  el.classList.remove('ux-busy'); el.removeAttribute('aria-busy');
+  if (!el.isConnected) return;
+  el.classList.remove('ux-ok', 'ux-fail'); void el.offsetWidth;
+  el.classList.add(ok ? 'ux-ok' : 'ux-fail');
+  setTimeout(() => { el.classList.remove('ux-ok', 'ux-fail'); if (el.dataset.uxPos) { el.style.position = ''; delete el.dataset.uxPos; } }, ok ? 900 : 600);
+}
+// Soft highlight on a row/card that just changed.
+function uxFlash(target) {
+  const el = typeof target === 'string' ? document.querySelector(target) : target;
+  if (!el) return;
+  el.classList.remove('ux-flash'); void el.offsetWidth; el.classList.add('ux-flash');
+  setTimeout(() => el.classList.remove('ux-flash'), 1400);
+}
+// Fade a row out before it is removed.
+function uxRemove(el) {
+  return new Promise(resolve => {
+    if (!el || uxReduced()) { resolve(); return; }
+    el.style.height = el.offsetHeight + 'px'; void el.offsetWidth;
+    el.classList.add('ux-out'); setTimeout(resolve, 260);
+  });
+}
+// New content (a tab, a list) eases in instead of popping.
+function uxIn(el) { if (!el || uxReduced()) return; el.classList.remove('ux-in'); void el.offsetWidth; el.classList.add('ux-in'); }
 async function api(path, options = {}) {
-  const { authToken, ...fetchOptions } = options;
+  const method = String(options.method || 'GET').toUpperCase();
+  const fresh = method !== 'GET' && !options.silent && uxAction.el && performance.now() - uxAction.at < 1200;
+  const busy = fresh ? uxBusy(uxAction.el) : null;
+  if (fresh) uxAction.el = null;
+  try { const result = await apiRequest(path, options); uxDone(busy, true); return result; }
+  catch (error) { uxDone(busy, false); throw error; }
+}
+async function apiRequest(path, options = {}) {
+  const { authToken, silent, ...fetchOptions } = options;
   const sessionAtRequest = state.session;
   const headers = new Headers(fetchOptions.headers || {});
   const requestToken = authToken !== undefined ? authToken : sessionAtRequest?.access_token;
@@ -2430,6 +2476,12 @@ async function api(path, options = {}) {
 }
 
 async function apiUploadWithProgress(path, formData, onProgress, allowRefresh = true) {
+  const busy = allowRefresh && uxAction.el && performance.now() - uxAction.at < 1200 ? uxBusy(uxAction.el) : null;
+  if (busy) uxAction.el = null;
+  try { const result = await apiUploadRequest(path, formData, onProgress, allowRefresh); uxDone(busy, true); return result; }
+  catch (error) { uxDone(busy, false); throw error; }
+}
+async function apiUploadRequest(path, formData, onProgress, allowRefresh = true) {
   const send = () => new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', path, true);
@@ -7559,7 +7611,7 @@ document.addEventListener('click', async event => {
   const shopOpen = t.closest('[data-acc-shop-open]');
   const unfollow = t.closest('[data-acc-unfollow]');
   if (unfollow) {
-    try { await api('/api/vendors/' + encodeURIComponent(unfollow.dataset.accUnfollow) + '/follow', { method: 'PUT', body: JSON.stringify({ follow: false }) }); toast('បានឈប់តាមដានហាង'); void renderAccountFollowsTab(); }
+    try { await api('/api/vendors/' + encodeURIComponent(unfollow.dataset.accUnfollow) + '/follow', { method: 'PUT', body: JSON.stringify({ follow: false }) }); await uxRemove(unfollow.closest('.acc-shop')); toast('បានឈប់តាមដានហាង'); void renderAccountFollowsTab(); }
     catch (error) { toast(error.message || 'មិនអាចធ្វើបានទេ', 'error'); }
     return;
   }
@@ -7568,11 +7620,11 @@ document.addEventListener('click', async event => {
   if (t.closest('[data-acc-addr-cancel]')) { void renderAccountAddressesTab(); return; }
   const edit = t.closest('[data-acc-addr-edit]'); if (edit) { void renderAccountAddressesTab(edit.dataset.accAddrEdit); return; }
   const def = t.closest('[data-acc-addr-default]');
-  if (def) { try { await api('/api/me/addresses/' + def.dataset.accAddrDefault + '/default', { method: 'POST', body: '{}' }); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); } return; }
+  if (def) { try { const id = def.dataset.accAddrDefault; await api('/api/me/addresses/' + id + '/default', { method: 'POST', body: '{}' }); await renderAccountAddressesTab(); uxFlash(`[data-acc-addr="${CSS.escape(id)}"]`); } catch (error) { toast(error.message, 'error'); } return; }
   const del = t.closest('[data-acc-addr-delete]');
   if (del) {
     if (!(await appDialog({ mode: 'confirm', title: 'លុបអាសយដ្ឋាន', message: 'តើអ្នកចង់លុបអាសយដ្ឋាននេះមែនទេ?', confirmLabel: 'លុប' }))) return;
-    try { await api('/api/me/addresses/' + del.dataset.accAddrDelete, { method: 'DELETE' }); toast('បានលុបអាសយដ្ឋាន'); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); }
+    try { await api('/api/me/addresses/' + del.dataset.accAddrDelete, { method: 'DELETE' }); await uxRemove(del.closest('.acc-addr')); toast('បានលុបអាសយដ្ឋាន'); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); }
   }
 });
 document.addEventListener('submit', async event => {
@@ -7582,9 +7634,10 @@ document.addEventListener('submit', async event => {
   const body = Object.fromEntries(new FormData(form).entries());
   const id = form.dataset.accAddrForm;
   try {
-    await api(id ? '/api/me/addresses/' + id : '/api/me/addresses', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    const saved = (await api(id ? '/api/me/addresses/' + id : '/api/me/addresses', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) }))?.data;
     toast('បានរក្សាទុកអាសយដ្ឋាន');
-    void renderAccountAddressesTab();
+    await renderAccountAddressesTab();
+    uxFlash(`[data-acc-addr="${CSS.escape(String(saved?.id || id || ''))}"]`) ;
   } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកអាសយដ្ឋានបានទេ។', 'error'); }
 });
 // ---- checkout: choose a saved address ----
@@ -7652,7 +7705,7 @@ document.addEventListener('click', async event => {
 document.addEventListener('change', async event => {
   const flag = event.target.closest('#accOrderBot [data-order-bot-flag]');
   if (!flag) return;
-  try { await api('/api/me/order-bot', { method: 'PATCH', body: JSON.stringify({ [flag.dataset.orderBotFlag]: flag.checked }) }); }
+  try { await api('/api/me/order-bot', { method: 'PATCH', body: JSON.stringify({ [flag.dataset.orderBotFlag]: flag.checked }) }); uxFlash(flag.closest('.acc-tg-row')); }
   catch (error) { flag.checked = !flag.checked; toast(error.message || 'មិនអាចរក្សាទុកបានទេ', 'error'); }
 });
 
@@ -7679,6 +7732,7 @@ function renderProfileTabSkeleton() {
 }
 async function renderProfileTab() {
   if (!state.session) return;
+  if (state.uxLastProfileTab !== state.profileTab) { state.uxLastProfileTab = state.profileTab; requestAnimationFrame(() => uxIn($('profileTabContent'))); }
   syncAccountSection(state.profileTab);
   // Each tab sets its own count; clear the previous tab's ("4 ប្រកាស" showed on «ហាងរបស់ខ្ញុំ»).
   if ($('profileActivityCount')) $('profileActivityCount').textContent = '';
@@ -10335,7 +10389,7 @@ function switchSellerTab(tab, filter) {
   state.sellerActiveTab = tab;
   const kindBar = $('sellerKindTabs'); if (kindBar) kindBar.hidden = !SELLER_POST_TABS.includes(tab);
   document.querySelectorAll('#view-seller [data-seller-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerTab === tab));
-  document.querySelectorAll('#view-seller [data-seller-panel]').forEach(p => { p.hidden = p.dataset.sellerPanel !== tab; });
+  document.querySelectorAll('#view-seller [data-seller-panel]').forEach(p => { const show = p.dataset.sellerPanel === tab; if (show && p.hidden) uxIn(p); p.hidden = !show; });
   document.querySelectorAll('#view-seller .sd-sec [data-seller-tab="posts"]').forEach(b => b.classList.toggle('is-active', SELLER_POST_TABS.includes(tab)));
   if (tab === 'products' && filter) {
     state.sellerActiveFilter = filter; state.sellerSelectedProductIds = [];
@@ -10400,6 +10454,9 @@ function renderSellerShopFields() {
 }
 async function saveSellerShopProfile(patch = {}, files = {}) {
   const form = new FormData();
+  const changed = Object.keys(patch)[0] || (files.logo ? 'logo' : files.cover ? 'cover' : '');
+  const photo = files.logo ? document.querySelector('#sellerTabShop .sd-si-logo') : files.cover ? document.querySelector('#sellerTabShop .sd-si-cover') : null;
+  photo?.classList.add('ux-uploading');
   const pick = (key, input) => (key in patch ? patch[key] : $(input)?.value || '').trim();
   const name = pick('store_name', 'sellerShopName');
   if (!name) { toast('សូមបញ្ចូលឈ្មោះហាង។', 'error'); return false; }
@@ -10412,9 +10469,11 @@ async function saveSellerShopProfile(patch = {}, files = {}) {
     await api('/api/vendor/profile', { method: 'PATCH', body: form });
     state.sellerShopEditing = '';
     await refreshSession(); await renderSeller();
+    photo?.classList.remove('ux-uploading');
+    uxFlash(changed === 'store_name' ? '#sellerTabShop .sd-si-name' : changed === 'logo' ? '#sellerTabShop .sd-si-logo' : changed === 'cover' ? '#sellerTabShop .sd-si-cover' : document.querySelector(`#sellerTabShop [data-si-edit="${changed}"]`)?.closest('.sd-si-row'));
     toast('បានរក្សាទុកព័ត៌មានហាង។');
     return true;
-  } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); return false; }
+  } catch (err) { photo?.classList.remove('ux-uploading'); toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); return false; }
 }
 document.addEventListener('click', event => {
   const t = event.target; if (!t.closest?.('#sellerTabShop')) return;
@@ -11018,7 +11077,9 @@ function saveCart(rows) {
 function cartLineKey(productId, variantId) { return String(productId) + ':' + String(variantId || ''); }
 function updateCartCount() {
   const count = (state.cart || []).reduce((sum, row) => sum + row.quantity, 0);
-  document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.hidden = count < 1; badge.textContent = count > 99 ? '99+' : String(count); });
+  const grew = count > (state.uxCartCount ?? count);
+  state.uxCartCount = count;
+  document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.hidden = count < 1; badge.textContent = count > 99 ? '99+' : String(count); if (grew) { badge.classList.remove('ux-pop'); void badge.offsetWidth; badge.classList.add('ux-pop'); const host = badge.parentElement; host?.classList.remove('ux-bump'); void host?.offsetWidth; host?.classList.add('ux-bump'); } });
   document.querySelectorAll('[data-home-side="cart"]').forEach(button => button.setAttribute('aria-label', marketplaceUiText('កន្ត្រកទំនិញ') + (count ? ' (' + count + ')' : '')));
 }
 function addToCart(p, { variant = null, price = null } = {}) {
@@ -13338,6 +13399,7 @@ function bindEvents() {
       if (!(await appDialog({ mode: 'confirm', title: 'លុបប្រកាស', message: 'តើអ្នកចង់លុបប្រកាសនេះមែនទេ?', confirmLabel: 'លុប' }))) return;
       try {
         await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+        await uxRemove(postDelete.closest('.sd-row'));
         state.sellerPosts = (state.sellerPosts || []).filter(p => !(p.type === type && String(p.id) === String(id)));
         renderSellerPosts(); switchSellerTab(state.sellerActiveTab || 'overview');
         toast('បានលុបប្រកាស');
@@ -13522,7 +13584,7 @@ function bindEvents() {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
     if (!String(input.accept || '').toLowerCase().includes('image')) return;
-    if (['productImage', 'avatarUpload', 'coverUpload', 'sellerDocument'].includes(input.id)) return;
+    if (['productImage', 'avatarUpload', 'coverUpload', 'sellerDocument', 'sellerShopLogo', 'sellerShopCover'].includes(input.id)) return;  // these show the new photo in place
 
     const files = Array.from(input.files || []).filter(file => file.type.startsWith('image/'));
     const previousUrls = uploadPreviewUrls.get(input) || [];
@@ -13820,8 +13882,13 @@ function bindEvents() {
       state.myPostEditing = null;
       closePostEditDrawer();
       toast('បានកែប្រែប្រកាសជោគជ័យ។');
-      if (document.querySelector('#view-seller.active')) await renderSeller();
-      else if (state.profileTab === 'my-posts' && $('myPostsList')) await renderMyPosts();
+      if (document.querySelector('#view-seller.active')) {
+        await renderSeller();
+        uxFlash(document.querySelector(`#view-seller [data-sd-post-edit="${CSS.escape(type)}"][data-id="${CSS.escape(id)}"]`)?.closest('.sd-row'));
+      } else if (state.profileTab === 'my-posts' && $('myPostsList')) {
+        await renderMyPosts();
+        uxFlash(document.querySelector(`[data-my-post-card="${CSS.escape(type + ':' + id)}"]`));
+      }
     } catch (err) { toast(err.message || 'មិនអាចកែប្រែប្រកាសបានទេ។', 'error'); }
   });
 

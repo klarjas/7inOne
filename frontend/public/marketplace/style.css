@@ -14496,3 +14496,39 @@ html body #view-seller .sd-si-head{align-items:flex-start}
 html body #view-seller .sd-si-stats{padding:44px 0 0}
 html body .pe-body button[data-my-post-action="cancel"]{border:0!important;box-shadow:none!important;background:none!important}
 @media (max-width:760px){html body #view-seller .sd-si-stats{padding-top:34px}}
+
+/* ===== Action feedback («ប្រតិកម្ម») ===== */
+@keyframes ux-spin{to{transform:rotate(360deg)}}
+@keyframes ux-ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--theme-success,#16a34a) 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes ux-okpop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes ux-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes ux-flash{0%{background-color:color-mix(in srgb,var(--theme-accent) 22%,transparent)}100%{background-color:transparent}}
+@keyframes ux-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ux-pop{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+@keyframes ux-bump{0%,100%{transform:none}25%{transform:translateY(-3px) rotate(-8deg)}55%{transform:translateY(0) rotate(6deg)}}
+/* the button you pressed: spinner while it works */
+.ux-busy{pointer-events:none;cursor:progress}
+.ux-busy > *{opacity:.3;transition:opacity .15s}
+.ux-busy::after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ux-spin .7s linear infinite;opacity:.9}
+/* …then ✓ (green ring + small pop) or a shake when it failed */
+.ux-ok{animation:ux-ring .8s ease-out,ux-okpop .35s ease-out}
+.ux-fail{animation:ux-shake .45s ease-in-out;color:var(--theme-danger,#e11d48)!important}
+/* the row/card that changed */
+.ux-flash{animation:ux-flash 1.4s ease-out;border-radius:10px}
+/* removed rows fold away */
+.ux-out{overflow:hidden;opacity:0!important;height:0!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;margin:0!important;border-width:0!important;transition:opacity .2s,height .25s ease,padding .25s ease}
+/* new tab content eases in */
+.ux-in{animation:ux-in .22s ease-out}
+/* cart: badge pops, icon bumps */
+.ux-pop{animation:ux-pop .45s ease-out}
+.ux-bump svg{animation:ux-bump .5s ease-out}
+/* photo being uploaded: dimmed with a spinner */
+.ux-uploading{position:relative;pointer-events:none}
+.ux-uploading::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;background:rgba(15,23,42,.45)}
+.ux-uploading::after{content:"";position:absolute;top:50%;left:50%;z-index:4;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-right-color:transparent;border-radius:50%;animation:ux-spin .7s linear infinite}
+html body #view-seller .sd-si-logo.ux-uploading::before{border-radius:18px}
+@media (prefers-reduced-motion:reduce){
+  .ux-ok,.ux-fail,.ux-flash,.ux-in,.ux-pop,.ux-bump svg{animation:none!important}
+  .ux-busy::after,.ux-uploading::after{animation-duration:1.6s}
+}
+html body #view-seller #sellerShopProfileForm.sd-shopinfo input[type="file"]{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important;overflow:hidden}
