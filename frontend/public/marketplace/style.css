@@ -13098,7 +13098,7 @@ html body .k24-detail{display:none}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-photo-count{display:inline-flex;align-items:center;gap:3px;position:absolute;right:6px;bottom:6px;z-index:2;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;line-height:1.4;pointer-events:none}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-photo-count b{font-weight:500}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb{display:flex!important;flex-direction:column;gap:2px;padding:8px 2px 4px!important}
-  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb h3{order:1;margin:0!important;overflow:hidden;color:var(--theme-heading);font-size:14px!important;font-weight:500!important;line-height:1.45!important;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset!important;display:block!important;min-height:0!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb h3{order:1;margin:0!important;overflow:hidden;font-size:14px!important;font-weight:600!important;line-height:1.45!important;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset!important;display:block!important;min-height:0!important}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt{order:2;display:flex!important;align-items:center;gap:4px!important;margin:0!important;padding:0!important;border:0!important;color:var(--theme-muted);font-size:11px!important;line-height:1.5!important;white-space:nowrap}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt *{font-size:11px!important;color:var(--theme-muted)}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt .cd-clock{display:inline-flex}
@@ -13110,9 +13110,8 @@ html body .k24-detail{display:none}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .cd-spec-line{order:3;margin:0!important;overflow:hidden;color:var(--theme-muted);font-size:11px!important;line-height:1.5;white-space:nowrap;text-overflow:ellipsis}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .cd-price-save-row{order:4;margin-top:4px!important}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr{display:flex;align-items:baseline;gap:6px;margin:0!important}
-  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr>span{color:var(--theme-heading)!important;font-size:16px!important;font-weight:700!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr>span{font-size:16px!important;font-weight:700!important}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr s{color:var(--theme-muted);font-size:12px}
-  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr .pr-off{display:none}
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb :is(.cd-description,.sh){display:none!important}
   /* Heart sits on the photo, top-right. */
   html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-price-save-row>button{position:absolute!important;top:6px;right:6px;z-index:3;display:grid;place-items:center;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.35)!important;color:#fff!important;box-shadow:none!important}
@@ -13216,6 +13215,8 @@ html body .k24-detail{display:none}
   html body #view-product .k24-map .detail-location-heading{display:flex;align-items:center;gap:6px;color:var(--theme-heading);font-size:16px}
 }
 @media (max-width:640px){
-  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb h3{color:var(--theme-heading)!important}
   html body #view-product .k24-map .detail-location-layout,html body #view-product .k24-map .detail-location-copy{border:0!important;padding-top:0!important}
 }
+
+/* Product cards: no shop logo / shop name row (PC and phone). */
+html body .cd .cb > .sh:not(.listing-poster-row){display:none!important}
