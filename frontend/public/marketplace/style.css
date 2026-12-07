@@ -13222,3 +13222,4 @@ html body .k24-detail{display:none}
 html body .cd .cb > .sh:not(.listing-poster-row){display:none!important}
 /* Property / other listing cards: no poster photo / account name row either. */
 html body .cd .cb > .sh.listing-poster-row{display:none!important}
+html body .job-card-b .jcb-thumb.is-letter svg{color:var(--theme-accent)}

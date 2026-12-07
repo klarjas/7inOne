@@ -1633,6 +1633,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^បទពិសោធន៍ (.+)$/, (m, l) => (l === 'en' ? 'Experience ' : '经验 ') + m[1].replace(' ឆ្នាំ', l === 'en' ? ' yrs' : ' 年')],
   [/^(\d+) ការណែនាំ$/, (m, l) => m[1] + (l === 'en' ? ' tips' : ' 条提示')],
   [/^([\d,០-៩]+) ផលិតផល$/, (m, l) => m[1] + (l === 'en' ? ' products' : ' 件商品')],
   [/^មើលទាំង ([\d,០-៩]+) ផលិតផល$/, (m, l) => l === 'en' ? 'View all ' + m[1] + ' products' : '查看全部 ' + m[1] + ' 件商品'],
@@ -4027,12 +4028,12 @@ function jobCardHtml(job, dataAttr = '') {
   const meta = [posted ? '<span class="jcb-posted">' + esc(posted) + '</span>' : '', views].filter(Boolean).join('<span class="jcb-meta-dot">·</span>');
   const photo = job.image_url || (Array.isArray(job.image_urls) ? job.image_urls[0] : '') || '';
   const tag = JOB_EMPLOYMENT_LABELS[job.employment_type] || '';
-  const thumb = '<span class="jcb-thumb' + (photo ? '' : ' is-letter') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async">' : '<b>' + esc(Array.from(job.company_name || posterName)[0] || '7') + '</b>') + '</span>';
+  const thumb = '<span class="jcb-thumb' + (photo ? '' : ' is-letter') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async">' : ic('briefcase', 30)) + '</span>';
   return '<button type="button" class="job-card-b has-thumb" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
     + thumb + '<span class="jcb-body">'
     + '<b class="jcb-title jcb-t2" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + '<span class="jcb-line">' + ic('clock', 12) + '<span>' + esc([posted, place].filter(Boolean).join(' · ')) + '</span></span>'
-    + '<span class="jcb-line jcb-sub" data-user-content>' + esc([job.company_name || posterName, tag].filter(Boolean).join(' · ')) + '</span>'
+    + ([tag, jobExperienceLabel(job)].filter(Boolean).length ? '<span class="jcb-line jcb-sub">' + esc([tag, jobExperienceLabel(job)].filter(Boolean).join(' · ')) + '</span>' : '')
     + '<span class="jcb-sal jcb-sal2">' + esc(jobSalaryLabel(job)) + '</span>'
     + '</span>'
     + '<span class="jcb-classic">'
@@ -4046,6 +4047,12 @@ function jobCardHtml(job, dataAttr = '') {
     + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក"><span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
     + '</span></button>';
+}
+// "បទពិសោធន៍ 2 ឆ្នាំ" for job rows (no company name, like Khmer24).
+function jobExperienceLabel(job) {
+  const raw = String(job?.experience ?? '').trim();
+  if (!raw || /^(none|entry|0)$/i.test(raw) || raw === 'មិនទាមទារ') return '';
+  return 'បទពិសោធន៍ ' + (/^\d+$/.test(raw) ? raw + ' ឆ្នាំ' : raw);
 }
 function jobPosterAvatarHtml(job, cls = 'job-avatar') {
   const name = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
@@ -5252,7 +5259,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
         <div class="job-m-copy">
           <h1>${esc(item.title || 'ការងារ')}</h1>
           <p class="job-m-meta">${esc([cardLocation(item.location) || item.location, item.created_at ? timeAgoKm(item.created_at) : ''].filter(Boolean).join(' · '))}</p>
-          <p class="job-m-company">${esc([company, JOB_EMPLOYMENT_LABELS[item.employment_type] || ''].filter(Boolean).join(' · '))}</p>
+          ${[JOB_EMPLOYMENT_LABELS[item.employment_type] || '', jobExperienceLabel(item)].filter(Boolean).length ? `<p class="job-m-company">${esc([JOB_EMPLOYMENT_LABELS[item.employment_type] || '', jobExperienceLabel(item)].filter(Boolean).join(' · '))}</p>` : ''}
           <b class="job-m-salary">${esc(price)}</b>
         </div>
       </section>
