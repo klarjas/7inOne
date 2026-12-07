@@ -10935,7 +10935,10 @@ async function renderModeration(q = state.modQuery || '') {
       }
     }
     uxIn(box);
-  } catch (error) { box.innerHTML = `<p class="ad-empty is-error">${esc(error.message || 'មិនអាចផ្ទុកបានទេ')}</p>`; }
+  } catch (error) {
+    state.modLoaded = false;
+    box.innerHTML = `<p class="ad-empty is-error">${esc(error.message || 'មិនអាចផ្ទុកបានទេ')}</p>`;
+  }
 }
 function syncReportsBadge(n) {
   ['adminReportsBadge', 'adminReportsBadgeTab'].forEach(id => { const b = $(id); if (b) { b.textContent = n > 99 ? '99+' : String(n || ''); b.hidden = !n; } });
