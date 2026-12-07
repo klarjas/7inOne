@@ -10831,7 +10831,13 @@ const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន
 function switchAdminPanel(key) {
   if (!ADMIN_PANEL_TITLES[key]) key = 'system';
   state.adminPanel = key;
-  document.querySelectorAll('#view-admin [data-admin-panel]').forEach(panel => { const show = panel.dataset.adminPanel === key; if (show && panel.hidden) uxIn(panel); panel.hidden = !show; });
+  document.querySelectorAll('#view-admin [data-admin-panel]').forEach(panel => {
+    const show = panel.dataset.adminPanel === key;
+    if (show && panel.hidden) uxIn(panel);
+    panel.hidden = !show;
+    panel.setAttribute('aria-hidden', show ? 'false' : 'true');
+    panel.classList.toggle('is-active', show);
+  });
   document.querySelectorAll('#view-admin [data-admin-go]').forEach(b => b.classList.toggle('is-active', b.dataset.adminGo === key));
   const title = $('adminPageTitle'); if (title) title.textContent = ADMIN_PANEL_TITLES[key];
   document.querySelector('#view-admin .ad-tabs [data-admin-go="' + key + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -10840,7 +10846,9 @@ function switchAdminPanel(key) {
 }
 document.addEventListener('click', event => {
   const go = event.target.closest?.('#view-admin [data-admin-go]');
-  if (go) switchAdminPanel(go.dataset.adminGo);
+  if (!go) return;
+  switchAdminPanel(go.dataset.adminGo);
+  if (isAdmin() && state.adminLoadedFor !== state.session?.user?.id) void renderAdmin();
 });
 function renderAdminApplications() {
   const vendors = state.adminVendors || [];
