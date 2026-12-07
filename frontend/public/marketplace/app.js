@@ -2925,6 +2925,8 @@ function setProfileCover(target, url = '') {
 
 function syncHeader() {
   void loadNotices();
+  // Opened straight on #admin: the page showed before the session was known, so load it now.
+  if (isAdmin() && document.querySelector('#view-admin.active') && state.adminLoadedFor !== state.session?.user?.id) void renderAdmin();
   const logged = Boolean(state.session);
   const seller = isSellerAccount();
   const verified = isVerifiedSeller();
@@ -10834,6 +10836,7 @@ function switchAdminPanel(key) {
   const title = $('adminPageTitle'); if (title) title.textContent = ADMIN_PANEL_TITLES[key];
   document.querySelector('#view-admin .ad-tabs [data-admin-go="' + key + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   if (key === 'moderation' && !state.modLoaded) void renderModeration();
+  if (key === 'applications' && state.adminVendors && !$('adminApplications')?.children.length) renderAdminApplications();
 }
 document.addEventListener('click', event => {
   const go = event.target.closest?.('#view-admin [data-admin-go]');
@@ -11012,6 +11015,7 @@ document.addEventListener('keydown', event => {
 
 async function renderAdmin() {
   if (!isAdmin()) return;
+  state.adminLoadedFor = state.session?.user?.id;
   const meName = profileName();
   if ($('adminMeName')) $('adminMeName').textContent = meName;
   document.querySelectorAll('[data-admin-me-name]').forEach(n => { n.textContent = meName; });
@@ -11028,6 +11032,8 @@ async function renderAdmin() {
   if ($('buyerSafetyTipsInput')) $('buyerSafetyTipsInput').value = buyerSafetyTips().join('\n');
   loadAdminImageWatermark();
 
+  // These were popups; now they are pages of the admin sidebar, so they must stay visible to screen readers.
+  setTimeout(() => ['siteBrandingPanel', 'adminManagedShopPanel', 'adminVendorApplicationsPanel'].forEach(id => $(id)?.removeAttribute('aria-hidden')), 0);
   const managedPanel = $('adminManagedShopPanel');
   const adminPopupPanels = ['siteBrandingPanel', 'adminManagedShopPanel', 'adminVendorApplicationsPanel']
     .map(id => $(id)).filter(Boolean);
