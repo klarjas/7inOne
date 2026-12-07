@@ -13806,3 +13806,52 @@ html body #view-seller .sd-tabs .seller-tab-count{margin-left:0!important}
 html body #view-seller .sd-list.seller-list-rows{display:block!important;margin-top:12px;padding:0!important;border:0!important;border-top:1px solid var(--theme-border)!important;border-radius:0!important;background:none!important;box-shadow:none!important;gap:0!important}
 html body #view-seller .sd-list .sd-row{margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-left:0!important;border-right:0!important;border-top:0!important}
 @media (max-width:760px){html body #view-seller .sd-bulk label span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* Shop dashboard header — store-style hero (cover · square logo · name + pills · about · stats · actions · tab pills) */
+html body #view-seller .sd-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:22px 24px 16px;border-radius:18px;border:1px solid var(--theme-border);background:linear-gradient(135deg,color-mix(in srgb,var(--theme-accent) 9%,var(--theme-surface)),var(--theme-surface) 60%)}
+html body #view-seller .sd-hero-cover{position:absolute;inset:0;z-index:0;pointer-events:none}
+html body #view-seller .sd-hero-cover img{width:100%;height:100%;object-fit:cover;opacity:.16;filter:blur(1px)}
+html body #view-seller .sd-hero > :not(.sd-hero-cover){position:relative;z-index:1}
+html body #view-seller .sd-hero-tag{position:absolute!important;top:14px;right:16px;padding:4px 10px;border-radius:999px;border:1px solid var(--theme-border);background:color-mix(in srgb,var(--theme-page) 70%,transparent);color:var(--theme-muted);font-size:11.5px;font-weight:500}
+html body #view-seller .sd-hero-main{display:flex;align-items:center;gap:18px;min-width:0;padding-top:18px}
+html body #view-seller .sd-hero .sd-logo{flex:0 0 84px;width:84px;height:84px;border-radius:18px;border:1px solid var(--theme-border);background:var(--theme-accent-soft);color:var(--theme-accent);font-size:22px;font-weight:600;letter-spacing:.5px}
+html body #view-seller .sd-shop-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+html body #view-seller .sd-name-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+html body #view-seller .sd-name-row > b{color:var(--theme-heading);font-size:22px;font-weight:600;line-height:1.3}
+html body #view-seller .sd-pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;border:1px solid var(--theme-border);color:var(--theme-muted);font-size:11.5px;font-weight:500;white-space:nowrap}
+html body #view-seller .sd-pill.is-ok{border-color:color-mix(in srgb,var(--theme-success,#16a34a) 45%,transparent);color:var(--theme-success,#16a34a)}
+html body #view-seller .sd-dot{width:6px;height:6px;border-radius:50%;background:var(--theme-success,#16a34a)}
+html body #view-seller .sd-about{margin:0;color:var(--theme-text);font-size:13.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body #view-seller .sd-about.is-empty{color:var(--theme-muted)}
+html body #view-seller .sd-hero-stats{display:flex;align-items:center;flex-wrap:wrap;gap:6px 0;padding-left:102px;color:var(--theme-muted);font-size:13px}
+html body #view-seller .sd-hero-stats > span{display:inline-flex;align-items:center;gap:5px}
+html body #view-seller .sd-hero-stats > span + span::before{content:"·";margin:0 12px;color:var(--theme-border)}
+html body #view-seller .sd-hero-stats i{display:inline-grid;place-items:center;color:var(--theme-accent);font-style:normal}
+html body #view-seller .sd-hero-stats > span:first-child i{color:#f5b301}
+html body #view-seller .sd-hero-stats b{color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-seller .sd-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-top:4px}
+html body #view-seller .sd-btn.sd-btn-main{border:1px solid var(--theme-accent);background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #view-seller .sd-btn-ghost{background:color-mix(in srgb,var(--theme-page) 55%,transparent)}
+html body #view-seller .sd-btn-icon{width:42px;padding:0}
+html body #view-seller .sd-hero .sd-tabs.sd-tabs{gap:6px;margin:4px -24px -16px;padding:10px 24px 12px!important;border-bottom:0!important;border-top:1px solid var(--theme-border)!important}
+html body #view-seller .sd-hero .sd-tabs .seller-tab{height:38px;padding:0 14px!important;border:1px solid transparent!important;border-radius:12px!important;font-size:13.5px}
+html body #view-seller .sd-hero .sd-tabs .seller-tab.is-active{border-color:color-mix(in srgb,var(--theme-accent) 45%,transparent)!important;background:var(--theme-accent-soft)!important}
+html body #view-seller .sd-hero .sd-tabs .seller-tab.is-active::after{display:none}
+html body #view-seller .sd-hero .sd-tabs .seller-tab-count{background:color-mix(in srgb,var(--theme-accent) 16%,transparent)!important;border-radius:6px}
+html body #view-seller #sellerTabOverview,html body #view-seller .sd-panel{margin-top:2px}
+@media (max-width:760px){
+  html body #view-seller .sd-hero{padding:16px 14px 12px;gap:12px;border-radius:16px}
+  html body #view-seller .sd-hero-tag{top:10px;right:10px;font-size:10.5px}
+  html body #view-seller .sd-hero-main{align-items:flex-start;gap:12px;padding-top:22px}
+  html body #view-seller .sd-hero .sd-logo{flex-basis:64px;width:64px;height:64px;border-radius:14px;font-size:17px}
+  html body #view-seller .sd-name-row > b{width:100%;font-size:18px}
+  html body #view-seller .sd-about{font-size:13px}
+  html body #view-seller .sd-hero-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 0;border-top:1px solid var(--theme-border);border-bottom:1px solid var(--theme-border);text-align:center}
+  html body #view-seller .sd-hero-stats > span{flex-direction:column;gap:1px}
+  html body #view-seller .sd-hero-stats > span + span::before{display:none}
+  html body #view-seller .sd-hero-stats > span + span{border-left:1px solid var(--theme-border)}
+  html body #view-seller .sd-hero-stats small{font-size:11.5px}
+  html body #view-seller .sd-hero-actions{display:grid;grid-template-columns:1fr 1fr 42px;gap:8px}
+  html body #view-seller .sd-hero-actions .sd-btn-main{grid-column:1 / -1}
+  html body #view-seller .sd-hero .sd-tabs.sd-tabs{margin:0 -14px -12px;padding:8px 10px 10px!important;position:static}
+}

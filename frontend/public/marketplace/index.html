@@ -584,34 +584,36 @@
         </div>
 
         <div id="sellerDashboardContent" class="sd">
-          <header class="sd-head">
-            <div class="sd-shop" id="sellerHeadShop"></div>
-            <div class="sd-head-actions">
-              <button type="button" class="sd-btn-ghost" id="sellerViewShop"><span data-seller-icon="store"></span><span>មើលហាង</span></button>
-              <button type="button" class="sd-btn" id="addProductBtn"><span id="addProductIcon"></span><span>បន្ថែមផលិតផល</span></button>
+          <section class="sd-hero">
+            <div class="sd-hero-cover" id="sellerHeroCover" aria-hidden="true"></div>
+            <span class="sd-hero-tag">ផ្ទាំងគ្រប់គ្រងហាង</span>
+            <div class="sd-hero-main" id="sellerHeadShop"></div>
+            <div class="sd-hero-stats">
+              <span><i id="kpiRatingIcon"></i><b id="kpiRating">—</b><small>ផ្កាយ</small></span>
+              <span><i id="kpiViewsIcon"></i><b id="kpiViews">0</b><small>អ្នកមើល</small></span>
+              <span><i id="kpiListingsIcon"></i><b id="kpiListings">0</b><small>កំពុងលក់</small></span>
+              <span><i id="kpiSalesIcon"></i><b id="kpiSales">0</b><small>លក់បាន</small></span>
             </div>
-          </header>
+            <div class="sd-hero-actions">
+              <button type="button" class="sd-btn sd-btn-main" id="addProductBtn"><span id="addProductIcon"></span><span>បន្ថែមផលិតផល</span></button>
+              <button type="button" class="sd-btn-ghost" id="sellerViewShop"><span data-seller-icon="store"></span><span>មើលហាង</span></button>
+              <button type="button" class="sd-btn-ghost" data-sd-go="shop:"><span data-seller-icon="edit"></span><span>កែព័ត៌មានហាង</span></button>
+              <button type="button" class="sd-btn-ghost sd-btn-icon" id="sellerShareShop" aria-label="ចែករំលែក" title="ចែករំលែក"><span data-seller-icon="share"></span></button>
+            </div>
+            <nav class="seller-tabs sd-tabs" role="tablist">
+              <button type="button" class="seller-tab is-active" data-seller-tab="overview"><span data-seller-icon="home"></span><span>ទិដ្ឋភាពទូទៅ</span></button>
+              <button type="button" class="seller-tab" data-seller-tab="products"><span data-seller-icon="package"></span><span>ផលិតផល</span><b id="sellerProductsCount" class="seller-tab-count">0</b></button>
+              <button type="button" class="seller-tab" data-seller-tab="orders"><span data-seller-icon="file"></span><span>ការបញ្ជាទិញ</span><b id="sellerOrdersCount" class="seller-tab-count">0</b></button>
+              <button type="button" class="seller-tab" data-seller-tab="offers"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><b id="sellerOffersCount" class="seller-tab-count">0</b></button>
+              <button type="button" class="seller-tab" data-seller-tab="shop"><span data-seller-icon="pin"></span><span>ព័ត៌មានហាង</span></button>
+            </nav>
+          </section>
 
           <div id="sellerVerificationNotice" class="sd-notice hidden">
             <span class="sd-notice-icon" data-seller-icon="shield"></span>
             <div class="min-w-0"><b>ហាងរបស់អ្នកមិនទាន់បានផ្ទៀងផ្ទាត់</b><p>អ្នកអាចបន្តដាក់លក់បានធម្មតា។ ផ្ទៀងផ្ទាត់ ដើម្បីទទួលបានសញ្ញា ✓ និងការទុកចិត្តពីអ្នកទិញ។</p><small id="sellerVerificationStatus"></small></div>
             <button type="button" id="sellerVerifyNow" class="sd-link">ស្នើសុំផ្ទៀងផ្ទាត់</button>
           </div>
-
-          <div class="sd-kpis">
-            <div class="sd-kpi"><span class="sd-kpi-icon" id="kpiListingsIcon"></span><div><small>ទំនិញកំពុងលក់</small><b id="kpiListings">0</b></div></div>
-            <div class="sd-kpi"><span class="sd-kpi-icon" id="kpiViewsIcon"></span><div><small>ចំនួនអ្នកមើល</small><b id="kpiViews">0</b></div></div>
-            <div class="sd-kpi"><span class="sd-kpi-icon" id="kpiRatingIcon"></span><div><small>ពិន្ទុផ្កាយមធ្យម</small><b id="kpiRating">—</b></div></div>
-            <div class="sd-kpi"><span class="sd-kpi-icon" id="kpiSalesIcon"></span><div><small>លក់បានជោគជ័យ</small><b id="kpiSales">0</b></div></div>
-          </div>
-
-          <nav class="seller-tabs sd-tabs" role="tablist">
-            <button type="button" class="seller-tab is-active" data-seller-tab="overview"><span data-seller-icon="grid"></span><span>ទិដ្ឋភាពទូទៅ</span></button>
-            <button type="button" class="seller-tab" data-seller-tab="products"><span data-seller-icon="package"></span><span>ផលិតផល</span><b id="sellerProductsCount" class="seller-tab-count">0</b></button>
-            <button type="button" class="seller-tab" data-seller-tab="orders"><span data-seller-icon="file"></span><span>ការបញ្ជាទិញ</span><b id="sellerOrdersCount" class="seller-tab-count">0</b></button>
-            <button type="button" class="seller-tab" data-seller-tab="offers"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><b id="sellerOffersCount" class="seller-tab-count">0</b></button>
-            <button type="button" class="seller-tab" data-seller-tab="shop"><span data-seller-icon="store"></span><span>ព័ត៌មានហាង</span></button>
-          </nav>
 
           <!-- Overview -->
           <section class="seller-tab-panel sd-panel is-active" id="sellerTabOverview" data-seller-panel="overview">

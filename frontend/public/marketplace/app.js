@@ -1617,6 +1617,13 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ផ្ទះ ដី ខុនដូ និងអចលនទ្រព្យផ្សេងៗ": { en: "Houses, land, condos and other property", 'zh-CN': "房屋、土地、公寓及其他房产" },
   "សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងតុបតែង": { en: "Clothing, shoes and accessories", 'zh-CN': "服装、鞋类和配饰" },
   "គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ": { en: "Furniture for home and office", 'zh-CN': "家居和办公家具" },
+  "ហាងផ្ទៀងផ្ទាត់រួច": { en: "Verified shop", 'zh-CN': "认证店铺" },
+  "មិនទាន់ផ្ទៀងផ្ទាត់": { en: "Not verified", 'zh-CN': "未认证" },
+  "កែព័ត៌មានហាង": { en: "Edit shop info", 'zh-CN': "编辑店铺信息" },
+  "មិនទាន់មានការណែនាំហាង · ចុច «កែព័ត៌មានហាង» ដើម្បីសរសេរ": { en: "No shop description yet · tap «Edit shop info» to add one", 'zh-CN': "暂无店铺介绍 · 点击「编辑店铺信息」添加" },
+  "ផ្កាយ": { en: "rating", 'zh-CN': "评分" },
+  "អ្នកមើល": { en: "views", 'zh-CN': "浏览" },
+  "លក់បាន": { en: "sold", 'zh-CN': "已售" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -9541,9 +9548,17 @@ function renderSellerHead(vendor) {
   const target = $('sellerHeadShop');
   if (!target || !vendor) return;
   const name = vendor.store_name || 'ហាងរបស់ខ្ញុំ';
-  const logo = vendor.store_logo_url ? `<img src="${esc(vendor.store_logo_url)}" alt="">` : esc(Array.from(name)[0] || '7');
-  const place = normalizeKhLocation ? normalizeKhLocation(vendor.store_location || vendor.address || '') : (vendor.store_location || '');
-  target.innerHTML = `<span class="sd-logo">${logo}</span><div class="sd-shop-copy"><small>ផ្ទាំងគ្រប់គ្រងហាង</small><b>${esc(name)}${vendor.status === 'approved' ? verifiedStoreBadge('') : ''}</b><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) : ''}${vendor.public_shop_id && place ? ' · ' : ''}${esc(place || '')}</span></div>`;
+  const logo = vendor.store_logo_url ? `<img src="${esc(vendor.store_logo_url)}" alt="">` : esc(Array.from(name).slice(0, 3).join('').toUpperCase() || '7');
+  const place = normalizeKhLocation(vendor.store_location || vendor.address || '');
+  const verified = vendor.status === 'approved';
+  const about = String(vendor.description || '').trim();
+  target.innerHTML = `<span class="sd-logo">${logo}</span>
+    <div class="sd-shop-copy">
+      <div class="sd-name-row"><b>${esc(name)}</b>${verified ? `<span class="sd-pill is-ok">${ic('checkcircle', 13)}<span>ហាងផ្ទៀងផ្ទាត់រួច</span></span>` : `<span class="sd-pill">${ic('shield', 13)}<span>មិនទាន់ផ្ទៀងផ្ទាត់</span></span>`}<span class="sd-pill"><i class="sd-dot"></i><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) + ' · ' : ''}${esc(place)}</span></span></div>
+      <p class="sd-about${about ? '' : ' is-empty'}">${about ? esc(about) : 'មិនទាន់មានការណែនាំហាង · ចុច «កែព័ត៌មានហាង» ដើម្បីសរសេរ'}</p>
+    </div>`;
+  const cover = $('sellerHeroCover');
+  if (cover) cover.innerHTML = vendor.store_cover_url ? `<img src="${esc(vendor.store_cover_url)}" alt="" onerror="this.remove()">` : '';
 }
 // «ទិដ្ឋភាពទូទៅ»: what needs doing now, then the products people look at most.
 function renderSellerOverview(orders = [], offers = []) {
@@ -11361,10 +11376,10 @@ function initIcons() {
   $('coverCam').innerHTML = ic('camera', 14);
   $('avatarCam').insertAdjacentHTML('afterbegin', ic('camera', 13));
   $('sellerGateIcon').innerHTML = ic('shield', 22);
-  $('kpiListingsIcon').innerHTML = ic('grid', 17);
-  $('kpiViewsIcon').innerHTML = ic('eye', 17);
-  $('kpiRatingIcon').innerHTML = ic('star', 17);
-  $('kpiSalesIcon').innerHTML = ic('wallet', 17);
+  $('kpiListingsIcon').innerHTML = ic('package', 15);
+  $('kpiViewsIcon').innerHTML = ic('eye', 15);
+  $('kpiRatingIcon').innerHTML = ic('star', 15);
+  $('kpiSalesIcon').innerHTML = ic('checkcircle', 15);
   $('addProductIcon').innerHTML = ic('plus', 15);
   $('sellerDocThumb').innerHTML = ic('file', 22);
   $('year').textContent = new Date().getFullYear();
@@ -12439,6 +12454,7 @@ function bindEvents() {
     }
     const go = e.target.closest('[data-sd-go]');
     if (go) { const [tab, filter] = go.dataset.sdGo.split(':'); switchSellerTab(tab, filter || null); return; }
+    if (e.target.closest('#sellerShareShop')) { const v = state.me?.vendor; if (v?.id) openShareSheet({ url: location.origin + location.pathname + '#store/' + encodeURIComponent(v.id), title: v.store_name || '7inOne' }); return; }
     if (e.target.closest('#sellerViewShop')) { const id = state.me?.vendor?.id; if (id) void openStorefront(id); return; }
     const tab = e.target.closest('[data-seller-tab]');
     if (tab) { switchSellerTab(tab.dataset.sellerTab); return; }
