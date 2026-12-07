@@ -1328,7 +1328,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទំនាក់ទំនង": { 'zh-CN': "联系方式", en: "Contact" },
   "ហៅទូរស័ព្ទ": { 'zh-CN': "拨打电话", en: "Call" },
   "លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។": { 'zh-CN': "电话号码无效。", en: "Invalid phone number." },
-  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },
+  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },  "ផ្ទាំងគ្រប់គ្រងហាង": { 'zh-CN': "店铺管理", en: "Shop dashboard" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1763,6 +1763,13 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "រកមិនឃើញអាសយដ្ឋាននេះទេ។": { en: "Address not found.", 'zh-CN': "找不到该地址。" },
   "សូមដំណើរការ SQL migration សម្រាប់អាសយដ្ឋានជាមុនសិន។": { en: "Please run the address SQL migration first.", 'zh-CN': "请先运行地址的 SQL 迁移。" },
   "មិនអាចធ្វើបានទេ": { en: "Could not do that", 'zh-CN': "无法完成" },
+  "បើក Bot": { en: "Open bot", 'zh-CN': "打开机器人" },
+  "ភ្ជាប់": { en: "Connect", 'zh-CN': "连接" },
+  "ការជូនដំណឹង": { en: "Notifications", 'zh-CN': "通知" },
+  "កែប្រែប្រកាស": { en: "Edit post", 'zh-CN': "编辑帖子" },
+  "មិនទាន់មាន": { en: "Not set", 'zh-CN': "未设置" },
+  "ការណែនាំហាង": { en: "About the shop", 'zh-CN': "店铺介绍" },
+  "សូមបញ្ចូលឈ្មោះហាង។": { en: "Please enter the shop name.", 'zh-CN': "请输入店铺名称。" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -1812,6 +1819,8 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^([\d,]+) កំពុងលក់ · ([\d,]+) អ្នកមើល · ([\d,]+) អ្នកតាមដាន$/, (m, l) => l === 'en' ? m[1] + ' on sale · ' + m[2] + ' views · ' + m[3] + ' followers' : m[1] + ' 在售 · ' + m[2] + ' 浏览 · ' + m[3] + ' 关注者'],
+  [/^@(\S+) · ([\d,]+) កំពុងលក់ · ([\d,]+) អ្នកមើល · ([\d,]+) អ្នកតាមដាន$/, (m, l) => '@' + m[1] + ' · ' + (l === 'en' ? m[2] + ' on sale · ' + m[3] + ' views · ' + m[4] + ' followers' : m[2] + ' 在售 · ' + m[3] + ' 浏览 · ' + m[4] + ' 关注者')],
   [/^ទទួលបាន (.+)$/, (m, l) => (l === 'en' ? 'Received ' : '收货于 ') + m[1]],
   [/^បានបញ្ចប់ (.+)$/, (m, l) => (l === 'en' ? 'Completed ' : '完成于 ') + m[1]],
   [/^(\d+) ហាង$/, (m, l) => l === 'en' ? m[1] + ' shops' : m[1] + ' 家店铺'],
@@ -1978,7 +1987,7 @@ const state = {
   sellerActiveFilter: 'all',
   sellerSelectedProductIds: [],
   sellerInventoryView: 'overview',
-  sellerActiveTab: 'overview',
+  sellerActiveTab: 'shop',
   currentOfferProduct: null,
   selectedProductImages: [],
   sellerDocPreviewUrl: null,
@@ -2364,8 +2373,54 @@ function toggleDrop(id) {
 /* --------------------------------------------------------------------------
    4. API & Authentication Helpers
    -------------------------------------------------------------------------- */
+// ---- Action feedback («ប្រតិកម្ម»): every save/upload/delete shows a spinner on the button the person
+// pressed, then ✓ (or a shake on error). Works for every api() call that changes something.
+const uxAction = { el: null, at: 0 };
+document.addEventListener('pointerdown', event => { const el = event.target.closest?.('button, a[href], [role="button"]'); if (el) { uxAction.el = el; uxAction.at = performance.now(); } }, true);
+document.addEventListener('click', event => { const el = event.target.closest?.('button, a[href], [role="button"]'); if (el) { uxAction.el = el; uxAction.at = performance.now(); } }, true);
+document.addEventListener('submit', event => { const el = event.submitter || event.target.querySelector?.('[type="submit"]'); if (el) { uxAction.el = el; uxAction.at = performance.now(); } }, true);
+const uxReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function uxBusy(el) {
+  if (!el?.isConnected || el.classList.contains('ux-busy')) return null;
+  if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; el.dataset.uxPos = '1'; }
+  el.classList.add('ux-busy'); el.setAttribute('aria-busy', 'true');
+  return el;
+}
+function uxDone(el, ok = true) {
+  if (!el) return;
+  el.classList.remove('ux-busy'); el.removeAttribute('aria-busy');
+  if (!el.isConnected) return;
+  el.classList.remove('ux-ok', 'ux-fail'); void el.offsetWidth;
+  el.classList.add(ok ? 'ux-ok' : 'ux-fail');
+  setTimeout(() => { el.classList.remove('ux-ok', 'ux-fail'); if (el.dataset.uxPos) { el.style.position = ''; delete el.dataset.uxPos; } }, ok ? 900 : 600);
+}
+// Soft highlight on a row/card that just changed.
+function uxFlash(target) {
+  const el = typeof target === 'string' ? document.querySelector(target) : target;
+  if (!el) return;
+  el.classList.remove('ux-flash'); void el.offsetWidth; el.classList.add('ux-flash');
+  setTimeout(() => el.classList.remove('ux-flash'), 1400);
+}
+// Fade a row out before it is removed.
+function uxRemove(el) {
+  return new Promise(resolve => {
+    if (!el || uxReduced()) { resolve(); return; }
+    el.style.height = el.offsetHeight + 'px'; void el.offsetWidth;
+    el.classList.add('ux-out'); setTimeout(resolve, 260);
+  });
+}
+// New content (a tab, a list) eases in instead of popping.
+function uxIn(el) { if (!el || uxReduced()) return; el.classList.remove('ux-in'); void el.offsetWidth; el.classList.add('ux-in'); }
 async function api(path, options = {}) {
-  const { authToken, ...fetchOptions } = options;
+  const method = String(options.method || 'GET').toUpperCase();
+  const fresh = method !== 'GET' && !options.silent && uxAction.el && performance.now() - uxAction.at < 1200;
+  const busy = fresh ? uxBusy(uxAction.el) : null;
+  if (fresh) uxAction.el = null;
+  try { const result = await apiRequest(path, options); uxDone(busy, true); return result; }
+  catch (error) { uxDone(busy, false); throw error; }
+}
+async function apiRequest(path, options = {}) {
+  const { authToken, silent, ...fetchOptions } = options;
   const sessionAtRequest = state.session;
   const headers = new Headers(fetchOptions.headers || {});
   const requestToken = authToken !== undefined ? authToken : sessionAtRequest?.access_token;
@@ -2421,6 +2476,12 @@ async function api(path, options = {}) {
 }
 
 async function apiUploadWithProgress(path, formData, onProgress, allowRefresh = true) {
+  const busy = allowRefresh && uxAction.el && performance.now() - uxAction.at < 1200 ? uxBusy(uxAction.el) : null;
+  if (busy) uxAction.el = null;
+  try { const result = await apiUploadRequest(path, formData, onProgress, allowRefresh); uxDone(busy, true); return result; }
+  catch (error) { uxDone(busy, false); throw error; }
+}
+async function apiUploadRequest(path, formData, onProgress, allowRefresh = true) {
   const send = () => new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', path, true);
@@ -7448,7 +7509,6 @@ async function renderAccountOverview() {
   const jump = (tab, label) => `<button type="button" class="acc-link" data-profile-jump="${tab}">${esc(label)} ${ic('arrow', 13)}</button>`;
   $('profileTabContent').innerHTML = `
     <div class="acc-overview acc-home">
-      <div class="acc-block acc-tg" id="accOrderBot" hidden></div>
       ${active.length ? section('🚚 កំពុងដំណើរការ', active.length, active.map(buyerTrackHtml).join(''), jump('history', 'ការបញ្ជាទិញទាំងអស់')) : ''}
       ${todo.length || again.length ? `<div class="acc-two">
         ${todo.length ? section('⭐ ត្រូវវាយតម្លៃ', todo.length, todo.slice(0, 3).map(buyerReviewRowHtml).join(''), todo.length > 3 ? jump('reviews', 'មើលទាំងអស់') : '') : ''}
@@ -7551,7 +7611,7 @@ document.addEventListener('click', async event => {
   const shopOpen = t.closest('[data-acc-shop-open]');
   const unfollow = t.closest('[data-acc-unfollow]');
   if (unfollow) {
-    try { await api('/api/vendors/' + encodeURIComponent(unfollow.dataset.accUnfollow) + '/follow', { method: 'PUT', body: JSON.stringify({ follow: false }) }); toast('បានឈប់តាមដានហាង'); void renderAccountFollowsTab(); }
+    try { await api('/api/vendors/' + encodeURIComponent(unfollow.dataset.accUnfollow) + '/follow', { method: 'PUT', body: JSON.stringify({ follow: false }) }); await uxRemove(unfollow.closest('.acc-shop')); toast('បានឈប់តាមដានហាង'); void renderAccountFollowsTab(); }
     catch (error) { toast(error.message || 'មិនអាចធ្វើបានទេ', 'error'); }
     return;
   }
@@ -7560,11 +7620,11 @@ document.addEventListener('click', async event => {
   if (t.closest('[data-acc-addr-cancel]')) { void renderAccountAddressesTab(); return; }
   const edit = t.closest('[data-acc-addr-edit]'); if (edit) { void renderAccountAddressesTab(edit.dataset.accAddrEdit); return; }
   const def = t.closest('[data-acc-addr-default]');
-  if (def) { try { await api('/api/me/addresses/' + def.dataset.accAddrDefault + '/default', { method: 'POST', body: '{}' }); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); } return; }
+  if (def) { try { const id = def.dataset.accAddrDefault; await api('/api/me/addresses/' + id + '/default', { method: 'POST', body: '{}' }); await renderAccountAddressesTab(); uxFlash(`[data-acc-addr="${CSS.escape(id)}"]`); } catch (error) { toast(error.message, 'error'); } return; }
   const del = t.closest('[data-acc-addr-delete]');
   if (del) {
     if (!(await appDialog({ mode: 'confirm', title: 'លុបអាសយដ្ឋាន', message: 'តើអ្នកចង់លុបអាសយដ្ឋាននេះមែនទេ?', confirmLabel: 'លុប' }))) return;
-    try { await api('/api/me/addresses/' + del.dataset.accAddrDelete, { method: 'DELETE' }); toast('បានលុបអាសយដ្ឋាន'); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); }
+    try { await api('/api/me/addresses/' + del.dataset.accAddrDelete, { method: 'DELETE' }); await uxRemove(del.closest('.acc-addr')); toast('បានលុបអាសយដ្ឋាន'); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); }
   }
 });
 document.addEventListener('submit', async event => {
@@ -7574,9 +7634,10 @@ document.addEventListener('submit', async event => {
   const body = Object.fromEntries(new FormData(form).entries());
   const id = form.dataset.accAddrForm;
   try {
-    await api(id ? '/api/me/addresses/' + id : '/api/me/addresses', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    const saved = (await api(id ? '/api/me/addresses/' + id : '/api/me/addresses', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) }))?.data;
     toast('បានរក្សាទុកអាសយដ្ឋាន');
-    void renderAccountAddressesTab();
+    await renderAccountAddressesTab();
+    uxFlash(`[data-acc-addr="${CSS.escape(String(saved?.id || id || ''))}"]`) ;
   } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកអាសយដ្ឋានបានទេ។', 'error'); }
 });
 // ---- checkout: choose a saved address ----
@@ -7605,16 +7666,16 @@ async function renderOrderBotCard() {
   const seller = isSellerAccount();
   const toggle = (key, label, hint) => `<label class="acc-tg-row"><span><b>${esc(label)}</b><small>${esc(hint)}</small></span><input type="checkbox" class="acc-switch" data-order-bot-flag="${key}" ${link?.[key] ? 'checked' : ''}></label>`;
   box.innerHTML = link ? `
-    <div class="acc-tg-head"><span class="acc-tg-icon">${TG_ICON}</span><span class="acc-tg-copy"><b>Telegram</b><small>${link.telegram_username ? '@' + esc(link.telegram_username) + ' · ' : ''}ភ្ជាប់តាំងពី ${esc(fmtDate(link.linked_at))}</small></span><span class="acc-tg-ok">${ic('check', 14)} បានភ្ជាប់</span></div>
-    <p class="acc-tg-label">ជូនដំណឹងតាម Telegram</p>
-    ${toggle('notify_buyer', 'ការបញ្ជាទិញរបស់ខ្ញុំ', 'បញ្ជាក់ការបញ្ជាទិញ · ទទួលយក · កំពុងដឹក · បានបញ្ចប់')}
-    ${seller ? toggle('notify_seller', 'ការបញ្ជាទិញថ្មីក្នុងហាងខ្ញុំ', 'មានប៊ូតុង «ទទួលយក» ក្នុង Telegram ភ្លាម') : ''}
-    ${seller ? toggle('notify_offers', 'សំណើតថ្លៃថ្មី', 'ពេលអ្នកទិញស្នើតថ្លៃ') : ''}
-    <div class="acc-tg-actions"><a class="acc-tg-btn" href="https://t.me/${esc(info.bot_username)}" target="_blank" rel="noopener">${TG_ICON}<span>បើក Bot ក្នុង Telegram</span></a><button type="button" class="acc-tg-unlink" data-order-bot-unlink>ផ្តាច់</button></div>`
+    <div class="acc-tg-head"><span class="acc-tg-icon">${TG_ICON}</span><span class="acc-tg-copy"><b>Telegram${link.telegram_username ? ' · @' + esc(link.telegram_username) : ''}</b><small class="acc-tg-ok">${ic('check', 12)} បានភ្ជាប់</small></span>
+      <a class="acc-tg-btn" href="https://t.me/${esc(info.bot_username)}" target="_blank" rel="noopener">${TG_ICON}<span>បើក Bot</span></a><button type="button" class="acc-tg-more" data-order-bot-more aria-expanded="false" aria-label="ការជូនដំណឹង" title="ការជូនដំណឹង">${ic('chevronDown', 16)}</button></div>
+    <div class="acc-tg-set" hidden>
+      ${toggle('notify_buyer', 'ការបញ្ជាទិញរបស់ខ្ញុំ', 'បញ្ជាក់ការបញ្ជាទិញ · ទទួលយក · កំពុងដឹក · បានបញ្ចប់')}
+      ${seller ? toggle('notify_seller', 'ការបញ្ជាទិញថ្មីក្នុងហាងខ្ញុំ', 'មានប៊ូតុង «ទទួលយក» ក្នុង Telegram ភ្លាម') : ''}
+      ${seller ? toggle('notify_offers', 'សំណើតថ្លៃថ្មី', 'ពេលអ្នកទិញស្នើតថ្លៃ') : ''}
+      <button type="button" class="acc-tg-unlink" data-order-bot-unlink>ផ្តាច់ Telegram</button>
+    </div>`
   : `
-    <div class="acc-tg-head"><span class="acc-tg-icon">${TG_ICON}</span><span class="acc-tg-copy"><b>តាមដានការបញ្ជាទិញតាម Telegram</b><small>ទទួលដំណឹងភ្លាមៗ គ្រប់ពេលការបញ្ជាទិញប្តូរស្ថានភាព</small></span></div>
-    <div class="acc-tg-actions"><button type="button" class="acc-tg-btn" data-order-bot-connect>${TG_ICON}<span>ភ្ជាប់ Telegram</span></button></div>
-    <p class="acc-tg-hint">ចុច → បើក Telegram → ចុច Start → រួចរាល់</p>`;
+    <div class="acc-tg-head"><span class="acc-tg-icon">${TG_ICON}</span><span class="acc-tg-copy"><b>តាមដានការបញ្ជាទិញតាម Telegram</b><small>ទទួលដំណឹងភ្លាមៗ គ្រប់ពេលការបញ្ជាទិញប្តូរស្ថានភាព</small></span><button type="button" class="acc-tg-btn" data-order-bot-connect>${TG_ICON}<span>ភ្ជាប់</span></button></div>`;
   box.hidden = false;
 }
 async function connectOrderBot() {
@@ -7634,6 +7695,8 @@ async function connectOrderBot() {
 }
 document.addEventListener('click', async event => {
   if (event.target.closest('#accOrderBot [data-order-bot-connect]')) { void connectOrderBot(); return; }
+  const more = event.target.closest('#accOrderBot [data-order-bot-more]');
+  if (more) { const set = $('accOrderBot').querySelector('.acc-tg-set'); set.hidden = !set.hidden; more.setAttribute('aria-expanded', String(!set.hidden)); more.classList.toggle('is-open', !set.hidden); return; }
   if (event.target.closest('#accOrderBot [data-order-bot-unlink]')) {
     if (!(await appDialog({ mode: 'confirm', title: 'ផ្តាច់ Telegram', message: 'អ្នកនឹងលែងទទួលដំណឹងការបញ្ជាទិញតាម Telegram។ បន្តដែរឬទេ?', confirmLabel: 'ផ្តាច់' }))) return;
     try { await api('/api/me/order-bot', { method: 'DELETE' }); toast('បានផ្តាច់ Telegram'); void renderOrderBotCard(); } catch (error) { toast(error.message || 'មិនអាចផ្តាច់បានទេ', 'error'); }
@@ -7642,7 +7705,7 @@ document.addEventListener('click', async event => {
 document.addEventListener('change', async event => {
   const flag = event.target.closest('#accOrderBot [data-order-bot-flag]');
   if (!flag) return;
-  try { await api('/api/me/order-bot', { method: 'PATCH', body: JSON.stringify({ [flag.dataset.orderBotFlag]: flag.checked }) }); }
+  try { await api('/api/me/order-bot', { method: 'PATCH', body: JSON.stringify({ [flag.dataset.orderBotFlag]: flag.checked }) }); uxFlash(flag.closest('.acc-tg-row')); }
   catch (error) { flag.checked = !flag.checked; toast(error.message || 'មិនអាចរក្សាទុកបានទេ', 'error'); }
 });
 
@@ -7669,6 +7732,7 @@ function renderProfileTabSkeleton() {
 }
 async function renderProfileTab() {
   if (!state.session) return;
+  if (state.uxLastProfileTab !== state.profileTab) { state.uxLastProfileTab = state.profileTab; requestAnimationFrame(() => uxIn($('profileTabContent'))); }
   syncAccountSection(state.profileTab);
   // Each tab sets its own count; clear the previous tab's ("4 ប្រកាស" showed on «ហាងរបស់ខ្ញុំ»).
   if ($('profileActivityCount')) $('profileActivityCount').textContent = '';
@@ -7676,7 +7740,6 @@ async function renderProfileTab() {
   try {
     if (state.profileTab === 'overview') {
       await renderAccountOverview();
-      void renderOrderBotCard();
     } else if (state.profileTab === 'saved') {
       const saved = await loadAllSaved();
       $('profileActivityCount').textContent = `${saved.length} មុខ`;
@@ -7688,7 +7751,8 @@ async function renderProfileTab() {
       $('profileActivityCount').textContent = `${orders.length} ការបញ្ជាទិញ · ${offers.length} សំណើ`;
       const orderHtml = orders.map(accountOrderRow).join('');
       const offerHtml = offers.map((o) => `<div class="rounded-2xl border border-slate-100 p-3"><div class="flex justify-between"><b class="text-xs">${esc(o.products?.title || 'ទំនិញ')}</b><span class="text-[10px] font-bold text-amber-600">${esc(o.status)}</span></div><p class="mt-1 text-[10px] text-slate-500">ស្នើ ${money(o.offer_price)} · ${fmtDate(o.created_at)}</p></div>`).join('');
-      $('profileTabContent').innerHTML = `<div class="space-y-3"><h4 class="text-xs font-bold">ប្រវត្តិការបញ្ជាទិញ</h4>${orderHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានការបញ្ជាទិញ។</p>'}<h4 class="pt-2 text-xs font-bold">ប្រវត្តិសំណើតថ្លៃ</h4>${offerHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានសំណើតម្លៃ។</p>'}</div>`;
+      $('profileTabContent').innerHTML = `<div class="acc-tg" id="accOrderBot" hidden></div><div class="space-y-3"><h4 class="text-xs font-bold">ប្រវត្តិការបញ្ជាទិញ</h4>${orderHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានការបញ្ជាទិញ។</p>'}<h4 class="pt-2 text-xs font-bold">ប្រវត្តិសំណើតថ្លៃ</h4>${offerHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានសំណើតម្លៃ។</p>'}</div>`;
+      void renderOrderBotCard();
     } else if (state.profileTab === 'reviews') {
       await renderAccountReviewsTab();
     } else if (state.profileTab === 'addresses') {
@@ -7923,6 +7987,37 @@ function renderMyPostLegacyRealEstateEditForm(post) {
       <div class="flex justify-end gap-2"><button type="button" data-my-post-action="cancel" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full border border-slate-200 px-4 py-2 text-[10px] font-bold">បោះបង់</button><button type="submit" class="brand-gradient rounded-full px-4 py-2 text-[10px] font-bold text-white">រក្សាទុកព័ត៌មានទាំងអស់</button></div>
     </form>`;
 }
+
+// Editing a job / real-estate post opens this side panel (phone: full-height sheet), from the account or the shop dashboard.
+function myPostEditFormHtml(post) {
+  return ['job', 'property'].includes(post.type) ? renderMyPostFullEditForm(post) : ['rental', 'land', 'house_sale'].includes(post.type) ? renderMyPostLegacyRealEstateEditForm(post) : renderMyPostSimpleEditForm(post);
+}
+function openPostEditDrawer(post) {
+  if (!post) return;
+  let drawer = $('postEditDrawer');
+  if (!drawer) {
+    drawer = document.createElement('div');
+    drawer.id = 'postEditDrawer'; drawer.className = 'pe-drawer'; drawer.hidden = true;
+    drawer.innerHTML = `<div class="pe-dim" data-pe-close></div><aside class="pe-panel" role="dialog" aria-modal="true" aria-labelledby="postEditTitle"><header class="pe-head"><button type="button" class="pe-x" data-pe-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button><span class="pe-title"><b id="postEditTitle">កែប្រែប្រកាស</b><small id="postEditSub"></small></span></header><div class="pe-body" id="postEditBody"></div></aside>`;
+    document.body.appendChild(drawer);
+    drawer.addEventListener('click', event => { if (event.target.closest('[data-pe-close], [data-my-post-action="cancel"]')) closePostEditDrawer(); });
+  }
+  $('postEditSub').textContent = post.title || post.caption || '';
+  $('postEditBody').innerHTML = myPostEditFormHtml(post);
+  $('postEditBody').querySelectorAll('[data-location-picker="edit"]').forEach(root => {
+    void initCambodiaLocationPicker(root, root.querySelector('[data-location-value]')?.value || '', { province_code: root.dataset.province, district_code: root.dataset.district, commune_code: root.dataset.commune, village_code: root.dataset.village });
+  });
+  drawer.hidden = false;
+  document.documentElement.classList.add('pe-open');
+  requestAnimationFrame(() => drawer.classList.add('is-open'));
+}
+function closePostEditDrawer() {
+  const drawer = $('postEditDrawer'); if (!drawer || drawer.hidden) return;
+  drawer.classList.remove('is-open');
+  document.documentElement.classList.remove('pe-open');
+  setTimeout(() => { drawer.hidden = true; $('postEditBody').innerHTML = ''; }, 200);
+}
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closePostEditDrawer(); });
 
 function renderMyPostsList() {
   const target = $('myPostsList');
@@ -9634,6 +9729,7 @@ async function renderSeller() {
     $('kpiRating').textContent = kpi.averageRating ? Number(kpi.averageRating).toFixed(1) : '—';
     $('kpiSales').textContent = count(kpi.completedSales);
     if ($('kpiFollowers')) $('kpiFollowers').textContent = count(kpi.followers);
+    state.sellerShopStatsText = [count(kpi.activeListings ?? ownProducts.filter(p => p.status === 'active').length) + ' កំពុងលក់', count(kpi.totalViews ?? ownProducts.reduce((sum, p) => sum + Number(p.view_count || 0), 0)) + ' អ្នកមើល', count(kpi.followers) + ' អ្នកតាមដាន'].join(' · ');
 
     state.sellerProductCache = productsRes.data || [];
     $('sellerProductsCount').textContent = String(state.sellerProductCache.length);
@@ -10136,7 +10232,7 @@ function renderSellerPosts() {
   if ($('sellerJobPosts')) $('sellerJobPosts').innerHTML = withChips('job', jobs).map(row).join('') || sellerEmptyState('briefcase', 'មិនទាន់មានការងារទេ', '');
   if ($('sellerPropertyPosts')) $('sellerPropertyPosts').innerHTML = withChips('property', property).map(row).join('') || sellerEmptyState('home', 'មិនទាន់មានអចលនទ្រព្យទេ', '');
   // if the open section has nothing any more, go back to the dashboard
-  if ((state.sellerActiveTab === 'jobs' && !jobs.length) || (state.sellerActiveTab === 'property' && !property.length)) state.sellerActiveTab = 'overview';
+  if ((state.sellerActiveTab === 'jobs' && !jobs.length) || (state.sellerActiveTab === 'property' && !property.length)) state.sellerActiveTab = 'shop';
 }
 
 // ===== Shop dashboard › ការបញ្ជាទិញ: list (tabs, search, period, payment) + detail drawer =====
@@ -10283,6 +10379,7 @@ function exportSellerOrdersCsv() {
 const SELLER_POST_TABS = ['products', 'jobs', 'property'];
 const SELLER_PAGE_TITLES = { jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
+  if (!tab || tab === 'overview') tab = 'shop';  // «ផ្ទាំងដើម» was removed: the shop page is the first page
   // «ការប្រកាស» opens the first kind the shop has (products, then jobs, then real estate)
   if (tab === 'posts') {
     const kinds = { products: (state.sellerProductCache || []).length, jobs: (state.sellerPosts || []).filter(p => p.type === 'job').length, property: (state.sellerPosts || []).filter(p => SELLER_PROPERTY_TYPES.includes(p.type)).length };
@@ -10292,7 +10389,7 @@ function switchSellerTab(tab, filter) {
   state.sellerActiveTab = tab;
   const kindBar = $('sellerKindTabs'); if (kindBar) kindBar.hidden = !SELLER_POST_TABS.includes(tab);
   document.querySelectorAll('#view-seller [data-seller-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerTab === tab));
-  document.querySelectorAll('#view-seller [data-seller-panel]').forEach(p => { p.hidden = p.dataset.sellerPanel !== tab; });
+  document.querySelectorAll('#view-seller [data-seller-panel]').forEach(p => { const show = p.dataset.sellerPanel === tab; if (show && p.hidden) uxIn(p); p.hidden = !show; });
   document.querySelectorAll('#view-seller .sd-sec [data-seller-tab="posts"]').forEach(b => b.classList.toggle('is-active', SELLER_POST_TABS.includes(tab)));
   if (tab === 'products' && filter) {
     state.sellerActiveFilter = filter; state.sellerSelectedProductIds = [];
@@ -10319,12 +10416,77 @@ function syncSellerBarRenew() {
 
 function renderSellerShopProfile(vendor) {
   if (!vendor) return;
+  state.sellerShopVendor = vendor;
   $('sellerShopName').value = vendor.store_name || '';
   $('sellerShopLocation').value = vendor.store_location || vendor.address || '';
   $('sellerShopDescription').value = vendor.description || '';
-  $('sellerShopLogoPreview').innerHTML = vendor.store_logo_url ? `<img src="${esc(vendor.store_logo_url)}">` : ic('store', 24);
-  $('sellerShopCoverPreview').innerHTML = vendor.store_cover_url ? `<img src="${esc(vendor.store_cover_url)}">` : '<span>រូបគម្របហាង</span>';
+  $('sellerShopLogoPreview').innerHTML = vendor.store_logo_url ? `<img src="${esc(vendor.store_logo_url)}" alt="">` : ic('store', 24);
+  $('sellerShopCoverPreview').innerHTML = vendor.store_cover_url ? `<img src="${esc(vendor.store_cover_url)}" alt="">` : '<span>រូបគម្របហាង</span>';
+  renderSellerShopFields();
 }
+// «ព័ត៌មានហាង»: each value is plain text with a small ✏️ beside it; tap it to edit just that value in place.
+const SHOP_FIELDS = [
+  { key: 'store_name', input: 'sellerShopName', label: 'ឈ្មោះហាង', max: 80, required: true },
+  { key: 'store_location', input: 'sellerShopLocation', label: 'ទីតាំងហាង', max: 160, placeholder: 'ឧ. បឹងកេងកង ភ្នំពេញ' },
+  { key: 'description', input: 'sellerShopDescription', label: 'ការណែនាំហាង', max: 1000, multi: true, placeholder: 'សរសេរអំពីហាងរបស់អ្នក ទំនិញដែលមានលក់ សេវាកម្ម និងអ្វីដែលអតិថិជនគួរដឹង...' }
+];
+function shopFieldEditor(f, value) {
+  const attrs = `data-si-input="${f.key}" maxlength="${f.max}" placeholder="${esc(f.placeholder || '')}"`;
+  return `<span class="sd-si-edit">${f.multi ? `<textarea ${attrs} rows="4">${esc(value)}</textarea>` : `<input ${attrs} value="${esc(value)}">`}
+    <span class="sd-si-ok"><button type="button" class="sd-si-cancel" data-si-cancel>បោះបង់</button><button type="button" class="sd-si-save" data-si-save="${f.key}">${ic('check', 15)}<span>រក្សាទុក</span></button></span></span>`;
+}
+function renderSellerShopFields() {
+  const v = state.sellerShopVendor || state.me?.vendor || {};
+  const editing = state.sellerShopEditing || '';
+  const value = f => $(f.input)?.value || '';
+  const pen = key => `<button type="button" class="sd-si-pen" data-si-edit="${key}" aria-label="កែ" title="កែ">${ic('edit', 15)}</button>`;
+  const name = SHOP_FIELDS[0];
+  const head = $('sellerShopStats');
+  if (head) head.innerHTML = `${editing === 'store_name' ? shopFieldEditor(name, value(name)) : `<h2 class="sd-si-name"><span>${esc(value(name))}</span>${v.status === 'approved' ? verifiedStoreBadge('') : ''}${pen('store_name')}</h2>`}
+    <p class="sd-si-meta">${v.public_shop_id ? '@' + esc(v.public_shop_id) + ' · ' : ''}${esc(state.sellerShopStatsText || '')}</p>`;
+  const box = $('sellerShopFields'); if (!box) return;
+  box.innerHTML = SHOP_FIELDS.slice(1).map(f => `<div class="sd-si-row${editing === f.key ? ' is-editing' : ''}">
+      <span class="sd-si-label">${esc(f.label)}</span>
+      ${editing === f.key ? shopFieldEditor(f, value(f)) : `<span class="sd-si-val${value(f) ? '' : ' is-empty'}${f.multi ? ' is-multi' : ''}">${value(f) ? esc(value(f)) : 'មិនទាន់មាន'}${pen(f.key)}</span>`}
+    </div>`).join('');
+  const field = document.querySelector('#sellerTabShop [data-si-input]');
+  if (field) { field.focus(); field.setSelectionRange?.(field.value.length, field.value.length); }
+}
+async function saveSellerShopProfile(patch = {}, files = {}) {
+  const form = new FormData();
+  const changed = Object.keys(patch)[0] || (files.logo ? 'logo' : files.cover ? 'cover' : '');
+  const photo = files.logo ? document.querySelector('#sellerTabShop .sd-si-logo') : files.cover ? document.querySelector('#sellerTabShop .sd-si-cover') : null;
+  photo?.classList.add('ux-uploading');
+  const pick = (key, input) => (key in patch ? patch[key] : $(input)?.value || '').trim();
+  const name = pick('store_name', 'sellerShopName');
+  if (!name) { toast('សូមបញ្ចូលឈ្មោះហាង។', 'error'); return false; }
+  form.append('store_name', name);
+  form.append('store_location', pick('store_location', 'sellerShopLocation'));
+  form.append('description', pick('description', 'sellerShopDescription'));
+  if (files.logo) form.append('logo', files.logo);
+  if (files.cover) form.append('cover', files.cover);
+  try {
+    await api('/api/vendor/profile', { method: 'PATCH', body: form });
+    state.sellerShopEditing = '';
+    await refreshSession(); await renderSeller();
+    photo?.classList.remove('ux-uploading');
+    uxFlash(changed === 'store_name' ? '#sellerTabShop .sd-si-name' : changed === 'logo' ? '#sellerTabShop .sd-si-logo' : changed === 'cover' ? '#sellerTabShop .sd-si-cover' : document.querySelector(`#sellerTabShop [data-si-edit="${changed}"]`)?.closest('.sd-si-row'));
+    toast('បានរក្សាទុកព័ត៌មានហាង។');
+    return true;
+  } catch (err) { photo?.classList.remove('ux-uploading'); toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); return false; }
+}
+document.addEventListener('click', event => {
+  const t = event.target; if (!t.closest?.('#sellerTabShop')) return;
+  const edit = t.closest('[data-si-edit]'); if (edit) { state.sellerShopEditing = edit.dataset.siEdit; renderSellerShopFields(); return; }
+  if (t.closest('[data-si-cancel]')) { state.sellerShopEditing = ''; renderSellerShopFields(); return; }
+  const save = t.closest('[data-si-save]');
+  if (save) { const input = document.querySelector('#sellerTabShop [data-si-input]'); save.disabled = true; void saveSellerShopProfile({ [save.dataset.siSave]: input?.value || '' }).finally(() => { save.disabled = false; }); }
+});
+document.addEventListener('keydown', event => {
+  const input = event.target.closest?.('#sellerTabShop [data-si-input]'); if (!input) return;
+  if (event.key === 'Escape') { state.sellerShopEditing = ''; renderSellerShopFields(); }
+  else if (event.key === 'Enter' && input.tagName === 'INPUT') { event.preventDefault(); document.querySelector('#sellerTabShop [data-si-save]')?.click(); }
+});
 
 async function renderAdminManagedShop(vendors = null) {
   const panel = $('adminManagedShopPanel');
@@ -10915,7 +11077,9 @@ function saveCart(rows) {
 function cartLineKey(productId, variantId) { return String(productId) + ':' + String(variantId || ''); }
 function updateCartCount() {
   const count = (state.cart || []).reduce((sum, row) => sum + row.quantity, 0);
-  document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.hidden = count < 1; badge.textContent = count > 99 ? '99+' : String(count); });
+  const grew = count > (state.uxCartCount ?? count);
+  state.uxCartCount = count;
+  document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.hidden = count < 1; badge.textContent = count > 99 ? '99+' : String(count); if (grew) { badge.classList.remove('ux-pop'); void badge.offsetWidth; badge.classList.add('ux-pop'); const host = badge.parentElement; host?.classList.remove('ux-bump'); void host?.offsetWidth; host?.classList.add('ux-bump'); } });
   document.querySelectorAll('[data-home-side="cart"]').forEach(button => button.setAttribute('aria-label', marketplaceUiText('កន្ត្រកទំនិញ') + (count ? ' (' + count + ')' : '')));
 }
 function addToCart(p, { variant = null, price = null } = {}) {
@@ -13225,11 +13389,8 @@ function bindEvents() {
     if (postOpen) { void openMarketplaceListing(postOpen.dataset.sdPostOpen, postOpen.dataset.id); return; }
     const postEdit = e.target.closest('[data-sd-post-edit]');
     if (postEdit) {
-      const key = postEdit.dataset.sdPostEdit + ':' + postEdit.dataset.id;
-      state.profileTab = 'my-posts';
-      await showView('profile'); await renderProfileTab();
-      state.myPostEditing = key; renderMyPostsList();
-      document.querySelector('[data-my-post-card="' + CSS.escape(key) + '"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      const { sdPostEdit: type, id } = postEdit.dataset;
+      openPostEditDrawer((state.sellerPosts || []).find(post => post.type === type && String(post.id) === String(id)));
       return;
     }
     const postDelete = e.target.closest('[data-sd-post-delete]');
@@ -13238,6 +13399,7 @@ function bindEvents() {
       if (!(await appDialog({ mode: 'confirm', title: 'លុបប្រកាស', message: 'តើអ្នកចង់លុបប្រកាសនេះមែនទេ?', confirmLabel: 'លុប' }))) return;
       try {
         await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+        await uxRemove(postDelete.closest('.sd-row'));
         state.sellerPosts = (state.sellerPosts || []).filter(p => !(p.type === type && String(p.id) === String(id)));
         renderSellerPosts(); switchSellerTab(state.sellerActiveTab || 'overview');
         toast('បានលុបប្រកាស');
@@ -13422,7 +13584,7 @@ function bindEvents() {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
     if (!String(input.accept || '').toLowerCase().includes('image')) return;
-    if (['productImage', 'avatarUpload', 'coverUpload', 'sellerDocument'].includes(input.id)) return;
+    if (['productImage', 'avatarUpload', 'coverUpload', 'sellerDocument', 'sellerShopLogo', 'sellerShopCover'].includes(input.id)) return;  // these show the new photo in place
 
     const files = Array.from(input.files || []).filter(file => file.type.startsWith('image/'));
     const previousUrls = uploadPreviewUrls.get(input) || [];
@@ -13566,8 +13728,7 @@ function bindEvents() {
           void api('/api/products/' + encodeURIComponent(id)).then(result => { if (result?.data) renderProductForm(result.data); }).catch(error => toast(error.message || 'មិនអាចបើកទំនិញនេះបានទេ។', 'error'));
           return;
         }
-        state.myPostEditing = type + ':' + id;
-        renderMyPostsList();
+        openPostEditDrawer((state.myPosts || []).find(post => post.type === type && String(post.id) === String(id)));
         return;
       }
       if (action.dataset.myPostAction === 'cancel') {
@@ -13601,8 +13762,8 @@ function bindEvents() {
     const remove = e.target.closest('[data-remove-saved]');
     if (remove) Promise.resolve(saveAction(remove.dataset.removeSaved, remove));
   });
-  $('profileTabContent')?.addEventListener('submit', async (e) => {
-    const form = e.target.closest('[data-my-post-edit-form]');
+  document.addEventListener('submit', async (e) => {
+    const form = e.target.closest?.('[data-my-post-edit-form]');
     if (!form) return;
     e.preventDefault();
     const type = form.dataset.type, id = form.dataset.id, values = new FormData(form);
@@ -13719,8 +13880,15 @@ function bindEvents() {
     try {
       await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method:'PATCH', body:requestBody });
       state.myPostEditing = null;
+      closePostEditDrawer();
       toast('បានកែប្រែប្រកាសជោគជ័យ។');
-      await renderMyPosts();
+      if (document.querySelector('#view-seller.active')) {
+        await renderSeller();
+        uxFlash(document.querySelector(`#view-seller [data-sd-post-edit="${CSS.escape(type)}"][data-id="${CSS.escape(id)}"]`)?.closest('.sd-row'));
+      } else if (state.profileTab === 'my-posts' && $('myPostsList')) {
+        await renderMyPosts();
+        uxFlash(document.querySelector(`[data-my-post-card="${CSS.escape(type + ':' + id)}"]`));
+      }
     } catch (err) { toast(err.message || 'មិនអាចកែប្រែប្រកាសបានទេ។', 'error'); }
   });
 
@@ -13768,8 +13936,8 @@ function bindEvents() {
     const preview = $(previewId); if (!preview) return;
     const img = document.createElement('img'); img.alt = ''; img.src = URL.createObjectURL(file);
     preview.replaceChildren(img);
+    void saveSellerShopProfile({}, inputId === 'sellerShopLogo' ? { logo: file } : { cover: file }).finally(() => { event.target.value = ''; });
   }));
-  $('sellerShopProfileForm')?.addEventListener('submit', async (e) => { e.preventDefault(); const form = new FormData(); form.append('store_name', $('sellerShopName')?.value.trim() || ''); form.append('store_location', $('sellerShopLocation')?.value.trim() || ''); form.append('description', $('sellerShopDescription')?.value.trim() || ''); const logo = $('sellerShopLogo')?.files?.[0], cover = $('sellerShopCover')?.files?.[0]; if (logo) form.append('logo', logo); if (cover) form.append('cover', cover); try { await api('/api/vendor/profile', { method: 'PATCH', body: form }); await refreshSession(); await renderSeller(); toast('បានរក្សាទុកព័ត៌មានហាង។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); } });
   $('maintenanceAdminLogin')?.addEventListener('click', (event) => { event.preventDefault(); openAuth(); });
   const saveBuyerSafetyTips = async (tips, message) => {
     const button = $('saveBuyerSafetyTips');
