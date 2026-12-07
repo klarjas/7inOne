@@ -1344,6 +1344,10 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ចុចអានមុនដាក់ពាក្យ": { en: "Tap to read before applying", 'zh-CN': "申请前请阅读" },
+  "ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកដាក់ពាក្យ": { en: "Safety tips for applicants", 'zh-CN': "求职者安全提示" },
+  "ព័ត៌មានបន្ថែម": { en: "More info", 'zh-CN': "更多信息" },
+  "ឆាតសួរព័ត៌មាន": { en: "Ask in chat", 'zh-CN': "聊天咨询" },
   "តំណ": { en: "Link", 'zh-CN': "链接" },
   "បានចម្លងតំណ · បិទភ្ជាប់ក្នុង WeChat": { en: "Link copied · paste it in WeChat", 'zh-CN': "链接已复制 · 请粘贴到微信" },
   "ចម្លងតំណ": { en: "Copy link", 'zh-CN': "复制链接" },
@@ -5463,6 +5467,19 @@ function similarSkeletonHtml(kind) {
   if (kind === 'job') return `<section class="job-card job-similar is-loading" aria-busy="true"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${Array.from({ length: 3 }, () => `<div class="job-card-b has-thumb sk-job-row">${bar('sk-job-thumb')}<span class="jcb-body">${bar('sk-line')}${bar('sk-line short')}${bar('sk-line shorter')}</span></div>`).join('')}</div></section>`;
   return `<section class="product-related-section is-loading" aria-busy="true"><h2>អចលនទ្រព្យស្រដៀងគ្នា</h2><div class="product-related-grid">${Array.from({ length: 5 }, () => `<div class="sk-related-card">${bar('sk-related-image')}${bar('sk-line')}${bar('sk-line short')}</div>`).join('')}</div></section>`;
 }
+// Readable label for a saved detail field: "spec_2" → the category's field name, known keys in Khmer.
+const LISTING_SPEC_KEY_LABELS = { skills: 'ជំនាញ', benefits: 'អត្ថប្រយោជន៍', deadline: 'ថ្ងៃផុតកំណត់', gender: 'ភេទ', age_range: 'អាយុ', language: 'ភាសា', languages: 'ភាសា' };
+const JOB_SAFETY_TIPS = [
+  'កុំបង់ប្រាក់ណាមួយ ដើម្បីបានការងារ ឬបណ្តុះបណ្តាល។',
+  'ពិនិត្យឈ្មោះ និងទីតាំងក្រុមហ៊ុន មុនផ្ញើឯកសារ។',
+  'ទៅសម្ភាសន៍នៅការិយាល័យពិត ឬកន្លែងសាធារណៈ ហើយប្រាប់គ្រួសារ។',
+  'កុំផ្ញើអត្តសញ្ញាណប័ណ្ណ ឬលេខគណនីធនាគារ មុនពេលទទួលការងារជាផ្លូវការ។'
+];
+function listingSpecLabel(group, category, key) {
+  const match = /^spec_(\d+)$/.exec(String(key));
+  if (match) return (LISTING_SPEC_FIELDS[group]?.[category] || [])[Number(match[1])] || 'ព័ត៌មានបន្ថែម';
+  return LISTING_SPEC_KEY_LABELS[key] || String(key).replace(/_/g, ' ');
+}
 function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) {
   const company = item.company_name || item.poster?.display_name || 'អ្នកប្រើប្រាស់';
   const logo = item.company_logo_url || item.poster?.avatar_url || '';
@@ -5482,11 +5499,11 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const mapUrl = specs.google_map_url || item.google_map_url || '';
   const embedUrl = mapUrl ? extractGoogleMapEmbedUrl(mapUrl, [item.location, item.address].filter(Boolean).join(' · ') || 'Cambodia') : '';
   const listOf = value => (Array.isArray(value) ? value : String(value || '').split(',')).map(v => String(v).trim()).filter(Boolean);
-  const skills = listOf(item.skills), benefits = listOf(item.benefits);
-  // Album: one large photo, then small thumbnails; the last thumbnail shows "+N" when there are more.
-  const albumThumbs = gallery.slice(1, 4);
-  const albumMore = gallery.length - 4;
-  const galleryHtml = gallery.length ? `<section class="job-card job-album"><h2>${ic('image', 17)} រូបភាព <small>${gallery.length}</small></h2><button type="button" class="job-album-main" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" loading="lazy"></button>${albumThumbs.length ? `<div class="job-album-thumbs">${albumThumbs.map((url, k) => `<button type="button" data-job-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === albumThumbs.length - 1 && albumMore > 0 ? `<span>+${albumMore}</span>` : ''}</button>`).join('')}</div>` : ''}</section>` : '';
+  const skills = listOf(item.skills || specs.skills), benefits = listOf(item.benefits || specs.benefits);
+  const headPhoto = gallery[0] || logo;
+  // The chips under the title already say the job type and how many people; don't repeat them below.
+  const pcFacts = overview.filter(([key]) => !['ប្រភេទការងារ', 'ចំនួនបុគ្គលិក'].includes(key));
+  const headChips = [['briefcase', JOB_EMPLOYMENT_LABELS[item.employment_type] || ''], ['pin', cardLocation(item.location)], ['users', vacancies ? vacancies + (/នាក់/.test(String(vacancies)) ? '' : ' នាក់') : '']].filter(([, text]) => text);
   const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
   const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 12);
   const similarHtml = !similar.length && state.similarLoadingType === 'job' ? similarSkeletonHtml('job') : similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
@@ -5497,6 +5514,10 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
         saveItem: item,
         images: gallery,
         placeholderIcon: 'briefcase',
+        photoFit: 'contain',
+        safetyTitle: 'ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកដាក់ពាក្យ',
+        safetyHint: 'ចុចអានមុនដាក់ពាក្យ',
+        safetyTips: JOB_SAFETY_TIPS,
         title: item.title || 'ការងារ',
         meta: [cardLocation(item.location), item.created_at ? timeAgoKm(item.created_at) : ''].filter(Boolean).join(' · '),
         subMeta: [JOB_EMPLOYMENT_LABELS[item.employment_type] || '', jobExperienceLabel(item)].filter(Boolean).join(' · '),
@@ -5504,7 +5525,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
         stickyPrice: price,
         descTitle: 'ការពិពណ៌នាការងារ',
         lines: overview.map(([key, value]) => [esc(key), `<b>${esc(value)}</b>`]),
-        descHtml: `${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><ul>${skills.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}`,
+        descHtml: `${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><div class="job-skill-chips">${skills.map(v => `<span>${esc(v)}</span>`).join('')}</div>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul class="job-benefit-list">${benefits.map(v => `<li>${ic('checkcircle', 16)}<span>${esc(v)}</span></li>`).join('')}</ul>` : ''}`,
         locationHtml: `<section class="k24-job-contact">${jobContactListHtml(item, embedUrl ? mapUrl : '')}</section>`,
         sellerHtml: k24PosterHtml(item),
         extraHtml: similarHtml ? `<div class="k24-extra">${similarHtml}</div>` : '',
@@ -5514,19 +5535,21 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
         <div class="job-main">
           <section class="job-card job-main-card">
             <div class="job-head-mini">
-              <div class="job-hero-logo">${logo ? `<img src="${esc(logo)}" alt="">` : `<b>${esc(Array.from(item.poster?.display_name || company || '7')[0])}</b>`}</div>
+              <button type="button" class="job-hero-logo${headPhoto ? ' has-photo' : ''}" ${gallery.length ? 'data-job-photo="0"' : 'tabindex="-1"'} aria-label="រូបភាព">${headPhoto ? `<img src="${esc(headPhoto)}" alt="">` : ic('briefcase', 30)}</button>
               <div class="job-head-copy">
                 <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
-                <p class="job-hero-company">${tags.map(tag => `<span class="job-tag">${esc(tag)}</span>`).join('')} <span>${esc(company)}${item.created_at ? ` · ${timeAgoKm(item.created_at)}` : ''}</span></p>
+                <p class="job-hero-company"><span>${esc(company)}</span>${item.created_at ? `<span>· ${timeAgoKm(item.created_at)}</span>` : ''}</p>
+                <div class="job-head-chips">${headChips.map(([icon, text]) => `<span class="job-chip">${ic(icon, 14)} ${esc(text)}</span>`).join('')}</div>
               </div>
             </div>
-            <div class="job-main-body">
-              <div class="job-main-text">
-                <h2>ការពិពណ៌នាការងារ</h2>
-                <div class="job-desc-rich">${descParts.intro}${overview.length ? `<h3>ព័ត៌មានសង្ខេប</h3><ul class="job-facts-inline">${overview.map(([key, value]) => `<li><span>${esc(key)}៖</span> <b>${esc(value)}</b></li>`).join('')}</ul>` : ''}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><ul>${skills.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${descParts.intro || descParts.sections || skills.length || benefits.length ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
-              </div>
-            </div>
+            ${pcFacts.length ? `<div class="job-facts-grid">${pcFacts.map(([key, value]) => `<div><small>${esc(key)}</small><b>${esc(value)}</b></div>`).join('')}</div>` : ''}
           </section>
+          <section class="job-card job-text-card">
+            <h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2>
+            <div class="job-desc-rich">${descParts.intro}${descParts.sections}${descParts.intro || descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
+          </section>
+          ${skills.length ? `<section class="job-card job-text-card"><h2>${ic('spark', 17)} ជំនាញដែលត្រូវការ</h2><div class="job-skill-chips">${skills.map(v => `<span>${esc(v)}</span>`).join('')}</div></section>` : ''}
+          ${benefits.length ? `<section class="job-card job-text-card"><h2>${ic('giftbag', 17)} អត្ថប្រយោជន៍</h2><ul class="job-benefit-list">${benefits.map(v => `<li>${ic('checkcircle', 16)}<span>${esc(v)}</span></li>`).join('')}</ul></section>` : ''}
           ${similarHtml}
           ${listingVideoButton(item)}
         </div>
@@ -5535,13 +5558,13 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
             <small class="job-summary-label">ប្រាក់ខែ</small>
             <span class="job-salary">${esc(price)}</span>
             <div class="job-hero-actions">
-              <button type="button" class="job-btn-primary" data-listing-chat>${ic('chat', 16)} ឆាត</button>
+              <button type="button" class="job-btn-primary" data-listing-chat>${ic('send', 16)} ដាក់ពាក្យឥឡូវនេះ</button>
               <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
             </div>
-            ${jobContactListHtml(item, embedUrl ? mapUrl : '')}
+            <button type="button" class="job-btn-secondary" data-listing-chat>${ic('chat', 16)} ឆាតសួរព័ត៌មាន</button>
           </section>
-          ${galleryHtml}
-            <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
+          <section class="job-card job-contact-card">${jobContactListHtml(item, embedUrl ? mapUrl : '')}</section>
+          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </div></aside>
       </div>
     </div>`;
@@ -5577,8 +5600,8 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
   };
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const facts = isJob
-    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])]
-    : [['ប្រភេទអចលនទ្រព្យ',item.property_type || item.real_estate_type],['ប្រភេទរង',item.subcategory],['បន្ទប់គេង',item.bedrooms],['បន្ទប់ទឹក',item.bathrooms],['ទំហំ',item.area_sqm ? item.area_sqm + ' m²' : ''],['ប្រភេទដី',item.land_type],['ប្លង់',item.title_deed],['ផ្លូវចូល',item.road_access],['អាសយដ្ឋាន',item.address],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[key.replace(/_/g,' '),value])];
+    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&!['skills','benefits'].includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[listingSpecLabel('jobs',item.category,key),value])]
+    : [['ប្រភេទអចលនទ្រព្យ',item.property_type || item.real_estate_type],['ប្រភេទរង',item.subcategory],['បន្ទប់គេង',item.bedrooms],['បន្ទប់ទឹក',item.bathrooms],['ទំហំ',item.area_sqm ? item.area_sqm + ' m²' : ''],['ប្រភេទដី',item.land_type],['ប្លង់',item.title_deed],['ផ្លូវចូល',item.road_access],['អាសយដ្ឋាន',item.address],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[listingSpecLabel('properties',item.category,key),value])];
   const imageHtml = gallery.length
     ? `<div class="product-gallery-stage"><img class="product-listing-main-image" src="${esc(gallery[0])}" alt="${esc(item.title)}"></div>${gallery.length > 1 ? `<div class="product-gallery-thumbs">${gallery.map((url,index)=>`<button type="button" class="product-gallery-thumb ${index===0?'active':''}" data-shared-listing-image="${index}"><img src="${esc(url)}" alt="រូបភាព ${index+1}" loading="lazy"></button>`).join('')}</div>` : ''}`
     : `<div class="product-gallery-stage">${ic('image',48)}</div>`;
@@ -5810,7 +5833,8 @@ function k24DetailHtml(o) {
   // ♡ is already in the bottom bar, so the top row has ⌂ (back to home) in its place.
   const icons = `<button type="button" data-detail-action="report" aria-label="រាយការណ៍">${ic('flag', 20)}</button><button type="button" data-k24-home aria-label="ទំព័រដើម">${ic('home', 20)}</button><button type="button" data-detail-action="share" aria-label="ចែករំលែក">${ic('share', 20)}</button>`;
   const saved = isItemSaved(o.saveItem.listing_type, o.saveItem.id);
-  return `<div class="k24-detail${images.length ? '' : ' no-photo'}">
+  const safetyTips = o.safetyTips || buyerSafetyTips();
+  return `<div class="k24-detail${images.length ? '' : ' no-photo'}${o.photoFit === 'contain' ? ' is-photo-contain' : ''}">
       <div class="k24-sticky" aria-hidden="true">
         <button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
         ${images[0] ? `<img src="${esc(images[0])}" alt="">` : ''}
@@ -5829,8 +5853,8 @@ function k24DetailHtml(o) {
         <p class="k24-price">${o.priceHtml || ''}</p>
       </section>
       <details class="k24-safety">
-        <summary><span class="k24-safety-icon"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M12 9v5M12 17.4v.1"/></svg></span><span class="k24-safety-text"><b>ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ</b><small>${buyerSafetyTips().length} ការណែនាំ · ចុចអានមុនទិញ</small></span>${ic('chevronDown', 18)}</summary>
-        <ul>${buyerSafetyTips().map(tip => `<li>${ic('checkcircle', 15)}<span>${esc(tip)}</span></li>`).join('')}</ul>
+        <summary><span class="k24-safety-icon"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M12 9v5M12 17.4v.1"/></svg></span><span class="k24-safety-text"><b>${esc(o.safetyTitle || 'ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ')}</b><small>${safetyTips.length} ការណែនាំ · ${esc(o.safetyHint || 'ចុចអានមុនទិញ')}</small></span>${ic('chevronDown', 18)}</summary>
+        <ul>${safetyTips.map(tip => `<li>${ic('checkcircle', 15)}<span>${esc(tip)}</span></li>`).join('')}</ul>
       </details>
       <section class="k24-desc">
         <h2>${esc(o.descTitle || 'ការពិពណ៌នា')}</h2>

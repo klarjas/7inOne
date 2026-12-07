@@ -13526,3 +13526,53 @@ html body .pv-viewer .pv-slide img{position:absolute;inset:0;width:100%!importan
   html body #view-product .k24-thumbs button > img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
   html body #view-product .k24-sticky > img{flex:0 0 40px;width:40px!important;height:40px!important;object-fit:cover}
 }
+
+/* ===== Job detail (PC): header with the job photo/logo + chips, facts grid, description,
+   skills as chips, benefits as a tick list; side: salary + apply, then contacts. ===== */
+html body #view-product .job-detail-page .job-head-mini{display:flex;align-items:flex-start;gap:16px}
+html body #view-product .job-detail-page .job-hero-logo{display:grid;place-items:center;flex:0 0 auto;width:88px;height:88px;padding:0;overflow:hidden;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-accent-soft);color:var(--theme-accent);cursor:default}
+html body #view-product .job-detail-page .job-hero-logo.has-photo{background:#fff;cursor:zoom-in}
+html body #view-product .job-detail-page .job-hero-logo img{width:100%;height:100%;object-fit:contain}
+html body #view-product .job-detail-page .job-hero-title{margin:0;color:var(--theme-heading);font-size:24px;font-weight:700;line-height:1.35}
+html body #view-product .job-detail-page .job-hero-company{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0;color:var(--theme-muted);font-size:14px}
+html body #view-product .job-detail-page .job-hero-company span:first-child{color:var(--theme-text);font-weight:500}
+html body #view-product .job-head-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+html body #view-product .job-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--theme-border);border-radius:999px;color:var(--theme-text);font-size:12px}
+html body #view-product .job-chip svg{color:var(--theme-accent)}
+html body #view-product .job-facts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0;margin-top:20px;border-top:1px solid var(--theme-border)}
+html body #view-product .job-facts-grid > div{display:flex;flex-direction:column;gap:2px;padding:12px 4px;border-bottom:1px solid var(--theme-border)}
+html body #view-product .job-facts-grid small{color:var(--theme-muted);font-size:12px}
+html body #view-product .job-facts-grid b{color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-product .job-text-card h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:var(--theme-heading);font-size:17px;font-weight:700}
+html body #view-product .job-text-card h2 svg{color:var(--theme-accent)}
+html body #view-product .job-text-card .job-desc-rich{color:var(--theme-text);font-size:14px;line-height:1.75}
+html body #view-product .job-text-card .job-desc-rich h3{margin:14px 0 6px;color:var(--theme-heading);font-size:15px;font-weight:700}
+html body #view-product .job-skill-chips{display:flex;flex-wrap:wrap;gap:8px}
+html body #view-product .job-skill-chips span{padding:5px 12px;border-radius:999px;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:13px;font-weight:500}
+html body #view-product .job-benefit-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+html body #view-product .job-benefit-list li{display:flex;align-items:flex-start;gap:8px;color:var(--theme-text);font-size:14px;line-height:1.55}
+html body #view-product .job-benefit-list svg{flex:none;margin-top:2px;color:var(--theme-success)}
+html body #view-product .job-summary-card .job-hero-actions{display:flex;gap:8px;margin-top:12px}
+html body #view-product .job-summary-card .job-btn-primary{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:0;border-radius:12px;background:var(--theme-accent);color:#fff;font-size:15px;font-weight:600}
+html[data-theme="dark"] body #view-product .job-summary-card .job-btn-primary{color:#0b1220}
+html body #view-product .job-summary-card .job-btn-secondary{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:42px;margin-top:8px;border:1px solid var(--theme-border);border-radius:12px;background:transparent;color:var(--theme-text);font-size:14px}
+html body #view-product .job-summary-card .job-btn-secondary:hover{color:var(--theme-accent)}
+html body #view-product .job-contact-card .job-contact-title{margin:0 0 10px;color:var(--theme-heading);font-size:16px;font-weight:700}
+html body #view-product .job-main > .job-card + .job-card{margin-top:16px}
+/* Phone: a job photo is usually a logo or poster, so show all of it on white. */
+@media (max-width:640px){
+  html body #view-product .k24-detail.is-photo-contain .k24-main{aspect-ratio:4/3!important;background:#fff!important}
+  html body #view-product .k24-detail.is-photo-contain .k24-main > img{object-fit:contain!important;padding:12px}
+  html body #view-product .k24-desc-text .job-skill-chips{margin-bottom:4px}
+}
+html body #view-product .job-detail-page .job-hero-logo.job-hero-logo{border-radius:16px!important;aspect-ratio:1/1}
+html body #view-product .job-detail-page .job-hero-logo.job-hero-logo img{border-radius:0!important}
+html body #view-product .job-detail-page .job-main{display:flex;flex-direction:column;gap:16px}
+html body #view-product .job-detail-page .job-main > *{margin:0!important}
+html body #view-product .job-detail-page .job-side-sticky{display:flex;flex-direction:column;gap:16px}
+html body #view-product .job-detail-page .job-side-sticky > *{margin:0!important}
+html body #view-product .job-summary-card .job-hero-actions .job-btn-primary.job-btn-primary{border:0!important;background:var(--theme-accent)!important;color:#fff!important;box-shadow:none!important}
+html[data-theme="dark"] body #view-product .job-summary-card .job-hero-actions .job-btn-primary.job-btn-primary{color:#0b1220!important}
+html body #view-product .job-summary-card .job-hero-actions .job-btn-icon{flex:0 0 46px;width:46px;min-height:46px;border-radius:12px}
+html body #view-product .job-contact-card > .job-contact-title{margin-top:0!important}
+html body #view-product .job-contact-card{padding-top:18px!important}
