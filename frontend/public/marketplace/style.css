@@ -13624,3 +13624,19 @@ html body #view-product .k24-seller-actions .k24-wide{flex:1}
   html body #mobileMarketNav .mobile-nav-post small{color:var(--theme-heading);font-weight:600}
   html body #mobileMarketNav [data-cart-count]{position:absolute;top:2px;left:calc(50% + 6px)}
 }
+
+/* ===== Phone menu: plain «ប្រកាស» icon (no bubble), shop icon for home; banner slide+fade; 1:1 category photos; job row swipes ===== */
+@media (max-width:639px){
+  html body #mobileMarketNav .mobile-nav-post-icon{width:28px;height:28px;margin:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--theme-accent)!important}
+  html body #mobileMarketNav .mobile-nav-post-icon svg{width:28px;height:28px}
+  html body #mobileMarketNav .mobile-nav-post small{color:var(--theme-accent);font-weight:600}
+  html body #mobileMarketNav{align-items:center}
+}
+html body #homeTopCarousel.is-sliding-hero .home-hero-slide.home-hero-slide{opacity:var(--hero-o,1)!important;transition:transform .6s cubic-bezier(.22,.61,.36,1),opacity .6s ease!important}
+/* category / search results: square photos like the home page */
+html body #productGrid .cd .ph{aspect-ratio:1/1!important;height:auto!important}
+html body #productGrid .cd .ph img{width:100%;height:100%;object-fit:cover}
+/* home «ការងារថ្មីៗ»: swipe left/right; up/down drags still scroll the page */
+@media (max-width:1023px){
+  html body #view-home #homeJobsList,html body #view-home #homeJobsList.job-cards.job-cards{overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;overscroll-behavior-y:auto!important;touch-action:pan-x pan-y;scroll-snap-type:x proximity}
+}
