@@ -4540,6 +4540,7 @@ function createDetailPageContext(type, id, options = {}, cachedItem = null) {
 
 /* iPhone-style product detail transition. Source elements are captured before the
    route changes so the same card can be measured again when returning. */
+const PHONE_DETAIL_SLIDE = true;
 let productDetailTransition = null;
 let productDetailTransitionTimer = null;
 
@@ -4568,7 +4569,8 @@ function resetProductDetailTransitionView() {
     'is-product-transition-content-hidden',
     'is-product-transition-desktop-enter',
     'is-product-transition-done',
-    'is-product-transition-exiting'
+    'is-product-transition-exiting',
+    'is-product-slide-enter'
   );
   ['width', 'height', 'overflow', 'position', 'z-index', 'transform-origin', 'transform', 'border-radius', 'transition']
     .forEach(property => view.style.removeProperty(property));
@@ -4615,6 +4617,24 @@ function startProductDetailTransition(source) {
     } else {
       document.body.classList.remove('product-transition-lock');
     }
+    return;
+  }
+
+  // Phones: the page slides in from the right like an app (Khmer24-style) instead of
+  // zooming out of the card. The zoom showed the photo, hid it, then showed it again.
+  if (PHONE_DETAIL_SLIDE) {
+    const under = source.sourceView && source.sourceView !== view ? source.sourceView : null;
+    if (under) { under.style.setProperty('--product-transition-scroll-offset', '-' + source.scrollY + 'px'); under.classList.add('is-product-slide-under'); }
+    view.classList.remove('is-product-slide-enter');
+    void view.offsetWidth;
+    view.classList.add('is-product-slide-enter');
+    productDetailTransitionTimer = setTimeout(() => {
+      under?.classList.remove('is-product-slide-under');
+      under?.style.removeProperty('--product-transition-scroll-offset');
+      view.classList.remove('is-product-slide-enter');
+      document.body.classList.remove('product-transition-lock');
+      productDetailTransitionTimer = null;
+    }, 300);
     return;
   }
 

@@ -13264,3 +13264,13 @@ html body #view-product .product-crumbs-current{min-width:0;overflow:hidden;colo
   html body #view-product .product-heading-block:has(> .product-crumbs) .product-posted-date .product-category-badge,
   html body #view-product .product-heading-block:has(> .product-crumbs) .product-posted-date .product-category-badge + .product-meta-separator{display:none}
 }
+/* Phone: detail page slides in from the right (no zoom from the card). */
+@keyframes productSlideIn{from{transform:translate3d(100%,0,0)}to{transform:none}}
+@media (max-width:860px){
+  html body #view-product.view.is-product-slide-enter{animation:productSlideIn .28s cubic-bezier(.2,.7,.2,1) both!important;will-change:transform}
+  html body:has(#view-product.is-product-slide-enter){overflow-x:hidden}
+}
+@media (max-width:860px){
+  html body .view.is-product-slide-under{display:block!important;position:absolute;top:var(--product-transition-scroll-offset,0px);left:0;width:100%;z-index:1;pointer-events:none;animation:none!important;filter:brightness(.7)}
+  html body #view-product.view.is-product-slide-enter{position:relative;z-index:2;background:var(--theme-page);box-shadow:-8px 0 24px rgba(0,0,0,.25)}
+}
