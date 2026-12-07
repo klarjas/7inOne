@@ -5727,7 +5727,7 @@ function renderProductDetail(options = {}) {
       <div class="product-detail-info">
 
         <div class="product-heading-block">
-          <nav class="product-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-product-crumb="home">ទំព័រដើម</button><span aria-hidden="true">›</span>${p.category ? `<button type="button" data-product-crumb="category">${esc(CATEGORIES[p.category] || p.category)}</button><span aria-hidden="true">›</span>` : ''}<span class="product-crumbs-current" aria-current="page">${esc(p.title)}</span></nav>
+          <nav class="product-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-product-crumb="home">ទំព័រដើម</button><span aria-hidden="true">›</span>${p.category ? `<button type="button" data-product-crumb="category">${esc(CATEGORIES[p.category] || p.category)}</button>` : ''}</nav>
           <h1 class="product-detail-title">${esc(p.title)}</h1>
           <div class="product-posted-date">
             <time datetime="${esc(p.created_at || '')}">${fmtDate(p.created_at)}</time>

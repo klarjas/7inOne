@@ -13259,3 +13259,8 @@ html body #view-product .product-crumbs-current{min-width:0;overflow:hidden;colo
   html body #view-product > .shell:has(.product-detail-page:not(.job-detail-page):not(.property-detail-page)) > #productDetail{padding-top:0!important;margin-top:0!important}
   html body #view-product .product-detail-info > .product-heading-block:has(> .product-crumbs){margin-top:0!important}
 }
+/* The category is in the path above the title now; don't repeat it in the date row (PC). */
+@media (min-width:641px){
+  html body #view-product .product-heading-block:has(> .product-crumbs) .product-posted-date .product-category-badge,
+  html body #view-product .product-heading-block:has(> .product-crumbs) .product-posted-date .product-category-badge + .product-meta-separator{display:none}
+}
