@@ -9091,34 +9091,7 @@ body.admin-management-popup-open{overflow:hidden}
 }
 
 
-/* Final admin popup sizing and single-layer official shop editor. */
-/* Brand & Hero Banner: fixed viewport, bounded dialog, internal scrolling. */
-#view-admin .admin-management-popup.admin-branding-card{
-  padding:20px;
-}
-#view-admin .admin-management-popup.admin-branding-card>.admin-branding-dialog{
-  width:min(1120px,100%);
-  max-width:100%;
-  max-height:88dvh;
-  min-height:0;
-  overflow-x:hidden;
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  padding:20px;
-}
-#view-admin .admin-branding-dialog>.grid.xl\\:grid-cols-2{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  align-items:start;
-}
-#view-admin .admin-branding-dialog .grid.lg\\:grid-cols-3{
-  grid-template-columns:repeat(3,minmax(0,1fr));
-}
-#view-admin .admin-branding-dialog>h2{margin-bottom:14px}
-#view-admin .admin-branding-dialog .hero-admin-preview{min-height:150px}
-#view-admin .admin-branding-dialog .poster-admin-preview{min-height:90px}
-#view-admin .admin-branding-dialog .poster-admin-preview-tall{min-height:130px}
-
-/* The edit form is now part of the Official Shop popup, not a second overlay. */
+/* The edit form is part of the Official Shop popup, not a second overlay. */
 #view-admin .admin-official-shop-panel .admin-official-shop-modal{
   position:static;
   inset:auto;
