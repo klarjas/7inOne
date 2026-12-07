@@ -94,6 +94,9 @@ const ICON_PATHS = {
   save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
   'shield-check': '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  flag: '<path d="M4 22V4m0 0h12l-2 4 2 4H4"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
   'user-check': '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
   images: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21M7 3v-1h14v14h-1"/>',
   'trash-2': '<path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6m4 4v7m6-7v7"/>',
@@ -1328,7 +1331,109 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទំនាក់ទំនង": { 'zh-CN': "联系方式", en: "Contact" },
   "ហៅទូរស័ព្ទ": { 'zh-CN': "拨打电话", en: "Call" },
   "លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។": { 'zh-CN': "电话号码无效。", en: "Invalid phone number." },
-  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },  "ផ្ទាំងគ្រប់គ្រងហាង": { 'zh-CN': "店铺管理", en: "Shop dashboard" },
+  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },  "ផ្ទាំងអ្នកគ្រប់គ្រង": { 'zh-CN': "管理后台", en: "Admin dashboard" },
+  "ម៉ឺនុយអ្នកគ្រប់គ្រង": { 'zh-CN': "管理菜单", en: "Admin menu" },
+  "ប្រព័ន្ធ": { 'zh-CN': "系统", en: "System" },
+  "ស្ថានភាពប្រព័ន្ធ": { 'zh-CN': "系统状态", en: "System status" },
+  "ការផុស": { 'zh-CN': "帖子", en: "Posts" },
+  "ពិនិត្យការផុស": { 'zh-CN': "帖子审核", en: "Review posts" },
+  "ហាងផ្លូវការ": { 'zh-CN': "官方店铺", en: "Official shop" },
+  "គេហទំព័រ": { 'zh-CN': "网站", en: "Website" },
+  "Brand & បដា": { 'zh-CN': "品牌与横幅", en: "Brand & banners" },
+  "ការណែនាំសុវត្ថិភាព": { 'zh-CN': "安全提示", en: "Safety tips" },
+  "ពាក្យស្នើសុំ": { 'zh-CN': "申请", en: "Applications" },
+  "បដា": { 'zh-CN': "横幅", en: "Banners" },
+  "Watermark": { 'zh-CN': "水印", en: "Watermark" },
+  "បានបដិសេធ / បិទ": { 'zh-CN': "已拒绝 / 已关闭", en: "Rejected / closed" },
+  "បានបិទ": { 'zh-CN': "已关闭", en: "Closed" },
+  "ឯកសារ": { 'zh-CN': "文件", en: "Document" },
+  "មើលឯកសារ": { 'zh-CN': "查看文件", en: "View document" },
+  "គ្មានឯកសារ": { 'zh-CN': "无文件", en: "No document" },
+  "អនុម័ត": { 'zh-CN': "批准", en: "Approve" },
+  "មិនមានពាក្យស្នើសុំក្នុងផ្នែកនេះទេ។": { 'zh-CN': "此处没有申请。", en: "No applications here." },
+  "វាយ ID ហាង ឬកូដផុស...": { 'zh-CN': "输入店铺 ID 或帖子编号...", en: "Type a shop ID or post code..." },
+  "ស្វែងរក ID ហាង ឬកូដផុស": { 'zh-CN': "搜索店铺 ID 或帖子编号", en: "Search a shop ID or post code" },
+  "ស្វែងរក": { 'zh-CN': "搜索", en: "Search" },
+  "ID ហាង ឧ.": { 'zh-CN': "店铺 ID 例如", en: "Shop ID e.g." },
+  "កូដផុស ឧ.": { 'zh-CN': "帖子编号 例如", en: "post code e.g." },
+  "(មាននៅលើទំព័រផុសនីមួយៗ)": { 'zh-CN': "（显示在每个帖子页面）", en: "(shown on every post page)" },
+  "ឬឈ្មោះហាង": { 'zh-CN': "或店铺名称", en: "or a shop name" },
+  "ការផុសដែលអ្នកប្រើរាយការណ៍": { 'zh-CN': "用户举报的帖子", en: "Posts reported by users" },
+  "គ្មានការរាយការណ៍ថ្មីទេ 🎉": { 'zh-CN': "没有新举报 🎉", en: "No new reports 🎉" },
+  "រកមិនឃើញហាង ឬការផុសនេះទេ។": { 'zh-CN': "未找到店铺或帖子。", en: "No shop or post found." },
+  "រកមិនឃើញការផុសដែលមានកូដនេះទេ។": { 'zh-CN': "没有此编号的帖子。", en: "No post with this code." },
+  "ហាងនេះមិនទាន់មានការផុសទេ។": { 'zh-CN': "该店铺还没有帖子。", en: "This shop has no posts yet." },
+  "ជ្រើសទាំងអស់": { 'zh-CN': "全选", en: "Select all" },
+  "លុបដែលបានជ្រើស": { 'zh-CN': "删除所选", en: "Delete selected" },
+  "មើល": { 'zh-CN': "查看", en: "View" },
+  "មិនអីទេ": { 'zh-CN': "忽略", en: "Dismiss" },
+  "លុបភ្លាម": { 'zh-CN': "立即删除", en: "Delete now" },
+  "លុប": { 'zh-CN': "删除", en: "Delete" },
+  "បិទហាង": { 'zh-CN': "关闭店铺", en: "Close shop" },
+  "បើកហាងវិញ": { 'zh-CN': "重新开放店铺", en: "Reopen shop" },
+  "លុបការផុស": { 'zh-CN': "删除帖子", en: "Delete post" },
+  "ពាក្យណែនាំទៅម្ចាស់ (មិនចាំបាច់)": { 'zh-CN': "给发布者的建议（可选）", en: "Advice for the owner (optional)" },
+  "ឧ. សូមប្រើរូបថតពិតរបស់ទំនិញ": { 'zh-CN': "例如：请使用商品的真实照片", en: "e.g. please use real photos of the item" },
+  "លុប និងជូនដំណឹង": { 'zh-CN': "删除并通知", en: "Delete and notify" },
+  "ព័ត៌មានក្លែងក្លាយ / បោកប្រាស់": { 'zh-CN': "虚假信息 / 诈骗", en: "Fake info / scam" },
+  "ទំនិញហាមឃាត់": { 'zh-CN': "违禁物品", en: "Prohibited item" },
+  "រូបភាពមិនសមរម្យ": { 'zh-CN': "不当图片", en: "Inappropriate image" },
+  "ផុសស្ទួន / Spam": { 'zh-CN': "重复 / 垃圾信息", en: "Duplicate / spam" },
+  "បានលុបការផុស": { 'zh-CN': "帖子已删除", en: "Post deleted" },
+  "បានបិទហាង": { 'zh-CN': "店铺已关闭", en: "Shop closed" },
+  "បានបើកហាងវិញ": { 'zh-CN': "店铺已重新开放", en: "Shop reopened" },
+  "ហាងនេះនឹងលែងបង្ហាញ ហើយមិនអាចលក់បានទៀតទេ។ បន្តដែរឬទេ?": { 'zh-CN': "该店铺将被隐藏且无法再销售。继续吗？", en: "This shop will be hidden and can no longer sell. Continue?" },
+  "មិនអាចស្វែងរកបានទេ។": { 'zh-CN': "无法搜索。", en: "Search failed." },
+  "មិនអាចផ្ទុករបាយការណ៍បានទេ។": { 'zh-CN': "无法加载举报。", en: "Could not load reports." },
+  "មិនអាចលុបការផុសបានទេ។": { 'zh-CN': "无法删除帖子。", en: "Could not delete the post." },
+  "សូមវាយ ID ហាង ឬកូដផុស។": { 'zh-CN': "请输入店铺 ID 或帖子编号。", en: "Type a shop ID or post code." },
+  "សូមជ្រើសការផុស។": { 'zh-CN': "请选择帖子。", en: "Select a post." },
+  "សូមដំណើរការ SQL migration សម្រាប់ការពិនិត្យការផុសជាមុនសិន។": { 'zh-CN': "请先运行帖子审核的 SQL 迁移。", en: "Please run the moderation SQL migration first." },
+  "គណនីរបស់អ្នកត្រូវបានបិទមិនឲ្យផុស ព្រោះបំពានច្បាប់ការផុស។ សូមទាក់ទង Admin។": { 'zh-CN': "您的账户因违反发帖规则已被禁止发帖。请联系管理员。", en: "Your account can no longer post because it broke the posting rules. Please contact Admin." },
+  "ផលិតផលអ្នកផ្គត់ផ្គង់": { 'zh-CN': "供应商商品", en: "Supplier products" },
+  "កូដ": { 'zh-CN': "编号", en: "Code" },
+  "ចម្លងកូដផុស": { 'zh-CN': "复制帖子编号", en: "Copy post code" },
+  "ខ្ញុំបានអាន និងយល់ព្រមលើ": { 'zh-CN': "我已阅读并同意", en: "I have read and agree to the" },
+  "ច្បាប់ការប្រើប្រាស់ 7inOne": { 'zh-CN': "7inOne 使用规则", en: "7inOne Terms of Use" },
+  "ច្បាប់ការប្រើប្រាស់": { 'zh-CN': "使用规则", en: "Terms of Use" },
+  "សូមអាន និងយល់ព្រមលើច្បាប់ការប្រើប្រាស់ជាមុនសិន។": { 'zh-CN': "请先阅读并同意使用规则。", en: "Please read and accept the Terms of Use first." },
+  "សូមអានមុនបង្កើតគណនី និងមុនផុស": { 'zh-CN': "创建账户和发帖前请阅读", en: "Please read before creating an account and posting" },
+  "ព័ត៌មានពិត": { 'zh-CN': "真实信息", en: "Real information" },
+  "ឈ្មោះ តម្លៃ ស្ថានភាព និងរូបភាពទំនិញ ត្រូវតែពិត។ ប្រើរូបថតផ្ទាល់របស់ទំនិញ។": { 'zh-CN': "名称、价格、状况和图片必须真实。请使用商品的实拍照片。", en: "Name, price, condition and photos must be real. Use your own photos of the item." },
+  "ទំនិញ និងសេវាហាមឃាត់": { 'zh-CN': "违禁物品和服务", en: "Prohibited items and services" },
+  "ហាមផុស ឬលក់៖": { 'zh-CN': "禁止发布或销售：", en: "Do not post or sell:" },
+  "គ្រឿងញៀន": { 'zh-CN': "毒品", en: "Drugs" },
+  "អាវុធ / គ្រឿងផ្ទុះ": { 'zh-CN': "武器 / 爆炸物", en: "Weapons / explosives" },
+  "ឯកសារក្លែង": { 'zh-CN': "伪造证件", en: "Forged documents" },
+  "ទំនិញលួច / ក្លែងក្លាយ": { 'zh-CN': "赃物 / 假冒商品", en: "Stolen / counterfeit goods" },
+  "សត្វព្រៃការពារ": { 'zh-CN': "受保护野生动物", en: "Protected wildlife" },
+  "ថ្នាំគ្មានច្បាប់": { 'zh-CN': "无证药品", en: "Unlicensed medicine" },
+  "ល្បែងស៊ីសង": { 'zh-CN': "赌博", en: "Gambling" },
+  "សេវាផ្លូវភេទ": { 'zh-CN': "色情服务", en: "Sexual services" },
+  "រូបភាព និងពាក្យសម្តីសមរម្យ": { 'zh-CN': "得体的图片和言辞", en: "Appropriate photos and words" },
+  "គ្មានរូបអាសអាភាស ហិង្សា ឬពាក្យជេរប្រមាថ រើសអើង។": { 'zh-CN': "禁止色情、暴力图片以及辱骂或歧视言论。", en: "No explicit or violent images, insults or discrimination." },
+  "គ្មាន Spam": { 'zh-CN': "禁止垃圾信息", en: "No spam" },
+  "មិនផុសស្ទួន មិនផុសខុសប្រភេទ មិនដាក់តំណបោកប្រាស់។": { 'zh-CN': "禁止重复发帖、错误分类或诈骗链接。", en: "No duplicate posts, wrong categories or scam links." },
+  "ទិញលក់ដោយស្មោះត្រង់": { 'zh-CN': "诚信交易", en: "Trade honestly" },
+  "មិនបោកប្រាស់ មិនសុំប្រាក់កក់មុនដោយគ្មានទំនិញ។ គោរពការបញ្ជាទិញ និងអ្នកទិញ។": { 'zh-CN': "禁止诈骗，无货不得收取订金。尊重订单和买家。", en: "No scams, no deposits without goods. Respect orders and buyers." },
+  "ឯកជនភាព": { 'zh-CN': "隐私", en: "Privacy" },
+  "មិនផុសព័ត៌មានផ្ទាល់ខ្លួនរបស់អ្នកដទៃ ដោយគ្មានការអនុញ្ញាត។": { 'zh-CN': "未经许可不得发布他人的个人信息。", en: "Do not post other people's personal information without permission." },
+  "បើបំពានច្បាប់": { 'zh-CN': "违反规则时", en: "If you break the rules" },
+  "អ្នកគ្រប់គ្រងនឹងលុបការផុស ហើយផ្ញើសារជូនដំណឹងប្រាប់មូលហេតុ។": { 'zh-CN': "管理员将删除帖子并通知您原因。", en: "Admin will delete the post and send you a notice with the reason." },
+  "លើកទី 1": { 'zh-CN': "第 1 次", en: "1st time" },
+  "លើកទី 2": { 'zh-CN': "第 2 次", en: "2nd time" },
+  "លើកទី 3": { 'zh-CN': "第 3 次", en: "3rd time" },
+  "លុប + ព្រមាន": { 'zh-CN': "删除 + 警告", en: "Deleted + warning" },
+  "លុប + ព្រមានចុងក្រោយ": { 'zh-CN': "删除 + 最后警告", en: "Deleted + final warning" },
+  "បិទហាង / គណនី": { 'zh-CN': "关闭店铺 / 账户", en: "Shop / account closed" },
+  "មានសំណួរ? សួរអ្នកគ្រប់គ្រងតាម Live Chat": { 'zh-CN': "有疑问？请通过在线客服询问管理员", en: "Questions? Ask admin in Live Chat" },
+  "ខ្ញុំយល់ព្រម": { 'zh-CN': "我同意", en: "I agree" },
+  "យល់ហើយ": { 'zh-CN': "知道了", en: "Got it" },
+  "ការផុសរបស់អ្នកត្រូវបានលុប": { 'zh-CN': "您的帖子已被删除", en: "Your post was removed" },
+  "ហាង/គណនីរបស់អ្នកត្រូវបានបិទ": { 'zh-CN': "您的店铺/账户已被关闭", en: "Your shop/account was closed" },
+  "អានច្បាប់ការប្រើប្រាស់": { 'zh-CN': "阅读使用规则", en: "Read the Terms of Use" },
+  "ឈប់តាមដាន": { 'zh-CN': "取消关注", en: "Unfollow" },
+  "ផ្ទាំងគ្រប់គ្រងហាង": { 'zh-CN': "店铺管理", en: "Shop dashboard" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1819,6 +1924,24 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^ការព្រមាន (\d+)\/(\d+)$/, (m, l) => l === 'en' ? 'Warning ' + m[1] + '/' + m[2] : '警告 ' + m[1] + '/' + m[2]],
+  [/^(\d+) ផុស$/, (m, l) => l === 'en' ? m[1] + ' posts' : m[1] + ' 个帖子'],
+  [/^(\d+) រាយការណ៍$/, (m, l) => l === 'en' ? m[1] + ' reports' : m[1] + ' 次举报'],
+  [/^រកឃើញការផុស (\d+)$/, (m, l) => l === 'en' ? 'Found ' + m[1] + ' post(s)' : '找到 ' + m[1] + ' 个帖子'],
+  [/^រកឃើញហាង (\d+)$/, (m, l) => l === 'en' ? 'Found ' + m[1] + ' shops' : '找到 ' + m[1] + ' 家店铺'],
+  [/^លុបការផុស (\d+)$/, (m, l) => l === 'en' ? 'Delete ' + m[1] + ' posts' : '删除 ' + m[1] + ' 个帖子'],
+  [/^(\d+) ការផុស$/, (m, l) => l === 'en' ? m[1] + ' posts' : m[1] + ' 个帖子'],
+  [/^ហាង (.+)$/, (m, l) => (l === 'en' ? 'Shop ' : '店铺 ') + m[1]],
+  [/^គណនី (.+)$/, (m, l) => (l === 'en' ? 'Account ' : '账户 ') + m[1]],
+  [/^មូលហេតុ៖ (.+)$/, (m, l) => (l === 'en' ? 'Reason: ' : '原因：') + m[1]],
+  [/^បានចម្លងកូដ (.+)$/, (m, l) => (l === 'en' ? 'Copied ' : '已复制 ') + m[1]],
+  [/^ចម្លងកូដផុស (.+)$/, (m, l) => (l === 'en' ? 'Copy post code ' : '复制帖子编号 ') + m[1]],
+  [/^បានលុប និងជូនដំណឹង · ការព្រមាន (\d+)\/(\d+)$/, (m, l) => l === 'en' ? 'Deleted and notified · warning ' + m[1] + '/' + m[2] : '已删除并通知 · 警告 ' + m[1] + '/' + m[2]],
+  [/^បានលុប · ហាង\/គណនីត្រូវបានបិទ \(លើកទី (\d+)\)$/, (m, l) => l === 'en' ? 'Deleted · shop/account closed (' + m[1] + ' strikes)' : '已删除 · 店铺/账户已关闭（第 ' + m[1] + ' 次）'],
+  [/^⚠️ ការព្រមាន (\d+)\/(\d+) · បើបំពានដល់ (\d+) ដង ហាងនឹងត្រូវបិទ$/, (m, l) => l === 'en' ? '⚠️ Warning ' + m[1] + '/' + m[2] + ' · at ' + m[3] + ' violations your shop will be closed' : '⚠️ 警告 ' + m[1] + '/' + m[2] + ' · 违规 ' + m[3] + ' 次店铺将被关闭'],
+  [/^⛔ បំពានច្បាប់ (\d+) ដង · សូមទាក់ទងអ្នកគ្រប់គ្រង$/, (m, l) => l === 'en' ? '⛔ ' + m[1] + ' violations · please contact admin' : '⛔ 违规 ' + m[1] + ' 次 · 请联系管理员'],
+  [/^នេះជាការព្រមានលើកទី (\d+)\/(\d+) · លើកទី (\d+) ហាងនឹងត្រូវបិទ$/, (m, l) => l === 'en' ? 'This is warning ' + m[1] + '/' + m[2] + ' · at ' + m[3] + ' the shop will be closed' : '这是第 ' + m[1] + '/' + m[2] + ' 次警告 · 第 ' + m[3] + ' 次店铺将被关闭'],
+  [/^លើកទី (\d+) — ហាង\/គណនីនឹងត្រូវបិទដោយស្វ័យប្រវត្តិ$/, (m, l) => l === 'en' ? 'Strike ' + m[1] + ' — the shop/account will be closed automatically' : '第 ' + m[1] + ' 次 — 店铺/账户将被自动关闭'],
   [/^([\d,]+) កំពុងលក់ · ([\d,]+) អ្នកមើល · ([\d,]+) អ្នកតាមដាន$/, (m, l) => l === 'en' ? m[1] + ' on sale · ' + m[2] + ' views · ' + m[3] + ' followers' : m[1] + ' 在售 · ' + m[2] + ' 浏览 · ' + m[3] + ' 关注者'],
   [/^@(\S+) · ([\d,]+) កំពុងលក់ · ([\d,]+) អ្នកមើល · ([\d,]+) អ្នកតាមដាន$/, (m, l) => '@' + m[1] + ' · ' + (l === 'en' ? m[2] + ' on sale · ' + m[3] + ' views · ' + m[4] + ' followers' : m[2] + ' 在售 · ' + m[3] + ' 浏览 · ' + m[4] + ' 关注者')],
   [/^ទទួលបាន (.+)$/, (m, l) => (l === 'en' ? 'Received ' : '收货于 ') + m[1]],
@@ -2790,6 +2913,7 @@ function setProfileCover(target, url = '') {
 }
 
 function syncHeader() {
+  void loadNotices();
   const logged = Boolean(state.session);
   const seller = isSellerAccount();
   const verified = isVerifiedSeller();
@@ -5575,9 +5699,22 @@ function listingSaveButtonAttrs(item) {
   const saved = isItemSaved(item.listing_type, item.id);
   return `data-detail-action="save" data-save-type="${esc(item.listing_type)}" data-save-id="${esc(item.id)}" aria-pressed="${saved}" class="${saved ? 'is-saved saved' : ''}"`;
 }
+// Every post has a short code (first 8 characters of its id) so people can report it and admin can find it.
+const postCodeOf = id => 'P-' + String(id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
+function postCodeChip(id) {
+  if (!id) return '';
+  const code = postCodeOf(id);
+  return `<button type="button" class="post-code-chip" data-copy-post-code="${esc(code)}" title="ចម្លងកូដផុស" aria-label="ចម្លងកូដផុស ${esc(code)}"><span>កូដ</span><b>${esc(code)}</b>${ic('copy', 13)}</button>`;
+}
+document.addEventListener('click', async event => {
+  const chip = event.target.closest?.('[data-copy-post-code]'); if (!chip) return;
+  try { await navigator.clipboard.writeText(chip.dataset.copyPostCode); } catch {}
+  chip.classList.add('is-copied'); uxDone(chip, true); setTimeout(() => chip.classList.remove('is-copied'), 1400);
+  toast('បានចម្លងកូដ ' + chip.dataset.copyPostCode);
+});
 function detailBottomActions(item, { save = true } = {}) {
   const saved = isItemSaved(item.listing_type, item.id);
-  return `<div class="detail-bottom-actions${save ? '' : ' no-save'}">${save ? `<button type="button" ${listingSaveButtonAttrs(item)}>${ic('heart',16)} <span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : ''}<button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>`;
+  return `<div class="detail-bottom-actions${save ? '' : ' no-save'}">${save ? `<button type="button" ${listingSaveButtonAttrs(item)}>${ic('heart',16)} <span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>` : ''}<button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(item.id)}</div>`;
 }
 
 // Modern job detail: header card (logo, title, company, salary, location, actions),
@@ -5682,7 +5819,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
               <div class="product-full-description product-narrative-description">${jobDescriptionHtml(item.description || item.short_description)}</div>
             </section>
             ${renderProductDetailLocation(item)}
-          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
+          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(item.id)}</div>
           </article>
         </div>
       </section>
@@ -5821,7 +5958,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
             <button type="button" class="job-btn-secondary" data-listing-chat>${ic('chat', 16)} ឆាតសួរព័ត៌មាន</button>
           </section>
           <section class="job-card job-contact-card">${jobContactListHtml(item, embedUrl ? mapUrl : '')}</section>
-          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
+          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(item.id)}</div>
         </div></aside>
       </div>
     </div>`;
@@ -6107,6 +6244,7 @@ function k24DetailHtml(o) {
         <h1>${esc(o.title)}</h1>
         ${o.meta ? `<p class="k24-meta">${esc(o.meta)}</p>` : ''}
         ${o.subMeta ? `<p class="k24-meta">${esc(o.subMeta)}</p>` : ''}
+        ${o.saveItem?.id ? `<p class="k24-code">${postCodeChip(o.saveItem.id)}</p>` : ''}
         <p class="k24-price">${o.priceHtml || ''}</p>
       </section>
       <details class="k24-safety">
@@ -6371,7 +6509,7 @@ function renderProductDetail(options = {}) {
             <p>${detailContent.warranty.map(esc).join(' · ')}</p>
           </section>` : ''}
           ${renderProductDetailLocation(p, { productSafety: true })}
-          ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>` : detailBottomActions({...p,listing_type:'product'}, { save: false })}
+          ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(p.id)}</div>` : detailBottomActions({...p,listing_type:'product'}, { save: false })}
         </article>
       </div>
     </section>
@@ -9741,6 +9879,7 @@ async function renderSeller() {
     renderSellerInventorySummary();
     renderSellerProductList();
     applySellerInventoryView();
+    document.querySelectorAll('#view-seller [data-admin-only]').forEach(n => { n.hidden = !isAdmin(); });
     renderSellerShopProfile(productsRes.vendor || v);
     renderSellerHead(productsRes.vendor || v);
     renderSellerOverview(sellerOrders, received);
@@ -10377,9 +10516,11 @@ function exportSellerOrdersCsv() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 const SELLER_POST_TABS = ['products', 'jobs', 'property'];
-const SELLER_PAGE_TITLES = { jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
+const SELLER_PAGE_TITLES = { supplier: 'ផលិតផលអ្នកផ្គត់ផ្គង់', jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
   if (!tab || tab === 'overview') tab = 'shop';  // «ផ្ទាំងដើម» was removed: the shop page is the first page
+  if (tab === 'supplier' && !isAdmin()) tab = 'shop';
+  if (tab === 'supplier' && !state.supplierLoaded) { state.supplierLoaded = true; void renderAdminSupplierProducts(); }
   // «ការប្រកាស» opens the first kind the shop has (products, then jobs, then real estate)
   if (tab === 'posts') {
     const kinds = { products: (state.sellerProductCache || []).length, jobs: (state.sellerPosts || []).filter(p => p.type === 'job').length, property: (state.sellerPosts || []).filter(p => SELLER_PROPERTY_TYPES.includes(p.type)).length };
@@ -10621,8 +10762,199 @@ function bindImageWatermarkControls() {
   });
 }
 
+// ===== Admin page: one section at a time (sidebar on PC, icon tabs on phone) =====
+const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន្ធ', moderation: 'ពិនិត្យការផុស', applications: 'ពាក្យស្នើសុំអ្នកលក់', shop: 'ហាងផ្លូវការ', brand: 'Brand & បដា', safety: 'ការណែនាំសុវត្ថិភាព', watermark: 'Watermark រូបភាព' };
+function switchAdminPanel(key) {
+  if (!ADMIN_PANEL_TITLES[key]) key = 'system';
+  state.adminPanel = key;
+  document.querySelectorAll('#view-admin [data-admin-panel]').forEach(panel => { const show = panel.dataset.adminPanel === key; if (show && panel.hidden) uxIn(panel); panel.hidden = !show; });
+  document.querySelectorAll('#view-admin [data-admin-go]').forEach(b => b.classList.toggle('is-active', b.dataset.adminGo === key));
+  const title = $('adminPageTitle'); if (title) title.textContent = ADMIN_PANEL_TITLES[key];
+  document.querySelector('#view-admin .ad-tabs [data-admin-go="' + key + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  if (key === 'moderation' && !state.modLoaded) void renderModeration();
+}
+document.addEventListener('click', event => {
+  const go = event.target.closest?.('#view-admin [data-admin-go]');
+  if (go) switchAdminPanel(go.dataset.adminGo);
+});
+function renderAdminApplications() {
+  const vendors = state.adminVendors || [];
+  const tab = state.adminAppTab || 'pending';
+  const groups = { pending: vendors.filter(v => v.status === 'pending'), approved: vendors.filter(v => v.status === 'approved'), rejected: vendors.filter(v => ['rejected', 'blocked'].includes(v.status)) };
+  const labels = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ / បិទ' };
+  const statusText = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ', blocked: 'បានបិទ' };
+  const box = $('adminApplications'); if (!box) return;
+  box.innerHTML = `<div class="ad-seg" role="tablist">${Object.keys(groups).map(k => `<button type="button" class="${k === tab ? 'is-active' : ''}" data-admin-app-tab="${k}">${esc(labels[k])} <small>${groups[k].length}</small></button>`).join('')}</div>
+    ${groups[tab].map(v => `<div class="ad-row" data-admin-vendor="${esc(v.id)}">
+      <span class="ad-shop-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '?').slice(0, 2).join('').toUpperCase())}</span>
+      <span class="ad-row-main"><b>${esc(v.store_name || '')}</b><small>${[v.public_shop_id ? 'ID ' + v.public_shop_id : '', v.contact_phone, normalizeKhLocation(v.store_location || v.address || ''), v.created_at ? fmtDate(v.created_at) : ''].filter(Boolean).map(esc).join(' · ')}</small></span>
+      ${v.document_url ? `<a class="ad-doc" href="${esc(v.document_url)}" target="_blank" rel="noopener" title="មើលឯកសារ" aria-label="មើលឯកសារ">${ic('file', 18)}<span>ឯកសារ</span></a>` : '<span class="ad-muted">គ្មានឯកសារ</span>'}
+      <span class="ad-row-acts">${v.status === 'pending' && v.document_url ? `<button type="button" class="ad-quiet" data-admin-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button><button type="button" class="ad-line" data-admin-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : `<span class="ad-state is-${esc(v.status)}">${esc(statusText[v.status] || v.status)}</span>`}</span>
+    </div>`).join('') || '<p class="ad-empty">មិនមានពាក្យស្នើសុំក្នុងផ្នែកនេះទេ។</p>'}`;
+}
+document.addEventListener('click', event => {
+  const t = event.target.closest?.('[data-admin-app-tab]'); if (!t) return;
+  state.adminAppTab = t.dataset.adminAppTab; renderAdminApplications(); uxIn($('adminApplications'));
+});
+
+// ===== «ពិនិត្យការផុស» =====
+const MOD_REASONS = { fake: 'ព័ត៌មានក្លែងក្លាយ / បោកប្រាស់', banned: 'ទំនិញហាមឃាត់', image: 'រូបភាពមិនសមរម្យ', spam: 'ផុសស្ទួន / Spam', other: 'ផ្សេងៗ' };
+const MOD_MAX = 3;
+function modPostPrice(p) {
+  if (p.type === 'job') return p.price != null ? (p.price_max ? money(p.price) + ' – ' + money(p.price_max) : money(p.price)) : 'តាមការចរចា';
+  return p.price != null ? money(p.price) : '';
+}
+function modPostRow(p, { select = false, big = false } = {}) {
+  const shop = p.vendor?.store_name ? `ហាង ${esc(p.vendor.store_name)}${p.vendor.public_shop_id ? ' · ' + esc(p.vendor.public_shop_id) : ''}` : (p.owner?.display_name ? 'គណនី ' + esc(p.owner.display_name) : '');
+  return `<div class="ad-row ad-post${big ? ' is-big' : ''}" data-mod-row="${esc(p.type)}:${esc(p.id)}">
+    ${select ? `<label class="ad-check"><input type="checkbox" data-mod-select="${esc(p.type)}:${esc(p.id)}"><span></span></label>` : ''}
+    <span class="ad-thumb">${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : ic(p.type === 'job' ? 'briefcase' : p.type === 'product' ? 'package' : 'home', 20)}</span>
+    <span class="ad-row-main"><b>${esc(p.title || p.type_label)}</b>
+      <small><span class="ad-code">${esc(p.code)}</span> · <span>${esc(p.type_label)}</span>${modPostPrice(p) ? ' · ' + esc(modPostPrice(p)) : ''} · ${esc(fmtDate(p.created_at))}${p.status && p.status !== 'active' ? ' · ' + esc(p.status) : ''}${p.reports ? ` · <span class="ad-flag">${ic('flag', 12)} ${p.reports} រាយការណ៍</span>` : ''}</small>
+      ${!select && shop ? `<small>${shop}</small>` : ''}
+      ${p.reasons?.length ? `<small class="ad-reasons">“${esc(p.reasons.slice(0, 2).join('” · “'))}”</small>` : ''}
+    </span>
+    <span class="ad-row-acts">
+      <button type="button" class="ad-ib" data-mod-open="${esc(p.type)}:${esc(p.id)}" title="មើល" aria-label="មើល">${ic('eye', 17)}</button>
+      ${p.reports && !select ? `<button type="button" class="ad-quiet" data-mod-dismiss="${esc(p.type)}:${esc(p.id)}">មិនអីទេ</button>` : ''}
+      ${big ? `<button type="button" class="ad-danger-line" data-mod-delete="${esc(p.type)}:${esc(p.id)}">${ic('trash', 15)} លុបភ្លាម</button>` : `<button type="button" class="ad-ib is-danger" data-mod-delete="${esc(p.type)}:${esc(p.id)}" title="លុប" aria-label="លុប">${ic('trash', 17)}</button>`}
+    </span>
+  </div>`;
+}
+function modFind(key) { return (state.modPosts || []).find(p => p.type + ':' + p.id === key); }
+async function renderModeration(q = state.modQuery || '') {
+  const box = $('adminModResult'); if (!box) return;
+  state.modLoaded = true; state.modQuery = q;
+  box.innerHTML = '<div class="ad-loading"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>';
+  try {
+    if (!q) {
+      const res = await api('/api/admin/moderation/reports');
+      state.modPosts = res.data || [];
+      syncReportsBadge(res.total || 0);
+      box.innerHTML = `<p class="ad-sec">${ic('flag', 14)} ការផុសដែលអ្នកប្រើរាយការណ៍ <small>${state.modPosts.length}</small></p>` +
+        (state.modPosts.map(p => modPostRow(p)).join('') || '<p class="ad-empty">គ្មានការរាយការណ៍ថ្មីទេ 🎉</p>');
+    } else {
+      const { data } = await api('/api/admin/moderation/search?q=' + encodeURIComponent(q));
+      if (data.kind === 'none') { state.modPosts = []; box.innerHTML = '<p class="ad-empty">រកមិនឃើញហាង ឬការផុសនេះទេ។</p>'; }
+      else if (data.kind === 'shops') {
+        state.modPosts = [];
+        box.innerHTML = `<p class="ad-sec">រកឃើញហាង ${data.shops.length}</p>` + data.shops.map(v => `<button type="button" class="ad-row ad-pick" data-mod-q="${esc(v.public_shop_id || v.store_name)}"><span class="ad-shop-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '?')[0])}</span><span class="ad-row-main"><b>${esc(v.store_name)}</b><small>${esc(v.public_shop_id || '')}${v.status === 'blocked' ? ' · បានបិទ' : ''}</small></span>${ic('chevron-right', 16)}</button>`).join('');
+      } else if (data.kind === 'posts') {
+        state.modPosts = data.posts || [];
+        box.innerHTML = state.modPosts.length ? `<p class="ad-sec">រកឃើញការផុស ${state.modPosts.length}</p>` + state.modPosts.map(p => modPostRow(p, { big: true })).join('') : '<p class="ad-empty">រកមិនឃើញការផុសដែលមានកូដនេះទេ។</p>';
+      } else {
+        const v = data.shop; state.modShop = v; state.modPosts = data.posts || [];
+        const kinds = [['all', 'ទាំងអស់'], ['product', 'ផលិតផល'], ['job', 'ការងារ'], ['property', 'អចលនទ្រព្យ'], ['other', 'ផ្សេងៗ']];
+        const kindOf = p => ['product', 'job', 'property'].includes(p.type) ? p.type : 'other';
+        const counts = Object.fromEntries(kinds.map(([k]) => [k, k === 'all' ? state.modPosts.length : state.modPosts.filter(p => kindOf(p) === k).length]));
+        const kind = counts[state.modKind] ? state.modKind : 'all';
+        const list = state.modPosts.filter(p => kind === 'all' || kindOf(p) === kind);
+        const blocked = v.status === 'blocked';
+        box.innerHTML = `<div class="ad-shead">
+            <span class="ad-shop-logo is-big">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '?').slice(0, 2).join(''))}</span>
+            <span class="ad-row-main"><b>${esc(v.store_name)}${blocked ? ' <em class="ad-state is-blocked">បានបិទ</em>' : ''}</b><small>${[v.public_shop_id ? 'ID ' + v.public_shop_id : '', v.contact_phone, normalizeKhLocation(v.store_location || v.address || ''), state.modPosts.length + ' ផុស'].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(' · ')}</small>
+              <span class="ad-strikes">${Array.from({ length: MOD_MAX }, (_, i) => `<i class="${i < data.strikes ? (data.strikes >= MOD_MAX ? 'is-red' : 'is-on') : ''}"></i>`).join('')}<small>ការព្រមាន ${data.strikes}/${MOD_MAX}</small></span></span>
+            ${blocked ? `<button type="button" class="ad-line" data-mod-unblock="${esc(v.user_id)}">${ic('check', 15)} បើកហាងវិញ</button>` : `<button type="button" class="ad-danger-line" data-mod-block="${esc(v.id)}">${ic('ban', 15)} បិទហាង</button>`}
+          </div>
+          <div class="ad-seg">${kinds.filter(([k]) => counts[k] || k === 'all').map(([k, l]) => `<button type="button" class="${k === kind ? 'is-active' : ''}" data-mod-kind="${k}">${esc(l)} <small>${counts[k]}</small></button>`).join('')}</div>
+          ${list.length ? `<div class="ad-bulk"><label class="ad-check"><input type="checkbox" data-mod-all><span></span></label><span>ជ្រើសទាំងអស់</span><span class="ad-sp"></span><button type="button" class="ad-danger-text" data-mod-bulk disabled>${ic('trash', 15)} លុបដែលបានជ្រើស <b data-mod-count></b></button></div>` : ''}
+          ${list.map(p => modPostRow(p, { select: true })).join('') || '<p class="ad-empty">ហាងនេះមិនទាន់មានការផុសទេ។</p>'}`;
+      }
+    }
+    uxIn(box);
+  } catch (error) { box.innerHTML = `<p class="ad-empty is-error">${esc(error.message || 'មិនអាចផ្ទុកបានទេ')}</p>`; }
+}
+function syncReportsBadge(n) {
+  ['adminReportsBadge', 'adminReportsBadgeTab'].forEach(id => { const b = $(id); if (b) { b.textContent = n > 99 ? '99+' : String(n || ''); b.hidden = !n; } });
+}
+function syncModBulk() {
+  const picked = document.querySelectorAll('#adminModResult [data-mod-select]:checked').length;
+  const btn = document.querySelector('#adminModResult [data-mod-bulk]'); if (!btn) return;
+  btn.disabled = !picked; btn.querySelector('[data-mod-count]').textContent = picked ? '(' + picked + ')' : '';
+}
+// Delete dialog: reason chips, note for the owner, «ការព្រមាន N/3».
+function modDeleteDialog(posts) {
+  return new Promise(resolve => {
+    let dlg = $('modDeleteDialog');
+    if (!dlg) { dlg = document.createElement('div'); dlg.id = 'modDeleteDialog'; dlg.className = 'ad-dlg'; document.body.appendChild(dlg); }
+    const first = posts[0];
+    const strikes = Math.max(0, ...posts.map(p => Number(p.strikes || 0)));
+    const next = Math.min(MOD_MAX, strikes + 1);
+    const owners = new Set(posts.map(p => p.owner_id).filter(Boolean)).size;
+    dlg.innerHTML = `<div class="ad-dlg-dim" data-mdlg-close></div><form class="ad-dlg-box" role="dialog" aria-modal="true" aria-labelledby="modDlgTitle">
+      <h3 id="modDlgTitle">${posts.length > 1 ? 'លុបការផុស ' + posts.length : 'លុបការផុស'}</h3>
+      <div class="ad-dlg-post">${posts.length > 1 ? `<span class="ad-thumb">${ic('trash', 20)}</span><span class="ad-row-main"><b>${posts.length} ការផុស</b><small>${esc(posts.slice(0, 3).map(p => p.code).join(' · '))}${posts.length > 3 ? ' …' : ''}</small></span>` : `<span class="ad-thumb">${first.image_url ? `<img src="${esc(first.image_url)}" alt="">` : ic('package', 20)}</span><span class="ad-row-main"><b>${esc(first.title || first.type_label)}</b><small><span class="ad-code">${esc(first.code)}</span>${first.vendor?.store_name ? ' · ' + esc(first.vendor.store_name) : ''}</small></span>`}</div>
+      <p class="ad-lbl">មូលហេតុ</p>
+      <div class="ad-chips">${Object.entries(MOD_REASONS).map(([k, l], i) => `<label><input type="radio" name="reason" value="${k}" ${i === 0 ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>
+      <p class="ad-lbl">ពាក្យណែនាំទៅម្ចាស់ (មិនចាំបាច់)</p>
+      <textarea name="note" maxlength="600" rows="2" placeholder="ឧ. សូមប្រើរូបថតពិតរបស់ទំនិញ"></textarea>
+      ${owners ? `<div class="ad-warn${next >= MOD_MAX ? ' is-red' : ''}"><span class="ad-strikes">${Array.from({ length: MOD_MAX }, (_, i) => `<i class="${i < next ? (next >= MOD_MAX ? 'is-red' : 'is-on') : ''}"></i>`).join('')}</span><span>${next >= MOD_MAX ? 'លើកទី ' + MOD_MAX + ' — ហាង/គណនីនឹងត្រូវបិទដោយស្វ័យប្រវត្តិ' : 'នេះជាការព្រមានលើកទី ' + next + '/' + MOD_MAX + ' · លើកទី ' + MOD_MAX + ' ហាងនឹងត្រូវបិទ'}</span></div>` : ''}
+      <div class="ad-dlg-foot"><button type="button" class="ad-quiet" data-mdlg-close>បោះបង់</button><button type="submit" class="ad-danger-line">${ic('trash', 15)} លុប និងជូនដំណឹង</button></div>
+    </form>`;
+    const close = value => { dlg.classList.remove('is-open'); setTimeout(() => { dlg.hidden = true; }, 160); resolve(value); };
+    dlg.hidden = false; requestAnimationFrame(() => dlg.classList.add('is-open'));
+    dlg.querySelectorAll('[data-mdlg-close]').forEach(b => b.addEventListener('click', () => close(null)));
+    dlg.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const f = new FormData(event.currentTarget);
+      close({ reason: f.get('reason') || 'other', note: String(f.get('note') || '').trim(), submitter: event.submitter });
+    });
+    dlg.onkeydown = e => { if (e.key === 'Escape') close(null); };
+    dlg.querySelector('textarea')?.focus({ preventScroll: true });
+  });
+}
+async function modDelete(posts) {
+  if (!posts.length) return;
+  const choice = await modDeleteDialog(posts);
+  if (!choice) return;
+  try {
+    const { data } = await api('/api/admin/moderation/delete', { method: 'POST', body: JSON.stringify({ items: posts.map(p => ({ type: p.type, id: p.id })), reason: choice.reason, note: choice.note }) });
+    await Promise.all(posts.map(p => uxRemove(document.querySelector(`#adminModResult [data-mod-row="${CSS.escape(p.type + ':' + p.id)}"]`))));
+    const owner = data.owners?.[0];
+    toast(owner?.blocked ? 'បានលុប · ហាង/គណនីត្រូវបានបិទ (លើកទី ' + owner.strike + ')' : owner ? 'បានលុប និងជូនដំណឹង · ការព្រមាន ' + owner.strike + '/' + (data.max_strikes || MOD_MAX) : 'បានលុបការផុស', owner?.blocked ? 'warning' : 'success');
+    await renderModeration();
+  } catch (error) { toast(error.message || 'មិនអាចលុបការផុសបានទេ។', 'error'); }
+}
+document.addEventListener('click', async event => {
+  const t = event.target; if (!t.closest?.('#adminModResult, #adminModSearchRun')) return;
+  if (t.closest('#adminModSearchRun')) { void renderModeration($('adminModSearch').value.trim()); return; }
+  const pick = t.closest('[data-mod-q]'); if (pick) { $('adminModSearch').value = pick.dataset.modQ; void renderModeration(pick.dataset.modQ); return; }
+  const kind = t.closest('[data-mod-kind]'); if (kind) { state.modKind = kind.dataset.modKind; void renderModeration(); return; }
+  const open = t.closest('[data-mod-open]');
+  if (open) { const [type, id] = open.dataset.modOpen.split(':'); if (type === 'product') void openProduct(id); else void openMarketplaceListing(type, id); return; }
+  const del = t.closest('[data-mod-delete]'); if (del) { void modDelete([modFind(del.dataset.modDelete)].filter(Boolean)); return; }
+  if (t.closest('[data-mod-bulk]')) { void modDelete([...document.querySelectorAll('#adminModResult [data-mod-select]:checked')].map(x => modFind(x.dataset.modSelect)).filter(Boolean)); return; }
+  const dismiss = t.closest('[data-mod-dismiss]');
+  if (dismiss) {
+    const [type, id] = dismiss.dataset.modDismiss.split(':');
+    try { await api('/api/admin/moderation/reports/dismiss', { method: 'POST', body: JSON.stringify({ type, id }) }); await uxRemove(dismiss.closest('.ad-row')); void renderModeration(); } catch (error) { toast(error.message, 'error'); }
+    return;
+  }
+  const block = t.closest('[data-mod-block]');
+  if (block) {
+    if (!(await appDialog({ mode: 'confirm', title: 'បិទហាង', message: 'ហាងនេះនឹងលែងបង្ហាញ ហើយមិនអាចលក់បានទៀតទេ។ បន្តដែរឬទេ?', confirmLabel: 'បិទហាង', danger: true }))) return;
+    try { await api('/api/admin/vendors/' + encodeURIComponent(block.dataset.modBlock), { method: 'PATCH', body: JSON.stringify({ status: 'blocked', review_note: 'បិទដោយអ្នកគ្រប់គ្រង' }) }); toast('បានបិទហាង'); await renderModeration(); } catch (error) { toast(error.message, 'error'); }
+    return;
+  }
+  const unblock = t.closest('[data-mod-unblock]');
+  if (unblock) { try { await api('/api/admin/moderation/unblock', { method: 'POST', body: JSON.stringify({ user_id: unblock.dataset.modUnblock }) }); toast('បានបើកហាងវិញ'); await renderModeration(); } catch (error) { toast(error.message, 'error'); } }
+});
+document.addEventListener('change', event => {
+  const all = event.target.closest?.('#adminModResult [data-mod-all]');
+  if (all) document.querySelectorAll('#adminModResult [data-mod-select]').forEach(x => { x.checked = all.checked; });
+  if (event.target.closest?.('#adminModResult')) syncModBulk();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.id === 'adminModSearch') { event.preventDefault(); void renderModeration(event.target.value.trim()); }
+});
+
 async function renderAdmin() {
   if (!isAdmin()) return;
+  const meName = profileName();
+  if ($('adminMeName')) $('adminMeName').textContent = meName;
+  document.querySelectorAll('[data-admin-me-name]').forEach(n => { n.textContent = meName; });
+  switchAdminPanel(state.adminPanel || 'system');
+  api('/api/admin/moderation/reports').then(res => syncReportsBadge(res.total || 0)).catch(() => {});
   const b = state.siteBranding;
   $('brandTitleInput').value = b.siteTitle || '7inOne';
   $('brandSubtitleInput').value = b.siteSubtitle || '';
@@ -10741,14 +11073,10 @@ async function renderAdmin() {
     $('adminPendingCount').textContent = vendors.filter((v) => v.status === 'pending' && v.document_url).length;
     $('adminApprovedCount').textContent = vendors.filter((v) => v.status === 'approved').length;
     $('adminRejectedCount').textContent = vendors.filter((v) => ['rejected', 'blocked'].includes(v.status)).length;
-    $('adminApplications').innerHTML = vendors.map((v) => `
-      <div class="rounded-2xl border border-slate-100 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div><b class="text-xs">${esc(v.store_name)}</b><p class="text-[10px] text-slate-500">${esc(v.contact_phone || '')} · ${esc(v.status)}</p></div>
-        <div class="flex gap-2">
-          ${v.status === 'pending' && v.document_url ? `<button data-admin-review="approved" data-id="${esc(v.id)}" class="rounded-full theme-accent-strong-bg px-4 py-1.5 text-[10px] font-bold text-white">អនុម័ត</button><button data-admin-review="rejected" data-id="${esc(v.id)}" class="rounded-full bg-rose-50 px-4 py-1.5 text-[10px] font-bold text-rose-600">បដិសេធ</button>` : ''}
-        </div>
-      </div>`).join('') || '<p class="py-6 text-center text-xs text-slate-400">មិនទាន់មានពាក្យស្នើសុំអ្នកលក់។</p>';
-    await Promise.all([renderAdminSupplierProducts(), renderAdminManagedShop(vendors)]);
+    state.adminVendors = vendors;
+    renderAdminApplications();
+    document.querySelectorAll('[data-admin-pending-badge]').forEach(badge => { const n = vendors.filter(v => v.status === 'pending' && v.document_url).length; badge.textContent = n; badge.hidden = !n; });
+    await renderAdminManagedShop(vendors);
   } catch (e) {
     toast('មិនអាចផ្ទុកអ្នកគ្រប់គ្រង៖ ' + e.message, 'error');
   }
@@ -11548,6 +11876,96 @@ function continueSellerSignup() {
   }, 350);
 }
 
+// Creating an account needs «ខ្ញុំយល់ព្រមលើច្បាប់ការប្រើប្រាស់».
+function syncAuthAgree() {
+  const reg = state.authMode === 'register';
+  const ok = !reg || Boolean($('authAgree')?.checked);
+  $('authSubmit')?.classList.toggle('is-locked', !ok);
+  $('googleLoginBtn')?.classList.toggle('is-locked', !ok);
+}
+function authNeedsAgreement() {
+  if (state.authMode !== 'register' || $('authAgree')?.checked) return false;
+  const wrap = $('authAgreeWrap');
+  if (wrap) { wrap.classList.remove('ux-fail'); void wrap.offsetWidth; wrap.classList.add('ux-fail'); setTimeout(() => wrap.classList.remove('ux-fail'), 600); }
+  toast('សូមអាន និងយល់ព្រមលើច្បាប់ការប្រើប្រាស់ជាមុនសិន។', 'warning');
+  return true;
+}
+document.addEventListener('change', event => { if (event.target.id === 'authAgree') syncAuthAgree(); });
+
+// «ច្បាប់ការប្រើប្រាស់ 7inOne»: read before creating an account; also linked in the footer and in notices.
+const SITE_RULES = [
+  ['ព័ត៌មានពិត', 'ឈ្មោះ តម្លៃ ស្ថានភាព និងរូបភាពទំនិញ ត្រូវតែពិត។ ប្រើរូបថតផ្ទាល់របស់ទំនិញ។'],
+  ['ទំនិញ និងសេវាហាមឃាត់', 'ហាមផុស ឬលក់៖', ['គ្រឿងញៀន', 'អាវុធ / គ្រឿងផ្ទុះ', 'ឯកសារក្លែង', 'ទំនិញលួច / ក្លែងក្លាយ', 'សត្វព្រៃការពារ', 'ថ្នាំគ្មានច្បាប់', 'ល្បែងស៊ីសង', 'សេវាផ្លូវភេទ']],
+  ['រូបភាព និងពាក្យសម្តីសមរម្យ', 'គ្មានរូបអាសអាភាស ហិង្សា ឬពាក្យជេរប្រមាថ រើសអើង។'],
+  ['គ្មាន Spam', 'មិនផុសស្ទួន មិនផុសខុសប្រភេទ មិនដាក់តំណបោកប្រាស់។'],
+  ['ទិញលក់ដោយស្មោះត្រង់', 'មិនបោកប្រាស់ មិនសុំប្រាក់កក់មុនដោយគ្មានទំនិញ។ គោរពការបញ្ជាទិញ និងអ្នកទិញ។'],
+  ['ឯកជនភាព', 'មិនផុសព័ត៌មានផ្ទាល់ខ្លួនរបស់អ្នកដទៃ ដោយគ្មានការអនុញ្ញាត។']
+];
+function openRules({ agree = false } = {}) {
+  let sheet = $('rulesSheet');
+  if (!sheet) { sheet = document.createElement('div'); sheet.id = 'rulesSheet'; sheet.className = 'rules-sheet'; sheet.hidden = true; document.body.appendChild(sheet); }
+  sheet.innerHTML = `<div class="rules-dim" data-rules-close></div>
+    <section class="rules-box" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <header class="rules-head"><span class="rules-icon">${ic('shield', 20)}</span><span class="rules-title"><b id="rulesTitle">ច្បាប់ការប្រើប្រាស់ 7inOne</b><small>សូមអានមុនបង្កើតគណនី និងមុនផុស</small></span><button type="button" class="rules-x" data-rules-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></header>
+      <div class="rules-body">
+        ${SITE_RULES.map(([title, text, banned], i) => `<div class="rules-row"><span class="rules-n">${i + 1}</span><span><b>${esc(title)}</b><p>${esc(text)}</p>${banned ? `<span class="rules-ban">${banned.map(x => `<span>✕ <span>${esc(x)}</span></span>`).join('')}</span>` : ''}</span></div>`).join('')}
+        <div class="rules-row is-warn"><span class="rules-n">!</span><span><b>បើបំពានច្បាប់</b><p>អ្នកគ្រប់គ្រងនឹងលុបការផុស ហើយផ្ញើសារជូនដំណឹងប្រាប់មូលហេតុ។</p>
+          <span class="rules-steps"><span><b>លើកទី 1</b>លុប + ព្រមាន</span><span><b>លើកទី 2</b>លុប + ព្រមានចុងក្រោយ</span><span class="is-red"><b>លើកទី 3</b>បិទហាង / គណនី</span></span></span></div>
+      </div>
+      <footer class="rules-foot"><small>មានសំណួរ? សួរអ្នកគ្រប់គ្រងតាម Live Chat</small><button type="button" class="rules-ok" data-rules-agree>${agree ? 'ខ្ញុំយល់ព្រម' : 'យល់ហើយ'}</button></footer>
+    </section>`;
+  sheet.dataset.agree = agree ? '1' : '';
+  sheet.hidden = false;
+  document.documentElement.classList.add('pe-open');
+  requestAnimationFrame(() => sheet.classList.add('is-open'));
+}
+function closeRules(agreed = false) {
+  const sheet = $('rulesSheet'); if (!sheet || sheet.hidden) return;
+  if (agreed && sheet.dataset.agree && $('authAgree')) { $('authAgree').checked = true; syncAuthAgree(); uxFlash($('authAgreeWrap')); }
+  sheet.classList.remove('is-open');
+  if (!$('postEditDrawer') || $('postEditDrawer').hidden) document.documentElement.classList.remove('pe-open');
+  setTimeout(() => { sheet.hidden = true; }, 200);
+}
+document.addEventListener('click', event => {
+  const open = event.target.closest?.('[data-open-rules]');
+  if (open) { event.preventDefault(); openRules({ agree: Boolean(open.closest('#authModal')) }); return; }
+  if (event.target.closest?.('#rulesSheet [data-rules-agree]')) { closeRules(true); return; }
+  if (event.target.closest?.('#rulesSheet [data-rules-close]')) closeRules(false);
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeRules(false); });
+
+// 🔔 Notices about the account's own posts (e.g. a post removed by admin, with the reason and the strike count).
+async function loadNotices(force = false) {
+  const uid = state.session?.user?.id;
+  if (!uid) { state.notices = []; renderNotices(); return; }
+  if (!force && state.noticesFor === uid && Date.now() - (state.noticesAt || 0) < 60000) return;
+  state.noticesFor = uid; state.noticesAt = Date.now();
+  try { const res = await api('/api/me/notices'); state.notices = Array.isArray(res?.data) ? res.data : []; state.noticeMax = res.max_strikes || 3; }
+  catch { state.notices = []; }
+  renderNotices();
+}
+function renderNotices() {
+  const list = $('notificationList'); if (!list) return;
+  const groups = [];
+  (state.notices || []).forEach(n => { let g = groups.find(x => x.batch_id === n.batch_id); if (!g) { g = { ...n, posts: [] }; groups.push(g); } g.posts.push(n); });
+  const max = state.noticeMax || 3;
+  list.innerHTML = groups.slice(0, 8).map(g => `<div class="ntc${g.posts.some(p => !p.read_at) ? ' is-unread' : ''}">
+      <span class="ntc-icon">${ic('flag', 16)}</span>
+      <span class="ntc-main"><b>${g.blocked ? 'ហាង/គណនីរបស់អ្នកត្រូវបានបិទ' : 'ការផុសរបស់អ្នកត្រូវបានលុប'}</b>
+        <span class="ntc-posts">${g.posts.slice(0, 3).map(p => `«${esc(p.post_title || p.post_code)}» <span class="ntc-code">${esc(p.post_code)}</span>`).join('<br>')}${g.posts.length > 3 ? '<br>+' + (g.posts.length - 3) : ''}</span>
+        <span>មូលហេតុ៖ ${esc(g.reason_label || g.reason)}</span>
+        ${g.note ? `<span class="ntc-note">📝 ${esc(g.note)}</span>` : ''}
+        <span class="ntc-strike${g.blocked ? ' is-red' : ''}">${g.blocked ? '⛔ បំពានច្បាប់ ' + max + ' ដង · សូមទាក់ទងអ្នកគ្រប់គ្រង' : '⚠️ ការព្រមាន ' + g.strike + '/' + max + ' · បើបំពានដល់ ' + max + ' ដង ហាងនឹងត្រូវបិទ'}</span>
+        <small>${esc(fmtDate(g.created_at))} · <button type="button" class="ntc-link" data-open-rules>អានច្បាប់ការប្រើប្រាស់</button></small>
+      </span></div>`).join('');
+  const unread = (state.notices || []).some(n => !n.read_at);
+  document.body.classList.toggle('has-unread-notices', unread);
+  const empty = document.querySelector('#notificationMenu .notification-empty'); if (empty) empty.hidden = groups.length > 0;
+}
+async function markNoticesRead() {
+  if (!(state.notices || []).some(n => !n.read_at)) return;
+  try { await api('/api/me/notices/read', { method: 'POST', body: '{}', silent: true }); (state.notices || []).forEach(n => { n.read_at = n.read_at || new Date().toISOString(); }); setTimeout(renderNotices, 1500); } catch {}
+}
 function setAuthMode(mode) {
   state.authMode = mode;
   const reg = mode === 'register';
@@ -11558,6 +11976,8 @@ function setAuthMode(mode) {
   $('authTitle').textContent = reg ? 'បង្កើតគណនី 7inOne' : 'សូមស្វាគមន៍មកកាន់ 7inOne';
   $('authSubmit').textContent = reg ? 'បង្កើតគណនី' : 'ចូលគណនី';
   $('authRoleWrap')?.classList.toggle('hidden', !reg);
+  $('authAgreeWrap')?.classList.toggle('hidden', !reg);
+  syncAuthAgree();
   setSignupRole(reg ? (state.signupRole || 'buyer') : 'buyer');
   document.querySelectorAll('[data-auth-mode]').forEach((b) => {
     const active = b.dataset.authMode === mode;
@@ -13049,7 +13469,7 @@ function bindEvents() {
     const nextTheme = document.documentElement.dataset.theme === 'colorful' ? 'dark' : 'colorful';
     applySiteTheme(nextTheme);
   });
-  $('notificationBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDrop('notificationMenu'); });
+  $('notificationBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDrop('notificationMenu'); void markNoticesRead(); });
   // Phones: notifications live in the bottom bar (next to «គណនី»); the menu opens as a sheet above it.
   // The header's backdrop-filter traps position:fixed children, so on phones the menu is moved to <body>
   // (as a sheet above the bottom bar) and moved back under the bell for the PC header.
@@ -13062,7 +13482,7 @@ function bindEvents() {
     notifMenu.classList.toggle('is-sheet', asSheet);
   };
   $('notificationBtn').addEventListener('click', () => placeNotifMenu(false), true);
-  $('mobileNotifBtn')?.addEventListener('click', (e) => { e.stopPropagation(); placeNotifMenu(true); toggleDrop('notificationMenu'); });
+  $('mobileNotifBtn')?.addEventListener('click', (e) => { e.stopPropagation(); placeNotifMenu(true); toggleDrop('notificationMenu'); void markNoticesRead(); });
   $('profileMenuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleDrop('profileMenu'); });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#profileMenu,#profileMenuBtn,#notificationMenu,#notificationBtn,#mobileNotifBtn')) closeDropdowns();
@@ -13098,6 +13518,7 @@ function bindEvents() {
   document.querySelectorAll('[data-auth-mode]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.authMode)));
   document.querySelectorAll('[data-auth-role]').forEach(button => button.addEventListener('click', () => setSignupRole(button.dataset.authRole)));
   $('googleLoginBtn').addEventListener('click', async () => {
+    if (authNeedsAgreement()) return;
     const button = $('googleLoginBtn');
     if (!state.supabase) {
       toast('ប្រព័ន្ធ Login មិនទាន់ភ្ជាប់ Supabase ទេ។ សូមទាក់ទងអ្នកគ្រប់គ្រង។', 'error');
@@ -13121,6 +13542,7 @@ function bindEvents() {
   });
   $('authForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (authNeedsAgreement()) return;
     const identity = $('authIdentity').value.trim();
     const password = $('authPassword').value;
     const isEmail = identity.includes('@');

@@ -300,5 +300,11 @@ export function registerOrderBotRoutes(app, { supabase, authenticate }) {
     } catch (error) { console.error('Order bot webhook failed:', error.message); }
   });
 
-  return { notifyOrderPlaced, notifyOrderStatus, notifyOffer };
+  // Important account notices (e.g. a post removed by admin): sent whenever the account is linked.
+  async function notifyUser(userId, html) {
+    if (!configured() || !userId) return;
+    try { const link = await linkFor(userId); if (link?.telegram_chat_id) await send(link.telegram_chat_id, html); }
+    catch (error) { console.error('Order bot notifyUser failed:', error.message); }
+  }
+  return { notifyOrderPlaced, notifyOrderStatus, notifyOffer, notifyUser };
 }
