@@ -14763,3 +14763,58 @@ html body.has-unread-notices #notificationBtn .notification-indicator{display:bl
 #notificationMenu .notification-empty[hidden]{display:none}
 .rules-sheet{z-index:10050!important}
 html body #view-seller #sellerTabSupplier :is(.bg-slate-900,.brand-gradient,.theme-accent-strong-bg){background:transparent!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;border-radius:12px!important;font-weight:600!important}
+
+/* ===== Shop page: kinds · dropdown · brand · icon follow/chat (like the category page) ===== */
+html body #view-store .storefront-stats,html body #view-store .storefront-shop-id{display:none!important}
+html body #view-store .storefront-description{margin-top:6px;color:var(--theme-text);font-size:13.5px;line-height:1.6}
+html body #view-store .storefront-title-actions{display:inline-flex;gap:8px;margin-left:auto}
+html body #view-store :is(.storefront-follow-button,.storefront-chat-button){display:grid!important;place-items:center;width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;gap:0!important}
+html body #view-store .storefront-follow-button{border:1px solid var(--theme-border)!important;background:transparent!important;color:var(--theme-text)!important}
+html body #view-store .storefront-follow-button.is-following{border-color:color-mix(in srgb,var(--theme-accent) 40%,transparent)!important;color:var(--theme-accent)!important}
+html body #view-store :is(.storefront-follow-button,.storefront-chat-button):hover{color:var(--theme-accent)!important}
+html body #view-store :is(.storefront-follow-button,.storefront-chat-button) svg{width:19px;height:19px}
+html body #view-store .store-kinds{display:inline-flex;gap:2px;margin:0 0 16px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--theme-text) 8%,var(--theme-surface))}
+html body #view-store .store-kinds button{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 16px;border:0;border-radius:9px;background:none;color:var(--theme-muted);font-size:13.5px}
+html body #view-store .store-kinds button small{font-size:12px}
+html body #view-store .store-kinds button.is-active{background:var(--theme-surface);color:var(--theme-heading);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html body #view-store .store-cat-select{position:relative;display:block}
+html body #view-store .store-cat-select select{width:100%;height:42px;padding:0 34px 0 12px;border:1px solid var(--theme-border);border-radius:11px;background:var(--theme-surface);color:var(--theme-heading);font-size:13.5px;appearance:none;-webkit-appearance:none;cursor:pointer}
+html body #view-store .store-cat-select select:focus{border-color:var(--theme-accent);outline:0}
+html body #view-store .store-cat-select::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:1.8px solid var(--theme-muted);border-bottom:1.8px solid var(--theme-muted);transform:rotate(45deg);pointer-events:none}
+html body #view-store .store-brands{display:flex;flex-direction:column}
+html body #view-store .store-brand{display:flex;align-items:center;gap:10px;width:100%;min-height:34px;padding:4px 2px;border:0;background:none;color:var(--theme-text);font-size:13px;text-align:left;cursor:pointer}
+html body #view-store .store-brand i{flex:none;width:18px;height:18px;border:1.5px solid var(--theme-border);border-radius:50%}
+html body #view-store .store-brand.active i{border:5px solid var(--theme-accent)}
+html body #view-store .store-brand.active{color:var(--theme-accent);font-weight:600}
+html body #view-store .store-brand:hover span{color:var(--theme-accent)}
+html body #view-store .store-brand small{margin-left:auto;color:var(--theme-muted);font-size:11px}
+html body #view-store .store-more{display:none}
+html body #view-store .store-more-pc > .store-cat-group:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+html body #view-store .store-cat-main.is-listings > :not(.store-listings){display:none!important}
+html body #view-store .store-job-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+html body #view-store .store-home-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){html body #view-store .store-job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html body #view-store .store-home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){
+  html body #view-store .store-kinds{display:flex}
+  html body #view-store .store-kinds button{flex:1;justify-content:center;padding:0 8px}
+  html body #view-store .store-cat-sidebar{padding:0!important;border:0!important;background:none!important}
+  html body #view-store .store-cat-sidebar .store-cat-group{margin-bottom:10px;padding-bottom:0;border-bottom:0}
+  html body #view-store .store-cat-sidebar .store-cat-group h3{display:none}
+  html body #view-store #storeSubcategoryFilters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}
+  html body #view-store #storeSubcategoryFilters .store-cat-link{flex:none;width:auto;height:34px;min-height:0;padding:0 12px;border:1px solid var(--theme-border);border-radius:999px;background:var(--theme-surface)}
+  html body #view-store #storeSubcategoryFilters .store-cat-link.active{border-color:color-mix(in srgb,var(--theme-accent) 45%,transparent)}
+  html body #view-store .store-more-pc{display:none}
+  html body #view-store .store-more{display:block;margin-bottom:6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface)}
+  html body #view-store .store-more summary{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;color:var(--theme-text);font-size:13.5px;font-weight:500;list-style:none;cursor:pointer}
+  html body #view-store .store-more summary::-webkit-details-marker{display:none}
+  html body #view-store .store-more summary span{flex:1}
+  html body #view-store .store-more[open] summary svg:last-child{transform:rotate(180deg)}
+  html body #view-store .store-more > .store-cat-group{padding:0 12px 12px;margin:0}
+  html body #view-store .store-more > .store-cat-group h3{display:block!important}
+  html body #view-store .store-job-grid{grid-template-columns:1fr}
+  html body #view-store .store-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html body #view-store .storefront-title-actions{margin-left:0}
+}
+html body #view-store .store-cat-select select{background-image:none!important}
+html body #view-store .store-cat-select::after{content:none}
+html body #view-store .store-cat-select select{padding-right:12px}
