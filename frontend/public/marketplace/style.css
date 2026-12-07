@@ -13508,3 +13508,10 @@ html body .pv-next{right:14px}
 @media (max-width:860px){html body .pv-nav{display:none}}
 html body .pv-slide{position:relative}
 html body .pv-viewer .pv-slide img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
+/* Small photos: one strip in a fixed order, the shown one outlined; swipe for more. */
+@media (max-width:640px){
+  html body #view-product .k24-thumbs{display:flex!important;gap:4px!important;margin-top:4px!important;padding:0 4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+  html body #view-product .k24-thumbs::-webkit-scrollbar{display:none}
+  html body #view-product .k24-thumbs button{flex:0 0 calc((100% - 8px) / 3.3);aspect-ratio:4/3;border-radius:6px;opacity:.55;transition:opacity .15s;scroll-snap-align:start;outline:2px solid transparent;outline-offset:-2px}
+  html body #view-product .k24-thumbs button.is-active{opacity:1;outline-color:var(--theme-accent)}
+}

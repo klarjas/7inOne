@@ -4990,6 +4990,8 @@ async function openProduct(id, options = {}) {
   if (transitionSource && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     document.body.classList.add('product-transition-lock');
   }
+  // Opened from «similar» on a detail page: start the new product at the top (not where the old one was scrolled).
+  if ($('view-product')?.classList.contains('active') && !options.fromHistory) window.scrollTo({ top: 0, behavior: 'instant' });
   const cachedItem = state.products.find(row => row.listing_type === 'product' && String(row.id) === productId) || null;
   const context = createDetailPageContext('product', productId, { ...options, transitionSource }, cachedItem);
   if (!context) { clearProductDetailTransition(); return false; }
@@ -5804,8 +5806,7 @@ function initProductImageSaveContextMenu() {
 // content (e.g. similar jobs) and a bottom bar. Shown only ≤640px.
 function k24DetailHtml(o) {
   const images = (o.images || []).filter(Boolean);
-  const thumbs = images.slice(1, 4);
-  const more = images.length - 4;
+  const thumbs = images;
   // ♡ is already in the bottom bar, so the top row has ⌂ (back to home) in its place.
   const icons = `<button type="button" data-detail-action="report" aria-label="រាយការណ៍">${ic('flag', 20)}</button><button type="button" data-k24-home aria-label="ទំព័រដើម">${ic('home', 20)}</button><button type="button" data-detail-action="share" aria-label="ចែករំលែក">${ic('share', 20)}</button>`;
   const saved = isItemSaved(o.saveItem.listing_type, o.saveItem.id);
@@ -5819,7 +5820,7 @@ function k24DetailHtml(o) {
       <div class="k24-gallery">
         <div class="k24-overlay"><button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button><div class="k24-icons">${icons}</div></div>
         <button type="button" class="k24-main" data-k24-photo="0" aria-label="ពង្រីករូបភាព">${images[0] ? `<img src="${esc(images[0])}" alt="${esc(o.title)}">` : ic(o.placeholderIcon || 'image', 48)}</button>
-        ${thumbs.length ? `<div class="k24-thumbs">${thumbs.map((url, k) => `<button type="button" data-k24-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === thumbs.length - 1 && more > 0 ? `<span>+${more}</span>` : ''}</button>`).join('')}</div>` : ''}
+        ${thumbs.length > 1 ? `<div class="k24-thumbs">${thumbs.map((url, k) => `<button type="button" class="${k === 0 ? 'is-active' : ''}" data-k24-thumb="${k}" aria-label="រូបភាព ${k + 1}"><img src="${esc(url)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
       </div>
       <section class="k24-head">
         <h1>${esc(o.title)}</h1>
@@ -5857,14 +5858,15 @@ function k24PosterHtml(item) {
 }
 function bindK24Detail(root, urls) {
   const main = root.querySelector('.k24-main');
-  // Big photo: full screen. Small photos: swap into the big one (no full screen). The "+N" tile opens the rest.
-  root.querySelectorAll('.k24-thumbs [data-k24-photo]').forEach(btn => btn.addEventListener('click', () => {
-    if (btn.querySelector('span')) { openReviewPhotoViewer(urls, Number(btn.dataset.k24Photo) || 0); return; }
-    const mainImg = main?.querySelector('img'), thumbImg = btn.querySelector('img');
-    if (!mainImg || !thumbImg) return;
-    const mainIndex = main.dataset.k24Photo, thumbIndex = btn.dataset.k24Photo;
-    [mainImg.src, thumbImg.src] = [thumbImg.src, mainImg.src];
-    main.dataset.k24Photo = thumbIndex; btn.dataset.k24Photo = mainIndex;
+  // Small photos (fixed order): show that photo big, highlight it. Only the big photo opens full screen.
+  root.querySelectorAll('.k24-thumbs [data-k24-thumb]').forEach(btn => btn.addEventListener('click', () => {
+    const i = Number(btn.dataset.k24Thumb) || 0;
+    const mainImg = main?.querySelector('img');
+    if (!mainImg || !urls[i]) return;
+    mainImg.src = urls[i];
+    main.dataset.k24Photo = String(i);
+    root.querySelectorAll('.k24-thumbs [data-k24-thumb]').forEach(b => b.classList.toggle('is-active', b === btn));
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }));
   main?.addEventListener('click', () => { if (urls.length) openReviewPhotoViewer(urls, Number(main.dataset.k24Photo) || 0); });
   root.querySelectorAll('[data-k24-back]').forEach(btn => btn.addEventListener('click', () => { if (history.length > 1) history.back(); else void showView('home'); }));
