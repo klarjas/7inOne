@@ -14080,3 +14080,6 @@ html body #view-seller #sellerTabProducts .sd-stabs{margin-top:12px}
   html body #view-seller .sd-kinds button{flex:1;justify-content:center;padding:0 8px;font-size:13px}
   html body #view-seller #sellerTabProducts .sd-stabs{top:61px}
 }
+html body #view-seller .sd-panel > .sd-chips{margin:14px 0 0}
+html body #view-seller .sd-panel > .sd-chips + .sd-posts{margin-top:10px}
+@media (max-width:760px){html body #view-seller .sd-panel > .sd-chips{margin:10px -12px 0;padding:0 12px}}

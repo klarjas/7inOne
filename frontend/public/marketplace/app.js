@@ -9631,7 +9631,7 @@ function renderSellerProductList() {
   inStatus.forEach(p => { const key = p.category || 'other'; cats.set(key, (cats.get(key) || 0) + 1); });
   const chips = $('sellerCategoryChips');
   if (chips) {
-    chips.hidden = cats.size < 2 && category === 'all';
+    chips.hidden = !inStatus.length && category === 'all';
     chips.innerHTML = `<button type="button" class="sd-chip${category === 'all' ? ' is-active' : ''}" data-sd-cat="all">ទាំងអស់ <small>${inStatus.length}</small></button>` +
       [...cats.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => `<button type="button" class="sd-chip${category === key ? ' is-active' : ''}" data-sd-cat="${esc(key)}">${esc(CATEGORIES[key] || key)} <small>${n}</small></button>`).join('');
   }
@@ -9761,8 +9761,24 @@ function renderSellerPosts() {
       </div>
     </article>`;
   };
-  if ($('sellerJobPosts')) $('sellerJobPosts').innerHTML = jobs.map(row).join('') || sellerEmptyState('briefcase', 'មិនទាន់មានការងារទេ', '');
-  if ($('sellerPropertyPosts')) $('sellerPropertyPosts').innerHTML = property.map(row).join('') || sellerEmptyState('home', 'មិនទាន់មានអចលនទ្រព្យទេ', '');
+  // category chips per kind: «ទាំងអស់» + each category with its count
+  const catKey = post => post.type === 'job' ? String(post.category || 'other') : String(post.category || post.real_estate_type || post.property_type || post.type);
+  const catLabel = (post, key) => post.type === 'job' ? jobCategoryLabel(key) : (MARKETPLACE_TAXONOMY.property?.types?.[key] || post.type_label || key);
+  state.sellerPostCategory = state.sellerPostCategory || {};
+  const withChips = (kind, list) => {
+    const chosen = state.sellerPostCategory[kind] || 'all';
+    const cats = new Map();
+    list.forEach(post => { const key = catKey(post); const c = cats.get(key) || { label: catLabel(post, key), n: 0 }; c.n++; cats.set(key, c); });
+    const box = document.querySelector('#view-seller [data-sd-post-chips="' + kind + '"]');
+    if (box) {
+      box.hidden = !list.length;
+      box.innerHTML = `<button type="button" class="sd-chip${chosen === 'all' ? ' is-active' : ''}" data-sd-post-cat="${kind}:all">ទាំងអស់ <small>${list.length}</small></button>` +
+        [...cats.entries()].sort((a, b) => b[1].n - a[1].n).map(([key, c]) => `<button type="button" class="sd-chip${chosen === key ? ' is-active' : ''}" data-sd-post-cat="${kind}:${esc(key)}">${esc(c.label)} <small>${c.n}</small></button>`).join('');
+    }
+    return chosen === 'all' ? list : list.filter(post => catKey(post) === chosen);
+  };
+  if ($('sellerJobPosts')) $('sellerJobPosts').innerHTML = withChips('job', jobs).map(row).join('') || sellerEmptyState('briefcase', 'មិនទាន់មានការងារទេ', '');
+  if ($('sellerPropertyPosts')) $('sellerPropertyPosts').innerHTML = withChips('property', property).map(row).join('') || sellerEmptyState('home', 'មិនទាន់មានអចលនទ្រព្យទេ', '');
   // if the open section has nothing any more, go back to the dashboard
   if ((state.sellerActiveTab === 'jobs' && !jobs.length) || (state.sellerActiveTab === 'property' && !property.length)) state.sellerActiveTab = 'overview';
 }
@@ -12681,6 +12697,8 @@ function bindEvents() {
       } catch (error) { toast(error.message || 'មិនអាចលុបប្រកាសបានទេ', 'error'); }
       return;
     }
+    const postCat = e.target.closest('[data-sd-post-cat]');
+    if (postCat) { const [kind, key] = postCat.dataset.sdPostCat.split(/:(.*)/); state.sellerPostCategory = { ...(state.sellerPostCategory || {}), [kind]: key }; renderSellerPosts(); return; }
     const cat = e.target.closest('[data-sd-cat]');
     if (cat) { state.sellerCategoryFilter = cat.dataset.sdCat; state.sellerSelectedProductIds = []; renderSellerProductList(); return; }
     if (e.target.closest('[data-sd-add]')) { renderProductForm(); return; }
