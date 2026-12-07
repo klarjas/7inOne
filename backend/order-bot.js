@@ -14,7 +14,8 @@ export function registerOrderBotRoutes(app, { supabase, authenticate }) {
   const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const money = value => '$' + Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
   const shortId = id => '#' + String(id || '').slice(0, 8).toUpperCase();
-  const appUrl = () => clean(process.env.PUBLIC_APP_URL || '', 500).replace(/\/$/, '');
+  // Render sets RENDER_EXTERNAL_URL by itself, so the bot works even without PUBLIC_APP_URL.
+  const appUrl = () => clean(process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || '', 500).replace(/\/$/, '');
 
   async function bot(method, body) {
     if (!configured()) throw new Error('ORDER_BOT_TOKEN is not set');
@@ -38,13 +39,25 @@ export function registerOrderBotRoutes(app, { supabase, authenticate }) {
   async function ensureWebhook(req) {
     const secret = process.env.ORDER_BOT_WEBHOOK_SECRET || '';
     if (!/^[A-Za-z0-9_-]{32,256}$/.test(secret)) throw new Error('Set ORDER_BOT_WEBHOOK_SECRET in Render (32–256 letters/numbers).');
-    const base = appUrl() || `${req.protocol}://${req.get('host')}`;
+    const base = appUrl() || (req ? `${req.protocol}://${req.get('host')}` : '');
     if (!/^https:\/\//i.test(base)) throw new Error('The order bot webhook needs an HTTPS PUBLIC_APP_URL.');
     const url = base + '/api/order-bot/webhook';
     if (webhookReadyFor === url) return;
     await bot('setWebhook', { url, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
     webhookReadyFor = url;
   }
+  // Connect the bot to this server as soon as it starts (and retry), so «Start» answers
+  // even before anyone presses «ភ្ជាប់ Telegram» on the website.
+  async function setupWebhookOnBoot(attempt = 1) {
+    if (!configured()) return;
+    try { await ensureWebhook(null); console.log('Order bot webhook ready:', webhookReadyFor); }
+    catch (error) {
+      console.error('Order bot webhook setup failed (try ' + attempt + '):', error.message);
+      if (attempt < 5) setTimeout(() => setupWebhookOnBoot(attempt + 1), attempt * 15000);
+    }
+  }
+  setTimeout(() => setupWebhookOnBoot(), 3000);
+
   function webhookAllowed(req) {
     const supplied = req.get('x-telegram-bot-api-secret-token') || '';
     const expected = process.env.ORDER_BOT_WEBHOOK_SECRET || '';
@@ -156,7 +169,7 @@ export function registerOrderBotRoutes(app, { supabase, authenticate }) {
   app.get('/api/me/order-bot', authenticate, async (req, res) => {
     const link = await linkFor(req.user.id);
     let name = '';
-    if (configured()) name = await username().catch(() => '');
+    if (configured()) { name = await username().catch(() => ''); ensureWebhook(req).catch(() => {}); }
     res.set('Cache-Control', 'no-store');
     res.json({ data: { configured: configured(), bot_username: name, linked: link ? {
       telegram_username: link.telegram_username, linked_at: link.linked_at,
