@@ -1433,6 +1433,13 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ហាង/គណនីរបស់អ្នកត្រូវបានបិទ": { 'zh-CN': "您的店铺/账户已被关闭", en: "Your shop/account was closed" },
   "អានច្បាប់ការប្រើប្រាស់": { 'zh-CN': "阅读使用规则", en: "Read the Terms of Use" },
   "ឈប់តាមដាន": { 'zh-CN': "取消关注", en: "Unfollow" },
+  "តម្រង": { 'zh-CN': "筛选", en: "Filters" },
+  "ប្រភេទការផុស": { 'zh-CN': "帖子类型", en: "Post type" },
+  "មិនមានការផុសដែលត្រូវនឹងការស្វែងរកទេ": { 'zh-CN': "没有符合搜索的帖子", en: "No posts match your search" },
+  "កំពុងតាមដាន": { 'zh-CN': "已关注", en: "Following" },
+  "តាមដាន": { 'zh-CN': "关注", en: "Follow" },
+  "ម៉ាក": { 'zh-CN': "品牌", en: "Brand" },
+  "ស្វែងរកក្នុងហាងនេះ": { 'zh-CN': "搜索本店", en: "Search this shop" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { 'zh-CN': "店铺管理", en: "Shop dashboard" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
@@ -1924,6 +1931,10 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^([\d,]+) មុខទំនិញ$/, (m, l) => l === 'en' ? m[1] + ' items' : m[1] + ' 件商品'],
+  [/^(\d+) ការងារ$/, (m, l) => l === 'en' ? m[1] + ' jobs' : m[1] + ' 个工作'],
+  [/^(\d+) ការផុស$/, (m, l) => l === 'en' ? m[1] + ' posts' : m[1] + ' 个帖子'],
+  [/^([^()]+) \((\d+)\)$/, (m, l) => { const label = marketplaceUiTextForLocale(m[1], l); return (label && label !== m[1] ? label : m[1]) + ' (' + m[2] + ')'; }],
   [/^ការព្រមាន (\d+)\/(\d+)$/, (m, l) => l === 'en' ? 'Warning ' + m[1] + '/' + m[2] : '警告 ' + m[1] + '/' + m[2]],
   [/^(\d+) ផុស$/, (m, l) => l === 'en' ? m[1] + ' posts' : m[1] + ' 个帖子'],
   [/^(\d+) រាយការណ៍$/, (m, l) => l === 'en' ? m[1] + ' reports' : m[1] + ' 次举报'],
@@ -6811,7 +6822,8 @@ async function openStorefront(vendorId, options = {}) {
     currentStoreProducts: [], currentStoreCategoryData: [], currentStorePage: 1, currentStoreLimit: 50,
     currentStoreTotal: 0, currentStoreLoading: true, currentStoreSkeletonVisible: true, currentStoreLoadError: false,
     currentStoreMoreLoading: false, currentStoreMoreError: false,
-    currentStoreCondition: 'all', currentStorePriceMin: '', currentStorePriceMax: '', currentStoreSort: state.currentStoreSort || 'newest'
+    currentStoreCondition: 'all', currentStorePriceMin: '', currentStorePriceMax: '', currentStoreSort: state.currentStoreSort || 'newest',
+    currentStoreBrand: 'all', currentStoreKind: 'product', currentStoreListings: [], currentStoreListingCat: 'all', currentStoreMoreOpen: false
   });
   try {
     sessionStorage.setItem('ecomstore.currentStoreId', storeId);
@@ -6837,6 +6849,9 @@ async function openStorefront(vendorId, options = {}) {
     state.currentStoreLoading = false;
     state.currentStoreLoadError = false;
     renderStorefront();
+    // The shop's own jobs and real-estate posts (tabs appear only when there are some).
+    Promise.all(['job', 'real_estate'].map(type => api('/api/marketplace/listings?limit=50&type=' + type + '&vendor_id=' + encodeURIComponent(storeId)).then(r => r.data || []).catch(() => [])))
+      .then(([jobs, homes]) => { if (!isCurrent() || String(state.currentStoreId) !== storeId) return; state.currentStoreListings = [...jobs, ...homes]; if (state.currentStoreListings.length) renderStorefront(); });
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
@@ -6959,6 +6974,7 @@ function storeProductMatchesFilters(product) {
   const price = Number(product.display_price ?? product.price);
   if (state.currentStorePriceMin !== '' && state.currentStorePriceMin != null && price < Number(state.currentStorePriceMin)) return false;
   if (state.currentStorePriceMax !== '' && state.currentStorePriceMax != null && price > Number(state.currentStorePriceMax)) return false;
+  if (state.currentStoreBrand && state.currentStoreBrand !== 'all' && productBrandOf(product) !== state.currentStoreBrand) return false;
   const query = state.currentStoreSearch.trim().toLowerCase();
   return !query || (String(product.title || '') + ' ' + String(product.description || '')).toLowerCase().includes(query);
 }
@@ -6974,38 +6990,77 @@ function storeProductCount(category, subcategory = 'all') {
   return storePublicProducts().filter(p => (category === 'all' || storeCategoryOf(p) === category) && (subcategory === 'all' || storeSubcategoryOf(p) === subcategory)).length;
 }
 // Store catalogue laid out like a category page: main categories on top, sub-categories and filters on the left.
+function storeKindCounts() {
+  const other = state.currentStoreListings || [];
+  return { product: storePublicProducts().length, job: other.filter(x => x.listing_type === 'job').length, real_estate: other.filter(x => x.listing_type === 'real_estate').length };
+}
+// Shop page: «ផលិតផល · ការងារ · អចលនទ្រព្យ» tabs, shown only when the shop really posted more than products.
 function renderStoreCatalogTop() {
+  const counts = storeKindCounts();
+  const kinds = [['product', 'ផលិតផល'], ['job', 'ការងារ'], ['real_estate', 'អចលនទ្រព្យ']].filter(([k]) => counts[k]);
+  if (kinds.length < 2) return '';
+  const on = counts[state.currentStoreKind] ? state.currentStoreKind : kinds[0][0];
+  return '<div class="store-kinds" role="tablist" aria-label="ប្រភេទការផុស">' + kinds.map(([k, l]) => `<button type="button" role="tab" class="${k === on ? 'is-active' : ''}" aria-selected="${k === on}" data-store-kind="${k}"><span>${esc(l)}</span><small>${counts[k]}</small></button>`).join('') + '</div>';
+}
+// Jobs / real-estate tab of a shop: same cards as their category pages.
+function storeListingsMainHtml() {
+  const kind = storeActiveKind();
+  const q = String(state.currentStoreSearch || '').trim().toLowerCase();
+  const cat = state.currentStoreListingCat || 'all';
+  const rows = (state.currentStoreListings || []).filter(x => x.listing_type === kind && (cat === 'all' || x.category === cat) && (!q || String(x.title || '').toLowerCase().includes(q)));
+  const unit = kind === 'job' ? 'ការងារ' : 'ការផុស';
+  return `<div class="store-listings"><div class="store-cat-toolbar"><span class="store-cat-count">${rows.length} ${unit}</span></div>
+    ${rows.length ? (kind === 'job' ? `<div class="job-cards store-job-grid">${rows.map(job => jobCardHtml(job)).join('')}</div>` : `<div class="store-home-grid">${rows.map((x, i) => marketplaceCard(x, i)).join('')}</div>`)
+      : `<div class="storefront-empty"><span>${ic(kind === 'job' ? 'briefcase' : 'home', 30)}</span><strong>មិនមានការផុសដែលត្រូវនឹងការស្វែងរកទេ</strong></div>`}</div>`;
+}
+function storeActiveKind() {
+  const counts = storeKindCounts();
+  if (counts[state.currentStoreKind]) return state.currentStoreKind;
+  return counts.product ? 'product' : counts.job ? 'job' : counts.real_estate ? 'real_estate' : 'product';
+}
+
+function renderStoreCatalogSidebar() {
+  const kind = storeActiveKind();
+  const search = '<section class="store-cat-group"><input id="storeSearchInput" type="search" placeholder="ស្វែងរកក្នុងហាងនេះ..." value="' + esc(state.currentStoreSearch) + '" class="field" aria-label="ស្វែងរកក្នុងហាងនេះ"></section>';
+  if (kind !== 'product') {
+    const rows = (state.currentStoreListings || []).filter(x => x.listing_type === kind);
+    const cats = [...new Set(rows.map(x => x.category).filter(Boolean))];
+    const label = c => kind === 'job' ? jobCategoryLabel(c) : (LISTING_TAXONOMY.real_estate?.[c]?.label_km || c);
+    const cat = state.currentStoreListingCat || 'all';
+    return '<aside class="store-cat-sidebar" aria-label="តម្រង">' + search + (cats.length > 1 ? '<section class="store-cat-group"><h3>ប្រភេទ</h3>' + [['all', 'ទាំងអស់', rows.length], ...cats.map(c => [c, label(c), rows.filter(x => x.category === c).length])].map(([k, l, n]) => `<button type="button" data-store-listing-cat="${esc(k)}" class="store-cat-link${k === cat ? ' active' : ''}"><span>${esc(l)}</span><small>${n}</small></button>`).join('') + '</section>' : '') + '</aside>';
+  }
   const order = Object.keys(MARKETPLACE_TAXONOMY);
   const rank = key => { const i = order.indexOf(key); return i < 0 ? 99 : i; };
   const categories = storeCategoryOptions().slice().sort((x, y) => rank(x[0]) - rank(y[0]));
-  return '<div class="store-cat-chips" id="storeCategoryFilters" aria-label="ប្រភេទមេ">' + [['all','ទាំងអស់'], ...categories].map(([key,label]) => {
-    const on = state.currentStoreCategory === key;
-    const icon = key !== 'all' && MARKETPLACE_TAXONOMY[key]?.icon ? '<span class="category-subcategory-icon">' + MARKETPLACE_TAXONOMY[key].icon + '</span>' : '';
-    const name = key === 'all' ? label : (MARKETPLACE_TAXONOMY[key]?.label_km || label);
-    return '<button type="button" data-store-category="' + esc(key) + '" class="category-subcategory-tile' + (on ? ' active' : '') + '" aria-pressed="' + on + '">' + icon + '<span>' + esc(name) + '</span><b class="chip-count">' + storeProductCount(key).toLocaleString('km-KH') + '</b></button>';
-  }).join('') + '</div>';
-}
-function renderStoreCatalogSidebar() {
+  const catName = (key, label) => key === 'all' ? 'ទាំងអស់' : (MARKETPLACE_TAXONOMY[key]?.label_km || label);
+  const catSelect = categories.length > 1 ? '<section class="store-cat-group"><h3>ប្រភេទ</h3><label class="store-cat-select"><select id="storeCategorySelect" aria-label="ប្រភេទ">' +
+    [['all', 'ទាំងអស់'], ...categories].map(([key, label]) => `<option value="${esc(key)}" ${state.currentStoreCategory === key ? 'selected' : ''}>${esc(catName(key, label))} (${storeProductCount(key).toLocaleString('en-US')})</option>`).join('') + '</select></label></section>' : '';
   const subs = storeSubcategoryOptions();
   const subMarkup = subs.length ? '<section class="store-cat-group"><h3>ប្រភេទរង</h3><div id="storeSubcategoryFilters">' + [['all','ទាំងអស់'], ...subs].map(([key,label]) => {
     const on = state.currentStoreSubcategory === key;
     const count = storeProductCount(state.currentStoreCategory, key);
-    return '<button type="button" data-store-subcategory="' + esc(key) + '" class="store-cat-link' + (on ? ' active' : '') + (count ? '' : ' is-empty') + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small>' + count.toLocaleString('km-KH') + '</small></button>';
+    return '<button type="button" data-store-subcategory="' + esc(key) + '" class="store-cat-link' + (on ? ' active' : '') + (count ? '' : ' is-empty') + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small>' + count.toLocaleString('en-US') + '</small></button>';
   }).join('') + '</div></section>' : '';
+  const inCat = storePublicProducts().filter(p => state.currentStoreCategory === 'all' || storeCategoryOf(p) === state.currentStoreCategory);
+  const brands = new Map(); inCat.forEach(p => { const b = productBrandOf(p); if (b) brands.set(b, (brands.get(b) || 0) + 1); });
+  const brandList = [...brands].sort((a, b) => b[1] - a[1]);
+  const brand = state.currentStoreBrand || 'all';
+  const brandMarkup = brandList.length > 1 ? '<section class="store-cat-group"><h3>ម៉ាក</h3><div class="store-brands">' + [['all', inCat.length], ...brandList].map(([b, n]) => `<button type="button" data-store-brand="${esc(b)}" class="store-brand${b === brand ? ' active' : ''}" aria-pressed="${b === brand}"><i></i><span>${esc(b === 'all' ? 'ទាំងអស់' : b)}</span><small>${n}</small></button>`).join('') + '</div></section>' : '';
   const prices = storePublicProducts().map(p => Number(p.display_price ?? p.price)).filter(v => Number.isFinite(v) && v > 0);
   const floor = prices.length ? Math.floor(Math.min(...prices)) : 0, ceil = prices.length ? Math.ceil(Math.max(...prices)) : 0;
   const cond = state.currentStoreCondition || 'all';
-  return '<aside class="store-cat-sidebar" aria-label="តម្រងទំនិញក្នុងហាង">' +
-    '<section class="store-cat-group"><input id="storeSearchInput" type="search" placeholder="ស្វែងរកក្នុងហាងនេះ..." value="' + esc(state.currentStoreSearch) + '" class="field"></section>' +
-    subMarkup +
-    '<section class="store-cat-group"><h3>ស្ថានភាព</h3><div class="store-cat-segment">' + [['all','ទាំងអស់'],['new','ថ្មី'],['used','ប្រើរួច']].map(([k,l]) => '<button type="button" data-store-condition="' + k + '" class="' + (cond === k ? 'active' : '') + '" aria-pressed="' + (cond === k) + '">' + l + '</button>').join('') + '</div></section>' +
-    (prices.length ? '<section class="store-cat-group"><h3>តម្លៃ ($)</h3><div class="store-cat-price"><input type="number" min="0" step="1" data-store-price="min" placeholder="' + floor + '" value="' + esc(state.currentStorePriceMin || '') + '" aria-label="តម្លៃតិចបំផុត"><span>–</span><input type="number" min="0" step="1" data-store-price="max" placeholder="' + ceil + '" value="' + esc(state.currentStorePriceMax || '') + '" aria-label="តម្លៃខ្ពស់បំផុត"></div></section>' : '') +
-    '</aside>';
+  const more = '<section class="store-cat-group"><h3>ស្ថានភាព</h3><div class="store-cat-segment">' + [['all','ទាំងអស់'],['new','ថ្មី'],['used','ប្រើរួច']].map(([k,l]) => '<button type="button" data-store-condition="' + k + '" class="' + (cond === k ? 'active' : '') + '" aria-pressed="' + (cond === k) + '">' + l + '</button>').join('') + '</div></section>' +
+    brandMarkup +
+    (prices.length ? '<section class="store-cat-group"><h3>តម្លៃ ($)</h3><div class="store-cat-price"><input type="number" min="0" step="1" data-store-price="min" placeholder="' + floor + '" value="' + esc(state.currentStorePriceMin || '') + '" aria-label="តម្លៃទាបបំផុត"><span>–</span><input type="number" min="0" step="1" data-store-price="max" placeholder="' + ceil + '" value="' + esc(state.currentStorePriceMax || '') + '" aria-label="តម្លៃខ្ពស់បំផុត"></div></section>' : '');
+  // Phone: search and category stay visible; the rest folds under «តម្រង».
+  return '<aside class="store-cat-sidebar" aria-label="តម្រងទំនិញក្នុងហាង">' + search + catSelect + subMarkup +
+    `<details class="store-more" ${state.currentStoreMoreOpen ? 'open' : ''}><summary>${ic('sliders', 15)}<span>តម្រង</span>${ic('chevronDown', 15)}</summary>${more}</details><div class="store-more-pc">${more}</div></aside>`;
 }
+
 function storeProductsMarkup(visible) {
   const aurora = isAuroraStorefront();
   if (!visible.length) return '<div class="storefront-empty"><span>' + ic('package', 30) + '</span><strong>មិនមានទំនិញដែលត្រូវនឹងការស្វែងរកទេ</strong><p>សូមសាកល្បងពាក្យស្វែងរក ឬតម្រងផ្សេង។</p></div>';
-  return aurora ? renderAuroraProductList(visible) : '<div id="storeProductGrid">' + visible.map(productCard).join('') + '</div>';
+  return '<div id="storeProductGrid">' + visible.map(productCard).join('') + '</div>';
 }
 function renderStoreCategoryFilters() {
   const categories = storeCategoryOptions();
@@ -7131,28 +7186,22 @@ function renderStorefront() {
             : avatarFallbackMarkup(data.store_name || 'ហាងអ្នកលក់')}
         </div></div>
         <div class="storefront-identity">
-          <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<span class="storefront-title-actions">${storeFollowButtonHtml(data)}<button type="button" class="storefront-chat-button" data-store-chat aria-label="ឆាតជាមួយហាង" title="ឆាតជាមួយហាង">${ic('chat', 15)}<span>ឆាត</span></button></span></div>
+          <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<span class="storefront-title-actions">${storeFollowButtonHtml(data)}<button type="button" class="storefront-chat-button" data-store-chat aria-label="ឆាតជាមួយហាង" title="ឆាតជាមួយហាង">${ic('chat', 18)}<span class="sr-only">ឆាត</span></button></span></div>
           <p class="storefront-meta"><span>${esc(normalizeKhLocation(data.store_location))}</span>
             <span>${Number(state.currentStoreTotal || 0).toLocaleString('km-KH')} មុខទំនិញ</span>
-            <span>${rating ? '★ ' + esc(ratingLabel) : 'មិនទាន់មានពិន្ទុ'} (${reviewCount} ពិនិត្យ)</span>
+            ${rating ? `<span>★ ${esc(ratingLabel)} (${reviewCount} ពិនិត្យ)</span>` : ''}
             <span>${ic('users', 13)} <b data-store-followers>${storeFollowerCount(data).toLocaleString('en-US')}</b> អ្នកតាមដាន</span>
+            ${data.public_shop_id ? `<span>ID ${esc(data.public_shop_id)}</span>` : ''}
           </p>
-          <p class="storefront-shop-id"><span>Shop ID</span> <code>${esc(data.public_shop_id || '—')}</code></p>
-          ${data.description ? `<div class="storefront-bio"><span class="storefront-bio-label">ការណែនាំហាង</span><p class="storefront-description">${esc(data.description)}</p></div>` : ''}
+          ${data.description ? `<p class="storefront-description">${esc(data.description)}</p>` : ''}
         </div>
-      </div>
-      <div class="storefront-stats">
-        <div><strong>${rating ? esc(ratingLabel) : '—'}</strong><span>ការវាយតម្លៃ</span></div>
-        <div><strong data-store-followers>${storeFollowerCount(data).toLocaleString('en-US')}</strong><span>អ្នកតាមដាន</span></div>
-        <div><strong>${Number(data.total_views || 0).toLocaleString('km-KH')}</strong><span>ចំនួនមើល</span></div>
-        <div><strong>${esc(memberSince)}</strong><span>សមាជិកតាំងពី</span></div>
       </div>
     </section>
     <section class="store-catalog storefront-products-section" aria-label="ទំនិញក្នុងហាង">
       ${renderStoreCatalogTop()}
       <div class="store-cat-body">
         ${renderStoreCatalogSidebar()}
-        <div class="store-cat-main">
+        <div class="store-cat-main${storeActiveKind() !== 'product' ? ' is-listings' : ''}">${storeActiveKind() !== 'product' ? storeListingsMainHtml() : ''}
           <div class="store-cat-toolbar">
             <span class="store-cat-count" id="storeResultCount">${visible.length.toLocaleString('km-KH')} ផលិតផល</span>
             <div class="store-cat-controls">
@@ -7185,6 +7234,7 @@ function renderStorefront() {
 
   $('storeSearchInput')?.addEventListener('input', event => {
     state.currentStoreSearch = event.target.value;
+    if (storeActiveKind() !== 'product') { const box = document.querySelector('#view-store .store-listings'); if (box) box.outerHTML = storeListingsMainHtml(); return; }
     updateStorefrontProductResults();
   });
   root.querySelectorAll('[data-store-price]').forEach(input => input.addEventListener('input', () => {
@@ -7193,13 +7243,23 @@ function renderStorefront() {
     updateStorefrontProductResults();
   }));
   $('storeSortSelect')?.addEventListener('change', event => { state.currentStoreSort = event.target.value; updateStorefrontProductResults(); });
+  $('storeCategorySelect')?.addEventListener('change', event => { state.currentStoreCategory = event.target.value; state.currentStoreSubcategory = 'all'; state.currentStoreBrand = 'all'; renderStorefront(); uxIn(document.querySelector('#view-store .store-cat-results')); });
+  root.querySelector('.store-more')?.addEventListener('toggle', event => { state.currentStoreMoreOpen = event.currentTarget.open; });
   root.querySelector('.store-catalog')?.addEventListener('click', event => {
+    const kindBtn = event.target.closest('[data-store-kind]');
+    if (kindBtn) { state.currentStoreKind = kindBtn.dataset.storeKind; state.currentStoreListingCat = 'all'; renderStorefront(); uxIn(document.querySelector('#view-store .store-cat-body')); return; }
+    const listingCat = event.target.closest('[data-store-listing-cat]');
+    if (listingCat) { state.currentStoreListingCat = listingCat.dataset.storeListingCat; renderStorefront(); return; }
+    const viewListing = event.target.closest('.store-listings [data-action="view-listing"]');
+    if (viewListing) { void openMarketplaceListing(viewListing.dataset.type === 'job' ? 'job' : 'real_estate', viewListing.dataset.id, { sourceElement: viewListing }); return; }
+    const brandBtn = event.target.closest('[data-store-brand]');
+    if (brandBtn) { state.currentStoreBrand = brandBtn.dataset.storeBrand; state.currentStoreMoreOpen = Boolean(brandBtn.closest('details[open]')); renderStorefront(); return; }
     const category = event.target.closest('[data-store-category]');
     if (category) { state.currentStoreCategory = category.dataset.storeCategory; state.currentStoreSubcategory = 'all'; renderStorefront(); return; }
     const sub = event.target.closest('[data-store-subcategory]');
     if (sub) { state.currentStoreSubcategory = sub.dataset.storeSubcategory; renderStorefront(); return; }
     const condition = event.target.closest('[data-store-condition]');
-    if (condition) { state.currentStoreCondition = condition.dataset.storeCondition; renderStorefront(); return; }
+    if (condition) { state.currentStoreCondition = condition.dataset.storeCondition; state.currentStoreMoreOpen = Boolean(condition.closest('details[open]')); renderStorefront(); return; }
     const mode = event.target.closest('[data-store-grid-mode]');
     if (mode) { state.currentStoreGridMode = mode.dataset.storeGridMode; renderStorefront(); }
   });
@@ -7224,7 +7284,7 @@ function storeFollowerCount(data) {
 function storeFollowButtonHtml(data) {
   if (!data?.id || String(state.me?.vendor?.id || '') === String(data.id)) return '';
   const following = !!state.storeFollow?.[data.id]?.following;
-  return `<button type="button" class="storefront-follow-button${following ? ' is-following' : ''}" data-store-follow aria-pressed="${following}">${ic(following ? 'usercheck' : 'userplus', 15)}<span>${following ? 'កំពុងតាមដាន' : 'តាមដាន'}</span></button>`;
+  return `<button type="button" class="storefront-follow-button${following ? ' is-following' : ''}" data-store-follow aria-pressed="${following}" aria-label="${following ? 'កំពុងតាមដាន' : 'តាមដាន'}" title="${following ? 'កំពុងតាមដាន' : 'តាមដាន'}">${ic(following ? 'usercheck' : 'userplus', 18)}<span class="sr-only">${following ? 'កំពុងតាមដាន' : 'តាមដាន'}</span></button>`;
 }
 function paintStoreFollow(vendorId) {
   const info = state.storeFollow?.[vendorId];
@@ -7232,7 +7292,9 @@ function paintStoreFollow(vendorId) {
   document.querySelectorAll('#view-store [data-store-follow]').forEach(btn => {
     btn.classList.toggle('is-following', info.following);
     btn.setAttribute('aria-pressed', String(info.following));
-    btn.innerHTML = `${ic(info.following ? 'usercheck' : 'userplus', 15)}<span>${info.following ? 'កំពុងតាមដាន' : 'តាមដាន'}</span>`;
+    const label = info.following ? 'កំពុងតាមដាន' : 'តាមដាន';
+    btn.setAttribute('aria-label', label); btn.title = label;
+    btn.innerHTML = `${ic(info.following ? 'usercheck' : 'userplus', 18)}<span class="sr-only">${label}</span>`;
   });
   document.querySelectorAll('#view-store [data-store-followers]').forEach(node => { node.textContent = Number(info.followers || 0).toLocaleString('en-US'); });
 }
@@ -10519,7 +10581,7 @@ const SELLER_POST_TABS = ['products', 'jobs', 'property'];
 const SELLER_PAGE_TITLES = { supplier: 'ផលិតផលអ្នកផ្គត់ផ្គង់', jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
   if (!tab || tab === 'overview') tab = 'shop';  // «ផ្ទាំងដើម» was removed: the shop page is the first page
-  if (tab === 'supplier' && !isAdmin()) tab = 'shop';
+  if (tab === 'offers' || tab === 'supplier') tab = 'shop';  // removed from the shop dashboard
   if (tab === 'supplier' && !state.supplierLoaded) { state.supplierLoaded = true; void renderAdminSupplierProducts(); }
   // «ការប្រកាស» opens the first kind the shop has (products, then jobs, then real estate)
   if (tab === 'posts') {
@@ -10921,7 +10983,7 @@ document.addEventListener('click', async event => {
   const pick = t.closest('[data-mod-q]'); if (pick) { $('adminModSearch').value = pick.dataset.modQ; void renderModeration(pick.dataset.modQ); return; }
   const kind = t.closest('[data-mod-kind]'); if (kind) { state.modKind = kind.dataset.modKind; void renderModeration(); return; }
   const open = t.closest('[data-mod-open]');
-  if (open) { const [type, id] = open.dataset.modOpen.split(':'); if (type === 'product') void openProduct(id); else void openMarketplaceListing(type, id); return; }
+  if (open) { const [type, id] = open.dataset.modOpen.split(':'); if (type === 'product') void openProduct(id); else void openMarketplaceListing(type === 'job' ? 'job' : 'real_estate', id); return; }
   const del = t.closest('[data-mod-delete]'); if (del) { void modDelete([modFind(del.dataset.modDelete)].filter(Boolean)); return; }
   if (t.closest('[data-mod-bulk]')) { void modDelete([...document.querySelectorAll('#adminModResult [data-mod-select]:checked')].map(x => modFind(x.dataset.modSelect)).filter(Boolean)); return; }
   const dismiss = t.closest('[data-mod-dismiss]');

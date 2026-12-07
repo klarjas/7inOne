@@ -1927,9 +1927,17 @@ app.get('/api/marketplace/listings', async (req, res) => {
   if (!['all','product','job','real_estate'].includes(type)) return fail(res, 400, 'Invalid listing type.');
   if ((type === 'all' || type === 'real_estate') && !allowedPropertyTypes.includes(propertyType)) return fail(res, 400, 'Invalid property type.');
 
+  // vendor_id: only this shop's own jobs / real-estate posts (shop page tabs).
+  const vendorFilter = clean(req.query.vendor_id, 80);
+  let ownerUserId = null;
+  if (vendorFilter) {
+    const { data: owner } = await supabase.from('vendors').select('user_id').eq('id', vendorFilter).maybeSingle();
+    if (!owner?.user_id) return res.json({ data: [], total: 0 });
+    ownerUserId = owner.user_id;
+  }
   try {
     const tasks = [];
-    if (type === 'all' || type === 'product') {
+    if ((type === 'all' || type === 'product') && !ownerUserId) {
       const productFields = 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,renewed_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
       const legacyFields = 'id,title,description,price,stock,stock_quantity,category,location,condition,view_count,created_at,updated_at,youtube_video_url,vendor_id,product_images(id,file_id,image_url,sort_order),vendors!inner(id,user_id,store_name,status,store_logo_file_id)';
       const runProducts = (legacy = false) => {
@@ -1969,7 +1977,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
           .eq('status','active').order('created_at',{ascending:false}).limit(limit);
         const filters=[`or(expires_at.is.null,expires_at.gt.${new Date().toISOString()})`];
         if(q) filters.push(`or(title.ilike.%${q}%,company_name.ilike.%${q}%,location.ilike.%${q}%)`);
-        query=query.or(`and(${filters.join(',')})`);
+        query=query.or(`and(${filters.join(',')})`); if(ownerUserId) query=query.eq('user_id',ownerUserId);
         if(category) query=query.eq('category',category);
         return query;
       };
@@ -1985,7 +1993,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
           .eq('status','active').order('created_at',{ascending:false}).limit(limit);
         const filters=[`or(expires_at.is.null,expires_at.gt.${new Date().toISOString()})`];
         if(q) filters.push(`or(title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%)`);
-        query=query.or(`and(${filters.join(',')})`);
+        query=query.or(`and(${filters.join(',')})`); if(ownerUserId) query=query.eq('user_id',ownerUserId);
         if(propertyType==='house_rent') query=query.eq('property_type','house');
         if(propertyType==='room_rent') query=query.eq('property_type','room');
         const {data,error}=await query;
@@ -1998,7 +2006,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
           .eq('status','active').order('created_at',{ascending:false}).limit(limit);
         const filters=[`or(expires_at.is.null,expires_at.gt.${new Date().toISOString()})`];
         if(q) filters.push(`or(title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%)`);
-        query=query.or(`and(${filters.join(',')})`);
+        query=query.or(`and(${filters.join(',')})`); if(ownerUserId) query=query.eq('user_id',ownerUserId);
         const {data,error}=await query;
         if(error && ['42P01','PGRST205'].includes(error.code)) return [];
         if(error) throw error;
@@ -2010,7 +2018,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
           .eq('status','active').order('created_at',{ascending:false}).limit(limit);
         const filters=[`or(expires_at.is.null,expires_at.gt.${new Date().toISOString()})`];
         if(q) filters.push(`or(title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%)`);
-        query=query.or(`and(${filters.join(',')})`);
+        query=query.or(`and(${filters.join(',')})`); if(ownerUserId) query=query.eq('user_id',ownerUserId);
         const {data,error}=await query;
         if(error && ['42P01','PGRST205'].includes(error.code)) return [];
         if(error) throw error;
@@ -2023,7 +2031,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
           .eq('status','active').order('created_at',{ascending:false}).limit(limit);
         const filters=[`or(expires_at.is.null,expires_at.gt.${new Date().toISOString()})`];
         if(q) filters.push(`or(title.ilike.%${q}%,description.ilike.%${q}%,location.ilike.%${q}%)`);
-        query=query.or(`and(${filters.join(',')})`);
+        query=query.or(`and(${filters.join(',')})`); if(ownerUserId) query=query.eq('user_id',ownerUserId);
       if (propertyType !== 'all') query = query.eq('category', propertyType);
       const { data, error } = await query;
       if (error && ['42P01','PGRST205'].includes(error.code)) return [];
