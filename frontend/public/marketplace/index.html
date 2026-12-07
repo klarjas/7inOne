@@ -815,7 +815,7 @@
               <button type="button" class="ad-tab" data-admin-go="watermark"><span data-icon="download" data-icon-size="17"></span><span>Watermark</span></button>
             </nav>
             <header class="ad-bar"><h1 id="adminPageTitle">ស្ថានភាពប្រព័ន្ធ</h1></header>
-            <section class="ad-panel" data-admin-panel="system" hidden>
+            <section class="admin-section-panel" data-admin-panel="system" hidden>
         <div class="mb-6 rounded-3xl bg-white p-5 soft-shadow sm:p-6">
           <h2 class="text-lg font-bold">ស្ថានភាពប្រព័ន្ធ (របៀបថែទាំ)</h2>
           <label class="mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-4">
@@ -839,12 +839,12 @@
           <div class="admin-telegram-diagnostics-result mt-4" id="telegramDiagnosticsResult" aria-live="polite">ចុច «ពិនិត្យស្ថានភាព» ដើម្បីពិនិត្យការភ្ជាប់ Telegram។</div>
         </div>
             </section>
-            <section class="ad-panel" data-admin-panel="moderation" hidden>
+            <section class="admin-section-panel" data-admin-panel="moderation" hidden>
               <label class="ad-search"><span data-icon="search" data-icon-size="18"></span><input id="adminModSearch" type="search" autocomplete="off" placeholder="វាយ ID ហាង ឬកូដផុស..." aria-label="ស្វែងរក ID ហាង ឬកូដផុស" /><button type="button" id="adminModSearchRun" class="ad-search-go">ស្វែងរក</button></label>
               <p class="ad-hint"><span>ID ហាង ឧ.</span> <code>S-1024</code> · <span>កូដផុស ឧ.</span> <code>P-A1B2C3D4</code> <span>(មាននៅលើទំព័រផុសនីមួយៗ)</span> · <span>ឬឈ្មោះហាង</span></p>
               <div id="adminModResult" class="ad-mod"></div>
             </section>
-            <section class="ad-panel" data-admin-panel="applications" hidden>
+            <section class="admin-section-panel" data-admin-panel="applications" hidden>
                   <section class="admin-control-card admin-applications-card" id="adminVendorApplicationsPanel">
                     <header class="admin-applications-heading">
                       <span class="admin-applications-icon" aria-hidden="true"><span data-icon="user-check" data-icon-size="20"></span></span>
@@ -860,7 +860,7 @@
                     </div>
                   </section>
             </section>
-            <section class="ad-panel" data-admin-panel="shop" hidden>
+            <section class="admin-section-panel" data-admin-panel="shop" hidden>
                   <section class="admin-control-card admin-official-shop-panel" id="adminManagedShopPanel">
                     <div class="admin-official-shop-card">
                       <div class="admin-official-shop-identity">
@@ -905,7 +905,7 @@
                     </div>
                   </section>
             </section>
-            <section class="ad-panel" data-admin-panel="brand" hidden>
+            <section class="admin-section-panel" data-admin-panel="brand" hidden>
                   <div class="admin-control-card admin-branding-card" id="siteBrandingPanel">
                     <h2 class="mb-5 text-xl font-bold">ការកំណត់ Brand &amp; Hero បដា</h2>
                     <div class="grid gap-5 xl:grid-cols-2">
@@ -982,7 +982,7 @@
                     </div>
                   </div>
             </section>
-            <section class="ad-panel" data-admin-panel="safety" hidden>
+            <section class="admin-section-panel" data-admin-panel="safety" hidden>
         <div class="mb-6 rounded-3xl bg-white p-5 soft-shadow sm:p-6" id="adminBuyerSafetyPanel">
           <h2 class="text-lg font-bold">ការណែនាំសុវត្ថិភាពអ្នកទិញ</h2>
           <label class="mt-4 block"><span class="label">ការណែនាំនីមួយៗ ១ បន្ទាត់ (អតិបរមា ៨) · បង្ហាញលើទំព័រផលិតផលទាំងអស់</span><textarea class="field min-h-[130px]" id="buyerSafetyTipsInput" maxlength="1800" rows="5"></textarea></label>
@@ -993,7 +993,7 @@
         </div>
 
             </section>
-            <section class="ad-panel" data-admin-panel="watermark" hidden>
+            <section class="admin-section-panel" data-admin-panel="watermark" hidden>
         <section class="mb-6" id="adminImageWatermarkPanel">
           <div class="flex flex-wrap items-center justify-between gap-3 py-3">
             <div><h2 class="text-base font-semibold">Watermark រូបភាព</h2><p class="mt-1 text-[11px] text-slate-500">កំណត់ Watermark សម្រាប់រូបភាពដែលអ្នកប្រើទាញយក</p></div>
