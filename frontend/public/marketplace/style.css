@@ -13245,3 +13245,17 @@ html body .job-card-b .jcb-thumb.is-letter svg{color:var(--theme-accent)}
 /* Card photo that could not load after retries: show a picture icon instead of an empty box. */
 html body .cd .cd-image-wrap.is-failed{display:grid!important;place-items:center;background:var(--theme-surface-raised)!important}
 html body .cd .cd-failed-icon{display:grid;place-items:center;color:var(--theme-muted);opacity:.7}
+
+/* PC product page: page starts right under the header; the path (ទំព័រដើម › ប្រភេទ › ចំណងជើង) sits above the title. */
+html body #view-product .product-crumbs{display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 10px;color:var(--theme-muted);font-size:12px;line-height:1.5;white-space:nowrap}
+html body #view-product .product-crumbs button{flex:none;padding:0;border:0;background:transparent;color:var(--theme-muted);font-size:12px;cursor:pointer}
+html body #view-product .product-crumbs button:hover{color:var(--theme-accent)}
+html body #view-product .product-crumbs-current{min-width:0;overflow:hidden;color:var(--theme-text);text-overflow:ellipsis}
+@media (min-width:641px){
+  html body #view-product > .shell:has(.product-detail-page:not(.job-detail-page):not(.property-detail-page)) > nav:first-child{display:none!important}
+  html body #view-product > .shell:has(.product-detail-page:not(.job-detail-page):not(.property-detail-page)){padding-top:12px!important}
+}
+@media (min-width:641px){
+  html body #view-product > .shell:has(.product-detail-page:not(.job-detail-page):not(.property-detail-page)) > #productDetail{padding-top:0!important;margin-top:0!important}
+  html body #view-product .product-detail-info > .product-heading-block:has(> .product-crumbs){margin-top:0!important}
+}
