@@ -4460,10 +4460,27 @@ function renderProductDetailMarkup(root, markup, options = {}) {
   if (isHydration) scrollContainer.scrollTop = previousScrollTop;
 }
 
-function renderProductDetailSkeleton() {
+function renderProductDetailSkeleton(kind = 'product') {
   const root = $('productDetail');
   if (!root) return;
   const bar = (className = '') => `<div class="skeleton ${className}"></div>`;
+  if (kind === 'job') {
+    // Same blocks as a job page: header card + description on the left, salary card on the right.
+    root.innerHTML = `
+    <div class="product-detail-page job-detail-page job-detail-skeleton" aria-busy="true" aria-label="កំពុងផ្ទុកព័ត៌មានលម្អិត">
+      <div class="job-body job-layout-a">
+        <div class="job-main">
+          <section class="job-card job-main-card">
+            <div class="job-head-mini">${bar('sk-job-logo')}<div class="job-head-copy">${bar('sk-title')}${bar('sk-line short')}</div></div>
+            <div class="sk-job-lines">${bar('sk-line')}${bar('sk-line')}${bar('sk-line short')}${bar('sk-line')}${bar('sk-line shorter')}</div>
+          </section>
+          <section class="job-card">${bar('sk-section-title')}<div class="sk-job-similar">${Array.from({ length: 2 }, () => `<div>${bar('sk-job-thumb')}<span>${bar('sk-line')}${bar('sk-line short')}</span></div>`).join('')}</div></section>
+        </div>
+        <aside class="job-side"><section class="job-card">${bar('sk-line shorter')}${bar('sk-price')}${bar('sk-action')}${bar('sk-line')}${bar('sk-line short')}</section></aside>
+      </div>
+    </div>`;
+    return;
+  }
   root.innerHTML = `
     <div class="product-detail-page product-detail-skeleton-page" aria-busy="true" aria-label="កំពុងផ្ទុកព័ត៌មានលម្អិត">
       <section class="product-hero-grid product-detail-skeleton-hero">
@@ -4758,7 +4775,7 @@ async function showDetailPageShell(context) {
     deferLoad: true
   });
   if (!context.isCurrent()) return false;
-  renderProductDetailSkeleton();
+  renderProductDetailSkeleton(context.type === 'job' ? 'job' : 'product');
   if (context.options.transitionSource) {
     startProductDetailTransition(context.options.transitionSource);
   }
@@ -4782,6 +4799,8 @@ function persistDetailPageRoute(context) {
 
 async function openMarketplaceListing(type, id, options = {}) {
   if (document.body.classList.contains('product-transition-lock')) return false;
+  // Opened from «similar» on a detail page (the detail view is already showing).
+  const fromDetailPage = Boolean($('view-product')?.classList.contains('active')) && !options.fromHistory;
   if (!id || !['job', 'real_estate'].includes(type)) return false;
   const transitionSource = (options.fromHistory || options.routeSyncNavigationId != null)
     ? null : (options.transitionSource || captureProductDetailTransitionSource(options.sourceElement));
@@ -4818,7 +4837,18 @@ async function openMarketplaceListing(type, id, options = {}) {
   const similarCountAtFirstRender = (state[similarKey] || []).length;
   // Until the list arrives, the «similar» section shows placeholders (like products) instead of nothing.
   state.similarLoadingType = type;
-  if (cachedItem) showListing({ ...cachedItem, listing_type: type });
+  // Opened from «similar» on a detail page: show the loading placeholders first (like products),
+  // then the listing - as soon as fresh data arrives, or after 450ms from what we already have.
+  const holdUntil = fromDetailPage ? Date.now() + 450 : 0;
+  let latestItem = null, holdTimer = 0;
+  const present = item => {
+    latestItem = item;
+    const wait = holdUntil - Date.now();
+    if (wait <= 0) { showListing(item); return; }
+    if (!holdTimer) holdTimer = setTimeout(() => { if (isCurrent() && latestItem) showListing(latestItem); }, wait);
+  };
+  if (fromDetailPage) window.scrollTo({ top: 0, behavior: 'instant' });
+  if (cachedItem) present({ ...cachedItem, listing_type: type });
   try {
     const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type)).finally(() => { if (state.similarLoadingType === type) state.similarLoadingType = null; });
     if (!isCurrent()) return Boolean(cachedItem);
@@ -4828,7 +4858,7 @@ async function openMarketplaceListing(type, id, options = {}) {
     if (!freshItem && !cachedItem) throw new Error('មិនមានព័ត៌មានប្រកាសនេះទេ។');
     const merged = { ...(cachedItem || {}), ...(freshItem || {}), listing_type: type };
     if (!isCurrent()) return Boolean(cachedItem);
-    if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct) || (result.data || []).length !== similarCountAtFirstRender || !similarCountAtFirstRender) showListing(merged);
+    if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct) || (result.data || []).length !== similarCountAtFirstRender || !similarCountAtFirstRender || holdTimer) present(merged);
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
