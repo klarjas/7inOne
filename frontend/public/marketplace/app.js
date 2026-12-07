@@ -9855,11 +9855,11 @@ function sellerOrderWhen(date) {
   if (date.getTime() >= startToday - day) return 'ម្សិលមិញ ' + time;
   return fmtDate(date.toISOString());
 }
-function sellerOrderItemHtml(row, big = false) {
+function sellerOrderItemHtml(row, big = false, more = 0) {
   const product = (state.sellerProductCache || []).find(p => String(p.id) === String(row.product_id));
   const img = product && productImage(product);
-  const gifts = sellerOrderItemGifts(row);
-  return `<div class="sdo-item${big ? ' is-big' : ''}"><span class="sd-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ic('image', 18)}</span><span class="sdo-item-copy"><b>${esc(row.products?.title || product?.title || 'ទំនិញ')}</b>${row.variant_label ? `<span class="sdo-opts">${String(row.variant_label).split(/\s*[·|]\s*/).filter(Boolean).map(v => `<span class="sdo-variant">${esc(v)}</span>`).join('')}</span>` : ''}<small>${money(row.unit_price)} × ${Number(row.quantity || 1)}</small>${gifts.length ? `<span class="sdo-gift">${ic('giftbag', 13)} ថែម៖ ${esc(gifts.join(' · '))}</span>` : ''}</span>${big ? `<b class="sd-price">${money(Number(row.unit_price || 0) * Number(row.quantity || 0))}</b>` : ''}</div>`;
+  const gifts = big ? sellerOrderItemGifts(row) : [];  // options + gifts only in the detail panel
+  return `<div class="sdo-item${big ? ' is-big' : ''}"><span class="sd-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ic('image', 18)}</span><span class="sdo-item-copy"><b>${esc(row.products?.title || product?.title || 'ទំនិញ')}</b>${big && row.variant_label ? `<span class="sdo-opts">${String(row.variant_label).split(/\s*[·|]\s*/).filter(Boolean).map(v => `<span class="sdo-variant">${esc(v)}</span>`).join('')}</span>` : ''}<small>${money(row.unit_price)} × ${Number(row.quantity || 1)}${more > 0 ? ` · +${more} មុខទៀត` : ''}</small>${gifts.length ? `<span class="sdo-gift">${ic('giftbag', 13)} ថែម៖ ${esc(gifts.join(' · '))}</span>` : ''}</span>${big ? `<b class="sd-price">${money(Number(row.unit_price || 0) * Number(row.quantity || 0))}</b>` : ''}</div>`;
 }
 function renderSellerOrders() {
   const target = $('sellerOrders');
@@ -9896,7 +9896,7 @@ function renderSellerOrders() {
     const first = o.items[0];
     return `<article class="sd-row sdo-row${o.status === 'pending' ? ' is-new' : ''}" data-sdo-open="${esc(o.id)}" tabindex="0">
       <span class="sdo-id"><b>#${esc(o.id.slice(0, 8).toUpperCase())}</b><small>${esc(sellerOrderWhen(o.created))}</small></span>
-      <span class="sdo-items">${sellerOrderItemHtml(first)}${o.items.length > 1 ? `<small class="sdo-more">+${o.items.length - 1} មុខទៀត</small>` : ''}</span>
+      <span class="sdo-items">${sellerOrderItemHtml(first, false, o.items.length - 1)}</span>
       <span class="sdo-buyer"><b>${esc(o.order.customer_name || 'អ្នកទិញ')}</b><small>${esc(o.order.customer_phone || '')}${o.order.delivery_address ? ' · ' + esc(o.order.delivery_address) : ''}</small></span>
       <b class="sd-price sdo-sum">${money(o.total)}</b>
       <span class="sdo-pay">${esc(payInfo.method)}<small class="is-${payInfo.status[0]}">${esc(payInfo.status[1])}</small></span>
