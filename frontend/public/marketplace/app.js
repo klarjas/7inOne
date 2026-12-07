@@ -1633,6 +1633,7 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ផ្កាយ": { en: "rating", 'zh-CN': "评分" },
   "អ្នកមើល": { en: "views", 'zh-CN': "浏览" },
   "លក់បាន": { en: "sold", 'zh-CN': "已售" },
+  "សម័យចូលគណនីបានផុតកំណត់ សូមចូលគណនីម្តងទៀត។": { en: "Your session has expired. Please log in again.", 'zh-CN': "登录已过期，请重新登录。" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -2244,14 +2245,24 @@ async function api(path, options = {}) {
       (authToken === undefined || authToken === sessionAtRequest.access_token)) {
     try {
       if (!state.sessionRefreshPromise) {
-        state.sessionRefreshPromise = state.supabase.auth.refreshSession()
-          .then(({ data, error }) => {
-            if (error) throw error;
-            if (!data.session?.access_token) throw new Error('Invalid refreshed session');
-            state.session = data.session;
-            return state.session;
-          })
-          .finally(() => { state.sessionRefreshPromise = null; });
+        // The Supabase client may already have refreshed the token in the background (e.g. after the
+        // phone woke up); refreshing again with the old refresh token then fails as «already used».
+        // So: use the client's current session if it is newer, else refresh, else re-read the session.
+        const currentSession = async () => {
+          const { data } = await state.supabase.auth.getSession();
+          const s = data?.session;
+          return s?.access_token && s.access_token !== sessionAtRequest.access_token ? s : null;
+        };
+        state.sessionRefreshPromise = (async () => {
+          let next = await currentSession().catch(() => null);
+          if (!next) {
+            const { data, error } = await state.supabase.auth.refreshSession();
+            next = !error && data.session?.access_token ? data.session : await currentSession().catch(() => null);
+          }
+          if (!next) throw new Error('Invalid refreshed session');
+          state.session = next;
+          return next;
+        })().finally(() => { state.sessionRefreshPromise = null; });
       }
       const refreshed = await state.sessionRefreshPromise;
       headers.set('Authorization', 'Bearer ' + refreshed.access_token);
@@ -2263,6 +2274,7 @@ async function api(path, options = {}) {
     }
   }
 
+  if (response.status === 401 && requestToken) throw new Error('សម័យចូលគណនីបានផុតកំណត់ សូមចូលគណនីម្តងទៀត។');
   if (!response.ok) throw new Error(payload.error || `សំណើមិនជោគជ័យ (${response.status})`);
   return payload;
 }
@@ -6907,6 +6919,7 @@ async function toggleStoreFollow(vendorId) {
     state.storeFollow[vendorId] = before;
     paintStoreFollow(vendorId);
     toast(error.message || 'មិនអាចតាមដានហាងបានទេ សូមព្យាយាមម្តងទៀត។', 'error');
+    if (/ផុតកំណត់/.test(error.message || '')) openAuth?.();
   }
 }
 function handleStorefrontAction(event) {
