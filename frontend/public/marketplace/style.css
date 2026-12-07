@@ -14300,15 +14300,15 @@ html body #view-admin .ad-main{min-width:0;padding-bottom:40px}
 html body #view-admin .ad-phead,html body #view-admin .ad-tabs{display:none}
 html body #view-admin .ad-bar{display:flex;align-items:center;height:64px;padding:0 28px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
 html body #view-admin .ad-bar h1{margin:0;color:var(--theme-heading);font-size:19px;font-weight:600}
-html body #view-admin .ad-panel{padding:20px 28px;max-width:980px}
-html body #view-admin .ad-panel[hidden]{display:none!important}
+html body #view-admin .admin-section-panel{padding:20px 28px;max-width:980px}
+html body #view-admin .admin-section-panel[hidden]{display:none!important}
 /* old boxed blocks become plain sections inside a panel */
-html body #view-admin .ad-panel > :is(div,section){margin:0 0 26px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-html body #view-admin .ad-panel :is(h2){color:var(--theme-heading)!important;font-size:15px!important;font-weight:600!important}
-html body #view-admin .ad-panel .admin-applications-heading{display:none}
-html body #view-admin .ad-panel .admin-applications-card > div > .grid.grid-cols-3{display:none}
-html body #view-admin .ad-panel :is(.brand-gradient,.bg-slate-900){background:transparent!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;border-radius:12px!important;font-weight:600!important;font-size:13px!important}
-html body #view-admin .ad-panel :is(.bg-slate-50,.bg-white){background:color-mix(in srgb,var(--theme-text) 4%,var(--theme-surface))!important}
+html body #view-admin .admin-section-panel > :is(div,section){margin:0 0 26px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body #view-admin .admin-section-panel :is(h2){color:var(--theme-heading)!important;font-size:15px!important;font-weight:600!important}
+html body #view-admin .admin-section-panel .admin-applications-heading{display:none}
+html body #view-admin .admin-section-panel .admin-applications-card > div > .grid.grid-cols-3{display:none}
+html body #view-admin .admin-section-panel :is(.brand-gradient,.bg-slate-900){background:transparent!important;border:1px solid var(--theme-accent)!important;color:var(--theme-accent)!important;border-radius:12px!important;font-weight:600!important;font-size:13px!important}
+html body #view-admin .admin-section-panel :is(.bg-slate-50,.bg-white){background:color-mix(in srgb,var(--theme-text) 4%,var(--theme-surface))!important}
 /* rows */
 html body #view-admin .ad-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--theme-border);background:none;color:var(--theme-text);text-align:left}
 html body #view-admin .ad-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -14414,7 +14414,7 @@ html body #view-admin .ad-pick:hover b{color:var(--theme-accent)}
   html body #view-admin .ad-tab.is-active{color:var(--theme-accent);font-weight:600}
   html body #view-admin .ad-tab.is-active::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:2px;background:var(--theme-accent)}
   html body #view-admin .ad-tab em{position:absolute;top:4px;right:14px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--theme-danger,#e11d48);color:#fff;font-size:10px;font-style:normal;line-height:16px;text-align:center}
-  html body #view-admin .ad-panel{padding:12px 14px}
+  html body #view-admin .admin-section-panel{padding:12px 14px}
   html body #view-admin .ad-row{flex-wrap:wrap}
   html body #view-admin .ad-post .ad-row-acts,html body #view-admin [data-admin-vendor] .ad-row-acts{width:100%;justify-content:flex-end}
   html body #view-admin .ad-post:not(.is-big) .ad-row-acts{width:auto}
@@ -14429,10 +14429,10 @@ html body #view-admin .ad-pick:hover b{color:var(--theme-accent)}
 html body #view-seller [data-admin-only][hidden]{display:none!important}
 html body #view-seller #sellerTabSupplier .sd-supplier{padding:20px 0}
 html body #view-seller #sellerTabSupplier .sd-supplier > .mb-5:first-child > div:first-child p:first-child,html body #view-seller #sellerTabSupplier .sd-supplier > .mb-5:first-child h2{display:none}
-html body #view-admin .ad-panel > :is(div,section).bg-white,html body #view-admin .ad-panel > :is(div,section)[class*="soft-shadow"]{background:none!important}
+html body #view-admin .admin-section-panel > :is(div,section).bg-white,html body #view-admin .admin-section-panel > :is(div,section)[class*="soft-shadow"]{background:none!important}
 html body #view-admin .ad-search input[type="search"]{height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
 html body #view-admin .ad-search input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none}
-html body #view-admin .ad-panel .admin-official-shop-card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body #view-admin .admin-section-panel .admin-official-shop-card{padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 @media (max-width:760px){
   html body #view-admin .ad-post:not(:has(.ad-check)) .ad-row-acts{width:100%;justify-content:flex-end}
   html body #view-admin .ad-post:not(:has(.ad-check)) .ad-row-main b{white-space:normal}
