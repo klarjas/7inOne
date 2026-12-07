@@ -592,10 +592,10 @@
             <p class="sd-grp">ការលក់</p>
             <button type="button" class="sd-nav" data-sd-go="orders:"><span data-seller-icon="file"></span><span>ការបញ្ជាទិញ</span><b class="sd-n is-alert" data-sd-count="orders-new"></b></button>
             <button type="button" class="sd-nav" data-sd-go="offers:"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><b class="sd-n is-alert" data-sd-count="offers-new"></b></button>
-            <p class="sd-grp">ទំនិញ</p>
-            <button type="button" class="sd-nav" data-sd-go="products:all"><span data-seller-icon="package"></span><span>ផលិតផល</span><b class="sd-n" id="sellerProductsCount">0</b></button>
-            <button type="button" class="sd-nav" data-sd-go="products:due"><span data-seller-icon="refresh-cw"></span><span>បន្តសុពលភាព</span><b class="sd-n is-alert" data-sd-count="due"></b></button>
-            <button type="button" class="sd-nav" data-sd-add><span data-seller-icon="plus"></span><span>បន្ថែមផលិតផល</span></button>
+            <p class="sd-grp">ការប្រកាស</p>
+            <button type="button" class="sd-nav" data-sd-go="products:all" data-sd-kind="product"><span data-seller-icon="package"></span><span>ផលិតផល</span><b class="sd-n is-alert" data-sd-count="due"></b><b class="sd-n" id="sellerProductsCount">0</b></button>
+            <button type="button" class="sd-nav" data-sd-go="jobs:" data-sd-kind="job" hidden><span data-seller-icon="briefcase"></span><span>ការងារ</span><b class="sd-n" data-sd-post-count="job">0</b></button>
+            <button type="button" class="sd-nav" data-sd-go="property:" data-sd-kind="property" hidden><span data-seller-icon="home"></span><span>អចលនទ្រព្យ</span><b class="sd-n" data-sd-post-count="property">0</b></button>
             <p class="sd-grp">ហាង</p>
             <button type="button" class="sd-nav" data-sd-go="shop:"><span data-seller-icon="edit"></span><span>ព័ត៌មានហាង</span></button>
             <button type="button" class="sd-nav" id="sellerViewShop"><span data-seller-icon="store"></span><span>មើលហាង</span></button>
@@ -608,6 +608,8 @@
             <nav class="sd-sec" aria-label="ផ្នែក">
               <button type="button" class="seller-tab is-active" data-seller-tab="overview"><span data-seller-icon="grid"></span><span>ផ្ទាំងដើម</span></button>
               <button type="button" class="seller-tab" data-seller-tab="products"><span data-seller-icon="package"></span><span>ផលិតផល</span><i data-sd-count="due"></i></button>
+              <button type="button" class="seller-tab" data-seller-tab="jobs" data-sd-kind="job" hidden><span data-seller-icon="briefcase"></span><span>ការងារ</span></button>
+              <button type="button" class="seller-tab" data-seller-tab="property" data-sd-kind="property" hidden><span data-seller-icon="home"></span><span>អចលនទ្រព្យ</span></button>
               <button type="button" class="seller-tab" data-seller-tab="orders"><span data-seller-icon="file"></span><span>បញ្ជាទិញ</span><i data-sd-count="orders-new"></i></button>
               <button type="button" class="seller-tab" data-seller-tab="offers"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><i data-sd-count="offers-new"></i></button>
               <button type="button" class="seller-tab" data-seller-tab="shop"><span data-seller-icon="edit"></span><span>ហាង</span></button>
@@ -671,6 +673,14 @@
                   <div id="sellerProducts" class="sd-list"></div>
                 </div>
               </div>
+            </section>
+
+            <!-- Jobs / property posts -->
+            <section class="seller-tab-panel sd-panel" id="sellerTabJobs" data-seller-panel="jobs" hidden>
+              <div class="sd-table sd-posts"><div class="sd-thead"><span>ការងារ</span><span>ប្រាក់ខែ</span><span>ស្ថានភាព</span><span>អ្នកមើល</span><span>ថ្ងៃប្រកាស</span><span></span></div><div class="sd-list" id="sellerJobPosts"></div></div>
+            </section>
+            <section class="seller-tab-panel sd-panel" id="sellerTabProperty" data-seller-panel="property" hidden>
+              <div class="sd-table sd-posts"><div class="sd-thead"><span>អចលនទ្រព្យ</span><span>តម្លៃ</span><span>ស្ថានភាព</span><span>អ្នកមើល</span><span>ថ្ងៃប្រកាស</span><span></span></div><div class="sd-list" id="sellerPropertyPosts"></div></div>
             </section>
 
             <!-- Orders -->
