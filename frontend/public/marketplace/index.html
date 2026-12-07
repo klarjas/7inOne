@@ -1290,6 +1290,17 @@
           
             <label class="sm:col-span-2"><span class="label">Google Maps តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
           <label class="sm:col-span-2"><span class="label">ព័ត៌មានលម្អិត និងតួនាទីការងារ *</span><textarea class="field min-h-[110px]" name="description" maxlength="5000" rows="5" placeholder="ពិពណ៌នាអំពីតួនាទី ភារកិច្ច និងលក្ខខណ្ឌ..." required></textarea></label>
+          <div class="sm:col-span-2 listing-image-album" data-listing-image-album="job" data-listing-image-max="1">
+            <span class="label">រូបភាព ១ (មិនបាច់ដាក់ក៏បាន · JPG/PNG/WEBP · 20MB)</span>
+            <label class="product-album-picker" data-listing-image-picker>
+              <span class="product-album-picker-icon" data-icon="image"></span>
+              <span class="min-w-0 flex-1"><b>ជ្រើសរើសរូបភាព</b><small data-listing-image-count>មិនទាន់មានរូប</small></span>
+              <span class="product-album-add">+ ដាក់រូប</span>
+              <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" data-listing-image-input aria-label="ជ្រើសរើសរូបភាពសម្រាប់ប្រកាសការងារ" >
+            </label>
+            <div class="product-image-album" data-listing-image-grid></div>
+            <p class="product-album-hint">ឧ. រូបសញ្ញាក្រុមហ៊ុន ឬ ប័ណ្ណប្រកាសជ្រើសរើស</p>
+          </div>
         </div>
 
           <label class="hidden" aria-hidden="true"><span class="label">ផ្នែករង</span><select class="field" id="jobSubcategory" name="subcategory"><option value="">ជ្រើសរើសផ្នែករង</option></select></label>

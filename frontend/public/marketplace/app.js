@@ -1344,6 +1344,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ឧ. រូបសញ្ញាក្រុមហ៊ុន ឬ ប័ណ្ណប្រកាសជ្រើសរើស": { en: "E.g. company logo or hiring poster", 'zh-CN': "例如：公司标志或招聘海报" },
+  "រូបភាព ១ (មិនបាច់ដាក់ក៏បាន · JPG/PNG/WEBP · 20MB)": { en: "Photo (optional · JPG/PNG/WEBP · 20MB)", 'zh-CN': "图片（可选 · JPG/PNG/WEBP · 20MB）" },
+  "ជ្រើសរើសរូបភាព": { en: "Choose a photo", 'zh-CN': "选择图片" },
+  "+ ដាក់រូប": { en: "+ Add photo", 'zh-CN': "+ 添加图片" },
+  "មិនទាន់មានរូប": { en: "No photo yet", 'zh-CN': "尚无图片" },
+  "បានជ្រើសរើស ១ រូប": { en: "1 photo selected", 'zh-CN': "已选择 1 张图片" },
   "ហាងរបស់អ្នកមិនទាន់មានផលិតផលទេ។": { en: "Your shop has no products yet.", 'zh-CN': "你的店铺还没有商品。" },
   "ដាក់លក់ផលិតផល": { en: "Sell a product", 'zh-CN': "发布商品" },
   "អំពីហាង": { en: "About the shop", 'zh-CN': "关于店铺" },
@@ -7085,6 +7091,7 @@ function renderProductImageAlbum() {
 }
 
 const listingImageAlbums = new WeakMap();
+function listingAlbumMax(root) { return Math.max(1, Number(root?.dataset.listingImageMax) || 10); }
 function listingAlbumRoot(kind) { return document.querySelector('[data-listing-image-album="'+kind+'"]'); }
 function revokeListingAlbum(kind) {
   const root=listingAlbumRoot(kind); const items=root?listingImageAlbums.get(root)||[]:[];
@@ -7097,10 +7104,15 @@ function renderListingAlbum(root) {
   const count=root.querySelector('[data-listing-image-count]');
   const grid=root.querySelector('[data-listing-image-grid]');
   const input=root.querySelector('[data-listing-image-input]');
-  if(count)count.textContent=items.length+' / ១០ រូបបានជ្រើសរើស';
-  if(grid)grid.innerHTML=items.length?items.map((item,index)=>'<div class="product-album-item '+(index===0?'is-main':'')+'"><img src="'+esc(item.previewUrl)+'" alt="រូបភាព '+(index+1)+'">'+(index===0?'<span class="product-album-main-badge">រូបមេ</span>':'<button type="button" class="product-album-set-main" data-listing-image-main="'+index+'">កំណត់ជារូបមេ</button>')+'<span class="product-album-index">'+(index+1)+'</span><button type="button" class="product-album-remove" data-listing-image-remove="'+index+'" aria-label="លុបរូបភាព">'+ic('x',14)+'</button></div>').join(''):'<div class="product-album-empty"><span>'+ic('images',25)+'</span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div>';
-  root.querySelector('[data-listing-image-picker]')?.classList.toggle('is-full',items.length>=10);
-  if(input)input.disabled=items.length>=10;
+  const max=listingAlbumMax(root);
+  if(count)count.textContent=max===1?(items.length?'បានជ្រើសរើស ១ រូប':'មិនទាន់មានរូប'):items.length+' / ១០ រូបបានជ្រើសរើស';
+  if(grid)grid.innerHTML=items.length?items.map((item,index)=>'<div class="product-album-item '+(index===0&&max>1?'is-main':'')+'"><img src="'+esc(item.previewUrl)+'" alt="រូបភាព '+(index+1)+'">'+(max===1?'':index===0?'<span class="product-album-main-badge">រូបមេ</span>':'<button type="button" class="product-album-set-main" data-listing-image-main="'+index+'">កំណត់ជារូបមេ</button>')+(max===1?'':'<span class="product-album-index">'+(index+1)+'</span>')+'<button type="button" class="product-album-remove" data-listing-image-remove="'+index+'" aria-label="លុបរូបភាព">'+ic('x',14)+'</button></div>').join(''):'<div class="product-album-empty"><span>'+ic('images',25)+'</span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div>';
+  if(grid&&max===1&&!items.length)grid.innerHTML='';
+  // With a one-photo album, picking again replaces the photo instead of locking the picker.
+  root.querySelector('[data-listing-image-picker]')?.classList.toggle('is-full',max>1&&items.length>=max);
+  if(input)input.disabled=max>1&&items.length>=max;
+  const add=root.querySelector('.product-album-add');
+  if(add&&max===1)add.textContent=items.length?'ប្តូររូប':'+ ដាក់រូប';
 }
 function bindListingImageAlbums() {
   document.querySelectorAll('[data-listing-image-album]').forEach(root=>{
@@ -7108,12 +7120,14 @@ function bindListingImageAlbums() {
     listingImageAlbums.set(root,[]);
     const input=root.querySelector('[data-listing-image-input]');
     input?.addEventListener('change',()=>{
-      const items=listingImageAlbums.get(root)||[];
+      const max=listingAlbumMax(root);
+      let items=listingImageAlbums.get(root)||[];
+      if(max===1&&input.files?.length){items.forEach(item=>item.previewUrl&&URL.revokeObjectURL(item.previewUrl));items=[];}
       const allowed=new Set(['image/jpeg','image/png','image/webp']);
       for(const file of Array.from(input.files||[])){
         if(!allowed.has(file.type)){toast('សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។','error');continue;}
         if(file.size > 20 * 1024 * 1024){toast('រូបភាពនីមួយៗមិនអាចធំជាង 20MB បានទេ។','error');continue;}
-        if(items.length>=10){toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។','error');break;}
+        if(items.length>=max){if(max>1)toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។','error');break;}
         items.push({file,previewUrl:URL.createObjectURL(file)});
       }
       listingImageAlbums.set(root,items);renderListingAlbum(root);input.value='';
@@ -8449,7 +8463,7 @@ async function submitNewListing(form, endpoint, kind) {
   const albumRoot = listingAlbumRoot(kind);
   const albumItems = albumRoot ? (listingImageAlbums.get(albumRoot) || []) : [];
   if (albumItems.length > 10) { toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។', 'error'); return; }
-  albumItems.forEach(item => data.append('images', item.file));
+  albumItems.slice(0, listingAlbumMax(albumRoot)).forEach(item => data.append('images', item.file));
   if (!String(data.get('location') || '').trim() || !String(data.get('district_code') || '').trim()) {
     toast('សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។', 'error');
     return;
