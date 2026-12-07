@@ -14276,3 +14276,5 @@ html body #savedDrawer .viewed-empty small{font-size:13px;line-height:1.6}
 /* account: no stats row (it pointed at things that now live elsewhere) */
 html body #view-profile #accountStats{display:none!important}
 html body #view-profile .acc-nav-item[hidden]{display:none!important}
+/* PC has «ផ្ទាំងគ្រប់គ្រងហាង» in the avatar menu; this account-menu copy is for phones only */
+@media (min-width:761px){html body #view-profile .acc-nav-item[data-shop-only]{display:none!important}}
