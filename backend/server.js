@@ -12,6 +12,7 @@ import { registerSupportChat } from './support-chat.js';
 import { registerSellerChat } from './seller-chat.js';
 import { registerShoppingAssistant } from './shopping-assistant.js';
 import { registerMyPostsRoutes } from './my-posts.js';
+import { registerOrderBotRoutes } from './order-bot.js';
 import { randomUUID, randomBytes, randomInt, createHash, createHmac, timingSafeEqual, createCipheriv, createDecipheriv } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -2063,6 +2064,7 @@ const listingText = (value, max = 5000) => clean(value, max);
 const listingObject = value => { if (value && typeof value === 'object' && !Array.isArray(value)) return value; if (typeof value === 'string') { try { const parsed = JSON.parse(value); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}; } catch {} } return {}; };
 const listingArray = value => { if (Array.isArray(value)) return value; if (typeof value === 'string') { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch {} } return []; };
 registerMyPostsRoutes(app, { supabase, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError });
+const orderBot = registerOrderBotRoutes(app, { supabase, authenticate });
 app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{name:'image',maxCount:1}]), async (req, res) => {
   if (!db(res)) return;
   const body=req.body||{};
@@ -3997,6 +3999,7 @@ app.post('/api/products/:id/offers', authenticate, async (req, res) => {
   }).select().single();
   if (error) return fail(res, 400, 'Could not submit offer');
   res.status(201).json({ data });
+  void orderBot.notifyOffer(data);
 });
 app.patch('/api/offers/:id', authenticate, async (req, res) => {
   const status = clean(req.body.status, 20);
@@ -4053,6 +4056,7 @@ app.post('/api/orders', authenticate, async (req, res) => {
   }
   const { data: order } = await supabase.from('orders').select('*,order_items(*,products(title))').eq('id', orderId).single();
   res.status(201).json({ data: order });
+  void orderBot.notifyOrderPlaced(orderId);
 });
 app.get('/api/orders', authenticate, async (req, res) => {
   const { data, error } = await supabase.from('orders')
@@ -4088,6 +4092,7 @@ app.patch('/api/vendor/orders/:orderId', authenticate, async (req, res) => {
   });
   if (fulfillmentError) return fail(res, 400, fulfillmentError.message || 'Could not update fulfilment');
   res.json({ success: true, fulfillment_status: status, order_status: aggregate });
+  void orderBot.notifyOrderStatus(req.params.orderId, status);
 });
 
 // Admin operations.

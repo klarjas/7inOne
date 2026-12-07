@@ -1696,6 +1696,30 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "តើអ្នកចង់បោះបង់ការបញ្ជាទិញនេះមែនទេ?": { en: "Cancel this order?", 'zh-CN': "确定取消此订单吗？" },
   "មិនមានការបញ្ជាទិញក្នុងបញ្ជីនេះទេ": { en: "No orders in this list", 'zh-CN': "此列表中没有订单" },
   "សាកប្តូរតម្រង ឬរយៈពេល": { en: "Try another filter or period", 'zh-CN': "请尝试其他筛选或期间" },
+  "ភ្ជាប់តាំងពី": { en: "Linked since", 'zh-CN': "关联于" },
+  "បានភ្ជាប់": { en: "Connected", 'zh-CN': "已连接" },
+  "ជូនដំណឹងតាម Telegram": { en: "Telegram notifications", 'zh-CN': "Telegram 通知" },
+  "ការបញ្ជាទិញរបស់ខ្ញុំ": { en: "My orders", 'zh-CN': "我的订单" },
+  "បញ្ជាក់ការបញ្ជាទិញ · ទទួលយក · កំពុងដឹក · បានបញ្ចប់": { en: "Confirmation · accepted · shipping · completed", 'zh-CN': "下单确认 · 已接受 · 配送中 · 已完成" },
+  "ការបញ្ជាទិញថ្មីក្នុងហាងខ្ញុំ": { en: "New orders in my shop", 'zh-CN': "我店铺的新订单" },
+  "មានប៊ូតុង «ទទួលយក» ក្នុង Telegram ភ្លាម": { en: "With an «Accept» button right in Telegram", 'zh-CN': "在 Telegram 中直接「接受」" },
+  "សំណើតថ្លៃថ្មី": { en: "New price offers", 'zh-CN': "新的议价" },
+  "ពេលអ្នកទិញស្នើតថ្លៃ": { en: "When a buyer makes an offer", 'zh-CN': "买家议价时" },
+  "បើក Bot ក្នុង Telegram": { en: "Open the bot in Telegram", 'zh-CN': "在 Telegram 中打开机器人" },
+  "ផ្តាច់": { en: "Disconnect", 'zh-CN': "断开" },
+  "តាមដានការបញ្ជាទិញតាម Telegram": { en: "Track orders on Telegram", 'zh-CN': "在 Telegram 跟踪订单" },
+  "ទទួលដំណឹងភ្លាមៗ គ្រប់ពេលការបញ្ជាទិញប្តូរស្ថានភាព": { en: "Get an instant message whenever an order changes", 'zh-CN': "订单状态变化时立即通知" },
+  "ភ្ជាប់ Telegram": { en: "Connect Telegram", 'zh-CN': "连接 Telegram" },
+  "ចុច → បើក Telegram → ចុច Start → រួចរាល់": { en: "Tap → Telegram opens → tap Start → done", 'zh-CN': "点击 → 打开 Telegram → 点 Start → 完成" },
+  "សូមចុច Start ក្នុង Telegram ដើម្បីបញ្ចប់ការភ្ជាប់។": { en: "Tap Start in Telegram to finish connecting.", 'zh-CN': "请在 Telegram 中点 Start 完成连接。" },
+  "បានភ្ជាប់ Telegram រួចរាល់": { en: "Telegram connected", 'zh-CN': "Telegram 已连接" },
+  "ផ្តាច់ Telegram": { en: "Disconnect Telegram", 'zh-CN': "断开 Telegram" },
+  "អ្នកនឹងលែងទទួលដំណឹងការបញ្ជាទិញតាម Telegram។ បន្តដែរឬទេ?": { en: "You will stop getting order messages on Telegram. Continue?", 'zh-CN': "您将不再在 Telegram 收到订单消息。继续吗？" },
+  "បានផ្តាច់ Telegram": { en: "Telegram disconnected", 'zh-CN': "已断开 Telegram" },
+  "មិនអាចផ្តាច់បានទេ": { en: "Could not disconnect", 'zh-CN': "无法断开" },
+  "មិនអាចរក្សាទុកបានទេ": { en: "Could not save", 'zh-CN': "无法保存" },
+  "Bot តាមដានការបញ្ជាទិញមិនទាន់កំណត់នៅ Render ទេ។": { en: "The order bot is not set up yet.", 'zh-CN': "订单机器人尚未配置。" },
+  "សូមដំណើរការ SQL migration សម្រាប់ Bot ការបញ្ជាទិញជាមុនសិន។": { en: "Please run the order bot SQL migration first.", 'zh-CN': "请先运行订单机器人的 SQL 迁移。" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -1745,6 +1769,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^ភ្ជាប់តាំងពី (.+)$/, (m, l) => (l === 'en' ? 'Linked since ' : '关联于 ') + m[1]],
   [/^\+(\d+) មុខទៀត$/, (m, l) => l === 'en' ? '+' + m[1] + ' more' : '另 ' + m[1] + ' 件'],
   [/^ថ្ងៃនេះ (\d\d:\d\d)$/, (m, l) => (l === 'en' ? 'Today ' : '今天 ') + m[1]],
   [/^ម្សិលមិញ (\d\d:\d\d)$/, (m, l) => (l === 'en' ? 'Yesterday ' : '昨天 ') + m[1]],
@@ -7317,6 +7342,7 @@ async function renderAccountOverview() {
   $('profileActivityCount').textContent = '';
   $('profileTabContent').innerHTML = `
     <div class="acc-overview">
+      <div class="acc-block acc-tg" id="accOrderBot" hidden></div>
       <div class="acc-block">
         <div class="acc-block-head"><h4>ការបញ្ជាទិញថ្មីៗ</h4>${orders?.length ? '<button type="button" class="acc-link" data-profile-jump="history">មើលទាំងអស់ ' + ic('arrow', 13) + '</button>' : ''}</div>
         ${orders == null ? '<p class="acc-empty">មិនអាចផ្ទុកការបញ្ជាទិញបានទេ។</p>'
@@ -7329,6 +7355,60 @@ async function renderAccountOverview() {
       </div>
     </div>`;
 }
+
+// «តាមដានការបញ្ជាទិញតាម Telegram»: the separate Order Bot (not the upload/login bot).
+const TG_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 3-20 8 7 2 2 7 4-5 5 4z"/></svg>';
+async function renderOrderBotCard() {
+  const box = $('accOrderBot');
+  if (!box) return;
+  let info;
+  try { info = (await api('/api/me/order-bot')).data; } catch { box.hidden = true; return; }
+  if (!info?.configured) { box.hidden = true; return; }
+  state.orderBot = info;
+  const link = info.linked;
+  const seller = isSellerAccount();
+  const toggle = (key, label, hint) => `<label class="acc-tg-row"><span><b>${esc(label)}</b><small>${esc(hint)}</small></span><input type="checkbox" class="acc-switch" data-order-bot-flag="${key}" ${link?.[key] ? 'checked' : ''}></label>`;
+  box.innerHTML = link ? `
+    <div class="acc-tg-head"><span class="acc-tg-icon">${TG_ICON}</span><span class="acc-tg-copy"><b>Telegram</b><small>${link.telegram_username ? '@' + esc(link.telegram_username) + ' · ' : ''}ភ្ជាប់តាំងពី ${esc(fmtDate(link.linked_at))}</small></span><span class="acc-tg-ok">${ic('check', 14)} បានភ្ជាប់</span></div>
+    <p class="acc-tg-label">ជូនដំណឹងតាម Telegram</p>
+    ${toggle('notify_buyer', 'ការបញ្ជាទិញរបស់ខ្ញុំ', 'បញ្ជាក់ការបញ្ជាទិញ · ទទួលយក · កំពុងដឹក · បានបញ្ចប់')}
+    ${seller ? toggle('notify_seller', 'ការបញ្ជាទិញថ្មីក្នុងហាងខ្ញុំ', 'មានប៊ូតុង «ទទួលយក» ក្នុង Telegram ភ្លាម') : ''}
+    ${seller ? toggle('notify_offers', 'សំណើតថ្លៃថ្មី', 'ពេលអ្នកទិញស្នើតថ្លៃ') : ''}
+    <div class="acc-tg-actions"><a class="acc-tg-btn" href="https://t.me/${esc(info.bot_username)}" target="_blank" rel="noopener">${TG_ICON}<span>បើក Bot ក្នុង Telegram</span></a><button type="button" class="acc-tg-unlink" data-order-bot-unlink>ផ្តាច់</button></div>`
+  : `
+    <div class="acc-tg-head"><span class="acc-tg-icon">${TG_ICON}</span><span class="acc-tg-copy"><b>តាមដានការបញ្ជាទិញតាម Telegram</b><small>ទទួលដំណឹងភ្លាមៗ គ្រប់ពេលការបញ្ជាទិញប្តូរស្ថានភាព</small></span></div>
+    <div class="acc-tg-actions"><button type="button" class="acc-tg-btn" data-order-bot-connect>${TG_ICON}<span>ភ្ជាប់ Telegram</span></button></div>
+    <p class="acc-tg-hint">ចុច → បើក Telegram → ចុច Start → រួចរាល់</p>`;
+  box.hidden = false;
+}
+async function connectOrderBot() {
+  const win = window.open('about:blank', '_blank');  // open now (inside the tap) so it is not blocked
+  try {
+    const { data } = await api('/api/me/order-bot/connect', { method: 'POST', body: '{}' });
+    if (win) win.location.href = data.url; else location.href = data.url;
+    toast('សូមចុច Start ក្នុង Telegram ដើម្បីបញ្ចប់ការភ្ជាប់។');
+    clearInterval(state.orderBotPoll);
+    let tries = 0;
+    state.orderBotPoll = setInterval(async () => {
+      if (++tries > 60 || !$('accOrderBot')) { clearInterval(state.orderBotPoll); return; }
+      const linked = (await api('/api/me/order-bot').catch(() => null))?.data?.linked;
+      if (linked) { clearInterval(state.orderBotPoll); toast('បានភ្ជាប់ Telegram រួចរាល់'); void renderOrderBotCard(); }
+    }, 3000);
+  } catch (error) { win?.close(); toast(error.message || 'មិនអាចភ្ជាប់ Telegram បានទេ។', 'error'); }
+}
+document.addEventListener('click', async event => {
+  if (event.target.closest('#accOrderBot [data-order-bot-connect]')) { void connectOrderBot(); return; }
+  if (event.target.closest('#accOrderBot [data-order-bot-unlink]')) {
+    if (!(await appDialog({ mode: 'confirm', title: 'ផ្តាច់ Telegram', message: 'អ្នកនឹងលែងទទួលដំណឹងការបញ្ជាទិញតាម Telegram។ បន្តដែរឬទេ?', confirmLabel: 'ផ្តាច់' }))) return;
+    try { await api('/api/me/order-bot', { method: 'DELETE' }); toast('បានផ្តាច់ Telegram'); void renderOrderBotCard(); } catch (error) { toast(error.message || 'មិនអាចផ្តាច់បានទេ', 'error'); }
+  }
+});
+document.addEventListener('change', async event => {
+  const flag = event.target.closest('#accOrderBot [data-order-bot-flag]');
+  if (!flag) return;
+  try { await api('/api/me/order-bot', { method: 'PATCH', body: JSON.stringify({ [flag.dataset.orderBotFlag]: flag.checked }) }); }
+  catch (error) { flag.checked = !flag.checked; toast(error.message || 'មិនអាចរក្សាទុកបានទេ', 'error'); }
+});
 
 function syncAccountSection(tab) {
   const view = $('view-profile');
@@ -7360,6 +7440,7 @@ async function renderProfileTab() {
   try {
     if (state.profileTab === 'overview') {
       await renderAccountOverview();
+      void renderOrderBotCard();
     } else if (state.profileTab === 'saved') {
       const saved = await loadAllSaved();
       $('profileActivityCount').textContent = `${saved.length} មុខ`;
