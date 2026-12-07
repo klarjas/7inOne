@@ -3166,16 +3166,22 @@ document.addEventListener('load', (event) => {
 document.addEventListener('error', (event) => {
   const image = event.target;
   if (!(image instanceof HTMLImageElement) || !image.matches('.cd-main, .cd-secondary')) return;
-  if (image.dataset.retryAttempted !== '1') {
-    image.dataset.retryAttempted = '1';
+  // The image server can be busy when a whole page of cards loads at once:
+  // try again 3 times (after 2s, 5s, 10s) before giving up, then show a picture icon.
+  const tries = Number(image.dataset.retryCount || 0);
+  if (tries < 3) {
+    image.dataset.retryCount = String(tries + 1);
     setTimeout(() => {
       if (!image.isConnected) return;
-      image.src = image.src + (image.src.includes('?') ? '&r=1' : '?r=1');
-    }, 1500);
+      const base = image.src.replace(/([?&])r=\d+(&|$)/, '$1').replace(/[?&]$/, '');
+      image.src = base + (base.includes('?') ? '&' : '?') + 'r=' + (tries + 1);
+    }, [2000, 5000, 10000][tries]);
     return;
   }
-  image.parentElement?.classList.add('is-failed', 'image-failed');
+  const wrap = image.parentElement;
+  wrap?.classList.add('is-failed', 'image-failed');
   image.style.display = 'none';
+  if (wrap && image.matches('.cd-main') && !wrap.querySelector('.cd-failed-icon')) wrap.insertAdjacentHTML('beforeend', '<span class="cd-failed-icon" aria-hidden="true">' + ic('image', 32) + '</span>');
 }, true);
 
 // Whole percent off when original_price is higher than the selling price (else 0).
