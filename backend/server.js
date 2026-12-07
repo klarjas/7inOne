@@ -605,27 +605,33 @@ const TELEGRAM_IMAGE_CACHE_MAX_ITEM_BYTES = 8 * 1024 * 1024;
 const telegramImageResponseCache = new Map();
 let telegramImageResponseCacheBytes = 0;
 
-function getCachedTelegramImage(fileId) {
-  const entry = telegramImageResponseCache.get(fileId);
+function telegramImageCacheKey(fileId, variant = 'source') {
+  return String(fileId) + ':' + variant;
+}
+
+function getCachedTelegramImage(fileId, variant = 'source') {
+  const cacheKey = telegramImageCacheKey(fileId, variant);
+  const entry = telegramImageResponseCache.get(cacheKey);
   if (!entry) return null;
   if (entry.expiresAt <= Date.now()) {
-    telegramImageResponseCache.delete(fileId);
+    telegramImageResponseCache.delete(cacheKey);
     telegramImageResponseCacheBytes -= entry.buffer.length;
     return null;
   }
   // Refresh insertion order for least-recently-used eviction.
-  telegramImageResponseCache.delete(fileId);
-  telegramImageResponseCache.set(fileId, entry);
+  telegramImageResponseCache.delete(cacheKey);
+  telegramImageResponseCache.set(cacheKey, entry);
   return entry;
 }
 
-function cacheTelegramImage(fileId, entry) {
+function cacheTelegramImage(fileId, entry, variant = 'source') {
   if (!entry?.buffer?.length || entry.buffer.length > TELEGRAM_IMAGE_CACHE_MAX_ITEM_BYTES) return;
-  const previous = telegramImageResponseCache.get(fileId);
+  const cacheKey = telegramImageCacheKey(fileId, variant);
+  const previous = telegramImageResponseCache.get(cacheKey);
   if (previous) telegramImageResponseCacheBytes -= previous.buffer.length;
-  telegramImageResponseCache.delete(fileId);
+  telegramImageResponseCache.delete(cacheKey);
   const cached = { ...entry, expiresAt: Date.now() + TELEGRAM_IMAGE_CACHE_TTL_MS };
-  telegramImageResponseCache.set(fileId, cached);
+  telegramImageResponseCache.set(cacheKey, cached);
   telegramImageResponseCacheBytes += cached.buffer.length;
   while (
     telegramImageResponseCache.size > TELEGRAM_IMAGE_CACHE_MAX_ENTRIES ||
@@ -734,43 +740,94 @@ function downloadTelegramFile(fileId) {
   return job;
 }
 
-async function streamTelegramFile(fileId, res, mimeType = 'application/octet-stream', disposition = 'inline', cacheControl = 'public, max-age=86400, stale-while-revalidate=604800') {
-  assertTelegramBotConfig();
-  const cachedImage = getCachedTelegramImage(fileId);
-  if (cachedImage) {
-    res.set('Content-Type', cachedImage.mimeType);
-    res.set('Content-Disposition', disposition);
-    res.set('X-Content-Type-Options', 'nosniff');
-    res.set('Cache-Control', cacheControl);
-    res.set('ETag', cachedImage.etag);
-    if (reqHeaderMatchesEtag(res.req?.headers?.['if-none-match'], cachedImage.etag)) return res.status(304).end();
-    res.set('Content-Length', String(cachedImage.buffer.length));
-    return res.send(cachedImage.buffer);
-  }
-  const { buffer, upstreamType: upstreamTypeRaw } = await downloadTelegramFile(fileId);
-  // Telegram's file download response may omit or generalize Content-Type.
-  // Detect supported image formats from their actual bytes so browsers can
-  // safely render uploads even when the upstream header is generic.
-  const sniffedImageType = detectSupportedImageMimeType(buffer);
-  const upstreamType = upstreamTypeRaw;
-  const detectedType = sniffedImageType
-    || (mimeType !== 'application/octet-stream' ? mimeType : (upstreamType || mimeType));
-  if (sniffedImageType && upstreamType && upstreamType !== sniffedImageType && upstreamType !== 'application/octet-stream') {
-    console.warn('Telegram media Content-Type corrected from file signature:', { upstreamType, detectedType: sniffedImageType });
-  }
-  const etag = '"' + createHash('sha256').update(buffer).digest('base64url') + '"';
-  if (sniffedImageType) cacheTelegramImage(fileId, { buffer, mimeType: detectedType, etag });
+function requestAcceptsAvif(req) {
+  return String(req?.headers?.accept || '').split(',').some(part => {
+    const [mediaType, ...parameters] = part.trim().toLowerCase().split(';');
+    if (mediaType !== 'image/avif') return false;
+    const quality = parameters.find(parameter => parameter.trim().startsWith('q='));
+    return !quality || Number(quality.trim().slice(2)) > 0;
+  });
+}
 
-  res.set('Content-Type', detectedType);
+function sendTelegramImage(entry, res, disposition, cacheControl) {
+  res.set('Content-Type', entry.mimeType);
   res.set('Content-Disposition', disposition);
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Cache-Control', cacheControl);
-  res.set('ETag', etag);
-  if (reqHeaderMatchesEtag(res.req?.headers?.['if-none-match'], etag)) {
-    return res.status(304).end();
+  res.set('ETag', entry.etag);
+  if (reqHeaderMatchesEtag(res.req?.headers?.['if-none-match'], entry.etag)) return res.status(304).end();
+  res.set('Content-Length', String(entry.buffer.length));
+  return res.send(entry.buffer);
+}
+
+const telegramAvifInflight = new Map();
+async function getTelegramAvifVariant(fileId, sourceEntry) {
+  const cached = getCachedTelegramImage(fileId, 'avif');
+  if (cached) return cached;
+  const pending = telegramAvifInflight.get(fileId);
+  if (pending) return pending;
+
+  const job = (async () => {
+    try {
+      const avifBuffer = await sharp(sourceEntry.buffer, { failOn: 'error' })
+        .avif({ quality: 60, effort: 4 })
+        .toBuffer();
+      // Require a meaningful size reduction so a tiny byte saving does not justify lossy conversion.
+      const useAvif = avifBuffer.length > 0 && avifBuffer.length <= sourceEntry.buffer.length * 0.95;
+      const buffer = useAvif ? avifBuffer : sourceEntry.buffer;
+      const entry = {
+        buffer,
+        mimeType: useAvif ? 'image/avif' : sourceEntry.mimeType,
+        etag: '"' + createHash('sha256').update(buffer).digest('base64url') + '"'
+      };
+      cacheTelegramImage(fileId, entry, 'avif');
+      return entry;
+    } catch (error) {
+      console.warn('AVIF image conversion failed; serving the original image format:', clean(error.message, 180));
+      cacheTelegramImage(fileId, sourceEntry, 'avif');
+      return sourceEntry;
+    }
+  })().finally(() => telegramAvifInflight.delete(fileId));
+  telegramAvifInflight.set(fileId, job);
+  return job;
+}
+
+async function streamTelegramFile(fileId, res, mimeType = 'application/octet-stream', disposition = 'inline', cacheControl = 'public, max-age=86400, stale-while-revalidate=604800') {
+  assertTelegramBotConfig();
+  res.vary('Accept');
+  const wantsAvif = Boolean(sharp.format?.avif?.output?.buffer && requestAcceptsAvif(res.req));
+  if (wantsAvif) {
+    const cachedAvif = getCachedTelegramImage(fileId, 'avif');
+    if (cachedAvif) return sendTelegramImage(cachedAvif, res, disposition, cacheControl);
+  } else {
+    const cachedSource = getCachedTelegramImage(fileId, 'source');
+    if (cachedSource) return sendTelegramImage(cachedSource, res, disposition, cacheControl);
   }
-  res.set('Content-Length', String(buffer.length));
-  return res.send(buffer);
+
+  let sourceEntry = getCachedTelegramImage(fileId, 'source');
+  if (!sourceEntry) {
+    const { buffer, upstreamType: upstreamTypeRaw } = await downloadTelegramFile(fileId);
+    // Telegram's file download response may omit or generalize Content-Type.
+    // Detect supported image formats from their actual bytes so browsers can
+    // safely render uploads even when the upstream header is generic.
+    const sniffedImageType = detectSupportedImageMimeType(buffer);
+    const upstreamType = upstreamTypeRaw;
+    const detectedType = sniffedImageType
+      || (mimeType !== 'application/octet-stream' ? mimeType : (upstreamType || mimeType));
+    if (sniffedImageType && upstreamType && upstreamType !== sniffedImageType && upstreamType !== 'application/octet-stream') {
+      console.warn('Telegram media Content-Type corrected from file signature:', { upstreamType, detectedType: sniffedImageType });
+    }
+    const etag = '"' + createHash('sha256').update(buffer).digest('base64url') + '"';
+    sourceEntry = { buffer, mimeType: detectedType, etag };
+    if (sniffedImageType) cacheTelegramImage(fileId, sourceEntry, 'source');
+    else return sendTelegramImage(sourceEntry, res, disposition, cacheControl);
+  }
+
+  if (wantsAvif && sourceEntry.mimeType.startsWith('image/')) {
+    const avifEntry = await getTelegramAvifVariant(fileId, sourceEntry);
+    return sendTelegramImage(avifEntry, res, disposition, cacheControl);
+  }
+  return sendTelegramImage(sourceEntry, res, disposition, cacheControl);
 }
 
 function reqHeaderMatchesEtag(header, etag) {
