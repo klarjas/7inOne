@@ -1344,6 +1344,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "តំណ": { en: "Link", 'zh-CN': "链接" },
+  "បានចម្លងតំណ · បិទភ្ជាប់ក្នុង WeChat": { en: "Link copied · paste it in WeChat", 'zh-CN': "链接已复制 · 请粘贴到微信" },
+  "ចម្លងតំណ": { en: "Copy link", 'zh-CN': "复制链接" },
   "ហៅ": { en: "Call", 'zh-CN': "致电" },
   "ចុចអានមុនទិញ": { en: "Tap to read before buying", 'zh-CN': "购买前请阅读" },
   "ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ": { en: "Safety tips for buyers", 'zh-CN': "买家安全提示" },
@@ -4905,6 +4908,7 @@ function prefetchProductDetail(id) {
     if (node) hoverTimer = setTimeout(() => prefetchProductDetail(idOf(node)), 120);
   }, { passive: true });
 }
+const productDetailMemory = new Map();
 async function openProduct(id, options = {}) {
   if (document.body.classList.contains('product-transition-lock')) return false;
   state.reviewFilter = 'all';
@@ -4921,10 +4925,20 @@ async function openProduct(id, options = {}) {
   if (!context) { clearProductDetailTransition(); return false; }
   const { detailKey, isCurrent } = context;
 
-  // Product detail always waits for its authoritative product and seller data.
+  // Product detail waits for its authoritative product and seller data the first time.
+  // A product opened before is shown at once from memory (no placeholder, so its photos don't
+  // blink), then refreshed quietly.
   const shellReady = await showDetailPageShell(context);
   if (!shellReady || !isCurrent()) { clearProductDetailTransition(); return false; }
   persistDetailPageRoute(context);
+  const remembered = productDetailMemory.get(productId);
+  if (remembered) {
+    state.currentProduct = { ...remembered.product };
+    state.currentVendor = { ...remembered.vendor };
+    state.currentVariantId = remembered.product.variants?.[0]?.id || null;
+    state.detailHydratedKey = detailKey;
+    renderProductDetail();
+  }
 
   try {
     // Speed: fetch the product and (when the card already names the seller) the seller's ratings at the
@@ -4962,7 +4976,10 @@ async function openProduct(id, options = {}) {
     state.detailHydratedKey = detailKey;
 
     if (!isCurrent()) return false;
-    renderProductDetail();
+    const unchanged = remembered && JSON.stringify(remembered.product) === JSON.stringify(merged) && JSON.stringify(remembered.vendor) === JSON.stringify(state.currentVendor);
+    productDetailMemory.set(productId, { product: merged, vendor: state.currentVendor });
+    while (productDetailMemory.size > 40) productDetailMemory.delete(productDetailMemory.keys().next().value);
+    if (!unchanged) renderProductDetail();
     // When the order history arrives and makes this buyer able to review the seller, show the form.
     ordersLoad?.then(() => {
       if (!isCurrent() || state.detailHydratedKey !== detailKey) return;
@@ -5120,6 +5137,61 @@ function setImageGalleryBlur(target, url) {
   target.style.setProperty('--gallery-bg', 'url("' + String(url).replace(/["\\]/g, '\\$&') + '")');
 }
 
+// Share sheet: Facebook, Telegram, WhatsApp, WeChat, Messenger-free "more" (phone share) and copy link.
+const SHARE_GLYPHS = {
+  facebook: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1Z"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M20.7 4.3 3.4 11c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.6.1.8.7.8.5 0 .7-.2 1-.5l2.1-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-13.6c.3-1.2-.4-1.7-1.4-1.3ZM8.6 13.6l9.5-6c.5-.3.9-.1.5.2l-8.1 7.3-.3 3.4-1.6-4.9Z"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.5 21.5l4.9-1.3A9.4 9.4 0 1 0 12 2.5Zm0 17.1c-1.4 0-2.8-.4-4-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A7.7 7.7 0 1 1 12 19.6Zm4.3-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.3 6.3 0 0 1-3.1-2.7c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3 1 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.4Z"/></svg>',
+  wechat: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M9 4C5.1 4 2 6.6 2 9.8c0 1.8 1 3.4 2.6 4.5l-.6 2 2.3-1.2c.8.2 1.7.4 2.7.4h.4a5.6 5.6 0 0 1-.2-1.5c0-3.2 3-5.7 6.7-5.7h.4C15.7 5.7 12.6 4 9 4Zm-2.4 4.4a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8Zm4.8 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8ZM22 14c0-2.7-2.6-4.8-5.9-4.8s-5.9 2.1-5.9 4.8 2.6 4.8 5.9 4.8c.7 0 1.4-.1 2-.3l1.9 1-.5-1.7c1.5-.9 2.5-2.3 2.5-3.8Zm-7.8-.8a.7.7 0 1 1 0-1.5.7.7 0 0 1 0 1.5Zm3.8 0a.7.7 0 1 1 0-1.5.7.7 0 0 1 0 1.5Z"/></svg>'
+};
+function openShareSheet({ url, title }) {
+  document.getElementById('shareSheet')?.remove();
+  const text = String(title || '');
+  const enc = encodeURIComponent;
+  const targets = [
+    ['facebook', 'Facebook', '#1877F2', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)],
+    ['telegram', 'Telegram', '#229ED9', 'https://t.me/share/url?url=' + enc(url) + '&text=' + enc(text)],
+    ['whatsapp', 'WhatsApp', '#25D366', 'https://wa.me/?text=' + enc(text ? text + ' ' + url : url)],
+    ['wechat', 'WeChat', '#07C160', '']
+  ];
+  const sheet = document.createElement('div');
+  sheet.id = 'shareSheet';
+  sheet.className = 'share-sheet';
+  sheet.innerHTML = `<div class="share-sheet-backdrop" data-share-close></div>
+    <div class="share-sheet-panel" role="dialog" aria-modal="true" aria-label="ចែករំលែក">
+      <div class="share-sheet-head"><b>ចែករំលែក</b><button type="button" class="share-sheet-x" data-share-close aria-label="បិទ">${ic('x', 18)}</button></div>
+      <div class="share-sheet-grid">
+        ${targets.map(([key, label, color, href]) => `<button type="button" class="share-sheet-item" data-share-to="${key}" data-href="${esc(href)}"><span class="share-sheet-icon" style="background:${color}">${SHARE_GLYPHS[key]}</span><span>${label}</span></button>`).join('')}
+        ${navigator.share ? `<button type="button" class="share-sheet-item" data-share-to="more"><span class="share-sheet-icon is-plain">${ic('share', 22)}</span><span>ផ្សេងទៀត</span></button>` : ''}
+      </div>
+      <div class="share-sheet-link"><input type="text" readonly value="${esc(url)}" aria-label="តំណ"><button type="button" data-share-to="copy">${ic('clipboard', 16)} ចម្លងតំណ</button></div>
+    </div>`;
+  const close = () => { sheet.classList.remove('open'); setTimeout(() => sheet.remove(), 200); document.removeEventListener('keydown', onKey); };
+  const onKey = event => { if (event.key === 'Escape') close(); };
+  const copy = async message => {
+    try { await navigator.clipboard.writeText(url); toast(message || 'បានចម្លង តំណ រួចរាល់!'); }
+    catch { const input = sheet.querySelector('.share-sheet-link input'); input.select(); document.execCommand?.('copy'); toast(message || 'បានចម្លង តំណ រួចរាល់!'); }
+  };
+  sheet.addEventListener('click', async event => {
+    if (event.target.closest('[data-share-close]')) { close(); return; }
+    const button = event.target.closest('[data-share-to]');
+    if (!button) return;
+    const to = button.dataset.shareTo;
+    if (to === 'copy') { await copy(); return; }
+    if (to === 'more') { try { await navigator.share({ title: text, url }); close(); } catch {} return; }
+    // WeChat has no web share link: copy the link (or use the phone's share menu) and open WeChat.
+    if (to === 'wechat') {
+      if (navigator.share && window.matchMedia('(max-width: 860px)').matches) { try { await navigator.share({ title: text, url }); close(); return; } catch {} }
+      await copy('បានចម្លងតំណ · បិទភ្ជាប់ក្នុង WeChat');
+      return;
+    }
+    window.open(button.dataset.href, '_blank', 'noopener,noreferrer');
+    close();
+  });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(sheet);
+  requestAnimationFrame(() => sheet.classList.add('open'));
+}
 function bindListingDetailActions(root, item) {
   // Shared job and real-estate galleries should open the same full-screen photo viewer as job albums.
   const listingMainImage = item.listing_type !== 'product'
@@ -5147,8 +5219,7 @@ function bindListingDetailActions(root, item) {
     }
     if (action === 'share') {
       const route = item.listing_type === 'product' ? '#product/' + encodeURIComponent(item.id) : '#product/' + encodeURIComponent(item.listing_type) + '/' + encodeURIComponent(item.id);
-      try { await navigator.clipboard.writeText(location.origin + location.pathname + route); toast('បានចម្លង តំណ រួចរាល់!'); }
-      catch { toast('មិនអាចចម្លង តំណ បានទេ។','error'); }
+      openShareSheet({ url: location.origin + location.pathname + route, title: item.title || '7inOne' });
       return;
     }
     if (!requireLogin()) return;
@@ -5211,6 +5282,15 @@ function listingContactHtml(item) {
 }
 // Real estate detail: same layout as the product detail page (gallery left; title, price,
 // actions, poster, facts, description and location right; similar listings below).
+function propertyGallery(item) {
+  return (Array.isArray(item.image_urls) && item.image_urls.length ? item.image_urls : (item.image_url ? [item.image_url] : [])).filter(Boolean);
+}
+// Bottom bar for listings: call (when there is a phone) + chat, or a main button.
+function k24ContactBar(item, mainLabel, mainAttrs = 'data-listing-chat') {
+  const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
+  const phone = String(specs.contact_phone || item.contact_phone || '').trim();
+  return (phone ? `<a class="k24-bar-call" href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">${ic('phone', 18)} ហៅ</a>` : '') + `<button type="button" class="k24-bar-chat" ${mainAttrs}>${mainLabel === 'ឆាត' ? ic('chat', 18) + ' ' : ''}${esc(mainLabel)}</button>`;
+}
 function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
   const typeKey = item.real_estate_type || item.property_type || item.category || '';
   const typeLabel = MARKETPLACE_TAXONOMY.property?.types?.[typeKey] || 'អចលនទ្រព្យ';
@@ -5221,7 +5301,21 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
   const similar = [...pool.filter(row => (row.real_estate_type || row.category) === typeKey), ...pool.filter(row => (row.real_estate_type || row.category) !== typeKey)].slice(0, 6);
   return `
     <div class="product-detail-page property-detail-page">
-      <button type="button" class="m-detail-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
+      ${k24DetailHtml({
+        saveItem: item,
+        images: propertyGallery(item),
+        placeholderIcon: 'home',
+        title: item.title || typeLabel,
+        meta: [cardLocation(item.location), item.created_at ? timeAgoKm(item.created_at) : ''].filter(Boolean).join(' · '),
+        subMeta: typeLabel,
+        priceHtml: `<b>${esc(price)}</b>`,
+        stickyPrice: price,
+        lines: [['ID', esc(String(item.id || '').slice(0, 8).toUpperCase())], ['ប្រភេទ', `<span class="k24-link">${esc(typeLabel)}</span>`], ...rows.map(([key, value]) => [esc(key), esc(value)])],
+        descHtml: jobDescriptionHtml(item.description || item.short_description),
+        locationHtml: renderProductDetailLocation(item),
+        sellerHtml: k24PosterHtml(item),
+        barHtml: k24ContactBar(item, 'ឆាត')
+      })}
       <section class="product-hero-grid">
         <div class="product-detail-gallery marketplace-listing-detail-media">${imageHtml}${listingVideoButton(item)}</div>
         <div class="product-detail-info">
@@ -5326,17 +5420,24 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const similarHtml = !similar.length && state.similarLoadingType === 'job' ? similarSkeletonHtml('job') : similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
-      <button type="button" class="m-detail-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
-      <section class="job-m-hero${gallery.length ? ' has-photo' : ''}">
-        ${gallery.length ? `<button type="button" class="job-m-photo" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" decoding="async"></button>` : ''}
-        <div class="job-m-copy">
-          <h1>${esc(item.title || 'ការងារ')}</h1>
-          <p class="job-m-meta">${esc([cardLocation(item.location) || item.location, item.created_at ? timeAgoKm(item.created_at) : ''].filter(Boolean).join(' · '))}</p>
-          ${[JOB_EMPLOYMENT_LABELS[item.employment_type] || '', jobExperienceLabel(item)].filter(Boolean).length ? `<p class="job-m-company">${esc([JOB_EMPLOYMENT_LABELS[item.employment_type] || '', jobExperienceLabel(item)].filter(Boolean).join(' · '))}</p>` : ''}
-          <b class="job-m-salary">${esc(price)}</b>
-        </div>
-      </section>
+      ${k24DetailHtml({
+        saveItem: item,
+        images: gallery,
+        placeholderIcon: 'briefcase',
+        title: item.title || 'ការងារ',
+        meta: [cardLocation(item.location), item.created_at ? timeAgoKm(item.created_at) : ''].filter(Boolean).join(' · '),
+        subMeta: [JOB_EMPLOYMENT_LABELS[item.employment_type] || '', jobExperienceLabel(item)].filter(Boolean).join(' · '),
+        priceHtml: `<b>${esc(price)}</b>`,
+        stickyPrice: price,
+        descTitle: 'ការពិពណ៌នាការងារ',
+        lines: overview.map(([key, value]) => [esc(key), `<b>${esc(value)}</b>`]),
+        descHtml: `${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><ul>${skills.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul>${benefits.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}`,
+        locationHtml: `<section class="k24-job-contact">${jobContactListHtml(item, embedUrl ? mapUrl : '')}</section>`,
+        sellerHtml: k24PosterHtml(item),
+        extraHtml: similarHtml ? `<div class="k24-extra">${similarHtml}</div>` : '',
+        barHtml: `<button type="button" class="k24-bar-call" data-listing-chat>${ic('chat', 18)} ឆាត</button><button type="button" class="k24-bar-chat" data-listing-chat>ដាក់ពាក្យឥឡូវនេះ</button>`
+      })}
       <div class="job-body job-layout-a">
         <div class="job-main">
           <section class="job-card job-main-card">
@@ -5368,12 +5469,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
             ${jobContactListHtml(item, embedUrl ? mapUrl : '')}
           </section>
           ${galleryHtml}
-            <div class="job-m-bar" aria-label="សកម្មភាពការងារ">
-            <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-m-save ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 20)}</button>
-            <button type="button" class="job-m-chat" data-listing-chat aria-label="ឆាត">${ic('chat', 20)}</button>
-            <button type="button" class="job-m-apply" data-listing-chat>ដាក់ពាក្យឥឡូវនេះ</button>
-          </div>
-          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
+            <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </div></aside>
       </div>
     </div>`;
@@ -5449,7 +5545,7 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
       </div>
     </div>`, options);
   bindListingDetailActions(root, item);
-  root.querySelectorAll('[data-k24-back]').forEach(btn => btn.addEventListener('click', () => { if (history.length > 1) history.back(); else void showView('home'); }));
+  bindK24Detail(root, gallery);
   // Similar job/property cards live inside #productDetail, outside #productGrid.
   // Keep one delegated handler here so both listing types can open their detail page.
   if (root.dataset.similarListingClickReady !== 'true') {
@@ -5632,6 +5728,79 @@ function initProductImageSaveContextMenu() {
   window.addEventListener('resize', closeMenu);
 }
 
+// ===== Phone detail page (Khmer24-style), shared by products, property and jobs =====
+// Photo edge to edge with back / report / save / home / share on it, 3 small photos (+N),
+// title · place/time · price, buyer tips, one description list, location, poster, extra
+// content (e.g. similar jobs) and a bottom bar. Shown only ≤640px.
+function k24DetailHtml(o) {
+  const images = (o.images || []).filter(Boolean);
+  const thumbs = images.slice(1, 4);
+  const more = images.length - 4;
+  // ♡ is already in the bottom bar, so the top row has ⌂ (back to home) in its place.
+  const icons = `<button type="button" data-detail-action="report" aria-label="រាយការណ៍">${ic('flag', 20)}</button><button type="button" data-k24-home aria-label="ទំព័រដើម">${ic('home', 20)}</button><button type="button" data-detail-action="share" aria-label="ចែករំលែក">${ic('share', 20)}</button>`;
+  const saved = isItemSaved(o.saveItem.listing_type, o.saveItem.id);
+  return `<div class="k24-detail${images.length ? '' : ' no-photo'}">
+      <div class="k24-sticky" aria-hidden="true">
+        <button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
+        ${images[0] ? `<img src="${esc(images[0])}" alt="">` : ''}
+        <div class="k24-sticky-copy"><b>${esc(o.title)}</b><span>${esc(o.stickyPrice || '')}</span></div>
+        <div class="k24-icons">${icons}</div>
+      </div>
+      <div class="k24-gallery">
+        <div class="k24-overlay"><button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button><div class="k24-icons">${icons}</div></div>
+        <button type="button" class="k24-main" data-k24-photo="0" aria-label="ពង្រីករូបភាព">${images[0] ? `<img src="${esc(images[0])}" alt="${esc(o.title)}">` : ic(o.placeholderIcon || 'image', 48)}</button>
+        ${thumbs.length ? `<div class="k24-thumbs">${thumbs.map((url, k) => `<button type="button" data-k24-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === thumbs.length - 1 && more > 0 ? `<span>+${more}</span>` : ''}</button>`).join('')}</div>` : ''}
+      </div>
+      <section class="k24-head">
+        <h1>${esc(o.title)}</h1>
+        ${o.meta ? `<p class="k24-meta">${esc(o.meta)}</p>` : ''}
+        ${o.subMeta ? `<p class="k24-meta">${esc(o.subMeta)}</p>` : ''}
+        <p class="k24-price">${o.priceHtml || ''}</p>
+      </section>
+      <details class="k24-safety">
+        <summary><span class="k24-safety-icon"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M12 9v5M12 17.4v.1"/></svg></span><span class="k24-safety-text"><b>ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ</b><small>${buyerSafetyTips().length} ការណែនាំ · ចុចអានមុនទិញ</small></span>${ic('chevronDown', 18)}</summary>
+        <ul>${buyerSafetyTips().map(tip => `<li>${ic('checkcircle', 15)}<span>${esc(tip)}</span></li>`).join('')}</ul>
+      </details>
+      <section class="k24-desc">
+        <h2>${esc(o.descTitle || 'ការពិពណ៌នា')}</h2>
+        ${(o.lines || []).length ? `<dl>${o.lines.map(([key, value]) => `<div><dt>${key}៖</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
+        <div class="k24-desc-text">${o.descHtml || ''}</div>
+      </section>
+      ${o.locationHtml ? `<div class="k24-map">${o.locationHtml}</div>` : ''}
+      ${o.sellerHtml || ''}
+      ${o.extraHtml || ''}
+      <div class="k24-bar">
+        <button type="button" class="k24-bar-save" ${listingSaveButtonAttrs(o.saveItem)} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 22)}</button>
+        ${o.barHtml || ''}
+      </div>
+    </div>`;
+}
+function k24PosterHtml(item) {
+  const name = item.poster?.display_name || item.company_name || 'អ្នកប្រើប្រាស់';
+  return `<section class="k24-seller">
+      <div class="k24-seller-row">
+        <span class="k24-seller-logo">${item.poster?.avatar_url ? `<img src="${esc(item.poster.avatar_url)}" alt="">` : esc(Array.from(name)[0] || '7')}</span>
+        <div class="k24-seller-copy"><small>អ្នកផុសប្រកាសនេះ</small><b>${esc(name)}</b></div>
+      </div>
+      <div class="k24-seller-actions"><button type="button" class="k24-outline k24-wide" data-listing-chat>${ic('chat', 16)} ឆាត</button></div>
+    </section>`;
+}
+function bindK24Detail(root, urls) {
+  const main = root.querySelector('.k24-main');
+  // Big photo: full screen. Small photos: swap into the big one (no full screen). The "+N" tile opens the rest.
+  root.querySelectorAll('.k24-thumbs [data-k24-photo]').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.querySelector('span')) { openReviewPhotoViewer(urls, Number(btn.dataset.k24Photo) || 0); return; }
+    const mainImg = main?.querySelector('img'), thumbImg = btn.querySelector('img');
+    if (!mainImg || !thumbImg) return;
+    const mainIndex = main.dataset.k24Photo, thumbIndex = btn.dataset.k24Photo;
+    [mainImg.src, thumbImg.src] = [thumbImg.src, mainImg.src];
+    main.dataset.k24Photo = thumbIndex; btn.dataset.k24Photo = mainIndex;
+  }));
+  main?.addEventListener('click', () => { if (urls.length) openReviewPhotoViewer(urls, Number(main.dataset.k24Photo) || 0); });
+  root.querySelectorAll('[data-k24-back]').forEach(btn => btn.addEventListener('click', () => { if (history.length > 1) history.back(); else void showView('home'); }));
+  root.querySelectorAll('[data-k24-home]').forEach(btn => btn.addEventListener('click', () => { closeProductSheet?.(); void showView('home'); window.scrollTo({ top: 0, behavior: 'instant' }); }));
+  bindK24StickyHeader();
+}
 // Phone product page: the compact header (back · photo · title · price) appears once the big photo scrolls away.
 let k24StickyBound = false;
 function bindK24StickyHeader() {
@@ -5735,11 +5904,8 @@ function renderProductDetail(options = {}) {
   // one description list, map, seller, similar items, and a bottom bar. Shown only ≤640px.
   const k24Saved = isItemSaved('product', p.id);
   const k24Phone = String(vendorRecord.contact_phone || p.specifications?.contact_phone || '').trim();
-  const k24Thumbs = images.slice(1, 4);
-  const k24More = images.length - 4;
   const k24Place = cardLocation(p.location) || p.location || '';
   const k24Old = !selectedVariant && discountPercent(p.original_price, effectivePrice) ? money(p.original_price) : '';
-  const k24Icons = `<button type="button" data-detail-action="report" aria-label="រាយការណ៍">${ic('flag', 20)}</button><button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'})} aria-label="រក្សាទុក">${ic('heart', 20)}</button><button type="button" data-detail-action="share" aria-label="ចែករំលែក">${ic('share', 20)}</button>`;
   const k24Lines = [
     ['ID', esc(selectedVariant?.sku || displayProductCode(p))],
     ['អ្នកមើល', Number(p.view_count || 0).toLocaleString('en-US')],
@@ -5747,47 +5913,27 @@ function renderProductDetail(options = {}) {
     ...specEntries.map(([key, value]) => [esc(key), esc(value)]),
     !contactOnly ? ['ស្តុក', esc(stockLabel)] : null
   ].filter(Boolean);
-  const k24Html = `<div class="k24-detail">
-      <div class="k24-sticky" aria-hidden="true">
-        <button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
-        ${images[0] ? `<img src="${esc(images[0].image_url)}" alt="">` : ''}
-        <div class="k24-sticky-copy"><b>${esc(p.title)}</b><span>${money(effectivePrice)}</span></div>
-        <div class="k24-icons">${k24Icons}</div>
-      </div>
-      <div class="k24-gallery">
-        <div class="k24-overlay"><button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button><div class="k24-icons">${k24Icons}</div></div>
-        <button type="button" class="k24-main" data-k24-photo="0" aria-label="ពង្រីករូបភាព">${images[0] ? `<img src="${esc(images[0].image_url)}" alt="${esc(p.title)}">` : ic('image', 48)}</button>
-        ${k24Thumbs.length ? `<div class="k24-thumbs">${k24Thumbs.map((im, k) => `<button type="button" data-k24-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(im.image_url)}" alt="" loading="lazy">${k === k24Thumbs.length - 1 && k24More > 0 ? `<span>+${k24More}</span>` : ''}</button>`).join('')}</div>` : ''}
-      </div>
-      <section class="k24-head">
-        <h1>${esc(p.title)}</h1>
-        <p class="k24-meta">${esc([k24Place, timeAgoKm(p.created_at)].filter(Boolean).join(' · '))}</p>
-        <p class="k24-price"><b>${money(effectivePrice)}</b>${k24Old ? `<s>${k24Old}</s>` : ''}</p>
-      </section>
-      <details class="k24-safety">
-        <summary><span class="k24-safety-icon"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M12 9v5M12 17.4v.1"/></svg></span><span class="k24-safety-text"><b>ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ</b><small>${buyerSafetyTips().length} ការណែនាំ · ចុចអានមុនទិញ</small></span>${ic('chevronDown', 18)}</summary>
-        <ul>${buyerSafetyTips().map(tip => `<li>${ic('checkcircle', 15)}<span>${esc(tip)}</span></li>`).join('')}</ul>
-      </details>
-      <section class="k24-desc">
-        <h2>ការពិពណ៌នា</h2>
-        <dl>${k24Lines.map(([key, value]) => `<div><dt>${key}៖</dt><dd>${value}</dd></div>`).join('')}</dl>
-        <div class="k24-desc-text">${renderProductDescriptionHtml(detailContent.narrative || '')}</div>
-      </section>
-      <div class="k24-map">${renderProductDetailLocation(p)}</div>
-      <section class="k24-seller">
+  const k24Html = k24DetailHtml({
+    saveItem: { ...p, listing_type: 'product' },
+    images: images.map(im => im.image_url),
+    title: p.title,
+    meta: [k24Place, timeAgoKm(p.created_at)].filter(Boolean).join(' · '),
+    priceHtml: `<b>${money(effectivePrice)}</b>${k24Old ? `<s>${k24Old}</s>` : ''}`,
+    stickyPrice: money(effectivePrice),
+    lines: k24Lines,
+    descHtml: renderProductDescriptionHtml(detailContent.narrative || ''),
+    locationHtml: renderProductDetailLocation(p),
+    sellerHtml: `<section class="k24-seller">
         <div class="k24-seller-row">
           <span class="k24-seller-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '7')[0])}</span>
           <div class="k24-seller-copy"><b>${esc(v.store_name)}${v.status === 'approved' ? verifiedStoreBadge('') : ''}</b>${vendorRecord.public_shop_id ? `<small>@${esc(vendorRecord.public_shop_id)}</small>` : ''}<small>${ic('package', 13)} <span data-store-product-count="${esc(v.id || '')}">${Number(v.active_listings || 0).toLocaleString('en-US')}</span> ទំនិញ${reviewTotal ? ` · ★ ${average.toFixed(1)}` : ''}</small></div>
         </div>
         <div class="k24-seller-actions"><button type="button" class="k24-soft" data-product-action="store">មើលហាង</button><button type="button" class="k24-outline" data-product-action="chat">${ic('chat', 16)} ឆាត</button></div>
-      </section>
-      <div class="k24-bar">
-        <button type="button" class="k24-bar-save" ${listingSaveButtonAttrs({...p,listing_type:'product'})} aria-label="${k24Saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 22)}</button>
-        ${contactOnly
-          ? `${k24Phone ? `<a class="k24-bar-call" href="tel:${esc(k24Phone.replace(/[^\d+]/g, ''))}">${ic('phone', 18)} ហៅ</a>` : ''}<button type="button" class="k24-bar-chat" data-product-action="chat">${ic('chat', 18)} ឆាត</button>`
-          : `<button type="button" class="k24-bar-cart" data-product-action="cart" aria-label="បញ្ចូលកន្ត្រក">${ic('cart', 20)}</button><button type="button" class="k24-bar-call" data-product-action="chat">${ic('chat', 18)} ឆាត</button><button type="button" class="k24-bar-chat" data-product-action="buy">ទិញឥឡូវនេះ</button>`}
-      </div>
-    </div>`;
+      </section>`,
+    barHtml: contactOnly
+      ? `${k24Phone ? `<a class="k24-bar-call" href="tel:${esc(k24Phone.replace(/[^\d+]/g, ''))}">${ic('phone', 18)} ហៅ</a>` : ''}<button type="button" class="k24-bar-chat" data-product-action="chat">${ic('chat', 18)} ឆាត</button>`
+      : `<button type="button" class="k24-bar-cart" data-product-action="cart" aria-label="បញ្ចូលកន្ត្រក">${ic('cart', 20)}</button><button type="button" class="k24-bar-call" data-product-action="chat">${ic('chat', 18)} ឆាត</button><button type="button" class="k24-bar-chat" data-product-action="buy">ទិញឥឡូវនេះ</button>`
+  });
   renderProductDetailMarkup($('productDetail'), `
   <div class="product-detail-page${contactOnly ? ' is-contact-only' : ''}">
     ${k24Html}
@@ -5904,13 +6050,7 @@ function renderProductDetail(options = {}) {
   bindListingDetailActions($('productDetail'), {...p,listing_type:'product'});
   $('productDetail').querySelector('[data-product-crumb="home"]')?.addEventListener('click', () => void showView('home'));
   $('productDetail').querySelector('[data-product-crumb="category"]')?.addEventListener('click', () => openCategoryPage(p.category, 'all'));
-  {
-    const root = $('productDetail');
-    const urls = images.map(im => im.image_url);
-    root.querySelectorAll('[data-k24-photo]').forEach(btn => btn.addEventListener('click', () => { if (urls.length) openReviewPhotoViewer(urls, Number(btn.dataset.k24Photo) || 0); }));
-    root.querySelectorAll('[data-k24-back]').forEach(btn => btn.addEventListener('click', () => { if (history.length > 1) history.back(); else void showView('home'); }));
-    bindK24StickyHeader();
-  }
+  bindK24Detail($('productDetail'), images.map(im => im.image_url));
   $('productDetail').querySelector('[data-review-login]')?.addEventListener('click', () => openAuth('login'));
   $('productReviews')?.addEventListener('click', event => {
     const filterButton = event.target.closest('[data-review-filter]');
@@ -7086,6 +7226,14 @@ function renderMyPostFullEditForm(post) {
   const contactPhone = specs.contact_phone || '', contactTelegram = specs.contact_telegram || '';
   delete specs.contact_phone; delete specs.contact_telegram;
   const imageMarkup = images.map((image, index) => `<label class="my-post-image-choice"><img src="${esc(image.image_url)}" alt="រូបភាព ${index + 1}" loading="lazy"><span><input type="checkbox" data-keep-listing-image value="${esc(image.key)}" checked> រក្សារូបនេះ</span></label>`).join('');
+  // The detail fields of this category (same as the posting form), filled with what was saved.
+  const specLabels = LISTING_SPEC_FIELDS[isJob ? 'jobs' : 'properties'][post.category] || [];
+  const specKeys = [...new Set([...specLabels.map((_, index) => 'spec_' + index), ...Object.keys(specs)])];
+  const specMarkup = specKeys.map(key => {
+    const index = /^spec_(\d+)$/.test(key) ? Number(key.slice(5)) : -1;
+    const label = index >= 0 ? (specLabels[index] || key) : key;
+    return `<label><span class="label">${esc(label)}</span><input class="field mt-1" data-edit-spec="${esc(key)}" maxlength="200" value="${esc(specs[key] ?? '')}" placeholder="${esc(label)}"></label>`;
+  }).join('');
   return `
     <form data-my-post-edit-form data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="my-post-full-edit-form mt-3 grid gap-3 rounded-xl p-3">
       <div class="grid gap-3 sm:grid-cols-2">
@@ -7127,10 +7275,15 @@ function renderMyPostFullEditForm(post) {
         <label class="sm:col-span-2"><span class="label">Google Maps Link</span><input name="google_map_url" class="field mt-1" type="url" maxlength="1000" value="${esc(googleMapUrl)}"></label>
         <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាលម្អិត *</span><textarea name="description" class="field mt-1" rows="5" maxlength="5000" required>${esc(post.description || '')}</textarea></label>
         <input type="hidden" name="subcategory" value="${esc(post.subcategory || '')}"><input type="hidden" name="detail_type" value="${esc(post.detail_type || '')}"><input type="hidden" name="days_off" value="${esc(post.days_off || '')}"><input type="hidden" name="languages_text" value="${esc(Array.isArray(post.languages) ? post.languages.join(', ') : '')}"><input type="hidden" name="short_description" value="${esc(post.short_description || '')}">
+        ${specMarkup ? `<h3 class="sm:col-span-2 my-post-edit-subtitle">លក្ខណៈសម្បត្តិលម្អិត</h3>${specMarkup}` : ''}
         <input type="hidden" name="specifications" value="${esc(JSON.stringify(specs))}">
         <input type="hidden" name="keep_image_message_ids" value="[]">
       </div>
-      ${isJob ? '' : `      <div class="grid gap-2">
+      ${isJob ? `      <div class="grid gap-2">
+        <span class="label">រូបភាព ១ (រូបសញ្ញាក្រុមហ៊ុន ឬ ប័ណ្ណប្រកាស) · ដោះធីកដើម្បីលុប</span>
+        <div class="my-post-image-grid">${images.slice(0, 1).map(image => `<label class="my-post-image-choice"><img src="${esc(image.image_url)}" alt="រូបភាពបច្ចុប្បន្ន" loading="lazy"><span><input type="checkbox" data-keep-listing-image value="${esc(image.key)}" checked> រក្សារូបនេះ</span></label>`).join('') || '<span class="text-[10px] text-slate-400">មិនទាន់មានរូបភាព</span>'}</div>
+        <label><span class="label">ដាក់ ឬប្តូររូប (JPG / PNG / WEBP · 20MB)</span><input class="field mt-1" type="file" name="images" accept="image/jpeg,image/png,image/webp" data-job-edit-photo></label>
+      </div>` : `      <div class="grid gap-2">
         <span class="label">រូបភាពបច្ចុប្បន្ន · ដោះធីករូបដែលចង់លុប</span>
         <div class="my-post-image-grid">${imageMarkup || '<span class="text-[10px] text-slate-400">មិនទាន់មានរូបភាព</span>'}</div>
         <label><span class="label">បន្ថែមរូបភាព (JPG / PNG / WEBP · 20MB/រូប · អតិបរមា ១០ រូបសរុប)</span><input class="field mt-1" type="file" name="images" accept="image/jpeg,image/png,image/webp" multiple></label>
@@ -11978,6 +12131,7 @@ function bindEvents() {
       }
       revokeProductImagePreviews();
       clearPostingDraft('product', $('productForm'));
+      if (state.profileTab === 'my-posts' && $('view-profile')?.classList.contains('active')) void renderMyPosts();
       $('productForm').reset();
       state.selectedProductImages = [];
       state.productFormTags = [];
@@ -12345,6 +12499,11 @@ function bindEvents() {
     if (action) {
       const { type, id } = action.dataset;
       if (action.dataset.myPostAction === 'edit') {
+        // Products: the full product editor (photos, category, specs, discount…), same as when posting.
+        if (type === 'product') {
+          void api('/api/products/' + encodeURIComponent(id)).then(result => { if (result?.data) renderProductForm(result.data); }).catch(error => toast(error.message || 'មិនអាចបើកទំនិញនេះបានទេ។', 'error'));
+          return;
+        }
         state.myPostEditing = type + ':' + id;
         renderMyPostsList();
         return;
@@ -12415,7 +12574,13 @@ function bindEvents() {
         if (phone) specifications.contact_phone = phone; else delete specifications.contact_phone;
         if (telegram) specifications.contact_telegram = telegram; else delete specifications.contact_telegram;
       }
+      form.querySelectorAll('[data-edit-spec]').forEach(input => {
+        const value = String(input.value || '').trim();
+        if (value) specifications[input.dataset.editSpec] = value; else delete specifications[input.dataset.editSpec];
+      });
       payload.specifications = specifications;
+      // A job keeps one photo: choosing a new one replaces the old one.
+      if (type === 'job' && form.querySelector('[data-job-edit-photo]')?.files?.length) form.querySelectorAll('[data-keep-listing-image]').forEach(input => { input.checked = false; });
       if (type === 'job') {
         if (get('salary_min').trim() !== '' && get('salary_max').trim() !== '' && Number(get('salary_max')) < Number(get('salary_min'))) {
           toast('ប្រាក់ខែអតិបរមា ត្រូវតែធំជាង ឬស្មើប្រាក់ខែអប្បបរមា។', 'error'); return;
@@ -12463,7 +12628,6 @@ function bindEvents() {
         }
       }
       const keepImageIds = Array.from(form.querySelectorAll('[data-keep-listing-image]:checked')).map(input => input.value);
-      // Job posts no longer have photos in the edit form: don't send an image change (keeps existing photos).
       if (form.querySelector('[data-keep-listing-image], input[name="images"]')) values.set('keep_image_message_ids', JSON.stringify(keepImageIds));
       else values.delete('keep_image_message_ids');
       values.set('payload', JSON.stringify(payload));

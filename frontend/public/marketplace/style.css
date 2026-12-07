@@ -13416,3 +13416,68 @@ html body #view-product .m-detail-back{display:none}
   html body #view-product .property-detail-page{padding-top:0}
 }
 @media (max-width:640px){html body #view-product .job-m-hero:not(.has-photo) .job-m-copy{padding-top:60px}}
+@media (max-width:640px){
+  html body #view-product .k24-detail.no-photo .k24-main{aspect-ratio:auto;height:150px;background:var(--theme-accent-soft);color:var(--theme-accent)}
+  html body #view-product .k24-seller-copy > small:first-child{font-size:12px}
+  html body #view-product .k24-seller-actions:has(> .k24-wide:only-child){grid-template-columns:1fr}
+  html body #view-product .k24-job-contact h2{margin:0 0 10px;color:var(--theme-heading);font-size:18px;font-weight:700}
+  html body #view-product .k24-extra{padding:0!important;background:transparent!important}
+  html body #view-product .k24-extra .job-card{margin:0;padding:16px;border:0;border-radius:0;background:var(--theme-surface);box-shadow:none}
+  html body #view-product .k24-extra .job-card h2{display:flex;align-items:center;gap:6px;margin:0 0 12px;color:var(--theme-heading);font-size:18px;font-weight:700}
+  html body #view-product .k24-desc-text h3{margin:14px 0 6px;color:var(--theme-heading);font-size:15px;font-weight:700}
+  html body #view-product .k24-desc-text ul{margin:0;padding-left:18px}
+  html body #view-product .k24-desc dd b{font-weight:600}
+}
+
+/* ===== Phone home: «បញ្ចុះតម្លៃ» → «ការងារថ្មីៗ» → «បន្ទប់ជួល និងអចលនទ្រព្យ», all three the same swipe row
+   of small square-photo tiles. ===== */
+@media (max-width:1023px){
+  html body #view-home .home-hero-grid > .home-highlights{display:contents!important}
+  html body #view-home .home-hero-grid > .home-highlights > .home-hl-block:not(.home-hl-property){order:3}
+  html body #view-home .home-hero-grid > .home-jobs-panel{order:4;display:block!important}
+  html body #view-home .home-hero-grid > .home-highlights > .home-hl-property{order:5}
+  html body #view-home .home-hero-grid > :is(.home-jobs-panel,.home-highlights > .home-hl-block){margin:0!important}
+  /* deals: swipe row */
+  html body #view-home #homeDeals.home-hl-items{display:flex!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;grid-template-columns:none!important}
+  html body #view-home #homeDeals::-webkit-scrollbar{display:none}
+  html body #view-home #homeDeals > *{flex:0 0 38%!important;scroll-snap-align:start}
+  html body #view-home #homeDeals .home-hl-store{display:none!important}
+  /* jobs: the same tile (square photo on top) */
+  html body #view-home #homeJobsList.job-cards{display:flex!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0!important}
+  html body #view-home #homeJobsList::-webkit-scrollbar{display:none}
+  html body #view-home #homeJobsList > *{flex:0 0 38%!important;min-width:0!important;scroll-snap-align:start}
+  html body #view-home #homeJobsList .job-card-b.has-thumb{flex-direction:column!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-thumb{width:100%!important;height:auto!important;aspect-ratio:1/1;border-radius:10px}
+  html body #view-home #homeJobsList .job-card-b .jcb-thumb svg{width:34px;height:34px}
+  html body #view-home #homeJobsList .job-card-b .jcb-body{gap:2px!important;padding:0!important;width:100%}
+  html body #view-home #homeJobsList .job-card-b .jcb-t2{font-size:13px!important;-webkit-line-clamp:1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-line{font-size:11px!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-sub{display:none!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-sal2{font-size:14px!important}
+}
+@media (max-width:1023px){
+  html body #view-home .home-hero-grid > .home-jobs-panel{padding:14px!important}
+  html body #view-home #homeJobsList.job-cards{margin:0!important}
+  html body #view-home .home-jobs-panel .home-jobs-head{padding:0 0 10px!important}
+}
+html body .my-post-full-edit-form .my-post-edit-subtitle{margin:6px 0 0;color:var(--theme-heading);font-size:13px;font-weight:700}
+
+/* Share sheet (bottom sheet on phone, centred card on PC) */
+html body .share-sheet{position:fixed;inset:0;z-index:1300;display:flex;align-items:flex-end;justify-content:center}
+html body .share-sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
+html body .share-sheet-panel{position:relative;width:100%;max-width:440px;padding:14px 16px calc(18px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--theme-surface);color:var(--theme-text);transform:translateY(100%);transition:transform .22s ease}
+html body .share-sheet.open .share-sheet-backdrop{opacity:1}
+html body .share-sheet.open .share-sheet-panel{transform:none}
+@media (min-width:641px){html body .share-sheet{align-items:center}html body .share-sheet-panel{border-radius:18px;transform:translateY(12px) scale(.98);opacity:0;transition:transform .2s,opacity .2s}html body .share-sheet.open .share-sheet-panel{opacity:1}}
+html body .share-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+html body .share-sheet-head b{color:var(--theme-heading);font-size:16px;font-weight:700}
+html body .share-sheet-x{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--theme-muted)}
+html body .share-sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px;margin-bottom:16px}
+html body .share-sheet-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:transparent;color:var(--theme-text);font-size:12px;cursor:pointer}
+html body .share-sheet-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff}
+html body .share-sheet-icon.is-plain{background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body .share-sheet-item:active .share-sheet-icon{transform:scale(.94)}
+html body .share-sheet-link{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 12px;border:1px solid var(--theme-border);border-radius:12px}
+html body .share-sheet-link input{flex:1;min-width:0;border:0;background:transparent;color:var(--theme-muted);font-size:13px;outline:none}
+html body .share-sheet-link button{display:flex;flex:none;align-items:center;gap:5px;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:var(--theme-accent);color:#fff;font-size:13px;font-weight:600}
+html[data-theme="dark"] body .share-sheet-link button{color:#0b1220}

@@ -320,6 +320,7 @@ export function registerMyPostsRoutes(app, {
           const retained = keepIds.map(value => oldByKey.get(String(value))).filter(Boolean);
           const files = req.files?.images || uploadFiles;
           if (retained.length + files.length > 10) return fail(res,400,'អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។');
+          if (type === 'job' && retained.length + files.length > 1) return fail(res,400,'ប្រកាសការងារអាចដាក់រូបបាន ១ ប៉ុណ្ណោះ។');
           for (const file of files) {
             const problem = imageUploadError(file,8*1024*1024);
             if (problem) return fail(res,400,problem);
