@@ -1650,6 +1650,19 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ម៉ឺនុយហាង": { en: "Shop menu", 'zh-CN': "店铺菜单" },
   "ផ្នែក": { en: "Sections", 'zh-CN': "分区" },
   "ទូទៅ": { en: "General", 'zh-CN': "常规" },
+  "ការប្រកាស": { en: "Posts", 'zh-CN': "帖子" },
+  "មិនទាន់មានការងារទេ": { en: "No jobs yet", 'zh-CN': "暂无职位" },
+  "តើអ្នកចង់លុបប្រកាសនេះមែនទេ?": { en: "Delete this post?", 'zh-CN': "确定删除此帖子吗？" },
+  "បានលុបប្រកាស": { en: "Post deleted", 'zh-CN': "帖子已删除" },
+  "មិនអាចលុបប្រកាសបានទេ": { en: "Could not delete the post", 'zh-CN': "无法删除帖子" },
+  "កំពុងផ្សាយ": { en: "Active", 'zh-CN': "发布中" },
+  "ជួលរួច": { en: "Rented", 'zh-CN': "已出租" },
+  "បានបិទ": { en: "Closed", 'zh-CN': "已关闭" },
+  "តាមការចរចា": { en: "Negotiable", 'zh-CN': "面议" },
+  "មើល": { en: "View", 'zh-CN': "查看" },
+  "ប្រភេទ៖": { en: "Category:", 'zh-CN': "分类：" },
+  "ស្វែងរកការងារ...": { en: "Search jobs...", 'zh-CN': "搜索职位..." },
+  "ស្វែងរកអចលនទ្រព្យ...": { en: "Search real estate...", 'zh-CN': "搜索房产..." },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -1699,6 +1712,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^ទាំងអស់ \((\d+)\)$/, (m, l) => (l === 'en' ? 'All (' : '全部 (') + m[1] + ')'],
   [/^Renew (\d+) មុខ$/, (m, l) => l === 'en' ? 'Renew ' + m[1] + ' items' : '续期 ' + m[1] + ' 件'],
   [/^បទពិសោធន៍ (.+)$/, (m, l) => (l === 'en' ? 'Experience ' : '经验 ') + m[1].replace(' ឆ្នាំ', l === 'en' ? ' yrs' : ' 年')],
   [/^(\d+) ការណែនាំ$/, (m, l) => m[1] + (l === 'en' ? ' tips' : ' 条提示')],
@@ -9244,12 +9258,14 @@ async function renderSeller() {
   $('sellerVerificationNotice').classList.toggle('flex', !isVerifiedSeller());
 
   try {
-    const [stats, productsRes, offers, ordersRes] = await Promise.all([
+    const [stats, productsRes, offers, ordersRes, postsRes] = await Promise.all([
       api('/api/vendor/overview'),
       api('/api/vendor/products'),
       loadOffers(),
-      api('/api/vendor/orders')
+      api('/api/vendor/orders'),
+      api('/api/my-posts').catch(() => ({ data: [] }))
     ]);
+    state.sellerPosts = (postsRes?.data || []).filter(p => p.type === 'job' || SELLER_PROPERTY_TYPES.includes(p.type));
     const kpi = stats?.data || {};
     const count = value => Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US') : '0';
     const ownProducts = productsRes.data || [];
@@ -9272,6 +9288,7 @@ async function renderSeller() {
     renderSellerShopProfile(productsRes.vendor || v);
     renderSellerHead(productsRes.vendor || v);
     renderSellerOverview(sellerOrders, received);
+    renderSellerPosts();
     document.querySelectorAll('[data-sd-mirror]').forEach(node => { node.textContent = $(node.dataset.sdMirror)?.textContent || node.textContent; });
     switchSellerTab(state.sellerActiveTab || 'overview');
 
@@ -9616,11 +9633,11 @@ function renderSellerProductList() {
   const inStatus = all.filter(p => matchesTerm(p) && sellerProductMatchesFilter(p, filter));
   const cats = new Map();
   inStatus.forEach(p => { const key = p.category || 'other'; cats.set(key, (cats.get(key) || 0) + 1); });
-  const chips = $('sellerCategoryChips');
-  if (chips) {
-    chips.hidden = cats.size < 2 && category === 'all';
-    chips.innerHTML = `<button type="button" class="sd-chip${category === 'all' ? ' is-active' : ''}" data-sd-cat="all">ទាំងអស់ <small>${inStatus.length}</small></button>` +
-      [...cats.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => `<button type="button" class="sd-chip${category === key ? ' is-active' : ''}" data-sd-cat="${esc(key)}">${esc(CATEGORIES[key] || key)} <small>${n}</small></button>`).join('');
+  const catSelect = $('sellerCategorySelect');
+  if (catSelect) {
+    if (category !== 'all' && !cats.has(category)) cats.set(category, 0);
+    catSelect.innerHTML = `<option value="all">ទាំងអស់ (${inStatus.length})</option>` + [...cats.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => `<option value="${esc(key)}">${esc(String(CATEGORIES[key] || key).replace(/\s*\([^)]*\)\s*$/, ''))} (${n})</option>`).join('');
+    catSelect.value = category;
   }
   const sort = $('sellerProductSort')?.value || 'new';
   const sorters = {
@@ -9709,11 +9726,81 @@ function renderSellerOverview(orders = [], offers = []) {
       || sellerEmptyState('package', 'មិនទាន់មានផលិតផលទេ', 'ចុច «បន្ថែមផលិតផល» ដើម្បីចាប់ផ្តើមលក់');
   }
 }
-const SELLER_PAGE_TITLES = { overview: 'ផ្ទាំងដើម', products: 'ផលិតផល', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
+// «ការប្រកាស» in the shop dashboard: products, jobs, real estate — only the kinds the shop really posted.
+const SELLER_PROPERTY_TYPES = ['property', 'rental', 'land', 'house_sale'];
+function sellerPostStatus(post) {
+  const st = post.status;
+  if (st === 'active') return ['active', 'កំពុងផ្សាយ'];
+  if (['expired', 'archived'].includes(st)) return ['expired', 'ផុតសុពលភាព'];
+  if (st === 'sold') return ['sold', 'លក់រួច'];
+  if (st === 'rented') return ['sold', 'ជួលរួច'];
+  if (st === 'closed') return ['muted', 'បានបិទ'];
+  return ['muted', st || ''];
+}
+function renderSellerPosts() {
+  const posts = state.sellerPosts || [];
+  const jobs = posts.filter(p => p.type === 'job');
+  const property = posts.filter(p => SELLER_PROPERTY_TYPES.includes(p.type));
+  const counts = { product: (state.sellerProductCache || []).length, job: jobs.length, property: property.length };
+  counts.all = counts.product + counts.job + counts.property;
+  document.querySelectorAll('#view-seller [data-sd-kind]').forEach(node => { node.hidden = !counts[node.dataset.sdKind]; });
+  document.querySelectorAll('#view-seller [data-sd-post-count]').forEach(node => { node.textContent = String(counts[node.dataset.sdPostCount] || 0); });
+  const row = post => {
+    const [stKey, stText] = sellerPostStatus(post);
+    const amount = post.type === 'job'
+      ? (post.salary_min != null || post.salary_max != null ? [post.salary_min, post.salary_max].filter(v => v != null && v !== '').map(v => money(v)).join(' - ') : 'តាមការចរចា')
+      : money(post.price ?? post.rent_amount ?? 0);
+    const kind = post.type === 'job' ? 'job' : 'real_estate';
+    return `<article class="sd-row sd-post">
+      <div class="sd-cell-product"><span class="sd-thumb">${post.image_url ? `<img src="${esc(post.image_url)}" alt="" loading="lazy">` : ic(post.type === 'job' ? 'briefcase' : 'home', 20)}</span><span class="sd-row-main"><b>${esc(post.title || '')}</b><small>${esc(post.type_label || '')}${post.location ? ' · ' + esc(normalizeKhLocation(post.location)) : ''}</small>
+        <span class="sd-meta sd-ph"><span class="sd-prod-price">${amount}</span><span class="sd-status is-${esc(stKey)}">${esc(stText)}</span><span>${ic('eye', 12)} ${Number(post.view_count || 0).toLocaleString('en-US')}</span></span></span></div>
+      <span class="sd-cell sd-prod-price">${amount}</span>
+      <span class="sd-cell sd-status is-${esc(stKey)}">${esc(stText)}</span>
+      <span class="sd-cell sd-muted">${Number(post.view_count || 0).toLocaleString('en-US')}</span>
+      <span class="sd-cell sd-muted">${post.created_at ? esc(fmtDate(post.created_at)) : ''}</span>
+      <div class="sd-row-actions">
+        <button type="button" class="sd-act" data-sd-post-open="${esc(kind)}" data-id="${esc(post.id)}" title="មើល" aria-label="មើល">${ic('eye', 16)}</button>
+        ${post.editable ? `<button type="button" class="sd-act" data-sd-post-edit="${esc(post.type)}" data-id="${esc(post.id)}" title="កែប្រែ" aria-label="កែប្រែ">${ic('edit', 16)}</button>` : ''}
+        <button type="button" class="sd-act is-danger" data-sd-post-delete="${esc(post.type)}" data-id="${esc(post.id)}" title="លុប" aria-label="លុប">${ic('trash', 16)}</button>
+      </div>
+    </article>`;
+  };
+  // category chips per kind: «ទាំងអស់» + each category with its count
+  const catKey = post => post.type === 'job' ? String(post.category || 'other') : String(post.category || post.real_estate_type || post.property_type || post.type);
+  const catLabel = (post, key) => post.type === 'job' ? jobCategoryLabel(key) : (MARKETPLACE_TAXONOMY.property?.types?.[key] || post.type_label || key);
+  state.sellerPostCategory = state.sellerPostCategory || {};
+  const withChips = (kind, list) => {  // category dropdown + search for one kind
+    const chosen = state.sellerPostCategory[kind] || 'all';
+    const cats = new Map();
+    list.forEach(post => { const key = catKey(post); const c = cats.get(key) || { label: catLabel(post, key), n: 0 }; c.n++; cats.set(key, c); });
+    const select = document.querySelector('#view-seller [data-sd-post-select="' + kind + '"]');
+    if (select) {
+      select.innerHTML = `<option value="all">ទាំងអស់ (${list.length})</option>` + [...cats.entries()].sort((a, b) => b[1].n - a[1].n).map(([key, c]) => `<option value="${esc(key)}">${esc(c.label)} (${c.n})</option>`).join('');
+      select.value = cats.has(chosen) ? chosen : 'all';
+    }
+    const term = String(document.querySelector('#view-seller [data-sd-post-search="' + kind + '"]')?.value || '').trim().toLowerCase();
+    if (term) list = list.filter(post => [post.title, post.description, post.location, post.company_name].some(v => String(v || '').toLowerCase().includes(term)));
+    return chosen === 'all' ? list : list.filter(post => catKey(post) === chosen);
+  };
+  if ($('sellerJobPosts')) $('sellerJobPosts').innerHTML = withChips('job', jobs).map(row).join('') || sellerEmptyState('briefcase', 'មិនទាន់មានការងារទេ', '');
+  if ($('sellerPropertyPosts')) $('sellerPropertyPosts').innerHTML = withChips('property', property).map(row).join('') || sellerEmptyState('home', 'មិនទាន់មានអចលនទ្រព្យទេ', '');
+  // if the open section has nothing any more, go back to the dashboard
+  if ((state.sellerActiveTab === 'jobs' && !jobs.length) || (state.sellerActiveTab === 'property' && !property.length)) state.sellerActiveTab = 'overview';
+}
+const SELLER_POST_TABS = ['products', 'jobs', 'property'];
+const SELLER_PAGE_TITLES = { jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
+  // «ការប្រកាស» opens the first kind the shop has (products, then jobs, then real estate)
+  if (tab === 'posts') {
+    const kinds = { products: (state.sellerProductCache || []).length, jobs: (state.sellerPosts || []).filter(p => p.type === 'job').length, property: (state.sellerPosts || []).filter(p => SELLER_PROPERTY_TYPES.includes(p.type)).length };
+    tab = SELLER_POST_TABS.includes(state.sellerLastPostTab) && kinds[state.sellerLastPostTab] ? state.sellerLastPostTab : (SELLER_POST_TABS.find(k => kinds[k]) || 'products');
+  }
+  if (SELLER_POST_TABS.includes(tab)) state.sellerLastPostTab = tab;
   state.sellerActiveTab = tab;
+  const kindBar = $('sellerKindTabs'); if (kindBar) kindBar.hidden = !SELLER_POST_TABS.includes(tab);
   document.querySelectorAll('#view-seller [data-seller-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerTab === tab));
   document.querySelectorAll('#view-seller [data-seller-panel]').forEach(p => { p.hidden = p.dataset.sellerPanel !== tab; });
+  document.querySelectorAll('#view-seller .sd-sec [data-seller-tab="posts"]').forEach(b => b.classList.toggle('is-active', SELLER_POST_TABS.includes(tab)));
   if (tab === 'products' && filter) {
     state.sellerActiveFilter = filter; state.sellerSelectedProductIds = [];
     document.querySelectorAll('[data-seller-filter]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerFilter === filter));
@@ -9722,7 +9809,7 @@ function switchSellerTab(tab, filter) {
   const activeFilter = tab === 'products' ? (state.sellerActiveFilter || 'all') : '';
   document.querySelectorAll('#view-seller .sd-nav[data-sd-go]').forEach(b => {
     const [t, f] = b.dataset.sdGo.split(':');
-    b.classList.toggle('is-active', t === tab && (t !== 'products' || (f === 'due' ? activeFilter === 'due' : activeFilter !== 'due')));
+    b.classList.toggle('is-active', t === tab || (t === 'posts' && SELLER_POST_TABS.includes(tab)));
   });
   const title = $('sellerPageTitle'); if (title) title.textContent = SELLER_PAGE_TITLES[tab] || '';
   syncSellerBarRenew();
@@ -12592,6 +12679,31 @@ function bindEvents() {
       await Promise.all([renderSeller(), loadProducts()]);
       return;
     }
+    const postOpen = e.target.closest('[data-sd-post-open]');
+    if (postOpen) { void openMarketplaceListing(postOpen.dataset.sdPostOpen, postOpen.dataset.id); return; }
+    const postEdit = e.target.closest('[data-sd-post-edit]');
+    if (postEdit) {
+      const key = postEdit.dataset.sdPostEdit + ':' + postEdit.dataset.id;
+      state.profileTab = 'my-posts';
+      await showView('profile'); await renderProfileTab();
+      state.myPostEditing = key; renderMyPostsList();
+      document.querySelector('[data-my-post-card="' + CSS.escape(key) + '"]')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      return;
+    }
+    const postDelete = e.target.closest('[data-sd-post-delete]');
+    if (postDelete) {
+      const type = postDelete.dataset.sdPostDelete, id = postDelete.dataset.id;
+      if (!(await appDialog({ mode: 'confirm', title: 'លុបប្រកាស', message: 'តើអ្នកចង់លុបប្រកាសនេះមែនទេ?', confirmLabel: 'លុប' }))) return;
+      try {
+        await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+        state.sellerPosts = (state.sellerPosts || []).filter(p => !(p.type === type && String(p.id) === String(id)));
+        renderSellerPosts(); switchSellerTab(state.sellerActiveTab || 'overview');
+        toast('បានលុបប្រកាស');
+      } catch (error) { toast(error.message || 'មិនអាចលុបប្រកាសបានទេ', 'error'); }
+      return;
+    }
+    const postCat = e.target.closest('[data-sd-post-cat]');
+    if (postCat) { const [kind, key] = postCat.dataset.sdPostCat.split(/:(.*)/); state.sellerPostCategory = { ...(state.sellerPostCategory || {}), [kind]: key }; renderSellerPosts(); return; }
     const cat = e.target.closest('[data-sd-cat]');
     if (cat) { state.sellerCategoryFilter = cat.dataset.sdCat; state.sellerSelectedProductIds = []; renderSellerProductList(); return; }
     if (e.target.closest('[data-sd-add]')) { renderProductForm(); return; }
@@ -13081,6 +13193,9 @@ function bindEvents() {
 
   $('sellerProductSearch')?.addEventListener('input', () => renderSellerProductList());
   $('sellerProductSort')?.addEventListener('change', () => renderSellerProductList());
+  $('sellerCategorySelect')?.addEventListener('change', event => { state.sellerCategoryFilter = event.target.value; state.sellerSelectedProductIds = []; renderSellerProductList(); });
+  $('sellerDashboardContent')?.addEventListener('change', event => { const sel = event.target.closest('[data-sd-post-select]'); if (sel) { state.sellerPostCategory = { ...(state.sellerPostCategory || {}), [sel.dataset.sdPostSelect]: sel.value }; renderSellerPosts(); } });
+  $('sellerDashboardContent')?.addEventListener('input', event => { if (event.target.closest('[data-sd-post-search]')) renderSellerPosts(); });
   document.querySelectorAll('[data-seller-filter]').forEach((b) => b.addEventListener('click', () => { state.sellerActiveFilter = b.dataset.sellerFilter; state.sellerCategoryFilter = 'all'; state.sellerSelectedProductIds = []; document.querySelectorAll('[data-seller-filter]').forEach((x) => x.classList.toggle('is-active', x === b)); renderSellerProductList(); }));
   $('sellerProducts')?.addEventListener('change', event => { if (event.target.matches('[data-seller-product-select]')) renderSellerProductSelectionState(); });
   $('sellerSelectAllEligible')?.addEventListener('change', event => {
