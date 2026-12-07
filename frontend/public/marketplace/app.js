@@ -1616,7 +1616,33 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "Cars, Motorcycles និង Vehicle Accessories": { en: "Cars, motorcycles and vehicle accessories", 'zh-CN': "汽车、摩托车和汽车配件" },
   "ផ្ទះ ដី ខុនដូ និងអចលនទ្រព្យផ្សេងៗ": { en: "Houses, land, condos and other property", 'zh-CN': "房屋、土地、公寓及其他房产" },
   "សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងតុបតែង": { en: "Clothing, shoes and accessories", 'zh-CN': "服装、鞋类和配饰" },
-  "គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ": { en: "Furniture for home and office", 'zh-CN': "家居和办公家具" }
+  "គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ": { en: "Furniture for home and office", 'zh-CN': "家居和办公家具" },
+  "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
+  "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
+  "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
+  "ស្ថានភាពស្តុក": { en: "Stock status", 'zh-CN': "库存状态" },
+  "ផលិតផលមានអ្នកមើលច្រើន": { en: "Most viewed products", 'zh-CN': "浏览最多的商品" },
+  "ការបញ្ជាទិញថ្មី": { en: "New orders", 'zh-CN': "新订单" },
+  "សំណើតថ្លៃរង់ចាំឆ្លើយ": { en: "Offers waiting for reply", 'zh-CN': "待回复的议价" },
+  "គ្មានអ្វីត្រូវធ្វើទេ · ហាងរបស់អ្នករៀបរយ": { en: "Nothing to do · your shop is all set", 'zh-CN': "暂无待办 · 店铺一切正常" },
+  "ជ្រើសទាំងអស់ដែលអាច Renew": { en: "Select all renewable", 'zh-CN': "全选可续期商品" },
+  "រង់ចាំឆ្លើយ": { en: "Waiting", 'zh-CN': "待回复" },
+  "កំពុងរៀបចំ": { en: "Preparing", 'zh-CN': "备货中" },
+  "កំពុងដឹក": { en: "Shipping", 'zh-CN': "配送中" },
+  "បានបញ្ចប់": { en: "Completed", 'zh-CN': "已完成" },
+  "បានបោះបង់": { en: "Cancelled", 'zh-CN': "已取消" },
+  "មិនទាន់មានសំណើតថ្លៃទេ": { en: "No offers yet", 'zh-CN': "暂无议价" },
+  "ពេលអ្នកទិញស្នើតថ្លៃ វានឹងបង្ហាញនៅទីនេះ": { en: "Offers from buyers will show here", 'zh-CN': "买家的议价会显示在这里" },
+  "មិនទាន់មានការបញ្ជាទិញទេ": { en: "No orders yet", 'zh-CN': "暂无订单" },
+  "ការបញ្ជាទិញថ្មីនឹងបង្ហាញនៅទីនេះ": { en: "New orders will show here", 'zh-CN': "新订单会显示在这里" },
+  "មិនមានទំនិញក្នុងបញ្ជីនេះទេ": { en: "No products in this list", 'zh-CN': "此列表中没有商品" },
+  "មិនទាន់មានផលិតផលទេ": { en: "No products yet", 'zh-CN': "暂无商品" },
+  "សាកប្តូរតម្រង ឬពាក្យស្វែងរក": { en: "Try another filter or search", 'zh-CN': "请尝试其他筛选或搜索词" },
+  "ចុច «បន្ថែមផលិតផល» ដើម្បីចាប់ផ្តើមលក់": { en: "Tap «Add product» to start selling", 'zh-CN': "点击「添加商品」开始销售" },
+  "អ្នកអាចបន្តដាក់លក់បានធម្មតា។ ផ្ទៀងផ្ទាត់ ដើម្បីទទួលបានសញ្ញា ✓ និងការទុកចិត្តពីអ្នកទិញ។": { en: "You can keep selling. Verify to get the ✓ badge and more buyer trust.", 'zh-CN': "您可以继续销售。完成认证可获得 ✓ 标志和买家信任。" },
+  "ពិន្ទុផ្កាយមធ្យម": { en: "Average rating", 'zh-CN': "平均评分" },
+  "លក់បានជោគជ័យ": { en: "Completed sales", 'zh-CN': "成交数" },
+  "បន្តសុពលភាព · ៧ ថ្ងៃ": { en: "Renew · 7 days", 'zh-CN': "续期 · 7 天" },
 });
 
 // Taxonomy labels (categories / sub-categories) are registered at startup from
@@ -1794,7 +1820,7 @@ const state = {
   sellerActiveFilter: 'all',
   sellerSelectedProductIds: [],
   sellerInventoryView: 'overview',
-  sellerActiveTab: 'products',
+  sellerActiveTab: 'overview',
   currentOfferProduct: null,
   selectedProductImages: [],
   sellerDocPreviewUrl: null,
@@ -9129,10 +9155,13 @@ async function renderSeller() {
       loadOffers(),
       api('/api/vendor/orders')
     ]);
-    $('kpiListings').textContent = stats.data.activeListings;
-    $('kpiViews').textContent = Number(stats.data.totalViews).toLocaleString();
-    $('kpiRating').textContent = stats.data.averageRating ?? '—';
-    $('kpiSales').textContent = stats.data.completedSales;
+    const kpi = stats?.data || {};
+    const count = value => Number.isFinite(Number(value)) ? Number(value).toLocaleString('en-US') : '0';
+    const ownProducts = productsRes.data || [];
+    $('kpiListings').textContent = count(kpi.activeListings ?? ownProducts.filter(p => p.status === 'active').length);
+    $('kpiViews').textContent = count(kpi.totalViews ?? ownProducts.reduce((sum, p) => sum + Number(p.view_count || 0), 0));
+    $('kpiRating').textContent = kpi.averageRating ? Number(kpi.averageRating).toFixed(1) : '—';
+    $('kpiSales').textContent = count(kpi.completedSales);
 
     state.sellerProductCache = productsRes.data || [];
     $('sellerProductsCount').textContent = String(state.sellerProductCache.length);
@@ -9145,31 +9174,28 @@ async function renderSeller() {
     renderSellerProductList();
     applySellerInventoryView();
     renderSellerShopProfile(productsRes.vendor || v);
+    renderSellerHead(productsRes.vendor || v);
+    renderSellerOverview(sellerOrders, received);
 
+    const offerStatus = { pending: 'រង់ចាំឆ្លើយ', accepted: 'បានទទួលយក', rejected: 'បានបដិសេធ' };
     $('sellerOffers').innerHTML = received.map((o) => `
-      <article class="seller-transaction-row">
-        <div><b>${esc(o.products?.title || 'ទំនិញ')}</b><small class="block text-slate-400">${esc(o.message || 'សំណើតថ្លៃ')}</small></div>
-        <div class="text-xs text-slate-600">${esc(o.buyer_name || 'អ្នកទិញ')} · ${esc(o.buyer_phone || '')}</div>
-        <div class="font-bold theme-accent-text">${money(o.offer_price)}</div>
-        <div class="seller-transaction-actions">
-          ${o.status === 'pending' ? `<button type="button" data-offer-action="accepted" data-id="${esc(o.id)}" class="seller-action-button is-complete">ទទួលយក</button><button type="button" data-offer-action="rejected" data-id="${esc(o.id)}" class="seller-action-button is-delete">បដិសេធ</button>` : `<span class="text-xs text-slate-500">${esc(o.status)}</span>`}
-        </div>
-      </article>`).join('') || '<div class="seller-empty-state">មិនទាន់មានសំណើតថ្លៃទេ</div>';
+      <article class="sd-row sd-trx">
+        <div class="sd-row-main"><b>${esc(o.products?.title || 'ទំនិញ')}</b><small>${esc(o.buyer_name || 'អ្នកទិញ')}${o.buyer_phone ? ' · ' + esc(o.buyer_phone) : ''}</small>${o.message ? `<small class="sd-quote">“${esc(o.message)}”</small>` : ''}</div>
+        <div class="sd-row-side"><b class="sd-price">${money(o.offer_price)}</b><small class="sd-status is-${esc(o.status || 'pending')}">${esc(offerStatus[o.status] || o.status || '')}</small></div>
+        ${o.status === 'pending' ? `<div class="sd-row-actions"><button type="button" data-offer-action="rejected" data-id="${esc(o.id)}" class="sd-act is-danger">បដិសេធ</button><button type="button" data-offer-action="accepted" data-id="${esc(o.id)}" class="sd-act is-main">ទទួលយក</button></div>` : ''}
+      </article>`).join('') || sellerEmptyState('tag', 'មិនទាន់មានសំណើតថ្លៃទេ', 'ពេលអ្នកទិញស្នើតថ្លៃ វានឹងបង្ហាញនៅទីនេះ');
 
     $('sellerOrders').innerHTML = sellerOrders.map((row) => {
       const order = row.orders || {};
       const st = row.fulfillment_status || 'pending';
-      return `<article class="seller-transaction-row">
-        <div><b>${esc(row.products?.title || 'ទំនិញ')} × ${Number(row.quantity || 1)}</b><small class="block text-slate-400">ការបញ្ជាទិញ #${esc(String(row.order_id || '').slice(0, 8))}</small></div>
-        <div class="text-xs text-slate-600">${esc(order.customer_name || 'អ្នកទិញ')} · ${esc(order.customer_phone || '')}</div>
-        <div class="font-bold theme-accent-text">${money(Number(row.unit_price || 0) * Number(row.quantity || 0))}</div>
-        <div class="seller-transaction-actions">
-          ${st === 'pending' ? `<button type="button" data-order-status="processing" data-order-id="${esc(row.order_id)}" class="seller-action-button is-complete">ទទួលយក</button>` : ''}
-          ${st === 'processing' ? `<button type="button" data-order-status="shipped" data-order-id="${esc(row.order_id)}" class="seller-action-button is-renew">ដឹកជញ្ជូន</button>` : ''}
-          ${st === 'shipped' ? `<button type="button" data-order-status="completed" data-order-id="${esc(row.order_id)}" class="seller-action-button is-complete">បញ្ចប់</button>` : ''}
-        </div>
+      const statusLabel = { pending: 'ការបញ្ជាទិញថ្មី', processing: 'កំពុងរៀបចំ', shipped: 'កំពុងដឹក', completed: 'បានបញ្ចប់', cancelled: 'បានបោះបង់' }[st] || st;
+      const next = { pending: ['processing', 'ទទួលយក'], processing: ['shipped', 'ដឹកជញ្ជូន'], shipped: ['completed', 'បញ្ចប់'] }[st];
+      return `<article class="sd-row sd-trx">
+        <div class="sd-row-main"><b>${esc(row.products?.title || 'ទំនិញ')} × ${Number(row.quantity || 1)}</b><small>${esc(order.customer_name || 'អ្នកទិញ')}${order.customer_phone ? ' · ' + esc(order.customer_phone) : ''}</small><small class="sd-muted">#${esc(String(row.order_id || '').slice(0, 8))}</small></div>
+        <div class="sd-row-side"><b class="sd-price">${money(Number(row.unit_price || 0) * Number(row.quantity || 0))}</b><small class="sd-status is-${esc(st)}">${esc(statusLabel)}</small></div>
+        ${next ? `<div class="sd-row-actions"><button type="button" data-order-status="${next[0]}" data-order-id="${esc(row.order_id)}" class="sd-act is-main">${next[1]}</button></div>` : ''}
       </article>`;
-    }).join('') || '<div class="seller-empty-state">មិនទាន់មានការបញ្ជាទិញទេ</div>';
+    }).join('') || sellerEmptyState('file', 'មិនទាន់មានការបញ្ជាទិញទេ', 'ការបញ្ជាទិញថ្មីនឹងបង្ហាញនៅទីនេះ');
   } catch (e) {
     toast('មិនអាចផ្ទុក Dashboard៖ ' + e.message, 'error');
   }
@@ -9419,10 +9445,8 @@ function sellerInventoryStatus(product) {
 
 function applySellerInventoryView() {
   const view = state.sellerInventoryView || 'overview';
-  const overview = $('inventoryViewOverview');
   const products = $('inventoryViewProducts');
-  if (overview) overview.hidden = view !== 'overview';
-  if (products) products.hidden = view === 'overview';
+  if (products) products.hidden = false;
   document.querySelectorAll('[data-inventory-nav]').forEach(button => button.classList.toggle('is-active', button.dataset.inventoryNav === view));
   if (view === 'renewals') {
     state.sellerActiveFilter = 'due';
@@ -9478,32 +9502,84 @@ function renderSellerProductList() {
     const matchesTerm = !term || [p.title, p.category, p.sku].some(value => String(value || '').toLowerCase().includes(term));
     const renewal = sellerInventoryStatus(p);
     const matchesFilter = state.sellerActiveFilter === 'all'
-      || (state.sellerActiveFilter === 'due' ? renewal.due : state.sellerActiveFilter === 'expired' ? renewal.expired : state.sellerActiveFilter === 'active' ? p.status === 'active' && !renewal.due && !renewal.expired : p.status === state.sellerActiveFilter);
+      || (state.sellerActiveFilter === 'out' ? !isInStock(p.stock, stockQuantityOf(p)) : state.sellerActiveFilter === 'due' ? renewal.due : state.sellerActiveFilter === 'expired' ? renewal.expired : state.sellerActiveFilter === 'active' ? p.status === 'active' && !renewal.due && !renewal.expired : p.status === state.sellerActiveFilter);
     return matchesTerm && matchesFilter;
   });
+  const statusText = { active: 'កំពុងលក់', sold: 'លក់ដាច់', archived: 'បានរក្សាទុក', pending: 'រង់ចាំពិនិត្យ', rejected: 'បានបដិសេធ', hidden: 'លាក់' };
   target.innerHTML = filtered.map(p => {
     const expiry = sellerInventoryStatus(p);
     const selected = (state.sellerSelectedProductIds || []).includes(String(p.id));
+    const inStock = isInStock(p.stock, stockQuantityOf(p));
+    const qty = stockQuantityOf(p);
+    const stockText = !inStock ? 'អស់ស្តុក' : qty !== null ? 'នៅសល់ ' + qty : 'មានស្តុក';
+    const status = expiry.expired ? ['expired', 'ផុតសុពលភាព'] : expiry.due ? ['due', 'ដល់ពេល Renew'] : [p.status || 'muted', statusText[p.status] || p.status || ''];
+    const canRenew = expiry.canRenew && p.status === 'active';
     return `
-    <article class="seller-product-row">
-      <div class="seller-product-main">
-        <label class="inventory-row-select"><input type="checkbox" data-seller-product-select value="${esc(p.id)}" ${expiry.canRenew && p.status === 'active' ? '' : 'disabled'} ${selected ? 'checked' : ''} aria-label="ជ្រើសរើស ${esc(p.title || 'ផលិតផល')}"></label>
-        <div class="seller-product-thumb">${productImage(p) ? `<img src="${esc(productImage(p))}" alt="">` : ic('image', 20)}</div>
-        <div class="seller-product-copy"><b>${esc(p.title)}</b><small>${esc(CATEGORIES[p.category] || p.category || 'ទូទៅ')}</small></div>
+    <article class="sd-row sd-prod">
+      <label class="sd-check"><input type="checkbox" data-seller-product-select value="${esc(p.id)}" ${canRenew ? '' : 'disabled'} ${selected ? 'checked' : ''} aria-label="ជ្រើសរើស ${esc(p.title || 'ផលិតផល')}"></label>
+      <div class="sd-thumb">${productImage(p) ? `<img src="${esc(productImage(p))}" alt="" loading="lazy">` : ic('image', 20)}</div>
+      <div class="sd-row-main">
+        <b>${esc(p.title)}</b>
+        <span class="sd-prod-price">${money(p.price)}<small>${esc(CATEGORIES[p.category] || p.category || 'ទូទៅ')}</small></span>
+        <span class="sd-meta"><span class="sd-status is-${esc(status[0])}">${esc(status[1])}</span><span class="${inStock ? '' : 'is-danger'}">${esc(stockText)}</span><span title="ចំនួនអ្នកមើល">${ic('eye', 12)} ${Number(p.view_count || 0).toLocaleString('en-US')}</span><span class="sd-expiry ${expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-danger' : ''}" title="ផុតកំណត់៖ ${esc(expiry.date)}">${esc(expiry.label)}</span></span>
       </div>
-      <div class="seller-product-price">${money(p.price)}</div>
-      <div class="seller-product-metrics"><span>${!isInStock(p.stock, stockQuantityOf(p)) ? 'អស់ស្តុក' : stockQuantityOf(p) !== null ? 'នៅសល់ ' + stockQuantityOf(p) : 'មានស្តុក'}</span><span title="ចំនួនអ្នកមើល">${ic('eye', 12)} ${Number(p.view_count || 0)}</span></div>
-      <div class="seller-product-validity">${(() => { const started = p.renewed_at || p.created_at; const startDate = started ? new Intl.DateTimeFormat('km-KH', { dateStyle: 'medium', timeZone: 'Asia/Phnom_Penh' }).format(new Date(started)) : '—'; return '<span class="seller-status-badge ' + ({active:'is-active',sold:'is-sold',archived:'is-muted',pending:'is-pending',rejected:'is-expired',hidden:'is-muted'}[p.status] || 'is-muted') + '">' + esc(({active:'កំពុងលក់',sold:'លក់ដាច់',archived:'បានរក្សាទុក',pending:'រង់ចាំពិនិត្យ',rejected:'បានបដិសេធ',hidden:'លាក់'})[p.status] || p.status || '') + '</span><small>ចាប់ផ្តើម៖ ' + esc(startDate) + '</small><small>ផុតកំណត់៖ ' + esc(expiry.date) + '</small><small class="' + (expiry.daysLeft !== null && expiry.daysLeft <= 0 ? 'is-expired' : 'is-valid') + '">' + esc(expiry.label) + '</small>'; })()}</div>
-      <div class="seller-product-actions">
-        ${expiry.canRenew && p.status === 'active' ? '<button type="button" data-seller-action="renew" data-id="' + esc(p.id) + '" class="seller-action-button is-renew">↻ បន្តសុពលភាព · ៧ ថ្ងៃ</button>' : ''}
-        <button type="button" data-seller-action="edit" data-id="${esc(p.id)}" class="seller-action-button">${ic('edit', 13)} កែប្រែ</button>
-        <button type="button" data-seller-action="delete" data-id="${esc(p.id)}" class="seller-action-button is-delete">${ic('trash', 13)} លុប</button>
+      <div class="sd-row-actions">
+        ${canRenew ? `<button type="button" data-seller-action="renew" data-id="${esc(p.id)}" class="sd-act" title="បន្តសុពលភាព · ៧ ថ្ងៃ">${ic('refresh-cw', 15)}<span>Renew</span></button>` : ''}
+        <button type="button" data-seller-action="edit" data-id="${esc(p.id)}" class="sd-act" title="កែប្រែ">${ic('edit', 15)}<span>កែប្រែ</span></button>
+        <button type="button" data-seller-action="delete" data-id="${esc(p.id)}" class="sd-act is-danger" title="លុប" aria-label="លុប">${ic('trash', 15)}</button>
       </div>
     </article>`;
-  }).join('') || '<div class="seller-empty-state">មិនមានទំនិញក្នុងបញ្ជីនេះទេ</div>';
+  }).join('') || sellerEmptyState('package', state.sellerProductCache.length ? 'មិនមានទំនិញក្នុងបញ្ជីនេះទេ' : 'មិនទាន់មានផលិតផលទេ', state.sellerProductCache.length ? 'សាកប្តូរតម្រង ឬពាក្យស្វែងរក' : 'ចុច «បន្ថែមផលិតផល» ដើម្បីចាប់ផ្តើមលក់');
   renderSellerProductSelectionState();
 }
 
+function sellerEmptyState(icon, title, hint) {
+  return `<div class="sd-empty">${ic(icon, 28)}<b>${esc(title)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</div>`;
+}
+// Top of the shop dashboard: the shop itself (logo, name, ✓, @id, place).
+function renderSellerHead(vendor) {
+  const target = $('sellerHeadShop');
+  if (!target || !vendor) return;
+  const name = vendor.store_name || 'ហាងរបស់ខ្ញុំ';
+  const logo = vendor.store_logo_url ? `<img src="${esc(vendor.store_logo_url)}" alt="">` : esc(Array.from(name)[0] || '7');
+  const place = normalizeKhLocation ? normalizeKhLocation(vendor.store_location || vendor.address || '') : (vendor.store_location || '');
+  target.innerHTML = `<span class="sd-logo">${logo}</span><div class="sd-shop-copy"><small>ផ្ទាំងគ្រប់គ្រងហាង</small><b>${esc(name)}${vendor.status === 'approved' ? verifiedStoreBadge('') : ''}</b><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) : ''}${vendor.public_shop_id && place ? ' · ' : ''}${esc(place || '')}</span></div>`;
+}
+// «ទិដ្ឋភាពទូទៅ»: what needs doing now, then the products people look at most.
+function renderSellerOverview(orders = [], offers = []) {
+  const products = state.sellerProductCache || [];
+  const rows = products.map(p => ({ p, r: sellerInventoryStatus(p) }));
+  const todo = [
+    ['file', 'ការបញ្ជាទិញថ្មី', orders.filter(o => (o.fulfillment_status || 'pending') === 'pending').length, 'orders:'],
+    ['tag', 'សំណើតថ្លៃរង់ចាំឆ្លើយ', offers.filter(o => o.status === 'pending').length, 'offers:'],
+    ['refresh-cw', 'ដល់ពេល Renew', rows.filter(x => x.r.due).length, 'products:due'],
+    ['clock', 'ផុតសុពលភាព', rows.filter(x => x.r.expired).length, 'products:expired'],
+    ['package', 'អស់ស្តុក', products.filter(p => !isInStock(p.stock, stockQuantityOf(p))).length, 'products:out']
+  ];
+  const list = $('sellerTodoList');
+  if (list) {
+    const open = todo.filter(t => t[2] > 0);
+    list.innerHTML = open.length ? open.map(([icon, label, n, go]) => `<button type="button" class="sd-todo-row" data-sd-go="${go}"><span class="sd-todo-icon">${ic(icon, 17)}</span><span class="sd-todo-label">${esc(label)}</span><b>${n.toLocaleString('en-US')}</b>${ic('chevronRight', 16)}</button>`).join('')
+      : `<div class="sd-allgood">${ic('checkcircle', 20)}<span>គ្មានអ្វីត្រូវធ្វើទេ · ហាងរបស់អ្នករៀបរយ</span></div>`;
+  }
+  const top = $('sellerTopProducts');
+  if (top) {
+    const best = products.filter(p => p.status === 'active').sort((a, b) => Number(b.view_count || 0) - Number(a.view_count || 0)).slice(0, 5);
+    top.innerHTML = best.map((p, i) => `<button type="button" class="sd-top-row" data-seller-action="edit" data-id="${esc(p.id)}"><span class="sd-rank">${i + 1}</span><span class="sd-thumb">${productImage(p) ? `<img src="${esc(productImage(p))}" alt="" loading="lazy">` : ic('image', 18)}</span><span class="sd-row-main"><b>${esc(p.title)}</b><span class="sd-prod-price">${money(p.price)}</span></span><span class="sd-views">${ic('eye', 13)} ${Number(p.view_count || 0).toLocaleString('en-US')}</span></button>`).join('')
+      || sellerEmptyState('package', 'មិនទាន់មានផលិតផលទេ', 'ចុច «បន្ថែមផលិតផល» ដើម្បីចាប់ផ្តើមលក់');
+  }
+}
+function switchSellerTab(tab, filter) {
+  state.sellerActiveTab = tab;
+  document.querySelectorAll('[data-seller-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerTab === tab));
+  document.querySelectorAll('[data-seller-panel]').forEach(p => { p.hidden = p.dataset.sellerPanel !== tab; });
+  if (tab === 'products' && filter) {
+    state.sellerActiveFilter = filter; state.sellerSelectedProductIds = [];
+    document.querySelectorAll('[data-seller-filter]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerFilter === filter));
+    renderSellerProductList();
+  }
+  document.querySelector('.sd-tabs [data-seller-tab="' + tab + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+}
 function renderSellerShopProfile(vendor) {
   if (!vendor) return;
   $('sellerShopName').value = vendor.store_name || '';
@@ -12361,13 +12437,11 @@ function bindEvents() {
       await Promise.all([renderSeller(), loadProducts()]);
       return;
     }
+    const go = e.target.closest('[data-sd-go]');
+    if (go) { const [tab, filter] = go.dataset.sdGo.split(':'); switchSellerTab(tab, filter || null); return; }
+    if (e.target.closest('#sellerViewShop')) { const id = state.me?.vendor?.id; if (id) void openStorefront(id); return; }
     const tab = e.target.closest('[data-seller-tab]');
-    if (tab) {
-      state.sellerActiveTab = tab.dataset.sellerTab;
-      document.querySelectorAll('[data-seller-tab]').forEach((b) => b.classList.toggle('is-active', b === tab));
-      document.querySelectorAll('[data-seller-panel]').forEach((p) => { p.hidden = p.dataset.sellerPanel !== state.sellerActiveTab; });
-      return;
-    }
+    if (tab) { switchSellerTab(tab.dataset.sellerTab); return; }
     const actionBtn = e.target.closest('[data-seller-action]');
     if (actionBtn) {
       const id = actionBtn.dataset.id;
