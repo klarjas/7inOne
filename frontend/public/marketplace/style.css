@@ -13576,3 +13576,19 @@ html[data-theme="dark"] body #view-product .job-summary-card .job-hero-actions .
 html body #view-product .job-summary-card .job-hero-actions .job-btn-icon{flex:0 0 46px;width:46px;min-height:46px;border-radius:12px}
 html body #view-product .job-contact-card > .job-contact-title{margin-top:0!important}
 html body #view-product .job-contact-card{padding-top:18px!important}
+
+/* Phone: no blink after a detail page opens. The view's fade-in used to start again the moment the
+   slide-in finished (the animation changed back), so the page went dark for a moment. */
+@media (max-width:860px){
+  html body #view-product.view,html body #view-product.view.active{animation:none!important}
+  html body #view-product.view.is-product-slide-enter{animation:productSlideIn .28s cubic-bezier(.2,.7,.2,1) both!important}
+}
+/* Phone: the round chat button is only on the home page (it covered the poster and the cards). */
+@media (max-width:640px){
+  html body:not(:has(#view-home.active)) #supportChatLauncher{display:none!important}
+  /* No empty band at the end of a detail page: the bottom bar's room is the body's padding only. */
+  html body #view-product.active #productDetail{padding-bottom:0!important;margin-bottom:0!important}
+  html body #view-product.active > .shell{padding-bottom:0!important;margin-bottom:0!important}
+  html body #view-product .product-detail-page:has(> .k24-detail){padding-bottom:0!important;margin-bottom:0!important}
+  html body #view-product .k24-bar .k24-bar-home{color:var(--theme-text)}
+}

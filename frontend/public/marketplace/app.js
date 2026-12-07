@@ -5052,7 +5052,9 @@ async function openProduct(id, options = {}) {
     state.detailHydratedKey = detailKey;
 
     if (!isCurrent()) return false;
-    const unchanged = remembered && JSON.stringify(remembered.product) === JSON.stringify(merged) && JSON.stringify(remembered.vendor) === JSON.stringify(state.currentVendor);
+    // Only the view counter changes on every visit: that alone doesn't re-draw the page (which made it blink).
+    const stable = row => JSON.stringify({ ...row, view_count: 0, views: 0, updated_at: '' });
+    const unchanged = remembered && stable(remembered.product) === stable(merged) && JSON.stringify(remembered.vendor) === JSON.stringify(state.currentVendor);
     productDetailMemory.set(productId, { product: merged, vendor: state.currentVendor });
     while (productDetailMemory.size > 40) productDetailMemory.delete(productDetailMemory.keys().next().value);
     if (!unchanged) renderProductDetail();
@@ -5830,8 +5832,8 @@ function initProductImageSaveContextMenu() {
 function k24DetailHtml(o) {
   const images = (o.images || []).filter(Boolean);
   const thumbs = images;
-  // ♡ is already in the bottom bar, so the top row has ⌂ (back to home) in its place.
-  const icons = `<button type="button" data-detail-action="report" aria-label="រាយការណ៍">${ic('flag', 20)}</button><button type="button" data-k24-home aria-label="ទំព័រដើម">${ic('home', 20)}</button><button type="button" data-detail-action="share" aria-label="ចែករំលែក">${ic('share', 20)}</button>`;
+  // Top: ⚑ ♡ share. Bottom bar starts with ⌂ (back to home), since phones have no top header.
+  const icons = `<button type="button" data-detail-action="report" aria-label="រាយការណ៍">${ic('flag', 20)}</button><button type="button" ${listingSaveButtonAttrs(o.saveItem)} aria-label="រក្សាទុក">${ic('heart', 20)}</button><button type="button" data-detail-action="share" aria-label="ចែករំលែក">${ic('share', 20)}</button>`;
   const saved = isItemSaved(o.saveItem.listing_type, o.saveItem.id);
   const safetyTips = o.safetyTips || buyerSafetyTips();
   return `<div class="k24-detail${images.length ? '' : ' no-photo'}${o.photoFit === 'contain' ? ' is-photo-contain' : ''}">
@@ -5865,7 +5867,7 @@ function k24DetailHtml(o) {
       ${o.sellerHtml || ''}
       ${o.extraHtml || ''}
       <div class="k24-bar">
-        <button type="button" class="k24-bar-save" ${listingSaveButtonAttrs(o.saveItem)} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 22)}</button>
+        <button type="button" class="k24-bar-save k24-bar-home" data-k24-home aria-label="ទំព័រដើម">${ic('home', 22)}</button>
         ${o.barHtml || ''}
       </div>
     </div>`;
