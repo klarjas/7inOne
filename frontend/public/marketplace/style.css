@@ -13508,3 +13508,21 @@ html body .pv-next{right:14px}
 @media (max-width:860px){html body .pv-nav{display:none}}
 html body .pv-slide{position:relative}
 html body .pv-viewer .pv-slide img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
+/* Small photos: one strip in a fixed order, the shown one outlined; swipe for more. */
+@media (max-width:640px){
+  html body #view-product .k24-thumbs{display:flex!important;gap:4px!important;margin-top:4px!important;padding:0 4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+  html body #view-product .k24-thumbs::-webkit-scrollbar{display:none}
+  html body #view-product .k24-thumbs button{flex:0 0 calc((100% - 8px) / 3.3);aspect-ratio:4/3;border-radius:6px;opacity:.55;transition:opacity .15s;scroll-snap-align:start;outline:2px solid transparent;outline-offset:-2px}
+  html body #view-product .k24-thumbs button.is-active{opacity:1;outline-color:var(--theme-accent)}
+}
+/* Photo boxes keep a fixed shape whatever the photo's size: the picture is laid over the box
+   (absolute), so a tall or wide photo can't stretch it and push the page up or down. */
+@media (max-width:640px){
+  html body #view-product .k24-main{position:relative!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;max-height:none!important;overflow:hidden!important}
+  html body #view-product .k24-main > img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
+  html body #view-product .k24-main > svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+  html body #view-product .k24-detail.no-photo .k24-main{aspect-ratio:auto!important;height:150px!important}
+  html body #view-product .k24-thumbs button{position:relative!important;height:auto!important;min-height:0!important;overflow:hidden!important}
+  html body #view-product .k24-thumbs button > img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
+  html body #view-product .k24-sticky > img{flex:0 0 40px;width:40px!important;height:40px!important;object-fit:cover}
+}
