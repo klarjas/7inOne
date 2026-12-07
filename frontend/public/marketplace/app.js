@@ -5516,7 +5516,6 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
         saveItem: item,
         images: gallery,
         placeholderIcon: 'briefcase',
-        photoFit: 'contain',
         safetyTitle: 'ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកដាក់ពាក្យ',
         safetyHint: 'ចុចអានមុនដាក់ពាក្យ',
         safetyTips: JOB_SAFETY_TIPS,
@@ -5867,7 +5866,7 @@ function k24DetailHtml(o) {
       ${o.sellerHtml || ''}
       ${o.extraHtml || ''}
       <div class="k24-bar">
-        <button type="button" class="k24-bar-save k24-bar-home" data-k24-home aria-label="ទំព័រដើម">${ic('home', 22)}</button>
+        <button type="button" class="k24-bar-save k24-bar-home" data-k24-home aria-label="ទំព័រដើម">${ic('store', 22)}</button>
         ${o.barHtml || ''}
       </div>
     </div>`;
@@ -11188,13 +11187,16 @@ function initHomeTopCarousel() {
   const place = (slide, percent, animate) => {
     slide.style.transition = animate ? '' : 'none';
     slide.style.transform = 'translate3d(' + percent + '%,0,0)';
+    // slide + fade: the banner fades as it moves away from the centre
+    slide.style.setProperty('--hero-o', String(Math.max(0, 1 - Math.abs(percent) / 100 * 0.85)));
   };
   slides.forEach((slide, i) => place(slide, i === 0 ? 0 : 100, false));
   const mark = () => { slides.forEach((s, i) => s.classList.toggle('is-active', i === active)); dots.forEach((d, i) => d.classList.toggle('is-active', i === active)); };
   const show = (index, dir) => {
     const next = (index + slides.length) % slides.length;
     if (next === active || busy) return;
-    const direction = dir || (next > active ? 1 : -1);
+    // Always moves right → left (loops), unless the finger swiped the other way.
+    const direction = dir || 1;
     const current = slides[active], incoming = slides[next];
     place(incoming, direction * 100, false);
     void incoming.offsetWidth;
