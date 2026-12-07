@@ -1344,6 +1344,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ហាងរបស់អ្នកមិនទាន់មានផលិតផលទេ។": { en: "Your shop has no products yet.", 'zh-CN': "你的店铺还没有商品。" },
+  "ដាក់លក់ផលិតផល": { en: "Sell a product", 'zh-CN': "发布商品" },
   "អំពីហាង": { en: "About the shop", 'zh-CN': "关于店铺" },
   "មើលហាងរបស់ខ្ញុំ ដូចអ្នកទិញឃើញ": { en: "View my shop as buyers see it", 'zh-CN': "以买家视角查看我的店铺" },
   "កំពុងរង់ចាំការពិនិត្យ": { en: "Waiting for review", 'zh-CN': "等待审核" },
@@ -1621,6 +1623,8 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^([\d,០-៩]+) ផលិតផល$/, (m, l) => m[1] + (l === 'en' ? ' products' : ' 件商品')],
+  [/^មើលទាំង ([\d,០-៩]+) ផលិតផល$/, (m, l) => l === 'en' ? 'View all ' + m[1] + ' products' : '查看全部 ' + m[1] + ' 件商品'],
   [/^([\d,០-៩]+) ប្រកាសសកម្ម$/, (m, l) => m[1] + (l === 'en' ? ' active posts' : ' 个在售帖子')],
   [/^សូមជ្រើសរើស (.+)$/, (m, l) => (l === 'en' ? 'Please choose ' : '请选择') + marketplaceUiTextForLocale(m[1], l)],
   // Spec labels on the product page end in " :" (e.g. "ថ្ម :"); translate the label, keep the colon.
@@ -6776,48 +6780,52 @@ async function renderProfileTab() {
 
 // «ហាងរបស់ខ្ញុំ»: the same shop data as the page header (logo, name, ID, store_location, phone),
 // plus status, live numbers and the three shop actions.
-const SHOP_STATUS = {
-  approved: ['checkcircle', 'អ្នកលក់បានផ្ទៀងផ្ទាត់', 'is-approved'],
-  pending: ['clock', 'កំពុងរង់ចាំការពិនិត្យ', 'is-pending'],
-  rejected: ['alert', 'ត្រូវបានបដិសេធ', 'is-rejected'],
-  blocked: ['alert', 'ត្រូវបានបិទ', 'is-rejected']
-};
 function shopLogoMarkup(v) {
   const logo = v.store_logo_url || '';
   const initial = Array.from(String(v.store_name || '').trim())[0] || '7';
   return logo ? `<img src="${esc(logo)}" alt="" loading="lazy">` : `<span class="acc-shop-initial" aria-hidden="true">${esc(initial)}</span>`;
 }
 async function renderAccountShopTab(v) {
-  const [icon, label, cls] = SHOP_STATUS[v.status] || SHOP_STATUS.pending;
+  // «ហាងរបស់ខ្ញុំ» = the shop's products, straight away. Name, ID, place, phone and the
+  // edit/manage buttons are already in the page header, so nothing else is repeated here.
   const content = $('profileTabContent');
-  const statsHtml = data => {
-    const rating = Number(data?.rating || 0), reviews = Number(data?.review_count || 0);
-    return [
-      ['ប្រកាសសកម្ម', Number(data?.active_listings ?? 0).toLocaleString('km-KH')],
-      ['អ្នកមើលសរុប', Number(data?.total_views ?? 0).toLocaleString('km-KH')],
-      ['ការវាយតម្លៃ', reviews ? `★ ${rating.toFixed(1)} <small>(${reviews})</small>` : '—']
-    ].map(([k, val]) => `<div class="acc-shop-stat"><span>${k}</span><b>${val}</b></div>`).join('');
-  };
-  // The page header already shows logo, name, ID, place, phone, badge and the edit/manage buttons,
-  // so this tab only adds what the header doesn't: numbers, description and the public storefront.
-  content.innerHTML = `<section class="acc-shop-card">
-    <div class="acc-shop-stats" id="accShopStats">${statsHtml(null)}</div>
-    ${v.status !== 'approved' ? `<p class="acc-shop-status ${cls}">${ic(icon, 14)} <span>${label}</span></p>` : ''}
-    ${v.description ? `<div class="acc-shop-about"><span>អំពីហាង</span><p>${esc(v.description)}</p></div>` : ''}
-    ${v.status === 'approved' ? `<button type="button" class="acc-shop-link" data-account-shop="view">${ic('store', 16)} <span>មើលហាងរបស់ខ្ញុំ ដូចអ្នកទិញឃើញ</span>${ic('chevronRight', 16)}</button>` : ''}
-    <div class="acc-shop-actions acc-shop-phone-only">
+  const limit = 24;
+  const phoneActions = `<div class="acc-shop-actions acc-shop-phone-only">
       <button type="button" class="acc-btn" data-open-shop-settings>${ic('pencil', 15)} <span>កែព័ត៌មានហាង</span></button>
       <button type="button" class="acc-btn acc-btn-primary" data-account-shop="manage">${ic('layers', 15)} <span>គ្រប់គ្រងហាង</span></button>
-    </div>
-  </section>`;
-  content.querySelector('[data-account-shop="manage"]')?.addEventListener('click', () => void showView('seller'));
-  content.querySelector('[data-account-shop="view"]')?.addEventListener('click', () => void openStorefront(v.id));
+    </div>`;
+  content.innerHTML = `<div class="acc-shop-grid">${Array.from({ length: 5 }, () => '<div class="acc-shop-skel"></div>').join('')}</div>${phoneActions}`;
+  const bind = () => content.querySelector('[data-account-shop="manage"]')?.addEventListener('click', () => void showView('seller'));
+  bind();
+  let result;
   try {
-    const result = await api('/api/vendors/' + encodeURIComponent(v.id) + '/ratings');
+    result = await api('/api/products?page=1&limit=' + limit + '&vendor_id=' + encodeURIComponent(v.id) + '&include_out_of_stock=true');
+  } catch (error) {
     if (state.profileTab !== 'seller') return;
-    const stats = $('accShopStats');
-    if (stats) stats.innerHTML = statsHtml(result?.data);
-  } catch (error) { console.warn('Shop stats failed:', error); }
+    content.innerHTML = `<div class="acc-shop-empty"><p>មិនអាចផ្ទុកផលិតផលបានទេ។</p><button type="button" class="acc-btn" data-account-shop="retry">ព្យាយាមម្តងទៀត</button></div>${phoneActions}`;
+    content.querySelector('[data-account-shop="retry"]')?.addEventListener('click', () => void renderAccountShopTab(v));
+    bind();
+    return;
+  }
+  if (state.profileTab !== 'seller') return;
+  const products = result?.data || [];
+  const total = Number(result?.total || products.length);
+  $('profileActivityCount').textContent = total.toLocaleString('km-KH') + ' ផលិតផល';
+  content.innerHTML = products.length
+    ? `<div class="acc-shop-grid">${products.map(productCard).join('')}</div>
+       ${total > products.length ? `<button type="button" class="acc-shop-more" data-account-shop="view">មើលទាំង ${total.toLocaleString('km-KH')} ផលិតផល ${ic('chevronRight', 15)}</button>` : ''}${phoneActions}`
+    : `<div class="acc-shop-empty">${ic('package', 28)}<p>ហាងរបស់អ្នកមិនទាន់មានផលិតផលទេ។</p><button type="button" class="acc-btn acc-btn-primary" data-account-shop="manage">${ic('plus', 15)} <span>ដាក់លក់ផលិតផល</span></button></div>${phoneActions}`;
+  bind();
+  content.querySelectorAll('[data-account-shop="manage"]').forEach(btn => btn.addEventListener('click', () => void showView('seller')));
+  content.querySelector('[data-account-shop="view"]')?.addEventListener('click', () => void openStorefront(v.id));
+  content.querySelector('.acc-shop-grid')?.addEventListener('click', e => {
+    const save = e.target.closest('[data-action="save"]');
+    if (save) { e.preventDefault(); e.stopPropagation(); Promise.resolve(saveAction(save.dataset.id, save)); return; }
+    const store = e.target.closest('[data-action="store"]');
+    if (store) { e.preventDefault(); e.stopPropagation(); void openStorefront(v.id); return; }
+    const view = e.target.closest('[data-action="view"]');
+    if (view) void openProduct(view.dataset.id, { sourceElement: view });
+  });
 }
 
 async function renderMyPosts() {
