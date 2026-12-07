@@ -11077,13 +11077,77 @@ function initHomeTopCarousel() {
   const slides = Array.from(root.querySelectorAll('.home-hero-slide'));
   const dots = Array.from(root.querySelectorAll('[data-hero-go]'));
   if (slides.length < 2) return;
-  let active = 0, timer = null;
-  const show = index => { active=(index+slides.length)%slides.length; slides.forEach((s,i)=>s.classList.toggle('is-active',i===active)); dots.forEach((d,i)=>d.classList.toggle('is-active',i===active)); };
-  const stop = () => { if(timer) window.clearInterval(timer); timer=null; };
-  const start = () => { stop(); timer=window.setInterval(()=>{if(!document.hidden)show(active+1);},4000); };
-  root.addEventListener('click',event=>{const step=event.target.closest('[data-hero-step]'),dot=event.target.closest('[data-hero-go]');if(step){show(active+Number(step.dataset.heroStep||1));start();}if(dot){show(Number(dot.dataset.heroGo||0));start();}});
-  root.addEventListener('mouseenter',stop);root.addEventListener('mouseleave',start);root.addEventListener('focusin',stop);root.addEventListener('focusout',start);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else start();});start();
+  // Banners slide sideways (like an app): the next one pushes the current one out,
+  // and on touch the banner follows the finger.
+  root.classList.add('is-sliding-hero');
+  let active = 0, timer = null, busy = false;
+  const place = (slide, percent, animate) => {
+    slide.style.transition = animate ? '' : 'none';
+    slide.style.transform = 'translate3d(' + percent + '%,0,0)';
+  };
+  slides.forEach((slide, i) => place(slide, i === 0 ? 0 : 100, false));
+  const mark = () => { slides.forEach((s, i) => s.classList.toggle('is-active', i === active)); dots.forEach((d, i) => d.classList.toggle('is-active', i === active)); };
+  const show = (index, dir) => {
+    const next = (index + slides.length) % slides.length;
+    if (next === active || busy) return;
+    const direction = dir || (next > active ? 1 : -1);
+    const current = slides[active], incoming = slides[next];
+    place(incoming, direction * 100, false);
+    void incoming.offsetWidth;
+    busy = true;
+    place(incoming, 0, true);
+    place(current, -direction * 100, true);
+    active = next; mark();
+    window.setTimeout(() => { busy = false; slides.forEach((s, i) => { if (i !== active) place(s, 100, false); }); }, 560);
+  };
+  const stop = () => { if (timer) window.clearInterval(timer); timer = null; };
+  const start = () => { stop(); timer = window.setInterval(() => { if (!document.hidden) show(active + 1, 1); }, 4500); };
+  root.addEventListener('click', event => {
+    const step = event.target.closest('[data-hero-step]'), dot = event.target.closest('[data-hero-go]');
+    if (step) { const d = Number(step.dataset.heroStep || 1); show(active + d, d > 0 ? 1 : -1); start(); }
+    if (dot) { show(Number(dot.dataset.heroGo || 0)); start(); }
+  });
+  // Swipe: drag with the finger, release to go to the next / previous banner.
+  let startX = 0, startY = 0, dx = 0, dragging = false, locked = null;
+  root.addEventListener('touchstart', event => {
+    if (busy || event.touches.length !== 1) return;
+    startX = event.touches[0].clientX; startY = event.touches[0].clientY; dx = 0; dragging = true; locked = null; stop();
+  }, { passive: true });
+  root.addEventListener('touchmove', event => {
+    if (!dragging) return;
+    const x = event.touches[0].clientX - startX, y = event.touches[0].clientY - startY;
+    if (locked === null && (Math.abs(x) > 6 || Math.abs(y) > 6)) locked = Math.abs(x) > Math.abs(y) ? 'x' : 'y';
+    if (locked !== 'x') return;
+    dx = x;
+    const width = root.clientWidth || 1, pct = dx / width * 100;
+    const neighbour = slides[(active + (dx < 0 ? 1 : -1) + slides.length) % slides.length];
+    slides.forEach(s => { if (s !== slides[active] && s !== neighbour) place(s, 100, false); });
+    place(slides[active], pct, false);
+    place(neighbour, pct + (dx < 0 ? 100 : -100), false);
+  }, { passive: true });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    const width = root.clientWidth || 1;
+    if (locked === 'x' && Math.abs(dx) > width * 0.18) {
+      const direction = dx < 0 ? 1 : -1;
+      const next = (active + direction + slides.length) % slides.length;
+      busy = true;
+      place(slides[next], 0, true);
+      place(slides[active], -direction * 100, true);
+      active = next; mark();
+      window.setTimeout(() => { busy = false; slides.forEach((s, i) => { if (i !== active) place(s, 100, false); }); }, 560);
+    } else if (locked === 'x') {
+      const neighbour = slides[(active + (dx < 0 ? 1 : -1) + slides.length) % slides.length];
+      place(slides[active], 0, true);
+      place(neighbour, dx < 0 ? 100 : -100, true);
+    }
+    start();
+  };
+  root.addEventListener('touchend', endDrag); root.addEventListener('touchcancel', endDrag);
+  root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', start); root.addEventListener('focusin', stop); root.addEventListener('focusout', start);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+  start();
 }
 
 function initNavIcons(root = document) {
