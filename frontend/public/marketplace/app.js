@@ -10831,7 +10831,13 @@ const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន
 function switchAdminPanel(key) {
   if (!ADMIN_PANEL_TITLES[key]) key = 'system';
   state.adminPanel = key;
-  document.querySelectorAll('#view-admin [data-admin-panel]').forEach(panel => { const show = panel.dataset.adminPanel === key; if (show && panel.hidden) uxIn(panel); panel.hidden = !show; });
+  document.querySelectorAll('#view-admin [data-admin-panel]').forEach(panel => {
+    const show = panel.dataset.adminPanel === key;
+    if (show && panel.hidden) uxIn(panel);
+    panel.hidden = !show;
+    panel.setAttribute('aria-hidden', show ? 'false' : 'true');
+    panel.classList.toggle('is-active', show);
+  });
   document.querySelectorAll('#view-admin [data-admin-go]').forEach(b => b.classList.toggle('is-active', b.dataset.adminGo === key));
   const title = $('adminPageTitle'); if (title) title.textContent = ADMIN_PANEL_TITLES[key];
   document.querySelector('#view-admin .ad-tabs [data-admin-go="' + key + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -10840,7 +10846,9 @@ function switchAdminPanel(key) {
 }
 document.addEventListener('click', event => {
   const go = event.target.closest?.('#view-admin [data-admin-go]');
-  if (go) switchAdminPanel(go.dataset.adminGo);
+  if (!go) return;
+  switchAdminPanel(go.dataset.adminGo);
+  if (isAdmin() && state.adminLoadedFor !== state.session?.user?.id) void renderAdmin();
 });
 function renderAdminApplications() {
   const vendors = state.adminVendors || [];
@@ -10927,7 +10935,10 @@ async function renderModeration(q = state.modQuery || '') {
       }
     }
     uxIn(box);
-  } catch (error) { box.innerHTML = `<p class="ad-empty is-error">${esc(error.message || 'មិនអាចផ្ទុកបានទេ')}</p>`; }
+  } catch (error) {
+    state.modLoaded = false;
+    box.innerHTML = `<p class="ad-empty is-error">${esc(error.message || 'មិនអាចផ្ទុកបានទេ')}</p>`;
+  }
 }
 function syncReportsBadge(n) {
   ['adminReportsBadge', 'adminReportsBadgeTab'].forEach(id => { const b = $(id); if (b) { b.textContent = n > 99 ? '99+' : String(n || ''); b.hidden = !n; } });
@@ -11032,54 +11043,8 @@ async function renderAdmin() {
   if ($('buyerSafetyTipsInput')) $('buyerSafetyTipsInput').value = buyerSafetyTips().join('\n');
   loadAdminImageWatermark();
 
-  // The Brand editor is a normal sidebar panel; only the shop and seller-application dialogs remain popups.
-  setTimeout(() => ['adminManagedShopPanel', 'adminVendorApplicationsPanel'].forEach(id => $(id)?.removeAttribute('aria-hidden')), 0);
+  // All Admin sections are regular panels; edit forms use their own focused dialogs.
   const managedPanel = $('adminManagedShopPanel');
-  const adminPopupPanels = ['adminManagedShopPanel', 'adminVendorApplicationsPanel']
-    .map(id => $(id)).filter(Boolean);
-  if (!document.body.dataset.adminPopupHandlersBound) {
-    document.body.dataset.adminPopupHandlersBound = 'true';
-    const closeAdminPopup = panel => {
-      if (!panel) return;
-      panel.classList.remove('is-open');
-      panel.setAttribute('aria-hidden', 'true');
-      if (panel.id === 'adminManagedShopPanel') {
-        const editPanel = $('adminManagedShopModal');
-        if (editPanel) {
-          editPanel.hidden = true;
-          editPanel.setAttribute('aria-hidden', 'true');
-        }
-      }
-      document.body.classList.remove('admin-management-popup-open');
-    };
-    document.querySelectorAll('[data-admin-popup-open]').forEach(button => {
-      button.addEventListener('click', () => {
-        const panel = $(button.dataset.adminPopupOpen);
-        if (!panel) return;
-        adminPopupPanels.forEach(item => closeAdminPopup(item));
-        panel.classList.add('is-open');
-        panel.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('admin-management-popup-open');
-        panel.querySelector('input:not([type="file"]),button,select,textarea')?.focus({ preventScroll: true });
-      });
-    });
-    adminPopupPanels.forEach(panel => {
-      panel.setAttribute('aria-hidden', 'true');
-      panel.addEventListener('click', event => {
-        if (event.target === panel || event.target.closest('[data-admin-popup-close]')) closeAdminPopup(panel);
-      });
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape') return;
-      const editPanel = $('adminManagedShopModal');
-      if (editPanel && !editPanel.hidden) {
-        editPanel.hidden = true;
-        editPanel.setAttribute('aria-hidden', 'true');
-        return;
-      }
-      adminPopupPanels.forEach(panel => closeAdminPopup(panel));
-    });
-  }
   if (managedPanel && managedPanel.dataset.bound !== 'true') {
     managedPanel.dataset.bound = 'true';
     const shopModal = $('adminManagedShopModal');
@@ -11146,7 +11111,13 @@ async function renderAdmin() {
     document.querySelectorAll('[data-admin-pending-badge]').forEach(badge => { const n = vendors.filter(v => v.status === 'pending' && v.document_url).length; badge.textContent = n; badge.hidden = !n; });
     await renderAdminManagedShop(vendors);
   } catch (e) {
-    toast('មិនអាចផ្ទុកអ្នកគ្រប់គ្រង៖ ' + e.message, 'error');
+    const message = e?.message || 'មិនអាចផ្ទុកទិន្នន័យអ្នកគ្រប់គ្រងបានទេ។';
+    const applications = $('adminApplications');
+    const shopStatus = $('adminManagedShopStatus');
+    if (applications) applications.innerHTML = '<p class="ad-empty is-error">' + esc(message) + '</p>';
+    if (shopStatus) shopStatus.textContent = message;
+    state.adminLoadedFor = null;
+    toast('មិនអាចផ្ទុកអ្នកគ្រប់គ្រង៖ ' + message, 'error');
   }
 }
 
