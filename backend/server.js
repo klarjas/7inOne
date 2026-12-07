@@ -595,9 +595,9 @@ const telegramFilePathCache = new Map();
 
 // Reuse frequently requested immutable Telegram images within this Render process.
 // Keep the cache strictly bounded so image traffic cannot grow process memory forever.
-const TELEGRAM_IMAGE_CACHE_TTL_MS = 10 * 60 * 1000;
-const TELEGRAM_IMAGE_CACHE_MAX_ENTRIES = 120;
-const TELEGRAM_IMAGE_CACHE_MAX_BYTES = 32 * 1024 * 1024;
+const TELEGRAM_IMAGE_CACHE_TTL_MS = 30 * 60 * 1000;
+const TELEGRAM_IMAGE_CACHE_MAX_ENTRIES = 300;
+const TELEGRAM_IMAGE_CACHE_MAX_BYTES = 64 * 1024 * 1024;
 const TELEGRAM_IMAGE_CACHE_MAX_ITEM_BYTES = 8 * 1024 * 1024;
 const telegramImageResponseCache = new Map();
 let telegramImageResponseCacheBytes = 0;
@@ -661,7 +661,8 @@ async function lookupTelegramFilePath(fileId) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ file_id: fileId })
     },
-    'getFile'
+    'getFile',
+    4
   );
   const lookup = await lookupResponse.json().catch(() => null);
   if (!lookup?.ok || !lookup.result?.file_path) {
@@ -683,6 +684,53 @@ function detectSupportedImageMimeType(buffer) {
   return null;
 }
 
+// A page of cards asks for dozens of images at once. Telegram answers bursts with
+// HTTP 429 (or slow downloads), which left some cards without a photo. So:
+// at most 6 Telegram downloads run at the same time (the rest wait their turn), and
+// requests for the same file while it is downloading share one download.
+const TELEGRAM_FETCH_CONCURRENCY = 6;
+let telegramFetchActive = 0;
+const telegramFetchQueue = [];
+function withTelegramSlot(task) {
+  return new Promise((resolve, reject) => {
+    const run = () => {
+      telegramFetchActive++;
+      Promise.resolve().then(task).then(resolve, reject).finally(() => {
+        telegramFetchActive--;
+        const next = telegramFetchQueue.shift();
+        if (next) next();
+      });
+    };
+    if (telegramFetchActive < TELEGRAM_FETCH_CONCURRENCY) run();
+    else telegramFetchQueue.push(run);
+  });
+}
+const telegramFileInflight = new Map();
+function downloadTelegramFile(fileId) {
+  const pending = telegramFileInflight.get(fileId);
+  if (pending) return pending;
+  const job = withTelegramSlot(async () => {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    let filePath = cachedTelegramFilePath(fileId);
+    const cacheHit = Boolean(filePath);
+    if (!filePath) filePath = await lookupTelegramFilePath(fileId);
+    let fileResponse;
+    try {
+      fileResponse = await fetchTelegramWithRetry(`https://api.telegram.org/file/bot${token}/${filePath}`, { method: 'GET' }, 'file download', 4);
+    } catch (error) {
+      if (!cacheHit || !/HTTP (?:403|404)/i.test(error.message || '')) throw error;
+      telegramFilePathCache.delete(fileId);
+      filePath = await lookupTelegramFilePath(fileId);
+      fileResponse = await fetchTelegramWithRetry(`https://api.telegram.org/file/bot${token}/${filePath}`, { method: 'GET' }, 'file download refresh', 4);
+    }
+    const buffer = Buffer.from(await fileResponse.arrayBuffer());
+    const upstreamType = clean(fileResponse.headers.get('content-type') || '', 100).split(';')[0].toLowerCase();
+    return { buffer, upstreamType };
+  }).finally(() => telegramFileInflight.delete(fileId));
+  telegramFileInflight.set(fileId, job);
+  return job;
+}
+
 async function streamTelegramFile(fileId, res, mimeType = 'application/octet-stream', disposition = 'inline', cacheControl = 'public, max-age=86400, stale-while-revalidate=604800') {
   assertTelegramBotConfig();
   const cachedImage = getCachedTelegramImage(fileId);
@@ -696,35 +744,12 @@ async function streamTelegramFile(fileId, res, mimeType = 'application/octet-str
     res.set('Content-Length', String(cachedImage.buffer.length));
     return res.send(cachedImage.buffer);
   }
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  let filePath = cachedTelegramFilePath(fileId);
-  const cacheHit = Boolean(filePath);
-  if (!filePath) filePath = await lookupTelegramFilePath(fileId);
-
-  let fileResponse;
-  try {
-    fileResponse = await fetchTelegramWithRetry(
-      `https://api.telegram.org/file/bot${token}/${filePath}`,
-      { method: 'GET' },
-      'file download'
-    );
-  } catch (error) {
-    if (!cacheHit || !/HTTP (?:403|404)/i.test(error.message || '')) throw error;
-    telegramFilePathCache.delete(fileId);
-    filePath = await lookupTelegramFilePath(fileId);
-    fileResponse = await fetchTelegramWithRetry(
-      `https://api.telegram.org/file/bot${token}/${filePath}`,
-      { method: 'GET' },
-      'file download refresh'
-    );
-  }
-
-  const buffer = Buffer.from(await fileResponse.arrayBuffer());
+  const { buffer, upstreamType: upstreamTypeRaw } = await downloadTelegramFile(fileId);
   // Telegram's file download response may omit or generalize Content-Type.
   // Detect supported image formats from their actual bytes so browsers can
   // safely render uploads even when the upstream header is generic.
   const sniffedImageType = detectSupportedImageMimeType(buffer);
-  const upstreamType = clean(fileResponse.headers.get('content-type') || '', 100).split(';')[0].toLowerCase();
+  const upstreamType = upstreamTypeRaw;
   const detectedType = sniffedImageType
     || (mimeType !== 'application/octet-stream' ? mimeType : (upstreamType || mimeType));
   if (sniffedImageType && upstreamType && upstreamType !== sniffedImageType && upstreamType !== 'application/octet-stream') {
