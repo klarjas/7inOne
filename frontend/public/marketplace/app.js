@@ -14036,11 +14036,6 @@ function bindEvents() {
   // Product album and existing profile/document previews keep their dedicated flows.
   const uploadPreviewUrls = new WeakMap();
   const uploadPreviewNodes = new WeakMap();
-  const posterPreviewTargets = {
-    posterUploadTop: 'posterPreviewTop',
-    posterUploadMiddle: 'posterPreviewMiddle',
-    posterUploadTall: 'posterPreviewTall'
-  };
   document.addEventListener('change', (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
@@ -14052,9 +14047,7 @@ function bindEvents() {
     previousUrls.forEach(url => URL.revokeObjectURL(url));
     uploadPreviewUrls.set(input, []);
 
-    const targetId = posterPreviewTargets[input.id];
-    const existingTarget = targetId ? $(targetId) : null;
-    let preview = existingTarget || uploadPreviewNodes.get(input);
+    let preview = uploadPreviewNodes.get(input);
     if (!preview) {
       preview = document.createElement('div');
       preview.className = 'global-image-upload-preview';
@@ -14064,8 +14057,8 @@ function bindEvents() {
     }
     preview.replaceChildren();
     if (!files.length) {
-      if (targetId) preview.textContent = 'Preview';
-      else { preview.remove(); uploadPreviewNodes.delete(input); }
+      preview?.remove();
+      uploadPreviewNodes.delete(input);
       return;
     }
 
