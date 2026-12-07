@@ -575,16 +575,7 @@
 
     <!-- 5. SELLER DASHBOARD VIEW -->
     <section class="view" id="view-seller">
-      <div class="shell py-7 sm:py-9">
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-[10px] font-bold theme-accent-text">SELLER CENTER</p>
-            <h1 class="mt-1 text-2xl font-bold">គ្រប់គ្រងហាង &amp; ទំនិញ</h1>
-            <p class="mt-1 text-[11px] text-slate-500">គ្រប់គ្រងការផ្សាយ និងតាមដានលទ្ធផលហាងរបស់អ្នក</p>
-          </div>
-          <button class="rounded-full border border-slate-200 bg-white px-4 py-2 text-[11px] font-bold text-slate-700" data-view="home">មើលផ្សារ</button>
-        </div>
-
+      <div class="shell sd-shell">
         <div class="hidden rounded-3xl border border-amber-200 bg-amber-50 p-7 text-center" id="sellerGate">
           <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white text-amber-600" id="sellerGateIcon"></div>
           <h2 class="mt-4 text-lg font-bold">ហាងរបស់អ្នកមិនទាន់បានផ្ទៀងផ្ទាត់ទេ</h2>
@@ -592,111 +583,102 @@
           <button class="mt-4 rounded-full brand-gradient px-6 py-3 text-[11px] font-bold text-white" id="sellerGateApply">ចុះឈ្មោះអ្នកលក់</button>
         </div>
 
-        <div id="sellerDashboardContent">
-          <div id="sellerVerificationNotice" class="mb-5 hidden items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <div class="min-w-0">
-              <b class="block text-[12px] text-amber-900">ហាងរបស់អ្នកមិនទាន់បានផ្ទៀងផ្ទាត់</b>
-              <p class="mt-1 text-[10px] text-amber-800">អ្នកអាចបន្តដាក់លក់បានធម្មតា។ ផ្ទៀងផ្ទាត់ដោយស្ម័គ្រចិត្ត ដើម្បីបង្កើនទំនុកចិត្ត។</p>
-              <small id="sellerVerificationStatus" class="mt-1 block text-[9px] text-amber-700"></small>
+        <div id="sellerDashboardContent" class="sd">
+          <section class="sd-hero">
+            <div class="sd-hero-cover" id="sellerHeroCover" aria-hidden="true"></div>
+            <span class="sd-hero-tag">ផ្ទាំងគ្រប់គ្រងហាង</span>
+            <div class="sd-hero-main" id="sellerHeadShop"></div>
+            <div class="sd-hero-stats">
+              <span><i id="kpiRatingIcon"></i><b id="kpiRating">—</b><small>ផ្កាយ</small></span>
+              <span><i id="kpiViewsIcon"></i><b id="kpiViews">0</b><small>អ្នកមើល</small></span>
+              <span><i id="kpiListingsIcon"></i><b id="kpiListings">0</b><small>កំពុងលក់</small></span>
+              <span><i id="kpiSalesIcon"></i><b id="kpiSales">0</b><small>លក់បាន</small></span>
+              <span><i data-seller-icon="users"></i><b id="kpiFollowers">0</b><small>អ្នកតាមដាន</small></span>
             </div>
-            <button type="button" id="sellerVerifyNow" class="shrink-0 rounded-full bg-white px-4 py-2 text-[10px] font-bold text-amber-800 shadow-sm">ស្នើសុំផ្ទៀងផ្ទាត់</button>
-          </div>
-
-          <!-- KPI Cards -->
-          <div class="seller-kpi-grid mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div class="rounded-2xl bg-white p-4 soft-shadow">
-              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">ទំនិញកំពុងលក់</span><span class="grid h-8 w-8 place-items-center rounded-xl theme-surface-soft-bg theme-accent-text" id="kpiListingsIcon"></span></div>
-              <p class="mt-3 text-2xl font-bold" id="kpiListings">0</p>
+            <div class="sd-hero-actions">
+              <button type="button" class="sd-btn sd-btn-main" id="addProductBtn"><span id="addProductIcon"></span><span>បន្ថែមផលិតផល</span></button>
+              <button type="button" class="sd-btn-ghost" id="sellerViewShop"><span data-seller-icon="store"></span><span>មើលហាង</span></button>
+              <button type="button" class="sd-btn-ghost" data-sd-go="shop:"><span data-seller-icon="edit"></span><span>កែព័ត៌មានហាង</span></button>
+              <button type="button" class="sd-btn-ghost sd-btn-icon" id="sellerShareShop" aria-label="ចែករំលែក" title="ចែករំលែក"><span data-seller-icon="share"></span></button>
             </div>
-            <div class="rounded-2xl bg-white p-4 soft-shadow">
-              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">ចំនួនអ្នកមើល</span><span class="grid h-8 w-8 place-items-center rounded-xl bg-sky-50 text-sky-600" id="kpiViewsIcon"></span></div>
-              <p class="mt-3 text-2xl font-bold" id="kpiViews">0</p>
-            </div>
-            <div class="rounded-2xl bg-white p-4 soft-shadow">
-              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">ពិន្ទុផ្កាយមធ្យម</span><span class="grid h-8 w-8 place-items-center rounded-xl bg-amber-50 text-amber-500" id="kpiRatingIcon"></span></div>
-              <p class="mt-3 text-2xl font-bold" id="kpiRating">—</p>
-            </div>
-            <div class="rounded-2xl bg-white p-4 soft-shadow">
-              <div class="flex items-center justify-between"><span class="text-[10px] font-semibold text-slate-500">លក់បានជោគជ័យ</span><span class="grid h-8 w-8 place-items-center rounded-xl theme-surface-soft-bg theme-accent-text" id="kpiSalesIcon"></span></div>
-              <p class="mt-3 text-2xl font-bold" id="kpiSales">0</p>
-            </div>
-          </div>
-
-          <!-- Seller Tabs -->
-          <div class="overflow-hidden rounded-3xl bg-white soft-shadow">
-            <nav class="seller-tabs" role="tablist">
-              <button type="button" class="seller-tab is-active" data-seller-tab="products"><span data-seller-icon="package"></span>ផលិតផលរបស់ខ្ញុំ <b id="sellerProductsCount" class="seller-tab-count">0</b></button>
-              <button type="button" class="seller-tab" data-seller-tab="orders"><span data-seller-icon="file"></span>ការបញ្ជាទិញ <b id="sellerOrdersCount" class="seller-tab-count">0</b></button>
-              <button type="button" class="seller-tab" data-seller-tab="offers"><span data-seller-icon="tag"></span>សំណើតថ្លៃ <b id="sellerOffersCount" class="seller-tab-count">0</b></button>
-              <button type="button" class="seller-tab" data-seller-tab="shop"><span data-seller-icon="store"></span>ព័ត៌មានហាង</button>
+            <nav class="seller-tabs sd-tabs" role="tablist">
+              <button type="button" class="seller-tab is-active" data-seller-tab="overview"><span data-seller-icon="home"></span><span>ទិដ្ឋភាពទូទៅ</span></button>
+              <button type="button" class="seller-tab" data-seller-tab="products"><span data-seller-icon="package"></span><span>ផលិតផល</span><b id="sellerProductsCount" class="seller-tab-count">0</b></button>
+              <button type="button" class="seller-tab" data-seller-tab="orders"><span data-seller-icon="file"></span><span>ការបញ្ជាទិញ</span><b id="sellerOrdersCount" class="seller-tab-count">0</b></button>
+              <button type="button" class="seller-tab" data-seller-tab="offers"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><b id="sellerOffersCount" class="seller-tab-count">0</b></button>
+              <button type="button" class="seller-tab" data-seller-tab="shop"><span data-seller-icon="pin"></span><span>ព័ត៌មានហាង</span></button>
             </nav>
+          </section>
 
-            <!-- Products Tab -->
-            <section class="seller-tab-panel is-active" id="sellerTabProducts" data-seller-panel="products">
-              <div class="inventory-workspace">
-                <aside class="inventory-sidebar" aria-label="Inventory navigation" data-i18n-attr="aria-label:គ្រប់គ្រងស្តុក">
-                  <p class="inventory-sidebar-label" data-i18n="គ្រប់គ្រងស្តុក">គ្រប់គ្រងស្តុក</p>
-                  <button type="button" class="inventory-nav-item is-active" data-inventory-nav="overview"><span data-seller-icon="layout-dashboard"></span><span data-i18n="ទិដ្ឋភាពទូទៅ">ទិដ្ឋភាពទូទៅ</span></button>
-                  <button type="button" class="inventory-nav-item" data-inventory-nav="products"><span data-seller-icon="package"></span><span data-i18n="ផលិតផល">ផលិតផល</span></button>
-                  <button type="button" class="inventory-nav-item" data-inventory-nav="renewals"><span data-seller-icon="refresh-cw"></span><span data-i18n="ការបន្តសុពលភាព">ការបន្តសុពលភាព</span></button>
-                  <div class="inventory-sidebar-note" data-i18n="ទិន្នន័យបង្ហាញតាមហាងដែលអ្នកកំពុងគ្រប់គ្រង">ទិន្នន័យបង្ហាញតាមហាងដែលអ្នកកំពុងគ្រប់គ្រង</div>
-                </aside>
-                <div class="inventory-main">
-                  <header class="inventory-heading">
-                    <div><p class="inventory-eyebrow" data-i18n="INVENTORY MANAGEMENT">INVENTORY MANAGEMENT</p><h2 data-i18n="គ្រប់គ្រងស្តុក">គ្រប់គ្រងស្តុក</h2><p data-i18n="តាមដានផលិតផល និងកាលបរិច្ឆេទបន្តសុពលភាព">តាមដានផលិតផល និងកាលបរិច្ឆេទបន្តសុពលភាព</p></div>
-                    <button class="seller-add-button" id="addProductBtn" type="button"><span id="addProductIcon"></span><span data-i18n="បន្ថែមផលិតផល">បន្ថែមផលិតផល</span></button>
-                  </header>
-                  <div class="inventory-summary">
-                    <div><span data-i18n="ផលិតផលសរុប">ផលិតផលសរុប</span><b id="inventoryTotalProducts">0</b></div>
-                    <div><span data-i18n="កំពុងលក់">កំពុងលក់</span><b id="inventoryActiveProducts">0</b></div>
-                    <div><span data-i18n="ដល់ពេល Renew">ដល់ពេល Renew</span><b class="is-warning" id="inventoryDueProducts">0</b></div>
-                    <div><span data-i18n="ផុតសុពលភាព">ផុតសុពលភាព</span><b class="is-danger" id="inventoryExpiredProducts">0</b></div>
-                  </div>
-                  <section class="inventory-view" id="inventoryViewOverview">
-                    <div class="inventory-overview-head"><div><h3 data-i18n="ទិដ្ឋភាពស្តុក">ទិដ្ឋភាពស្តុក</h3><p data-i18n="សង្ខេបស្ថានភាពផលិតផលក្នុងហាងរបស់អ្នក">សង្ខេបស្ថានភាពផលិតផលក្នុងហាងរបស់អ្នក</p></div><button type="button" class="inventory-text-link" data-inventory-nav="products" data-i18n="មើលផលិតផល">មើលផលិតផល</button></div>
-                    <div class="inventory-overview-stats"><div><span data-i18n="មានស្តុក">មានស្តុក</span><b id="inventoryInStockCount">0</b></div><div><span data-i18n="អស់ស្តុក">អស់ស្តុក</span><b id="inventoryOutOfStockCount">0</b></div><div><span data-i18n="មិនកំណត់ចំនួន">មិនកំណត់ចំនួន</span><b id="inventoryUnlimitedStockCount">0</b></div></div>
-                    <div class="inventory-attention"><h3 data-i18n="ត្រូវការយកចិត្តទុកដាក់">ត្រូវការយកចិត្តទុកដាក់</h3><div id="inventoryAttentionList" class="inventory-attention-list"></div></div>
-                  </section>
-                  <section class="inventory-view" id="inventoryViewProducts" hidden>
-                    <div class="seller-toolbar">
-                      <label class="seller-search"><span data-seller-icon="search"></span><input id="sellerProductSearch" type="search" placeholder="ស្វែងរកតាមឈ្មោះទំនិញ..." data-i18n-attr="placeholder:ស្វែងរកតាមឈ្មោះទំនិញ..." /></label>
-                      <div class="seller-status-filters">
-                        <button type="button" class="seller-filter is-active" data-seller-filter="all" data-i18n="ទាំងអស់">ទាំងអស់</button>
-                        <button type="button" class="seller-filter" data-seller-filter="active" data-i18n="កំពុងលក់">កំពុងលក់</button>
-                        <button type="button" class="seller-filter" data-seller-filter="due" data-i18n="ដល់ពេល Renew">ដល់ពេល Renew</button>
-                        <button type="button" class="seller-filter" data-seller-filter="expired" data-i18n="ផុតសុពលភាព">ផុតសុពលភាព</button>
-                        <button type="button" class="seller-filter" data-seller-filter="sold" data-i18n="លក់រួច">លក់រួច</button>
-                      </div>
-                    </div>
-                    <div class="inventory-bulk-toolbar">
-                      <label><input type="checkbox" id="sellerSelectAllEligible"><span data-i18n="ជ្រើសរើសផលិតផលដែលអាច Renew ទាំងអស់">ជ្រើសរើសផលិតផលដែលអាច Renew ទាំងអស់</span></label>
-                      <span id="sellerBulkSelectionCount">0 selected</span>
-                      <button type="button" id="sellerBulkRenew" class="inventory-renew-button" disabled><span data-seller-icon="refresh-cw"></span><span data-i18n="Renew ដែលបានជ្រើស">Renew ដែលបានជ្រើស</span></button>
-                    </div>
-                    <div class="seller-table-wrap">
-                      <div class="seller-table-head"><span data-i18n="ផលិតផល">ផលិតផល</span><span data-i18n="តម្លៃ">តម្លៃ</span><span data-i18n="ស្តុក & អ្នកមើល">ស្តុក &amp; អ្នកមើល</span><span data-i18n="ស្ថានភាព & សុពលភាព">ស្ថានភាព &amp; សុពលភាព</span><span class="text-right" data-i18n="សកម្មភាព">សកម្មភាព</span></div>
-                      <div id="sellerProducts"></div>
-                    </div>
-                  </section>
+          <div id="sellerVerificationNotice" class="sd-notice hidden">
+            <span class="sd-notice-icon" data-seller-icon="shield"></span>
+            <div class="min-w-0"><b>ហាងរបស់អ្នកមិនទាន់បានផ្ទៀងផ្ទាត់</b><p>អ្នកអាចបន្តដាក់លក់បានធម្មតា។ ផ្ទៀងផ្ទាត់ ដើម្បីទទួលបានសញ្ញា ✓ និងការទុកចិត្តពីអ្នកទិញ។</p><small id="sellerVerificationStatus"></small></div>
+            <button type="button" id="sellerVerifyNow" class="sd-link">ស្នើសុំផ្ទៀងផ្ទាត់</button>
+          </div>
+
+          <!-- Overview -->
+          <section class="seller-tab-panel sd-panel is-active" id="sellerTabOverview" data-seller-panel="overview">
+            <div class="sd-overview">
+              <div class="sd-block">
+                <h3 class="sd-title">ត្រូវធ្វើ</h3>
+                <div id="sellerTodoList" class="sd-todo"></div>
+              </div>
+              <div class="sd-block">
+                <h3 class="sd-title">ស្ថានភាពស្តុក</h3>
+                <div class="sd-stock">
+                  <div><small>ផលិតផលសរុប</small><b id="inventoryTotalProducts">0</b></div>
+                  <div><small>កំពុងលក់</small><b id="inventoryActiveProducts">0</b></div>
+                  <div><small>មានស្តុក</small><b id="inventoryInStockCount">0</b></div>
+                  <div><small>អស់ស្តុក</small><b class="is-danger" id="inventoryOutOfStockCount">0</b></div>
+                  <div><small>ដល់ពេល Renew</small><b class="is-warning" id="inventoryDueProducts">0</b></div>
+                  <div><small>ផុតសុពលភាព</small><b class="is-danger" id="inventoryExpiredProducts">0</b></div>
+                </div>
+                <span id="inventoryUnlimitedStockCount" hidden></span><div id="inventoryAttentionList" hidden></div>
+              </div>
+              <div class="sd-block sd-block-wide">
+                <div class="sd-block-head"><h3 class="sd-title">ផលិតផលមានអ្នកមើលច្រើន</h3><button type="button" class="sd-link" data-sd-go="products:all">មើលទាំងអស់</button></div>
+                <div id="sellerTopProducts" class="sd-top"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Products -->
+          <section class="seller-tab-panel sd-panel" id="sellerTabProducts" data-seller-panel="products" hidden>
+            <div id="inventoryViewOverview" hidden></div>
+            <div id="inventoryViewProducts">
+              <div class="sd-toolbar">
+                <label class="sd-search"><span data-seller-icon="search"></span><input id="sellerProductSearch" type="search" placeholder="ស្វែងរកតាមឈ្មោះទំនិញ..." /></label>
+                <div class="sd-seg" role="group">
+                  <button type="button" class="seller-filter is-active" data-seller-filter="all">ទាំងអស់</button>
+                  <button type="button" class="seller-filter" data-seller-filter="active">កំពុងលក់</button>
+                  <button type="button" class="seller-filter" data-seller-filter="out">អស់ស្តុក</button>
+                  <button type="button" class="seller-filter" data-seller-filter="due">ដល់ពេល Renew</button>
+                  <button type="button" class="seller-filter" data-seller-filter="expired">ផុតសុពលភាព</button>
+                  <button type="button" class="seller-filter" data-seller-filter="sold">លក់រួច</button>
                 </div>
               </div>
-            </section>
+              <div class="sd-bulk">
+                <label><input type="checkbox" id="sellerSelectAllEligible"><span>ជ្រើសទាំងអស់ដែលអាច Renew</span></label>
+                <span id="sellerBulkSelectionCount">0 selected</span>
+                <button type="button" id="sellerBulkRenew" class="sd-link" disabled><span data-seller-icon="refresh-cw"></span><span>Renew ដែលបានជ្រើស</span></button>
+              </div>
+              <div id="sellerProducts" class="sd-list"></div>
+            </div>
+          </section>
 
-            <!-- Orders Tab -->
-            <section class="seller-tab-panel" id="sellerTabOrders" data-seller-panel="orders" hidden>
-              <div class="mb-4"><h3 class="text-sm font-bold">ការបញ្ជាទិញ និងការដឹកជញ្ជូន</h3></div>
-              <div id="sellerOrders" class="seller-list-rows"></div>
-            </section>
+          <!-- Orders -->
+          <section class="seller-tab-panel sd-panel" id="sellerTabOrders" data-seller-panel="orders" hidden>
+            <div id="sellerOrders" class="sd-list seller-list-rows"></div>
+          </section>
 
-            <!-- Offers Tab -->
-            <section class="seller-tab-panel" id="sellerTabOffers" data-seller-panel="offers" hidden>
-              <div class="mb-4"><h3 class="text-sm font-bold">សំណើតថ្លៃពីអ្នកទិញ</h3></div>
-              <div id="sellerOffers" class="seller-list-rows"></div>
-            </section>
+          <!-- Offers -->
+          <section class="seller-tab-panel sd-panel" id="sellerTabOffers" data-seller-panel="offers" hidden>
+            <div id="sellerOffers" class="sd-list seller-list-rows"></div>
+          </section>
 
-            <!-- Shop Profile Tab -->
-            <section class="seller-tab-panel" id="sellerTabShop" data-seller-panel="shop" hidden>
-              <form id="sellerShopProfileForm" class="seller-shop-form">
+          <!-- Shop profile -->
+          <section class="seller-tab-panel sd-panel" id="sellerTabShop" data-seller-panel="shop" hidden>
+            <form id="sellerShopProfileForm" class="seller-shop-form">
                 <div class="seller-shop-cover-preview" id="sellerShopCoverPreview"><span>រូបគម្របហាង</span></div>
                 <label class="block"><span class="label">រូបគម្របហាង (JPG / PNG / WEBP)</span><input id="sellerShopCover" class="field" type="file" accept="image/jpeg,image/png,image/webp" /></label>
                 <div class="seller-shop-logo-row">
@@ -710,10 +692,7 @@
                 <label class="block"><span class="label">ការណែនាំហាង / ណែនាំអំពីហាង</span><textarea id="sellerShopDescription" class="field min-h-24" maxlength="1000" placeholder="សរសេរអំពីហាងរបស់អ្នក ទំនិញដែលមានលក់ សេវាកម្ម និងអ្វីដែលអតិថិជនគួរដឹង..."></textarea><small class="mt-1 block text-[10px] text-slate-500">ការណែនាំនេះនឹងបង្ហាញជាសាធារណៈនៅលើទំព័រហាងរបស់អ្នក (អតិបរមា 1,000 តួអក្សរ)។</small></label>
                 <div class="flex justify-end"><button id="sellerShopSave" type="submit" class="brand-gradient rounded-full px-6 py-3 text-[11px] font-bold text-white">រក្សាទុកព័ត៌មានហាង</button></div>
               </form>
-            </section>
-
-            
-          </div>
+          </section>
         </div>
       </div>
     </section>
