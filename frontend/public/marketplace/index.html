@@ -662,9 +662,9 @@
                 </nav>
                 <div class="sd-toolbar">
                   <label class="sd-search"><span data-seller-icon="search"></span><input id="sellerProductSearch" type="search" placeholder="ស្វែងរកតាមឈ្មោះទំនិញ..." /></label>
+                  <label class="sd-select"><small>ប្រភេទ៖</small><select id="sellerCategorySelect" aria-label="ប្រភេទ"></select></label>
                   <label class="sd-select"><small>តម្រៀប៖</small><select id="sellerProductSort"><option value="new">ថ្មីបំផុត</option><option value="views">អ្នកមើលច្រើន</option><option value="price-low">តម្លៃទាបទៅខ្ពស់</option><option value="price-high">តម្លៃខ្ពស់ទៅទាប</option><option value="expiry">ជិតផុតកំណត់</option></select></label>
                 </div>
-                <div class="sd-chips" id="sellerCategoryChips"></div>
                 <div class="sd-bulk">
                   <label><input type="checkbox" id="sellerSelectAllEligible"><span>ជ្រើសទាំងអស់ដែលអាច Renew</span></label>
                   <span id="sellerBulkSelectionCount">0 selected</span>
@@ -679,11 +679,11 @@
 
             <!-- Jobs / property posts -->
             <section class="seller-tab-panel sd-panel" id="sellerTabJobs" data-seller-panel="jobs" hidden>
-              <div class="sd-chips" data-sd-post-chips="job"></div>
+              <div class="sd-toolbar"><label class="sd-search"><span data-seller-icon="search"></span><input type="search" data-sd-post-search="job" placeholder="ស្វែងរកការងារ..." /></label><label class="sd-select"><small>ប្រភេទ៖</small><select data-sd-post-select="job" aria-label="ប្រភេទ"></select></label></div>
               <div class="sd-table sd-posts"><div class="sd-thead"><span>ការងារ</span><span>ប្រាក់ខែ</span><span>ស្ថានភាព</span><span>អ្នកមើល</span><span>ថ្ងៃប្រកាស</span><span></span></div><div class="sd-list" id="sellerJobPosts"></div></div>
             </section>
             <section class="seller-tab-panel sd-panel" id="sellerTabProperty" data-seller-panel="property" hidden>
-              <div class="sd-chips" data-sd-post-chips="property"></div>
+              <div class="sd-toolbar"><label class="sd-search"><span data-seller-icon="search"></span><input type="search" data-sd-post-search="property" placeholder="ស្វែងរកអចលនទ្រព្យ..." /></label><label class="sd-select"><small>ប្រភេទ៖</small><select data-sd-post-select="property" aria-label="ប្រភេទ"></select></label></div>
               <div class="sd-table sd-posts"><div class="sd-thead"><span>អចលនទ្រព្យ</span><span>តម្លៃ</span><span>ស្ថានភាព</span><span>អ្នកមើល</span><span>ថ្ងៃប្រកាស</span><span></span></div><div class="sd-list" id="sellerPropertyPosts"></div></div>
             </section>
 

@@ -1660,6 +1660,9 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "បានបិទ": { en: "Closed", 'zh-CN': "已关闭" },
   "តាមការចរចា": { en: "Negotiable", 'zh-CN': "面议" },
   "មើល": { en: "View", 'zh-CN': "查看" },
+  "ប្រភេទ៖": { en: "Category:", 'zh-CN': "分类：" },
+  "ស្វែងរកការងារ...": { en: "Search jobs...", 'zh-CN': "搜索职位..." },
+  "ស្វែងរកអចលនទ្រព្យ...": { en: "Search real estate...", 'zh-CN': "搜索房产..." },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -1709,6 +1712,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^ទាំងអស់ \((\d+)\)$/, (m, l) => (l === 'en' ? 'All (' : '全部 (') + m[1] + ')'],
   [/^Renew (\d+) មុខ$/, (m, l) => l === 'en' ? 'Renew ' + m[1] + ' items' : '续期 ' + m[1] + ' 件'],
   [/^បទពិសោធន៍ (.+)$/, (m, l) => (l === 'en' ? 'Experience ' : '经验 ') + m[1].replace(' ឆ្នាំ', l === 'en' ? ' yrs' : ' 年')],
   [/^(\d+) ការណែនាំ$/, (m, l) => m[1] + (l === 'en' ? ' tips' : ' 条提示')],
@@ -9629,11 +9633,11 @@ function renderSellerProductList() {
   const inStatus = all.filter(p => matchesTerm(p) && sellerProductMatchesFilter(p, filter));
   const cats = new Map();
   inStatus.forEach(p => { const key = p.category || 'other'; cats.set(key, (cats.get(key) || 0) + 1); });
-  const chips = $('sellerCategoryChips');
-  if (chips) {
-    chips.hidden = !inStatus.length && category === 'all';
-    chips.innerHTML = `<button type="button" class="sd-chip${category === 'all' ? ' is-active' : ''}" data-sd-cat="all">ទាំងអស់ <small>${inStatus.length}</small></button>` +
-      [...cats.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => `<button type="button" class="sd-chip${category === key ? ' is-active' : ''}" data-sd-cat="${esc(key)}">${esc(CATEGORIES[key] || key)} <small>${n}</small></button>`).join('');
+  const catSelect = $('sellerCategorySelect');
+  if (catSelect) {
+    if (category !== 'all' && !cats.has(category)) cats.set(category, 0);
+    catSelect.innerHTML = `<option value="all">ទាំងអស់ (${inStatus.length})</option>` + [...cats.entries()].sort((a, b) => b[1] - a[1]).map(([key, n]) => `<option value="${esc(key)}">${esc(String(CATEGORIES[key] || key).replace(/\s*\([^)]*\)\s*$/, ''))} (${n})</option>`).join('');
+    catSelect.value = category;
   }
   const sort = $('sellerProductSort')?.value || 'new';
   const sorters = {
@@ -9765,16 +9769,17 @@ function renderSellerPosts() {
   const catKey = post => post.type === 'job' ? String(post.category || 'other') : String(post.category || post.real_estate_type || post.property_type || post.type);
   const catLabel = (post, key) => post.type === 'job' ? jobCategoryLabel(key) : (MARKETPLACE_TAXONOMY.property?.types?.[key] || post.type_label || key);
   state.sellerPostCategory = state.sellerPostCategory || {};
-  const withChips = (kind, list) => {
+  const withChips = (kind, list) => {  // category dropdown + search for one kind
     const chosen = state.sellerPostCategory[kind] || 'all';
     const cats = new Map();
     list.forEach(post => { const key = catKey(post); const c = cats.get(key) || { label: catLabel(post, key), n: 0 }; c.n++; cats.set(key, c); });
-    const box = document.querySelector('#view-seller [data-sd-post-chips="' + kind + '"]');
-    if (box) {
-      box.hidden = !list.length;
-      box.innerHTML = `<button type="button" class="sd-chip${chosen === 'all' ? ' is-active' : ''}" data-sd-post-cat="${kind}:all">ទាំងអស់ <small>${list.length}</small></button>` +
-        [...cats.entries()].sort((a, b) => b[1].n - a[1].n).map(([key, c]) => `<button type="button" class="sd-chip${chosen === key ? ' is-active' : ''}" data-sd-post-cat="${kind}:${esc(key)}">${esc(c.label)} <small>${c.n}</small></button>`).join('');
+    const select = document.querySelector('#view-seller [data-sd-post-select="' + kind + '"]');
+    if (select) {
+      select.innerHTML = `<option value="all">ទាំងអស់ (${list.length})</option>` + [...cats.entries()].sort((a, b) => b[1].n - a[1].n).map(([key, c]) => `<option value="${esc(key)}">${esc(c.label)} (${c.n})</option>`).join('');
+      select.value = cats.has(chosen) ? chosen : 'all';
     }
+    const term = String(document.querySelector('#view-seller [data-sd-post-search="' + kind + '"]')?.value || '').trim().toLowerCase();
+    if (term) list = list.filter(post => [post.title, post.description, post.location, post.company_name].some(v => String(v || '').toLowerCase().includes(term)));
     return chosen === 'all' ? list : list.filter(post => catKey(post) === chosen);
   };
   if ($('sellerJobPosts')) $('sellerJobPosts').innerHTML = withChips('job', jobs).map(row).join('') || sellerEmptyState('briefcase', 'មិនទាន់មានការងារទេ', '');
@@ -13188,6 +13193,9 @@ function bindEvents() {
 
   $('sellerProductSearch')?.addEventListener('input', () => renderSellerProductList());
   $('sellerProductSort')?.addEventListener('change', () => renderSellerProductList());
+  $('sellerCategorySelect')?.addEventListener('change', event => { state.sellerCategoryFilter = event.target.value; state.sellerSelectedProductIds = []; renderSellerProductList(); });
+  $('sellerDashboardContent')?.addEventListener('change', event => { const sel = event.target.closest('[data-sd-post-select]'); if (sel) { state.sellerPostCategory = { ...(state.sellerPostCategory || {}), [sel.dataset.sdPostSelect]: sel.value }; renderSellerPosts(); } });
+  $('sellerDashboardContent')?.addEventListener('input', event => { if (event.target.closest('[data-sd-post-search]')) renderSellerPosts(); });
   document.querySelectorAll('[data-seller-filter]').forEach((b) => b.addEventListener('click', () => { state.sellerActiveFilter = b.dataset.sellerFilter; state.sellerCategoryFilter = 'all'; state.sellerSelectedProductIds = []; document.querySelectorAll('[data-seller-filter]').forEach((x) => x.classList.toggle('is-active', x === b)); renderSellerProductList(); }));
   $('sellerProducts')?.addEventListener('change', event => { if (event.target.matches('[data-seller-product-select]')) renderSellerProductSelectionState(); });
   $('sellerSelectAllEligible')?.addEventListener('change', event => {

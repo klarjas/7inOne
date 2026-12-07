@@ -14083,3 +14083,17 @@ html body #view-seller #sellerTabProducts .sd-stabs{margin-top:12px}
 html body #view-seller .sd-panel > .sd-chips{margin:14px 0 0}
 html body #view-seller .sd-panel > .sd-chips + .sd-posts{margin-top:10px}
 @media (max-width:760px){html body #view-seller .sd-panel > .sd-chips{margin:10px -12px 0;padding:0 12px}}
+/* dashboard width = header width (max 1440, centred) instead of full screen */
+@media (min-width:761px){
+  html body #view-seller .sd-shell{width:min(1440px,calc(100% - 32px))!important;max-width:1440px;margin:0 auto!important}
+  html body #view-seller .sd-side{border-left:1px solid var(--theme-border)}
+}
+html body #view-seller .sd-panel > .sd-toolbar{margin-top:16px}
+html body #view-seller .sd-panel > .sd-toolbar + .sd-posts{margin-top:4px}
+html body #view-seller .sd-select select{max-width:220px}
+@media (max-width:760px){
+  html body #view-seller #sellerTabProducts .sd-toolbar{flex-wrap:wrap!important}
+  html body #view-seller #sellerTabProducts .sd-toolbar .sd-search{flex:1 1 100%!important}
+  html body #view-seller #sellerTabProducts .sd-toolbar .sd-select{flex:1 1 0!important}
+  html body #view-seller #sellerTabProducts .sd-toolbar .sd-select select{width:100%;max-width:none}
+}
