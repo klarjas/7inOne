@@ -4067,7 +4067,7 @@ app.get('/api/vendor/orders', authenticate, async (req, res) => {
   const { data: vendor } = await vendorFor(req.user.id);
   if (!vendor || vendor.status === 'blocked') return fail(res, 403, 'Active seller account required');
   const { data: items, error } = await supabase.from('order_items')
-    .select('id,order_id,product_id,quantity,unit_price,fulfillment_status,products(title),orders(id,status,total,customer_name,customer_phone,delivery_address,delivery_note,payment_method,payment_status,created_at)')
+    .select('id,order_id,product_id,variant_id,variant_label,quantity,unit_price,fulfillment_status,products(title,description),orders(id,status,total,customer_name,customer_phone,delivery_address,delivery_note,payment_method,payment_status,created_at)')
     .eq('vendor_id', vendor.id).order('created_at', { ascending: false, referencedTable: 'orders' });
   if (error) return fail(res, 500, 'Could not load vendor orders');
   // Ordering on the embedded table does not sort the parent rows, so sort newest orders first here.
