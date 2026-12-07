@@ -1767,10 +1767,6 @@ body{color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer",sans-serif;l
 .home-promo-slot.tall .home-promo-placeholder span{color:#f8e9c9}
 .home-main-content #productGrid:not(.hidden),.home-main-content #skeletonGrid:not(.hidden){grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
 .home-main-content .market-listing-header{margin-top:8px}
-.poster-admin-preview{display:grid;place-items:center;aspect-ratio:12/5;margin-top:10px;overflow:hidden;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;color:#94a3b8;font-size:11px}
-.poster-admin-preview img{width:100%;height:100%;object-fit:cover}
-.poster-admin-preview-tall{aspect-ratio:1/2;max-height:220px}
-.poster-tip{display:block;margin-top:5px;color:#64748b;font-size:9px;line-height:1.5}
 @media(max-width:1250px){.home-layout-shell{grid-template-columns:165px minmax(0,1fr) 190px;gap:12px}.home-main-content #productGrid:not(.hidden),.home-main-content #skeletonGrid:not(.hidden){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1000px){.home-layout-shell{grid-template-columns:150px minmax(0,1fr)}.home-promo-rail{display:none}.home-main-content #productGrid:not(.hidden),.home-main-content #skeletonGrid:not(.hidden){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.home-layout-shell{display:block;width:100%;padding:8px 13px 28px}.home-sidebar{display:none}.home-main-content .market-hero{grid-template-columns:1fr}.home-main-content .hero-bento{min-height:210px}.home-main-content #productGrid:not(.hidden),.home-main-content #skeletonGrid:not(.hidden){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-main-content .dock{overflow-x:auto;justify-content:flex-start}.home-main-content .dk{flex:0 0 84px}.home-promo-rail{display:none}}
