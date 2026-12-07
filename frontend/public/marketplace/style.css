@@ -13378,3 +13378,41 @@ html body #view-product .job-detail-skeleton .sk-job-similar > div{display:flex;
 html body #view-product .job-detail-skeleton .sk-job-similar > div > span{display:grid;flex:1;gap:8px}
 html body #view-product .job-detail-skeleton .sk-job-thumb{flex:0 0 auto;width:72px;height:72px;border-radius:12px}
 @media (max-width:640px){html body #view-product .job-detail-skeleton .sk-job-similar{grid-template-columns:1fr}}
+
+/* Phone: the top header (logo + search) is only on the home page (which also holds the category
+   pages). Other pages - product, shop, account… - start at the very top, so nothing jumps when a
+   page swaps from its loading placeholder to the content. */
+@media (max-width:640px){
+  html body:not(:has(#view-home.active)) > header.hd{display:none!important}
+  html body #view-product.active > .shell{padding-top:0!important}
+  html body #view-product.active > .shell > nav:first-child{display:none!important}
+  /* Loading placeholder laid out like the phone product page: photo edge to edge at the top. */
+  html body #view-product .product-detail-skeleton-page{margin:0 -16px}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-hero{display:block;padding:0;border:0;border-radius:0;background:transparent}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-gallery{padding:0;border:0;border-radius:0;background:transparent}
+}
+@media (max-width:640px){
+  html body #view-product .product-detail-skeleton-page{width:calc(100% + 32px);margin:0 -16px!important;padding:0!important}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-hero{display:flex!important;flex-direction:column;gap:0;margin:0!important;padding:0!important}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-gallery{display:flex!important;flex-direction:column-reverse;gap:2px;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+  html body #view-product .product-detail-skeleton-page .sk-main-image{width:100%!important;height:auto!important;aspect-ratio:1/1!important;margin:0!important;border:0!important;border-radius:0!important}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-thumbs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0!important;padding:0!important}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-thumbs .sk-thumb{width:100%!important;height:auto!important;aspect-ratio:4/3;border-radius:0!important}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-thumbs .sk-thumb:nth-child(n+4){display:none}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-info{margin:8px 0 0!important;padding:14px 16px!important;border:0!important;border-radius:0!important}
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-lower,
+  html body #view-product .product-detail-skeleton-page .product-detail-skeleton-related{margin:8px 0 0!important;padding:16px!important;border-radius:0!important}
+}
+@media (max-width:640px){
+  html body #view-product.active #productDetail{padding-top:0!important}
+  html body #view-product .product-detail-skeleton-page{width:100vw!important;max-width:none!important;margin:0 0 0 calc(50% - 50vw)!important}
+  html body #view-product .product-detail-skeleton-page :is(.product-detail-skeleton-hero,.product-detail-skeleton-gallery,.product-detail-skeleton-info,.sk-main-image,.product-detail-skeleton-thumbs,.product-detail-skeleton-lower,.product-detail-skeleton-related){width:100%!important;max-width:none!important;align-self:stretch!important}
+  html body #view-product .k24-detail{width:100vw;margin-left:calc(50% - 50vw)!important;margin-right:0!important}
+}
+/* Phone job / property pages have no top header: a round back button floats at the top-left. */
+html body #view-product .m-detail-back{display:none}
+@media (max-width:640px){
+  html body #view-product :is(.job-detail-page,.property-detail-page) > .m-detail-back{position:sticky;top:10px;z-index:30;display:grid;place-items:center;width:40px;height:40px;margin:10px 0 -50px 0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;backdrop-filter:blur(6px)}
+  html body #view-product .property-detail-page{padding-top:0}
+}
+@media (max-width:640px){html body #view-product .job-m-hero:not(.has-photo) .job-m-copy{padding-top:60px}}

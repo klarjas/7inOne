@@ -5221,6 +5221,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
   const similar = [...pool.filter(row => (row.real_estate_type || row.category) === typeKey), ...pool.filter(row => (row.real_estate_type || row.category) !== typeKey)].slice(0, 6);
   return `
     <div class="product-detail-page property-detail-page">
+      <button type="button" class="m-detail-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
       <section class="product-hero-grid">
         <div class="product-detail-gallery marketplace-listing-detail-media">${imageHtml}${listingVideoButton(item)}</div>
         <div class="product-detail-info">
@@ -5325,6 +5326,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const similarHtml = !similar.length && state.similarLoadingType === 'job' ? similarSkeletonHtml('job') : similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
+      <button type="button" class="m-detail-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
       <section class="job-m-hero${gallery.length ? ' has-photo' : ''}">
         ${gallery.length ? `<button type="button" class="job-m-photo" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" decoding="async"></button>` : ''}
@@ -5447,6 +5449,7 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
       </div>
     </div>`, options);
   bindListingDetailActions(root, item);
+  root.querySelectorAll('[data-k24-back]').forEach(btn => btn.addEventListener('click', () => { if (history.length > 1) history.back(); else void showView('home'); }));
   // Similar job/property cards live inside #productDetail, outside #productGrid.
   // Keep one delegated handler here so both listing types can open their detail page.
   if (root.dataset.similarListingClickReady !== 'true') {
