@@ -13008,3 +13008,36 @@ html body #view-profile .acc-shop-card .acc-shop-status.is-approved{color:var(--
 html body #view-profile .acc-shop-card .acc-shop-status.is-pending{color:#b45309}
 html[data-theme="dark"] body #view-profile .acc-shop-card .acc-shop-status.is-pending{color:#fbbf24}
 html body #view-profile .acc-shop-card .acc-shop-status.is-rejected{color:var(--theme-danger)}
+/* Shop tab without the header's duplicates. */
+html body #view-profile .acc-shop-card .acc-shop-stats{border-top:0}
+html body #view-profile .acc-shop-card .acc-shop-stat:first-child{padding-top:4px}
+html body #view-profile .acc-shop-card .acc-shop-stat{padding-top:4px}
+html body #view-profile .acc-shop-about span{color:var(--theme-muted);font-size:12px}
+html body #view-profile .acc-shop-about p{margin:4px 0 0;color:var(--theme-text);font-size:13px;line-height:1.6}
+html body #view-profile .acc-shop-link{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:var(--theme-text);font-size:13px;font-weight:500;text-align:left}
+html body #view-profile .acc-shop-link span{flex:1}
+html body #view-profile .acc-shop-link svg{color:var(--theme-muted)}
+html body #view-profile .acc-shop-link:hover,html body #view-profile .acc-shop-link:hover svg{color:var(--theme-accent)}
+/* On phone the header card is hidden inside a section, so the edit/manage buttons live here instead; on PC they stay in the header only. */
+@media (min-width:641px){html body #view-profile .acc-shop-phone-only{display:none}}
+/* «ហាងរបស់ខ្ញុំ» = product grid (same cards as the storefront). */
+html body #view-profile .acc-shop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+@media (min-width:1360px){html body #view-profile .acc-shop-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:1023px){html body #view-profile .acc-shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){html body #view-profile .acc-shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
+html body #view-profile .acc-shop-skel{aspect-ratio:3/4;border-radius:16px;background:var(--theme-surface-raised);animation:accShopPulse 1.2s ease-in-out infinite}
+@keyframes accShopPulse{50%{opacity:.55}}
+html body #view-profile .acc-shop-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:14px;border:0;background:transparent;color:var(--theme-accent);font-size:13px;font-weight:600}
+html body #view-profile .acc-shop-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:32px 12px;color:var(--theme-muted);font-size:13px;text-align:center}
+html body #view-profile .acc-shop-empty p{margin:0}
+html body #view-profile .acc-shop-phone-only{margin-top:16px}
+/* Cards in «ហាងរបស់ខ្ញុំ»: no seller row (it's your own shop) and a one-line meta row like the home grid. */
+html body #view-profile .acc-shop-grid .cd .sh{display:none}
+html body #view-profile .acc-shop-grid .cd .mt{display:flex;align-items:center;gap:3px 9px;color:var(--theme-muted)}
+html body #view-profile .acc-shop-grid .cd .mt,html body #view-profile .acc-shop-grid .cd .mt *{font-size:10px;line-height:1.7}
+html body #view-profile .acc-shop-grid .cd .mt .cd-location-meta{display:inline-flex;flex:1 1 auto;align-items:center;justify-content:flex-end;gap:4px;min-width:0;max-width:none;margin-left:auto}
+html body #view-profile .acc-shop-grid .cd .mt .cd-location-meta>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #view-profile .acc-shop-grid .cd .mt .cd-location-meta svg{flex:0 0 auto}
+html body #view-profile .acc-shop-grid .cd .mt{flex-wrap:nowrap!important;white-space:nowrap}
+html body #view-profile .acc-shop-grid .cd .mt>.cd-time-meta,html body #view-profile .acc-shop-grid .cd .mt>.vw{flex:0 0 auto}
+html body #view-profile .acc-shop-grid .cd .mt .cd-location-meta{flex:1 1 0;overflow:hidden}
