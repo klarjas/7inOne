@@ -13341,3 +13341,22 @@ html body #view-product .is-loading .skeleton.sk-job-thumb{flex:0 0 auto;width:7
 html body #view-product .is-loading .sk-job-row .jcb-body{gap:8px!important;padding-top:6px}
 html body #view-product .is-loading .sk-related-card{display:grid;gap:8px}
 html body #view-product .is-loading .skeleton.sk-related-image{width:100%;aspect-ratio:1/1;border-radius:12px}
+/* PC: the category block is a 4 × 2 grid that fills its box (bigger icons, all 8 visible, no scrolling). */
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid > .home-categories-card{display:flex!important;flex-direction:column;padding:10px 8px!important}
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{display:grid!important;flex:1;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;gap:6px 4px!important;padding:0!important;overflow:visible!important;cursor:default}
+  html body #view-home .home-hero-grid .home-categories-grid > *{flex:none!important;min-width:0!important;width:auto!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-wrap{display:flex;min-width:0}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{display:flex!important;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:6px!important;min-width:0;padding:4px 2px!important;border-radius:12px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell:hover{background:var(--theme-accent-soft)!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:clamp(40px,3.6vw,56px)!important;height:clamp(40px,3.6vw,56px)!important;flex:0 0 auto!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image svg{width:46%;height:46%}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{display:block!important;max-width:100%;overflow:hidden;font-size:12px!important;line-height:1.35!important;white-space:nowrap!important;text-overflow:ellipsis;text-align:center;-webkit-line-clamp:unset!important;min-height:0!important;max-height:none!important}
+}
+@media (min-width:1024px){html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{min-height:0!important;height:auto!important}}
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid > .home-categories-card{padding:8px!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:42px!important;height:42px!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{gap:5px!important;padding:2px!important}
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{gap:4px!important}
+}
