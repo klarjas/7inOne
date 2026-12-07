@@ -770,10 +770,10 @@ async function getTelegramAvifVariant(fileId, sourceEntry) {
   const job = (async () => {
     try {
       const avifBuffer = await sharp(sourceEntry.buffer, { failOn: 'error' })
-        .avif({ quality: 55, effort: 4 })
+        .avif({ quality: 60, effort: 4 })
         .toBuffer();
-      // Keep the source format when AVIF is not actually smaller.
-      const useAvif = avifBuffer.length > 0 && avifBuffer.length < sourceEntry.buffer.length;
+      // Require a meaningful size reduction so a tiny byte saving does not justify lossy conversion.
+      const useAvif = avifBuffer.length > 0 && avifBuffer.length <= sourceEntry.buffer.length * 0.95;
       const buffer = useAvif ? avifBuffer : sourceEntry.buffer;
       const entry = {
         buffer,
