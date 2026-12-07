@@ -13223,3 +13223,22 @@ html body .cd .cb > .sh:not(.listing-poster-row){display:none!important}
 /* Property / other listing cards: no poster photo / account name row either. */
 html body .cd .cb > .sh.listing-poster-row{display:none!important}
 html body .job-card-b .jcb-thumb.is-letter svg{color:var(--theme-accent)}
+
+/* ===== Phone home: categories as a 4-column grid right under the banner (Khmer24-style) ===== */
+@media (max-width:640px){
+  html body #view-home .home-hero-grid.home-hero-grid{display:flex!important;flex-direction:column;gap:8px}
+  html body #view-home .home-hero-grid > .home-hero-carousel{order:1}
+  html body #view-home .home-hero-grid > .home-categories-card{order:2}
+  html body #view-home .home-hero-grid > .home-hero-side{order:3}
+  html body #view-home .home-hero-grid > .home-highlights{order:4}
+  html body #view-home .home-categories-card{margin:0!important;padding:14px 4px 6px!important}
+  html body #view-home .home-categories-card > h2{display:none!important}
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 4px!important;overflow:visible!important;padding:0!important;scroll-snap-type:none!important}
+  html body #view-home .home-hero-grid .home-categories-grid > *{flex:none!important;width:auto!important;min-width:0!important;max-width:none!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{display:flex!important;flex-direction:column;align-items:center;gap:6px;width:100%;min-height:0!important;padding:2px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{display:grid!important;place-items:center;width:56px!important;height:56px!important;border-radius:14px!important;background:var(--theme-accent-soft)!important;color:var(--theme-accent)}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image svg{width:26px;height:26px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-wrap.has-image .home-category-image{background:transparent!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image img{width:100%;height:100%;object-fit:contain}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;min-height:0!important;max-height:2.8em;color:var(--theme-text)!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;text-align:center;white-space:normal!important}
+}
