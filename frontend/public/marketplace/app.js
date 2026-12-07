@@ -5727,6 +5727,7 @@ function renderProductDetail(options = {}) {
       <div class="product-detail-info">
 
         <div class="product-heading-block">
+          <nav class="product-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-product-crumb="home">ទំព័រដើម</button><span aria-hidden="true">›</span>${p.category ? `<button type="button" data-product-crumb="category">${esc(CATEGORIES[p.category] || p.category)}</button>` : ''}</nav>
           <h1 class="product-detail-title">${esc(p.title)}</h1>
           <div class="product-posted-date">
             <time datetime="${esc(p.created_at || '')}">${fmtDate(p.created_at)}</time>
@@ -5832,6 +5833,8 @@ function renderProductDetail(options = {}) {
     renderProductDetail();
   }));
   bindListingDetailActions($('productDetail'), {...p,listing_type:'product'});
+  $('productDetail').querySelector('[data-product-crumb="home"]')?.addEventListener('click', () => void showView('home'));
+  $('productDetail').querySelector('[data-product-crumb="category"]')?.addEventListener('click', () => openCategoryPage(p.category, 'all'));
   {
     const root = $('productDetail');
     const urls = images.map(im => im.image_url);
