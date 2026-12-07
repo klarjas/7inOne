@@ -2075,7 +2075,7 @@ const listingObject = value => { if (value && typeof value === 'object' && !Arra
 const listingArray = value => { if (Array.isArray(value)) return value; if (typeof value === 'string') { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch {} } return []; };
 registerMyPostsRoutes(app, { supabase, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError });
 const orderBot = registerOrderBotRoutes(app, { supabase, authenticate });
-registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS });
+registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS, mediaProxyUrl });
 registerModerationRoutes(app, { supabase, authenticate, requireAdmin, mediaProxyUrl, deleteTelegramMessage, notifyUser: orderBot.notifyUser });
 const POSTING_BLOCKED_MESSAGE = 'គណនីរបស់អ្នកត្រូវបានបិទមិនឲ្យផុស ព្រោះបំពានច្បាប់ការផុស។ សូមទាក់ទង Admin។';
 app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{name:'image',maxCount:1}]), async (req, res) => {

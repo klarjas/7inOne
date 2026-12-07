@@ -31,15 +31,17 @@ export function registerModerationRoutes(app, { supabase, authenticate, requireA
     { type: 'house_sale', label: 'ផ្ទះលក់', table: 'house_sale_listings' },
     { type: 'social_post', label: 'Community Post', table: 'social_posts' }
   ];
-  const PRODUCT_FIELDS = 'id,vendor_id,title,price,status,created_at,product_images(file_id,image_url,telegram_message_id,sort_order),vendors(id,user_id,store_name,public_shop_id,status,store_logo_url)';
-  const VENDOR_FIELDS = 'id,user_id,store_name,public_shop_id,status,store_logo_url,contact_phone,store_location,address,document_file_id';
+  const PRODUCT_FIELDS = 'id,vendor_id,title,price,status,created_at,product_images(file_id,image_url,telegram_message_id,sort_order),vendors(id,user_id,store_name,public_shop_id,status,store_logo_file_id)';
+  const VENDOR_FIELDS = 'id,user_id,store_name,public_shop_id,status,store_logo_file_id,contact_phone,store_location,address,document_file_id';
 
+  // vendors keep the logo as a Telegram file id; the website needs a URL.
+  const withLogo = v => v ? { ...v, store_logo_url: v.store_logo_file_id ? mediaProxyUrl(v.store_logo_file_id) : null } : v;
   const reportType = type => type === 'product' ? 'product' : SOURCES.find(s => s.type === type)?.report || null;
   function productRow(p) {
     const img = [...(p.product_images || [])].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0];
     return {
       type: 'product', type_label: 'ផលិតផល', id: p.id, code: postCode(p.id), title: p.title || '', price: p.price,
-      status: p.status, created_at: p.created_at, owner_id: p.vendors?.user_id || null, vendor: p.vendors || null,
+      status: p.status, created_at: p.created_at, owner_id: p.vendors?.user_id || null, vendor: withLogo(p.vendors) || null,
       image_url: img?.file_id ? mediaProxyUrl(img.file_id) : (img?.image_url || null)
     };
   }
@@ -74,7 +76,7 @@ export function registerModerationRoutes(app, { supabase, authenticate, requireA
       supabase.from('profiles').select('id,display_name').in('id', ids)
     ]);
     return rows.map(r => r.vendor || !r.owner_id ? r : {
-      ...r, vendor: (vendors || []).find(v => v.user_id === r.owner_id) || null,
+      ...r, vendor: withLogo((vendors || []).find(v => v.user_id === r.owner_id)) || null,
       owner: (profiles || []).find(p => p.id === r.owner_id) || null
     });
   }
@@ -146,6 +148,7 @@ export function registerModerationRoutes(app, { supabase, authenticate, requireA
       if (error) throw error;
       if (!shops?.length) ({ data: shops } = await supabase.from('vendors').select(VENDOR_FIELDS).ilike('store_name', `%${q.replace(/[%_,()]/g, ' ')}%`).limit(8));
       if (!shops?.length) return res.json({ data: { kind: 'none' } });
+      shops = shops.map(withLogo);
       if (shops.length > 1) return res.json({ data: { kind: 'shops', shops } });
       const shop = shops[0];
       const [posts, strikes] = await Promise.all([postsOfShop(shop).then(withReports), strikesFor(shop.user_id)]);

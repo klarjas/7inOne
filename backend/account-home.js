@@ -1,7 +1,7 @@
 // Buyer account: saved delivery addresses, followed shops, and the account home
 // (reviews already written + new products from followed shops).
 // Table: supabase/migrations/20261207140000_buyer_addresses.sql (buyer_addresses). Follows use shop_follows.
-export function registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs }) {
+export function registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs, mediaProxyUrl }) {
   const fail = (res, status, message) => res.status(status).json({ error: message });
   const clean = (value, max = 500) => String(value ?? '').trim().slice(0, max);
   const missingTable = error => ['42P01', 'PGRST205'].includes(error?.code);
@@ -69,7 +69,7 @@ export function registerAccountHomeRoutes(app, { supabase, authenticate, product
   // ---- Followed shops ----
   const publicSince = () => new Date(Date.now() - productMaxAgeMs).toISOString();
   async function followedVendors(userId) {
-    const { data, error } = await supabase.from('shop_follows').select('vendor_id,created_at,vendors(id,store_name,store_logo_url,public_shop_id,status,store_location)').eq('user_id', userId).order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('shop_follows').select('vendor_id,created_at,vendors(id,store_name,store_logo_file_id,public_shop_id,status,store_location)').eq('user_id', userId).order('created_at', { ascending: false });
     if (error) { if (!missingTable(error)) console.error('Follows read failed:', error.message); return []; }
     return (data || []).filter(row => row.vendors && row.vendors.status !== 'blocked');
   }
@@ -86,7 +86,7 @@ export function registerAccountHomeRoutes(app, { supabase, authenticate, product
       });
     }
     res.set('Cache-Control', 'no-store');
-    res.json({ data: rows.map(r => ({ ...r.vendors, verified: r.vendors.status === 'approved', followed_at: r.created_at, product_count: counts.get(r.vendor_id) || 0, new_count: fresh.get(r.vendor_id) || 0 })) });
+    res.json({ data: rows.map(r => ({ ...r.vendors, store_logo_url: r.vendors.store_logo_file_id && mediaProxyUrl ? mediaProxyUrl(r.vendors.store_logo_file_id) : null, verified: r.vendors.status === 'approved', followed_at: r.created_at, product_count: counts.get(r.vendor_id) || 0, new_count: fresh.get(r.vendor_id) || 0 })) });
   });
 
   // ---- Account home: which completed orders still need a review + new products from followed shops ----
