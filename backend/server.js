@@ -13,6 +13,7 @@ import { registerSellerChat } from './seller-chat.js';
 import { registerShoppingAssistant } from './shopping-assistant.js';
 import { registerMyPostsRoutes } from './my-posts.js';
 import { registerOrderBotRoutes } from './order-bot.js';
+import { registerAccountHomeRoutes } from './account-home.js';
 import { randomUUID, randomBytes, randomInt, createHash, createHmac, timingSafeEqual, createCipheriv, createDecipheriv } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -2065,6 +2066,7 @@ const listingObject = value => { if (value && typeof value === 'object' && !Arra
 const listingArray = value => { if (Array.isArray(value)) return value; if (typeof value === 'string') { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch {} } return []; };
 registerMyPostsRoutes(app, { supabase, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError });
 const orderBot = registerOrderBotRoutes(app, { supabase, authenticate });
+registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS });
 app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{name:'image',maxCount:1}]), async (req, res) => {
   if (!db(res)) return;
   const body=req.body||{};
@@ -4060,7 +4062,7 @@ app.post('/api/orders', authenticate, async (req, res) => {
 });
 app.get('/api/orders', authenticate, async (req, res) => {
   const { data, error } = await supabase.from('orders')
-    .select('*,order_items(id,quantity,unit_price,fulfillment_status,vendor_id,products(id,title),vendors(store_name))')
+    .select('*,order_items(id,quantity,unit_price,fulfillment_status,vendor_id,product_id,variant_id,variant_label,products(id,title,price,status,stock,stock_quantity,product_images(id,file_id,image_url,sort_order)),vendors(store_name))')
     .eq('customer_id', req.user.id).order('created_at', { ascending: false });
   if (error) return fail(res, 500, 'Could not load orders');
   res.json({ data: data || [] });
