@@ -1344,6 +1344,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ហៅ": { en: "Call", 'zh-CN': "致电" },
+  "ចុចអានមុនទិញ": { en: "Tap to read before buying", 'zh-CN': "购买前请阅读" },
+  "ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ": { en: "Safety tips for buyers", 'zh-CN': "买家安全提示" },
   "ដាក់ពាក្យឥឡូវនេះ": { en: "Apply now", 'zh-CN': "立即申请" },
   "ឧ. រូបសញ្ញាក្រុមហ៊ុន ឬ ប័ណ្ណប្រកាសជ្រើសរើស": { en: "E.g. company logo or hiring poster", 'zh-CN': "例如：公司标志或招聘海报" },
   "រូបភាព ១ (មិនបាច់ដាក់ក៏បាន · JPG/PNG/WEBP · 20MB)": { en: "Photo (optional · JPG/PNG/WEBP · 20MB)", 'zh-CN': "图片（可选 · JPG/PNG/WEBP · 20MB）" },
@@ -1630,6 +1633,7 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^(\d+) ការណែនាំ$/, (m, l) => m[1] + (l === 'en' ? ' tips' : ' 条提示')],
   [/^([\d,០-៩]+) ផលិតផល$/, (m, l) => m[1] + (l === 'en' ? ' products' : ' 件商品')],
   [/^មើលទាំង ([\d,០-៩]+) ផលិតផល$/, (m, l) => l === 'en' ? 'View all ' + m[1] + ' products' : '查看全部 ' + m[1] + ' 件商品'],
   [/^([\d,០-៩]+) ប្រកាសសកម្ម$/, (m, l) => m[1] + (l === 'en' ? ' active posts' : ' 个在售帖子')],
@@ -3199,6 +3203,7 @@ function productCard(p, index) {
       ${image
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
+      ${images.length > 1 ? `<span class="cd-photo-count" aria-label="${images.length} រូប">${ic('camera', 12)}<b>${images.length}</b></span>` : ''}
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
@@ -3214,7 +3219,7 @@ function productCard(p, index) {
         ${verified ? verifiedStoreBadge(p.vendor_id) : ''}
       </div>
       <p class="mt">
-        <span class="cd-time-meta">${timeAgoKm(p.created_at)}</span>
+        <span class="cd-clock" aria-hidden="true">${ic('clock', 11)}</span><span class="cd-time-meta">${timeAgoKm(p.created_at)}</span>
         <span class="cd-location-meta">${ic('pin', 11)}<span>${esc(location)}</span></span>
         <span class="vw" title="ចំនួនអ្នកមើល">${ic('eye', 13)}${formatViews(p.view_count)}</span>
       </p>
@@ -5545,6 +5550,18 @@ function initProductImageSaveContextMenu() {
   window.addEventListener('resize', closeMenu);
 }
 
+// Phone product page: the compact header (back · photo · title · price) appears once the big photo scrolls away.
+let k24StickyBound = false;
+function bindK24StickyHeader() {
+  const update = () => {
+    const view = $('view-product');
+    const gallery = view?.classList.contains('active') ? view.querySelector('.k24-gallery') : null;
+    const show = Boolean(gallery && gallery.offsetParent !== null && gallery.getBoundingClientRect().bottom < 60);
+    document.body.classList.toggle('k24-sticky-on', show);
+  };
+  if (!k24StickyBound) { k24StickyBound = true; window.addEventListener('scroll', update, { passive: true }); }
+  update();
+}
 function renderProductDetail(options = {}) {
   const root = $('productDetail');
   const p = state.currentProduct;
@@ -5632,8 +5649,66 @@ function renderProductDetail(options = {}) {
     ['reviews', 'star', 'ការវាយតម្លៃពីអ្នកទិញ', reviewTotal ? '★ ' + average.toFixed(1) + ' · ' + reviewTotal + ' ការវាយតម្លៃ' : '']
   ].filter(Boolean);
   const sheetMenuHtml = `<nav class="product-sheet-menu" aria-label="ព័ត៌មានលម្អិត">${sheetRows.map(([key, icon, label, hint]) => `<button type="button" class="product-sheet-row" data-product-sheet="${key}"><span class="product-sheet-row-icon" aria-hidden="true">${ic(icon, 17)}</span><span class="product-sheet-row-text"><b>${label}</b>${hint ? `<small data-user-content>${esc(hint)}</small>` : ''}</span><span class="product-sheet-row-arrow" aria-hidden="true">${ic('chevronRight', 16)}</span></button>`).join('')}</nav>`;
+  // Phone layout (Khmer24-style): photo edge to edge, title / place · time / price, buyer tips,
+  // one description list, map, seller, similar items, and a bottom bar. Shown only ≤640px.
+  const k24Saved = isItemSaved('product', p.id);
+  const k24Phone = String(vendorRecord.contact_phone || p.specifications?.contact_phone || '').trim();
+  const k24Thumbs = images.slice(1, 4);
+  const k24More = images.length - 4;
+  const k24Place = cardLocation(p.location) || p.location || '';
+  const k24Old = !selectedVariant && discountPercent(p.original_price, effectivePrice) ? money(p.original_price) : '';
+  const k24Icons = `<button type="button" data-detail-action="report" aria-label="រាយការណ៍">${ic('flag', 20)}</button><button type="button" ${listingSaveButtonAttrs({...p,listing_type:'product'})} aria-label="រក្សាទុក">${ic('heart', 20)}</button><button type="button" data-detail-action="share" aria-label="ចែករំលែក">${ic('share', 20)}</button>`;
+  const k24Lines = [
+    ['ID', esc(selectedVariant?.sku || displayProductCode(p))],
+    ['អ្នកមើល', Number(p.view_count || 0).toLocaleString('en-US')],
+    ['ប្រភេទ', `<span class="k24-link">${esc(CATEGORIES[p.category] || p.category || 'ទំនិញ')}</span>`],
+    ...specEntries.map(([key, value]) => [esc(key), esc(value)]),
+    !contactOnly ? ['ស្តុក', esc(stockLabel)] : null
+  ].filter(Boolean);
+  const k24Html = `<div class="k24-detail">
+      <div class="k24-sticky" aria-hidden="true">
+        <button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>
+        ${images[0] ? `<img src="${esc(images[0].image_url)}" alt="">` : ''}
+        <div class="k24-sticky-copy"><b>${esc(p.title)}</b><span>${money(effectivePrice)}</span></div>
+        <div class="k24-icons">${k24Icons}</div>
+      </div>
+      <div class="k24-gallery">
+        <div class="k24-overlay"><button type="button" class="k24-back" data-k24-back aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button><div class="k24-icons">${k24Icons}</div></div>
+        <button type="button" class="k24-main" data-k24-photo="0" aria-label="ពង្រីករូបភាព">${images[0] ? `<img src="${esc(images[0].image_url)}" alt="${esc(p.title)}">` : ic('image', 48)}</button>
+        ${k24Thumbs.length ? `<div class="k24-thumbs">${k24Thumbs.map((im, k) => `<button type="button" data-k24-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(im.image_url)}" alt="" loading="lazy">${k === k24Thumbs.length - 1 && k24More > 0 ? `<span>+${k24More}</span>` : ''}</button>`).join('')}</div>` : ''}
+      </div>
+      <section class="k24-head">
+        <h1>${esc(p.title)}</h1>
+        <p class="k24-meta">${esc([k24Place, timeAgoKm(p.created_at)].filter(Boolean).join(' · '))}</p>
+        <p class="k24-price"><b>${money(effectivePrice)}</b>${k24Old ? `<s>${k24Old}</s>` : ''}</p>
+      </section>
+      <details class="k24-safety">
+        <summary><span class="k24-safety-icon"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M12 9v5M12 17.4v.1"/></svg></span><span class="k24-safety-text"><b>ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ</b><small>${buyerSafetyTips().length} ការណែនាំ · ចុចអានមុនទិញ</small></span>${ic('chevronDown', 18)}</summary>
+        <ul>${buyerSafetyTips().map(tip => `<li>${ic('checkcircle', 15)}<span>${esc(tip)}</span></li>`).join('')}</ul>
+      </details>
+      <section class="k24-desc">
+        <h2>ការពិពណ៌នា</h2>
+        <dl>${k24Lines.map(([key, value]) => `<div><dt>${key}៖</dt><dd>${value}</dd></div>`).join('')}</dl>
+        <div class="k24-desc-text">${renderProductDescriptionHtml(detailContent.narrative || '')}</div>
+      </section>
+      <div class="k24-map">${renderProductDetailLocation(p)}</div>
+      <section class="k24-seller">
+        <div class="k24-seller-row">
+          <span class="k24-seller-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '7')[0])}</span>
+          <div class="k24-seller-copy"><b>${esc(v.store_name)}${v.status === 'approved' ? verifiedStoreBadge('') : ''}</b>${vendorRecord.public_shop_id ? `<small>@${esc(vendorRecord.public_shop_id)}</small>` : ''}<small>${ic('package', 13)} <span data-store-product-count="${esc(v.id || '')}">${Number(v.active_listings || 0).toLocaleString('en-US')}</span> ទំនិញ${reviewTotal ? ` · ★ ${average.toFixed(1)}` : ''}</small></div>
+        </div>
+        <div class="k24-seller-actions"><button type="button" class="k24-soft" data-product-action="store">មើលហាង</button><button type="button" class="k24-outline" data-product-action="chat">${ic('chat', 16)} ឆាត</button></div>
+      </section>
+      <div class="k24-bar">
+        <button type="button" class="k24-bar-save" ${listingSaveButtonAttrs({...p,listing_type:'product'})} aria-label="${k24Saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 22)}</button>
+        ${contactOnly
+          ? `${k24Phone ? `<a class="k24-bar-call" href="tel:${esc(k24Phone.replace(/[^\d+]/g, ''))}">${ic('phone', 18)} ហៅ</a>` : ''}<button type="button" class="k24-bar-chat" data-product-action="chat">${ic('chat', 18)} ឆាត</button>`
+          : `<button type="button" class="k24-bar-cart" data-product-action="cart" aria-label="បញ្ចូលកន្ត្រក">${ic('cart', 20)}</button><button type="button" class="k24-bar-call" data-product-action="chat">${ic('chat', 18)} ឆាត</button><button type="button" class="k24-bar-chat" data-product-action="buy">ទិញឥឡូវនេះ</button>`}
+      </div>
+    </div>`;
   renderProductDetailMarkup($('productDetail'), `
   <div class="product-detail-page${contactOnly ? ' is-contact-only' : ''}">
+    ${k24Html}
     <section class="product-hero-grid">
       <div class="product-detail-gallery">${galleryHtml}</div>
       <div class="product-detail-info">
@@ -5744,6 +5819,13 @@ function renderProductDetail(options = {}) {
     renderProductDetail();
   }));
   bindListingDetailActions($('productDetail'), {...p,listing_type:'product'});
+  {
+    const root = $('productDetail');
+    const urls = images.map(im => im.image_url);
+    root.querySelectorAll('[data-k24-photo]').forEach(btn => btn.addEventListener('click', () => { if (urls.length) openReviewPhotoViewer(urls, Number(btn.dataset.k24Photo) || 0); }));
+    root.querySelectorAll('[data-k24-back]').forEach(btn => btn.addEventListener('click', () => { if (history.length > 1) history.back(); else void showView('home'); }));
+    bindK24StickyHeader();
+  }
   $('productDetail').querySelector('[data-review-login]')?.addEventListener('click', () => openAuth('login'));
   $('productReviews')?.addEventListener('click', event => {
     const filterButton = event.target.closest('[data-review-filter]');
