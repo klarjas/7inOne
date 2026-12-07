@@ -50,6 +50,8 @@ const ICON_PATHS = {
   xcircle: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
   logout: '<path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
   spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2Z"/>',
+  call: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
   userplus: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M19 8v6M16 11h6"/>',
   usercheck: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 11l2 2 4-4"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -1663,6 +1665,37 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ប្រភេទ៖": { en: "Category:", 'zh-CN': "分类：" },
   "ស្វែងរកការងារ...": { en: "Search jobs...", 'zh-CN': "搜索职位..." },
   "ស្វែងរកអចលនទ្រព្យ...": { en: "Search real estate...", 'zh-CN': "搜索房产..." },
+  "ថ្មីថ្ងៃនេះ": { en: "New today", 'zh-CN': "今日新订单" },
+  "ត្រូវរៀបចំ/ដឹក": { en: "To prepare/ship", 'zh-CN': "待备货/配送" },
+  "បញ្ចប់ខែនេះ": { en: "Completed this month", 'zh-CN': "本月完成" },
+  "ចំណូលខែនេះ": { en: "Revenue this month", 'zh-CN': "本月收入" },
+  "ស្វែងរកលេខបញ្ជាទិញ ឈ្មោះ ឬទូរស័ព្ទ...": { en: "Search order no., name or phone...", 'zh-CN': "搜索订单号、姓名或电话..." },
+  "រយៈពេល៖": { en: "Period:", 'zh-CN': "期间：" },
+  "7 ថ្ងៃចុងក្រោយ": { en: "Last 7 days", 'zh-CN': "最近7天" },
+  "30 ថ្ងៃចុងក្រោយ": { en: "Last 30 days", 'zh-CN': "最近30天" },
+  "90 ថ្ងៃចុងក្រោយ": { en: "Last 90 days", 'zh-CN': "最近90天" },
+  "ការទូទាត់៖": { en: "Payment:", 'zh-CN': "付款：" },
+  "បានបង់": { en: "Paid", 'zh-CN': "已付款" },
+  "មិនទាន់បង់": { en: "Unpaid", 'zh-CN': "未付款" },
+  "បង់ពេលទទួល": { en: "Pay on delivery", 'zh-CN': "货到付款" },
+  "រង់ចាំផ្ទៀងផ្ទាត់": { en: "Awaiting check", 'zh-CN': "待核实" },
+  "បានសងវិញ": { en: "Refunded", 'zh-CN': "已退款" },
+  "លេខ": { en: "No.", 'zh-CN': "编号" },
+  "ការទូទាត់": { en: "Payment", 'zh-CN': "付款" },
+  "ទាញយក Excel": { en: "Download Excel", 'zh-CN': "下载 Excel" },
+  "KHQR / ផ្ទេរប្រាក់": { en: "KHQR / bank transfer", 'zh-CN': "KHQR / 银行转账" },
+  "ប្រាក់សុទ្ធពេលទទួល": { en: "Cash on delivery", 'zh-CN': "货到付款" },
+  "ថែម៖": { en: "Gift:", 'zh-CN': "赠品：" },
+  "វិធី": { en: "Method", 'zh-CN': "方式" },
+  "ថ្ងៃបញ្ជាទិញ": { en: "Order date", 'zh-CN': "下单日期" },
+  "បោះពុម្ព": { en: "Print", 'zh-CN': "打印" },
+  "ចម្លង": { en: "Copy", 'zh-CN': "复制" },
+  "ចម្លងលេខ": { en: "Copy number", 'zh-CN': "复制号码" },
+  "បានចម្លង": { en: "Copied", 'zh-CN': "已复制" },
+  "បោះបង់ការបញ្ជាទិញ": { en: "Cancel order", 'zh-CN': "取消订单" },
+  "តើអ្នកចង់បោះបង់ការបញ្ជាទិញនេះមែនទេ?": { en: "Cancel this order?", 'zh-CN': "确定取消此订单吗？" },
+  "មិនមានការបញ្ជាទិញក្នុងបញ្ជីនេះទេ": { en: "No orders in this list", 'zh-CN': "此列表中没有订单" },
+  "សាកប្តូរតម្រង ឬរយៈពេល": { en: "Try another filter or period", 'zh-CN': "请尝试其他筛选或期间" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -1712,6 +1745,10 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^\+(\d+) មុខទៀត$/, (m, l) => l === 'en' ? '+' + m[1] + ' more' : '另 ' + m[1] + ' 件'],
+  [/^ថ្ងៃនេះ (\d\d:\d\d)$/, (m, l) => (l === 'en' ? 'Today ' : '今天 ') + m[1]],
+  [/^ម្សិលមិញ (\d\d:\d\d)$/, (m, l) => (l === 'en' ? 'Yesterday ' : '昨天 ') + m[1]],
+  [/^ថែម៖ (.+)$/, (m, l) => (l === 'en' ? 'Gift: ' : '赠品：') + m[1]],
   [/^ទាំងអស់ \((\d+)\)$/, (m, l) => (l === 'en' ? 'All (' : '全部 (') + m[1] + ')'],
   [/^Renew (\d+) មុខ$/, (m, l) => l === 'en' ? 'Renew ' + m[1] + ' items' : '续期 ' + m[1] + ' 件'],
   [/^បទពិសោធន៍ (.+)$/, (m, l) => (l === 'en' ? 'Experience ' : '经验 ') + m[1].replace(' ឆ្នាំ', l === 'en' ? ' yrs' : ' 年')],
@@ -9300,17 +9337,8 @@ async function renderSeller() {
         ${o.status === 'pending' ? `<div class="sd-row-actions"><button type="button" data-offer-action="rejected" data-id="${esc(o.id)}" class="sd-act is-danger">បដិសេធ</button><button type="button" data-offer-action="accepted" data-id="${esc(o.id)}" class="sd-act is-main">ទទួលយក</button></div>` : ''}
       </article>`).join('') || sellerEmptyState('tag', 'មិនទាន់មានសំណើតថ្លៃទេ', 'ពេលអ្នកទិញស្នើតថ្លៃ វានឹងបង្ហាញនៅទីនេះ');
 
-    $('sellerOrders').innerHTML = sellerOrders.map((row) => {
-      const order = row.orders || {};
-      const st = row.fulfillment_status || 'pending';
-      const statusLabel = { pending: 'ការបញ្ជាទិញថ្មី', processing: 'កំពុងរៀបចំ', shipped: 'កំពុងដឹក', completed: 'បានបញ្ចប់', cancelled: 'បានបោះបង់' }[st] || st;
-      const next = { pending: ['processing', 'ទទួលយក'], processing: ['shipped', 'ដឹកជញ្ជូន'], shipped: ['completed', 'បញ្ចប់'] }[st];
-      return `<article class="sd-row sd-trx">
-        <div class="sd-row-main"><b>${esc(row.products?.title || 'ទំនិញ')} × ${Number(row.quantity || 1)}</b><small>${esc(order.customer_name || 'អ្នកទិញ')}${order.customer_phone ? ' · ' + esc(order.customer_phone) : ''}</small><small class="sd-muted">#${esc(String(row.order_id || '').slice(0, 8))}</small></div>
-        <div class="sd-row-side"><b class="sd-price">${money(Number(row.unit_price || 0) * Number(row.quantity || 0))}</b><small class="sd-status is-${esc(st)}">${esc(statusLabel)}</small></div>
-        ${next ? `<div class="sd-row-actions"><button type="button" data-order-status="${next[0]}" data-order-id="${esc(row.order_id)}" class="sd-act is-main">${next[1]}</button></div>` : ''}
-      </article>`;
-    }).join('') || sellerEmptyState('file', 'មិនទាន់មានការបញ្ជាទិញទេ', 'ការបញ្ជាទិញថ្មីនឹងបង្ហាញនៅទីនេះ');
+    state.sellerOrderRows = sellerOrders;
+    renderSellerOrders();
   } catch (e) {
     toast('មិនអាចផ្ទុក Dashboard៖ ' + e.message, 'error');
   }
@@ -9787,6 +9815,148 @@ function renderSellerPosts() {
   // if the open section has nothing any more, go back to the dashboard
   if ((state.sellerActiveTab === 'jobs' && !jobs.length) || (state.sellerActiveTab === 'property' && !property.length)) state.sellerActiveTab = 'overview';
 }
+
+// ===== Shop dashboard › ការបញ្ជាទិញ: list (tabs, search, period, payment) + detail drawer =====
+const SELLER_ORDER_STATUS = { pending: ['new', 'ការបញ្ជាទិញថ្មី'], processing: ['prep', 'កំពុងរៀបចំ'], shipped: ['ship', 'កំពុងដឹក'], completed: ['done', 'បានបញ្ចប់'], cancelled: ['cancel', 'បានបោះបង់'] };
+const SELLER_ORDER_NEXT = { pending: ['processing', 'ទទួលយក'], processing: ['shipped', 'ដឹកជញ្ជូន'], shipped: ['completed', 'បញ្ចប់'] };
+function sellerOrderPayment(order = {}) {
+  const method = order.payment_method === 'bank_transfer' ? 'KHQR / ផ្ទេរប្រាក់' : order.payment_method === 'cash_on_delivery' ? 'ប្រាក់សុទ្ធពេលទទួល' : (order.payment_method || '—');
+  const ps = order.payment_status || 'unpaid';
+  const status = ps === 'paid' ? ['paid', 'បានបង់'] : ps === 'refunded' ? ['muted', 'បានសងវិញ'] : ps === 'pending_verification' ? ['unpaid', 'រង់ចាំផ្ទៀងផ្ទាត់'] : order.payment_method === 'cash_on_delivery' ? ['unpaid', 'បង់ពេលទទួល'] : ['unpaid', 'មិនទាន់បង់'];
+  return { method, status, paid: ps === 'paid' };
+}
+// Free gifts of a product come from its «កាដូ: …» lines.
+function sellerOrderItemGifts(row) {
+  const cached = (state.sellerProductCache || []).find(p => String(p.id) === String(row.product_id));
+  const description = row.products?.description || cached?.description || '';
+  try { return productDetailContentParts(productDescriptionParts({ description }).full || description).freeGifts || []; } catch { return []; }
+}
+function sellerOrderGroups() {
+  const groups = new Map();
+  (state.sellerOrderRows || []).forEach(row => {
+    const id = String(row.order_id || '');
+    if (!groups.has(id)) groups.set(id, { id, order: row.orders || {}, items: [] });
+    groups.get(id).items.push(row);
+  });
+  return [...groups.values()].map(g => {
+    const statuses = g.items.map(i => i.fulfillment_status || 'pending');
+    const rank = ['pending', 'processing', 'shipped', 'completed', 'cancelled'];
+    const status = statuses.every(st => st === 'cancelled') ? 'cancelled' : rank.find(st => statuses.includes(st) && st !== 'cancelled') || 'pending';
+    const total = g.items.reduce((sum, i) => sum + Number(i.unit_price || 0) * Number(i.quantity || 0), 0);
+    return { ...g, status, total, created: g.order.created_at ? new Date(g.order.created_at) : null };
+  });
+}
+function sellerOrderWhen(date) {
+  if (!date) return '';
+  const now = new Date(), day = 864e5;
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  if (date.getTime() >= startToday) return 'ថ្ងៃនេះ ' + time;
+  if (date.getTime() >= startToday - day) return 'ម្សិលមិញ ' + time;
+  return fmtDate(date.toISOString());
+}
+function sellerOrderItemHtml(row, big = false) {
+  const product = (state.sellerProductCache || []).find(p => String(p.id) === String(row.product_id));
+  const img = product && productImage(product);
+  const gifts = sellerOrderItemGifts(row);
+  return `<div class="sdo-item${big ? ' is-big' : ''}"><span class="sd-thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ic('image', 18)}</span><span class="sdo-item-copy"><b>${esc(row.products?.title || product?.title || 'ទំនិញ')}</b>${row.variant_label ? `<span class="sdo-opts">${String(row.variant_label).split(/\s*[·|]\s*/).filter(Boolean).map(v => `<span class="sdo-variant">${esc(v)}</span>`).join('')}</span>` : ''}<small>${money(row.unit_price)} × ${Number(row.quantity || 1)}</small>${gifts.length ? `<span class="sdo-gift">${ic('giftbag', 13)} ថែម៖ ${esc(gifts.join(' · '))}</span>` : ''}</span>${big ? `<b class="sd-price">${money(Number(row.unit_price || 0) * Number(row.quantity || 0))}</b>` : ''}</div>`;
+}
+function renderSellerOrders() {
+  const target = $('sellerOrders');
+  if (!target) return;
+  const all = sellerOrderGroups();
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const set = (id, v) => { const n = $(id); if (n) n.textContent = v; };
+  set('sdoNewToday', all.filter(o => o.status === 'pending' && o.created && o.created.getTime() >= startToday).length);
+  set('sdoToShip', all.filter(o => o.status === 'processing' || o.status === 'shipped').length);
+  const doneMonth = all.filter(o => o.status === 'completed' && o.created && o.created.getTime() >= startMonth);
+  set('sdoDoneMonth', doneMonth.length);
+  set('sdoRevenue', money(doneMonth.reduce((sum, o) => sum + o.total, 0)));
+  const term = String($('sellerOrderSearch')?.value || '').trim().toLowerCase();
+  const period = $('sellerOrderPeriod')?.value || '30';
+  const pay = $('sellerOrderPay')?.value || 'all';
+  const inScope = all.filter(o => {
+    if (period !== 'all' && o.created && o.created.getTime() < Date.now() - Number(period) * 864e5) return false;
+    if (pay !== 'all' && (sellerOrderPayment(o.order).paid ? 'paid' : 'unpaid') !== pay) return false;
+    if (term && ![o.id, o.order.customer_name, o.order.customer_phone, ...o.items.map(i => i.products?.title)].some(v => String(v || '').toLowerCase().includes(term))) return false;
+    return true;
+  });
+  document.querySelectorAll('#view-seller [data-order-count]').forEach(node => {
+    const n = node.dataset.orderCount === 'all' ? inScope.length : inScope.filter(o => o.status === node.dataset.orderCount).length;
+    node.textContent = n; if (node.classList.contains('sd-dot')) node.hidden = !n;
+  });
+  const filter = state.sellerOrderFilter || 'all';
+  const rows = inScope.filter(o => filter === 'all' || o.status === filter);
+  target.innerHTML = rows.map(o => {
+    const [stKey, stText] = SELLER_ORDER_STATUS[o.status] || ['muted', o.status];
+    const next = SELLER_ORDER_NEXT[o.status];
+    const payInfo = sellerOrderPayment(o.order);
+    const first = o.items[0];
+    return `<article class="sd-row sdo-row${o.status === 'pending' ? ' is-new' : ''}" data-sdo-open="${esc(o.id)}" tabindex="0">
+      <span class="sdo-id"><b>#${esc(o.id.slice(0, 8).toUpperCase())}</b><small>${esc(sellerOrderWhen(o.created))}</small></span>
+      <span class="sdo-items">${sellerOrderItemHtml(first)}${o.items.length > 1 ? `<small class="sdo-more">+${o.items.length - 1} មុខទៀត</small>` : ''}</span>
+      <span class="sdo-buyer"><b>${esc(o.order.customer_name || 'អ្នកទិញ')}</b><small>${esc(o.order.customer_phone || '')}${o.order.delivery_address ? ' · ' + esc(o.order.delivery_address) : ''}</small></span>
+      <b class="sd-price sdo-sum">${money(o.total)}</b>
+      <span class="sdo-pay">${esc(payInfo.method)}<small class="is-${payInfo.status[0]}">${esc(payInfo.status[1])}</small></span>
+      <span class="sdo-st is-${stKey}">${esc(stText)}</span>
+      <span class="sd-row-actions">${next ? `<button type="button" class="sd-act is-main" data-order-status="${next[0]}" data-order-id="${esc(o.id)}">${next[1]}</button>` : ''}<span class="sdo-chev">${ic('chevronRight', 16)}</span></span>
+    </article>`;
+  }).join('') || sellerEmptyState('file', all.length ? 'មិនមានការបញ្ជាទិញក្នុងបញ្ជីនេះទេ' : 'មិនទាន់មានការបញ្ជាទិញទេ', all.length ? 'សាកប្តូរតម្រង ឬរយៈពេល' : 'ការបញ្ជាទិញថ្មីនឹងបង្ហាញនៅទីនេះ');
+  if (state.sellerOpenOrderId) openSellerOrder(state.sellerOpenOrderId, true);
+}
+function openSellerOrder(id, refresh = false) {
+  const o = sellerOrderGroups().find(x => x.id === String(id));
+  const drawer = $('sellerOrderDrawer'), panel = drawer?.querySelector('.sd-opanel');
+  if (drawer && drawer.parentElement !== document.body) document.body.appendChild(drawer); // above the bottom menu and any stacking context
+  if (!o || !panel) { closeSellerOrder(); return; }
+  state.sellerOpenOrderId = o.id;
+  const [stKey, stText] = SELLER_ORDER_STATUS[o.status] || ['muted', o.status];
+  const steps = [['pending', 'ថ្មី'], ['processing', 'កំពុងរៀបចំ'], ['shipped', 'កំពុងដឹក'], ['completed', 'បានបញ្ចប់']];
+  const at = steps.findIndex(([k]) => k === o.status);
+  const payInfo = sellerOrderPayment(o.order);
+  const next = SELLER_ORDER_NEXT[o.status];
+  const phone = String(o.order.customer_phone || '').trim();
+  panel.innerHTML = `
+    <header class="sdo-head"><button type="button" class="sdo-back" data-sdo-close aria-label="ត្រឡប់ក្រោយ">${ic('chevronLeft', 20)}</button><h2 id="sellerOrderTitle">#${esc(o.id.slice(0, 8).toUpperCase())}</h2><span class="sdo-st is-${stKey}">${esc(stText)}</span><button type="button" class="sdo-x" data-sdo-close aria-label="បិទ">${ic('x', 20)}</button></header>
+    <div class="sdo-body">
+      ${o.status === 'cancelled' ? '' : `<div class="sdo-sec"><div class="sdo-steps">${steps.map(([k, label], i) => `<span class="sdo-step${i < at || o.status === 'completed' ? ' is-done' : i === at ? ' is-cur' : ''}"><i>${i < at || o.status === 'completed' ? ic('check', 13) : i + 1}</i>${esc(label)}${i === 0 ? `<small>${esc(sellerOrderWhen(o.created))}</small>` : ''}</span>`).join('')}</div></div>`}
+      <div class="sdo-sec"><h4>ទំនិញ</h4>${o.items.map(row => sellerOrderItemHtml(row, true)).join('')}<div class="sdo-total"><span>សរុប</span><b class="sd-price">${money(o.total)}</b></div></div>
+      <div class="sdo-sec"><h4>អ្នកទិញ</h4><div class="sdo-who"><span class="sdo-av">${esc(Array.from(o.order.customer_name || '?')[0])}</span><span class="sdo-who-copy"><b>${esc(o.order.customer_name || 'អ្នកទិញ')}</b><small>${esc(phone || '—')}</small></span>${phone ? `<a class="sdo-ib" href="tel:${esc(phone.replace(/[^\d+]/g, ''))}" aria-label="ហៅ" title="ហៅ">${ic('call', 17)}</a><button type="button" class="sdo-ib" data-sdo-copy="${esc(phone)}" aria-label="ចម្លងលេខ" title="ចម្លងលេខ">${ic('copy', 17)}</button>` : ''}</div></div>
+      <div class="sdo-sec"><h4>ដឹកជញ្ជូន</h4><div class="sdo-kv"><span>អាសយដ្ឋាន</span><span>${esc(o.order.delivery_address || '—')}${o.order.delivery_address ? ` <button type="button" class="sd-link" data-sdo-copy="${esc(o.order.delivery_address)}">${ic('copy', 13)} ចម្លង</button>` : ''}</span></div>${o.order.delivery_note ? `<div class="sdo-note">📝 ${esc(o.order.delivery_note)}</div>` : ''}</div>
+      <div class="sdo-sec"><h4>ការទូទាត់</h4><div class="sdo-kv"><span>វិធី</span><span>${esc(payInfo.method)}</span><span>ស្ថានភាព</span><span class="sdo-pay-st is-${payInfo.status[0]}">${esc(payInfo.status[1])}</span><span>ថ្ងៃបញ្ជាទិញ</span><span>${esc(sellerOrderWhen(o.created))}</span></div></div>
+    </div>
+    <footer class="sdo-foot">${['pending', 'processing'].includes(o.status) ? `<button type="button" class="sdo-cancel" data-order-status="cancelled" data-order-id="${esc(o.id)}">បោះបង់</button>` : ''}<button type="button" class="sd-btn-ghost" data-sdo-print>${ic('printer', 16)}<span>បោះពុម្ព</span></button>${next ? `<button type="button" class="sd-btn sd-btn-main" data-order-status="${next[0]}" data-order-id="${esc(o.id)}">${ic('check', 16)}<span>${next[1]}</span></button>` : ''}</footer>`;
+  drawer.hidden = false;
+  if (!refresh) { document.body.classList.add('sdo-open'); panel.querySelector('.sdo-x')?.focus({ preventScroll: true }); }
+}
+function closeSellerOrder() {
+  state.sellerOpenOrderId = null;
+  const drawer = $('sellerOrderDrawer'); if (drawer) drawer.hidden = true;
+  document.body.classList.remove('sdo-open');
+}
+async function setSellerOrderStatus(orderId, status) {
+  if (status === 'cancelled' && !(await appDialog({ mode: 'confirm', title: 'បោះបង់ការបញ្ជាទិញ', message: 'តើអ្នកចង់បោះបង់ការបញ្ជាទិញនេះមែនទេ?', confirmLabel: 'បោះបង់ការបញ្ជាទិញ' }))) return;
+  try {
+    await api('/api/vendor/orders/' + encodeURIComponent(orderId), { method: 'PATCH', body: JSON.stringify({ status }) });
+    toast('បានធ្វើបច្ចុប្បន្នភាពការបញ្ជាទិញ។');
+    await renderSeller();
+  } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពការបញ្ជាទិញបានទេ។', 'error'); }
+}
+function printSellerOrder() {
+  const panel = $('sellerOrderDrawer')?.querySelector('.sdo-body'); if (!panel) return;
+  const title = $('sellerOrderTitle')?.textContent || '';
+  const w = window.open('', '_blank', 'width=720,height=900'); if (!w) return;
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:system-ui,"Noto Sans Khmer",sans-serif;padding:24px;color:#111}h1{font-size:20px}h4{margin:18px 0 6px;color:#555;font-size:13px}img{width:48px;height:48px;object-fit:cover;border-radius:8px}svg{width:14px;height:14px}.sdo-item{display:flex;gap:10px;align-items:center;margin:6px 0}.sdo-item-copy{flex:1;display:flex;flex-direction:column}.sdo-kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px}button,.sdo-ib,.sdo-steps{display:none!important}.sdo-total{display:flex;justify-content:space-between;font-weight:700;border-top:1px dashed #ccc;margin-top:6px;padding-top:6px}</style></head><body><h1>${esc(document.title.split('|')[0] || '7inOne')} · ${esc(title)}</h1>${panel.innerHTML}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+}
+function exportSellerOrdersCsv() {
+  const rows = [['Order', 'Date', 'Product', 'Option', 'Gift', 'Qty', 'Unit price', 'Line total', 'Buyer', 'Phone', 'Address', 'Payment', 'Payment status', 'Status']];
+  sellerOrderGroups().forEach(o => o.items.forEach(i => rows.push(['#' + o.id.slice(0, 8).toUpperCase(), o.created ? o.created.toISOString().slice(0, 16).replace('T', ' ') : '', i.products?.title || '', i.variant_label || '', sellerOrderItemGifts(i).join(' · '), i.quantity, i.unit_price, Number(i.unit_price || 0) * Number(i.quantity || 0), o.order.customer_name || '', o.order.customer_phone || '', o.order.delivery_address || '', o.order.payment_method || '', o.order.payment_status || '', i.fulfillment_status || ''])));
+  const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 const SELLER_POST_TABS = ['products', 'jobs', 'property'];
 const SELLER_PAGE_TITLES = { jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
@@ -9812,6 +9982,8 @@ function switchSellerTab(tab, filter) {
     b.classList.toggle('is-active', t === tab || (t === 'posts' && SELLER_POST_TABS.includes(tab)));
   });
   const title = $('sellerPageTitle'); if (title) title.textContent = SELLER_PAGE_TITLES[tab] || '';
+  const exportBtn = $('sellerOrdersExport'); if (exportBtn) exportBtn.hidden = tab !== 'orders';
+  if (tab !== 'orders') closeSellerOrder();
   syncSellerBarRenew();
   document.querySelector('.sd-sec [data-seller-tab="' + tab + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
 }
@@ -13203,7 +13375,22 @@ function bindEvents() {
     renderSellerProductSelectionState();
   });
   $('sellerOffers')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-offer-action]'); if (!b) return; try { await api('/api/offers/' + encodeURIComponent(b.dataset.id), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.offerAction }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពសំណើតម្លៃ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពសំណើបានទេ។', 'error'); } });
-  $('sellerOrders')?.addEventListener('click', async (e) => { const b = e.target.closest('[data-order-status]'); if (!b) return; try { await api('/api/vendor/orders/' + encodeURIComponent(b.dataset.orderId), { method: 'PATCH', body: JSON.stringify({ status: b.dataset.orderStatus }) }); await renderSeller(); toast('បានធ្វើបច្ចុប្បន្នភាពការបញ្ជាទិញ។'); } catch (err) { toast(err.message || 'មិនអាចកែស្ថានភាពការបញ្ជាទិញបានទេ។', 'error'); } });
+  $('sellerOrders')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-order-status]');
+    if (b) { e.stopPropagation(); void setSellerOrderStatus(b.dataset.orderId, b.dataset.orderStatus); return; }
+    const row = e.target.closest('[data-sdo-open]'); if (row) openSellerOrder(row.dataset.sdoOpen);
+  });
+  $('sellerOrders')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const row = e.target.closest('[data-sdo-open]'); if (row) openSellerOrder(row.dataset.sdoOpen); } });
+  $('sellerOrderDrawer')?.addEventListener('click', (e) => {
+    if (e.target.closest('[data-sdo-close]')) { closeSellerOrder(); return; }
+    const b = e.target.closest('[data-order-status]'); if (b) { void setSellerOrderStatus(b.dataset.orderId, b.dataset.orderStatus); return; }
+    const copy = e.target.closest('[data-sdo-copy]'); if (copy) { navigator.clipboard?.writeText(copy.dataset.sdoCopy).then(() => toast('បានចម្លង')).catch(() => {}); return; }
+    if (e.target.closest('[data-sdo-print]')) printSellerOrder();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.sellerOpenOrderId) closeSellerOrder(); });
+  ['sellerOrderSearch', 'sellerOrderPeriod', 'sellerOrderPay'].forEach(id => $(id)?.addEventListener(id === 'sellerOrderSearch' ? 'input' : 'change', () => renderSellerOrders()));
+  document.querySelectorAll('[data-order-filter]').forEach(b => b.addEventListener('click', () => { state.sellerOrderFilter = b.dataset.orderFilter; document.querySelectorAll('[data-order-filter]').forEach(x => x.classList.toggle('is-active', x === b)); renderSellerOrders(); }));
+  $('sellerOrdersExport')?.addEventListener('click', exportSellerOrdersCsv);
   [['sellerShopCover', 'sellerShopCoverPreview'], ['sellerShopLogo', 'sellerShopLogoPreview']].forEach(([inputId, previewId]) => $(inputId)?.addEventListener('change', event => {
     const file = event.target.files?.[0];
     if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return;

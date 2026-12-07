@@ -613,6 +613,7 @@
             <header class="sd-bar">
               <h1 id="sellerPageTitle">ផ្ទាំងដើម</h1>
               <span class="sd-bar-sp"></span>
+              <button type="button" class="sd-btn-ghost" id="sellerOrdersExport" hidden><span data-seller-icon="download"></span><span>ទាញយក Excel</span></button>
               <button type="button" class="sd-btn-ghost" id="sellerBarRenew" hidden><span data-seller-icon="refresh-cw"></span><span>Renew ដែលបានជ្រើស</span></button>
               <button type="button" class="sd-btn sd-btn-main" id="addProductBtn"><span id="addProductIcon"></span><span>បន្ថែមផលិតផល</span></button>
             </header>
@@ -689,7 +690,29 @@
 
             <!-- Orders -->
             <section class="seller-tab-panel sd-panel" id="sellerTabOrders" data-seller-panel="orders" hidden>
-              <div id="sellerOrders" class="sd-list seller-list-rows"></div>
+              <div class="sd-kpis sd-okpis">
+                <div class="sd-kpi"><small>ថ្មីថ្ងៃនេះ</small><b id="sdoNewToday">0</b></div>
+                <div class="sd-kpi"><small>ត្រូវរៀបចំ/ដឹក</small><b id="sdoToShip">0</b></div>
+                <div class="sd-kpi"><small>បញ្ចប់ខែនេះ</small><b id="sdoDoneMonth">0</b></div>
+                <div class="sd-kpi"><small>ចំណូលខែនេះ</small><b id="sdoRevenue">$0</b></div>
+              </div>
+              <nav class="sd-stabs sd-ostabs" role="tablist">
+                <button type="button" class="seller-filter is-active" data-order-filter="all"><span>ទាំងអស់</span><small data-order-count="all">0</small></button>
+                <button type="button" class="seller-filter" data-order-filter="pending"><span>ថ្មី</span><small class="sd-dot" data-order-count="pending">0</small></button>
+                <button type="button" class="seller-filter" data-order-filter="processing"><span>កំពុងរៀបចំ</span><small data-order-count="processing">0</small></button>
+                <button type="button" class="seller-filter" data-order-filter="shipped"><span>កំពុងដឹក</span><small data-order-count="shipped">0</small></button>
+                <button type="button" class="seller-filter" data-order-filter="completed"><span>បានបញ្ចប់</span><small data-order-count="completed">0</small></button>
+                <button type="button" class="seller-filter" data-order-filter="cancelled"><span>បានបោះបង់</span><small data-order-count="cancelled">0</small></button>
+              </nav>
+              <div class="sd-toolbar">
+                <label class="sd-search"><span data-seller-icon="search"></span><input id="sellerOrderSearch" type="search" placeholder="ស្វែងរកលេខបញ្ជាទិញ ឈ្មោះ ឬទូរស័ព្ទ..." /></label>
+                <label class="sd-select"><small>រយៈពេល៖</small><select id="sellerOrderPeriod"><option value="7">7 ថ្ងៃចុងក្រោយ</option><option value="30" selected>30 ថ្ងៃចុងក្រោយ</option><option value="90">90 ថ្ងៃចុងក្រោយ</option><option value="all">ទាំងអស់</option></select></label>
+                <label class="sd-select"><small>ការទូទាត់៖</small><select id="sellerOrderPay"><option value="all">ទាំងអស់</option><option value="paid">បានបង់</option><option value="unpaid">មិនទាន់បង់</option></select></label>
+              </div>
+              <div class="sd-table sd-orders">
+                <div class="sd-thead"><span>លេខ</span><span>ទំនិញ</span><span>អ្នកទិញ</span><span>សរុប</span><span>ការទូទាត់</span><span>ស្ថានភាព</span><span></span></div>
+                <div id="sellerOrders" class="sd-list"></div>
+              </div>
             </section>
 
             <!-- Offers -->
@@ -722,6 +745,7 @@
               </form>
             </section>
           </div>
+          <div class="sd-odrawer" id="sellerOrderDrawer" hidden><div class="sd-odim" data-sdo-close></div><aside class="sd-opanel" role="dialog" aria-modal="true" aria-labelledby="sellerOrderTitle"></aside></div>
         </div>
       </div>
     </section>
