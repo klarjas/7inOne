@@ -14278,3 +14278,6 @@ html body #view-profile #accountStats{display:none!important}
 html body #view-profile .acc-nav-item[hidden]{display:none!important}
 /* PC has «ផ្ទាំងគ្រប់គ្រងហាង» in the avatar menu; this account-menu copy is for phones only */
 @media (min-width:761px){html body #view-profile .acc-nav-item[data-shop-only]{display:none!important}}
+/* «សារ» is in the header (PC) and the bottom menu (phone); «បានមើលថ្មីៗ» is in the PC header */
+html body #view-profile .acc-nav-item.acc-nav-dup{display:none!important}
+@media (min-width:761px){html body #view-profile .acc-nav-item.acc-nav-phone{display:none!important}}
