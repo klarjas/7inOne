@@ -13041,3 +13041,46 @@ html body #view-profile .acc-shop-grid .cd .mt .cd-location-meta svg{flex:0 0 au
 html body #view-profile .acc-shop-grid .cd .mt{flex-wrap:nowrap!important;white-space:nowrap}
 html body #view-profile .acc-shop-grid .cd .mt>.cd-time-meta,html body #view-profile .acc-shop-grid .cd .mt>.vw{flex:0 0 auto}
 html body #view-profile .acc-shop-grid .cd .mt .cd-location-meta{flex:1 1 0;overflow:hidden}
+
+/* ===== Jobs, Khmer24-style: photo/logo square on the left of each row ===== */
+html body :is(#productGrid.job-card-grid,.job-cards) .job-card-b.has-thumb{flex-direction:row;align-items:flex-start;gap:12px}
+html body :is(#productGrid.job-card-grid,.job-cards) .job-card-b.has-thumb .jcb-classic{display:none}
+html body .job-card-b .jcb-thumb{display:grid;place-items:center;flex:0 0 auto;width:96px;height:96px;overflow:hidden;border:1px solid var(--theme-border);border-radius:12px;background:#fff}
+html body .job-card-b .jcb-thumb img{width:100%;height:100%;object-fit:cover}
+html body .job-card-b .jcb-thumb.is-letter{background:var(--theme-accent-soft)}
+html body .job-card-b .jcb-thumb.is-letter b{color:var(--theme-accent);font-size:30px;font-weight:700}
+html body .job-card-b .jcb-body{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;padding-top:1px}
+html body .job-card-b .jcb-t2{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--theme-heading);font-size:15px;font-weight:600;line-height:1.4}
+html body .job-card-b .jcb-line{display:flex;align-items:center;gap:5px;min-width:0;color:var(--theme-muted);font-size:12px;line-height:1.5}
+html body .job-card-b .jcb-line svg{flex:none}
+html body .job-card-b .jcb-line span,html body .job-card-b .jcb-sub{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body .job-card-b .jcb-sal2{margin-top:3px;color:var(--theme-heading);font-size:17px;font-weight:700;line-height:1.3}
+html body #view-product .job-similar-list.job-cards .job-card-b.has-thumb .jcb-thumb{width:72px;height:72px}
+
+/* ===== Job detail on phone: big photo on top, title / place · time / salary, bottom bar ===== */
+html body #view-product .job-m-hero,html body #view-product .job-m-bar{display:none}
+@media (max-width:640px){
+  html body #view-product .job-detail-page .job-crumbs{display:none}
+  html body #view-product .job-m-hero{display:block;margin:-4px -16px 12px;background:var(--theme-surface)}
+  html body #view-product .job-m-photo{display:block;width:100%;aspect-ratio:1/1;max-height:62vh;padding:0;border:0;background:#fff;cursor:zoom-in}
+  html body #view-product .job-m-photo img{width:100%;height:100%;object-fit:contain}
+  html body #view-product .job-m-copy{display:flex;flex-direction:column;gap:4px;padding:16px}
+  html body #view-product .job-m-copy h1{margin:0;color:var(--theme-heading);font-size:22px;font-weight:700;line-height:1.35}
+  html body #view-product .job-m-meta,html body #view-product .job-m-company{margin:0;color:var(--theme-muted);font-size:13px;line-height:1.5}
+  html body #view-product .job-m-salary{margin-top:4px;color:var(--theme-heading);font-size:24px;font-weight:700;line-height:1.3}
+  /* The hero says all this already. */
+  html body #view-product .job-detail-page .job-head-mini,
+  html body #view-product .job-detail-page .job-summary-card > :is(.job-summary-label,.job-salary,.job-hero-actions){display:none}
+  html body #view-product .job-detail-page:has(.job-m-hero.has-photo) .job-album{display:none}
+  html body #view-product .job-m-bar{display:grid;grid-template-columns:46px 46px minmax(0,1fr);gap:8px;position:fixed;right:0;bottom:0;left:0;z-index:60;margin:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body #view-product .job-m-bar button{display:grid;place-items:center;min-height:46px;padding:0;border:1px solid var(--theme-border);border-radius:12px;background:transparent;color:var(--theme-text);font-size:15px;font-weight:600;box-shadow:none}
+  html body #view-product .job-m-bar button:active{background:var(--theme-accent-soft)}
+  html body #view-product .job-m-bar .job-m-chat{color:var(--theme-accent)}
+  html body #view-product .job-m-bar .job-m-apply{border-color:var(--theme-accent);background:var(--theme-accent);color:#fff}
+  html body #view-product .job-m-bar .job-m-save svg{width:20px;height:20px;fill:none;stroke:currentColor}
+  html body #view-product .job-m-bar .job-m-save:is(.is-saved,.saved){color:var(--theme-danger)}
+  html body #view-product .job-m-bar .job-m-save:is(.is-saved,.saved) svg{fill:currentColor}
+  html body:has(#view-product.active .job-m-bar){padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  html body:has(#view-product.active .job-m-bar) #floatingPostBtn{display:none!important}
+}
+@media (max-width:640px){html[data-theme="dark"] body #view-product .job-m-bar .job-m-apply{color:#0b1220}}

@@ -1344,6 +1344,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ដាក់ពាក្យឥឡូវនេះ": { en: "Apply now", 'zh-CN': "立即申请" },
   "ឧ. រូបសញ្ញាក្រុមហ៊ុន ឬ ប័ណ្ណប្រកាសជ្រើសរើស": { en: "E.g. company logo or hiring poster", 'zh-CN': "例如：公司标志或招聘海报" },
   "រូបភាព ១ (មិនបាច់ដាក់ក៏បាន · JPG/PNG/WEBP · 20MB)": { en: "Photo (optional · JPG/PNG/WEBP · 20MB)", 'zh-CN': "图片（可选 · JPG/PNG/WEBP · 20MB）" },
   "ជ្រើសរើសរូបភាព": { en: "Choose a photo", 'zh-CN': "选择图片" },
@@ -4019,7 +4020,17 @@ function jobCardHtml(job, dataAttr = '') {
     ? '<span class="jcb-views" title="អ្នកចូលមើល">' + ic('eye', 12) + '<span>' + Number(job.view_count || 0).toLocaleString('en-US') + ' views</span></span>'
     : '';
   const meta = [posted ? '<span class="jcb-posted">' + esc(posted) + '</span>' : '', views].filter(Boolean).join('<span class="jcb-meta-dot">·</span>');
-  return '<button type="button" class="job-card-b" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
+  const photo = job.image_url || (Array.isArray(job.image_urls) ? job.image_urls[0] : '') || '';
+  const tag = JOB_EMPLOYMENT_LABELS[job.employment_type] || '';
+  const thumb = '<span class="jcb-thumb' + (photo ? '' : ' is-letter') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async">' : '<b>' + esc(Array.from(job.company_name || posterName)[0] || '7') + '</b>') + '</span>';
+  return '<button type="button" class="job-card-b has-thumb" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
+    + thumb + '<span class="jcb-body">'
+    + '<b class="jcb-title jcb-t2" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
+    + '<span class="jcb-line">' + ic('clock', 12) + '<span>' + esc([posted, place].filter(Boolean).join(' · ')) + '</span></span>'
+    + '<span class="jcb-line jcb-sub" data-user-content>' + esc([job.company_name || posterName, tag].filter(Boolean).join(' · ')) + '</span>'
+    + '<span class="jcb-sal jcb-sal2">' + esc(jobSalaryLabel(job)) + '</span>'
+    + '</span>'
+    + '<span class="jcb-classic">'
     + '<span class="jcb-head"><span class="jcb-av">' + avatar + '</span>'
     + '<span class="jcb-title-wrap"><b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + '<span class="jcb-byline"><span class="jcb-name" data-user-content>' + esc(posterName) + '</span>'
@@ -4029,7 +4040,7 @@ function jobCardHtml(job, dataAttr = '') {
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
     + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក"><span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
-    + '</button>';
+    + '</span></button>';
 }
 function jobPosterAvatarHtml(job, cls = 'job-avatar') {
   const name = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
@@ -5164,7 +5175,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
               <div class="product-full-description product-narrative-description">${jobDescriptionHtml(item.description || item.short_description)}</div>
             </section>
             ${renderProductDetailLocation(item)}
-            <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
+          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
           </article>
         </div>
       </section>
@@ -5231,6 +5242,15 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   return `
     <div class="product-detail-page job-detail-page">
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
+      <section class="job-m-hero${gallery.length ? ' has-photo' : ''}">
+        ${gallery.length ? `<button type="button" class="job-m-photo" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" decoding="async"></button>` : ''}
+        <div class="job-m-copy">
+          <h1>${esc(item.title || 'ការងារ')}</h1>
+          <p class="job-m-meta">${esc([cardLocation(item.location) || item.location, item.created_at ? timeAgoKm(item.created_at) : ''].filter(Boolean).join(' · '))}</p>
+          <p class="job-m-company">${esc([company, JOB_EMPLOYMENT_LABELS[item.employment_type] || ''].filter(Boolean).join(' · '))}</p>
+          <b class="job-m-salary">${esc(price)}</b>
+        </div>
+      </section>
       <div class="job-body job-layout-a">
         <div class="job-main">
           <section class="job-card job-main-card">
@@ -5262,6 +5282,11 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
             ${jobContactListHtml(item, embedUrl ? mapUrl : '')}
           </section>
           ${galleryHtml}
+            <div class="job-m-bar" aria-label="សកម្មភាពការងារ">
+            <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-m-save ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 20)}</button>
+            <button type="button" class="job-m-chat" data-listing-chat aria-label="ឆាត">${ic('chat', 20)}</button>
+            <button type="button" class="job-m-apply" data-listing-chat>ដាក់ពាក្យឥឡូវនេះ</button>
+          </div>
           <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </div></aside>
       </div>
