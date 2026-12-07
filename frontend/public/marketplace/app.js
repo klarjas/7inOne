@@ -1724,6 +1724,45 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "មិនទាន់មានអ្វីបានរក្សាទុកទេ": { en: "Nothing saved yet", 'zh-CN': "还没有收藏" },
   "ចុច ♡ លើទំនិញ ការងារ ឬអចលនទ្រព្យ ដើម្បីរក្សាទុកនៅទីនេះ": { en: "Tap ♡ on a product, job or property to save it here", 'zh-CN': "点击商品、职位或房产上的 ♡ 即可收藏到这里" },
   "មិនអាចផ្ទុកបានទេ": { en: "Could not load", 'zh-CN': "无法加载" },
+  "ត្រូវវាយតម្លៃ": { en: "To review", 'zh-CN': "待评价" },
+  "ហាងដែលខ្ញុំតាមដាន": { en: "Shops I follow", 'zh-CN': "我关注的店铺" },
+  "រៀបចំ": { en: "Preparing", 'zh-CN': "备货" },
+  "🚚 កំពុងដំណើរការ": { en: "🚚 In progress", 'zh-CN': "🚚 进行中" },
+  "⭐ ត្រូវវាយតម្លៃ": { en: "⭐ To review", 'zh-CN': "⭐ 待评价" },
+  "🔁 ទិញម្តងទៀត": { en: "🔁 Buy again", 'zh-CN': "🔁 再次购买" },
+  "🆕 ថ្មីពីហាងដែលខ្ញុំតាមដាន": { en: "🆕 New from shops I follow", 'zh-CN': "🆕 关注店铺的新品" },
+  "ការបញ្ជាទិញទាំងអស់": { en: "All orders", 'zh-CN': "全部订单" },
+  "ហាងទាំងអស់": { en: "All shops", 'zh-CN': "全部店铺" },
+  "ទិញម្តងទៀត": { en: "Buy again", 'zh-CN': "再次购买" },
+  "គ្មានអ្វីត្រូវវាយតម្លៃទេ": { en: "Nothing to review", 'zh-CN': "暂无待评价" },
+  "ទំនិញដែលបានទទួលរួច នឹងបង្ហាញនៅទីនេះ ដើម្បីវាយតម្លៃហាង។": { en: "Items you received will show here so you can review the shop.", 'zh-CN': "已收货的商品会显示在这里，方便评价店铺。" },
+  "កន្លែងធ្វើការ": { en: "Work", 'zh-CN': "公司" },
+  "ផ្ទះលេខ ផ្លូវ សង្កាត់ ខណ្ឌ ខេត្ត": { en: "House no., street, commune, district, province", 'zh-CN': "门牌、街道、区、省" },
+  "ចំណាំសម្រាប់អ្នកដឹក (មិនចាំបាច់)": { en: "Note for the courier (optional)", 'zh-CN': "给快递员的备注（可选）" },
+  "ឧ. ទូរស័ព្ទមុនដឹក": { en: "e.g. call before delivery", 'zh-CN': "例如：送货前来电" },
+  "លំនាំដើម": { en: "Default", 'zh-CN': "默认" },
+  "ដាក់លំនាំដើម": { en: "Set as default", 'zh-CN': "设为默认" },
+  "កែ": { en: "Edit", 'zh-CN': "编辑" },
+  "បន្ថែមអាសយដ្ឋាន": { en: "Add address", 'zh-CN': "添加地址" },
+  "រក្សាទុកអាសយដ្ឋាន ដើម្បីរើសម្តងបាន ពេលបញ្ជាទិញ។": { en: "Save an address to pick it in one tap at checkout.", 'zh-CN': "保存地址，下单时一键选择。" },
+  "មិនទាន់តាមដានហាងណាទេ": { en: "You don't follow any shops yet", 'zh-CN': "还没有关注任何店铺" },
+  "ចុច «តាមដាន» នៅទំព័រហាង ដើម្បីឃើញទំនិញថ្មីៗរបស់ហាងនោះនៅទីនេះ។": { en: "Tap «Follow» on a shop page to see its new products here.", 'zh-CN': "在店铺页点「关注」，即可在这里看到新品。" },
+  "ទំនិញក្នុងការបញ្ជាទិញនេះលែងមានលក់ ឬអស់ស្តុកហើយ។": { en: "The items in this order are no longer for sale or out of stock.", 'zh-CN': "此订单的商品已下架或缺货。" },
+  "បានដាក់ចូលកន្ត្រក": { en: "Added to cart", 'zh-CN': "已加入购物车" },
+  "លុបអាសយដ្ឋាន": { en: "Delete address", 'zh-CN': "删除地址" },
+  "តើអ្នកចង់លុបអាសយដ្ឋាននេះមែនទេ?": { en: "Delete this address?", 'zh-CN': "确定删除此地址吗？" },
+  "បានលុបអាសយដ្ឋាន": { en: "Address deleted", 'zh-CN': "地址已删除" },
+  "បានរក្សាទុកអាសយដ្ឋាន": { en: "Address saved", 'zh-CN': "地址已保存" },
+  "មិនអាចរក្សាទុកអាសយដ្ឋានបានទេ។": { en: "Could not save the address.", 'zh-CN': "无法保存地址。" },
+  "អាសយដ្ឋានដែលបានរក្សាទុក": { en: "Saved addresses", 'zh-CN': "已保存的地址" },
+  "ចំណាំសម្រាប់អ្នកដឹក (មិនចាំបាច់)": { en: "Note for the courier (optional)", 'zh-CN': "给快递员的备注（可选）" },
+  "សូមបញ្ចូលឈ្មោះអ្នកទទួល។": { en: "Please enter the recipient name.", 'zh-CN': "请输入收件人姓名。" },
+  "លេខទូរស័ព្ទមិនត្រឹមត្រូវ។": { en: "Invalid phone number.", 'zh-CN': "电话号码无效。" },
+  "សូមបញ្ចូលអាសយដ្ឋានឲ្យបានច្បាស់។": { en: "Please enter a clear address.", 'zh-CN': "请填写详细地址。" },
+  "រក្សាទុកអាសយដ្ឋានបានច្រើនបំផុត 3 ប៉ុណ្ណោះ។": { en: "You can save up to 3 addresses.", 'zh-CN': "最多保存 3 个地址。" },
+  "រកមិនឃើញអាសយដ្ឋាននេះទេ។": { en: "Address not found.", 'zh-CN': "找不到该地址。" },
+  "សូមដំណើរការ SQL migration សម្រាប់អាសយដ្ឋានជាមុនសិន។": { en: "Please run the address SQL migration first.", 'zh-CN': "请先运行地址的 SQL 迁移。" },
+  "មិនអាចធ្វើបានទេ": { en: "Could not do that", 'zh-CN': "无法完成" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -1773,6 +1812,11 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^ទទួលបាន (.+)$/, (m, l) => (l === 'en' ? 'Received ' : '收货于 ') + m[1]],
+  [/^បានបញ្ចប់ (.+)$/, (m, l) => (l === 'en' ? 'Completed ' : '完成于 ') + m[1]],
+  [/^(\d+) ហាង$/, (m, l) => l === 'en' ? m[1] + ' shops' : m[1] + ' 家店铺'],
+  [/^(\d+) ថ្មី$/, (m, l) => l === 'en' ? m[1] + ' new' : m[1] + ' 新品'],
+  [/^បានដាក់ចូលកន្ត្រក · (\d+) មុខអស់ស្តុក$/, (m, l) => l === 'en' ? 'Added to cart · ' + m[1] + ' out of stock' : '已加入购物车 · ' + m[1] + ' 件缺货'],
   [/^ភ្ជាប់តាំងពី (.+)$/, (m, l) => (l === 'en' ? 'Linked since ' : '关联于 ') + m[1]],
   [/^\+(\d+) មុខទៀត$/, (m, l) => l === 'en' ? '+' + m[1] + ' more' : '另 ' + m[1] + ' 件'],
   [/^ថ្ងៃនេះ (\d\d:\d\d)$/, (m, l) => (l === 'en' ? 'Today ' : '今天 ') + m[1]],
@@ -7299,7 +7343,7 @@ async function renderProfile() {
   await renderProfileTab();
 }
 
-const ACCOUNT_SECTION_TITLES = { overview: 'ទិដ្ឋភាពទូទៅ', history: 'ការបញ្ជាទិញ និងសំណើតថ្លៃ', saved: 'ទំនិញដែលបានរក្សាទុក', 'my-posts': 'ប្រកាសរបស់ខ្ញុំ', seller: 'ហាងរបស់ខ្ញុំ' };
+const ACCOUNT_SECTION_TITLES = { reviews: 'ត្រូវវាយតម្លៃ', addresses: 'អាសយដ្ឋានដឹកជញ្ជូន', follows: 'ហាងដែលខ្ញុំតាមដាន', overview: 'ទិដ្ឋភាពទូទៅ', history: 'ការបញ្ជាទិញ និងសំណើតថ្លៃ', saved: 'ទំនិញដែលបានរក្សាទុក', 'my-posts': 'ប្រកាសរបស់ខ្ញុំ', seller: 'ហាងរបស់ខ្ញុំ' };
 const ORDER_STATUS_LABELS = { pending: ['រង់ចាំ', 'is-pending'], paid: ['បានបង់ប្រាក់', 'is-active'], processing: ['កំពុងរៀបចំ', 'is-active'], shipped: ['កំពុងដឹក', 'is-active'], completed: ['បានទទួល', 'is-done'], cancelled: ['បានលុបចោល', 'is-cancelled'] };
 
 function orderStatusPill(status) {
@@ -7342,21 +7386,210 @@ function accountOrderRow(o) {
   </div>`;
 }
 
+// ===== Account home (buyer): in progress · to review · buy again · new from followed shops =====
+const BUYER_STEPS = [['pending', 'ថ្មី'], ['processing', 'រៀបចំ'], ['shipped', 'កំពុងដឹក'], ['completed', 'បានទទួល']];
+const buyerStepIndex = status => ({ pending: 0, paid: 0, processing: 1, shipped: 2, completed: 3 })[status] ?? 0;
+async function loadAccountHome() {
+  try { state.accountHome = (await api('/api/me/account-home')).data || {}; } catch { state.accountHome = state.accountHome || {}; }
+  return state.accountHome;
+}
+// Completed orders × shop that the buyer has not reviewed yet.
+function buyerReviewTodo(orders, home) {
+  const done = new Set((home?.reviewed || []).map(r => r.vendor_id + ':' + r.order_id));
+  const todo = [];
+  (orders || []).filter(o => o.status === 'completed').forEach(o => {
+    const seen = new Set();
+    (o.order_items || []).forEach(item => {
+      if (!item.vendor_id || seen.has(item.vendor_id) || done.has(item.vendor_id + ':' + o.id) || item.fulfillment_status === 'cancelled') return;
+      seen.add(item.vendor_id);
+      todo.push({ order: o, item });
+    });
+  });
+  return todo;
+}
+function buyerItemThumb(item, size = '') {
+  const p = item?.products || {};
+  const img = productImage(p);
+  return `<span class="acc-thumb${size}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ic('package', 18)}</span>`;
+}
+function buyerTrackHtml(o) {
+  const items = o.order_items || [];
+  const first = items[0] || {};
+  const at = buyerStepIndex(o.status);
+  const store = first.vendors?.store_name || '';
+  const stColor = { 0: 'is-new', 1: 'is-prep', 2: 'is-ship' }[at] || '';
+  return `<div class="acc-track" data-acc-order="${esc(o.id)}">
+    ${buyerItemThumb(first)}
+    <div class="acc-track-main">
+      <div class="acc-track-top"><b>${esc(first.products?.title || 'ទំនិញ')}</b><small>${items.length > 1 ? '+' + (items.length - 1) + ' មុខទៀត · ' : ''}${money(o.total)} · #${esc(String(o.id).slice(0, 8).toUpperCase())}</small></div>
+      <div class="acc-steps">${BUYER_STEPS.map(([, label], i) => `<span class="acc-step${i < at ? ' is-done' : i === at ? ' is-cur' : ''}"><i>${i < at ? ic('check', 12) : i + 1}</i>${esc(label)}${i === 0 ? `<small>${esc(fmtDate(o.created_at))}</small>` : ''}</span>`).join('')}</div>
+    </div>
+    <span class="acc-track-side"><b class="${stColor}">${esc(BUYER_STEPS[at][1])}</b>${store ? `<small>${esc(store)}</small>` : ''}</span>
+  </div>`;
+}
+function buyerReviewRowHtml({ order, item }) {
+  return `<div class="acc-rv">${buyerItemThumb(item)}<span class="acc-rv-main"><b>${esc(item.products?.title || 'ទំនិញ')}</b><small>ទទួលបាន ${esc(fmtDate(order.updated_at || order.created_at))}${item.vendors?.store_name ? ' · ' + esc(item.vendors.store_name) : ''}</small><span class="acc-rv-stars" aria-hidden="true">${'★'.repeat(5)}</span></span><button type="button" class="acc-btn-line" data-acc-review="${esc(item.product_id || item.products?.id || '')}">វាយតម្លៃ</button></div>`;
+}
+function buyerAgainRowHtml(o) {
+  const items = (o.order_items || []).filter(i => i.fulfillment_status !== 'cancelled');
+  const first = items[0] || {};
+  return `<div class="acc-again"><span class="acc-again-imgs">${items.slice(0, 2).map(i => buyerItemThumb(i, ' is-sm')).join('')}</span><span class="acc-rv-main"><b>${esc(first.products?.title || 'ទំនិញ')}${items.length > 1 ? ' +' + (items.length - 1) : ''}</b><small>បានបញ្ចប់ ${esc(fmtDate(o.updated_at || o.created_at))} · ${money(o.total)}</small></span><button type="button" class="acc-btn-quiet2" data-acc-again="${esc(o.id)}">${ic('cart', 15)}<span>ទិញម្តងទៀត</span></button></div>`;
+}
 async function renderAccountOverview() {
-  const { orders, saved } = await (state.accountSnapshot || loadAccountSnapshot());
-  const recent = (orders || []).slice(0, 4);
-  const savedPreview = (saved || []).slice(0, 4);
+  const [{ orders }, home] = await Promise.all([state.accountSnapshot || loadAccountSnapshot(), loadAccountHome()]);
+  const list = orders || [];
+  const active = list.filter(o => ['pending', 'paid', 'processing', 'shipped'].includes(o.status)).slice(0, 4);
+  const todo = buyerReviewTodo(list, home);
+  const again = list.filter(o => o.status === 'completed').slice(0, 3);
+  const fresh = home?.new_from_follows || [];
+  syncReviewBadge(todo.length);
   $('profileActivityCount').textContent = '';
+  const section = (title, count, body, link = '') => `<div class="acc-block"><div class="acc-block-head"><h4>${title}${count ? ` <small>${count}</small>` : ''}</h4>${link}</div>${body}</div>`;
+  const jump = (tab, label) => `<button type="button" class="acc-link" data-profile-jump="${tab}">${esc(label)} ${ic('arrow', 13)}</button>`;
   $('profileTabContent').innerHTML = `
-    <div class="acc-overview">
+    <div class="acc-overview acc-home">
       <div class="acc-block acc-tg" id="accOrderBot" hidden></div>
-      <div class="acc-block">
-        <div class="acc-block-head"><h4>ការបញ្ជាទិញថ្មីៗ</h4>${orders?.length ? '<button type="button" class="acc-link" data-profile-jump="history">មើលទាំងអស់ ' + ic('arrow', 13) + '</button>' : ''}</div>
-        ${orders == null ? '<p class="acc-empty">មិនអាចផ្ទុកការបញ្ជាទិញបានទេ។</p>'
-          : recent.length ? recent.map(accountOrderRow).join('')
-          : '<div class="acc-empty"><b>មិនទាន់មានការបញ្ជាទិញទេ</b><p>ទំនិញដែលអ្នកទិញនឹងបង្ហាញនៅទីនេះ។</p><button type="button" class="acc-btn" data-view="home">ស្វែងរកទំនិញ</button></div>'}
-      </div>
+      ${active.length ? section('🚚 កំពុងដំណើរការ', active.length, active.map(buyerTrackHtml).join(''), jump('history', 'ការបញ្ជាទិញទាំងអស់')) : ''}
+      ${todo.length || again.length ? `<div class="acc-two">
+        ${todo.length ? section('⭐ ត្រូវវាយតម្លៃ', todo.length, todo.slice(0, 3).map(buyerReviewRowHtml).join(''), todo.length > 3 ? jump('reviews', 'មើលទាំងអស់') : '') : ''}
+        ${again.length ? section('🔁 ទិញម្តងទៀត', '', again.map(buyerAgainRowHtml).join('')) : ''}
+      </div>` : ''}
+      ${fresh.length ? section('🆕 ថ្មីពីហាងដែលខ្ញុំតាមដាន', '', `<div class="acc-fresh">${fresh.map(p => productCard(p)).join('')}</div>`, jump('follows', 'ហាងទាំងអស់')) : ''}
+      ${!active.length && !todo.length && !again.length && !fresh.length ? section('ការបញ្ជាទិញថ្មីៗ', '', list.length ? list.slice(0, 4).map(accountOrderRow).join('') : '<div class="acc-empty"><b>មិនទាន់មានការបញ្ជាទិញទេ</b><p>ទំនិញដែលអ្នកទិញនឹងបង្ហាញនៅទីនេះ។</p><button type="button" class="acc-btn" data-acc-shop>ស្វែងរកទំនិញ</button></div>') : ''}
     </div>`;
+}
+function syncReviewBadge(n) {
+  const badge = $('accReviewBadge'); if (!badge) return;
+  badge.textContent = n > 99 ? '99+' : String(n || ''); badge.hidden = !n;
+}
+async function renderAccountReviewsTab() {
+  const [{ orders }, home] = await Promise.all([state.accountSnapshot || loadAccountSnapshot(), loadAccountHome()]);
+  const todo = buyerReviewTodo(orders || [], home);
+  syncReviewBadge(todo.length);
+  $('profileActivityCount').textContent = todo.length ? String(todo.length) : '';
+  $('profileTabContent').innerHTML = todo.length ? `<div class="acc-list">${todo.map(buyerReviewRowHtml).join('')}</div>`
+    : `<div class="acc-empty"><b>គ្មានអ្វីត្រូវវាយតម្លៃទេ</b><p>ទំនិញដែលបានទទួលរួច នឹងបង្ហាញនៅទីនេះ ដើម្បីវាយតម្លៃហាង។</p></div>`;
+}
+// ---- «អាសយដ្ឋាន» ----
+async function loadAddresses(force = false) {
+  if (state.addresses && !force) return state.addresses;
+  try { state.addresses = (await api('/api/me/addresses')).data || []; } catch { state.addresses = []; }
+  return state.addresses;
+}
+function addressFormHtml(a = {}) {
+  const labels = ['ផ្ទះ', 'កន្លែងធ្វើការ', 'ផ្សេងៗ'];
+  return `<form class="acc-addr-form" data-acc-addr-form="${esc(a.id || '')}">
+    <div class="acc-seg" role="radiogroup">${labels.map(l => `<label><input type="radio" name="label" value="${esc(l)}" ${(a.label || 'ផ្ទះ') === l ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>
+    <div class="acc-addr-grid"><label><span>ឈ្មោះអ្នកទទួល</span><input name="recipient_name" required maxlength="100" value="${esc(a.recipient_name || profileName() || '')}"></label>
+    <label><span>លេខទូរស័ព្ទ</span><input name="phone" required maxlength="30" inputmode="tel" value="${esc(a.phone || state.me?.profile?.phone || '')}"></label></div>
+    <label><span>អាសយដ្ឋាន</span><textarea name="address" required maxlength="1000" rows="2" placeholder="ផ្ទះលេខ ផ្លូវ សង្កាត់ ខណ្ឌ ខេត្ត">${esc(a.address || '')}</textarea></label>
+    <label><span>ចំណាំសម្រាប់អ្នកដឹក (មិនចាំបាច់)</span><input name="note" maxlength="300" value="${esc(a.note || '')}" placeholder="ឧ. ទូរស័ព្ទមុនដឹក"></label>
+    <div class="acc-addr-actions"><button type="button" class="acc-btn" data-acc-addr-cancel>បោះបង់</button><button type="submit" class="acc-btn-line">រក្សាទុក</button></div>
+  </form>`;
+}
+function addressRowHtml(a) {
+  const icon = a.label === 'កន្លែងធ្វើការ' ? 'briefcase' : a.label === 'ផ្ទះ' ? 'home' : 'pin';
+  return `<div class="acc-addr" data-acc-addr="${esc(a.id)}"><span class="acc-addr-icon">${ic(icon, 17)}</span><span class="acc-addr-main"><b>${esc(a.label)}${a.is_default ? `<em>${ic('check', 12)} លំនាំដើម</em>` : ''}</b><span>${esc(a.address)}</span><small>${esc(a.recipient_name)} · ${esc(a.phone)}${a.note ? ' · 📝 ' + esc(a.note) : ''}</small></span><span class="acc-addr-acts">${a.is_default ? '' : `<button type="button" data-acc-addr-default="${esc(a.id)}">ដាក់លំនាំដើម</button>`}<button type="button" data-acc-addr-edit="${esc(a.id)}">${ic('edit', 14)} កែ</button><button type="button" class="is-danger" data-acc-addr-delete="${esc(a.id)}" aria-label="លុប" title="លុប">${ic('trash', 15)}</button></span></div>`;
+}
+async function renderAccountAddressesTab(editing = null) {
+  const list = await loadAddresses(true);
+  $('profileActivityCount').textContent = list.length + '/3';
+  $('profileTabContent').innerHTML = `<div class="acc-list">
+    ${list.map(a => editing === a.id ? addressFormHtml(a) : addressRowHtml(a)).join('')}
+    ${editing === 'new' ? addressFormHtml() : list.length < 3 ? `<button type="button" class="acc-addr-add" data-acc-addr-new>${ic('plus', 16)} បន្ថែមអាសយដ្ឋាន</button>` : ''}
+    ${!list.length && editing !== 'new' ? '<p class="acc-muted">រក្សាទុកអាសយដ្ឋាន ដើម្បីរើសម្តងបាន ពេលបញ្ជាទិញ។</p>' : ''}
+  </div>`;
+}
+// ---- «ហាងដែលខ្ញុំតាមដាន» ----
+async function renderAccountFollowsTab() {
+  let shops = [];
+  try { shops = (await api('/api/me/follows')).data || []; } catch {}
+  $('profileActivityCount').textContent = shops.length ? shops.length + ' ហាង' : '';
+  $('profileTabContent').innerHTML = shops.length ? `<div class="acc-shops">${shops.map(v => `<div class="acc-shop" data-acc-shop-open="${esc(v.id)}">
+      <span class="acc-shop-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="" loading="lazy">` : esc(Array.from(v.store_name || '?')[0])}</span>
+      <span class="acc-shop-main"><b>${esc(v.store_name || '')}${v.verified ? verifiedStoreBadge('') : ''}</b><small>${Number(v.product_count || 0)} ទំនិញ${v.new_count ? ` · <em>${Number(v.new_count)} ថ្មី</em>` : ''}</small></span>
+      <button type="button" class="acc-unfollow" data-acc-unfollow="${esc(v.id)}">${ic('check', 13)} កំពុងតាមដាន</button></div>`).join('')}</div>`
+    : '<div class="acc-empty"><b>មិនទាន់តាមដានហាងណាទេ</b><p>ចុច «តាមដាន» នៅទំព័រហាង ដើម្បីឃើញទំនិញថ្មីៗរបស់ហាងនោះនៅទីនេះ។</p></div>';
+}
+// ---- actions (account page) ----
+async function buyAgain(orderId) {
+  const order = (state.myOrders || []).find(o => String(o.id) === String(orderId));
+  if (!order || !requireLogin()) return;
+  const rows = [...(state.cart || loadCart())];
+  let added = 0, skipped = 0;
+  (order.order_items || []).forEach(item => {
+    const p = item.products || {};
+    if (item.fulfillment_status === 'cancelled') return;
+    if (!p.id || p.status !== 'active' || !isInStock(p.stock, stockQuantityOf(p))) { skipped++; return; }
+    const key = cartLineKey(p.id, item.variant_id);
+    const existing = rows.find(r => cartLineKey(r.product_id, r.variant_id) === key);
+    const qty = Math.max(1, Number(item.quantity || 1));
+    if (existing) existing.quantity = Math.min(99, existing.quantity + qty);
+    else rows.push({ product_id: p.id, variant_id: item.variant_id || null, quantity: qty, max: 99, title: p.title || '', variant_label: item.variant_label || '', price: Number(item.variant_id ? item.unit_price : (p.price ?? item.unit_price)) || 0, image: productImage(p) || '', store: item.vendors?.store_name || '' });
+    added++;
+  });
+  if (!added) { toast('ទំនិញក្នុងការបញ្ជាទិញនេះលែងមានលក់ ឬអស់ស្តុកហើយ។', 'warning'); return; }
+  saveCart(rows);
+  toast(skipped ? 'បានដាក់ចូលកន្ត្រក · ' + skipped + ' មុខអស់ស្តុក' : 'បានដាក់ចូលកន្ត្រក');
+  openCart();
+}
+async function openReviewFor(productId) {
+  if (!productId) return;
+  await openProduct(productId);
+  setTimeout(() => {
+    const form = $('productReviewForm');
+    (form || $('productReviews'))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    form?.querySelector('textarea')?.focus({ preventScroll: true });
+  }, 700);
+}
+document.addEventListener('click', async event => {
+  const t = event.target;
+  if (!t.closest?.('#view-profile')) return;
+  const again = t.closest('[data-acc-again]'); if (again) { void buyAgain(again.dataset.accAgain); return; }
+  const review = t.closest('[data-acc-review]'); if (review) { void openReviewFor(review.dataset.accReview); return; }
+  if (t.closest('[data-acc-shop]')) { void showView('home'); return; }
+  const shopOpen = t.closest('[data-acc-shop-open]');
+  const unfollow = t.closest('[data-acc-unfollow]');
+  if (unfollow) {
+    try { await api('/api/vendors/' + encodeURIComponent(unfollow.dataset.accUnfollow) + '/follow', { method: 'PUT', body: JSON.stringify({ follow: false }) }); toast('បានឈប់តាមដានហាង'); void renderAccountFollowsTab(); }
+    catch (error) { toast(error.message || 'មិនអាចធ្វើបានទេ', 'error'); }
+    return;
+  }
+  if (shopOpen) { void openStorefront(shopOpen.dataset.accShopOpen); return; }
+  if (t.closest('[data-acc-addr-new]')) { void renderAccountAddressesTab('new'); return; }
+  if (t.closest('[data-acc-addr-cancel]')) { void renderAccountAddressesTab(); return; }
+  const edit = t.closest('[data-acc-addr-edit]'); if (edit) { void renderAccountAddressesTab(edit.dataset.accAddrEdit); return; }
+  const def = t.closest('[data-acc-addr-default]');
+  if (def) { try { await api('/api/me/addresses/' + def.dataset.accAddrDefault + '/default', { method: 'POST', body: '{}' }); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); } return; }
+  const del = t.closest('[data-acc-addr-delete]');
+  if (del) {
+    if (!(await appDialog({ mode: 'confirm', title: 'លុបអាសយដ្ឋាន', message: 'តើអ្នកចង់លុបអាសយដ្ឋាននេះមែនទេ?', confirmLabel: 'លុប' }))) return;
+    try { await api('/api/me/addresses/' + del.dataset.accAddrDelete, { method: 'DELETE' }); toast('បានលុបអាសយដ្ឋាន'); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); }
+  }
+});
+document.addEventListener('submit', async event => {
+  const form = event.target.closest?.('[data-acc-addr-form]');
+  if (!form) return;
+  event.preventDefault();
+  const body = Object.fromEntries(new FormData(form).entries());
+  const id = form.dataset.accAddrForm;
+  try {
+    await api(id ? '/api/me/addresses/' + id : '/api/me/addresses', { method: id ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    toast('បានរក្សាទុកអាសយដ្ឋាន');
+    void renderAccountAddressesTab();
+  } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកអាសយដ្ឋានបានទេ។', 'error'); }
+});
+// ---- checkout: choose a saved address ----
+async function fillCheckoutAddresses() {
+  const box = $('checkoutSavedAddr'); if (!box) return;
+  const list = await loadAddresses(true);
+  const pick = a => { $('checkoutName').value = a.recipient_name; $('checkoutPhone').value = a.phone; $('checkoutAddress').value = a.address; if ($('checkoutNote')) $('checkoutNote').value = a.note || ''; };
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.innerHTML = `<p>អាសយដ្ឋានដែលបានរក្សាទុក</p>${list.map((a, i) => `<label class="checkout-addr-opt"><input type="radio" name="saved_addr" value="${esc(a.id)}" ${a.is_default || (!list.some(x => x.is_default) && i === 0) ? 'checked' : ''}><span><b>${esc(a.label)}</b> · ${esc(a.address)}<small>${esc(a.recipient_name)} · ${esc(a.phone)}</small></span></label>`).join('')}`;
+  const chosen = list.find(a => a.is_default) || list[0];
+  pick(chosen);
+  box.querySelectorAll('[name="saved_addr"]').forEach(input => input.addEventListener('change', () => { const a = list.find(x => x.id === input.value); if (a) pick(a); }));
 }
 
 // «តាមដានការបញ្ជាទិញតាម Telegram»: the separate Order Bot (not the upload/login bot).
@@ -7456,6 +7689,12 @@ async function renderProfileTab() {
       const orderHtml = orders.map(accountOrderRow).join('');
       const offerHtml = offers.map((o) => `<div class="rounded-2xl border border-slate-100 p-3"><div class="flex justify-between"><b class="text-xs">${esc(o.products?.title || 'ទំនិញ')}</b><span class="text-[10px] font-bold text-amber-600">${esc(o.status)}</span></div><p class="mt-1 text-[10px] text-slate-500">ស្នើ ${money(o.offer_price)} · ${fmtDate(o.created_at)}</p></div>`).join('');
       $('profileTabContent').innerHTML = `<div class="space-y-3"><h4 class="text-xs font-bold">ប្រវត្តិការបញ្ជាទិញ</h4>${orderHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានការបញ្ជាទិញ។</p>'}<h4 class="pt-2 text-xs font-bold">ប្រវត្តិសំណើតថ្លៃ</h4>${offerHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានសំណើតម្លៃ។</p>'}</div>`;
+    } else if (state.profileTab === 'reviews') {
+      await renderAccountReviewsTab();
+    } else if (state.profileTab === 'addresses') {
+      await renderAccountAddressesTab();
+    } else if (state.profileTab === 'follows') {
+      await renderAccountFollowsTab();
     } else if (state.profileTab === 'my-posts') {
       await renderMyPosts();
     } else {
@@ -10899,6 +11138,8 @@ function openCheckoutForItems(rows) {
   $('checkoutPhone').value = state.me?.profile?.phone || '';
   $('checkoutForm').querySelector('[name="payment_method"][value="cash_on_delivery"]').checked = true;
   $('checkoutPaymentNote').hidden = true;
+  if ($('checkoutNote')) $('checkoutNote').value = '';
+  void fillCheckoutAddresses();
   openModal('checkoutModal');
 }
 function initCart() {
@@ -10935,9 +11176,11 @@ function ensureCheckoutModal() {
     wrap.innerHTML = `<section class="modal-box app-checkout-box max-w-[520px] p-6">
       <div class="mb-4 flex items-center justify-between"><h2 class="text-lg font-bold">ព័ត៌មានដឹកជញ្ជូន និងទូទាត់</h2><button type="button" class="close-btn" data-close="checkoutModal">${ic('x', 16)}</button></div>
       <form id="checkoutForm" class="space-y-3">
+        <div id="checkoutSavedAddr" class="checkout-addr" hidden></div>
         <input id="checkoutName" required class="field" placeholder="ឈ្មោះអ្នកទទួល">
         <input id="checkoutPhone" required class="field" placeholder="លេខទូរស័ព្ទ">
         <textarea id="checkoutAddress" required class="field min-h-20" placeholder="អាសយដ្ឋានដឹកជញ្ជូន"></textarea>
+        <input id="checkoutNote" class="field" maxlength="300" placeholder="ចំណាំសម្រាប់អ្នកដឹក (មិនចាំបាច់)">
         <fieldset class="checkout-payment-options">
           <legend>ជ្រើសរើសវិធីទូទាត់</legend>
           <label><input type="radio" name="payment_method" value="cash_on_delivery" checked><span><b>${ic('truck',15)} ទូទាត់ពេលទទួលទំនិញ</b><small>Cash on Delivery</small></span></label>
@@ -10973,6 +11216,7 @@ function ensureCheckoutModal() {
             customer_name: $('checkoutName').value.trim(),
             customer_phone: $('checkoutPhone').value.trim(),
             delivery_address: $('checkoutAddress').value.trim(),
+            delivery_note: $('checkoutNote')?.value.trim() || '',
             payment_method: paymentMethod,
             items: orderItems
           })
@@ -11003,6 +11247,8 @@ function openCheckout(p) {
   $('checkoutPhone').value = state.me?.profile?.phone || '';
   $('checkoutForm').querySelector('[name="payment_method"][value="cash_on_delivery"]').checked = true;
   $('checkoutPaymentNote').hidden = true;
+  if ($('checkoutNote')) $('checkoutNote').value = '';
+  void fillCheckoutAddresses();
   openModal('checkoutModal');
 }
 
@@ -13237,7 +13483,7 @@ function bindEvents() {
     catch (err) { toast(err.message || 'មិនអាចដាក់ពាក្យបានទេ។', 'error'); }
   });
 
-  const selectProfileTab = (tab) => { if (!['overview', 'saved', 'history', 'my-posts', 'seller'].includes(tab) || !requireLogin()) return; state.profileTab = tab; document.querySelectorAll('[data-profile-tab]').forEach((b) => { const active = b.dataset.profileTab === tab; b.classList.toggle('is-active', active); b.classList.toggle('active', active); }); void renderProfileTab(); };
+  const selectProfileTab = (tab) => { if (!['overview', 'saved', 'history', 'my-posts', 'seller', 'reviews', 'addresses', 'follows'].includes(tab) || !requireLogin()) return; state.profileTab = tab; document.querySelectorAll('[data-profile-tab]').forEach((b) => { const active = b.dataset.profileTab === tab; b.classList.toggle('is-active', active); b.classList.toggle('active', active); }); void renderProfileTab(); };
   document.querySelectorAll('[data-profile-tab]').forEach((b) => b.addEventListener('click', () => { selectProfileTab(b.dataset.profileTab); if (window.matchMedia('(max-width: 860px)').matches) window.scrollTo({ top: 0 }); }));
   document.querySelectorAll('[data-profile-jump]').forEach((b) => b.addEventListener('click', () => selectProfileTab(b.dataset.profileJump)));
   $('profileApplyTop')?.addEventListener('click', () => isAdmin() ? showView('admin') : state.me?.vendor ? showView('seller') : openSellerModal());
