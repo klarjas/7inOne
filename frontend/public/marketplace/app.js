@@ -11032,10 +11032,10 @@ async function renderAdmin() {
   if ($('buyerSafetyTipsInput')) $('buyerSafetyTipsInput').value = buyerSafetyTips().join('\n');
   loadAdminImageWatermark();
 
-  // These were popups; now they are pages of the admin sidebar, so they must stay visible to screen readers.
-  setTimeout(() => ['siteBrandingPanel', 'adminManagedShopPanel', 'adminVendorApplicationsPanel'].forEach(id => $(id)?.removeAttribute('aria-hidden')), 0);
+  // The Brand editor is a normal sidebar panel; only the shop and seller-application dialogs remain popups.
+  setTimeout(() => ['adminManagedShopPanel', 'adminVendorApplicationsPanel'].forEach(id => $(id)?.removeAttribute('aria-hidden')), 0);
   const managedPanel = $('adminManagedShopPanel');
-  const adminPopupPanels = ['siteBrandingPanel', 'adminManagedShopPanel', 'adminVendorApplicationsPanel']
+  const adminPopupPanels = ['adminManagedShopPanel', 'adminVendorApplicationsPanel']
     .map(id => $(id)).filter(Boolean);
   if (!document.body.dataset.adminPopupHandlersBound) {
     document.body.dataset.adminPopupHandlersBound = 'true';
