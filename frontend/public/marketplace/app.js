@@ -2084,7 +2084,7 @@ function toast(message, type = 'success') {
 function syncBodyScrollLock() {
   const shouldLock = Boolean(document.querySelector(
     '.modal.open, .admin-aurora-modal, .aurora-edit-overlay, ' +
-    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview'
+    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .pv-viewer'
   ));
   document.body.classList.toggle('overflow-hidden', shouldLock);
 }
@@ -4356,45 +4356,115 @@ function createDetailImageZoomController(viewer, onChange = () => {}) {
 }
 
 function openReviewPhotoViewer(urls, index = 0) {
+  // Full-screen photo viewer like a phone gallery: black background, the photo as wide as the
+  // screen, ← and "1 / 4" on top, swipe sideways between photos, pinch or double-tap to zoom.
   const list = (urls || []).filter(Boolean);
   if (!list.length) return;
   let current = Math.max(0, Math.min(list.length - 1, index));
   document.getElementById('reviewPhotoViewer')?.remove();
   const box = document.createElement('div');
   box.id = 'reviewPhotoViewer';
-  box.className = 'rv-viewer';
+  box.className = 'pv-viewer';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'រូបពីអ្នកទិញ');
-  const zoomController = createDetailImageZoomController(box);
-  const draw = () => {
-    setImageGalleryBlur(box, list[current]);
-    box.innerHTML = '<button type="button" class="rv-viewer-btn rv-viewer-close" data-rv-close aria-label="បិទ">' + ic('x', 18) + '</button>' +
-      (list.length > 1 ? '<button type="button" class="rv-viewer-btn rv-viewer-prev" data-rv-step="-1" aria-label="រូបមុន">' + ic('chevronLeft', 20) + '</button><button type="button" class="rv-viewer-btn rv-viewer-next" data-rv-step="1" aria-label="រូបបន្ទាប់">' + ic('chevronRight', 20) + '</button>' : '') +
-      '<img src="' + esc(list[current]) + '" alt="រូបពីអ្នកទិញ">' +
-      '<div class="rv-viewer-zoom-controls" aria-label="គ្រប់គ្រងទំហំរូបភាព"><button type="button" data-detail-zoom="out" aria-label="បង្រួមរូបភាព">−</button><button type="button" data-detail-zoom="reset" aria-label="កំណត់ទំហំដើម" disabled>↺</button><button type="button" data-detail-zoom="in" aria-label="ពង្រីករូបភាព">+</button></div>' +
-      (list.length > 1 ? '<span class="rv-viewer-count">' + (current + 1) + ' / ' + list.length + '</span>' : '');
-    zoomController.setImage(box.querySelector('img'));
+  box.setAttribute('aria-label', 'មើលរូបភាព');
+  box.innerHTML = `<div class="pv-top"><button type="button" class="pv-btn" data-pv-close aria-label="បិទ">${ic('chevronLeft', 26)}</button><span class="pv-count">${list.length > 1 ? `${current + 1} / ${list.length}` : ''}</span><span class="pv-top-gap"></span></div>
+    <div class="pv-track">${list.map((url, i) => `<div class="pv-slide" data-pv-slide="${i}"><img src="${esc(url)}" alt="រូបភាព ${i + 1}" draggable="false" ${Math.abs(i - current) > 1 ? 'loading="lazy"' : ''}></div>`).join('')}</div>
+    ${list.length > 1 ? `<button type="button" class="pv-btn pv-nav pv-prev" data-pv-step="-1" aria-label="រូបមុន">${ic('chevronLeft', 24)}</button><button type="button" class="pv-btn pv-nav pv-next" data-pv-step="1" aria-label="រូបបន្ទាប់">${ic('chevronRight', 24)}</button>` : ''}`;
+  const track = box.querySelector('.pv-track');
+  const count = box.querySelector('.pv-count');
+  const slides = Array.from(box.querySelectorAll('.pv-slide'));
+  let zoom = { scale: 1, x: 0, y: 0 };
+  const img = () => slides[current]?.querySelector('img');
+  const applyZoom = (animate = false) => {
+    const el = img(); if (!el) return;
+    el.style.transition = animate ? 'transform .22s ease' : 'none';
+    el.style.transform = zoom.scale > 1 ? `translate3d(${zoom.x}px,${zoom.y}px,0) scale(${zoom.scale})` : '';
+    box.classList.toggle('is-zoomed', zoom.scale > 1);
   };
-  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); syncBodyScrollLock(); };
+  const resetZoom = (animate = true) => { zoom = { scale: 1, x: 0, y: 0 }; applyZoom(animate); };
+  const clampPan = () => {
+    const el = img(); if (!el) return;
+    const maxX = Math.max(0, (el.clientWidth * zoom.scale - box.clientWidth) / 2), maxY = Math.max(0, (el.clientHeight * zoom.scale - box.clientHeight) / 2);
+    zoom.x = Math.max(-maxX, Math.min(maxX, zoom.x)); zoom.y = Math.max(-maxY, Math.min(maxY, zoom.y));
+  };
+  const goTo = (i, smooth = true) => {
+    const next = (i + list.length) % list.length;
+    if (next !== current) resetZoom(false);
+    current = next;
+    track.scrollTo({ left: current * track.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+    if (count && list.length > 1) count.textContent = `${current + 1} / ${list.length}`;
+  };
+  track.addEventListener('scroll', () => {
+    const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    if (i !== current && i >= 0 && i < list.length) { resetZoom(false); current = i; if (count && list.length > 1) count.textContent = `${current + 1} / ${list.length}`; }
+  }, { passive: true });
+  // Double-tap / double-click: zoom in on that spot, again to zoom out.
+  let lastTap = 0;
+  const toggleZoomAt = (clientX, clientY) => {
+    if (zoom.scale > 1) { resetZoom(); return; }
+    const rect = box.getBoundingClientRect();
+    zoom.scale = 2.5;
+    zoom.x = (rect.width / 2 - (clientX - rect.left)) * (zoom.scale - 1);
+    zoom.y = (rect.height / 2 - (clientY - rect.top)) * (zoom.scale - 1);
+    clampPan(); applyZoom(true);
+  };
+  track.addEventListener('dblclick', event => { event.preventDefault(); toggleZoomAt(event.clientX, event.clientY); });
+  // Pinch to zoom and drag to move while zoomed (touch).
+  let pinch = null, pan = null;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  track.addEventListener('touchstart', event => {
+    if (event.touches.length === 2) { pinch = { d: dist(event.touches), scale: zoom.scale }; pan = null; }
+    else if (event.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTap < 280) { toggleZoomAt(event.touches[0].clientX, event.touches[0].clientY); lastTap = 0; event.preventDefault(); return; }
+      lastTap = now;
+      if (zoom.scale > 1) pan = { x: event.touches[0].clientX - zoom.x, y: event.touches[0].clientY - zoom.y };
+    }
+  }, { passive: false });
+  track.addEventListener('touchmove', event => {
+    if (pinch && event.touches.length === 2) {
+      event.preventDefault();
+      zoom.scale = Math.max(1, Math.min(4, pinch.scale * dist(event.touches) / pinch.d));
+      clampPan(); applyZoom();
+    } else if (pan && zoom.scale > 1 && event.touches.length === 1) {
+      event.preventDefault();
+      zoom.x = event.touches[0].clientX - pan.x; zoom.y = event.touches[0].clientY - pan.y;
+      clampPan(); applyZoom();
+    }
+  }, { passive: false });
+  track.addEventListener('touchend', event => {
+    if (event.touches.length < 2) pinch = null;
+    if (!event.touches.length) { pan = null; if (zoom.scale < 1.05) resetZoom(); }
+  });
+  // PC: mouse wheel zooms, drag moves while zoomed.
+  track.addEventListener('wheel', event => {
+    if (!event.ctrlKey && Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    zoom.scale = Math.max(1, Math.min(4, zoom.scale * (event.deltaY < 0 ? 1.15 : 0.87)));
+    if (zoom.scale === 1) zoom.x = zoom.y = 0;
+    clampPan(); applyZoom(true);
+  }, { passive: false });
+  let mouse = null;
+  track.addEventListener('mousedown', event => { if (zoom.scale > 1) { mouse = { x: event.clientX - zoom.x, y: event.clientY - zoom.y }; event.preventDefault(); } });
+  window.addEventListener('mousemove', event => { if (!mouse) return; zoom.x = event.clientX - mouse.x; zoom.y = event.clientY - mouse.y; clampPan(); applyZoom(); });
+  window.addEventListener('mouseup', () => { mouse = null; });
+  const close = () => { box.classList.remove('open'); setTimeout(() => { box.remove(); syncBodyScrollLock(); }, 180); document.removeEventListener('keydown', onKey); };
   const onKey = e => {
     if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     if (e.key === 'Escape') { close(); return; }
-    if (e.key === 'ArrowRight' && list.length > 1) { e.preventDefault(); current = (current + 1) % list.length; draw(); return; }
-    if (e.key === 'ArrowLeft' && list.length > 1) { e.preventDefault(); current = (current - 1 + list.length) % list.length; draw(); return; }
-    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomController.zoomIn(); }
-    else if (e.key === '-') { e.preventDefault(); zoomController.zoomOut(); }
-    else if (e.key === '0') { e.preventDefault(); zoomController.reset(); }
+    if (e.key === 'ArrowRight' && list.length > 1) { e.preventDefault(); goTo(current + 1); }
+    if (e.key === 'ArrowLeft' && list.length > 1) { e.preventDefault(); goTo(current - 1); }
   };
   box.addEventListener('click', e => {
-    if (e.target === box || e.target.closest('[data-rv-close]')) { close(); return; }
-    const step = e.target.closest('[data-rv-step]');
-    if (step) { current = (current + Number(step.dataset.rvStep) + list.length) % list.length; draw(); }
+    if (e.target.closest('[data-pv-close]')) { close(); return; }
+    const step = e.target.closest('[data-pv-step]');
+    if (step) goTo(current + Number(step.dataset.pvStep));
   });
   document.addEventListener('keydown', onKey);
-  draw();
   document.body.appendChild(box);
   syncBodyScrollLock();
+  requestAnimationFrame(() => { goTo(current, false); box.classList.add('open'); });
 }
 
 // Product tags: suggestions per category (Khmer is stored; translations live in MARKETPLACE_UI_MESSAGES).
