@@ -13360,3 +13360,21 @@ html body #view-product .is-loading .skeleton.sk-related-image{width:100%;aspect
   html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{gap:5px!important;padding:2px!important}
   html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{gap:4px!important}
 }
+/* Job page loading placeholders */
+html body #view-product .job-detail-skeleton .skeleton{border-radius:8px}
+html body #view-product .job-detail-skeleton .sk-job-logo{flex:0 0 auto;width:64px;height:64px;border-radius:16px}
+html body #view-product .job-detail-skeleton .job-head-copy{display:grid;flex:1;gap:10px}
+html body #view-product .job-detail-skeleton .sk-title{width:70%;height:22px}
+html body #view-product .job-detail-skeleton .sk-line{width:90%;height:12px}
+html body #view-product .job-detail-skeleton .sk-line.short{width:60%}
+html body #view-product .job-detail-skeleton .sk-line.shorter{width:35%}
+html body #view-product .job-detail-skeleton .sk-section-title{width:30%;height:16px;margin-bottom:14px}
+html body #view-product .job-detail-skeleton .sk-price{width:55%;height:26px;margin:10px 0 14px}
+html body #view-product .job-detail-skeleton .sk-action{width:100%;height:42px;margin-bottom:14px;border-radius:12px}
+html body #view-product .job-detail-skeleton .sk-job-lines{display:grid;gap:12px;margin-top:22px}
+html body #view-product .job-detail-skeleton .job-side .job-card{display:grid;gap:8px}
+html body #view-product .job-detail-skeleton .sk-job-similar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+html body #view-product .job-detail-skeleton .sk-job-similar > div{display:flex;gap:12px;align-items:center}
+html body #view-product .job-detail-skeleton .sk-job-similar > div > span{display:grid;flex:1;gap:8px}
+html body #view-product .job-detail-skeleton .sk-job-thumb{flex:0 0 auto;width:72px;height:72px;border-radius:12px}
+@media (max-width:640px){html body #view-product .job-detail-skeleton .sk-job-similar{grid-template-columns:1fr}}
