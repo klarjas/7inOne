@@ -13084,3 +13084,139 @@ html body #view-product .job-m-hero,html body #view-product .job-m-bar{display:n
   html body:has(#view-product.active .job-m-bar) #floatingPostBtn{display:none!important}
 }
 @media (max-width:640px){html[data-theme="dark"] body #view-product .job-m-bar .job-m-apply{color:#0b1220}}
+
+/* =====================================================================
+   Phone (≤640px), Khmer24-style product card and product page.
+   ===================================================================== */
+html body .cd .cd-photo-count,html body .cd .cd-clock{display:none}
+html body .k24-detail{display:none}
+@media (max-width:640px){
+  /* ---- Card: photo · title · 🕓 time · place · info · price ---- */
+  html body .cd:has(> .ph .cd-photo-count),html body #productGrid .cd,html body .product-related-grid .cd,html body #storeProductGrid .cd,html body #view-profile .acc-shop-grid .cd{position:relative;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .ph{position:relative;aspect-ratio:1/1;height:auto!important;border-radius:8px!important;overflow:hidden}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .ph img{width:100%;height:100%;object-fit:cover}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-photo-count{display:inline-flex;align-items:center;gap:3px;position:absolute;right:6px;bottom:6px;z-index:2;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;line-height:1.4;pointer-events:none}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-photo-count b{font-weight:500}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb{display:flex!important;flex-direction:column;gap:2px;padding:8px 2px 4px!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb h3{order:1;margin:0!important;overflow:hidden;font-size:14px!important;font-weight:600!important;line-height:1.45!important;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset!important;display:block!important;min-height:0!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt{order:2;display:flex!important;align-items:center;gap:4px!important;margin:0!important;padding:0!important;border:0!important;color:var(--theme-muted);font-size:11px!important;line-height:1.5!important;white-space:nowrap}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt *{font-size:11px!important;color:var(--theme-muted)}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt .cd-clock{display:inline-flex}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt .cd-location-meta{display:inline-flex!important;flex:1 1 0;min-width:0;max-width:none!important;margin:0!important;overflow:hidden}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt .cd-location-meta>svg{display:none}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt .cd-location-meta>span{overflow:hidden;text-overflow:ellipsis}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt .cd-location-meta::before{content:"·";margin-right:4px}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .mt .vw{display:none!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .cd-spec-line{order:3;margin:0!important;overflow:hidden;color:var(--theme-muted);font-size:11px!important;line-height:1.5;white-space:nowrap;text-overflow:ellipsis}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .cd-price-save-row{order:4;margin-top:4px!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr{display:flex;align-items:baseline;gap:6px;margin:0!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr>span{font-size:16px!important;font-weight:700!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb .pr s{color:var(--theme-muted);font-size:12px}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cb :is(.cd-description,.sh){display:none!important}
+  /* Heart sits on the photo, top-right. */
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-price-save-row>button{position:absolute!important;top:6px;right:6px;z-index:3;display:grid;place-items:center;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.35)!important;color:#fff!important;box-shadow:none!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-price-save-row>button svg{width:17px;height:17px}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-price-save-row>button:is(.saved,.is-saved,[aria-pressed="true"]){color:#ff4d6d!important}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid) .cd .cd-price-save-row>button:is(.saved,.is-saved,[aria-pressed="true"]) svg{fill:currentColor}
+  html body :is(#productGrid,.product-related-grid,#storeProductGrid,.acc-shop-grid){column-gap:10px!important;row-gap:14px!important}
+
+  /* ---- Product page ---- */
+  html body #view-product .product-detail-page:has(> .k24-detail) > :not(.k24-detail):not(.product-related-section){display:none!important}
+  html body:has(#view-product.active .k24-detail) > header.hd,
+  html body #view-product.active > .shell > nav:first-child{display:none!important}
+  html body #view-product > .shell:has(.k24-detail){padding-top:0!important}
+  html body:has(#view-product.active .k24-detail) #floatingPostBtn{display:none!important}
+  html body:has(#view-product.active .k24-detail){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  html body #view-product .k24-detail{display:block;margin:0 -16px;color:var(--theme-text)}
+  html body #view-product .k24-detail > *{background:var(--theme-surface)}
+  html body #view-product .k24-detail > * + *{margin-top:8px}
+  html body #view-product .k24-gallery{position:relative;margin-top:0!important}
+  html body #view-product .k24-overlay{position:absolute;top:0;right:0;left:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 0;pointer-events:none}
+  html body #view-product .k24-overlay > *{pointer-events:auto}
+  html body #view-product .k24-overlay .k24-back,html body #view-product .k24-overlay .k24-icons{border-radius:999px;background:rgba(0,0,0,.4);color:#fff}
+  html body #view-product .k24-overlay .k24-icons button{color:#fff}
+  html body #view-product .k24-back{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--theme-text)}
+  html body #view-product .k24-icons{display:flex;align-items:center}
+  html body #view-product .k24-icons button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--theme-text)}
+  html body #view-product .k24-icons button:is(.saved,.is-saved,[aria-pressed="true"]){color:#ff4d6d!important}
+  html body #view-product .k24-icons button:is(.saved,.is-saved,[aria-pressed="true"]) svg{fill:currentColor}
+  html body #view-product .k24-main{display:grid;place-items:center;width:100%;aspect-ratio:1/1;padding:0;border:0;background:#111;color:#777}
+  html body #view-product .k24-main img{width:100%;height:100%;object-fit:cover}
+  html body #view-product .k24-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:2px}
+  html body #view-product .k24-thumbs button{position:relative;aspect-ratio:4/3;padding:0;border:0;overflow:hidden;background:#111}
+  html body #view-product .k24-thumbs img{width:100%;height:100%;object-fit:cover}
+  html body #view-product .k24-thumbs span{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:20px;font-weight:600}
+  html body #view-product .k24-head{padding:14px 16px 16px}
+  html body #view-product .k24-head h1{margin:0;color:var(--theme-heading);font-size:20px;font-weight:700;line-height:1.4}
+  html body #view-product .k24-meta{margin:2px 0 0;color:var(--theme-muted);font-size:13px}
+  html body #view-product .k24-price{display:flex;align-items:baseline;gap:8px;margin:6px 0 0}
+  html body #view-product .k24-price b{color:var(--theme-heading);font-size:24px;font-weight:700}
+  html body #view-product .k24-price s{color:var(--theme-muted);font-size:14px}
+  html body #view-product .k24-safety summary{display:flex;align-items:center;gap:12px;padding:14px 16px;list-style:none;cursor:pointer}
+  html body #view-product .k24-safety summary::-webkit-details-marker{display:none}
+  html body #view-product .k24-safety-icon{display:grid;place-items:center;color:var(--theme-danger)}
+  html body #view-product .k24-safety-text{display:flex;flex:1;flex-direction:column;min-width:0}
+  html body #view-product .k24-safety-text b{color:var(--theme-heading);font-size:15px;font-weight:600}
+  html body #view-product .k24-safety-text small{color:var(--theme-muted);font-size:12px}
+  html body #view-product .k24-safety summary > svg{color:var(--theme-muted);transition:transform .2s}
+  html body #view-product .k24-safety[open] summary > svg{transform:rotate(180deg)}
+  html body #view-product .k24-safety ul{display:flex;flex-direction:column;gap:8px;margin:0;padding:0 16px 16px;list-style:none}
+  html body #view-product .k24-safety li{display:flex;gap:8px;font-size:13px;line-height:1.55}
+  html body #view-product .k24-safety li svg{flex:none;margin-top:3px;color:var(--theme-success)}
+  html body #view-product .k24-desc{padding:16px}
+  html body #view-product .k24-desc h2{margin:0 0 10px;color:var(--theme-heading);font-size:18px;font-weight:700}
+  html body #view-product .k24-desc dl{display:flex;flex-direction:column;gap:6px;margin:0}
+  html body #view-product .k24-desc dl > div{display:flex;gap:6px;font-size:14px;line-height:1.55}
+  html body #view-product .k24-desc dt{flex:none;color:var(--theme-text);font-weight:400}
+  html body #view-product .k24-desc dd{margin:0;color:var(--theme-text)}
+  html body #view-product .k24-desc .k24-link{color:var(--theme-accent)}
+  html body #view-product .k24-desc-text{margin-top:14px;font-size:14px;line-height:1.7}
+  html body #view-product .k24-desc-text:empty{display:none}
+  html body #view-product .k24-map:empty{display:none}
+  html body #view-product .k24-map{padding:16px}
+  html body #view-product .k24-map .buyer-safety-card{display:none}
+  html body #view-product .k24-map .detail-location-layout{display:block;margin:0;padding:0;border:0;background:transparent}
+  html body #view-product .k24-map .detail-location-main{display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:transparent}
+  html body #view-product .k24-map .detail-map-frame{height:160px;border-radius:10px;overflow:hidden}
+  html body #view-product .k24-map .detail-map-frame:empty{display:none}
+  html body #view-product .k24-seller{padding:16px}
+  html body #view-product .k24-seller-row{display:flex;align-items:center;gap:12px}
+  html body #view-product .k24-seller-logo{display:grid;place-items:center;flex:none;width:64px;height:64px;overflow:hidden;border-radius:50%;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:24px;font-weight:700}
+  html body #view-product .k24-seller-logo img{width:100%;height:100%;object-fit:cover}
+  html body #view-product .k24-seller-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+  html body #view-product .k24-seller-copy b{display:flex;align-items:center;gap:4px;color:var(--theme-heading);font-size:17px;font-weight:700}
+  html body #view-product .k24-seller-copy small{display:flex;align-items:center;gap:4px;color:var(--theme-muted);font-size:13px}
+  html body #view-product .k24-seller-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:14px}
+  html body #view-product .k24-seller-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:8px;font-size:14px;font-weight:600}
+  html body #view-product .k24-soft{border:0;background:var(--theme-accent-soft);color:var(--theme-accent)}
+  html body #view-product .k24-outline{border:1px solid var(--theme-accent);background:transparent;color:var(--theme-accent)}
+  html body #view-product .product-detail-page:has(> .k24-detail) .product-related-section{margin:8px -16px 0!important;padding:16px!important;border:0!important;border-radius:0!important;background:var(--theme-surface)!important;box-shadow:none!important}
+  html body #view-product .product-detail-page:has(> .k24-detail) .product-related-section h2{margin:0 0 12px;color:var(--theme-heading);font-size:18px;font-weight:700}
+  html body #view-product .product-detail-page:has(> .k24-detail) .product-related-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:0!important}
+  /* Bottom bar: ♡ · (cart) · chat/call · main action */
+  html body #view-product .k24-bar{position:fixed;right:0;bottom:0;left:0;z-index:60;display:flex;align-items:center;gap:8px;margin:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body #view-product .k24-bar > *{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:999px;font-size:15px;font-weight:600;text-decoration:none}
+  html body #view-product .k24-bar .k24-bar-save,html body #view-product .k24-bar .k24-bar-cart{flex:none;width:46px;padding:0;border:0;background:transparent;color:var(--theme-text)}
+  html body #view-product .k24-bar .k24-bar-save:is(.saved,.is-saved,[aria-pressed="true"]){color:#ff4d6d}
+  html body #view-product .k24-bar .k24-bar-save:is(.saved,.is-saved,[aria-pressed="true"]) svg{fill:currentColor}
+  html body #view-product .k24-bar .k24-bar-call{flex:1;border:1px solid var(--theme-accent);background:transparent;color:var(--theme-accent)}
+  html body #view-product .k24-bar .k24-bar-chat{flex:1;border:0;background:var(--theme-accent);color:#fff}
+  html[data-theme="dark"] body #view-product .k24-bar .k24-bar-chat{color:#0b1220}
+  /* Compact header once the photo scrolls away */
+  html body #view-product .k24-sticky{position:fixed;top:0;right:0;left:0;z-index:70;display:flex;align-items:center;gap:8px;margin:0!important;padding:6px 4px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface);transform:translateY(-110%);transition:transform .2s ease}
+  html body.k24-sticky-on #view-product .k24-sticky{transform:none}
+  html body #view-product .k24-sticky > img{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover}
+  html body #view-product .k24-sticky-copy{display:flex;flex:1;flex-direction:column;min-width:0}
+  html body #view-product .k24-sticky-copy b{overflow:hidden;color:var(--theme-heading);font-size:13px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+  html body #view-product .k24-sticky-copy span{color:var(--theme-heading);font-size:15px;font-weight:700}
+}
+@media (max-width:640px){
+  html body #view-product .k24-map .detail-location-layout{display:block!important}
+  html body #view-product .k24-map .detail-location-heading{display:flex;align-items:center;gap:6px;color:var(--theme-heading);font-size:16px}
+}
+@media (max-width:640px){
+  html body #view-product .k24-map .detail-location-layout,html body #view-product .k24-map .detail-location-copy{border:0!important;padding-top:0!important}
+}
+
+/* Product cards: no shop logo / shop name row (PC and phone). */
+html body .cd .cb > .sh:not(.listing-poster-row){display:none!important}
