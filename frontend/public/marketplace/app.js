@@ -50,6 +50,8 @@ const ICON_PATHS = {
   xcircle: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
   logout: '<path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
   spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2Z"/>',
+  userplus: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M19 8v6M16 11h6"/>',
+  usercheck: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 11l2 2 4-4"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
@@ -1618,6 +1620,13 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងតុបតែង": { en: "Clothing, shoes and accessories", 'zh-CN': "服装、鞋类和配饰" },
   "គ្រឿងសង្ហារិមសម្រាប់គេហដ្ឋាន និងការិយាល័យ": { en: "Furniture for home and office", 'zh-CN': "家居和办公家具" },
   "ហាងផ្ទៀងផ្ទាត់រួច": { en: "Verified shop", 'zh-CN': "认证店铺" },
+  "តាមដាន": { en: "Follow", 'zh-CN': "关注" },
+  "កំពុងតាមដាន": { en: "Following", 'zh-CN': "已关注" },
+  "អ្នកតាមដាន": { en: "Followers", 'zh-CN': "粉丝" },
+  "បានតាមដានហាង": { en: "You are following this shop", 'zh-CN': "已关注店铺" },
+  "បានឈប់តាមដានហាង": { en: "You unfollowed this shop", 'zh-CN': "已取消关注" },
+  "មិនអាចតាមដានហាងបានទេ សូមព្យាយាមម្តងទៀត។": { en: "Could not follow the shop. Please try again.", 'zh-CN': "无法关注店铺，请重试。" },
+  "អ្នកមិនអាចតាមដានហាងខ្លួនឯងបានទេ។": { en: "You cannot follow your own shop.", 'zh-CN': "不能关注自己的店铺。" },
   "មិនទាន់ផ្ទៀងផ្ទាត់": { en: "Not verified", 'zh-CN': "未认证" },
   "កែព័ត៌មានហាង": { en: "Edit shop info", 'zh-CN': "编辑店铺信息" },
   "មិនទាន់មានការណែនាំហាង · ចុច «កែព័ត៌មានហាង» ដើម្បីសរសេរ": { en: "No shop description yet · tap «Edit shop info» to add one", 'zh-CN': "暂无店铺介绍 · 点击「编辑店铺信息」添加" },
@@ -6457,6 +6466,7 @@ async function openStorefront(vendorId, options = {}) {
     sessionStorage.setItem('ecomstore.activeView', 'store');
     await showView('store', { preserveScroll: Boolean(options.preserveScroll) });
     if (!isCurrent()) return false;
+    void loadStoreFollow(storeId);
     const [result, catalogue, taxonomy] = await Promise.all([
       api('/api/vendors/' + encodeURIComponent(storeId) + '/ratings').catch(error => {
         console.warn('Could not load storefront ratings:', error.message);
@@ -6769,10 +6779,11 @@ function renderStorefront() {
             : avatarFallbackMarkup(data.store_name || 'ហាងអ្នកលក់')}
         </div></div>
         <div class="storefront-identity">
-          <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<button type="button" class="storefront-chat-button" data-store-chat aria-label="ឆាតជាមួយហាង" title="ឆាតជាមួយហាង">${ic('chat', 15)}<span>ឆាត</span></button></div>
+          <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<span class="storefront-title-actions">${storeFollowButtonHtml(data)}<button type="button" class="storefront-chat-button" data-store-chat aria-label="ឆាតជាមួយហាង" title="ឆាតជាមួយហាង">${ic('chat', 15)}<span>ឆាត</span></button></span></div>
           <p class="storefront-meta"><span>${esc(normalizeKhLocation(data.store_location))}</span>
             <span>${Number(state.currentStoreTotal || 0).toLocaleString('km-KH')} មុខទំនិញ</span>
             <span>${rating ? '★ ' + esc(ratingLabel) : 'មិនទាន់មានពិន្ទុ'} (${reviewCount} ពិនិត្យ)</span>
+            <span>${ic('users', 13)} <b data-store-followers>${storeFollowerCount(data).toLocaleString('en-US')}</b> អ្នកតាមដាន</span>
           </p>
           <p class="storefront-shop-id"><span>Shop ID</span> <code>${esc(data.public_shop_id || '—')}</code></p>
           ${data.description ? `<div class="storefront-bio"><span class="storefront-bio-label">ការណែនាំហាង</span><p class="storefront-description">${esc(data.description)}</p></div>` : ''}
@@ -6780,7 +6791,7 @@ function renderStorefront() {
       </div>
       <div class="storefront-stats">
         <div><strong>${rating ? esc(ratingLabel) : '—'}</strong><span>ការវាយតម្លៃ</span></div>
-        <div><strong>${reviewCount}</strong><span>ការពិនិត្យ</span></div>
+        <div><strong data-store-followers>${storeFollowerCount(data).toLocaleString('en-US')}</strong><span>អ្នកតាមដាន</span></div>
         <div><strong>${Number(data.total_views || 0).toLocaleString('km-KH')}</strong><span>ចំនួនមើល</span></div>
         <div><strong>${esc(memberSince)}</strong><span>សមាជិកតាំងពី</span></div>
       </div>
@@ -6852,6 +6863,52 @@ function updateStorefrontProductResults() {
   if (resultCount) resultCount.textContent = visible.length.toLocaleString('km-KH') + ' ផលិតផល';
 }
 
+// ---- Follow a shop («តាមដាន») ----
+// state.storeFollow[vendorId] = { following, followers } once known for the signed-in user.
+function storeFollowerCount(data) {
+  const known = state.storeFollow?.[data?.id];
+  return Number(known ? known.followers : data?.follower_count || 0);
+}
+function storeFollowButtonHtml(data) {
+  if (!data?.id || String(state.me?.vendor?.id || '') === String(data.id)) return '';
+  const following = !!state.storeFollow?.[data.id]?.following;
+  return `<button type="button" class="storefront-follow-button${following ? ' is-following' : ''}" data-store-follow aria-pressed="${following}">${ic(following ? 'usercheck' : 'userplus', 15)}<span>${following ? 'កំពុងតាមដាន' : 'តាមដាន'}</span></button>`;
+}
+function paintStoreFollow(vendorId) {
+  const info = state.storeFollow?.[vendorId];
+  if (!info || String(state.currentStoreId) !== String(vendorId)) return;
+  document.querySelectorAll('#view-store [data-store-follow]').forEach(btn => {
+    btn.classList.toggle('is-following', info.following);
+    btn.setAttribute('aria-pressed', String(info.following));
+    btn.innerHTML = `${ic(info.following ? 'usercheck' : 'userplus', 15)}<span>${info.following ? 'កំពុងតាមដាន' : 'តាមដាន'}</span>`;
+  });
+  document.querySelectorAll('#view-store [data-store-followers]').forEach(node => { node.textContent = Number(info.followers || 0).toLocaleString('en-US'); });
+}
+async function loadStoreFollow(vendorId) {
+  if (!vendorId || !state.session) return;
+  try {
+    const r = await api('/api/vendors/' + encodeURIComponent(vendorId) + '/follow');
+    state.storeFollow = { ...(state.storeFollow || {}), [vendorId]: r.data || { following: false, followers: 0 } };
+    paintStoreFollow(vendorId);
+  } catch { /* table not created yet or offline: keep the public count */ }
+}
+async function toggleStoreFollow(vendorId) {
+  if (!vendorId || !requireLogin()) return;
+  const before = state.storeFollow?.[vendorId] || { following: false, followers: storeFollowerCount(state.currentStoreData) };
+  const next = { following: !before.following, followers: Math.max(0, before.followers + (before.following ? -1 : 1)) };
+  state.storeFollow = { ...(state.storeFollow || {}), [vendorId]: next };
+  paintStoreFollow(vendorId);
+  try {
+    const r = await api('/api/vendors/' + encodeURIComponent(vendorId) + '/follow', { method: 'PUT', body: JSON.stringify({ follow: next.following }) });
+    state.storeFollow[vendorId] = r.data || next;
+    paintStoreFollow(vendorId);
+    toast(next.following ? 'បានតាមដានហាង' : 'បានឈប់តាមដានហាង');
+  } catch (error) {
+    state.storeFollow[vendorId] = before;
+    paintStoreFollow(vendorId);
+    toast(error.message || 'មិនអាចតាមដានហាងបានទេ សូមព្យាយាមម្តងទៀត។', 'error');
+  }
+}
 function handleStorefrontAction(event) {
   if (event.target.closest('[data-store-retry]')) {
     void openStorefront(state.currentStoreId, { preserveScroll: true });
@@ -6859,6 +6916,7 @@ function handleStorefrontAction(event) {
   }
   if (event.target.closest('[data-store-load-more]')) { void loadMoreStoreProducts(); return; }
   if (event.target.closest('[data-store-chat]')) { void startStoreChat(state.currentStoreId); return; }
+  if (event.target.closest('[data-store-follow]')) { void toggleStoreFollow(state.currentStoreId); return; }
   const auroraEdit=event.target.closest('[data-aurora-edit]');
   if(auroraEdit){event.preventDefault();event.stopPropagation();openAuroraProductEditor(auroraEdit.dataset.auroraEdit);return;}
   const heart = event.target.closest('[data-action="save"]');
@@ -9169,6 +9227,7 @@ async function renderSeller() {
     $('kpiViews').textContent = count(kpi.totalViews ?? ownProducts.reduce((sum, p) => sum + Number(p.view_count || 0), 0));
     $('kpiRating').textContent = kpi.averageRating ? Number(kpi.averageRating).toFixed(1) : '—';
     $('kpiSales').textContent = count(kpi.completedSales);
+    if ($('kpiFollowers')) $('kpiFollowers').textContent = count(kpi.followers);
 
     state.sellerProductCache = productsRes.data || [];
     $('sellerProductsCount').textContent = String(state.sellerProductCache.length);

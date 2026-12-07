@@ -3855,15 +3855,43 @@ app.post('/api/listing-reports', authenticate, async (req,res) => {
   }
 });
 
+// ---- Follow a shop («តាមដានហាង») ----
+// The table comes from supabase/migrations/20261207100000_shop_follows.sql; until it is run, counts are 0.
+async function shopFollowerCount(vendorId) {
+  const { count, error } = await supabase.from('shop_follows').select('user_id', { count: 'exact', head: true }).eq('vendor_id', vendorId);
+  return error ? 0 : Number(count || 0);
+}
+app.get('/api/vendors/:id/follow', authenticate, async (req, res) => {
+  const vendorId = clean(req.params.id, 60);
+  const [{ data, error }, followers] = await Promise.all([
+    supabase.from('shop_follows').select('user_id').eq('vendor_id', vendorId).eq('user_id', req.user.id).maybeSingle(),
+    shopFollowerCount(vendorId)
+  ]);
+  res.set('Cache-Control', 'no-store');
+  res.json({ data: { following: !error && !!data, followers } });
+});
+app.put('/api/vendors/:id/follow', authenticate, async (req, res) => {
+  const vendorId = clean(req.params.id, 60);
+  const follow = req.body?.follow !== false;
+  const { data: vendor } = await supabase.from('vendors').select('id,user_id,status').eq('id', vendorId).in('status', ['approved','pending','rejected']).maybeSingle();
+  if (!vendor) return fail(res, 404, 'Seller not found');
+  if (vendor.user_id === req.user.id) return fail(res, 400, 'អ្នកមិនអាចតាមដានហាងខ្លួនឯងបានទេ។');
+  const { error } = follow
+    ? await supabase.from('shop_follows').upsert({ user_id: req.user.id, vendor_id: vendor.id }, { onConflict: 'user_id,vendor_id', ignoreDuplicates: true })
+    : await supabase.from('shop_follows').delete().eq('user_id', req.user.id).eq('vendor_id', vendor.id);
+  if (error) { console.error('Shop follow failed:', error.message); return fail(res, 503, 'មិនអាចតាមដានហាងបានទេ សូមព្យាយាមម្តងទៀត។'); }
+  res.json({ data: { following: follow, followers: await shopFollowerCount(vendor.id) } });
+});
 app.get('/api/vendors/:id/ratings', async (req, res) => {
   if (!db(res)) return;
   const { data: vendor, error } = await supabase.from('vendors')
     .select('id,public_shop_id,user_id,store_name,description,status,address,store_location,store_logo_file_id,store_cover_file_id,created_at,profiles(display_name,province,bio,avatar_path)')
     .eq('id', req.params.id).in('status', ['approved','pending','rejected']).maybeSingle();
   if (error || !vendor) return fail(res, 404, 'Seller not found');
-  const [{ data: reviews, error: reviewError }, { data: products }] = await Promise.all([
+  const [{ data: reviews, error: reviewError }, { data: products }, followerCount] = await Promise.all([
     supabase.from('seller_reviews').select('id,buyer_id,order_id,rating,comment,created_at').eq('vendor_id', vendor.id).order('created_at', { ascending: false }).limit(30),
-    supabase.from('products').select('id,status,view_count,renewed_at').eq('vendor_id', vendor.id)
+    supabase.from('products').select('id,status,view_count,renewed_at').eq('vendor_id', vendor.id),
+    shopFollowerCount(vendor.id)
   ]);
   if (reviewError) return fail(res, 500, 'Could not load seller reviews');
   const trust = await ratingsFor([vendor.id]);
@@ -3893,6 +3921,7 @@ app.get('/api/vendors/:id/ratings', async (req, res) => {
     distribution: trust[vendor.id]?.distribution ?? [0,0,0,0,0],
     active_listings: (products || []).filter(row => row.status === 'active' && row.renewed_at && new Date(row.renewed_at).getTime() >= Date.now() - PRODUCT_PUBLIC_MAX_AGE_MS).length,
     total_views: (products || []).reduce((sum,row) => sum + Number(row.view_count || 0), 0),
+    follower_count: followerCount,
     // Public endpoint: do not expose buyer account IDs.
     reviews: (reviews || []).map(({ buyer_id, ...row }) => ({ ...row, buyer_name: buyerNames[buyer_id] || 'អ្នកទិញ', images: imagesByReview[row.id] || [] }))
   } });
@@ -3983,10 +4012,11 @@ app.patch('/api/offers/:id', authenticate, async (req, res) => {
 });
 
 app.get('/api/vendor/overview', authenticate, requireVendor, async (req, res) => {
-  const [products, orders, reviews] = await Promise.all([
+  const [products, orders, reviews, followers] = await Promise.all([
     supabase.from('products').select('id,status,view_count').eq('vendor_id', req.vendor.id),
     supabase.from('order_items').select('id,quantity,fulfillment_status').eq('vendor_id', req.vendor.id),
-    supabase.from('seller_reviews').select('rating').eq('vendor_id', req.vendor.id)
+    supabase.from('seller_reviews').select('rating').eq('vendor_id', req.vendor.id),
+    shopFollowerCount(req.vendor.id)
   ]);
   const productRows = products.data || [], orderRows = orders.data || [], reviewRows = reviews.data || [];
   res.json({ data: {
@@ -3994,6 +4024,7 @@ app.get('/api/vendor/overview', authenticate, requireVendor, async (req, res) =>
     totalViews: productRows.reduce((sum,row) => sum + Number(row.view_count || 0), 0),
     averageRating: reviewRows.length ? Number((reviewRows.reduce((sum,row) => sum + row.rating, 0) / reviewRows.length).toFixed(2)) : null,
     reviewCount: reviewRows.length,
+    followers,
     completedSales: orderRows.filter(row => row.fulfillment_status === 'completed').reduce((sum,row) => sum + Number(row.quantity || 0), 0)
   } });
 });

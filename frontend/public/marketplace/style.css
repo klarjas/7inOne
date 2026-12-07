@@ -13855,3 +13855,14 @@ html body #view-seller #sellerTabOverview,html body #view-seller .sd-panel{margi
   html body #view-seller .sd-hero-actions .sd-btn-main{grid-column:1 / -1}
   html body #view-seller .sd-hero .sd-tabs.sd-tabs{margin:0 -14px -12px;padding:8px 10px 10px!important;position:static}
 }
+/* «តាមដាន» on the shop page: outline accent; «កំពុងតាមដាន» = soft tint */
+html body #view-store .storefront-title-actions{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
+html[data-theme] body #view-store .storefront-follow-button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--theme-accent);background:transparent;color:var(--theme-accent);font-size:13px;font-weight:600;white-space:nowrap}
+html[data-theme] body #view-store .storefront-follow-button.is-following{border-color:color-mix(in srgb,var(--theme-accent) 30%,transparent);background:var(--theme-accent-soft);color:var(--theme-accent)}
+html[data-theme] body #view-store .storefront-follow-button:active{background:var(--theme-accent-soft)}
+html body #view-store .storefront-meta b[data-store-followers]{color:var(--theme-heading);font-weight:600}
+html body #view-store .storefront-meta span:has(> b[data-store-followers]){display:inline-flex;align-items:center;gap:4px}
+@media (max-width:760px){
+  html body #view-seller .sd-hero-stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+  html body #view-seller .sd-hero-stats small{font-size:10.5px}
+}
