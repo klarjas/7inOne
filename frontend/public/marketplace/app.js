@@ -1720,6 +1720,10 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "មិនអាចរក្សាទុកបានទេ": { en: "Could not save", 'zh-CN': "无法保存" },
   "Bot តាមដានការបញ្ជាទិញមិនទាន់កំណត់នៅ Render ទេ។": { en: "The order bot is not set up yet.", 'zh-CN': "订单机器人尚未配置。" },
   "សូមដំណើរការ SQL migration សម្រាប់ Bot ការបញ្ជាទិញជាមុនសិន។": { en: "Please run the order bot SQL migration first.", 'zh-CN': "请先运行订单机器人的 SQL 迁移。" },
+  "ផ្ទាំងអ្នកគ្រប់គ្រង": { en: "Admin dashboard", 'zh-CN': "管理员后台" },
+  "មិនទាន់មានអ្វីបានរក្សាទុកទេ": { en: "Nothing saved yet", 'zh-CN': "还没有收藏" },
+  "ចុច ♡ លើទំនិញ ការងារ ឬអចលនទ្រព្យ ដើម្បីរក្សាទុកនៅទីនេះ": { en: "Tap ♡ on a product, job or property to save it here", 'zh-CN': "点击商品、职位或房产上的 ♡ 即可收藏到这里" },
+  "មិនអាចផ្ទុកបានទេ": { en: "Could not load", 'zh-CN': "无法加载" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { en: "Shop dashboard", 'zh-CN': "店铺管理" },
   "ហាងរបស់ខ្ញុំ": { en: "My shop", 'zh-CN': "我的店铺" },
   "ត្រូវធ្វើ": { en: "To do", 'zh-CN': "待办" },
@@ -2395,7 +2399,8 @@ async function apiUploadWithProgress(path, formData, onProgress, allowRefresh = 
 const isAdmin = () => Boolean(state.me?.isAdmin);
 const isSellerAccount = () => Boolean(state.me?.vendor && state.me.vendor.status !== 'blocked');
 // An account that opened a shop is shown as the shop (name, logo, cover), not as a person.
-const shopAccount = () => (isSellerAccount() && state.me.vendor.store_name ? state.me.vendor : null);
+// Admins are an admin account, not a shop account (their shop is in «ផ្ទាំងគ្រប់គ្រងហាង»).
+const shopAccount = () => (isSellerAccount() && !isAdmin() && state.me.vendor.store_name ? state.me.vendor : null);
 const accountDisplayName = () => shopAccount()?.store_name || profileName();
 const accountAvatarUrl = () => { const shop = shopAccount(); return shop ? (shop.store_logo_url || '') : (state.me?.profile?.avatar_url || ''); };
 async function openShopSettings() {
@@ -2700,10 +2705,9 @@ function syncHeader() {
 
   const menu = $('profileMenu');
   // Shop accounts: «គណនីរបស់ខ្ញុំ» is already the shop (with «គ្រប់គ្រងហាង» on the account page), so no second item.
-  menu.querySelector('[data-action="seller-dashboard"]').classList.toggle('hidden', !seller || Boolean(shopAccount()));
+  menu.querySelector('[data-action="seller-dashboard"]').classList.toggle('hidden', !seller);
   menu.querySelector('[data-action="admin"]').classList.toggle('hidden', !admin);
   menu.querySelector('[data-action="profile"]').classList.toggle('hidden', !logged);
-  menu.querySelector('[data-action="saved"]').classList.toggle('hidden', !logged);
 
   const accountAction = menu.querySelector('[data-action="login"],[data-action="logout"]');
   if (accountAction) {
@@ -7286,7 +7290,10 @@ async function renderProfile() {
 
   const cover = $('view-profile').querySelector('.cover');
   setProfileCover(cover, shop ? (shop.store_cover_url || '') : (p.cover_url || ''));
-  $('profileApplyTop').textContent = shop ? 'គ្រប់គ្រងហាង' : state.me.vendor ? 'មើលស្ថានភាពហាង' : 'បើកហាងលក់នៅ 7inOne';
+  $('profileApplyTop').textContent = isAdmin() ? 'ផ្ទាំងអ្នកគ្រប់គ្រង' : shop ? 'គ្រប់គ្រងហាង' : state.me.vendor ? 'មើលស្ថានភាពហាង' : 'បើកហាងលក់នៅ 7inOne';
+  // Posts and the shop live in «ផ្ទាំងគ្រប់គ្រងហាង» for anyone who has a shop.
+  document.querySelectorAll('#view-profile [data-no-shop]').forEach(node => { node.hidden = Boolean(state.me.vendor); });
+  document.querySelectorAll('#view-profile [data-shop-only]').forEach(node => { node.hidden = !state.me.vendor; });
   state.accountSnapshot = loadAccountSnapshot();
   void renderAccountStats();
   await renderProfileTab();
@@ -7348,10 +7355,6 @@ async function renderAccountOverview() {
         ${orders == null ? '<p class="acc-empty">មិនអាចផ្ទុកការបញ្ជាទិញបានទេ។</p>'
           : recent.length ? recent.map(accountOrderRow).join('')
           : '<div class="acc-empty"><b>មិនទាន់មានការបញ្ជាទិញទេ</b><p>ទំនិញដែលអ្នកទិញនឹងបង្ហាញនៅទីនេះ។</p><button type="button" class="acc-btn" data-view="home">ស្វែងរកទំនិញ</button></div>'}
-      </div>
-      <div class="acc-block">
-        <div class="acc-block-head"><h4>បានរក្សាទុកថ្មីៗ</h4>${saved?.length ? '<button type="button" class="acc-link" data-profile-jump="saved">មើលទាំងអស់ ' + ic('arrow', 13) + '</button>' : ''}</div>
-        ${savedPreview.length ? `<div class="acc-saved-grid">${savedPreview.map(savedEntryCard).join('')}</div>` : '<p class="acc-empty">អ្នកមិនទាន់រក្សាទុកទំនិញណាមួយទេ។</p>'}
       </div>
     </div>`;
 }
@@ -10793,6 +10796,46 @@ function renderViewedList() {
   const groups = ['ថ្ងៃនេះ', 'ម្សិលមិញ', 'មុននេះ'].map(name => [name, items.filter(item => viewedDayGroup(item.viewed_at) === name)]).filter(([, rows]) => rows.length);
   list.innerHTML = groups.map(([name, rows]) => `<section class="viewed-group"><h3>${name}</h3>${rows.map(viewedRowMarkup).join('')}</section>`).join('');
 }
+// «បានរក្សាទុក»: right-side panel like the cart (products, jobs, real estate).
+async function openSavedDrawer() {
+  if (!requireLogin()) return;
+  bindSavedDrawer();
+  openModal('savedDrawer');
+  const list = $('savedDrawerList');
+  list.innerHTML = Array.from({ length: 4 }, () => '<div class="viewed-row is-loading"><span class="skeleton viewed-thumb"></span><span class="viewed-info"><span class="skeleton" style="width:70%;height:12px"></span><span class="skeleton" style="width:40%;height:10px"></span></span></div>').join('');
+  await renderSavedDrawer();
+}
+async function renderSavedDrawer() {
+  const list = $('savedDrawerList'); if (!list) return;
+  try {
+    const saved = await loadAllSaved();
+    $('savedHeadCount').textContent = saved.length ? '(' + saved.length + ')' : '';
+    list.innerHTML = saved.length ? saved.map(savedEntryCard).join('')
+      : `<div class="viewed-empty">${ic('heart', 28)}<b>មិនទាន់មានអ្វីបានរក្សាទុកទេ</b><small>ចុច ♡ លើទំនិញ ការងារ ឬអចលនទ្រព្យ ដើម្បីរក្សាទុកនៅទីនេះ</small></div>`;
+  } catch (error) { list.innerHTML = `<div class="viewed-empty"><small>${esc(error.message || 'មិនអាចផ្ទុកបានទេ')}</small></div>`; }
+}
+function bindSavedDrawer() {
+  const drawer = $('savedDrawer'); if (!drawer || drawer.dataset.bound) return;
+  drawer.dataset.bound = '1';
+  drawer.addEventListener('click', async event => {
+    if (event.target === drawer || event.target.closest('[data-close-saved]')) { closeModal('savedDrawer'); return; }
+    const open = event.target.closest('[data-open-saved-id]');
+    if (open) {
+      closeModal('savedDrawer');
+      if (open.dataset.openSavedType === 'product') void openProduct(open.dataset.openSavedId); else void openMarketplaceListing(open.dataset.openSavedType, open.dataset.openSavedId);
+      return;
+    }
+    const remove = event.target.closest('[data-remove-saved-id]');
+    if (remove) {
+      await toggleSave(remove.dataset.removeSavedType, remove.dataset.removeSavedId, remove).catch(() => {});
+      remove.closest('.saved-item')?.remove();
+      const left = drawer.querySelectorAll('.saved-item').length;
+      $('savedHeadCount').textContent = left ? '(' + left + ')' : '';
+      if (!left) void renderSavedDrawer();
+    }
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && drawer.classList.contains('open')) closeModal('savedDrawer'); });
+}
 async function openViewedDrawer() {
   if (!requireLogin()) return;
   openModal('viewedDrawer');
@@ -12621,7 +12664,7 @@ function bindEvents() {
     if (a === 'profile') showView('profile');
     if (a === 'seller-dashboard') showView('seller');
     if (a === 'admin') showView('admin');
-    if (a === 'saved') { showView('profile'); state.profileTab = 'saved'; void renderProfileTab(); }
+    if (a === 'saved') void openSavedDrawer();
     if (a === 'open-chat') void openSellerChatInbox();
     if (a === 'post-ad') $('postAdBtn')?.click();
     if (a === 'cart' && b.closest('#mobileMarketNav')) openCart();
@@ -13094,7 +13137,8 @@ function bindEvents() {
     if (action === 'home') { state.searchTerm = ''; if ($('searchInput')) $('searchInput').value = ''; setCategory('all'); void showView('home'); }
     else if (action === 'cart') openCart();
     else if (action === 'viewed') void openViewedDrawer();
-    else if (action === 'saved' || action === 'orders') { if (!requireLogin()) return; state.profileTab = action === 'saved' ? 'saved' : 'history'; void showView('profile').then(() => renderProfileTab()); }
+    else if (action === 'saved') void openSavedDrawer();
+    else if (action === 'orders') { if (!requireLogin()) return; state.profileTab = 'history'; void showView('profile').then(() => renderProfileTab()); }
   }));
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
   $('productLightboxPrev')?.addEventListener('click', () => moveProductGallery(-1));
@@ -13196,7 +13240,7 @@ function bindEvents() {
   const selectProfileTab = (tab) => { if (!['overview', 'saved', 'history', 'my-posts', 'seller'].includes(tab) || !requireLogin()) return; state.profileTab = tab; document.querySelectorAll('[data-profile-tab]').forEach((b) => { const active = b.dataset.profileTab === tab; b.classList.toggle('is-active', active); b.classList.toggle('active', active); }); void renderProfileTab(); };
   document.querySelectorAll('[data-profile-tab]').forEach((b) => b.addEventListener('click', () => { selectProfileTab(b.dataset.profileTab); if (window.matchMedia('(max-width: 860px)').matches) window.scrollTo({ top: 0 }); }));
   document.querySelectorAll('[data-profile-jump]').forEach((b) => b.addEventListener('click', () => selectProfileTab(b.dataset.profileJump)));
-  $('profileApplyTop')?.addEventListener('click', () => state.me?.vendor ? showView('seller') : openSellerModal());
+  $('profileApplyTop')?.addEventListener('click', () => isAdmin() ? showView('admin') : state.me?.vendor ? showView('seller') : openSellerModal());
   $('profileForm')?.addEventListener('submit', async (e) => {
     e.preventDefault(); if (!requireLogin()) return;
     try { await api('/api/me', { method: 'PATCH', body: JSON.stringify({ display_name: $('profileName')?.value.trim() || '', phone: $('profilePhone')?.value.trim() || '', province: $('profileLocation')?.value || '', bio: $('profileBio')?.value.trim() || '' }) }); await refreshSession(); toast('បានរក្សាទុកព័ត៌មានប្រវត្តិរូបជោគជ័យ!'); await renderProfileTab(); }

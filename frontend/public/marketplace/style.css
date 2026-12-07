@@ -14254,3 +14254,25 @@ html body #view-profile .acc-tg-btn{flex:1;display:inline-flex;align-items:cente
 html[data-theme="dark"] body #view-profile .acc-tg-btn{color:#5cc3f5}
 html body #view-profile .acc-tg-btn:active{background:color-mix(in srgb,#2aabee 14%,transparent)}
 html body #view-profile .acc-tg-unlink{flex:none;height:44px;padding:0 12px;border:0;background:none;color:var(--theme-danger,#e11d48);font-weight:600}
+
+/* ===== «បានរក្សាទុក» — side panel like the cart (opened from «រក្សាទុក» in the header) ===== */
+html body #savedDrawer .cart-head h2{display:flex;align-items:baseline;gap:6px}
+html body #savedDrawer #savedHeadCount{color:var(--theme-muted);font-size:13px;font-weight:500}
+html body #savedDrawer .saved-drawer-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 16px}
+html body #savedDrawer .saved-item{gap:12px;padding:10px 0;border:0;border-top:1px solid var(--theme-border);border-radius:0;background:none}
+html body #savedDrawer .saved-item:first-child{border-top:0}
+html body #savedDrawer .saved-item-thumb{flex-basis:56px;width:56px;height:56px;background:var(--theme-page)}
+html body #savedDrawer .saved-item-title{font-size:14px;font-weight:500}
+html body #savedDrawer .saved-item-body small{color:var(--theme-muted);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #savedDrawer .saved-item-body b{color:var(--theme-product-price);font-size:13px;font-weight:600}
+html body #savedDrawer .saved-item-remove{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:10px;background:none;color:var(--theme-danger,#e11d48)}
+html body #savedDrawer .saved-item-remove:active{background:var(--theme-accent-soft)}
+html body #savedDrawer .viewed-row{display:flex;align-items:center;gap:12px;padding:10px 0}
+html body #savedDrawer .viewed-thumb{width:56px;height:56px;border-radius:10px}
+html body #savedDrawer .viewed-info{display:flex;flex-direction:column;gap:8px;flex:1}
+html body #savedDrawer .viewed-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 24px;color:var(--theme-muted);text-align:center}
+html body #savedDrawer .viewed-empty b{color:var(--theme-heading);font-size:15px;font-weight:500}
+html body #savedDrawer .viewed-empty small{font-size:13px;line-height:1.6}
+/* account: no stats row (it pointed at things that now live elsewhere) */
+html body #view-profile #accountStats{display:none!important}
+html body #view-profile .acc-nav-item[hidden]{display:none!important}
