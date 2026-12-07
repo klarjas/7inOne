@@ -13220,3 +13220,5 @@ html body .k24-detail{display:none}
 
 /* Product cards: no shop logo / shop name row (PC and phone). */
 html body .cd .cb > .sh:not(.listing-poster-row){display:none!important}
+/* Property / other listing cards: no poster photo / account name row either. */
+html body .cd .cb > .sh.listing-poster-row{display:none!important}
