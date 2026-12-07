@@ -13592,3 +13592,35 @@ html body #view-product .job-contact-card{padding-top:18px!important}
   html body #view-product .product-detail-page:has(> .k24-detail){padding-bottom:0!important;margin-bottom:0!important}
   html body #view-product .k24-bar .k24-bar-home{color:var(--theme-text)}
 }
+
+/* ===== Phone: one chat button per page, roomier «ទិញឥឡូវនេះ», photo skeletons, new bottom menu ===== */
+/* Photos wait on a grey shimmer (skeleton), not a black box */
+@keyframes k24PhotoShimmer{to{background-position-x:-220%}}
+html body #view-product :is(.k24-main,.k24-thumbs button):not(.is-loaded){background:linear-gradient(110deg,color-mix(in srgb,var(--theme-text) 9%,var(--theme-surface)) 8%,color-mix(in srgb,var(--theme-text) 20%,var(--theme-surface)) 18%,color-mix(in srgb,var(--theme-text) 9%,var(--theme-surface)) 33%)!important;background-size:220% 100%!important;animation:k24PhotoShimmer 1.4s linear infinite;opacity:1!important}
+html body #view-product :is(.k24-main,.k24-thumbs button):not(.is-loaded) img{opacity:0}
+html body #view-product :is(.k24-main,.k24-thumbs button) img{transition:opacity .2s}
+html body #view-product .k24-seller-actions .k24-wide{flex:1}
+@media (max-width:640px){
+  html body #view-product .k24-bar{gap:6px}
+  html body #view-product .k24-bar .k24-bar-save,html body #view-product .k24-bar .k24-bar-cart{width:40px}
+  html body #view-product .k24-bar .k24-bar-call{flex:1 1 0}
+  html body #view-product .k24-bar .k24-bar-call + .k24-bar-chat{flex:1.45 1 0}
+}
+/* Home «ការងារថ្មីៗ»: the block is not a scroll box on phones, so dragging up/down on it scrolls the page */
+@media (max-width:1023px){
+  html body #view-home #homeJobsList,html body #view-home #homeJobsList.job-cards.job-cards{overflow:visible!important;overscroll-behavior:auto!important;touch-action:auto}
+}
+/* Bottom menu: ⌂ · សារ · (+ ប្រកាស, centre, biggest) · កន្ត្រក · គណនី. No floating + or chat buttons. */
+@media (max-width:639px){
+  html body #floatingPostBtn,html body #supportChatLauncher{display:none!important}
+  html body:has(#view-product.active) #mobileMarketNav{display:none!important}
+  html body:not(:has(#view-product.active)) #mobileMarketNav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end;min-height:64px;padding-top:4px}
+  html body #mobileMarketNav .mobile-market-item{position:relative;gap:3px;min-height:52px}
+  html body #mobileMarketNav .mobile-market-item > span[data-nav-icon]{width:26px;height:26px}
+  html body #mobileMarketNav .mobile-market-item > span[data-nav-icon] svg{width:24px!important;height:24px!important}
+  html body #mobileMarketNav .mobile-market-item small{font-size:11.5px}
+  html body #mobileMarketNav .mobile-nav-post-icon{display:grid;place-items:center;width:50px;height:50px;margin-top:-20px;border-radius:50%;background:var(--theme-accent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--theme-accent) 40%,transparent);border:3px solid var(--theme-surface)}
+  html[data-theme="dark"] body #mobileMarketNav .mobile-nav-post-icon{color:#0b1220}
+  html body #mobileMarketNav .mobile-nav-post small{color:var(--theme-heading);font-weight:600}
+  html body #mobileMarketNav [data-cart-count]{position:absolute;top:2px;left:calc(50% + 6px)}
+}

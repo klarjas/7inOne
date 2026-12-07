@@ -5879,7 +5879,6 @@ function k24PosterHtml(item) {
         <span class="k24-seller-logo">${item.poster?.avatar_url ? `<img src="${esc(item.poster.avatar_url)}" alt="">` : esc(Array.from(name)[0] || '7')}</span>
         <div class="k24-seller-copy"><small>អ្នកផុសប្រកាសនេះ</small><b>${esc(name)}</b></div>
       </div>
-      <div class="k24-seller-actions"><button type="button" class="k24-outline k24-wide" data-listing-chat>${ic('chat', 16)} ឆាត</button></div>
     </section>`;
 }
 function bindK24Detail(root, urls) {
@@ -5894,6 +5893,13 @@ function bindK24Detail(root, urls) {
     root.querySelectorAll('.k24-thumbs [data-k24-thumb]').forEach(b => b.classList.toggle('is-active', b === btn));
     btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }));
+  // Grey shimmer (skeleton) behind each photo until it has loaded, instead of a black box.
+  root.querySelectorAll('.k24-main img, .k24-thumbs img').forEach(img => {
+    const box = img.parentElement;
+    const done = () => box.classList.add('is-loaded');
+    if (img.complete && img.naturalWidth) done(); else { box.classList.remove('is-loaded'); img.addEventListener('load', done, { once: true }); }
+  });
+  main?.querySelector('img')?.addEventListener('load', () => main.classList.add('is-loaded'));
   main?.addEventListener('click', () => { if (urls.length) openReviewPhotoViewer(urls, Number(main.dataset.k24Photo) || 0); });
   root.querySelectorAll('[data-k24-back]').forEach(btn => btn.addEventListener('click', () => { if (history.length > 1) history.back(); else void showView('home'); }));
   root.querySelectorAll('[data-k24-home]').forEach(btn => btn.addEventListener('click', () => { closeProductSheet?.(); void showView('home'); window.scrollTo({ top: 0, behavior: 'instant' }); }));
@@ -6026,7 +6032,7 @@ function renderProductDetail(options = {}) {
           <span class="k24-seller-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '7')[0])}</span>
           <div class="k24-seller-copy"><b>${esc(v.store_name)}${v.status === 'approved' ? verifiedStoreBadge('') : ''}</b>${vendorRecord.public_shop_id ? `<small>@${esc(vendorRecord.public_shop_id)}</small>` : ''}<small>${ic('package', 13)} <span data-store-product-count="${esc(v.id || '')}">${Number(v.active_listings || 0).toLocaleString('en-US')}</span> ទំនិញ${reviewTotal ? ` · ★ ${average.toFixed(1)}` : ''}</small></div>
         </div>
-        <div class="k24-seller-actions"><button type="button" class="k24-soft" data-product-action="store">មើលហាង</button><button type="button" class="k24-outline" data-product-action="chat">${ic('chat', 16)} ឆាត</button></div>
+        <div class="k24-seller-actions"><button type="button" class="k24-soft k24-wide" data-product-action="store">មើលហាង</button></div>
       </section>`,
     barHtml: contactOnly
       ? `${k24Phone ? `<a class="k24-bar-call" href="tel:${esc(k24Phone.replace(/[^\d+]/g, ''))}">${ic('phone', 18)} ហៅ</a>` : ''}<button type="button" class="k24-bar-chat" data-product-action="chat">${ic('chat', 18)} ឆាត</button>`
@@ -11256,7 +11262,7 @@ function initNavIcons(root = document) {
       node.replaceChildren();
       return;
     }
-    node.innerHTML = ic(name, name === 'chat' ? 22 : 19);
+    node.innerHTML = ic(name, node.closest('#mobileMarketNav') ? 24 : (name === 'chat' ? 22 : 19));
   });
 }
 
@@ -12044,6 +12050,8 @@ function bindEvents() {
     if (a === 'admin') showView('admin');
     if (a === 'saved') { showView('profile'); state.profileTab = 'saved'; void renderProfileTab(); }
     if (a === 'open-chat') void openSellerChatInbox();
+    if (a === 'post-ad') $('postAdBtn')?.click();
+    if (a === 'cart' && b.closest('#mobileMarketNav')) openCart();
     if (a === 'login') openAuth();
     if (a === 'logout') void (async () => {
       await state.supabase.auth.signOut();
