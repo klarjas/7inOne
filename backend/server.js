@@ -14,6 +14,7 @@ import { registerShoppingAssistant } from './shopping-assistant.js';
 import { registerMyPostsRoutes } from './my-posts.js';
 import { registerOrderBotRoutes } from './order-bot.js';
 import { registerAccountHomeRoutes } from './account-home.js';
+import { registerModerationRoutes, postingBlocked } from './moderation.js';
 import { randomUUID, randomBytes, randomInt, createHash, createHmac, timingSafeEqual, createCipheriv, createDecipheriv } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -2067,7 +2068,10 @@ const listingArray = value => { if (Array.isArray(value)) return value; if (type
 registerMyPostsRoutes(app, { supabase, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError });
 const orderBot = registerOrderBotRoutes(app, { supabase, authenticate });
 registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS });
+registerModerationRoutes(app, { supabase, authenticate, requireAdmin, mediaProxyUrl, deleteTelegramMessage, notifyUser: orderBot.notifyUser });
+const POSTING_BLOCKED_MESSAGE = 'គណនីរបស់អ្នកត្រូវបានបិទមិនឲ្យផុស ព្រោះបំពានច្បាប់ការផុស។ សូមទាក់ទង Admin។';
 app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{name:'image',maxCount:1}]), async (req, res) => {
+  if (await postingBlocked(supabase, req.user.id)) return fail(res, 403, POSTING_BLOCKED_MESSAGE);
   if (!db(res)) return;
   const body=req.body||{};
   const title=listingText(body.title,160);
@@ -2111,6 +2115,7 @@ app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{
   }
 });
 app.post('/api/real-estate', authenticate, upload.fields([{name:'images',maxCount:10},{name:'image',maxCount:1}]), async (req, res) => {
+  if (await postingBlocked(supabase, req.user.id)) return fail(res, 403, POSTING_BLOCKED_MESSAGE);
   if(!db(res))return;
   const body=req.body||{};
   const title=listingText(body.title,160);
@@ -3494,6 +3499,7 @@ app.get('/api/vendor/products', authenticate, async (req, res) => {
   res.json({ data: (data || []).map(publicProduct), vendor: publicVendor(vendor) });
 });
 app.post('/api/products', authenticate, async (req, res) => {
+  if (await postingBlocked(supabase, req.user.id)) return fail(res, 403, POSTING_BLOCKED_MESSAGE);
   const title = clean(req.body.title, 160);
   const description = clean(req.body.description, 5000);
   const category = clean(req.body.category || 'General', 80);
