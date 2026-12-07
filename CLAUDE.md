@@ -33,6 +33,21 @@
   `html[data-theme="dark"]`. Use the `--theme-*` CSS variables, never hard-coded colours.
 - Product cards everywhere use the standard home card (`productCard`).
 
+## Feedback on every action (every new feature)
+- Every action must **react** so the site feels alive: saving, editing, uploading, deleting,
+  adding to cart, following, switching tabs. Never let a tap do nothing visible.
+- Use the shared helpers in `app.js` (do not invent new ones):
+  - Spinner → ✓ / shake: automatic for any `api()` / `apiUploadWithProgress()` call that is not GET,
+    on the button that was just pressed (`uxBusy` / `uxDone`). Pass `{ silent: true }` only for
+    background calls (polling, autosave).
+  - `uxFlash(el or selector)`: soft highlight on the row/card that just changed, after re-render.
+  - `await uxRemove(row)`: fade a row out before removing it (delete, unfollow…).
+  - `uxIn(el)`: new tab/panel content eases in.
+  - Photo upload: add `ux-uploading` to the photo while it uploads (dim + spinner), show the
+    new photo in place right away.
+  - Cart badge pops by itself when the count grows.
+- Keep it light: short animations, colour/tint only, respect `prefers-reduced-motion`.
+
 ## Phone and PC (every change)
 - Every change must be built for **phones too**, not only PC. On phones it should look and feel
   like a real mobile app (e.g. swipe rows with scroll-snap, bottom bars, large touch targets,
