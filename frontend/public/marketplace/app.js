@@ -3201,7 +3201,7 @@ function productCard(p, index) {
   const description = productCardShortCaption(p) || cardSpecs.map(([label, value]) => `${label}: ${value}`).join('\n');
   const cardPrice = p.display_price ?? p.price;
 
-  const location = p.location || 'ភ្នំពេញ';
+  const location = normalizeKhLocation(p.location, normalizeKhLocation(p.vendors?.store_location));
   const specLine = cardSpecs.slice(0, 3).map(([, value]) => String(value).trim()).filter(Boolean).join(' · ');
   return `
   <article class="cd" style="animation-delay:${Math.min(index, 12) * 30}ms">
@@ -3216,7 +3216,7 @@ function productCard(p, index) {
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
       ${specLine ? `<p class="cd-spec-line">${esc(specLine)}</p>` : ''}
       <div class="cd-price-save-row"><p class="pr"><span>${money(cardPrice)}</span>${discountPercent(p.original_price, cardPrice) ? `<s>${money(p.original_price)}</s><em class="pr-off">-${discountPercent(p.original_price, cardPrice)}%</em>` : ''}</p>${saveHeartButton('product', p.id)}</div>
-      ${description ? `<p class="cd-description">${description.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 3).map(line => `<span class="cd-caption-line">${esc(line)}</span>`).join('')}</p>` : ''}
+      ${description ? `<p class="cd-description">${description.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 1).map(line => `<span class="cd-caption-line">${esc(line)}</span>`).join('')}</p>` : ''}
       <div class="sh">
         <span class="sp" role="img" aria-label="រូបសញ្ញាហាង">
           <span class="sp-fallback">${ic('user', 15)}</span>
@@ -3262,7 +3262,7 @@ function marketplaceCard(item, index) {
         <span class="listing-poster-name">${esc(item.poster?.display_name || 'អ្នកប្រើប្រាស់')}</span>
         <span class="listing-poster-kind">${esc(item.listing_subtitle || labels[item.listing_type] || '7inOne')}</span>
       </div>
-      <p class="mt"><span class="cd-time-meta">${timeAgoKm(item.created_at)}</span><span class="cd-location-meta">${ic('pin', 11)}<span>${esc(item.location || 'កម្ពុជា')}</span></span></p>
+      <p class="mt"><span class="cd-time-meta">${timeAgoKm(item.created_at)}</span><span class="cd-location-meta">${ic('pin', 11)}<span>${esc(normalizeKhLocation(item.location))}</span></span></p>
     </div>
   </article>`;
 }
@@ -4816,9 +4816,11 @@ async function openMarketplaceListing(type, id, options = {}) {
   const similarKey = type === 'job' ? 'recentJobs' : 'recentProperties';
   if (!(state[similarKey] || []).length) state[similarKey] = state.products.filter(row => row.listing_type === type);
   const similarCountAtFirstRender = (state[similarKey] || []).length;
+  // Until the list arrives, the «similar» section shows placeholders (like products) instead of nothing.
+  state.similarLoadingType = type;
   if (cachedItem) showListing({ ...cachedItem, listing_type: type });
   try {
-    const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type));
+    const result = await api('/api/marketplace/listings?limit=100&type=' + encodeURIComponent(type)).finally(() => { if (state.similarLoadingType === type) state.similarLoadingType = null; });
     if (!isCurrent()) return Boolean(cachedItem);
     if (type === 'job') state.recentJobs = result.data || [];
     if (type === 'real_estate') state.recentProperties = result.data || [];
@@ -4826,7 +4828,7 @@ async function openMarketplaceListing(type, id, options = {}) {
     if (!freshItem && !cachedItem) throw new Error('មិនមានព័ត៌មានប្រកាសនេះទេ។');
     const merged = { ...(cachedItem || {}), ...(freshItem || {}), listing_type: type };
     if (!isCurrent()) return Boolean(cachedItem);
-    if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct) || (result.data || []).length !== similarCountAtFirstRender) showListing(merged);
+    if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct) || (result.data || []).length !== similarCountAtFirstRender || !similarCountAtFirstRender) showListing(merged);
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
@@ -4976,7 +4978,15 @@ function extractGoogleMapEmbedUrl(rawUrl, fallbackLocation = '') {
 }
 // Locations are saved as "province · district · commune · village" (sometimes with an address first).
 // Show each level with its name; Phnom Penh levels are known (ខណ្ឌ / សង្កាត់), elsewhere use combined labels.
+// We only work inside Cambodia, so "Cambodia" / "កម្ពុជា" alone is not a location: show the
+// capital instead (and drop the country word when it is part of a longer address).
+const COUNTRY_ONLY_RE = /^(?:cambodia|kingdom of cambodia|ប្រទេសកម្ពុជា|កម្ពុជា|ព្រះរាជាណាចក្រកម្ពុជា)$/i;
+function normalizeKhLocation(location, fallback = 'ភ្នំពេញ') {
+  const parts = String(location || '').split(/\s*·\s*/).map(part => part.trim()).filter(part => part && !COUNTRY_ONLY_RE.test(part));
+  return parts.length ? parts.join(' · ') : fallback;
+}
 function parseCambodiaLocation(location) {
+  location = normalizeKhLocation(location, '');
   const parts = String(location || '').split(/\s*·\s*/).map(p => p.trim()).filter(Boolean);
   if (parts.length < 2) return { address: '', province: parts[0] || '', district: '', commune: '', village: '', levels: 0 };
   const tail = parts.slice(-4);
@@ -5008,8 +5018,8 @@ function shortLocation(location) {
 }
 // Cards: province only ("រាជធានីភ្នំពេញ", "ខេត្តកណ្ដាល"); full location stays on the detail page.
 function cardLocation(location) {
-  const loc = parseCambodiaLocation(location);
-  return loc.province ? provinceLabel(loc.province) : String(location || '');
+  const loc = parseCambodiaLocation(normalizeKhLocation(location));
+  return loc.province ? provinceLabel(loc.province) : normalizeKhLocation(location);
 }
 // Labelled rows for detail pages.
 function locationLinesHtml(location, address = '') {
@@ -5022,7 +5032,7 @@ function locationLinesHtml(location, address = '') {
     ['ភូមិ', loc.village],
     ['អាសយដ្ឋាន', [loc.address, address].filter(Boolean).join(', ')]
   ].filter(([, value]) => value);
-  if (!rows.length) return '<p>' + esc(location || 'កម្ពុជា') + '</p>';
+  if (!rows.length) return '<p>' + esc(normalizeKhLocation(location)) + '</p>';
   return '<dl class="location-lines">' + rows.map(([label, value]) => '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>').join('') + '</dl>';
 }
 
@@ -5030,9 +5040,9 @@ function renderDetailMapSection(item) {
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const rawUrl = specs.google_map_url || item.google_map_url || '';
   const location = [item.location, item.address].filter(Boolean).join(' · ');
-  if (!rawUrl) return location ? `<div class="detail-location"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}</div>` : '';
+  if (!rawUrl) return location ? `<div class="detail-location"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}</div>` : '';
   const embedUrl = extractGoogleMapEmbedUrl(rawUrl, location || 'Cambodia');
-  return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}<div class="detail-map-frame">${embedUrl ? `<iframe src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}<button type="button" class="detail-map-open" data-detail-action="map" data-map-url="${esc(rawUrl)}">បង្ហាញទីតាំងនៅលើផែនទី</button></div></section>`;
+  return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}<div class="detail-map-frame">${embedUrl ? `<iframe src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}<button type="button" class="detail-map-open" data-detail-action="map" data-map-url="${esc(rawUrl)}">បង្ហាញទីតាំងនៅលើផែនទី</button></div></section>`;
 }
 // Product-page safety tips: Admin can change them (Admin › ការណែនាំសុវត្ថិភាពអ្នកទិញ); these are the defaults.
 const DEFAULT_BUYER_SAFETY_TIPS = [
@@ -5055,7 +5065,7 @@ function renderProductDetailLocation(item, { productSafety = false } = {}) {
     <div class="detail-location-main">
       <div class="detail-location-copy">
         <div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>
-        ${locationLinesHtml(item.location || 'កម្ពុជា', item.address)}
+        ${locationLinesHtml(normalizeKhLocation(item.location), item.address)}
       </div>
       <div class="detail-map-frame">
         ${embedUrl ? `<iframe src="${esc(embedUrl)}" title="ផែនទីទីតាំងផលិតផល" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}
@@ -5190,7 +5200,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
               <div class="product-top-meta">
                 <span class="product-category-badge">${esc(typeLabel)}</span>
                 ${item.created_at ? `<span class="product-meta-item">${ic('clock', 14)} ${timeAgoKm(item.created_at)}</span>` : ''}
-                <span class="product-meta-item">${ic('pin', 14)} ${esc(cardLocation(item.location) || 'កម្ពុជា')}</span>
+                <span class="product-meta-item">${ic('pin', 14)} ${esc(cardLocation(item.location) || 'ភ្នំពេញ')}</span>
               </div>
             </div>
             <div class="product-price-stock-row"><strong class="product-facts-price">${esc(price)}</strong></div>
@@ -5217,7 +5227,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
           </article>
         </div>
       </section>
-      ${similar.length ? `<section class="product-related-section"><h2>អចលនទ្រព្យស្រដៀងគ្នា</h2><div class="product-related-grid">${similar.map(marketplaceCard).join('')}</div></section>` : ''}
+      ${!similar.length && state.similarLoadingType === 'real_estate' ? similarSkeletonHtml('real_estate') : similar.length ? `<section class="product-related-section"><h2>អចលនទ្រព្យស្រដៀងគ្នា</h2><div class="product-related-grid">${similar.map(marketplaceCard).join('')}</div></section>` : ''}
       <div class="product-mobile-actions listing-mobile-actions" aria-label="សកម្មភាពប្រកាស">
         <button type="button" class="listing-mobile-chat" data-listing-chat>${ic('chat',16)}<span>ឆាត</span></button>
         <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="listing-mobile-save ')}>${ic('heart',16)}<span>${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}</span></button>
@@ -5250,6 +5260,12 @@ function jobDescriptionParts(text) {
 }
 const JOB_FACT_ICONS = { 'ប្រភេទការងារ': 'briefcase', 'ប្រភេទរង': 'layers', 'ចំនួនបុគ្គលិក': 'users', 'បទពិសោធន៍': 'star', 'ការអប់រំ': 'file', 'ម៉ោងធ្វើការ': 'clock', 'ប្រភេទប្រាក់ខែ': 'wallet' };
 // One chat button and one save button (in the header card); the poster card and bottom row do not repeat them.
+// Placeholder for a «similar» section while its list is still loading.
+function similarSkeletonHtml(kind) {
+  const bar = cls => `<div class="skeleton ${cls}"></div>`;
+  if (kind === 'job') return `<section class="job-card job-similar is-loading" aria-busy="true"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${Array.from({ length: 3 }, () => `<div class="job-card-b has-thumb sk-job-row">${bar('sk-job-thumb')}<span class="jcb-body">${bar('sk-line')}${bar('sk-line short')}${bar('sk-line shorter')}</span></div>`).join('')}</div></section>`;
+  return `<section class="product-related-section is-loading" aria-busy="true"><h2>អចលនទ្រព្យស្រដៀងគ្នា</h2><div class="product-related-grid">${Array.from({ length: 5 }, () => `<div class="sk-related-card">${bar('sk-related-image')}${bar('sk-line')}${bar('sk-line short')}</div>`).join('')}</div></section>`;
+}
 function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) {
   const company = item.company_name || item.poster?.display_name || 'អ្នកប្រើប្រាស់';
   const logo = item.company_logo_url || item.poster?.avatar_url || '';
@@ -5276,7 +5292,7 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const galleryHtml = gallery.length ? `<section class="job-card job-album"><h2>${ic('image', 17)} រូបភាព <small>${gallery.length}</small></h2><button type="button" class="job-album-main" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" loading="lazy"></button>${albumThumbs.length ? `<div class="job-album-thumbs">${albumThumbs.map((url, k) => `<button type="button" data-job-photo="${k + 1}" aria-label="រូបភាព ${k + 2}"><img src="${esc(url)}" alt="" loading="lazy">${k === albumThumbs.length - 1 && albumMore > 0 ? `<span>+${albumMore}</span>` : ''}</button>`).join('')}</div>` : ''}</section>` : '';
   const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
   const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 12);
-  const similarHtml = similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
+  const similarHtml = !similar.length && state.similarLoadingType === 'job' ? similarSkeletonHtml('job') : similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
@@ -5378,7 +5394,7 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
           <ul class="product-facts-list">
             <li><span>ចំណងជើង</span><h1 class="product-detail-title">${esc(item.title || label)}</h1></li>
             <li><span>${isJob ? 'ប្រាក់ខែ' : 'តម្លៃ'}</span><strong class="product-facts-price">${esc(price)}</strong></li>
-            <li><span>ទីតាំង</span><strong>${ic('pin',14)} ${esc(item.location || 'កម្ពុជា')}</strong></li>
+            <li><span>ទីតាំង</span><strong>${ic('pin',14)} ${esc(normalizeKhLocation(item.location))}</strong></li>
           </ul>
           <section class="listing-poster-detail">
             <div class="listing-poster-detail-avatar">${item.poster?.avatar_url ? `<img src="${esc(item.poster.avatar_url)}" alt="">` : esc(Array.from(item.poster?.display_name || '7')[0])}</div>
@@ -6445,7 +6461,7 @@ function renderStorefront() {
         </div></div>
         <div class="storefront-identity">
           <div class="storefront-title-line"><h1>${esc(data.store_name || 'ហាងអ្នកលក់')}</h1>${data.verified ? verifiedStoreBadge(data.id, true) : ''}<button type="button" class="storefront-chat-button" data-store-chat aria-label="ឆាតជាមួយហាង" title="ឆាតជាមួយហាង">${ic('chat', 15)}<span>ឆាត</span></button></div>
-          <p class="storefront-meta"><span>${esc(data.store_location || 'កម្ពុជា')}</span>
+          <p class="storefront-meta"><span>${esc(normalizeKhLocation(data.store_location))}</span>
             <span>${Number(state.currentStoreTotal || 0).toLocaleString('km-KH')} មុខទំនិញ</span>
             <span>${rating ? '★ ' + esc(ratingLabel) : 'មិនទាន់មានពិន្ទុ'} (${reviewCount} ពិនិត្យ)</span>
           </p>
@@ -8701,7 +8717,7 @@ async function renderProductForm(product = null) {
     $('productPrice').value = product.price;
     if ($('productOriginalPrice')) $('productOriginalPrice').value = product.original_price ?? '';
     $('productCategory').value = product.category;
-    $('productLocation').value = product.location || 'ភ្នំពេញ';
+    $('productLocation').value = normalizeKhLocation(product.location);
     $('productCondition').value = product.condition || 'ប្រើរួចស្អាត';
     if ($('productStock')) $('productStock').value = isInStock(product.stock) ? '1' : '0';
     if ($('productStockQuantity')) $('productStockQuantity').value = stockQuantityOf(product) ?? '';
@@ -10840,7 +10856,7 @@ async function loadHomeProperties() {
       const summary = String(item.short_description || item.description || item.summary || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
       const details = [item.bedrooms ? item.bedrooms + ' បន្ទប់គេង' : '', item.bathrooms ? item.bathrooms + ' បន្ទប់ទឹក' : ''].filter(Boolean).join(' · ');
       const brief = (summary || details || cardLocation(item.location) || 'ព័ត៌មានលម្អិតអចលនទ្រព្យ').slice(0, 82);
-      return '<button type="button" class="home-store-row home-prop-row" data-home-property="' + esc(item.id) + '"><span class="home-prop-img">' + img + '</span><span class="home-store-text"><b>' + esc(item.title || 'អចលនទ្រព្យ') + '</b><span class="home-prop-summary">' + esc(brief) + '</span><span class="home-prop-price">' + esc(price) + '</span><small>' + ic('pin', 11) + ' ' + esc(cardLocation(item.location) || 'កម្ពុជា') + (details ? ' · ' + esc(details) : '') + '</small></span></button>';
+      return '<button type="button" class="home-store-row home-prop-row" data-home-property="' + esc(item.id) + '"><span class="home-prop-img">' + img + '</span><span class="home-store-text"><b>' + esc(item.title || 'អចលនទ្រព្យ') + '</b><span class="home-prop-summary">' + esc(brief) + '</span><span class="home-prop-price">' + esc(price) + '</span><small>' + ic('pin', 11) + ' ' + esc(cardLocation(item.location) || 'ភ្នំពេញ') + (details ? ' · ' + esc(details) : '') + '</small></span></button>';
     }).join('') : '<div class="home-jobs-empty">' + ic('home', 22) + '<span>មិនទាន់មានអចលនទ្រព្យទេ</span></div>';
   } catch (error) {
     if (requestId !== homePropertiesRequestId) return;
@@ -10973,7 +10989,7 @@ function renderJobs() {
       <span class="jobs-result-content">
         <span class="jobs-result-poster"><span class="listing-poster-avatar">${job.poster?.avatar_url ? `<img src="${esc(job.poster.avatar_url)}" alt="">` : esc(Array.from(job.poster?.display_name || '7')[0])}</span><b>${esc(job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់')}</b><time>${timeAgoKm(job.created_at)}</time></span>
         <b>${esc(job.title || 'ការងារ')}</b>
-        <small>${esc(job.company_name || 'និយោជក')} · ${esc(job.location || 'កម្ពុជា')}</small>
+        <small>${esc(job.company_name || 'និយោជក')} · ${esc(normalizeKhLocation(job.location))}</small>
         <strong>${esc(salary)}${({hourly:' / ម៉ោង',daily:' / ថ្ងៃ',monthly:' / ខែ'}[job.salary_period] || '')}</strong>
       </span>
       <span class="jobs-result-arrow" aria-hidden="true">›</span>
@@ -12577,7 +12593,7 @@ function bindEvents() {
   });
   $('adminSupplierCreateForm')?.addEventListener('submit',async event=>{
     event.preventDefault();const form=event.currentTarget,data=Object.fromEntries(new FormData(form).entries());
-    try{const created=await api('/api/products',{method:'POST',body:JSON.stringify({title:data.title,category:data.category,description:data.description||'',price:Math.round((Number(data.supplier_price||0)+5)*100)/100,stock:Number(data.stock||0),stock_quantity:stockQuantityPayload(data.stock_quantity),location:'Cambodia',condition:'ថ្មី'})});const id=created.data?.id;if(!id)throw new Error('មិនទទួលបានលេខសម្គាល់ទំនិញ');
+    try{const created=await api('/api/products',{method:'POST',body:JSON.stringify({title:data.title,category:data.category,description:data.description||'',price:Math.round((Number(data.supplier_price||0)+5)*100)/100,stock:Number(data.stock||0),stock_quantity:stockQuantityPayload(data.stock_quantity),location:'ភ្នំពេញ',condition:'ថ្មី'})});const id=created.data?.id;if(!id)throw new Error('មិនទទួលបានលេខសម្គាល់ទំនិញ');
       await api('/api/admin/supplier-products/'+encodeURIComponent(id)+'/source',{method:'PUT',body:JSON.stringify({supplier_name:data.supplier_name||'',supplier_url:data.supplier_url||'',supplier_price:Number(data.supplier_price||0),supplier_product_code:data.supplier_product_code||''})});
       form.reset();toast('បានបង្កើតផលិតផលអ្នកផ្គត់ផ្គង់ជោគជ័យ។');await renderAdminSupplierProducts();
     }catch(error){toast(error.message||'មិនអាចបង្កើតផលិតផលបានទេ។','error');}

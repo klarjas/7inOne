@@ -13274,3 +13274,89 @@ html body #view-product .product-crumbs-current{min-width:0;overflow:hidden;colo
   html body .view.is-product-slide-under{display:block!important;position:absolute;top:var(--product-transition-scroll-offset,0px);left:0;width:100%;z-index:1;pointer-events:none;animation:none!important;filter:brightness(.7)}
   html body #view-product.view.is-product-slide-enter{position:relative;z-index:2;background:var(--theme-page);box-shadow:-8px 0 24px rgba(0,0,0,.25)}
 }
+
+/* Summary text on every card is ONE line (ends with …), never two. */
+html body :is(.cd .cd-description,.cd .cd-caption-line,.home-hl-summary,.home-prop-summary,.job-card-b .jcb-sum,.home-hl-name,.cd .cd-spec-line){display:block!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;-webkit-box-orient:unset!important;max-height:none!important;min-height:0!important}
+html body .cd .cd-description > .cd-caption-line ~ .cd-caption-line{display:none!important}
+
+/* Shop logos and account pictures: always a true circle (never an oval), picture fills it. */
+html body :is(.product-seller-logo,.home-hl-store-img,.home-store-logo,.listing-poster-avatar,.listing-poster-detail-avatar,.seller-chat-message-avatar,.seller-chat-header-avatar,.rv-avatar,.nav-avatar,.storefront-avatar,.k24-seller-logo,.acc-avatar,.account-avatar,.cd .sp,.jcb-av,.job-avatar){flex:0 0 auto!important;aspect-ratio:1/1!important;border-radius:50%!important;overflow:hidden!important}
+html body .product-seller-logo{width:48px!important;height:48px!important;min-width:48px!important}
+html body #view-profile .acc-avatar,html body #view-profile .acc-avatar.is-shop-logo{border-radius:50%!important}
+html body :is(.product-seller-logo,.home-hl-store-img,.home-store-logo,.listing-poster-avatar,.listing-poster-detail-avatar,.seller-chat-message-avatar,.seller-chat-header-avatar,.rv-avatar,.nav-avatar,.storefront-avatar,.k24-seller-logo,.acc-avatar,.account-avatar,.cd .sp,.jcb-av,.job-avatar) > img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+
+/* Category icons like iPhone app icons: every tile the same rounded square, the picture fills it. */
+html body #view-home .home-categories-grid .home-category-image{display:grid!important;place-items:center;flex:0 0 auto!important;aspect-ratio:1/1!important;overflow:hidden!important;border-radius:23%!important;border:1px solid var(--theme-border)!important;background:var(--theme-accent-soft)!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
+html body #view-home .home-categories-grid .home-category-wrap.has-image .home-category-image{background:#fff!important}
+html body #view-home .home-categories-grid .home-category-image img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:0!important}
+@media (min-width:1024px){html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:48px!important;height:48px!important;flex-basis:48px!important}}
+@media (max-width:640px){html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:60px!important;height:60px!important}}
+
+/* ===== Home top (PC): no empty bands. Square photos (same as a post) for deals and property;
+   6 compact jobs on the right; the category strip takes whatever height is left. ===== */
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid.home-hero-grid{align-items:stretch;row-gap:8px}
+  html body #view-home .home-hero-grid > .home-jobs-panel{display:flex;flex-direction:column;align-self:start;padding-bottom:12px!important}
+  html body #view-home #homeJobsList.job-cards.job-cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;align-content:start!important;gap:8px!important}
+  html body #view-home #homeJobsList.job-cards > :nth-child(n+5){display:flex!important}
+  html body #view-home #homeJobsList.job-cards > :nth-child(n+7){display:none!important}
+  html body #view-home #homeJobsList .job-card-b.has-thumb{gap:10px!important;padding:10px!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-thumb{width:64px!important;height:64px!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-t2{font-size:14px!important;-webkit-line-clamp:1!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-sal2{margin-top:1px!important;font-size:15px!important}
+  html body #view-home .home-hero-grid > .home-categories-card{align-self:stretch;justify-content:center}
+  html body #view-home .home-hero-grid > .home-highlights{align-self:start}
+  html body #view-home .home-hl-block{padding-bottom:12px!important}
+  html body #view-home #homeDeals .home-hl-img,
+  html body #view-home .home-hl-property .home-property-list .home-prop-img{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1!important;overflow:hidden;border-radius:10px}
+  html body #view-home #homeDeals .home-hl-img img,
+  html body #view-home .home-hl-property .home-prop-img img{width:100%!important;height:100%!important;object-fit:cover!important}
+}
+@media (min-width:1024px){
+  html body #view-home #homeJobsList .job-card-b .jcb-sub{display:none!important}
+  html body #view-home #homeJobsList .job-card-b .jcb-body{gap:2px!important}
+}
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid.home-hero-grid{grid-template-rows:auto min-content 1fr!important}
+  html body #view-home .home-hero-grid > .home-jobs-panel{align-self:stretch}
+  html body #view-home .home-hero-grid > .home-highlights{align-self:stretch}
+}
+/* Phone / tablet too: deals and property photos are squares like a post. */
+@media (max-width:1023px){
+  html body #view-home #homeDeals .home-hl-img,
+  html body #view-home .home-hl-property .home-property-list .home-prop-img{display:block;width:100%!important;height:auto!important;aspect-ratio:1/1!important;overflow:hidden;border-radius:10px}
+  html body #view-home #homeDeals .home-hl-img img,
+  html body #view-home .home-hl-property .home-prop-img img{width:100%!important;height:100%!important;object-fit:cover!important}
+  html body #view-home .home-hl-property .home-property-list > *{flex:0 0 38%!important}
+}
+/* One-line summaries must not widen their tile (nowrap text inside flex/grid items). */
+html body #view-home :is(.home-property-list > *,#homeDeals > *,.home-store-text,.home-hl-item){min-width:0!important;max-width:100%}
+html body #view-home .home-hl-property .home-property-list > *{overflow:hidden}
+/* «Similar» placeholders on job / property pages */
+html body #view-product .is-loading .skeleton.sk-line{height:11px;border-radius:6px;width:80%}
+html body #view-product .is-loading .skeleton.sk-line.short{width:55%}
+html body #view-product .is-loading .skeleton.sk-line.shorter{width:35%}
+html body #view-product .is-loading .sk-job-row{pointer-events:none}
+html body #view-product .is-loading .skeleton.sk-job-thumb{flex:0 0 auto;width:72px;height:72px;border-radius:12px}
+html body #view-product .is-loading .sk-job-row .jcb-body{gap:8px!important;padding-top:6px}
+html body #view-product .is-loading .sk-related-card{display:grid;gap:8px}
+html body #view-product .is-loading .skeleton.sk-related-image{width:100%;aspect-ratio:1/1;border-radius:12px}
+/* PC: the category block is a 4 × 2 grid that fills its box (bigger icons, all 8 visible, no scrolling). */
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid > .home-categories-card{display:flex!important;flex-direction:column;padding:10px 8px!important}
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{display:grid!important;flex:1;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr));align-content:stretch;gap:6px 4px!important;padding:0!important;overflow:visible!important;cursor:default}
+  html body #view-home .home-hero-grid .home-categories-grid > *{flex:none!important;min-width:0!important;width:auto!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-wrap{display:flex;min-width:0}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{display:flex!important;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:6px!important;min-width:0;padding:4px 2px!important;border-radius:12px}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell:hover{background:var(--theme-accent-soft)!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:clamp(40px,3.6vw,56px)!important;height:clamp(40px,3.6vw,56px)!important;flex:0 0 auto!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image svg{width:46%;height:46%}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-name{display:block!important;max-width:100%;overflow:hidden;font-size:12px!important;line-height:1.35!important;white-space:nowrap!important;text-overflow:ellipsis;text-align:center;-webkit-line-clamp:unset!important;min-height:0!important;max-height:none!important}
+}
+@media (min-width:1024px){html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{min-height:0!important;height:auto!important}}
+@media (min-width:1024px){
+  html body #view-home .home-hero-grid > .home-categories-card{padding:8px!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:42px!important;height:42px!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{gap:5px!important;padding:2px!important}
+  html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{gap:4px!important}
+}
