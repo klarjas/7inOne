@@ -1344,6 +1344,13 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ដាក់ពាក្យឥឡូវនេះ": { en: "Apply now", 'zh-CN': "立即申请" },
+  "ឧ. រូបសញ្ញាក្រុមហ៊ុន ឬ ប័ណ្ណប្រកាសជ្រើសរើស": { en: "E.g. company logo or hiring poster", 'zh-CN': "例如：公司标志或招聘海报" },
+  "រូបភាព ១ (មិនបាច់ដាក់ក៏បាន · JPG/PNG/WEBP · 20MB)": { en: "Photo (optional · JPG/PNG/WEBP · 20MB)", 'zh-CN': "图片（可选 · JPG/PNG/WEBP · 20MB）" },
+  "ជ្រើសរើសរូបភាព": { en: "Choose a photo", 'zh-CN': "选择图片" },
+  "+ ដាក់រូប": { en: "+ Add photo", 'zh-CN': "+ 添加图片" },
+  "មិនទាន់មានរូប": { en: "No photo yet", 'zh-CN': "尚无图片" },
+  "បានជ្រើសរើស ១ រូប": { en: "1 photo selected", 'zh-CN': "已选择 1 张图片" },
   "ហាងរបស់អ្នកមិនទាន់មានផលិតផលទេ។": { en: "Your shop has no products yet.", 'zh-CN': "你的店铺还没有商品。" },
   "ដាក់លក់ផលិតផល": { en: "Sell a product", 'zh-CN': "发布商品" },
   "អំពីហាង": { en: "About the shop", 'zh-CN': "关于店铺" },
@@ -4013,7 +4020,17 @@ function jobCardHtml(job, dataAttr = '') {
     ? '<span class="jcb-views" title="អ្នកចូលមើល">' + ic('eye', 12) + '<span>' + Number(job.view_count || 0).toLocaleString('en-US') + ' views</span></span>'
     : '';
   const meta = [posted ? '<span class="jcb-posted">' + esc(posted) + '</span>' : '', views].filter(Boolean).join('<span class="jcb-meta-dot">·</span>');
-  return '<button type="button" class="job-card-b" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
+  const photo = job.image_url || (Array.isArray(job.image_urls) ? job.image_urls[0] : '') || '';
+  const tag = JOB_EMPLOYMENT_LABELS[job.employment_type] || '';
+  const thumb = '<span class="jcb-thumb' + (photo ? '' : ' is-letter') + '">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async">' : '<b>' + esc(Array.from(job.company_name || posterName)[0] || '7') + '</b>') + '</span>';
+  return '<button type="button" class="job-card-b has-thumb" ' + (dataAttr || 'data-action="view-listing" data-id="' + esc(job.id) + '" data-type="job"') + '>'
+    + thumb + '<span class="jcb-body">'
+    + '<b class="jcb-title jcb-t2" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
+    + '<span class="jcb-line">' + ic('clock', 12) + '<span>' + esc([posted, place].filter(Boolean).join(' · ')) + '</span></span>'
+    + '<span class="jcb-line jcb-sub" data-user-content>' + esc([job.company_name || posterName, tag].filter(Boolean).join(' · ')) + '</span>'
+    + '<span class="jcb-sal jcb-sal2">' + esc(jobSalaryLabel(job)) + '</span>'
+    + '</span>'
+    + '<span class="jcb-classic">'
     + '<span class="jcb-head"><span class="jcb-av">' + avatar + '</span>'
     + '<span class="jcb-title-wrap"><b class="jcb-title" data-user-content>' + esc(job.title || 'ការងារ') + '</b>'
     + '<span class="jcb-byline"><span class="jcb-name" data-user-content>' + esc(posterName) + '</span>'
@@ -4023,7 +4040,7 @@ function jobCardHtml(job, dataAttr = '') {
     + '<span class="jcb-foot"><span class="jcb-sal">' + esc(jobSalaryLabel(job)) + '</span>'
     + (Number(job.vacancies) > 0 ? '<span class="jcb-fact" title="ចំនួនបុគ្គលិក"><span>រើស ' + Number(job.vacancies) + ' នាក់</span></span>' : '')
     + (place ? '<span class="jcb-place">' + ic('pin', 12) + '<span>' + esc(place) + '</span></span>' : '') + '</span>'
-    + '</button>';
+    + '</span></button>';
 }
 function jobPosterAvatarHtml(job, cls = 'job-avatar') {
   const name = job.poster?.display_name || job.company_name || 'អ្នកប្រើប្រាស់';
@@ -5158,7 +5175,7 @@ function renderPropertyDetailMarkup(item, { price, facts, imageHtml }) {
               <div class="product-full-description product-narrative-description">${jobDescriptionHtml(item.description || item.short_description)}</div>
             </section>
             ${renderProductDetailLocation(item)}
-            <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
+          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
           </article>
         </div>
       </section>
@@ -5225,6 +5242,15 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   return `
     <div class="product-detail-page job-detail-page">
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
+      <section class="job-m-hero${gallery.length ? ' has-photo' : ''}">
+        ${gallery.length ? `<button type="button" class="job-m-photo" data-job-photo="0" aria-label="រូបភាព 1"><img src="${esc(gallery[0])}" alt="" decoding="async"></button>` : ''}
+        <div class="job-m-copy">
+          <h1>${esc(item.title || 'ការងារ')}</h1>
+          <p class="job-m-meta">${esc([cardLocation(item.location) || item.location, item.created_at ? timeAgoKm(item.created_at) : ''].filter(Boolean).join(' · '))}</p>
+          <p class="job-m-company">${esc([company, JOB_EMPLOYMENT_LABELS[item.employment_type] || ''].filter(Boolean).join(' · '))}</p>
+          <b class="job-m-salary">${esc(price)}</b>
+        </div>
+      </section>
       <div class="job-body job-layout-a">
         <div class="job-main">
           <section class="job-card job-main-card">
@@ -5256,6 +5282,11 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
             ${jobContactListHtml(item, embedUrl ? mapUrl : '')}
           </section>
           ${galleryHtml}
+            <div class="job-m-bar" aria-label="សកម្មភាពការងារ">
+            <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-m-save ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 20)}</button>
+            <button type="button" class="job-m-chat" data-listing-chat aria-label="ឆាត">${ic('chat', 20)}</button>
+            <button type="button" class="job-m-apply" data-listing-chat>ដាក់ពាក្យឥឡូវនេះ</button>
+          </div>
           <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button></div>
         </div></aside>
       </div>
@@ -7085,6 +7116,7 @@ function renderProductImageAlbum() {
 }
 
 const listingImageAlbums = new WeakMap();
+function listingAlbumMax(root) { return Math.max(1, Number(root?.dataset.listingImageMax) || 10); }
 function listingAlbumRoot(kind) { return document.querySelector('[data-listing-image-album="'+kind+'"]'); }
 function revokeListingAlbum(kind) {
   const root=listingAlbumRoot(kind); const items=root?listingImageAlbums.get(root)||[]:[];
@@ -7097,10 +7129,15 @@ function renderListingAlbum(root) {
   const count=root.querySelector('[data-listing-image-count]');
   const grid=root.querySelector('[data-listing-image-grid]');
   const input=root.querySelector('[data-listing-image-input]');
-  if(count)count.textContent=items.length+' / ១០ រូបបានជ្រើសរើស';
-  if(grid)grid.innerHTML=items.length?items.map((item,index)=>'<div class="product-album-item '+(index===0?'is-main':'')+'"><img src="'+esc(item.previewUrl)+'" alt="រូបភាព '+(index+1)+'">'+(index===0?'<span class="product-album-main-badge">រូបមេ</span>':'<button type="button" class="product-album-set-main" data-listing-image-main="'+index+'">កំណត់ជារូបមេ</button>')+'<span class="product-album-index">'+(index+1)+'</span><button type="button" class="product-album-remove" data-listing-image-remove="'+index+'" aria-label="លុបរូបភាព">'+ic('x',14)+'</button></div>').join(''):'<div class="product-album-empty"><span>'+ic('images',25)+'</span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div>';
-  root.querySelector('[data-listing-image-picker]')?.classList.toggle('is-full',items.length>=10);
-  if(input)input.disabled=items.length>=10;
+  const max=listingAlbumMax(root);
+  if(count)count.textContent=max===1?(items.length?'បានជ្រើសរើស ១ រូប':'មិនទាន់មានរូប'):items.length+' / ១០ រូបបានជ្រើសរើស';
+  if(grid)grid.innerHTML=items.length?items.map((item,index)=>'<div class="product-album-item '+(index===0&&max>1?'is-main':'')+'"><img src="'+esc(item.previewUrl)+'" alt="រូបភាព '+(index+1)+'">'+(max===1?'':index===0?'<span class="product-album-main-badge">រូបមេ</span>':'<button type="button" class="product-album-set-main" data-listing-image-main="'+index+'">កំណត់ជារូបមេ</button>')+(max===1?'':'<span class="product-album-index">'+(index+1)+'</span>')+'<button type="button" class="product-album-remove" data-listing-image-remove="'+index+'" aria-label="លុបរូបភាព">'+ic('x',14)+'</button></div>').join(''):'<div class="product-album-empty"><span>'+ic('images',25)+'</span><b>មិនទាន់មានរូបភាពទេ</b><small>ជ្រើសរើសរូបភាពរហូតដល់ ១០ រូប</small></div>';
+  if(grid&&max===1&&!items.length)grid.innerHTML='';
+  // With a one-photo album, picking again replaces the photo instead of locking the picker.
+  root.querySelector('[data-listing-image-picker]')?.classList.toggle('is-full',max>1&&items.length>=max);
+  if(input)input.disabled=max>1&&items.length>=max;
+  const add=root.querySelector('.product-album-add');
+  if(add&&max===1)add.textContent=items.length?'ប្តូររូប':'+ ដាក់រូប';
 }
 function bindListingImageAlbums() {
   document.querySelectorAll('[data-listing-image-album]').forEach(root=>{
@@ -7108,12 +7145,14 @@ function bindListingImageAlbums() {
     listingImageAlbums.set(root,[]);
     const input=root.querySelector('[data-listing-image-input]');
     input?.addEventListener('change',()=>{
-      const items=listingImageAlbums.get(root)||[];
+      const max=listingAlbumMax(root);
+      let items=listingImageAlbums.get(root)||[];
+      if(max===1&&input.files?.length){items.forEach(item=>item.previewUrl&&URL.revokeObjectURL(item.previewUrl));items=[];}
       const allowed=new Set(['image/jpeg','image/png','image/webp']);
       for(const file of Array.from(input.files||[])){
         if(!allowed.has(file.type)){toast('សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។','error');continue;}
         if(file.size > 20 * 1024 * 1024){toast('រូបភាពនីមួយៗមិនអាចធំជាង 20MB បានទេ។','error');continue;}
-        if(items.length>=10){toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។','error');break;}
+        if(items.length>=max){if(max>1)toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។','error');break;}
         items.push({file,previewUrl:URL.createObjectURL(file)});
       }
       listingImageAlbums.set(root,items);renderListingAlbum(root);input.value='';
@@ -8449,7 +8488,7 @@ async function submitNewListing(form, endpoint, kind) {
   const albumRoot = listingAlbumRoot(kind);
   const albumItems = albumRoot ? (listingImageAlbums.get(albumRoot) || []) : [];
   if (albumItems.length > 10) { toast('អាចដាក់រូបភាពបានអតិបរមា ១០ រូប។', 'error'); return; }
-  albumItems.forEach(item => data.append('images', item.file));
+  albumItems.slice(0, listingAlbumMax(albumRoot)).forEach(item => data.append('images', item.file));
   if (!String(data.get('location') || '').trim() || !String(data.get('district_code') || '').trim()) {
     toast('សូមជ្រើសរើសទីតាំងយ៉ាងហោចណាស់ដល់ស្រុក/ខណ្ឌ។', 'error');
     return;

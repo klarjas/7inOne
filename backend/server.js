@@ -2050,7 +2050,7 @@ app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{
   const vacancies=Number(body.vacancies||1);
   if(title.length<2||!/^[a-z0-9_]{2,40}$/.test(category))return fail(res,400,'សូមបំពេញចំណងជើង និងប្រភេទការងារត្រឹមត្រូវ។');
   if(!Number.isInteger(vacancies)||vacancies<1||(salaryMin!=null&&(!Number.isFinite(salaryMin)||salaryMin<0))||(salaryMax!=null&&(!Number.isFinite(salaryMax)||salaryMax<0))||(salaryMin!=null&&salaryMax!=null&&salaryMax<salaryMin))return fail(res,400,'ព័ត៌មានប្រាក់ខែ ឬចំនួនបុគ្គលិកមិនត្រឹមត្រូវ។');
-  const images=[...(req.files?.images||[]),...(req.files?.image||[])].slice(0,10);
+  const images=[...(req.files?.images||[]),...(req.files?.image||[])].slice(0,1); // jobs: one photo
   for(const image of images){const problem=imageUploadError(image, 20 * 1024 * 1024);if(problem)return fail(res,400,problem);}
   const uploaded=[];
   try{
