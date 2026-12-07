@@ -1344,6 +1344,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "អំពីហាង": { en: "About the shop", 'zh-CN': "关于店铺" },
+  "មើលហាងរបស់ខ្ញុំ ដូចអ្នកទិញឃើញ": { en: "View my shop as buyers see it", 'zh-CN': "以买家视角查看我的店铺" },
   "កំពុងរង់ចាំការពិនិត្យ": { en: "Waiting for review", 'zh-CN': "等待审核" },
   "ត្រូវបានបដិសេធ": { en: "Rejected", 'zh-CN': "已拒绝" },
   "ត្រូវបានបិទ": { en: "Blocked", 'zh-CN': "已封禁" },
@@ -6786,8 +6788,6 @@ function shopLogoMarkup(v) {
   return logo ? `<img src="${esc(logo)}" alt="" loading="lazy">` : `<span class="acc-shop-initial" aria-hidden="true">${esc(initial)}</span>`;
 }
 async function renderAccountShopTab(v) {
-  const location = v.store_location || v.address || '';
-  const phone = v.contact_phone || state.session?.user?.phone || '';
   const [icon, label, cls] = SHOP_STATUS[v.status] || SHOP_STATUS.pending;
   const content = $('profileTabContent');
   const statsHtml = data => {
@@ -6798,34 +6798,25 @@ async function renderAccountShopTab(v) {
       ['ការវាយតម្លៃ', reviews ? `★ ${rating.toFixed(1)} <small>(${reviews})</small>` : '—']
     ].map(([k, val]) => `<div class="acc-shop-stat"><span>${k}</span><b>${val}</b></div>`).join('');
   };
+  // The page header already shows logo, name, ID, place, phone, badge and the edit/manage buttons,
+  // so this tab only adds what the header doesn't: numbers, description and the public storefront.
   content.innerHTML = `<section class="acc-shop-card">
-    <div class="acc-shop-head">
-      <div class="acc-shop-logo">${shopLogoMarkup(v)}</div>
-      <div class="acc-shop-id">
-        <h3>${esc(v.store_name || '')}</h3>
-        <p class="acc-shop-status ${cls}">${ic(icon, 14)} <span>${label}</span>${v.public_shop_id ? ` <em>· ID ${esc(v.public_shop_id)}</em>` : ''}</p>
-      </div>
-    </div>
-    <ul class="acc-shop-facts">
-      ${location ? `<li>${ic('pin', 15)}<span>${esc(location)}</span></li>` : ''}
-      ${phone ? `<li>${ic('phone', 15)}<span>${esc(phone)}</span></li>` : ''}
-      ${v.description ? `<li>${ic('info', 15)}<span>${esc(v.description)}</span></li>` : ''}
-    </ul>
     <div class="acc-shop-stats" id="accShopStats">${statsHtml(null)}</div>
-    <div class="acc-shop-actions">
-      ${v.status === 'approved' ? `<button type="button" class="acc-btn" data-account-shop="view">${ic('store', 15)} <span>មើលហាងរបស់ខ្ញុំ</span></button>` : ''}
+    ${v.status !== 'approved' ? `<p class="acc-shop-status ${cls}">${ic(icon, 14)} <span>${label}</span></p>` : ''}
+    ${v.description ? `<div class="acc-shop-about"><span>អំពីហាង</span><p>${esc(v.description)}</p></div>` : ''}
+    ${v.status === 'approved' ? `<button type="button" class="acc-shop-link" data-account-shop="view">${ic('store', 16)} <span>មើលហាងរបស់ខ្ញុំ ដូចអ្នកទិញឃើញ</span>${ic('chevronRight', 16)}</button>` : ''}
+    <div class="acc-shop-actions acc-shop-phone-only">
       <button type="button" class="acc-btn" data-open-shop-settings>${ic('pencil', 15)} <span>កែព័ត៌មានហាង</span></button>
       <button type="button" class="acc-btn acc-btn-primary" data-account-shop="manage">${ic('layers', 15)} <span>គ្រប់គ្រងហាង</span></button>
     </div>
   </section>`;
-  content.querySelector('[data-account-shop="view"]')?.addEventListener('click', () => void openStorefront(v.id));
   content.querySelector('[data-account-shop="manage"]')?.addEventListener('click', () => void showView('seller'));
+  content.querySelector('[data-account-shop="view"]')?.addEventListener('click', () => void openStorefront(v.id));
   try {
     const result = await api('/api/vendors/' + encodeURIComponent(v.id) + '/ratings');
     if (state.profileTab !== 'seller') return;
     const stats = $('accShopStats');
     if (stats) stats.innerHTML = statsHtml(result?.data);
-    $('profileActivityCount').textContent = Number(result?.data?.active_listings ?? 0).toLocaleString('km-KH') + ' ប្រកាសសកម្ម';
   } catch (error) { console.warn('Shop stats failed:', error); }
 }
 
