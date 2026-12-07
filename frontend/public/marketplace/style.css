@@ -13488,3 +13488,23 @@ html body #homeTopCarousel.is-sliding-hero .home-hero-slide{opacity:1!important;
 html body #homeTopCarousel.is-sliding-hero .home-hero-slide>img,
 html body #homeTopCarousel.is-sliding-hero .home-hero-slide.is-active>img{animation:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){html body #homeTopCarousel.is-sliding-hero .home-hero-slide{transition:none!important}}
+
+/* Full-screen photo viewer (like a phone gallery) */
+html body .pv-viewer{position:fixed;inset:0;z-index:1400;display:flex;flex-direction:column;background:#000;color:#fff;opacity:0;transition:opacity .18s ease;overscroll-behavior:contain}
+html body .pv-viewer.open{opacity:1}
+html body .pv-top{position:absolute;top:0;right:0;left:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0))}
+html body .pv-count{flex:1;font-size:17px;font-weight:600;letter-spacing:.02em}
+html body .pv-top-gap{width:44px}
+html body .pv-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+html body .pv-btn:hover{background:rgba(255,255,255,.12)}
+html body .pv-track{display:flex;flex:1;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x pinch-zoom}
+html body .pv-track::-webkit-scrollbar{display:none}
+html body .pv-viewer.is-zoomed .pv-track{overflow:hidden;touch-action:none;cursor:grab}
+html body .pv-slide{display:grid;flex:0 0 100%;place-items:center;width:100%;height:100%;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+html body .pv-slide img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-select:none;transform-origin:center center}
+html body .pv-nav{position:absolute;top:50%;z-index:3;margin-top:-22px;background:rgba(255,255,255,.12)}
+html body .pv-prev{left:14px}
+html body .pv-next{right:14px}
+@media (max-width:860px){html body .pv-nav{display:none}}
+html body .pv-slide{position:relative}
+html body .pv-viewer .pv-slide img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
