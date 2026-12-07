@@ -585,13 +585,12 @@
           <aside class="sd-side" aria-label="ម៉ឺនុយហាង">
             <div class="sd-side-shop" id="sellerSideShop"></div>
             <p class="sd-grp">ទូទៅ</p>
-            <button type="button" class="sd-nav" data-sd-go="overview:"><span data-seller-icon="grid"></span><span>ផ្ទាំងដើម</span></button>
+            <button type="button" class="sd-nav" data-sd-go="shop:"><span data-seller-icon="store"></span><span>ព័ត៌មានហាង</span></button>
             <button type="button" class="sd-nav" data-sd-go="posts:"><span data-seller-icon="file"></span><span>ការប្រកាស</span><b class="sd-n is-alert" data-sd-count="due"></b><b class="sd-n" data-sd-post-count="all">0</b></button>
             <p class="sd-grp">ការលក់</p>
             <button type="button" class="sd-nav" data-sd-go="orders:"><span data-seller-icon="file"></span><span>ការបញ្ជាទិញ</span><b class="sd-n is-alert" data-sd-count="orders-new"></b></button>
             <button type="button" class="sd-nav" data-sd-go="offers:"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><b class="sd-n is-alert" data-sd-count="offers-new"></b></button>
             <p class="sd-grp">ហាង</p>
-            <button type="button" class="sd-nav" data-sd-go="shop:"><span data-seller-icon="edit"></span><span>ព័ត៌មានហាង</span></button>
             <button type="button" class="sd-nav" id="sellerViewShop"><span data-seller-icon="store"></span><span>មើលហាង</span></button>
             <button type="button" class="sd-nav" id="sellerShareShop"><span data-seller-icon="share"></span><span>ចែករំលែកហាង</span></button>
           </aside>
@@ -600,15 +599,14 @@
             <!-- phone: shop line + section tabs -->
             <div class="sd-phead" id="sellerHeadShop"></div>
             <nav class="sd-sec" aria-label="ផ្នែក">
-              <button type="button" class="seller-tab is-active" data-seller-tab="overview"><span data-seller-icon="grid"></span><span>ផ្ទាំងដើម</span></button>
+              <button type="button" class="seller-tab is-active" data-seller-tab="shop"><span data-seller-icon="store"></span><span>ហាង</span></button>
               <button type="button" class="seller-tab" data-seller-tab="posts"><span data-seller-icon="package"></span><span>ការប្រកាស</span><i data-sd-count="due"></i></button>
               <button type="button" class="seller-tab" data-seller-tab="orders"><span data-seller-icon="file"></span><span>បញ្ជាទិញ</span><i data-sd-count="orders-new"></i></button>
               <button type="button" class="seller-tab" data-seller-tab="offers"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><i data-sd-count="offers-new"></i></button>
-              <button type="button" class="seller-tab" data-seller-tab="shop"><span data-seller-icon="edit"></span><span>ហាង</span></button>
             </nav>
             <!-- PC: page title + main actions -->
             <header class="sd-bar">
-              <h1 id="sellerPageTitle">ផ្ទាំងដើម</h1>
+              <h1 id="sellerPageTitle">ព័ត៌មានហាង</h1>
               <span class="sd-bar-sp"></span>
               <button type="button" class="sd-btn-ghost" id="sellerOrdersExport" hidden><span data-seller-icon="download"></span><span>ទាញយក Excel</span></button>
               <button type="button" class="sd-btn-ghost" id="sellerBarRenew" hidden><span data-seller-icon="refresh-cw"></span><span>Renew ដែលបានជ្រើស</span></button>
@@ -630,7 +628,7 @@
             </nav>
 
             <!-- Overview -->
-            <section class="seller-tab-panel sd-panel" id="sellerTabOverview" data-seller-panel="overview">
+            <section class="seller-tab-panel sd-panel" id="sellerTabOverview" data-seller-panel="overview-unused" hidden>
               <div class="sd-kpis">
                 <div class="sd-kpi"><small>កំពុងលក់</small><b id="kpiListings">0</b></div>
                 <div class="sd-kpi"><small>ចំនួនអ្នកមើល</small><b id="kpiViews">0</b></div>
@@ -719,27 +717,23 @@
 
             <!-- Shop profile -->
             <section class="seller-tab-panel sd-panel" id="sellerTabShop" data-seller-panel="shop" hidden>
-              <form id="sellerShopProfileForm" class="seller-shop-form sd-form">
-                <label class="sd-cover-pick" title="ប្តូររូបគម្រប">
+              <div id="sellerShopProfileForm" class="sd-shopinfo">
+                <label class="sd-si-cover" title="ប្តូររូបគម្រប">
                   <div class="seller-shop-cover-preview" id="sellerShopCoverPreview"><span>រូបគម្របហាង</span></div>
-                  <span class="sd-pick-btn"><span data-seller-icon="camera"></span><span>ប្តូររូបគម្រប</span></span>
+                  <span class="sd-si-glass"><span data-seller-icon="camera"></span><span>ប្តូររូបគម្រប</span></span>
                   <input id="sellerShopCover" type="file" accept="image/jpeg,image/png,image/webp" />
                 </label>
-                <div class="sd-logo-line">
-                  <label class="sd-logo-pick" title="ប្តូររូបសញ្ញាហាង">
+                <div class="sd-si-head">
+                  <label class="sd-si-logo" title="ប្តូររូបសញ្ញាហាង">
                     <div class="seller-shop-logo-preview" id="sellerShopLogoPreview"></div>
-                    <span class="sd-logo-cam" data-seller-icon="camera"></span>
+                    <span class="sd-si-cam" data-seller-icon="camera"></span>
                     <input id="sellerShopLogo" type="file" accept="image/jpeg,image/png,image/webp" />
                   </label>
-                  <div><b>រូបសញ្ញាហាង</b><small>JPG / PNG / WEBP · ចុចលើរូបដើម្បីប្តូរ</small></div>
+                  <div class="sd-si-stats" id="sellerShopStats"></div>
                 </div>
-                <div class="sd-fields">
-                  <label class="sd-field"><span class="sd-label">ឈ្មោះហាង *</span><input id="sellerShopName" class="field sd-input" maxlength="80" required /></label>
-                  <label class="sd-field"><span class="sd-label">ទីតាំងហាង</span><input id="sellerShopLocation" class="field sd-input" maxlength="160" placeholder="ឧ. បឹងកេងកង ភ្នំពេញ" /></label>
-                </div>
-                <label class="sd-field"><span class="sd-label">ការណែនាំហាង / ណែនាំអំពីហាង</span><textarea id="sellerShopDescription" class="field sd-input sd-textarea" maxlength="1000" placeholder="សរសេរអំពីហាងរបស់អ្នក ទំនិញដែលមានលក់ សេវាកម្ម និងអ្វីដែលអតិថិជនគួរដឹង..."></textarea><small class="mt-1 block text-[10px] text-slate-500">ការណែនាំនេះនឹងបង្ហាញជាសាធារណៈនៅលើទំព័រហាងរបស់អ្នក (អតិបរមា 1,000 តួអក្សរ)។</small></label>
-                <div class="sd-form-foot"><button id="sellerShopSave" type="submit" class="sd-btn sd-btn-main">រក្សាទុកព័ត៌មានហាង</button></div>
-              </form>
+                <div class="sd-si-fields" id="sellerShopFields"></div>
+                <input id="sellerShopName" type="hidden" /><input id="sellerShopLocation" type="hidden" /><textarea id="sellerShopDescription" hidden></textarea>
+              </div>
             </section>
           </div>
           <div class="sd-odrawer" id="sellerOrderDrawer" hidden><div class="sd-odim" data-sdo-close></div><aside class="sd-opanel" role="dialog" aria-modal="true" aria-labelledby="sellerOrderTitle"></aside></div>
