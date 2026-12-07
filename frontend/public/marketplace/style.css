@@ -13481,3 +13481,10 @@ html body .share-sheet-link{display:flex;gap:8px;align-items:center;padding:6px 
 html body .share-sheet-link input{flex:1;min-width:0;border:0;background:transparent;color:var(--theme-muted);font-size:13px;outline:none}
 html body .share-sheet-link button{display:flex;flex:none;align-items:center;gap:5px;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:var(--theme-accent);color:#fff;font-size:13px;font-weight:600}
 html[data-theme="dark"] body .share-sheet-link button{color:#0b1220}
+
+/* Home banners slide sideways (no fade, no zoom). */
+html body #homeTopCarousel.is-sliding-hero{overflow:hidden;touch-action:pan-y}
+html body #homeTopCarousel.is-sliding-hero .home-hero-slide{opacity:1!important;visibility:visible!important;transition:transform .55s cubic-bezier(.22,.61,.36,1)!important;will-change:transform;backface-visibility:hidden}
+html body #homeTopCarousel.is-sliding-hero .home-hero-slide>img,
+html body #homeTopCarousel.is-sliding-hero .home-hero-slide.is-active>img{animation:none!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){html body #homeTopCarousel.is-sliding-hero .home-hero-slide{transition:none!important}}
