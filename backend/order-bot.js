@@ -14,8 +14,12 @@ export function registerOrderBotRoutes(app, { supabase, authenticate }) {
   const esc = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const money = value => '$' + Number(value || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
   const shortId = id => '#' + String(id || '').slice(0, 8).toUpperCase();
-  // Render sets RENDER_EXTERNAL_URL by itself, so the bot works even without PUBLIC_APP_URL.
-  const appUrl = () => clean(process.env.PUBLIC_APP_URL || process.env.RENDER_EXTERNAL_URL || '', 500).replace(/\/$/, '');
+  // Website address for the webhook and «បើកក្នុង 7inOne» links: PUBLIC_APP_URL if set, otherwise the
+  // address real visitors use (e.g. https://phsar.onrender.com). RENDER_EXTERNAL_URL can be an old
+  // service name that no longer answers, so it is not used.
+  let seenBase = '';
+  const appUrl = () => clean(process.env.PUBLIC_APP_URL || seenBase || '', 500).replace(/\/$/, '');
+  const requestBase = req => req ? `${req.get('x-forwarded-proto') || req.protocol}://${req.get('host')}`.replace(/\/$/, '') : '';
 
   async function bot(method, body) {
     if (!configured()) throw new Error('ORDER_BOT_TOKEN is not set');
@@ -39,7 +43,9 @@ export function registerOrderBotRoutes(app, { supabase, authenticate }) {
   async function ensureWebhook(req) {
     const secret = process.env.ORDER_BOT_WEBHOOK_SECRET || '';
     if (!/^[A-Za-z0-9_-]{32,256}$/.test(secret)) throw new Error('Set ORDER_BOT_WEBHOOK_SECRET in Render (32–256 letters/numbers).');
-    const base = appUrl() || (req ? `${req.protocol}://${req.get('host')}` : '');
+    if (req && /^https:\/\//i.test(requestBase(req))) seenBase = requestBase(req);
+    const base = appUrl();
+    if (!base) throw new Error('Waiting for the first visit (or set PUBLIC_APP_URL) to know the website address.');
     if (!/^https:\/\//i.test(base)) throw new Error('The order bot webhook needs an HTTPS PUBLIC_APP_URL.');
     const url = base + '/api/order-bot/webhook';
     if (webhookReadyFor === url) return;
@@ -56,7 +62,10 @@ export function registerOrderBotRoutes(app, { supabase, authenticate }) {
       if (attempt < 5) setTimeout(() => setupWebhookOnBoot(attempt + 1), attempt * 15000);
     }
   }
-  setTimeout(() => setupWebhookOnBoot(), 3000);
+  if (process.env.PUBLIC_APP_URL) setTimeout(() => setupWebhookOnBoot(), 3000);
+  // Without PUBLIC_APP_URL: the first real visit to the website sets the webhook to its address.
+  let lastTry = 0;
+  app.use((req, _res, next) => { if (configured() && !webhookReadyFor && Date.now() - lastTry > 60000 && (lastTry = Date.now()) && req.get('host') && !/localhost|127\.0\.0\.1/.test(req.get('host'))) ensureWebhook(req).catch(error => console.error('Order bot webhook setup failed:', error.message)); next(); });
 
   function webhookAllowed(req) {
     const supplied = req.get('x-telegram-bot-api-secret-token') || '';
