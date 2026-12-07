@@ -9738,6 +9738,7 @@ function renderSellerPosts() {
   const jobs = posts.filter(p => p.type === 'job');
   const property = posts.filter(p => SELLER_PROPERTY_TYPES.includes(p.type));
   const counts = { product: (state.sellerProductCache || []).length, job: jobs.length, property: property.length };
+  counts.all = counts.product + counts.job + counts.property;
   document.querySelectorAll('#view-seller [data-sd-kind]').forEach(node => { node.hidden = !counts[node.dataset.sdKind]; });
   document.querySelectorAll('#view-seller [data-sd-post-count]').forEach(node => { node.textContent = String(counts[node.dataset.sdPostCount] || 0); });
   const row = post => {
@@ -9765,11 +9766,20 @@ function renderSellerPosts() {
   // if the open section has nothing any more, go back to the dashboard
   if ((state.sellerActiveTab === 'jobs' && !jobs.length) || (state.sellerActiveTab === 'property' && !property.length)) state.sellerActiveTab = 'overview';
 }
-const SELLER_PAGE_TITLES = { jobs: 'ការងារ', property: 'អចលនទ្រព្យ', overview: 'ផ្ទាំងដើម', products: 'ផលិតផល', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
+const SELLER_POST_TABS = ['products', 'jobs', 'property'];
+const SELLER_PAGE_TITLES = { jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
+  // «ការប្រកាស» opens the first kind the shop has (products, then jobs, then real estate)
+  if (tab === 'posts') {
+    const kinds = { products: (state.sellerProductCache || []).length, jobs: (state.sellerPosts || []).filter(p => p.type === 'job').length, property: (state.sellerPosts || []).filter(p => SELLER_PROPERTY_TYPES.includes(p.type)).length };
+    tab = SELLER_POST_TABS.includes(state.sellerLastPostTab) && kinds[state.sellerLastPostTab] ? state.sellerLastPostTab : (SELLER_POST_TABS.find(k => kinds[k]) || 'products');
+  }
+  if (SELLER_POST_TABS.includes(tab)) state.sellerLastPostTab = tab;
   state.sellerActiveTab = tab;
+  const kindBar = $('sellerKindTabs'); if (kindBar) kindBar.hidden = !SELLER_POST_TABS.includes(tab);
   document.querySelectorAll('#view-seller [data-seller-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerTab === tab));
   document.querySelectorAll('#view-seller [data-seller-panel]').forEach(p => { p.hidden = p.dataset.sellerPanel !== tab; });
+  document.querySelectorAll('#view-seller .sd-sec [data-seller-tab="posts"]').forEach(b => b.classList.toggle('is-active', SELLER_POST_TABS.includes(tab)));
   if (tab === 'products' && filter) {
     state.sellerActiveFilter = filter; state.sellerSelectedProductIds = [];
     document.querySelectorAll('[data-seller-filter]').forEach(b => b.classList.toggle('is-active', b.dataset.sellerFilter === filter));
@@ -9778,7 +9788,7 @@ function switchSellerTab(tab, filter) {
   const activeFilter = tab === 'products' ? (state.sellerActiveFilter || 'all') : '';
   document.querySelectorAll('#view-seller .sd-nav[data-sd-go]').forEach(b => {
     const [t, f] = b.dataset.sdGo.split(':');
-    b.classList.toggle('is-active', t === tab && (t !== 'products' || (f === 'due' ? activeFilter === 'due' : activeFilter !== 'due')));
+    b.classList.toggle('is-active', t === tab || (t === 'posts' && SELLER_POST_TABS.includes(tab)));
   });
   const title = $('sellerPageTitle'); if (title) title.textContent = SELLER_PAGE_TITLES[tab] || '';
   syncSellerBarRenew();

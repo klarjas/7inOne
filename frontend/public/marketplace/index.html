@@ -589,13 +589,10 @@
             <div class="sd-side-shop" id="sellerSideShop"></div>
             <p class="sd-grp">ទូទៅ</p>
             <button type="button" class="sd-nav" data-sd-go="overview:"><span data-seller-icon="grid"></span><span>ផ្ទាំងដើម</span></button>
+            <button type="button" class="sd-nav" data-sd-go="posts:"><span data-seller-icon="file"></span><span>ការប្រកាស</span><b class="sd-n is-alert" data-sd-count="due"></b><b class="sd-n" data-sd-post-count="all">0</b></button>
             <p class="sd-grp">ការលក់</p>
             <button type="button" class="sd-nav" data-sd-go="orders:"><span data-seller-icon="file"></span><span>ការបញ្ជាទិញ</span><b class="sd-n is-alert" data-sd-count="orders-new"></b></button>
             <button type="button" class="sd-nav" data-sd-go="offers:"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><b class="sd-n is-alert" data-sd-count="offers-new"></b></button>
-            <p class="sd-grp">ការប្រកាស</p>
-            <button type="button" class="sd-nav" data-sd-go="products:all" data-sd-kind="product"><span data-seller-icon="package"></span><span>ផលិតផល</span><b class="sd-n is-alert" data-sd-count="due"></b><b class="sd-n" id="sellerProductsCount">0</b></button>
-            <button type="button" class="sd-nav" data-sd-go="jobs:" data-sd-kind="job" hidden><span data-seller-icon="briefcase"></span><span>ការងារ</span><b class="sd-n" data-sd-post-count="job">0</b></button>
-            <button type="button" class="sd-nav" data-sd-go="property:" data-sd-kind="property" hidden><span data-seller-icon="home"></span><span>អចលនទ្រព្យ</span><b class="sd-n" data-sd-post-count="property">0</b></button>
             <p class="sd-grp">ហាង</p>
             <button type="button" class="sd-nav" data-sd-go="shop:"><span data-seller-icon="edit"></span><span>ព័ត៌មានហាង</span></button>
             <button type="button" class="sd-nav" id="sellerViewShop"><span data-seller-icon="store"></span><span>មើលហាង</span></button>
@@ -607,9 +604,7 @@
             <div class="sd-phead" id="sellerHeadShop"></div>
             <nav class="sd-sec" aria-label="ផ្នែក">
               <button type="button" class="seller-tab is-active" data-seller-tab="overview"><span data-seller-icon="grid"></span><span>ផ្ទាំងដើម</span></button>
-              <button type="button" class="seller-tab" data-seller-tab="products"><span data-seller-icon="package"></span><span>ផលិតផល</span><i data-sd-count="due"></i></button>
-              <button type="button" class="seller-tab" data-seller-tab="jobs" data-sd-kind="job" hidden><span data-seller-icon="briefcase"></span><span>ការងារ</span></button>
-              <button type="button" class="seller-tab" data-seller-tab="property" data-sd-kind="property" hidden><span data-seller-icon="home"></span><span>អចលនទ្រព្យ</span></button>
+              <button type="button" class="seller-tab" data-seller-tab="posts"><span data-seller-icon="package"></span><span>ការប្រកាស</span><i data-sd-count="due"></i></button>
               <button type="button" class="seller-tab" data-seller-tab="orders"><span data-seller-icon="file"></span><span>បញ្ជាទិញ</span><i data-sd-count="orders-new"></i></button>
               <button type="button" class="seller-tab" data-seller-tab="offers"><span data-seller-icon="tag"></span><span>សំណើតថ្លៃ</span><i data-sd-count="offers-new"></i></button>
               <button type="button" class="seller-tab" data-seller-tab="shop"><span data-seller-icon="edit"></span><span>ហាង</span></button>
@@ -628,6 +623,13 @@
               <div class="min-w-0"><b>ហាងរបស់អ្នកមិនទាន់បានផ្ទៀងផ្ទាត់</b><p>អ្នកអាចបន្តដាក់លក់បានធម្មតា។ ផ្ទៀងផ្ទាត់ ដើម្បីទទួលបានសញ្ញា ✓ និងការទុកចិត្តពីអ្នកទិញ។</p><small id="sellerVerificationStatus"></small></div>
               <button type="button" id="sellerVerifyNow" class="sd-link">ស្នើសុំផ្ទៀងផ្ទាត់</button>
             </div>
+
+            <!-- «ការប្រកាស»: one tab per kind the shop really posted -->
+            <nav class="sd-kinds" id="sellerKindTabs" hidden>
+              <button type="button" data-seller-tab="products" data-sd-kind="product"><span>ផលិតផល</span><small id="sellerProductsCount">0</small></button>
+              <button type="button" data-seller-tab="jobs" data-sd-kind="job" hidden><span>ការងារ</span><small data-sd-post-count="job">0</small></button>
+              <button type="button" data-seller-tab="property" data-sd-kind="property" hidden><span>អចលនទ្រព្យ</span><small data-sd-post-count="property">0</small></button>
+            </nav>
 
             <!-- Overview -->
             <section class="seller-tab-panel sd-panel" id="sellerTabOverview" data-seller-panel="overview">

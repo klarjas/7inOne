@@ -14067,3 +14067,16 @@ html body #view-seller .sd-posts .sd-act{min-width:32px;height:32px;padding:0}
   html body #view-seller .sd-posts .sd-row-actions{flex-direction:row!important;align-self:center}
   html body #view-seller .sd-posts .sd-act{width:30px!important;min-width:30px}
 }
+/* «ការប្រកាស» kind tabs: segmented control (grey track + white pill) */
+html body #view-seller .sd-kinds{display:inline-flex;gap:2px;margin:18px 28px 0;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--theme-text) 7%,var(--theme-surface))}
+html body #view-seller .sd-kinds[hidden],html body #view-seller .sd-kinds > [hidden]{display:none!important}
+html body #view-seller .sd-kinds button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border:0;border-radius:9px;background:none;color:var(--theme-muted);font-size:13.5px;font-weight:500;white-space:nowrap}
+html body #view-seller .sd-kinds button small{color:var(--theme-muted);font-size:12px}
+html body #view-seller .sd-kinds button.is-active{background:var(--theme-surface);color:var(--theme-heading);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+html[data-theme="dark"] body #view-seller .sd-kinds button.is-active{background:color-mix(in srgb,var(--theme-text) 14%,var(--theme-surface))}
+html body #view-seller #sellerTabProducts .sd-stabs{margin-top:12px}
+@media (max-width:760px){
+  html body #view-seller .sd-kinds{display:flex;margin:12px 12px 0}
+  html body #view-seller .sd-kinds button{flex:1;justify-content:center;padding:0 8px;font-size:13px}
+  html body #view-seller #sellerTabProducts .sd-stabs{top:61px}
+}
