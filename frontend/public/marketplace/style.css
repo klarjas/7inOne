@@ -14597,3 +14597,11 @@ html body .ad-app-dlg .ad-dlg-foot{position:sticky;bottom:-20px;margin:16px -22p
   html body .ad-app-dlg .ad-dlg-foot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:16px -22px calc(-18px - env(safe-area-inset-bottom));padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border);background:var(--theme-surface)}
   html body .ad-app-dlg .ad-dlg-foot button{flex:1;height:46px;justify-content:center}
 }
+/* Admin · seller document as a file card (PDF) */
+html body .ad-app-dlg .ad-doc-file{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--theme-text) 5%,var(--theme-surface));color:var(--theme-text);text-decoration:none}
+html body .ad-app-dlg .ad-doc-file-ic{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:10px;background:color-mix(in srgb,var(--theme-danger,#e11d48) 12%,transparent);color:var(--theme-danger,#e11d48)}
+html body .ad-app-dlg .ad-doc-file .ad-row-main b{font-weight:500}
+html body .ad-app-dlg .ad-doc-file-go{display:inline-flex;align-items:center;gap:5px;flex:none;color:var(--theme-accent);font-size:13px;font-weight:600}
+html body .ad-app-dlg .ad-doc-file:hover .ad-doc-file-go{color:var(--theme-accent)}
+html body .ad-app-dlg .ad-doc-file:active{background:var(--theme-accent-soft)}
+html body .ad-app-dlg .ad-doc-file + .ad-doc-pdf{margin-top:10px}

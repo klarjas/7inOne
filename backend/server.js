@@ -168,6 +168,17 @@ function imageUploadError(file, maxBytes = 20 * 1024 * 1024) {
   if (!(jpeg || png || webp)) return 'The file contents do not match a JPG, PNG or WEBP image.';
   return null;
 }
+// Seller verification documents may be a photo (JPG / PNG / WEBP) or a PDF.
+// Checked by the file's bytes («%PDF-» header), never by its name or MIME label.
+function isPdfBuffer(buffer) {
+  return Buffer.isBuffer(buffer) && buffer.length >= 5 && buffer.toString('ascii', 0, 5) === '%PDF-';
+}
+function documentUploadError(file, maxBytes = 20 * 1024 * 1024) {
+  if (!file || !Buffer.isBuffer(file.buffer) || !file.buffer.length) return 'The uploaded document is empty.';
+  if (file.size > maxBytes) return `Document must be ${Math.floor(maxBytes / (1024 * 1024))}MB or smaller.`;
+  if (isPdfBuffer(file.buffer)) return null;
+  return imageUploadError(file, maxBytes) ? 'The document must be a JPG, PNG, WEBP image or a PDF file.' : null;
+}
 
 async function authenticate(req, res, nextMiddleware) {
   try {
@@ -398,13 +409,16 @@ async function prepareTelegramImage(file) {
   };
 }
 
-async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
-  const invalid = imageUploadError(file, maxBytes);
+async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024, { allowPdf = false } = {}) {
+  // PDFs (seller verification documents only) are sent to Telegram as-is; images are always converted to WEBP.
+  const isPdf = allowPdf && isPdfBuffer(file?.buffer);
+  const invalid = isPdf ? documentUploadError(file, maxBytes) : imageUploadError(file, maxBytes);
   if (invalid) throw new Error(invalid);
   assertTelegramStorageConfig();
 
-  const preparedWebp = await prepareTelegramImage(file);
-  const uploadFile = preparedWebp;
+  const uploadFile = isPdf
+    ? { ...file, mimetype: 'application/pdf', originalname: (String(file.originalname || 'document').replace(/\.[^.]*$/, '') || 'document') + '.pdf' }
+    : await prepareTelegramImage(file);
   const createForm = (sourceFile, fieldName) => {
     const form = new FormData();
     form.append('chat_id', telegramStorageChatId());
@@ -469,7 +483,7 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
         originalSize: file.size,
         webpSize: uploadFile.size
       });
-      throw new Error(friendlyTelegramUploadError(uploadError) + ' Telegram may already have received the WEBP image; check the storage channel before retrying.');
+      throw new Error(friendlyTelegramUploadError(uploadError) + (isPdf ? ' Telegram may already have received the PDF; check the storage channel before retrying.' : ' Telegram may already have received the WEBP image; check the storage channel before retrying.'));
     }
 
     console.error('Telegram rejected the WEBP image; refusing to upload the original format:', {
@@ -478,7 +492,7 @@ async function uploadToTelegram(file, maxBytes = 20 * 1024 * 1024) {
       originalSize: file.size,
       webpSize: uploadFile.size
     });
-    throw new Error(friendlyTelegramUploadError(uploadError) + ' The original JPG/PNG was not uploaded; Phsar stores images as WEBP only.');
+    throw new Error(friendlyTelegramUploadError(uploadError) + (isPdf ? '' : ' The original JPG/PNG was not uploaded; Phsar stores images as WEBP only.'));
   }
 }
 
@@ -3481,15 +3495,15 @@ app.post('/api/vendors/register', authenticate, upload.single('document'), async
     const store_name = clean(req.body.store_name, 80), description = clean(req.body.description, 1000);
     const contact_phone = clean(req.body.contact_phone, 60), address = clean(req.body.address, 300), file = req.file;
     if (store_name.length < 2 || contact_phone.length < 6 || address.length < 5) return fail(res, 400, 'Complete store name, contact and address.');
-    const invalidImage = file ? imageUploadError(file) : null;
-    if (invalidImage) return fail(res, 400, invalidImage);
+    const invalidDocument = file ? documentUploadError(file) : null;
+    if (invalidDocument) return fail(res, 400, invalidDocument);
     const { data: existing, error: lookupError } = await vendorFor(req.user.id);
     if (lookupError) return fail(res, 500, 'Could not check existing seller account.');
     if (existing?.status === 'blocked') return fail(res, 403, 'This seller account is blocked.');
     if (existing?.status === 'approved') return fail(res, 409, 'This store is already verified.');
     if (existing?.status === 'pending' && existing.document_file_id) return fail(res, 409, 'Verification document is already awaiting review.');
     if (existing && !file) return fail(res, 400, 'Upload a verification document to request verification.');
-    if (file) uploaded = await uploadToTelegram(file);
+    if (file) uploaded = await uploadToTelegram(file, undefined, { allowPdf: true });
     const values = { user_id: req.user.id, store_name, description, contact_phone, address, status: 'pending', reviewed_at: null, review_note: null };
     if (uploaded) Object.assign(values, { document_path: null, document_file_id: uploaded.fileId, document_message_id: uploaded.messageId, document_mime_type: uploaded.mimeType, document_url: mediaProxyUrl(uploaded.fileId) });
     const result = existing ? await supabase.from('vendors').update(values).eq('id', existing.id).select().single() : await supabase.from('vendors').insert(values).select().single();

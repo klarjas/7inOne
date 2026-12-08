@@ -1346,6 +1346,11 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Watermark": { 'zh-CN': "水印", en: "Watermark" },
   "បានបដិសេធ / បិទ": { 'zh-CN': "已拒绝 / 已关闭", en: "Rejected / closed" },
   "មិនទាន់ដាក់ឯកសារ": { 'zh-CN': "未上传文件", en: "No document yet" },
+  "រូបភាព (JPG, PNG, WEBP) ឬ PDF · ទំហំអតិបរមា 20MB": { 'zh-CN': "图片（JPG、PNG、WEBP）或 PDF · 最大 20MB", en: "Image (JPG, PNG, WEBP) or PDF · Maximum size 20MB" },
+  "ឯកសារ PDF": { 'zh-CN': "PDF 文件", en: "PDF document" },
+  "បើកមើល": { 'zh-CN': "打开查看", en: "Open" },
+  "សូមជ្រើសរើសរូបភាព ឬឯកសារ PDF។": { 'zh-CN': "请选择图片或 PDF 文件。", en: "Please choose an image or a PDF file." },
+  "ឯកសារត្រូវមានទំហំមិនលើស 20MB។": { 'zh-CN': "文件不能超过 20MB。", en: "The file must be 20MB or smaller." },
   "ស្វែងរក ID ហាង ឈ្មោះ ឬលេខទូរសព្ទ...": { 'zh-CN': "搜索店铺 ID、名称或电话...", en: "Search shop ID, name or phone..." },
   "ស្វែងរកពាក្យស្នើសុំ": { 'zh-CN': "搜索申请", en: "Search applications" },
   "រកមិនឃើញពាក្យស្នើសុំដែលត្រូវនឹងការស្វែងរកទេ។": { 'zh-CN': "没有符合搜索的申请。", en: "No applications match your search." },
@@ -8302,6 +8307,8 @@ function openSellerModal() {
   $('shopContact').value = vendor?.contact_phone || '';
   $('shopAddress').value = vendor?.address || '';
   $('sellerDocThumb').innerHTML = ic('file', 22);
+  if ($('sellerDocName')) $('sellerDocName').textContent = 'ចុចដើម្បីបង្ហោះឯកសារ';
+  $('sellerDocPreview').innerHTML = '';
   $('sellerDocPreview').classList.add('hidden');
   $('sellerSignupNote')?.classList.add('hidden');
   openModal('sellerModal');
@@ -10916,9 +10923,12 @@ async function loadAdminVendorDocument(vendor, box) {
     adminDocumentBlobUrls().push(url);
     const isImage = (blob.type || '').startsWith('image/');
     const isPdf = blob.type === 'application/pdf';
-    box.innerHTML = (isImage ? `<a class="ad-doc-img" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="ឯកសារផ្ទៀងផ្ទាត់"></a>`
-      : isPdf ? `<iframe class="ad-doc-pdf" src="${url}" title="ឯកសារផ្ទៀងផ្ទាត់"></iframe>` : '')
-      + `<a class="ad-doc" href="${url}" target="_blank" rel="noopener">${ic('external-link', 15)}<span>បើកក្នុងផ្ទាំងថ្មី</span></a>`;
+    // PDFs: a file card that opens the PDF (works on every phone); PC also gets an inline preview.
+    const inlinePdf = isPdf && window.matchMedia('(min-width: 761px)').matches;
+    box.innerHTML = isImage
+      ? `<a class="ad-doc-img" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="ឯកសារផ្ទៀងផ្ទាត់"></a><a class="ad-doc" href="${url}" target="_blank" rel="noopener">${ic('external-link', 15)}<span>បើកក្នុងផ្ទាំងថ្មី</span></a>`
+      : `<a class="ad-doc-file" href="${url}" target="_blank" rel="noopener"><span class="ad-doc-file-ic">${ic('file', 22)}</span><span class="ad-row-main"><b>${isPdf ? 'ឯកសារ PDF' : 'ឯកសារ'}</b><small>${esc(blob.size >= 1048576 ? (blob.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB')}</small></span><span class="ad-doc-file-go">${ic('external-link', 15)} បើកមើល</span></a>`
+        + (inlinePdf ? `<iframe class="ad-doc-pdf" src="${url}" title="ឯកសារផ្ទៀងផ្ទាត់"></iframe>` : '');
     uxIn(box);
   } catch {
     box.innerHTML = '<p class="ad-doc-err">មិនអាចបើកឯកសារបានទេ។</p>';
@@ -14201,8 +14211,17 @@ function bindEvents() {
     const file = $('sellerDocument').files?.[0], preview = $('sellerDocPreview');
     if (!preview) return; preview.innerHTML = '';
     if (!file) { preview.classList.add('hidden'); return; }
-    if (!file.type.startsWith('image/')) { toast('សូមជ្រើសរើសឯកសាររូបភាព។', 'error'); return; }
-    const img = document.createElement('img'); img.src = URL.createObjectURL(file); img.alt = 'Document preview'; img.className = 'max-h-48 w-full object-contain'; preview.appendChild(img); preview.classList.remove('hidden');
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+    const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+    const name = $('sellerDocName');
+    if (!isPdf && !isImage) { $('sellerDocument').value = ''; preview.classList.add('hidden'); if (name) name.textContent = 'ចុចដើម្បីបង្ហោះឯកសារ'; toast('សូមជ្រើសរើសរូបភាព ឬឯកសារ PDF។', 'error'); return; }
+    if (file.size > 20 * 1024 * 1024) { $('sellerDocument').value = ''; preview.classList.add('hidden'); if (name) name.textContent = 'ចុចដើម្បីបង្ហោះឯកសារ'; toast('ឯកសារត្រូវមានទំហំមិនលើស 20MB។', 'error'); return; }
+    if (name) name.textContent = file.name;
+    $('sellerDocThumb').innerHTML = ic(isPdf ? 'file' : 'image', 22);
+    // A PDF shows its name and icon in the picker (phones cannot preview PDFs inline); a photo shows a preview.
+    if (isPdf) { preview.classList.add('hidden'); uxFlash('label[for="sellerDocument"]'); return; }
+    const img = document.createElement('img'); img.src = URL.createObjectURL(file); img.alt = 'Document preview'; img.className = 'max-h-48 w-full object-contain'; preview.appendChild(img);
+    preview.classList.remove('hidden'); uxIn(preview);
   });
   $('sellerApplyForm')?.addEventListener('submit', async (e) => {
     e.preventDefault(); if (!requireLogin()) return;
