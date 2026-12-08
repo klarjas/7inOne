@@ -15140,3 +15140,10 @@ html body :is(#view-seller,#view-stock) .inv-head .inv-filter{color:var(--theme-
   html body :is(#view-seller,#view-stock) .inv-head .inv-loc .modern-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   html body :is(#view-seller,#view-stock) .inv-head .inv-main{flex:none}
 }
+/* «ស្តុក» page on phone: scanning is in the bottom tab bar, so the search row gets ➕ (add item) instead of a second scan button */
+html body :is(#view-seller,#view-stock) .inv-search .inv-add-mini{display:none}
+@media (max-width:760px){
+  html body #view-stock .inv-search [data-inv-scan]{display:none}
+  html body #view-stock .inv-search .inv-add-mini{display:grid}
+  html body #view-stock .inv-head > .inv-main{display:none}
+}

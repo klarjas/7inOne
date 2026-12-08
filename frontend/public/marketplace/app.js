@@ -15468,7 +15468,7 @@ async function renderInventory(rootId = inv.rootId) {
       ${rootId === 'invRoot' && invCan('team') ? `<button type="button" class="inv-ghost" data-inv-team>${ic('users', 16)} <span>ក្រុមការងារ</span></button>` : ''}
       ${invCan('product_edit') ? `<button type="button" class="inv-main" data-inv-add>${ic('plus', 15)} <span>បន្ថែមទំនិញ</span></button>` : ''}
     </div>
-    <div class="inv-search"><span class="inv-search-box">${ic('search', 17)}<input data-inv-search type="search" autocomplete="off" value="${esc(inv.q)}" placeholder="ស្វែងរកឈ្មោះ SKU ឬ barcode" aria-label="ស្វែងរកស្តុក"></span><button type="button" class="inv-scan" data-inv-scan="search" title="ស្កេន barcode" aria-label="ស្កេន barcode">${ic('barcode', 20)}</button></div>
+    <div class="inv-search"><span class="inv-search-box">${ic('search', 17)}<input data-inv-search type="search" autocomplete="off" value="${esc(inv.q)}" placeholder="ស្វែងរកឈ្មោះ SKU ឬ barcode" aria-label="ស្វែងរកស្តុក"></span><button type="button" class="inv-scan" data-inv-scan="search" title="ស្កេន barcode" aria-label="ស្កេន barcode">${ic('barcode', 20)}</button>${invCan('product_edit') ? `<button type="button" class="inv-scan inv-add-mini" data-inv-add title="បន្ថែមទំនិញ" aria-label="បន្ថែមទំនិញ">${ic('plus', 20)}</button>` : ''}</div>
     <div class="inv-list" data-inv-list></div>
     <div data-inv-savebar></div>`;
   renderInventoryList();
