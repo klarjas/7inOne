@@ -10962,7 +10962,7 @@ function renderSellerPosts() {
     if (toolbar && !statusSelect) {
       const label = document.createElement('label');
       label.className = 'sd-select sd-post-status-filter';
-      label.innerHTML = '<small>ស្ថានភាពប្រកាស៖</small><select data-sd-post-status="' + kind + '" aria-label="ស្ថានភាពប្រកាស"></select>';
+      label.innerHTML = '<small>' + esc(marketplaceUiText('ស្ថានភាពប្រកាស')) + '៖</small><select data-sd-post-status="' + kind + '" aria-label="' + esc(marketplaceUiText('ស្ថានភាពប្រកាស')) + '"></select>';
       toolbar.appendChild(label);
       statusSelect = label.querySelector('select');
     }
