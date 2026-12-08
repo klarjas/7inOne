@@ -10809,7 +10809,7 @@ function renderSellerProductList() {
     const views = Number(p.view_count || 0).toLocaleString('en-US');
     const late = expiry.daysLeft !== null && expiry.daysLeft <= 0;
     return `
-    <article class="sd-row sd-prod">
+    <article class="sd-row sd-prod" data-seller-product-row="${esc(p.id)}">
       <label class="sd-check"><input type="checkbox" data-seller-product-select value="${esc(p.id)}" ${canRenew ? '' : 'disabled'} ${selected ? 'checked' : ''} aria-label="ជ្រើសរើស ${esc(p.title || 'ផលិតផល')}"></label>
       <div class="sd-cell-product"><span class="sd-thumb">${productImage(p) ? `<img src="${esc(productImage(p))}" alt="" loading="lazy">` : ic('image', 20)}</span><span class="sd-row-main"><b>${esc(p.title)}</b><small>${esc(CATEGORIES[p.category] || p.category || 'ទូទៅ')}</small>
         <span class="sd-meta sd-ph"><span class="sd-prod-price">${money(p.price)}</span><span class="sd-status is-${esc(status[0])}">${esc(status[1])}</span><span class="${inStock ? '' : 'is-danger'}">${esc(stockText)}</span><span>${ic('eye', 12)} ${views}</span></span></span></div>
@@ -14642,6 +14642,7 @@ function bindEvents() {
       if (!eligible.length) { toast('សូមជ្រើសរើសផលិតផលដែលអាច Renew បាន។', 'error'); return; }
       const confirmed = await appDialog({ mode: 'confirm', title: 'Renew ផលិតផលជាក្រុម', message: 'តើអ្នកចង់ Renew ផលិតផលចំនួន ' + eligible.length + ' មុខ រយៈពេល ៧ ថ្ងៃទៀតមែនទេ?', confirmLabel: 'Renew ' + eligible.length + ' ផលិតផល' });
       if (!confirmed) return;
+      const renewedIds = eligible.slice();
       const busyButton = uxBusy(bulkRenew);
       bulkRenew.disabled = true;
       let succeeded = 0;
@@ -14654,6 +14655,7 @@ function bindEvents() {
         state.sellerSelectedProductIds = [];
         toast('Renew បាន ' + succeeded + '/' + eligible.length + ' ផលិតផល' + (failed.length ? ' · បរាជ័យ ' + failed.length + ' មុខ' : ''));
         await Promise.all([renderSeller(), loadProducts()]);
+        renewedIds.forEach(productId => uxFlash(document.querySelector('#sellerProducts [data-seller-product-row="' + CSS.escape(String(productId)) + '"]')));
       } finally { uxDone(busyButton, failed.length === 0); }
       return;
     }
@@ -14716,6 +14718,7 @@ function bindEvents() {
           state.sellerSelectedProductIds = [];
           toast('បានបន្តសុពលភាពផលិតផល ៧ ថ្ងៃជោគជ័យ។');
           await Promise.all([renderSeller(), loadProducts()]);
+          uxFlash(document.querySelector('#sellerProducts [data-seller-product-row="' + CSS.escape(String(id)) + '"]'));
         } catch (error) {
           toast(error.message || 'មិនអាចបន្តសុពលភាពផលិតផលបានទេ។', 'error');
         } finally {
