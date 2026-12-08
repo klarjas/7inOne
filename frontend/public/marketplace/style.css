@@ -48,7 +48,7 @@
   --gpt-accent: var(--theme-accent);
   --market-surface: var(--theme-surface);
 }
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--page);color:var(--ink);font-family:'Kantumruy Pro','Noto Sans Khmer',sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}.hidden{display:none}
+    *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:'Kantumruy Pro','Noto Sans Khmer',sans-serif;-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}.hidden{display:none}
     .shell{width:min(1320px,calc(100% - 36px));margin:auto}.glass{background:rgba(23,26,33,.88);border:1px solid var(--theme-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.brand-gradient{background:linear-gradient(135deg,var(--theme-accent-strong),var(--theme-brand-mid) 60%,var(--theme-accent));color:#FFFFFF}
     .hero-bg{background:radial-gradient(circle at 82% 20%,rgba(102,192,244,.16),transparent 30%),radial-gradient(circle at 8% 100%,rgba(49,98,130,.16),transparent 34%),linear-gradient(115deg,var(--theme-header),var(--theme-surface-soft) 58%,var(--theme-surface-raised))}
     .soft-shadow{box-shadow:0 8px 28px rgba(0,0,0,.24)}.lift{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s}
@@ -192,7 +192,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    7inOne · Luxury Emerald & Bento Editorial design system
    -------------------------------------------------------------------------- */
 
-html{scrollbar-gutter:stable;scroll-behavior:smooth}
+html{scrollbar-gutter:stable}
 body{min-height:100vh;min-height:100dvh;color:var(--ink)}
 body>header{background:var(--theme-header);color:#FFFFFF;border-bottom:1px solid var(--theme-border);box-shadow:0 4px 18px rgba(0,0,0,.22)}
 body>main{flex:1 0 auto;width:100%}
@@ -1933,7 +1933,7 @@ body{color:var(--ink);font-family:"Kantumruy Pro","Noto Sans Khmer",sans-serif;l
  
 /* Apple Store redesign — design tokens and neutral foundation */
 
-html{scroll-behavior:smooth}
+/* no page-wide smooth scrolling: Back must return to the same spot at once (smooth scrolling is asked for in JS where wanted) */
 body{color:var(--text);font-family:'Kantumruy Pro','Noto Sans Khmer',sans-serif;line-height:1.7;letter-spacing:0}
 body,button,input,select,textarea{letter-spacing:0}
 h1,h2,h3,h4,p,li,small{letter-spacing:0}
@@ -15148,3 +15148,42 @@ html body :is(#view-seller,#view-stock,.inv-dlg) .inv-thumb{aspect-ratio:1/1}
 html body :is(#view-seller,#view-stock,.inv-dlg) .inv-thumb img{object-fit:contain}
 html body :is(#view-stock,.inv-dlg) .inv-item-top .inv-thumb.is-big{flex-basis:96px;width:96px;height:96px;border-radius:16px}
 html body :is(#view-stock,.inv-dlg) .inv-photo .inv-thumb.is-big{flex-basis:112px;width:112px;height:112px;border-radius:16px}
+
+/* ===== Phone category page: one «current category» button → side panel (like the cart) with all categories as photos ===== */
+html body #view-category #categorySubcategoryTiles .cat-pick{display:none}
+@media (max-width:640px){
+  html body #view-category #categorySubcategoryTiles.category-subcategory-chips{overflow:visible}
+  html body #view-category #categorySubcategoryTiles > .category-main-tile{display:none}
+  html body #view-category #categorySubcategoryTiles .cat-pick{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:7px 14px 7px 7px;border:0;border-radius:16px;background:color-mix(in srgb,var(--theme-text) 6%,var(--theme-surface));color:var(--theme-heading);text-align:left}
+  html body #view-category #categorySubcategoryTiles .cat-pick:active{background:var(--theme-accent-soft)}
+  html body #view-category .cat-pick-img{display:grid;flex:none;place-items:center;width:40px;height:40px;overflow:hidden;border-radius:12px;background:var(--theme-accent-soft);color:var(--theme-accent)}
+  html body #view-category .cat-pick-img img{width:100%;height:100%;object-fit:cover}
+  html body #view-category .cat-pick-img svg{width:20px;height:20px}
+  html body #view-category .cat-pick b{flex:1;min-width:0;overflow:hidden;font-size:15px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+  html body #view-category .cat-pick-all{display:grid;place-items:center;color:var(--theme-accent)}
+}
+html body #categoryDrawer .cat-drawer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;padding:18px 16px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+html body #categoryDrawer .cat-drawer-cell{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:0;border:0;background:none;color:var(--theme-text);text-align:center}
+html body #categoryDrawer .cat-drawer-img{display:grid;place-items:center;width:100%;max-width:84px;aspect-ratio:1/1;overflow:hidden;border-radius:20px;background:color-mix(in srgb,var(--theme-text) 6%,var(--theme-surface));color:var(--theme-muted);transition:transform .15s ease}
+html body #categoryDrawer .cat-drawer-img img{width:100%;height:100%;object-fit:cover}
+html body #categoryDrawer .cat-drawer-img svg{width:26px;height:26px}
+html body #categoryDrawer .cat-drawer-name{font-size:12.5px;font-weight:500;line-height:1.35}
+html body #categoryDrawer .cat-drawer-cell:active .cat-drawer-img{transform:scale(.96)}
+html body #categoryDrawer .cat-drawer-cell:hover .cat-drawer-name,
+html body #categoryDrawer .cat-drawer-cell.is-active .cat-drawer-name{color:var(--theme-accent)}
+html body #categoryDrawer .cat-drawer-cell.is-active .cat-drawer-name{font-weight:600}
+html body #categoryDrawer .cat-drawer-cell.is-active .cat-drawer-img{box-shadow:0 0 0 2px var(--theme-page),0 0 0 3.5px var(--theme-accent)}
+html body #categoryDrawer .cat-drawer-cell:focus-visible{outline:2px solid var(--theme-accent);outline-offset:3px;border-radius:14px}
+
+/* ===== «ត្រឡប់ទៅខាងលើ»: same look as the other floating buttons, at the top of their column ===== */
+html body .back-to-top{position:fixed;right:var(--fab-right);bottom:calc(var(--fab-bottom) + 2 * (var(--fab-size) + var(--fab-gap)));z-index:84;display:grid;place-items:center;width:var(--fab-size);height:var(--fab-size);padding:0;border:1px solid var(--theme-border);border-radius:50%;background:var(--theme-surface);color:var(--theme-accent);box-shadow:0 3px 12px rgba(15,23,42,.12);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+html body .back-to-top.is-shown{opacity:1;transform:none;pointer-events:auto}
+html body .back-to-top:hover{color:var(--theme-accent-strong)}
+html body .back-to-top:active{background:var(--theme-accent-soft)}
+html body:has(#supportChatLauncher.hidden) .back-to-top{bottom:calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap))}
+@media (prefers-reduced-motion:reduce){html body .back-to-top{transition:none}}
+@media (max-width:639px){
+  /* phone: the post button lives in the bottom bar, so «back to top» sits right above chat (or in its place) */
+  html body .back-to-top{bottom:calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap))}
+  html body:has(#supportChatLauncher.hidden) .back-to-top{bottom:var(--fab-bottom)}
+}

@@ -1083,6 +1083,9 @@
     <button type="button" data-view="profile" class="mobile-market-item"><span data-nav-icon="user"></span><small>គណនី</small></button>
   </nav>
 
+  <button type="button" id="backToTop" class="back-to-top" aria-label="ត្រឡប់ទៅខាងលើ" title="ត្រឡប់ទៅខាងលើ" tabindex="-1">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
   <button type="button" id="floatingPostBtn" class="floating-post-action" aria-label="ប្រកាស" title="ប្រកាស">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   </button>
@@ -1575,6 +1578,13 @@
         <p class="cart-note">តម្លៃ និងស្តុកនឹងត្រូវបានពិនិត្យម្ដងទៀតពេលបញ្ជាទិញ។</p>
         <button type="button" class="cart-checkout" id="cartCheckout">បន្តទៅទូទាត់</button>
       </footer>
+    </section>
+  </div>
+  <!-- Phone category page: all categories as photos, in a side panel like the cart -->
+  <div class="modal cart-drawer cat-drawer" id="categoryDrawer" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="categoryDrawerTitle">
+      <header class="cart-head"><h2 id="categoryDrawerTitle">ប្រភេទទាំងអស់</h2><button type="button" class="cart-close" data-close-cat-drawer aria-label="បិទ" title="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
+      <div class="cat-drawer-grid" id="categoryDrawerGrid"></div>
     </section>
   </div>
   <!-- «បានមើលថ្មីៗ» (recently viewed): same side panel as the cart -->

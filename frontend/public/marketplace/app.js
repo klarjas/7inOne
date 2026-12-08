@@ -155,6 +155,7 @@ function composeProductDescription(short, full) {
   return head ? head + PRODUCT_DESC_SEPARATOR + body : body;
 }
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ត្រឡប់ទៅខាងលើ": { 'zh-CN': "返回顶部", en: "Back to top" },
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类别", en: "All categories" },
   // «ស្តុក» page
   "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
@@ -4664,13 +4665,63 @@ function renderCategoryNotFound(category, subcategory='') {
 // Top row of main categories (shared by category pages and the jobs page).
 function mainCategoryChipsHtml(active) {
   const order = ['computers', 'computer_accessories', 'phones', 'jobs', 'vehicles', 'property', 'fashion', 'furniture'];
-  return order.map(id => {
+  // Phone: one button with the current category opens every category as photos (side panel like the cart).
+  const pick = active === 'jobs' ? { label: 'ការងារ', key: 'jobs', icon: ic('briefcase', 18) } : { label: MARKETPLACE_TAXONOMY[active]?.label_km || MARKETPLACE_TAXONOMY[active]?.title || '', key: active, icon: MARKETPLACE_TAXONOMY[active]?.icon || '' };
+  const pickImage = state.siteBranding?.categoryImages?.[pick.key];
+  const pickBtn = '<button type="button" class="cat-pick" data-cat-drawer aria-haspopup="dialog"><span class="cat-pick-img">' + (pickImage ? '<img src="' + esc(pickImage) + '" alt="">' : pick.icon) + '</span><b>' + esc(pick.label) + '</b><span class="cat-pick-all">' + ic('grid', 18) + '</span></button>';
+  return pickBtn + order.map(id => {
     if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category-jobs aria-pressed="' + on + '"><span class="category-subcategory-icon">' + ic('briefcase', 17) + '</span><span>ការងារ</span></button>'; }
     const m = MARKETPLACE_TAXONOMY[id]; if (!m) return '';
     const on = id === active;
     return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + (m.icon ? '<span class="category-subcategory-icon">' + m.icon + '</span>' : '') + '<span>' + esc(m.label_km || m.title) + '</span></button>';
   }).join('');
 }
+function renderCategoryDrawer() {
+  const grid = $('categoryDrawerGrid'); if (!grid) return;
+  const images = state.siteBranding?.categoryImages || {};
+  const active = state.jobsPage ? 'jobs' : state.activeCategory;
+  const order = ['computers', 'computer_accessories', 'phones', 'jobs', 'vehicles', 'property', 'fashion', 'furniture'];
+  grid.innerHTML = order.map(id => {
+    const meta = id === 'jobs' ? { label_km: 'ការងារ', icon: ic('briefcase', 24) } : MARKETPLACE_TAXONOMY[id];
+    if (!meta) return '';
+    const visual = images[id] ? '<img src="' + esc(images[id]) + '" alt="" loading="lazy">' : (meta.icon || '▦');
+    return '<button type="button" class="cat-drawer-cell' + (id === active ? ' is-active' : '') + '" data-cat-drawer-go="' + esc(id) + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="cat-drawer-img">' + visual + '</span><span class="cat-drawer-name">' + esc(meta.label_km || meta.title || id) + '</span></button>';
+  }).join('');
+}
+let categoryDrawerRelease = null;
+function openCategoryDrawer() {
+  renderCategoryDrawer();
+  openModal('categoryDrawer');
+  categoryDrawerRelease = overlayBackGuard(closeCategoryDrawer);  // phone Back closes the panel
+}
+function closeCategoryDrawer() {
+  closeModal('categoryDrawer');
+  const release = categoryDrawerRelease; categoryDrawerRelease = null; release?.();
+}
+document.addEventListener('click', event => {
+  const t = event.target;
+  if (t.closest?.('[data-cat-drawer]')) { openCategoryDrawer(); return; }
+  const drawer = $('categoryDrawer');
+  if (!drawer || !drawer.contains(t)) return;
+  if (t === drawer || t.closest('[data-close-cat-drawer]')) { closeCategoryDrawer(); return; }
+  const go = t.closest('[data-cat-drawer-go]');
+  if (!go) return;
+  const id = go.dataset.catDrawerGo;
+  closeCategoryDrawer();
+  // Same as tapping that category's chip (the chips stay in the page for PC).
+  const chip = id === 'jobs' ? document.querySelector('#categorySubcategoryTiles [data-category-jobs]') : document.querySelector('#categorySubcategoryTiles [data-category="' + CSS.escape(id) + '"]');
+  setTimeout(() => chip?.click(), 60);
+});
+
+// «ត្រឡប់ទៅខាងលើ»: appears after scrolling down a screen or so.
+(() => {
+  const btn = $('backToTop'); if (!btn) return;
+  let ticking = false;
+  const sync = () => { ticking = false; const show = window.scrollY > Math.max(500, window.innerHeight * 0.8); btn.classList.toggle('is-shown', show); btn.tabIndex = show ? 0 : -1; };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  sync();
+})();
 
 // ---- Jobs page: category-page layout, results as a list ----------------------
 function jobsRoute(category = state.jobsPage?.category || 'all') {
