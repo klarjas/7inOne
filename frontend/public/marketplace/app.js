@@ -15,6 +15,9 @@ const ICON_PATHS = {
   mousePad: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M5 8h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
   minus: '<path d="M5 12h14"/>',
+  barcode: '<path d="M4 5v14M8 5v14M11 5v14M15 5v14M18 5v14M21 5v14"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
   chev: '<path d="m7 10 5 5 5-5"/>',
@@ -1353,6 +1356,74 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មុខហាង": { 'zh-CN': "店面", en: "Shop front" },
   "មូលហេតុបដិសេធ · ចុចដើម្បីបន្ថែមអត្ថបទគំរូ": { 'zh-CN': "拒绝原因 · 点击添加模板文字", en: "Reason · tap to add a ready-made message" },
   "ឯកសារដែលបានជ្រើស នឹងត្រូវដាក់ម្តងទៀត · អ្នកលក់ឃើញសារនេះ": { 'zh-CN': "所选文件需重新上传 · 卖家会看到此消息", en: "Chosen documents must be sent again · the seller sees this message" },
+  "កែចំនួន": { 'zh-CN': "调整数量", en: "Adjusted" },
+  "កែព័ត៌មាន": { 'zh-CN': "编辑", en: "Edit" },
+  "កែព័ត៌មានទំនិញ": { 'zh-CN': "编辑商品", en: "Edit item" },
+  "កំណត់សម្គាល់ ឧ. ទិញពីអ្នកផ្គត់ផ្គង់": { 'zh-CN': "备注，例如：从供应商进货", en: "Note, e.g. bought from supplier" },
+  "គ្រប់គ្រងទំនិញក្នុងហាង និងឃ្លាំង ជំនួស Excel — ឯកជន មើលឃើញតែអ្នក។": { 'zh-CN': "用它代替 Excel 管理店铺和仓库的商品——私密，仅您可见。", en: "Manage stock in your shop and warehouses instead of Excel — private, only you can see it." },
+  "ចាប់ផ្តើមស្តុករបស់អ្នក": { 'zh-CN': "开始建立您的库存", en: "Start your stock" },
+  "ចូល": { 'zh-CN': "入库", en: "In" },
+  "ចេញ": { 'zh-CN': "出库", en: "Out" },
+  "ច្រើនឃ្លាំង · ជូនដំណឹងស្តុកជិតអស់": { 'zh-CN': "多仓库 · 低库存提醒", en: "Several warehouses · low-stock alerts" },
+  "ជិតអស់": { 'zh-CN': "库存不足", en: "Low" },
+  "ជូនដំណឹងពេលនៅសល់": { 'zh-CN': "低于此数量时提醒", en: "Alert when stock is at" },
+  "ឈ្មោះទីតាំងថ្មី ឧ. ឃ្លាំង ទួលគោក": { 'zh-CN': "新地点名称，例如：Toul Kork 仓库", en: "New location name, e.g. Toul Kork warehouse" },
+  "ឈ្មោះទំនិញ": { 'zh-CN': "商品名称", en: "Item name" },
+  "ដកមួយ": { 'zh-CN': "减一", en: "Remove one" },
+  "ដាក់ barcode ក្នុងប្រអប់": { 'zh-CN': "将条码对准框内", en: "Put the barcode inside the frame" },
+  "តម្លៃ និងចំនួនត្រូវជាលេខចាប់ពី 0។": { 'zh-CN': "价格和数量必须是 0 或以上的数字。", en: "Prices and amounts must be numbers of 0 or more." },
+  "តម្លៃដើម": { 'zh-CN': "成本价", en: "Cost" },
+  "តម្លៃដើម ($)": { 'zh-CN': "成本价 ($)", en: "Cost ($)" },
+  "តម្លៃលក់": { 'zh-CN': "售价", en: "Price" },
+  "តម្លៃលក់ ($)": { 'zh-CN': "售价 ($)", en: "Price ($)" },
+  "ទូរសព្ទនេះមិនអាចបើកភ្លើងបានទេ។": { 'zh-CN': "此手机无法开启闪光灯。", en: "This phone can't turn on the light." },
+  "ទំនិញបានកែ": { 'zh-CN': "个商品已修改", en: "items changed" },
+  "នាំចូល": { 'zh-CN': "导入", en: "Imported" },
+  "បង្កើតទំនិញថ្មីជាមួយ barcode នេះ?": { 'zh-CN': "用此条码创建新商品？", en: "Create a new item with this barcode?" },
+  "បន្ថែមទីតាំង": { 'zh-CN': "添加地点", en: "Add location" },
+  "+ បន្ថែមទីតាំង": { 'zh-CN': "+ 添加地点", en: "+ Add location" },
+  "បន្ថែមទំនិញដំបូង ឬស្កេន barcode ដើម្បីបន្ថែមលឿន។": { 'zh-CN': "添加第一个商品，或扫描条码快速添加。", en: "Add your first item, or scan a barcode to add it quickly." },
+  "បន្ថែមមួយ": { 'zh-CN': "加一", en: "Add one" },
+  "បានកាត់ស្តុក។": { 'zh-CN': "已出库。", en: "Stock taken out." },
+  "បានបញ្ចូលស្តុក។": { 'zh-CN': "已入库。", en: "Stock added." },
+  "បានបន្ថែមទីតាំង។": { 'zh-CN': "已添加地点。", en: "Location added." },
+  "បានបន្ថែមទំនិញ។": { 'zh-CN': "已添加商品。", en: "Item added." },
+  "បានរក្សាទុកទំនិញ។": { 'zh-CN': "商品已保存。", en: "Item saved." },
+  "បានរក្សាទុកស្តុក។": { 'zh-CN': "库存已保存。", en: "Stock saved." },
+  "បានលុបទំនិញ។": { 'zh-CN': "商品已删除。", en: "Item deleted." },
+  "បោះបង់ការកែដែលមិនទាន់រក្សាទុក?": { 'zh-CN': "放弃未保存的修改？", en: "Discard unsaved changes?" },
+  "ប្រវត្តិ": { 'zh-CN': "记录", en: "History" },
+  "ភ្លើង": { 'zh-CN': "闪光灯", en: "Light" },
+  "មានក្នុងដៃ": { 'zh-CN': "现有库存", en: "On hand" },
+  "មិនចាំបាច់ · JPG, PNG, WEBP": { 'zh-CN': "可选 · JPG、PNG、WEBP", en: "Optional · JPG, PNG, WEBP" },
+  "មិនទាន់មានប្រវត្តិ": { 'zh-CN': "暂无记录", en: "No history yet" },
+  "មិនអាចកែស្តុកបានទេ។": { 'zh-CN': "无法更新库存。", en: "Couldn't update stock." },
+  "មិនអាចបន្ថែមទីតាំងបានទេ។": { 'zh-CN': "无法添加地点。", en: "Couldn't add the location." },
+  "មិនអាចបើកកាមេរ៉ាបានទេ · ចុច «វាយលេខ»": { 'zh-CN': "无法打开相机 · 请点「输入号码」", en: "Couldn't open the camera · tap «Type number»" },
+  "មិនអាចផ្ទុកប្រវត្តិបានទេ។": { 'zh-CN': "无法加载记录。", en: "Couldn't load the history." },
+  "មិនអាចផ្ទុកស្តុកបានទេ។": { 'zh-CN': "无法加载库存。", en: "Couldn't load stock." },
+  "មិនអាចរក្សាទុកស្តុកបានទេ។": { 'zh-CN': "无法保存库存。", en: "Couldn't save stock." },
+  "មិនអាចលុបទំនិញបានទេ។": { 'zh-CN': "无法删除商品。", en: "Couldn't delete the item." },
+  "រកមិនឃើញ barcode នេះ": { 'zh-CN': "找不到此条码", en: "Barcode not found" },
+  "រកមិនឃើញទំនិញ": { 'zh-CN': "找不到商品", en: "No items found" },
+  "រូបទំនិញ": { 'zh-CN': "商品图片", en: "Item photo" },
+  "លក់លើហាង": { 'zh-CN': "网店售出", en: "Sold online" },
+  "លុបទំនិញនេះពីស្តុក?": { 'zh-CN': "从库存中删除此商品？", en: "Delete this item from stock?" },
+  "វាយលេខ": { 'zh-CN': "输入号码", en: "Type number" },
+  "វាយលេខ barcode": { 'zh-CN': "输入条码号码", en: "Type the barcode number" },
+  "សូមបញ្ចូលឈ្មោះទំនិញ។": { 'zh-CN': "请输入商品名称。", en: "Enter the item name." },
+  "សូមវាយចំនួនចាប់ពី 1": { 'zh-CN': "请输入 1 或以上的数量", en: "Enter an amount of 1 or more" },
+  "ស្កេន barcode": { 'zh-CN': "扫描条码", en: "Scan barcode" },
+  "ស្កេន barcode ដោយកាមេរ៉ាទូរសព្ទ": { 'zh-CN': "用手机相机扫描条码", en: "Scan barcodes with your phone camera" },
+  "ស្តុកចូល / ចេញ": { 'zh-CN': "入库 / 出库", en: "Stock in / out" },
+  "ស្តុកចូល/ចេញ និងប្រវត្តិគ្រប់ការផ្លាស់ប្តូរ": { 'zh-CN': "入库/出库，每次变动都有记录", en: "Stock in/out with a history of every change" },
+  "ស្តុកតាមទីតាំង": { 'zh-CN': "各地点库存", en: "Stock by location" },
+  "ស្តុកឥតគិតថ្លៃ សម្រាប់ហាងដែលបានផ្ទៀងផ្ទាត់": { 'zh-CN': "已认证店铺可免费使用库存管理", en: "Free stock management for verified shops" },
+  "ស្វែងរកឈ្មោះ SKU ឬ barcode": { 'zh-CN': "搜索名称、SKU 或条码", en: "Search name, SKU or barcode" },
+  "ស្វែងរកស្តុក": { 'zh-CN': "搜索库存", en: "Search stock" },
+  "អ្នកផ្គត់ផ្គង់": { 'zh-CN': "供应商", en: "Supplier" },
+  "ឯកជន": { 'zh-CN': "私密", en: "Private" },
+  "ចាប់ពី": { 'zh-CN': "起", en: "from" },
   "ដាក់ស្នើ": { 'zh-CN': "提交", en: "Submit" },
   "កែឯកសារ": { 'zh-CN': "修改文件", en: "Fix documents" },
   "កំពុងពិនិត្យ": { 'zh-CN': "审核中", en: "Under review" },
@@ -10093,6 +10164,7 @@ async function renderSeller() {
   $('sellerDashboardContent').classList.remove('hidden');
   $('sellerVerificationNotice').classList.toggle('hidden', isVerifiedSeller());
   $('sellerVerificationNotice').classList.toggle('flex', !isVerifiedSeller());
+  if (state.me?.vendor?.status === 'approved') void loadInventory();  // fills the «ស្តុក» low-stock badge
 
   try {
     const [stats, productsRes, offers, ordersRes, postsRes] = await Promise.all([
@@ -10540,7 +10612,8 @@ function renderSellerOverview(orders = [], offers = []) {
   const badges = {
     'orders-new': orders.filter(o => (o.fulfillment_status || 'pending') === 'pending').length,
     'offers-new': offers.filter(o => o.status === 'pending').length,
-    due: rows.filter(x => x.r.due || x.r.expired).length
+    due: rows.filter(x => x.r.due || x.r.expired).length,
+    'inv-low': inv.loaded ? inv.items.filter(invIsLow).length : 0  // «ស្តុក» low-stock count (this updater redraws every badge)
   };
   document.querySelectorAll('#view-seller [data-sd-count]').forEach(node => { const n = badges[node.dataset.sdCount] || 0; node.textContent = n > 99 ? '99+' : n ? String(n) : ''; node.hidden = !n; });
   const list = $('sellerTodoList');
@@ -10760,7 +10833,7 @@ function exportSellerOrdersCsv() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 const SELLER_POST_TABS = ['products', 'jobs', 'property'];
-const SELLER_PAGE_TITLES = { supplier: 'ផលិតផលអ្នកផ្គត់ផ្គង់', jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
+const SELLER_PAGE_TITLES = { inventory: 'ស្តុក', supplier: 'ផលិតផលអ្នកផ្គត់ផ្គង់', jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
   if (!tab || tab === 'overview') tab = 'shop';  // «ផ្ទាំងដើម» was removed: the shop page is the first page
   if (tab === 'offers' || tab === 'supplier') tab = 'shop';  // removed from the shop dashboard
@@ -10788,6 +10861,8 @@ function switchSellerTab(tab, filter) {
   });
   const title = $('sellerPageTitle'); if (title) title.textContent = SELLER_PAGE_TITLES[tab] || '';
   const exportBtn = $('sellerOrdersExport'); if (exportBtn) exportBtn.hidden = tab !== 'orders';
+  const addBtn = $('addProductBtn'); if (addBtn) addBtn.hidden = tab === 'inventory';  // «ស្តុក» has its own «បន្ថែមទំនិញ»
+  if (tab === 'inventory') void renderInventory();
   if (tab !== 'orders') closeSellerOrder();
   syncSellerBarRenew();
   document.querySelector('.sd-sec [data-seller-tab="' + tab + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -15105,6 +15180,378 @@ function initCategoryStripMouseDrag() {
     }
   }, true);
 }
+
+// ===== «ស្តុក» — private shop inventory (free for verified shops; never public) =====
+// Server: backend/inventory.js · Tables: supabase/migrations/20261208120000_shop_inventory.sql
+const inv = { loaded: false, loading: false, locations: [], items: [], categories: [], loc: '', tab: 'all', q: '', edits: {}, error: '' };
+const invMoney = v => v == null || v === '' ? '—' : money(Number(v));
+const invQty = (item, locId = inv.loc) => Number(item.levels?.[locId]?.on_hand || 0);
+const invEditedQty = item => inv.edits[item.id] ?? invQty(item);
+const invIsLow = item => invQty(item) <= Number(item.low_stock_at || 0);
+function invVisible() {
+  const q = inv.q.trim().toLowerCase();
+  return inv.items.filter(item => {
+    if (inv.tab === 'low' && !invIsLow(item)) return false;
+    if (inv.tab.startsWith('cat:') && item.category !== inv.tab.slice(4)) return false;
+    if (!q) return true;
+    return [item.name, item.sku, item.barcode, item.category, item.supplier].filter(Boolean).join(' ').toLowerCase().includes(q);
+  });
+}
+function invFindByCode(code) {
+  const c = String(code || '').replace(/\s+/g, '').toLowerCase();
+  return c ? inv.items.find(i => String(i.barcode || '').toLowerCase() === c || String(i.sku || '').toLowerCase() === c) : null;
+}
+function invSyncLowBadge() {
+  const n = inv.loaded ? inv.items.filter(invIsLow).length : 0;
+  document.querySelectorAll('[data-sd-count="inv-low"]').forEach(b => { b.textContent = n ? String(n) : ''; b.hidden = !n; });
+}
+async function loadInventory(force = false) {
+  if (inv.loading || (inv.loaded && !force)) return;
+  inv.loading = true; inv.error = '';
+  try {
+    const { data } = await api('/api/inventory');
+    Object.assign(inv, { locations: data.locations || [], items: data.items || [], categories: data.categories || [], loaded: true });
+    if (!inv.locations.some(l => l.id === inv.loc)) inv.loc = inv.locations[0]?.id || '';
+  } catch (error) {
+    inv.error = error.message || 'មិនអាចផ្ទុកស្តុកបានទេ។';
+  } finally { inv.loading = false; }
+  invSyncLowBadge();
+}
+function invSkeleton() {
+  return '<div class="inv-sk" role="status" aria-label="កំពុងផ្ទុក...">' + '<span class="skeleton inv-sk-head"></span>' + Array.from({ length: 6 }, () => '<span class="skeleton inv-sk-row"></span>').join('') + '</div>';
+}
+function invLockedHtml() {
+  return `<div class="inv-locked">
+    <span class="inv-locked-ic">${ic('archive', 26)}</span>
+    <h2>ស្តុកឥតគិតថ្លៃ សម្រាប់ហាងដែលបានផ្ទៀងផ្ទាត់</h2>
+    <p>គ្រប់គ្រងទំនិញក្នុងហាង និងឃ្លាំង ជំនួស Excel — ឯកជន មើលឃើញតែអ្នក។</p>
+    <ul><li>${ic('check', 15)} ស្តុកចូល/ចេញ និងប្រវត្តិគ្រប់ការផ្លាស់ប្តូរ</li><li>${ic('check', 15)} ស្កេន barcode ដោយកាមេរ៉ាទូរសព្ទ</li><li>${ic('check', 15)} ច្រើនឃ្លាំង · ជូនដំណឹងស្តុកជិតអស់</li></ul>
+    <button type="button" class="inv-main" data-sd-verify>${ic('shield', 15)} ស្នើសុំផ្ទៀងផ្ទាត់</button>
+  </div>`;
+}
+function invRowHtml(item) {
+  const qty = invEditedQty(item), changed = item.id in inv.edits;
+  const low = qty <= Number(item.low_stock_at || 0);
+  const thumb = item.image_url ? `<img src="${esc(item.image_url)}" alt="" loading="lazy">` : ic('package', 18);
+  const state = qty === 0 ? '<span class="inv-state is-out">អស់ស្តុក</span>' : low ? '<span class="inv-state is-low">ជិតអស់</span>' : '';
+  return `<div class="inv-row${changed ? ' is-changed' : ''}" data-inv-item="${esc(item.id)}">
+    <button type="button" class="inv-open" data-inv-open="${esc(item.id)}"><span class="inv-thumb">${thumb}</span>
+      <span class="inv-main-col"><b>${esc(item.name)}</b><small>${esc([item.sku, item.barcode].filter(Boolean).join(' · ') || item.category || '')}</small></span></button>
+    <span class="inv-price">${invMoney(item.sell_price)}</span>
+    <span class="inv-status">${state}</span>
+    <span class="inv-qty"><button type="button" class="inv-step" data-inv-step="-1" aria-label="ដកមួយ">${ic('minus', 16)}</button><input type="number" inputmode="numeric" min="0" step="1" value="${qty}" data-inv-qty aria-label="មានក្នុងដៃ" class="${low ? 'is-low' : ''}"><button type="button" class="inv-step" data-inv-step="1" aria-label="បន្ថែមមួយ">${ic('plus', 16)}</button></span>
+  </div>`;
+}
+function invSaveBarHtml() {
+  const n = Object.keys(inv.edits).length;
+  return n ? `<div class="inv-savebar"><span><b>${n}</b> <span>ទំនិញបានកែ</span></span><span class="inv-sp"></span><button type="button" class="inv-ghost" data-inv-cancel>បោះបង់</button><button type="button" class="inv-main" data-inv-save>រក្សាទុក</button></div>` : '';
+}
+function invListHtml() {
+  const rows = invVisible();
+  if (!inv.items.length) return `<div class="inv-empty">${ic('archive', 28)}<b>ចាប់ផ្តើមស្តុករបស់អ្នក</b><p>បន្ថែមទំនិញដំបូង ឬស្កេន barcode ដើម្បីបន្ថែមលឿន។</p><button type="button" class="inv-main" data-inv-add>${ic('plus', 15)} បន្ថែមទំនិញ</button></div>`;
+  if (!rows.length) return `<p class="inv-none">រកមិនឃើញទំនិញ</p>`;
+  return `<div class="inv-thead"><span>ទំនិញ</span><span>តម្លៃលក់</span><span></span><span>មានក្នុងដៃ</span></div>${rows.map(invRowHtml).join('')}`;
+}
+function renderInventoryList() {
+  const list = $('invList'); if (list) list.innerHTML = invListHtml();
+  const bar = $('invSaveBarSlot'); if (bar) bar.innerHTML = invSaveBarHtml();
+}
+async function renderInventory() {
+  const root = $('invRoot'); if (!root) return;
+  if (state.me?.vendor?.status !== 'approved') { root.innerHTML = invLockedHtml(); return; }
+  if (!inv.loaded) { root.innerHTML = invSkeleton(); await loadInventory(); }
+  if (inv.error && !inv.loaded) { root.innerHTML = `<p class="inv-none is-error">${esc(inv.error)}</p>`; return; }
+  const tabs = [['all', 'ទាំងអស់'], ['low', 'ជិតអស់'], ...inv.categories.map(c => ['cat:' + c, c])];
+  root.innerHTML = `<div class="inv-head">
+      <label class="inv-loc">${ic('pin', 15)}<select id="invLoc" aria-label="ទីតាំង">${inv.locations.map(l => `<option value="${esc(l.id)}" ${l.id === inv.loc ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}<option value="__new">+ បន្ថែមទីតាំង</option></select></label>
+      <span class="inv-private">${ic('lock', 13)} ឯកជន</span>
+      <span class="inv-sp"></span>
+      <button type="button" class="inv-main" data-inv-add>${ic('plus', 15)} <span>បន្ថែមទំនិញ</span></button>
+    </div>
+    <div class="inv-search"><span class="inv-search-box">${ic('search', 17)}<input id="invSearch" type="search" autocomplete="off" value="${esc(inv.q)}" placeholder="ស្វែងរកឈ្មោះ SKU ឬ barcode" aria-label="ស្វែងរកស្តុក"></span><button type="button" class="inv-scan" data-inv-scan="search" title="ស្កេន barcode" aria-label="ស្កេន barcode">${ic('barcode', 20)}</button></div>
+    <div class="inv-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="${inv.tab === k ? 'is-active' : ''}" data-inv-tab="${esc(k)}">${esc(l)}${k === 'low' ? ` <small>${inv.items.filter(invIsLow).length}</small>` : ''}</button>`).join('')}</div>
+    <div id="invList" class="inv-list"></div>
+    <div id="invSaveBarSlot"></div>`;
+  renderInventoryList();
+  uxIn(root);
+}
+async function saveInventoryEdits() {
+  const changes = Object.entries(inv.edits).map(([item_id, on_hand]) => ({ item_id, location_id: inv.loc, on_hand }));
+  if (!changes.length) return;
+  try {
+    const { data } = await api('/api/inventory/levels', { method: 'POST', body: JSON.stringify({ changes }) });
+    (data || []).forEach(r => { const item = inv.items.find(i => i.id === r.item_id); if (item) item.levels = { ...item.levels, [r.location_id]: { ...(item.levels?.[r.location_id] || {}), on_hand: r.on_hand } }; });
+    const changed = Object.keys(inv.edits); inv.edits = {};
+    setTimeout(() => { renderInventoryList(); changed.forEach(id => uxFlash(`[data-inv-item="${CSS.escape(id)}"]`)); invSyncLowBadge(); }, 450);
+    toast('បានរក្សាទុកស្តុក។');
+  } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកស្តុកបានទេ។', 'error'); }
+}
+
+// Item sheet: details, stock per location, stock in/out, history.
+function invDialog(id, html) {
+  let dlg = $(id);
+  if (!dlg) { dlg = document.createElement('div'); dlg.id = id; dlg.className = 'ad-dlg inv-dlg'; dlg.hidden = true; document.body.appendChild(dlg); }
+  dlg.innerHTML = `<div class="ad-dlg-dim" data-inv-close></div><div class="ad-dlg-box" role="dialog" aria-modal="true">${html}</div>`;
+  if (dlg.hidden) {
+    dlg.hidden = false; requestAnimationFrame(() => dlg.classList.add('is-open'));
+    dlg._release = overlayBackGuard(() => invCloseDialog(id));
+    syncBodyScrollLock();
+  }
+  dlg.onkeydown = e => { if (e.key === 'Escape') invCloseDialog(id); };
+  return dlg;
+}
+function invCloseDialog(id) {
+  const dlg = $(id); if (!dlg || dlg.hidden) return;
+  const release = dlg._release; dlg._release = null; release?.();
+  dlg.classList.remove('is-open');
+  setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; syncBodyScrollLock(); }, 160);
+}
+const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់លើហាង', import: 'នាំចូល', initial: 'ស្តុកដំបូង' };
+async function openInventoryItem(id) {
+  const item = inv.items.find(i => i.id === id); if (!item) return;
+  const levels = inv.locations.map(l => `<div><dt>${esc(l.name)}</dt><dd>${invQty(item, l.id)}</dd></div>`).join('');
+  const dlg = invDialog('invItemDialog', `
+    <div class="ad-dlg-head"><h3>${esc(item.name)}</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
+    <div class="inv-item-top"><span class="inv-thumb is-big">${item.image_url ? `<img src="${esc(item.image_url)}" alt="">` : ic('package', 24)}</span>
+      <dl class="inv-facts"><div><dt>SKU</dt><dd>${esc(item.sku || '—')}</dd></div><div><dt>Barcode</dt><dd>${esc(item.barcode || '—')}</dd></div><div><dt>តម្លៃដើម</dt><dd>${invMoney(item.cost_price)}</dd></div><div><dt>តម្លៃលក់</dt><dd>${invMoney(item.sell_price)}</dd></div></dl></div>
+    <p class="ad-lbl">ស្តុកតាមទីតាំង</p><dl class="inv-levels">${levels}</dl>
+    <p class="ad-lbl">ស្តុកចូល / ចេញ</p>
+    <div class="inv-move">
+      <select data-inv-move-loc aria-label="ទីតាំង">${inv.locations.map(l => `<option value="${esc(l.id)}" ${l.id === inv.loc ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>
+      <input type="number" inputmode="numeric" min="1" step="1" value="1" data-inv-move-n aria-label="ចំនួន">
+      <input type="text" maxlength="300" data-inv-move-note placeholder="កំណត់សម្គាល់ ឧ. ទិញពីអ្នកផ្គត់ផ្គង់" aria-label="កំណត់សម្គាល់">
+      <span class="inv-move-btns"><button type="button" class="inv-out" data-inv-move="out">${ic('minus', 14)} ចេញ</button><button type="button" class="inv-in" data-inv-move="in">${ic('plus', 14)} ចូល</button></span>
+    </div>
+    <p class="ad-lbl">ប្រវត្តិ</p><div class="inv-hist" data-inv-hist><span class="skeleton inv-sk-row"></span><span class="skeleton inv-sk-row"></span></div>
+    <div class="ad-dlg-foot"><button type="button" class="ad-quiet" data-inv-delete="${esc(item.id)}">${ic('trash', 14)} លុប</button><span class="inv-sp"></span><button type="button" class="inv-ghost" data-inv-edit="${esc(item.id)}">${ic('pencil', 14)} កែព័ត៌មាន</button></div>`);
+  dlg.dataset.item = item.id;
+  try {
+    const { data } = await api('/api/inventory/items/' + encodeURIComponent(item.id) + '/history');
+    const box = dlg.querySelector('[data-inv-hist]'); if (!box) return;
+    box.innerHTML = (data || []).map(m => `<div class="inv-hist-row"><b class="${m.delta > 0 ? 'is-in' : 'is-out'}">${m.delta > 0 ? '+' : ''}${m.delta}</b><span><span>${esc(INV_REASON[m.reason] || m.reason)}</span>${m.note ? ' · ' + esc(m.note) : ''}<small>${esc(m.location_name)}${m.actor_name ? ' · ' + esc(m.actor_name) : ''}</small></span><small>${esc(fmtDate(m.created_at))}</small></div>`).join('') || '<p class="inv-none">មិនទាន់មានប្រវត្តិ</p>';
+    uxIn(box);
+  } catch { const box = dlg.querySelector('[data-inv-hist]'); if (box) box.innerHTML = '<p class="inv-none is-error">មិនអាចផ្ទុកប្រវត្តិបានទេ។</p>'; }
+}
+async function invMove(dlg, kind) {
+  const id = dlg.dataset.item, n = Math.round(Number(dlg.querySelector('[data-inv-move-n]').value));
+  const locId = dlg.querySelector('[data-inv-move-loc]').value;
+  const input = dlg.querySelector('[data-inv-move-n]');
+  if (!n || n < 1) { uxDone(input, false); toast('សូមវាយចំនួនចាប់ពី 1', 'error'); return; }
+  try {
+    const { data } = await api('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason: kind, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]').value.trim() }) });
+    const item = inv.items.find(i => i.id === id);
+    if (item) item.levels = { ...item.levels, [locId]: { ...(item.levels?.[locId] || {}), on_hand: data.on_hand } };
+    delete inv.edits[id];
+    renderInventoryList(); invSyncLowBadge();
+    toast(kind === 'in' ? 'បានបញ្ចូលស្តុក។' : 'បានកាត់ស្តុក។');
+    setTimeout(() => { void openInventoryItem(id); uxFlash(`[data-inv-item="${CSS.escape(id)}"]`); }, 450);
+  } catch (error) { toast(error.message || 'មិនអាចកែស្តុកបានទេ។', 'error'); }
+}
+
+// Add / edit form.
+function openInventoryForm(item = null, preset = {}) {
+  const v = item || preset;
+  const cats = inv.categories.map(c => `<option value="${esc(c)}">`).join('');
+  invDialog('invFormDialog', `
+    <form class="inv-form" data-inv-form="${esc(item?.id || '')}" novalidate>
+      <div class="ad-dlg-head"><h3>${item ? 'កែព័ត៌មានទំនិញ' : 'បន្ថែមទំនិញ'}</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
+      <label class="inv-photo"><span class="inv-thumb is-big" data-inv-photo>${v.image_url ? `<img src="${esc(v.image_url)}" alt="">` : ic('camera', 22)}</span><span><b>រូបទំនិញ</b><small>មិនចាំបាច់ · JPG, PNG, WEBP</small></span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <label class="inv-f"><span>ឈ្មោះទំនិញ *</span><input name="name" maxlength="160" value="${esc(v.name || '')}" required></label>
+      <div class="inv-f2">
+        <label class="inv-f"><span>Barcode</span><span class="inv-with-btn"><input name="barcode" maxlength="64" inputmode="numeric" value="${esc(v.barcode || '')}"><button type="button" class="inv-scan" data-inv-scan="field" title="ស្កេន barcode" aria-label="ស្កេន barcode">${ic('barcode', 18)}</button></span></label>
+        <label class="inv-f"><span>SKU</span><input name="sku" maxlength="64" value="${esc(v.sku || '')}"></label>
+      </div>
+      <div class="inv-f2">
+        <label class="inv-f"><span>ប្រភេទ</span><input name="category" maxlength="60" list="invCats" value="${esc(v.category || '')}"><datalist id="invCats">${cats}</datalist></label>
+        <label class="inv-f"><span>អ្នកផ្គត់ផ្គង់</span><input name="supplier" maxlength="120" value="${esc(v.supplier || '')}"></label>
+      </div>
+      <div class="inv-f3">
+        <label class="inv-f"><span>តម្លៃដើម ($)</span><input name="cost_price" type="number" inputmode="decimal" min="0" step="0.01" value="${v.cost_price ?? ''}"></label>
+        <label class="inv-f"><span>តម្លៃលក់ ($)</span><input name="sell_price" type="number" inputmode="decimal" min="0" step="0.01" value="${v.sell_price ?? ''}"></label>
+        <label class="inv-f"><span>ជូនដំណឹងពេលនៅសល់</span><input name="low_stock_at" type="number" inputmode="numeric" min="0" step="1" value="${v.low_stock_at ?? 0}"></label>
+      </div>
+      ${item ? '' : `<p class="ad-lbl">ស្តុកដំបូង</p><div class="inv-start">${inv.locations.map(l => `<label class="inv-f"><span>${esc(l.name)}</span><input type="number" inputmode="numeric" min="0" step="1" value="0" data-inv-start="${esc(l.id)}"></label>`).join('')}</div>`}
+      <label class="inv-f"><span>កំណត់សម្គាល់</span><textarea name="note" maxlength="1000" rows="2">${esc(v.note || '')}</textarea></label>
+      <p class="inv-form-err" data-inv-form-err></p>
+      <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="submit" class="inv-main">${item ? 'រក្សាទុក' : 'បន្ថែម'}</button></div>
+    </form>`);
+  setTimeout(() => $('invFormDialog')?.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
+}
+async function submitInventoryForm(form) {
+  const err = form.querySelector('[data-inv-form-err]'); err.textContent = '';
+  const name = form.elements.name.value.trim();
+  if (!name) { err.textContent = marketplaceUiText('សូមបញ្ចូលឈ្មោះទំនិញ។'); uxDone(form.elements.name, false); form.elements.name.focus(); return; }
+  for (const f of ['cost_price', 'sell_price', 'low_stock_at']) {
+    const raw = form.elements[f].value; if (raw !== '' && (!(Number(raw) >= 0))) { err.textContent = marketplaceUiText('តម្លៃ និងចំនួនត្រូវជាលេខចាប់ពី 0។'); uxDone(form.elements[f], false); return; }
+  }
+  const body = new FormData();
+  ['name', 'barcode', 'sku', 'category', 'supplier', 'cost_price', 'sell_price', 'low_stock_at', 'note'].forEach(k => body.append(k, form.elements[k].value.trim()));
+  const file = form.elements.image.files?.[0]; if (file) body.append('image', file);
+  const id = form.dataset.invForm;
+  if (!id) body.append('stock', JSON.stringify([...form.querySelectorAll('[data-inv-start]')].map(i => ({ location_id: i.dataset.invStart, qty: Math.max(0, Math.round(Number(i.value) || 0)) }))));
+  try {
+    await api('/api/inventory/items' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PATCH' : 'POST', body });
+    await loadInventory(true);
+    setTimeout(() => { invCloseDialog('invFormDialog'); void renderInventory(); }, 450);
+    toast(id ? 'បានរក្សាទុកទំនិញ។' : 'បានបន្ថែមទំនិញ។');
+  } catch (error) { err.textContent = error.message || marketplaceUiText('មិនអាចរក្សាទុកទំនិញបានទេ។'); }
+}
+
+// Barcode scanner: phone camera (BarcodeDetector where the browser has it, ZXing otherwise).
+// A USB / Bluetooth scanner types into the search box and presses Enter — handled there.
+const ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js';
+let zxingPromise = null;
+function loadZxing() {
+  zxingPromise ||= new Promise((resolve, reject) => {
+    if (window.ZXingBrowser) { resolve(window.ZXingBrowser); return; }
+    const s = document.createElement('script'); s.src = ZXING_URL; s.async = true;
+    s.onload = () => window.ZXingBrowser ? resolve(window.ZXingBrowser) : reject(new Error('zxing'));
+    s.onerror = () => { zxingPromise = null; reject(new Error('zxing')); };
+    document.head.appendChild(s);
+  });
+  return zxingPromise;
+}
+function openBarcodeScanner(onCode) {
+  document.getElementById('invScanner')?.remove();
+  const box = document.createElement('div');
+  box.id = 'invScanner'; box.className = 'pv-viewer inv-scanner';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'ស្កេន barcode');
+  box.innerHTML = `<div class="pv-top"><button type="button" class="pv-btn" data-pv-close aria-label="បិទ">${ic('chevronLeft', 26)}</button><span class="pv-count">ស្កេន barcode</span></div>
+    <video class="inv-video" playsinline muted></video>
+    <div class="inv-frame"><i></i></div>
+    <p class="inv-scan-hint">ដាក់ barcode ក្នុងប្រអប់</p>
+    <div class="inv-scan-acts"><button type="button" data-scan-torch>${ic('zap', 16)} ភ្លើង</button><button type="button" data-scan-type>${ic('keyboard', 16)} វាយលេខ</button></div>`;
+  let stream = null, stopped = false, controls = null, timer = 0, releaseBack = () => {};
+  const video = box.querySelector('video');
+  const stop = () => {
+    stopped = true; clearTimeout(timer); controls?.stop?.(); stream?.getTracks().forEach(t => t.stop());
+    releaseBack(); box.classList.remove('open'); setTimeout(() => { box.remove(); syncBodyScrollLock(); }, 180);
+  };
+  const done = code => { if (stopped) return; navigator.vibrate?.(40); stop(); onCode(String(code).trim()); };
+  const typeIt = () => { const code = window.prompt(marketplaceUiText('វាយលេខ barcode')); if (code && code.trim()) done(code); };
+  box.addEventListener('click', e => {
+    if (e.target.closest('[data-pv-close]')) stop();
+    else if (e.target.closest('[data-scan-type]')) typeIt();
+    else if (e.target.closest('[data-scan-torch]')) { const track = stream?.getVideoTracks?.()[0]; const on = !box.classList.contains('torch-on'); track?.applyConstraints?.({ advanced: [{ torch: on }] }).then(() => box.classList.toggle('torch-on', on)).catch(() => toast('ទូរសព្ទនេះមិនអាចបើកភ្លើងបានទេ។', 'warning')); }
+  });
+  document.body.appendChild(box); syncBodyScrollLock();
+  requestAnimationFrame(() => box.classList.add('open'));
+  releaseBack = overlayBackGuard(stop);
+  (async () => {
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('no-camera');
+      if ('BarcodeDetector' in window) {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        if (stopped) { stream.getTracks().forEach(t => t.stop()); return; }
+        video.srcObject = stream; await video.play();
+        const detector = new window.BarcodeDetector();
+        const tick = async () => {
+          if (stopped) return;
+          try { const found = await detector.detect(video); if (found[0]?.rawValue) { done(found[0].rawValue); return; } } catch {}
+          timer = setTimeout(tick, 180);
+        };
+        tick();
+      } else {
+        const ZX = await loadZxing();
+        if (stopped) return;
+        const reader = new ZX.BrowserMultiFormatReader();
+        controls = await reader.decodeFromConstraints({ video: { facingMode: 'environment' } }, video, result => { if (result) done(result.getText()); });
+        stream = video.srcObject;
+      }
+    } catch {
+      if (stopped) return;
+      box.querySelector('.inv-scan-hint').textContent = marketplaceUiText('មិនអាចបើកកាមេរ៉ាបានទេ · ចុច «វាយលេខ»');
+      box.classList.add('no-camera');
+    }
+  })();
+}
+function invHandleCode(code) {
+  const item = invFindByCode(code);
+  if (item) { inv.q = ''; const s = $('invSearch'); if (s) s.value = ''; renderInventoryList(); void openInventoryItem(item.id); return; }
+  invDialog('invItemDialog', `<div class="ad-dlg-head"><h3>រកមិនឃើញ barcode នេះ</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
+    <p class="inv-code">${esc(code)}</p><p class="inv-none">បង្កើតទំនិញថ្មីជាមួយ barcode នេះ?</p>
+    <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="button" class="inv-main" data-inv-add-code="${esc(code)}">${ic('plus', 15)} បន្ថែមទំនិញ</button></div>`);
+}
+
+// Events (one delegated listener for the panel and its dialogs).
+document.addEventListener('click', async event => {
+  const t = event.target;
+  if (!t.closest?.('#invRoot, #invItemDialog, #invFormDialog')) return;
+  if (t.closest('[data-inv-close]')) { invCloseDialog(t.closest('.inv-dlg').id); return; }
+  if (t.closest('[data-inv-add]')) { openInventoryForm(); return; }
+  const addCode = t.closest('[data-inv-add-code]');
+  if (addCode) { invCloseDialog('invItemDialog'); setTimeout(() => openInventoryForm(null, { barcode: addCode.dataset.invAddCode }), 200); return; }
+  const scan = t.closest('[data-inv-scan]');
+  if (scan) {
+    if (scan.dataset.invScan === 'field') { const field = scan.closest('.inv-with-btn').querySelector('input'); openBarcodeScanner(code => { field.value = code; uxFlash(field); }); }
+    else openBarcodeScanner(invHandleCode);
+    return;
+  }
+  const tab = t.closest('[data-inv-tab]');
+  if (tab) { inv.tab = tab.dataset.invTab; document.querySelectorAll('#invRoot [data-inv-tab]').forEach(b => b.classList.toggle('is-active', b === tab)); renderInventoryList(); uxIn($('invList')); return; }
+  const step = t.closest('[data-inv-step]');
+  if (step) {
+    const row = step.closest('[data-inv-item]'); const item = inv.items.find(i => i.id === row.dataset.invItem);
+    const next = Math.max(0, invEditedQty(item) + Number(step.dataset.invStep));
+    if (next === invQty(item)) delete inv.edits[item.id]; else inv.edits[item.id] = next;
+    row.outerHTML = invRowHtml(item); $('invSaveBarSlot').innerHTML = invSaveBarHtml(); return;
+  }
+  const open = t.closest('[data-inv-open]'); if (open) { void openInventoryItem(open.dataset.invOpen); return; }
+  if (t.closest('[data-inv-cancel]')) { inv.edits = {}; renderInventoryList(); return; }
+  if (t.closest('[data-inv-save]')) { void saveInventoryEdits(); return; }
+  const mv = t.closest('[data-inv-move]'); if (mv) { void invMove(t.closest('.inv-dlg'), mv.dataset.invMove); return; }
+  const edit = t.closest('[data-inv-edit]');
+  if (edit) { const item = inv.items.find(i => i.id === edit.dataset.invEdit); invCloseDialog('invItemDialog'); setTimeout(() => openInventoryForm(item), 200); return; }
+  const del = t.closest('[data-inv-delete]');
+  if (del) {
+    if (!window.confirm(marketplaceUiText('លុបទំនិញនេះពីស្តុក?'))) return;
+    try {
+      await api('/api/inventory/items/' + encodeURIComponent(del.dataset.invDelete), { method: 'DELETE' });
+      const row = document.querySelector(`[data-inv-item="${CSS.escape(del.dataset.invDelete)}"]`);
+      invCloseDialog('invItemDialog'); await uxRemove(row);
+      inv.items = inv.items.filter(i => i.id !== del.dataset.invDelete); delete inv.edits[del.dataset.invDelete];
+      renderInventoryList(); invSyncLowBadge(); toast('បានលុបទំនិញ។');
+    } catch (error) { toast(error.message || 'មិនអាចលុបទំនិញបានទេ។', 'error'); }
+  }
+});
+document.addEventListener('input', event => {
+  const t = event.target;
+  if (t.id === 'invSearch') { inv.q = t.value; renderInventoryList(); return; }
+  if (t.matches?.('#invRoot [data-inv-qty]')) {
+    const row = t.closest('[data-inv-item]'); const item = inv.items.find(i => i.id === row.dataset.invItem);
+    const v = Math.max(0, Math.round(Number(t.value) || 0));
+    if (v === invQty(item)) delete inv.edits[item.id]; else inv.edits[item.id] = v;
+    row.classList.toggle('is-changed', item.id in inv.edits); t.classList.toggle('is-low', v <= Number(item.low_stock_at || 0));
+    $('invSaveBarSlot').innerHTML = invSaveBarHtml();
+  }
+});
+document.addEventListener('keydown', event => {
+  // USB / Bluetooth barcode scanners type the code and press Enter.
+  if (event.key === 'Enter' && event.target.id === 'invSearch') { const code = event.target.value.trim(); if (invFindByCode(code)) { event.preventDefault(); invHandleCode(code); } }
+});
+document.addEventListener('change', async event => {
+  const t = event.target;
+  if (t.id === 'invLoc') {
+    if (t.value === '__new') {
+      const name = window.prompt(marketplaceUiText('ឈ្មោះទីតាំងថ្មី ឧ. ឃ្លាំង ទួលគោក'));
+      if (!name || !name.trim()) { t.value = inv.loc; return; }
+      try { const { data } = await api('/api/inventory/locations', { method: 'POST', body: JSON.stringify({ name: name.trim() }) }); inv.locations.push(data); inv.loc = data.id; toast('បានបន្ថែមទីតាំង។'); }
+      catch (error) { toast(error.message || 'មិនអាចបន្ថែមទីតាំងបានទេ។', 'error'); }
+      void renderInventory(); return;
+    }
+    if (Object.keys(inv.edits).length && !window.confirm(marketplaceUiText('បោះបង់ការកែដែលមិនទាន់រក្សាទុក?'))) { t.value = inv.loc; return; }
+    inv.loc = t.value; inv.edits = {}; renderInventoryList(); uxIn($('invList')); invSyncLowBadge(); return;
+  }
+  if (t.matches?.('#invFormDialog input[name="image"]')) {
+    const file = t.files?.[0]; if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { t.value = ''; toast('សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។', 'error'); return; }
+    const box = t.closest('.inv-photo').querySelector('[data-inv-photo]'); box.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; uxIn(box);
+  }
+});
+document.addEventListener('submit', event => {
+  const form = event.target.closest?.('[data-inv-form]'); if (!form) return;
+  event.preventDefault(); void submitInventoryForm(form);
+});
 
 async function boot() {
   renderMarketplaceTaxonomyNavigation();
