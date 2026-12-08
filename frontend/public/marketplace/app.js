@@ -2658,7 +2658,7 @@ function toast(message, type = 'success') {
 // Home photos: hidden (frame shimmers) until loaded, then fade in. Images already in the cache are shown at once.
 function markImageWaiting(img) {
   if (!(img instanceof HTMLImageElement) || img.classList.contains('img-ready') || !img.closest?.('#view-home')) return;
-  if (img.complete && img.naturalWidth) { img.classList.add('img-ready'); return; }
+  if (img.complete && img.naturalWidth) { img.classList.add('img-ready', 'img-shown'); return; }  // cached: no fade
   img.classList.add('img-wait');
 }
 function markImageDone(event) {
@@ -2669,11 +2669,17 @@ function markImageDone(event) {
   if (!img.classList.contains('img-wait')) return;
   img.classList.remove('img-wait'); img.classList.add('img-ready');
 }
+// A CSS animation plays again every time a hidden page is shown again (display:none → block),
+// so once a photo has faded in, mark it shown: coming back to Home must not fade every photo again.
+document.addEventListener('animationend', event => {
+  if (event.animationName === 'imgFadeIn') event.target.classList?.add('img-shown');
+  if (event.animationName === 'homeSkIn') $('view-home')?.classList.add('home-revealed');
+}, true);
 document.addEventListener('load', markImageDone, true);
 document.addEventListener('error', markImageDone, true);  // a broken photo must not shimmer forever
 new MutationObserver(records => {
   for (const record of records) {
-    if (record.type === 'attributes') { if (record.target.classList?.contains('img-ready')) { record.target.classList.remove('img-ready'); } markImageWaiting(record.target); continue; }
+    if (record.type === 'attributes') { if (record.target.classList?.contains('img-ready')) { record.target.classList.remove('img-ready', 'img-shown'); } markImageWaiting(record.target); continue; }
     record.addedNodes.forEach(node => {
       if (node.nodeType !== 1) return;
       if (node.tagName === 'IMG') markImageWaiting(node); else node.querySelectorAll?.('img').forEach(markImageWaiting);
@@ -13172,7 +13178,17 @@ let homeHighlightsRequestId = 0;
 function homeSetHtml(el, html) {
   if (!el || el.__homeHtml === html) return;
   el.__homeHtml = html;
-  el.innerHTML = html;
+  // Small text can change between visits («5 នាទីមុន», views…). Keep the photos that are already
+  // on screen: move each loaded <img> into the new markup instead of loading it again.
+  const loaded = new Map();
+  el.querySelectorAll('img').forEach(img => { const key = img.getAttribute('src'); if (key && img.complete && img.naturalWidth && !loaded.has(key)) loaded.set(key, img); });
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  tpl.content.querySelectorAll('img').forEach(img => {
+    const old = loaded.get(img.getAttribute('src'));
+    if (old) { loaded.delete(img.getAttribute('src')); img.replaceWith(old); }
+  });
+  el.replaceChildren(tpl.content);
 }
 async function loadHomeJobs() {
   const requestId = ++homeJobsRequestId;
