@@ -15010,8 +15010,8 @@ html body #view-stock .inv-row.ux-ok {
   }
   html body #view-stock .stk > .inv-dlg.is-drawer:not([hidden]) {
     position: sticky;
-    top: 68px;
     inset: auto;
+    top: 68px;
     z-index: 12;
     grid-column: 3;
     grid-row: 1;
@@ -15219,6 +15219,14 @@ html body #view-stock .inv-stock-form .inv-stock-drawer-foot {
   background: var(--theme-surface);
 }
 @media (max-width:760px) {
+  html body #view-stock .inv-stock-form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    gap: 0;
+    overflow: hidden;
+  }
   html body #view-stock .inv-dlg.is-drawer .inv-stock-drawer {
     display: flex;
     flex-direction: column;
