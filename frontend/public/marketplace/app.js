@@ -13363,6 +13363,7 @@ function initIcons() {
   $('menuUserIcon').innerHTML = ic('user', 15);
   $('menuStoreIcon').innerHTML = ic('store', 15);
   $('menuAdminIcon').innerHTML = ic('shield', 15);
+  $('menuStockIcon').innerHTML = ic('archive', 15);
   $('menuSaveIcon').innerHTML = ic('heart', 15);
   $('menuLoginIcon').innerHTML = ic('logout', 15);
   $('emptyIcon').innerHTML = ic('search', 24);
@@ -14135,6 +14136,7 @@ function bindEvents() {
     if (a === 'profile') showView('profile');
     if (a === 'seller-dashboard') showView('seller');
     if (a === 'admin') showView('admin');
+    if (a === 'stock') showView('stock');
     if (a === 'saved') void openSavedDrawer();
     if (a === 'open-chat') void openSellerChatInbox();
     if (a === 'post-ad') $('postAdBtn')?.click();
@@ -15398,6 +15400,7 @@ async function invLoadShops() {
 function syncTeamShopsNav() {
   const inTeam = (inv.shops || []).length > 0;
   document.querySelectorAll('[data-team-stock]').forEach(b => { b.hidden = !inTeam; });
+  document.querySelectorAll('[data-menu-stock]').forEach(b => b.classList.toggle('hidden', !inTeam));  // header menu «គ្រប់គ្រងស្តុក»
 }
 const INV_ROLE_NAMES = { owner: 'ម្ចាស់ហាង', manager: 'អ្នកគ្រប់គ្រង', stock: 'បុគ្គលិកស្តុក', seller: 'អ្នកលក់', custom: 'កំណត់ខ្លួនឯង' };
 async function renderInventory(rootId = inv.rootId) {
