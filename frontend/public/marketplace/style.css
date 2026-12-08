@@ -14961,7 +14961,7 @@ html body #view-seller .sd-posts .sd-post.ux-flash {
 html body #view-seller .sd-toolbar .sd-post-status-filter { min-width: 148px; }
 html body #view-seller .sd-toolbar .sd-post-status-filter select { max-width: 180px; }
 html body #view-seller .seller-confirm-drawer .pe-panel { width: min(440px, 100%); }
-html body #view-seller .seller-confirm-drawer .seller-confirm-body {
+html body .seller-confirm-drawer .seller-confirm-body {
   display: flex;
   flex-direction: column;
   gap: 22px;
