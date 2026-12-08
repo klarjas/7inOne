@@ -10102,9 +10102,10 @@ html body #view-store .store-cat-results.is-list #storeProductGrid .cd{display:g
 html[data-theme] body #view-store .storefront-chat-button{background:var(--theme-accent-soft)!important;background-image:none!important;color:var(--theme-accent)!important;border:1px solid color-mix(in srgb,var(--theme-accent) 22%,transparent)!important;box-shadow:none!important;font-weight:600!important}
 
 
-/* Product gallery video: show shop and product context below the 16:9 player. */
+/* Video popup: responsive viewport bounds and product context below the 16:9 player. */
+#homeShortsPopup.home-shorts-popup{min-width:min(300px,calc(100vw - 16px));max-width:calc(100vw - 16px)}
 #homeShortsPopup.is-product-gallery-popup{background:transparent;border:0;box-shadow:0 24px 60px rgba(0,0,0,.45);border-radius:16px;overflow:auto}
-#homeShortsPopup.is-product-gallery-popup .home-shorts-popup-layout{display:flex;flex-direction:column;gap:10px;overflow:visible;border-radius:16px;background:#000}
+#homeShortsPopup.is-product-gallery-popup .home-shorts-popup-layout{display:flex;flex-direction:column-reverse;gap:10px;overflow:visible;border-radius:16px;background:#000}
 #homeShortsPopup.is-product-gallery-popup #homeShortsPopupMeta{display:flex;flex:0 0 auto;padding:12px 14px 14px;background:var(--theme-surface);color:var(--theme-text);border-radius:0 0 16px 16px}
 #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-context{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 #homeShortsPopup.is-product-gallery-popup .home-shorts-product-section.is-similar-products{grid-column:1/-1}
