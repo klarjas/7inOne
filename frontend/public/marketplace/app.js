@@ -1351,6 +1351,24 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ឯកសារមិនទាន់គ្រប់ ៣ ដូច្នេះមិនទាន់អាចអនុម័តបានទេ។": { 'zh-CN': "三份文件尚未齐全，暂时无法批准。", en: "Not all three documents are in yet, so it cannot be approved." },
   "ម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណនៅហាង": { 'zh-CN': "店主在店内手持身份证", en: "Owner holding ID at the shop" },
   "មុខហាង": { 'zh-CN': "店面", en: "Shop front" },
+  "មូលហេតុបដិសេធ · ចុចដើម្បីបន្ថែមអត្ថបទគំរូ": { 'zh-CN': "拒绝原因 · 点击添加模板文字", en: "Reason · tap to add a ready-made message" },
+  "ឯកសារដែលបានជ្រើស នឹងត្រូវដាក់ម្តងទៀត · អ្នកលក់ឃើញសារនេះ": { 'zh-CN': "所选文件需重新上传 · 卖家会看到此消息", en: "Chosen documents must be sent again · the seller sees this message" },
+  "ដាក់ស្នើ": { 'zh-CN': "提交", en: "Submit" },
+  "កែឯកសារ": { 'zh-CN': "修改文件", en: "Fix documents" },
+  "កំពុងពិនិត្យ": { 'zh-CN': "审核中", en: "Under review" },
+  "ពាក្យស្នើសុំមិនទាន់ឆ្លងកាត់": { 'zh-CN': "申请未通过", en: "Application not approved yet" },
+  "កែតាមសារខាងលើ ហើយដាក់ស្នើម្តងទៀត។": { 'zh-CN': "请按上述说明修改后重新提交。", en: "Fix what the message above says, then submit again." },
+  "ដាក់ម្តងទៀត": { 'zh-CN': "重新上传", en: "Send again" },
+  "បញ្ជាក់ការបដិសេធ": { 'zh-CN': "确认拒绝", en: "Confirm rejection" },
+  "សារទៅអ្នកលក់": { 'zh-CN': "给卖家的消息", en: "Message to the seller" },
+  "សូមជ្រើសមូលហេតុ ឬសរសេរសារទៅអ្នកលក់។": { 'zh-CN': "请选择原因或给卖家写一条消息。", en: "Choose a reason or write a message to the seller." },
+  "រូបម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណមិនច្បាស់": { 'zh-CN': "店主手持身份证照片不清晰", en: "Owner-with-ID photo unclear" },
+  "អត្តសញ្ញាណប័ណ្ណមិនច្បាស់": { 'zh-CN': "身份证不清晰", en: "ID card unclear" },
+  "ឈ្មោះមិនត្រូវនឹងគណនី": { 'zh-CN': "姓名与账户不符", en: "Name doesn't match account" },
+  "រូបមុខហាងមិនច្បាស់": { 'zh-CN': "店面照片不清晰", en: "Shop front photo unclear" },
+  "ព័ត៌មានហាងមិនត្រឹមត្រូវ": { 'zh-CN': "店铺信息不正确", en: "Shop details incorrect" },
+  "មើលពេញអេក្រង់": { 'zh-CN': "全屏查看", en: "View full screen" },
+  "មិនអាចបង្ហាញ PDF នេះបានទេ។": { 'zh-CN': "无法显示此 PDF。", en: "Couldn't show this PDF." },
   "មិនទាន់ដាក់": { 'zh-CN': "未上传", en: "Not uploaded" },
   "រូបម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណនៅហាង": { 'zh-CN': "店主在店内手持身份证的照片", en: "Photo of the owner holding their ID card at the shop" },
   "អត្តសញ្ញាណប័ណ្ណ": { 'zh-CN': "身份证", en: "ID card" },
@@ -2451,6 +2469,55 @@ function toast(message, type = 'success') {
   area.appendChild(el);
   setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 200); }, 3200);
 }
+
+// Home photos: hidden (frame shimmers) until loaded, then fade in. Images already in the cache are shown at once.
+function markImageWaiting(img) {
+  if (!(img instanceof HTMLImageElement) || img.classList.contains('img-ready') || !img.closest?.('#view-home')) return;
+  if (img.complete && img.naturalWidth) { img.classList.add('img-ready'); return; }
+  img.classList.add('img-wait');
+}
+function markImageDone(event) {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || !img.classList.contains('img-wait')) return;
+  img.classList.remove('img-wait'); img.classList.add('img-ready');
+}
+document.addEventListener('load', markImageDone, true);
+document.addEventListener('error', markImageDone, true);  // a broken photo must not shimmer forever
+new MutationObserver(records => {
+  for (const record of records) {
+    if (record.type === 'attributes') { if (record.target.classList?.contains('img-ready')) { record.target.classList.remove('img-ready'); } markImageWaiting(record.target); continue; }
+    record.addedNodes.forEach(node => {
+      if (node.nodeType !== 1) return;
+      if (node.tagName === 'IMG') markImageWaiting(node); else node.querySelectorAll?.('img').forEach(markImageWaiting);
+    });
+  }
+}).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+document.querySelectorAll('#view-home img').forEach(markImageWaiting);
+
+// Phone Back button closes a full-screen viewer (photo viewer, PDF, dialog) instead of leaving the page.
+// Each open overlay pushes one history entry; Back pops it and closes the top overlay.
+const overlayBackStack = [];
+let overlayBackSkip = 0;
+function overlayBackGuard(close) {
+  const entry = { close, active: true };
+  overlayBackStack.push(entry);
+  try { history.pushState({ ...(history.state || {}), overlayGuard: true }, '', location.href); } catch {}
+  // Call when the overlay is closed by its own button / Escape: drop our history entry quietly.
+  return () => {
+    if (!entry.active) return;
+    entry.active = false;
+    const i = overlayBackStack.indexOf(entry); if (i >= 0) overlayBackStack.splice(i, 1);
+    if (history.state?.overlayGuard) { overlayBackSkip += 1; history.back(); }
+  };
+}
+window.addEventListener('popstate', event => {
+  if (overlayBackSkip > 0) { overlayBackSkip -= 1; event.stopImmediatePropagation(); return; }
+  const entry = overlayBackStack.pop();
+  if (!entry) return;
+  event.stopImmediatePropagation();
+  entry.active = false;
+  entry.close();
+});
 
 function syncBodyScrollLock() {
   const shouldLock = Boolean(document.querySelector(
@@ -4886,7 +4953,8 @@ function openReviewPhotoViewer(urls, index = 0) {
   track.addEventListener('mousedown', event => { if (zoom.scale > 1) { mouse = { x: event.clientX - zoom.x, y: event.clientY - zoom.y }; event.preventDefault(); } });
   window.addEventListener('mousemove', event => { if (!mouse) return; zoom.x = event.clientX - mouse.x; zoom.y = event.clientY - mouse.y; clampPan(); applyZoom(); });
   window.addEventListener('mouseup', () => { mouse = null; });
-  const close = () => { box.classList.remove('open'); setTimeout(() => { box.remove(); syncBodyScrollLock(); }, 180); document.removeEventListener('keydown', onKey); };
+  let releaseBack = () => {};
+  const close = () => { releaseBack(); box.classList.remove('open'); setTimeout(() => { box.remove(); syncBodyScrollLock(); }, 180); document.removeEventListener('keydown', onKey); };
   const onKey = e => {
     if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
     if (e.key === 'Escape') { close(); return; }
@@ -4902,6 +4970,7 @@ function openReviewPhotoViewer(urls, index = 0) {
   document.body.appendChild(box);
   syncBodyScrollLock();
   requestAnimationFrame(() => { goTo(current, false); box.classList.add('open'); });
+  releaseBack = overlayBackGuard(close);
 }
 
 // Product tags: suggestions per category (Khmer is stored; translations live in MARKETPLACE_UI_MESSAGES).
@@ -6843,9 +6912,11 @@ function openProductLightbox() {
   $('productLightbox').classList.add('open');
   $('productLightbox').setAttribute('aria-hidden', 'false');
   syncBodyScrollLock();
+  state.productLightboxBack = overlayBackGuard(closeProductLightbox);
 }
 
 function closeProductLightbox() {
+  const release = state.productLightboxBack; state.productLightboxBack = null; release?.();
   state.productLightboxOpen = false;
   $('productLightbox').classList.remove('open');
   $('productLightbox').setAttribute('aria-hidden', 'true');
@@ -8314,10 +8385,35 @@ function savedCard(p) {
 /* --------------------------------------------------------------------------
    11. Seller Center & Admin Panel
    -------------------------------------------------------------------------- */
+// Seller dashboard: verification link reflects where the application stands.
+function sellerVerifyLinkHtml(vendor) {
+  const docs = vendor?.verification_docs || {};
+  const ready = SELLER_DOC_KINDS.every(k => docs[k]) || Boolean(vendor?.document_url);
+  if (vendor?.status === 'rejected') return `<button type="button" class="sd-link is-danger" data-sd-verify>${ic('alert', 14)} កែឯកសារ</button>`;
+  if (vendor?.status === 'pending' && ready) return `<span class="sd-link is-muted">${ic('clock', 14)} កំពុងពិនិត្យ</span>`;
+  return `<button type="button" class="sd-link" data-sd-verify>${ic('shield', 14)} ផ្ទៀងផ្ទាត់</button>`;
+}
 // Seller verification documents: three pickers, each shows a thumbnail (photo) or file icon (PDF).
 const SELLER_DOC_KINDS = ['owner_with_id', 'id_card', 'shop_front'];
-function resetSellerDocPickers(onFile = {}) {
+function syncSellerDocCount() {
+  const onFile = state.sellerDocsOnFile || {};
+  const n = SELLER_DOC_KINDS.filter(kind => onFile[kind] || document.querySelector(`[data-seller-doc-input="${kind}"]`)?.files?.[0]).length;
+  const el = document.querySelector('[data-doc-count]');
+  if (el) { el.textContent = n + '/3'; el.classList.toggle('is-done', n === 3); }
+}
+function resetSellerDocPickers(onFile = {}, vendor = null) {
   state.sellerDocsOnFile = onFile;
+  state.sellerDocsRequired = Boolean(vendor) && !vendor?.document_url;  // an existing shop must send all three
+  const rejected = vendor?.status === 'rejected';
+  // A rejected application shows the admin's message above the documents.
+  const box = $('sellerDocs');
+  box?.querySelector('.seller-reject-note')?.remove();
+  if (rejected && box) {
+    const note = document.createElement('div');
+    note.className = 'seller-reject-note';
+    note.innerHTML = `<b>${ic('alert', 15)} ពាក្យស្នើសុំមិនទាន់ឆ្លងកាត់</b>${vendor.review_note ? `<p>${esc(vendor.review_note)}</p>` : ''}<small>កែតាមសារខាងលើ ហើយដាក់ស្នើម្តងទៀត។</small>`;
+    box.querySelector('.label')?.after(note);
+  }
   SELLER_DOC_KINDS.forEach(kind => {
     const row = document.querySelector(`[data-seller-doc="${kind}"]`); if (!row) return;
     const input = row.nextElementSibling; if (input?.dataset.sellerDocInput) input.value = '';
@@ -8325,8 +8421,10 @@ function resetSellerDocPickers(onFile = {}) {
     row.classList.remove('is-picked', 'is-missing');
     row.classList.toggle('is-on-file', Boolean(onFile[kind]));
     row.querySelector('[data-doc-thumb]').innerHTML = ic(onFile[kind] ? 'check' : kind === 'id_card' ? 'file' : 'image', 20);
-    row.querySelector('[data-doc-state]').textContent = onFile[kind] ? 'បានដាក់រួច' : 'ជ្រើស';
+    row.querySelector('[data-doc-state]').textContent = onFile[kind] ? 'បានដាក់រួច' : rejected ? 'ដាក់ម្តងទៀត' : 'ជ្រើស';
+    row.classList.toggle('is-redo', rejected && !onFile[kind]);
   });
+  syncSellerDocCount();
 }
 function pickSellerDoc(input) {
   const kind = input.dataset.sellerDocInput, file = input.files?.[0];
@@ -8343,8 +8441,10 @@ function pickSellerDoc(input) {
   else { delete row.dataset.previewUrl; thumb.innerHTML = ic('file', 20); }
   row.querySelector('[data-doc-note]').textContent = file.name;
   row.querySelector('[data-doc-state]').innerHTML = ic('check', 14) + ' រួចរាល់';
-  row.classList.add('is-picked'); row.classList.remove('is-missing');
-  uxFlash(row);
+  row.classList.add('is-picked'); row.classList.remove('is-missing', 'is-redo');
+  // Calm feedback: the thumbnail pops in; the counter updates.
+  thumb.classList.remove('is-pop'); void thumb.offsetWidth; thumb.classList.add('is-pop');
+  syncSellerDocCount();
 }
 function openSellerModal() {
   if (!requireLogin()) return;
@@ -8355,7 +8455,7 @@ function openSellerModal() {
   $('shopName').value = vendor?.store_name || '';
   $('shopContact').value = vendor?.contact_phone || '';
   $('shopAddress').value = vendor?.address || '';
-  resetSellerDocPickers(vendor?.verification_docs || {});
+  resetSellerDocPickers(vendor?.verification_docs || {}, vendor);
   $('sellerSignupNote')?.classList.add('hidden');
   openModal('sellerModal');
 }
@@ -10414,7 +10514,7 @@ function renderSellerHead(vendor) {
   const side = $('sellerSideShop');
   if (side) side.innerHTML = `<span class="sd-logo">${logo}</span><div class="sd-shop-copy"><b>${esc(name)}</b><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) : esc(place)} ${badge}</span></div>`;
   const head = $('sellerHeadShop');
-  if (head) head.innerHTML = `<span class="sd-logo">${logo}</span><div class="sd-shop-copy"><b>${esc(name)} ${badge}</b><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) + ' · ' : ''}★ <span data-sd-mirror="kpiRating">—</span> · <span data-sd-mirror="kpiFollowers">0</span> អ្នកតាមដាន</span></div>${verified ? '' : `<button type="button" class="sd-link" data-sd-verify>${ic('shield', 14)} ផ្ទៀងផ្ទាត់</button>`}<button type="button" class="sd-btn sd-btn-main sd-btn-icon" data-sd-add aria-label="បន្ថែមផលិតផល" title="បន្ថែមផលិតផល">${ic('plus', 18)}</button>`;
+  if (head) head.innerHTML = `<span class="sd-logo">${logo}</span><div class="sd-shop-copy"><b>${esc(name)} ${badge}</b><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) + ' · ' : ''}★ <span data-sd-mirror="kpiRating">—</span> · <span data-sd-mirror="kpiFollowers">0</span> អ្នកតាមដាន</span></div>${verified ? '' : sellerVerifyLinkHtml(vendor)}<button type="button" class="sd-btn sd-btn-main sd-btn-icon" data-sd-add aria-label="បន្ថែមផលិតផល" title="បន្ថែមផលិតផល">${ic('plus', 18)}</button>`;
   document.querySelectorAll('[data-sd-mirror]').forEach(node => { node.textContent = $(node.dataset.sdMirror)?.textContent || node.textContent; });
 }
 // «ទិដ្ឋភាពទូទៅ»: what needs doing now, then the products people look at most.
@@ -10977,9 +11077,11 @@ async function loadAdminVendorDocument(url, box) {
     const blobUrl = URL.createObjectURL(blob);
     adminDocumentBlobUrls().push(blobUrl);
     const isImage = (blob.type || '').startsWith('image/');
+    // Opens inside the site: photos in the full-screen photo viewer, PDFs in the PDF viewer (no new tab).
+    box.dataset.blob = blobUrl; box.dataset.blobType = isImage ? 'image' : 'pdf';
     box.innerHTML = isImage
-      ? `<a href="${blobUrl}" target="_blank" rel="noopener" title="បើកក្នុងផ្ទាំងថ្មី"><img src="${blobUrl}" alt=""></a>`
-      : `<a class="ad-doc-file" href="${blobUrl}" target="_blank" rel="noopener"><span class="ad-doc-file-ic">${ic('file', 22)}</span><b>${blob.type === 'application/pdf' ? 'PDF' : 'ឯកសារ'}</b><small>${esc(adminDocSize(blob.size))}</small><span class="ad-doc-file-go">${ic('external-link', 14)} បើកមើល</span></a>`;
+      ? `<button type="button" class="ad-doc-open" data-doc-open title="មើលពេញអេក្រង់" aria-label="មើលពេញអេក្រង់"><img src="${blobUrl}" alt=""><span class="ad-doc-zoom">${ic('maximize', 14)}</span></button>`
+      : `<button type="button" class="ad-doc-file" data-doc-open><span class="ad-doc-file-ic">${ic('file', 22)}</span><b>${blob.type === 'application/pdf' ? 'PDF' : 'ឯកសារ'}</b><small>${esc(adminDocSize(blob.size))}</small><span class="ad-doc-file-go">${ic('eye', 14)} បើកមើល</span></button>`;
     uxIn(box);
   } catch {
     box.innerHTML = `<p class="ad-doc-err">មិនអាចបើកឯកសារបានទេ។</p>`;
@@ -10987,6 +11089,7 @@ async function loadAdminVendorDocument(url, box) {
 }
 function closeAdminVendorDialog() {
   const dlg = $('adminAppDialog'); if (!dlg || dlg.hidden) return;
+  const release = state.adminAppDialogBack; state.adminAppDialogBack = null; release?.();
   dlg.classList.remove('is-open');
   setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; adminDocumentBlobUrls().splice(0).forEach(u => URL.revokeObjectURL(u)); }, 160);
   state.adminAppOpenedFrom?.focus?.({ preventScroll: true });
@@ -11017,14 +11120,106 @@ function openAdminVendorDialog(id, opener) {
     <p class="ad-lbl">ឯកសារផ្ទៀងផ្ទាត់</p>
     ${adminDocTiles(v)}
     ${v.docs_ready ? '' : '<p class="ad-doc-err is-muted">ឯកសារមិនទាន់គ្រប់ ៣ ដូច្នេះមិនទាន់អាចអនុម័តបានទេ។</p>'}
-    ${canReview ? `<p class="ad-lbl">កំណត់សម្គាល់ (មិនចាំបាច់)</p><textarea data-app-note maxlength="500" rows="2"></textarea>
-    <div class="ad-dlg-foot"><button type="button" class="ad-quiet" data-app-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button>${v.docs_ready ? `<button type="button" class="ad-line" data-app-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : ''}</div>` : ''}
+    ${canReview ? `<div class="ad-reject" data-app-reject hidden>
+      <p class="ad-lbl">មូលហេតុបដិសេធ · ចុចដើម្បីបន្ថែមអត្ថបទគំរូ</p>
+      <div class="ad-chips ad-reject-chips">${ADMIN_REJECT_TEMPLATES.map((t, i) => `<label><input type="checkbox" data-reject-tpl="${i}"><span>${esc(t.label)}</span></label>`).join('')}</div>
+      <p class="ad-hint-sm">ឯកសារដែលបានជ្រើស នឹងត្រូវដាក់ម្តងទៀត · អ្នកលក់ឃើញសារនេះ</p>
+    </div>
+    <p class="ad-lbl" data-app-note-label>កំណត់សម្គាល់ (មិនចាំបាច់)</p><textarea data-app-note maxlength="1000" rows="2"></textarea>
+    <div class="ad-dlg-foot"><button type="button" class="ad-quiet" data-app-reject-start>បដិសេធ</button><button type="button" class="ad-danger-line" data-app-review="rejected" data-id="${esc(v.id)}" hidden>${ic('x', 14)} បញ្ជាក់ការបដិសេធ</button>${v.docs_ready ? `<button type="button" class="ad-line" data-app-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : ''}</div>` : ''}
   </div>`;
   dlg.hidden = false; requestAnimationFrame(() => dlg.classList.add('is-open'));
+  if (!state.adminAppDialogBack) state.adminAppDialogBack = overlayBackGuard(closeAdminVendorDialog);
   dlg.onkeydown = e => { if (e.key === 'Escape') closeAdminVendorDialog(); };
   dlg.querySelector('.ad-dlg-head .ad-ib')?.focus({ preventScroll: true });
   dlg.querySelectorAll('[data-doc-url]').forEach(box => void loadAdminVendorDocument(box.dataset.docUrl, box));
 }
+// Rejection reasons: each adds a ready-made sentence to the note; document reasons also ask the
+// seller to send that document again (it is cleared on the server).
+const ADMIN_REJECT_TEMPLATES = [
+  { doc: 'owner_with_id', label: 'រូបម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណមិនច្បាស់', text: 'សូមថតរូបម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណនៅហាងម្តងទៀត ឲ្យឃើញមុខ អត្តសញ្ញាណប័ណ្ណ និងហាងច្បាស់។' },
+  { doc: 'id_card', label: 'អត្តសញ្ញាណប័ណ្ណមិនច្បាស់', text: 'សូមថតអត្តសញ្ញាណប័ណ្ណម្តងទៀត ឲ្យអានឈ្មោះ និងលេខបានច្បាស់ ហើយមិនទាន់ផុតកំណត់។' },
+  { doc: 'id_card', label: 'ឈ្មោះមិនត្រូវនឹងគណនី', text: 'ឈ្មោះលើអត្តសញ្ញាណប័ណ្ណមិនត្រូវនឹងម្ចាស់គណនី។ សូមដាក់អត្តសញ្ញាណប័ណ្ណរបស់ម្ចាស់ហាងពិតប្រាកដ។' },
+  { doc: 'shop_front', label: 'រូបមុខហាងមិនច្បាស់', text: 'សូមថតរូបមុខហាងម្តងទៀត ឲ្យឃើញស្លាកហាង និងទីតាំងច្បាស់។' },
+  { doc: '', label: 'ព័ត៌មានហាងមិនត្រឹមត្រូវ', text: 'សូមកែឈ្មោះហាង លេខទូរសព្ទ ឬអាសយដ្ឋានឲ្យត្រឹមត្រូវ ហើយដាក់ស្នើម្តងទៀត។' }
+];
+document.addEventListener('click', event => {
+  const start = event.target.closest?.('#adminAppDialog [data-app-reject-start]'); if (!start) return;
+  const dlg = $('adminAppDialog');
+  const panel = dlg.querySelector('[data-app-reject]');
+  const opening = panel.hidden;
+  panel.hidden = !opening;
+  dlg.querySelector('[data-app-review="rejected"]').hidden = !opening;
+  dlg.querySelector('[data-app-review="approved"]')?.toggleAttribute('hidden', opening);
+  start.textContent = marketplaceUiText(opening ? 'បោះបង់' : 'បដិសេធ');
+  dlg.querySelector('[data-app-note-label]').textContent = marketplaceUiText(opening ? 'សារទៅអ្នកលក់' : 'កំណត់សម្គាល់ (មិនចាំបាច់)');
+  if (opening) { uxIn(panel); panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+});
+document.addEventListener('change', event => {
+  const box = event.target.closest?.('#adminAppDialog [data-reject-tpl]'); if (!box) return;
+  const note = $('adminAppDialog').querySelector('[data-app-note]');
+  const text = ADMIN_REJECT_TEMPLATES[Number(box.dataset.rejectTpl)].text;
+  const lines = note.value.split('\n').map(l => l.trim()).filter(Boolean).filter(l => l !== text);
+  if (box.checked) lines.push(text);
+  note.value = lines.join('\n');
+  note.style.height = 'auto'; note.style.height = Math.min(220, note.scrollHeight + 2) + 'px';
+});
+// Full-screen PDF viewer inside the site (PDF.js, loaded only when a PDF is opened). Phone Back closes it.
+const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+let pdfjsPromise = null;
+function loadPdfJs() {
+  pdfjsPromise ||= import(PDFJS_URL).then(lib => { lib.GlobalWorkerOptions.workerSrc = PDFJS_URL.replace('pdf.min.mjs', 'pdf.worker.min.mjs'); return lib; })
+    .catch(error => { pdfjsPromise = null; throw error; });
+  return pdfjsPromise;
+}
+function openPdfViewer(url, title = 'PDF') {
+  document.getElementById('pdfViewer')?.remove();
+  const box = document.createElement('div');
+  box.id = 'pdfViewer'; box.className = 'pv-viewer pdf-viewer';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', title);
+  box.innerHTML = `<div class="pv-top"><button type="button" class="pv-btn" data-pv-close aria-label="បិទ">${ic('chevronLeft', 26)}</button><span class="pv-count">${esc(title)}</span></div>
+    <div class="pdf-pages" data-pdf-pages><span class="skeleton pdf-sk"></span></div>`;
+  let releaseBack = () => {};
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  const close = () => { releaseBack(); document.removeEventListener('keydown', onKey); box.classList.remove('open'); setTimeout(() => { box.remove(); syncBodyScrollLock(); }, 180); };
+  box.addEventListener('click', e => { if (e.target.closest('[data-pv-close]')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(box); syncBodyScrollLock();
+  requestAnimationFrame(() => box.classList.add('open'));
+  releaseBack = overlayBackGuard(close);
+  const pages = box.querySelector('[data-pdf-pages]');
+  (async () => {
+    try {
+      const pdfjs = await loadPdfJs();
+      const doc = await pdfjs.getDocument(url).promise;
+      pages.innerHTML = '';
+      const width = Math.min(pages.clientWidth - 24, 900);
+      for (let n = 1; n <= doc.numPages && box.isConnected; n++) {
+        const page = await doc.getPage(n);
+        const base = page.getViewport({ scale: 1 });
+        const ratio = window.devicePixelRatio || 1;
+        const viewport = page.getViewport({ scale: (width / base.width) * ratio });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width; canvas.height = viewport.height;
+        canvas.style.width = width + 'px'; canvas.className = 'pdf-page';
+        pages.appendChild(canvas);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      }
+    } catch {
+      // PDF.js unavailable: the browser's own viewer on PC, a plain message on phones.
+      pages.innerHTML = window.matchMedia('(min-width: 761px)').matches
+        ? `<iframe class="pdf-frame" src="${url}" title="${esc(title)}"></iframe>`
+        : '<p class="pdf-err">មិនអាចបង្ហាញ PDF នេះបានទេ។</p>';
+    }
+  })();
+}
+document.addEventListener('click', event => {
+  const docBtn = event.target.closest?.('#adminAppDialog [data-doc-open]'); if (!docBtn) return;
+  const box = docBtn.closest('[data-doc-url]'); if (!box?.dataset.blob) return;
+  if (box.dataset.blobType === 'pdf') { openPdfViewer(box.dataset.blob, box.closest('.ad-doc-tile')?.querySelector('figcaption')?.textContent || 'PDF'); return; }
+  const images = [...document.querySelectorAll('#adminAppDialog [data-blob-type="image"]')];
+  openReviewPhotoViewer(images.map(b => b.dataset.blob), Math.max(0, images.indexOf(box)));
+});
 document.addEventListener('click', async event => {
   const open = event.target.closest?.('[data-admin-app-open]');
   if (open) { openAdminVendorDialog(open.dataset.adminAppOpen, open); return; }
@@ -11032,8 +11227,12 @@ document.addEventListener('click', async event => {
   const review = event.target.closest?.('#adminAppDialog [data-app-review]'); if (!review) return;
   const dlg = $('adminAppDialog');
   const vendorId = review.dataset.id; if (!vendorId) return;
+  const isReject = review.dataset.appReview === 'rejected';
+  const noteEl = dlg.querySelector('[data-app-note]');
+  if (isReject && !noteEl?.value.trim()) { uxDone(noteEl, false); noteEl?.focus(); toast('សូមជ្រើសមូលហេតុ ឬសរសេរសារទៅអ្នកលក់។', 'error'); return; }
+  const redoDocs = isReject ? [...new Set([...dlg.querySelectorAll('[data-reject-tpl]:checked')].map(b => ADMIN_REJECT_TEMPLATES[Number(b.dataset.rejectTpl)].doc).filter(Boolean))] : [];
   try {
-    await api('/api/admin/vendors/' + encodeURIComponent(vendorId), { method: 'PATCH', body: JSON.stringify({ status: review.dataset.appReview, review_note: dlg.querySelector('[data-app-note]')?.value.trim() || '' }) });
+    await api('/api/admin/vendors/' + encodeURIComponent(vendorId), { method: 'PATCH', body: JSON.stringify({ status: review.dataset.appReview, review_note: noteEl?.value.trim() || '', redo_docs: redoDocs }) });
     if (!uxReduced()) await new Promise(r => setTimeout(r, 550));  // let the ✓ on the button be seen
     closeAdminVendorDialog();
     await renderAdmin();
@@ -14194,7 +14393,7 @@ function bindEvents() {
       });
       closeDropdowns();
       if (state.productLightboxOpen) closeProductLightbox();
-      document.querySelector('.seller-chat-image-preview')?.remove();
+      document.querySelector('.seller-chat-image-preview-close')?.click();
       syncBodyScrollLock();
     }
   });
@@ -14294,7 +14493,7 @@ function bindEvents() {
     const picked = docInputs.filter(i => i.files?.[0]);
     const onFile = state.sellerDocsOnFile || {};
     // Once documents are sent, all three must be there (picked now or already on file).
-    const missing = picked.length ? docInputs.filter(i => !i.files?.[0] && !onFile[i.dataset.sellerDocInput]) : [];
+    const missing = picked.length || state.sellerDocsRequired ? docInputs.filter(i => !i.files?.[0] && !onFile[i.dataset.sellerDocInput]) : [];
     if (missing.length) {
       missing.forEach(i => { const row = document.querySelector(`[data-seller-doc="${i.dataset.sellerDocInput}"]`); row?.classList.add('is-missing'); uxDone(row, false); });
       toast('សូមដាក់ឯកសារគ្រប់ទាំង ៣។', 'error');
@@ -14747,7 +14946,7 @@ function bindEvents() {
     const image = e.target.closest('.seller-chat-image');
     if (!image) return;
     e.preventDefault();
-    document.querySelector('.seller-chat-image-preview')?.remove();
+    document.querySelector('.seller-chat-image-preview-close')?.click();
     const overlay = document.createElement('div');
     overlay.className = 'seller-chat-image-preview';
     overlay.setAttribute('role', 'dialog');
@@ -14762,14 +14961,14 @@ function bindEvents() {
     fullImage.src = image.currentSrc || image.src;
     fullImage.alt = image.alt || 'រូបភាពក្នុងសារ';
     overlay.append(close, fullImage);
+    let releaseBack = () => {};
+    const closePreview = () => { releaseBack(); overlay.remove(); syncBodyScrollLock(); };
     overlay.addEventListener('click', (event) => {
-      if (event.target === overlay || event.target === close) {
-        overlay.remove();
-        syncBodyScrollLock();
-      }
+      if (event.target === overlay || event.target === close) closePreview();
     });
     document.body.appendChild(overlay);
     syncBodyScrollLock();
+    releaseBack = overlayBackGuard(closePreview);
   });
   $('sellerChatMessages')?.addEventListener('keydown', (e) => {
     const productCard = e.target.closest('.seller-chat-product-card[data-chat-product-id]');
@@ -14903,9 +15102,11 @@ async function boot() {
   initCategoryStripMouseDrag();
   initIcons();
   initHomeTopCarousel();
-  void loadHomeJobs();
-  void loadHomeProperties();
-  void loadHomeHighlights();
+  // The whole top of the home page stays one skeleton (banner, titles, categories, lists) until its
+  // data is in, so real and placeholder content never show mixed. Never longer than 10 s.
+  const homeReady = () => $('view-home')?.classList.remove('home-loading');
+  void Promise.allSettled([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]).then(homeReady);
+  setTimeout(homeReady, 10000);
   $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob, { sourceElement: row }); });
   bindEvents();
   startSitePresence();
