@@ -164,6 +164,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំពុងលុប...": { 'zh-CN': "正在删除…", en: "Deleting…" },
   "ទីតាំង": { 'zh-CN': "地点", en: "Location" },
   "ចំនួន": { 'zh-CN': "数量", en: "Quantity" },
+  "បានកែចំនួនស្តុក។": { 'zh-CN': "库存数量已更新。", en: "Stock quantity updated." },
+  "ស្តុកមិនអាចតិចជាង 0 បានទេ។": { 'zh-CN': "库存不能低于 0。", en: "Stock cannot go below 0." },
   "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
   "ចលនា": { 'zh-CN': "变动", en: "Moves" },
   "ស្កេន": { 'zh-CN': "扫描", en: "Scan" },
