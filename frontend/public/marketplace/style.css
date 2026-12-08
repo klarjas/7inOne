@@ -15187,3 +15187,8 @@ html body:has(#supportChatLauncher.hidden) .back-to-top{bottom:calc(var(--fab-bo
   html body .back-to-top{bottom:calc(var(--fab-bottom) + var(--fab-size) + var(--fab-gap))}
   html body:has(#supportChatLauncher.hidden) .back-to-top{bottom:var(--fab-bottom)}
 }
+
+
+/* Colorful theme: use the requested green for discount percentages on cards and product details. */
+html[data-theme="colorful"] body .pr .pr-off,
+html[data-theme="colorful"] body .product-price-stock-row .pr-off{color:var(--theme-on-photo-discount)}
