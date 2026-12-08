@@ -9113,7 +9113,10 @@ async function removeHeroImage(slot) {
     const res = await api('/api/admin/hero-image/' + slot, { method: 'DELETE' });
     applySiteBranding({ ...(res.data || {}), heroImages: res.data?.heroImages || [] });
     const img = document.querySelectorAll('#homeTopCarousel .home-hero-slide img')[slot];
-    if (img) img.src = './banner-placeholder-' + (slot + 1) + '.svg';
+    if (img) {
+      img.src = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 420%22%3E%3Crect width=%221200%22 height=%22420%22 fill=%22%231b2838%22/%3E%3Cpath d=%22M0 340 300 180l190 100 210-170 500 230v80H0Z%22 fill=%22%232a475e%22 opacity=%22.55%22/%3E%3C/svg%3E';
+      img.alt = '';
+    }
     syncHomeHeroImagesFromProducts();
     toast('បានដករូបចេញ');
   } catch (error) { toast(error.message || 'មិនអាចដករូបបានទេ។', 'error'); }
@@ -12864,19 +12867,23 @@ function loadYouTubeIframeApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   if (listingVideoApiPromise) return listingVideoApiPromise;
   listingVideoApiPromise = new Promise((resolve, reject) => {
+    const timeout = window.setTimeout(() => reject(new Error('YouTube Player API ឆ្លើយតបយឺត ឬត្រូវបានរារាំង។')), 12000);
+    const finish = (callback, value) => { window.clearTimeout(timeout); callback(value); };
     const previousReady = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       try { if (typeof previousReady === 'function') previousReady(); } catch {}
-      if (window.YT?.Player) resolve(window.YT);
-      else reject(new Error('YouTube Player API មិនអាចដំណើរការបានទេ។'));
+      if (window.YT?.Player) finish(resolve, window.YT);
+      else finish(reject, new Error('YouTube Player API មិនអាចដំណើរការបានទេ។'));
     };
     let script = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
     if (!script) {
       script = document.createElement('script');
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
-      script.onerror = () => reject(new Error('មិនអាចផ្ទុក YouTube Player API បានទេ។'));
+      script.onerror = () => finish(reject, new Error('មិនអាចផ្ទុក YouTube Player API បានទេ។'));
       document.head.appendChild(script);
+    } else {
+      script.addEventListener('error', () => finish(reject, new Error('មិនអាចផ្ទុក YouTube Player API បានទេ。')), { once: true });
     }
   }).catch(error => {
     if (!window.YT?.Player) {
@@ -12926,12 +12933,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
   popup.classList.toggle('is-product-gallery-popup', isProductGalleryPopup);
   $('homeShortsPopupTitle').textContent = title || 'វីដេអូប្រកាស';
   const metaHost = $('homeShortsPopupMeta');
-  if (metaHost && isProductGalleryPopup) {
-    // Product gallery video: just the video, no shop/related strip above it.
-    metaHost.innerHTML = '';
-    metaHost.hidden = true;
-    metaHost.onclick = null;
-  } else if (metaHost) {
+  if (metaHost) {
     const shopName = meta.storeName || 'ហាងអ្នកលក់';
     const shopAvatar = meta.storeAvatar || '';
     const currentId = String(meta.listingId || '');
@@ -12980,7 +12982,8 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
     const renderContext = (shopProducts = [], similarProducts = []) => isProductGalleryPopup
       ? '<div class="home-shorts-popup-context">' + renderShopMeta() + renderCurrentProduct() +
         renderProductSection('ផលិតផលស្រដៀង', similarProducts, true) + '</div>'
-      : renderShopMeta() + renderProductSection('ផលិតផលរបស់ហាង', shopProducts) + renderProductSection('ផលិតផលស្រដៀង', similarProducts);
+      : renderShopMeta() + (meta.productTitle ? renderCurrentProduct() : '') +
+        renderProductSection('ផលិតផលរបស់ហាង', shopProducts) + renderProductSection('ផលិតផលស្រដៀង', similarProducts);
     metaHost.innerHTML = renderContext();
     metaHost.hidden = false;
     {
@@ -13109,6 +13112,24 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
   const volume = playerShell.querySelector('[data-video-volume]');
   const settings = playerShell.querySelector('.custom-youtube-settings');
   const loading = playerShell.querySelector('.custom-youtube-loading');
+  const showNativeYouTubeFallback = () => {
+    if (session !== listingVideoSession || !frameHost.isConnected) return;
+    stopListingVideoProgress();
+    if (listingVideoPlayer) {
+      try { listingVideoPlayer.destroy(); } catch {}
+      listingVideoPlayer = null;
+    }
+    const iframe = document.createElement('iframe');
+    iframe.title = title || 'វីដេអូ YouTube';
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&controls=1&playsinline=1&rel=0';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    frameHost.replaceChildren(iframe);
+    playerShell.querySelector('.custom-youtube-controls').hidden = true;
+    playerShell.querySelector('.custom-youtube-center-play').hidden = true;
+    loading.hidden = true;
+  };
 
   const formatTime = seconds => {
     const value = Math.max(0, Math.floor(Number(seconds) || 0));
@@ -13153,8 +13174,13 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
         listingVideoPlayer.seekTo(Math.min(listingVideoPlayer.getDuration() || Infinity, listingVideoPlayer.getCurrentTime() + 10), true);
       } else if (action === 'captions') {
         captionsEnabled = !captionsEnabled;
-        if (captionsEnabled) listingVideoPlayer.loadModule('captions');
-        else listingVideoPlayer.unloadModule('captions');
+        if (captionsEnabled) {
+          listingVideoPlayer.loadModule('captions');
+          const tracks = listingVideoPlayer.getOption('captions', 'tracklist');
+          if (Array.isArray(tracks) && tracks.length) listingVideoPlayer.setOption('captions', 'track', tracks[0]);
+        } else {
+          listingVideoPlayer.unloadModule('captions');
+        }
         captionsButton?.setAttribute('aria-pressed', String(captionsEnabled));
         captionsButton?.classList.toggle('is-active', captionsEnabled);
       } else if (action === 'mute') {
@@ -13221,9 +13247,13 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
           captionsButton?.setAttribute('aria-pressed', 'false');
           captionsButton?.classList.remove('is-active');
           try { event.target.unloadModule('captions'); } catch {}
-          try { event.target.setOption('captions', 'track', {}); } catch {}
-          event.target.setVolume(Number(volume.value));
-          event.target.playVideo();
+          try {
+            event.target.setVolume(Number(volume.value));
+            event.target.playVideo();
+          } catch {
+            showNativeYouTubeFallback();
+            return;
+          }
           stopListingVideoProgress();
           listingVideoProgressTimer = window.setInterval(updateProgress, 250);
         },
@@ -13232,7 +13262,6 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
           setPlayingUi(event.data === YT.PlayerState.PLAYING);
           if (!captionsEnabled) {
             try { listingVideoPlayer?.unloadModule('captions'); } catch {}
-            try { listingVideoPlayer?.setOption('captions', 'track', {}); } catch {}
           }
           if (event.data === YT.PlayerState.ENDED) {
             updateProgress();
@@ -13243,15 +13272,14 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
         },
         onError: () => {
           if (session !== listingVideoSession) return;
-          loading.textContent = 'មិនអាចចាក់វីដេអូនេះបានទេ។ សូមពិនិត្យ តំណ YouTube។';
-          loading.hidden = false;
+          showNativeYouTubeFallback();
         }
       }
     });
   }).catch(error => {
     if (session !== listingVideoSession) return;
-    loading.textContent = error.message || 'មិនអាចផ្ទុក YouTube Player បានទេ។';
-    loading.hidden = false;
+    console.warn('YouTube IFrame API unavailable; using native player controls.', error);
+    showNativeYouTubeFallback();
   });
 }
 function listingVideoButton(item) {
@@ -13259,7 +13287,7 @@ function listingVideoButton(item) {
   const store = item.vendors || item.vendor || {};
   const poster = item.poster || {};
   const image = (Array.isArray(item.image_urls) ? item.image_urls[0] : '') || item.image_url || item.cover_url || '';
-  const price = item.price_label == null ? '' : money(item.price_label);
+  const price = item.price_label != null ? item.price_label : item.price;
   const meta = {
     storeName: store.store_name || item.store_name || 'ហាងអ្នកលក់',
     storeAvatar: store.store_logo_url || store.logo_url || '',
@@ -13267,7 +13295,7 @@ function listingVideoButton(item) {
     vendorId: item.vendor_id || store.id || '',
     category: item.category || ''
   };
-  return '<button type="button" class="listing-video-open" data-listing-video="' + esc(item.youtube_video_url) + '" data-listing-video-title="' + esc(item.title || 'វីដេអូប្រកាស') + '" data-video-store-name="' + esc(meta.storeName) + '" data-video-store-avatar="' + esc(meta.storeAvatar) + '" data-video-listing-id="' + esc(meta.listingId) + '" data-video-vendor-id="' + esc(meta.vendorId) + '" data-video-category="' + esc(meta.category) + '">' + ic('play',17) + '<span>មើលវីដេអូ YouTube</span></button>';
+  return '<button type="button" class="listing-video-open" data-listing-video="' + esc(item.youtube_video_url) + '" data-listing-video-title="' + esc(item.title || 'វីដេអូប្រកាស') + '" data-video-store-name="' + esc(meta.storeName) + '" data-video-store-avatar="' + esc(meta.storeAvatar) + '" data-video-listing-id="' + esc(meta.listingId) + '" data-video-vendor-id="' + esc(meta.vendorId) + '" data-video-category="' + esc(meta.category) + '" data-video-product-title="' + esc(item.title || '') + '" data-video-product-price="' + esc(price == null ? '' : price) + '" data-video-product-image="' + esc((Array.isArray(item.image_urls) ? item.image_urls[0] : '') || item.image_url || item.cover_url || '') + '">' + ic('play',17) + '<span>មើលវីដេអូ YouTube</span></button>';
 }
 
 async function syncVendorPresence() {
@@ -13842,12 +13870,14 @@ function bindEvents() {
         const dy = event.clientY - resize.y;
         const e = resize.edge;
         const horizontal = e.includes('e') ? dx : e.includes('w') ? -dx : 0;
-        const vertical = e.includes('s') ? dy : e.includes('n') ? -dy : 0;
-        const delta = horizontal || (vertical ? vertical * 16 / 9 : 0);
-        const maxWidth = Math.max(650, window.innerWidth - 16);
-        const width = Math.max(650, Math.min(maxWidth, resize.width + delta));
+        const vertical = e.includes('s') ? dy * 16 / 9 : e.includes('n') ? -dy * 16 / 9 : 0;
+        const delta = horizontal && vertical ? (horizontal + vertical) / 2 : horizontal || vertical;
+        const minWidth = Math.min(300, Math.max(240, window.innerWidth - 16));
+        const maxWidth = Math.max(minWidth, window.innerWidth - 16);
+        const width = Math.max(minWidth, Math.min(maxWidth, resize.width + delta));
         dialog.style.width = width + 'px';
-        if (e.includes('w')) dialog.style.left = (resize.left + resize.width - width) + 'px';
+        dialog.style.maxWidth = 'calc(100vw - 16px)';
+        if (e.includes('w')) dialog.style.left = Math.max(8, resize.left + resize.width - width) + 'px';
         if (e.includes('n')) dialog.style.top = Math.max(8, resize.top + (resize.width - width) * 9 / 16) + 'px';
       });
       const stop = event => { if (resize && event.pointerId === resize.id) resize = null; };
@@ -13873,7 +13903,10 @@ function bindEvents() {
       storeAvatar: videoButton.dataset.videoStoreAvatar,
       listingId: videoButton.dataset.videoListingId,
       vendorId: videoButton.dataset.videoVendorId,
-      category: videoButton.dataset.videoCategory
+      category: videoButton.dataset.videoCategory,
+      productTitle: videoButton.dataset.videoProductTitle || '',
+      productPrice: videoButton.dataset.videoProductPrice || '',
+      productImage: videoButton.dataset.videoProductImage || ''
     });
   });
   $('searchForm').addEventListener('submit', (e) => {
