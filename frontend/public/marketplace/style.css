@@ -15253,3 +15253,9 @@ html body .product-upload-progress {
 html body .product-upload-progress > span {
   background: var(--theme-accent);
 }
+
+/* Inventory actions: keep the success check, but remove the expanding ring around the button. */
+html body :is(#view-seller,#view-stock) :is(.inv-main,.inv-in,.inv-out).ux-ok,
+html body:has(:is(#view-seller,#view-stock).active) .inv-dlg :is(.inv-main,.inv-in,.inv-out).ux-ok {
+  animation: ux-okpop .35s ease-out;
+}
