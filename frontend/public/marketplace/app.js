@@ -15262,7 +15262,7 @@ async function sendSitePresence(leave = false) {
     const response = await fetch('/api/site/presence', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitor_id: state.sitePresenceVisitorId, leave }),
+      body: JSON.stringify({ visitor_id: state.sitePresenceVisitorId, tab_id: state.sitePresenceTabId, leave }),
       cache: 'no-store',
       keepalive: leave
     });
@@ -15285,11 +15285,13 @@ async function sendSitePresence(leave = false) {
 function startSitePresence() {
   if (state.sitePresenceStarted) return;
   state.sitePresenceStarted = true;
-  try {
-    state.sitePresenceVisitorId = crypto.randomUUID();
-  } catch {
-    state.sitePresenceVisitorId = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-  }
+  const newId = () => { try { return crypto.randomUUID(); } catch { return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); } };
+  // One ID per browser (shared by all its tabs) so a person counts once; each tab has its own tab ID.
+  let visitorId = '';
+  try { visitorId = localStorage.getItem('7inone:visitor') || ''; } catch {}
+  if (!/^[A-Za-z0-9-]{16,80}$/.test(visitorId)) { visitorId = newId(); try { localStorage.setItem('7inone:visitor', visitorId); } catch {} }
+  state.sitePresenceVisitorId = visitorId;
+  state.sitePresenceTabId = newId();
   void sendSitePresence();
   state.sitePresenceTimer = window.setInterval(() => void sendSitePresence(), 25_000);
   window.addEventListener('pagehide', () => {

@@ -866,11 +866,15 @@ async function ratingsFor(vendorIds) {
 }
 
 const SITE_PRESENCE_TTL_MS = 70_000;
-const sitePresence = new Map();
+// «អ្នកកំពុងនៅលើគេហទំព័រ»: one person = one browser (visitor_id kept in localStorage),
+// however many tabs they open. Each tab pings with its own tab_id; the person counts once
+// while at least one of their tabs is still alive.
+const sitePresence = new Map(); // visitorId -> Map(tabId -> lastSeen)
 function pruneSitePresence() {
   const cutoff = Date.now() - SITE_PRESENCE_TTL_MS;
-  for (const [visitorId, lastSeen] of sitePresence) {
-    if (lastSeen < cutoff) sitePresence.delete(visitorId);
+  for (const [visitorId, tabs] of sitePresence) {
+    for (const [tabId, lastSeen] of tabs) if (lastSeen < cutoff) tabs.delete(tabId);
+    if (!tabs.size) sitePresence.delete(visitorId);
   }
 }
 function sitePresenceVisitorId(value) {
@@ -885,8 +889,15 @@ app.get('/api/site/online', (_req, res) => {
 app.post('/api/site/presence', (req, res) => {
   const visitorId = sitePresenceVisitorId(req.body?.visitor_id);
   if (!visitorId) return fail(res, 400, 'A valid visitor ID is required');
-  if (req.body?.leave === true) sitePresence.delete(visitorId);
-  else sitePresence.set(visitorId, Date.now());
+  const tabId = sitePresenceVisitorId(req.body?.tab_id) || visitorId; // older pages send no tab_id
+  let tabs = sitePresence.get(visitorId);
+  if (req.body?.leave === true) {
+    tabs?.delete(tabId);
+    if (tabs && !tabs.size) sitePresence.delete(visitorId);
+  } else {
+    if (!tabs) { tabs = new Map(); sitePresence.set(visitorId, tabs); }
+    tabs.set(tabId, Date.now());
+  }
   pruneSitePresence();
   res.set('Cache-Control', 'no-store');
   return res.json({ data: { count: sitePresence.size } });
