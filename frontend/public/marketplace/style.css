@@ -15192,3 +15192,6 @@ html body:has(#supportChatLauncher.hidden) .back-to-top{bottom:calc(var(--fab-bo
 /* Colorful theme: use the requested green for discount percentages on cards and product details. */
 html[data-theme="colorful"] body .pr .pr-off,
 html[data-theme="colorful"] body .product-price-stock-row .pr-off{color:var(--theme-on-photo-discount)}
+
+/* Back to a page: it is just there again (no fade-in replay, which looked like a blink). */
+html body .view.active.is-restored{animation:none}
