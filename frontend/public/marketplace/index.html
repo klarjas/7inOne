@@ -37,7 +37,7 @@
     (function () {
       var navigationEntry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
       if (navigationEntry && navigationEntry.type === 'reload') document.documentElement.classList.add('document-refresh');
-      var allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category'];
+      var allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category', 'stock'];
       var rawHash = String(window.location.hash || '').replace(/^#/, '');
       var parts = rawHash.split('/');
       var hashView = parts[0] || '';
@@ -450,6 +450,7 @@
             <button type="button" class="acc-nav-item acc-nav-phone" data-open-viewed><span class="acc-nav-icon" data-icon="clock" data-icon-size="17"></span><span class="acc-nav-label">បានមើលថ្មីៗ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item acc-nav-dup" data-action="open-chat"><span class="acc-nav-icon" data-icon="chat" data-icon-size="17"></span><span class="acc-nav-label">សារ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item" data-action="seller-dashboard" data-shop-only hidden><span class="acc-nav-icon" data-icon="store" data-icon-size="17"></span><span class="acc-nav-label">ផ្ទាំងគ្រប់គ្រងហាង</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
+            <button type="button" class="acc-nav-item" data-team-stock hidden><span class="acc-nav-icon" data-icon="archive" data-icon-size="17"></span><span class="acc-nav-label">ស្តុកហាង</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item" data-profile-tab="my-posts" data-no-shop><span class="acc-nav-icon" data-icon="layers" data-icon-size="17"></span><span class="acc-nav-label">ប្រកាសរបស់ខ្ញុំ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <button type="button" class="acc-nav-item" data-profile-tab="seller" data-no-shop><span class="acc-nav-icon" data-icon="store" data-icon-size="17"></span><span class="acc-nav-label">ហាងរបស់ខ្ញុំ</span><span class="acc-nav-arrow" data-icon="arrow" data-icon-size="14"></span></button>
             <div class="acc-nav-divider" role="separator"></div>
@@ -764,7 +765,7 @@
 
             <!-- Shop profile -->
             <!-- «ស្តុក»: private inventory, free for verified shops (rendered by renderInventory) -->
-            <section class="seller-tab-panel sd-panel" id="sellerTabInventory" data-seller-panel="inventory" hidden><div id="invRoot" class="inv"></div></section>
+            <section class="seller-tab-panel sd-panel" id="sellerTabInventory" data-seller-panel="inventory" hidden><div id="invRoot" class="inv inv-root"></div></section>
             <section class="seller-tab-panel sd-panel" id="sellerTabShop" data-seller-panel="shop" hidden>
               <div id="sellerShopProfileForm" class="sd-shopinfo">
                 <label class="sd-si-cover" title="ប្តូររូបគម្រប">
@@ -791,6 +792,13 @@
     </section>
 
     <!-- 6. ADMIN VIEW: management only (sidebar on PC, icon tabs on phone) -->
+    <section class="view" id="view-stock" aria-label="ស្តុកហាង">
+      <div class="shell inv-page">
+        <div class="inv-page-head"><h1>ស្តុកហាង</h1><small>ក្រុមការងារហាង</small></div>
+        <div id="invRootStock" class="inv inv-root"></div>
+      </div>
+    </section>
+
     <section class="view" id="view-admin">
       <div class="shell ad-shell">
         <div class="ad-app">
