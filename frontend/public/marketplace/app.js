@@ -168,9 +168,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ឯកតា": { 'zh-CN': "件", en: "units" },
   "ប្តូរឈ្មោះ": { 'zh-CN': "重命名", en: "Rename" },
   "ឈ្មោះទីតាំង": { 'zh-CN': "地点名称", en: "Location name" },
-  "បន្ថែមទីតាំង": { 'zh-CN': "添加地点", en: "Add location" },
   "Could not save the location.": { km: "មិនអាចរក្សាទុកទីតាំងបានទេ។", 'zh-CN': "无法保存地点。", en: "Could not save the location." },
-  "បានបន្ថែមទីតាំង។": { 'zh-CN': "地点已添加。", en: "Location added." },
   "បានប្តូរឈ្មោះទីតាំង។": { 'zh-CN': "地点已重命名。", en: "Location renamed." },
   "ទំនិញនេះត្រូវបានលុបហើយ។": { 'zh-CN': "此商品已被删除。", en: "This item was deleted." },
   // «ស្តុក» team (inventory part 2) + inventory server messages
