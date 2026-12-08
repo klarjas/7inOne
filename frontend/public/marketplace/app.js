@@ -3725,11 +3725,12 @@ function productCard(p, index) {
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
       ${images.length > 1 ? `<span class="cd-photo-count" aria-label="${images.length} រូប">${ic('camera', 12)}<b>${images.length}</b></span>` : ''}
+      ${discountPercent(p.original_price, cardPrice) ? `<span class="cd-off">-${discountPercent(p.original_price, cardPrice)}%</span>` : ''}
     </div>
     <div class="cb">
       <h3 class="cursor-pointer theme-accent-hover" data-action="view" data-id="${esc(p.id)}">${esc(p.title)}</h3>
       ${specLine ? `<p class="cd-spec-line">${esc(specLine)}</p>` : ''}
-      <div class="cd-price-save-row"><p class="pr"><span>${money(cardPrice)}</span>${discountPercent(p.original_price, cardPrice) ? `<s>${money(p.original_price)}</s><em class="pr-off">-${discountPercent(p.original_price, cardPrice)}%</em>` : ''}</p>${saveHeartButton('product', p.id)}</div>
+      <div class="cd-price-save-row"><p class="pr"><span>${money(cardPrice)}</span>${discountPercent(p.original_price, cardPrice) ? `<s>${money(p.original_price)}</s>` : ''}</p>${saveHeartButton('product', p.id)}</div>
       ${description ? `<p class="cd-description">${description.split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 1).map(line => `<span class="cd-caption-line">${esc(line)}</span>`).join('')}</p>` : ''}
       <div class="sh">
         <span class="sp" role="img" aria-label="រូបសញ្ញាហាង">
