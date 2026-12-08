@@ -14198,7 +14198,7 @@ html body .pe-body button[data-my-post-action="cancel"]{border:0!important;box-s
 /* the button you pressed: spinner while it works */
 .ux-busy{pointer-events:none;cursor:progress}
 .ux-busy > *{opacity:.3;transition:opacity .15s}
-.ux-busy::after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ux-spin .7s linear infinite;opacity:.9}
+.ux-busy::after{content:"";position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ux-spin .48s linear infinite;opacity:.9}
 /* …then ✓ (green ring + small pop) or a shake when it failed */
 .ux-ok{animation:ux-ring .8s ease-out,ux-okpop .35s ease-out}
 .ux-fail{animation:ux-shake .45s ease-in-out;color:var(--theme-danger,#e11d48)!important}
@@ -14214,7 +14214,7 @@ html body .pe-body button[data-my-post-action="cancel"]{border:0!important;box-s
 /* photo being uploaded: dimmed with a spinner */
 .ux-uploading{position:relative;pointer-events:none}
 .ux-uploading::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;background:rgba(15,23,42,.45)}
-.ux-uploading::after{content:"";position:absolute;top:50%;left:50%;z-index:4;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid currentColor;border-top-color:currentColor;border-radius:50%;animation:ux-spin .7s linear infinite}
+.ux-uploading::after{content:"";position:absolute;top:50%;left:50%;z-index:4;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid currentColor;border-top-color:currentColor;border-radius:50%;animation:ux-spin .48s linear infinite}
 html body #view-seller .sd-si-logo.ux-uploading::before{border-radius:18px}
 @media (prefers-reduced-motion:reduce){
   .ux-ok,.ux-fail,.ux-flash,.ux-in,.ux-pop,.ux-bump svg{animation:none!important}
@@ -14797,9 +14797,10 @@ html body .inv-dlg .inv-move{display:grid;grid-template-columns:minmax(0,1fr) 76
 html body .inv-dlg .inv-move [data-inv-move-note]{grid-column:1 / -1}
 html body .inv-dlg .inv-move .inv-move-btns{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html body .inv-dlg .inv-move :is(select,input){height:42px;padding:0 10px;border:1px solid var(--theme-border);border-radius:11px;background:var(--theme-page);color:var(--theme-text);font-size:14px}
-html body .inv-dlg .inv-move :is(.inv-in,.inv-out){display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;border-radius:12px;background:transparent;font-size:14px;font-weight:600}
-html body .inv-dlg .inv-move .inv-in{border:1px solid var(--theme-success);color:var(--theme-success)}
-html body .inv-dlg .inv-move .inv-out{border:1px solid var(--theme-danger);color:var(--theme-danger)}
+html body .inv-dlg .inv-move :is(.inv-in,.inv-out){display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 12px;border:0;border-radius:0;background:transparent;color:var(--theme-text);font-size:14px;font-weight:500;transition:color .16s ease,transform .16s ease}
+html body .inv-dlg .inv-move :is(.inv-in,.inv-out):hover{color:var(--theme-accent)}
+html body .inv-dlg .inv-move :is(.inv-in,.inv-out):active{transform:scale(.97)}
+html body .inv-dlg .inv-move :is(.inv-in,.inv-out):focus-visible{outline:2px solid var(--theme-accent);outline-offset:3px;border-radius:4px}
 html body .inv-dlg .inv-hist{display:flex;flex-direction:column;max-height:240px;overflow:auto}
 html body .inv-dlg .inv-hist .skeleton{margin-bottom:8px}
 html body .inv-dlg .inv-hist-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--theme-border);font-size:13px}
