@@ -10219,8 +10219,12 @@ async function submitNewListing(form, endpoint, kind) {
     if (!data.get('price')) data.set('price', '');
   }
   if (submit) { submit.disabled = true; submit.textContent = 'កំពុងបង្ហោះ...'; }
+  const uploadingPhotoItems = albumItems.length
+    ? Array.from(listingAlbumRoot(kind)?.querySelectorAll('[data-listing-image-grid] .product-album-item') || [])
+    : [];
   try {
     if (albumItems.length) {
+      uploadingPhotoItems.forEach(item => item.classList.add('ux-uploading'));
       if (submit) submit.textContent = 'កំពុងបង្ហោះរូបភាព ' + albumItems.length + ' រូប · 0%';
     }
     const result = albumItems.length
@@ -10249,6 +10253,7 @@ async function submitNewListing(form, endpoint, kind) {
   } catch (error) {
     toast(error.message || 'មិនអាចបង្ហោះប្រកាសបានទេ។', 'error');
   } finally {
+    uploadingPhotoItems.forEach(item => item.classList.remove('ux-uploading'));
     if (submit) { submit.disabled = false; submit.textContent = original; }
   }
 }
@@ -10667,18 +10672,21 @@ function openAdminAuroraProductEditor(productId) {
     if(images.length+files.length>10)return toast('រូបភាពសរុបមិនអាចលើស ១០ រូបទេ។','error');
     if(files.some(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024))return toast('សូមប្រើ JPG / PNG / WEBP មិនលើស ២០MB ក្នុងមួយរូប។','error');
     const get=name=>String(data.get(name)||'').trim();
-    button.disabled=true;button.textContent='កំពុងរក្សាទុក...';
+    const originalButtonHTML=button.innerHTML;
+    let saveSucceeded=false;
+    button.disabled=true;uxBusy(button);
     try{
-      if(get('original_price')&&Number(get('original_price'))>0&&!(Number(get('original_price'))>Number(get('price')))){toast('តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។','error');button.disabled=false;button.textContent='រក្សាទុកផលិតផល';return;}
+      if(get('original_price')&&Number(get('original_price'))>0&&!(Number(get('original_price'))>Number(get('price')))){toast('តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។','error');return;}
       const payload={original_price:get('original_price')===''?null:Number(get('original_price')),title:get('title'),price:Number(get('price')),stock:Number(get('stock')),stock_quantity:stockQuantityPayload(get('stock_quantity')),category:get('category'),description:composeProductDescription(productDescriptionParts(p).short,get('description'))};
       await api('/api/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify(payload)});
       const next={...specs};['cpu_model','ram_type_capacity','storage_type_capacity','screen_size','gpu_model_vram'].forEach(key=>{const value=get(key);if(value)next[key]=value;else delete next[key];});
       await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/details',{method:'PUT',body:JSON.stringify({category:payload.category,subcategory:get('subcategory')||'other',detail_type:get('detail_type')||'Laptop',specifications:next})});
       await api('/api/admin/supplier-products/'+encodeURIComponent(p.id)+'/source',{method:'PUT',body:JSON.stringify({supplier_name:get('supplier_name'),supplier_url:get('supplier_url'),supplier_price:Number(get('supplier_price')||0),supplier_product_code:get('supplier_product_code')})});
       if(get('status')!==p.status)await api('/api/admin/products/'+encodeURIComponent(p.id),{method:'PATCH',body:JSON.stringify({status:get('status')})});
-      if(files.length){const upload=new FormData();files.forEach(file=>upload.append('images',file));await apiUploadWithProgress('/api/products/'+encodeURIComponent(p.id)+'/images',upload,progress=>{button.textContent=progress>=100?'កំពុងរក្សាទុក...':'កំពុងបង្ហោះរូបភាព '+progress+'%';});}
-      toast('បានរក្សាទុកព័ត៌មានផលិតផល AURORA។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();
-    }catch(error){toast(error.message||'មិនអាចរក្សាទុកផលិតផលបានទេ។','error');button.disabled=false;button.textContent='រក្សាទុកផលិតផល';}
+      if(files.length){const upload=new FormData();files.forEach(file=>upload.append('images',file));await apiUploadWithProgress('/api/products/'+encodeURIComponent(p.id)+'/images',upload,()=>{});}
+      toast('បានរក្សាទុកព័ត៌មានផលិតផល AURORA។');closeAdminAuroraProductEditor();await renderAdminSupplierProducts();saveSucceeded=true;
+    }catch(error){toast(error.message||'មិនអាចរក្សាទុកផលិតផលបានទេ។','error');}
+    finally{button.disabled=false;button.innerHTML=originalButtonHTML;uxDone(button,saveSucceeded);}
   });
   document.body.appendChild(modal);syncBodyScrollLock();
 }
@@ -11147,10 +11155,10 @@ async function saveSellerShopProfile(patch = {}, files = {}) {
   const form = new FormData();
   const changed = Object.keys(patch)[0] || (files.logo ? 'logo' : files.cover ? 'cover' : '');
   const photo = files.logo ? document.querySelector('#sellerTabShop .sd-si-logo') : files.cover ? document.querySelector('#sellerTabShop .sd-si-cover') : null;
-  photo?.classList.add('ux-uploading');
   const pick = (key, input) => (key in patch ? patch[key] : $(input)?.value || '').trim();
   const name = pick('store_name', 'sellerShopName');
   if (!name) { toast('សូមបញ្ចូលឈ្មោះហាង។', 'error'); return false; }
+  photo?.classList.add('ux-uploading');
   form.append('store_name', name);
   form.append('store_location', pick('store_location', 'sellerShopLocation'));
   form.append('description', pick('description', 'sellerShopDescription'));
@@ -14479,6 +14487,7 @@ function bindEvents() {
     };
     const originalSaveButtonHTML = saveButton?.innerHTML || '';
     let saveSucceeded = false;
+    let uploadingPhotoItems = [];
     if (saveButton) {
       saveButton.disabled = true;
       // This form saves through several API requests; keep one shared loader active
@@ -14506,6 +14515,9 @@ function bindEvents() {
       if (uploadStatus) uploadStatus.hidden = newImages.length === 0;
       if (uploadProgress) uploadProgress.style.width = '0%';
       if (newImages.length) {
+        const albumNodes = Array.from($('productImageAlbum')?.querySelectorAll('.product-album-item') || []);
+        uploadingPhotoItems = selectedImages.map((item, index) => item.kind === 'new' ? albumNodes[index] : null).filter(Boolean);
+        uploadingPhotoItems.forEach(item => item.classList.add('ux-uploading'));
         const form = new FormData();
         newImages.forEach(item => form.append('images', item.file));
         if (uploadLabel) uploadLabel.textContent = 'កំពុងបង្ហោះរូបភាព ' + newImages.length + ' រូប · 0%';
@@ -14564,6 +14576,7 @@ function bindEvents() {
       toast(err.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
     } finally {
       if ($('productUploadStatus')) $('productUploadStatus').hidden = true;
+      uploadingPhotoItems.forEach(item => item.classList.remove('ux-uploading'));
       if (saveButton) {
         saveButton.disabled = false;
         saveButton.innerHTML = originalSaveButtonHTML;
@@ -15891,13 +15904,18 @@ document.addEventListener('click', event => { if (event.target.closest?.('[data-
 async function saveInventoryEdits() {
   const changes = Object.entries(inv.edits).map(([item_id, on_hand]) => ({ item_id, location_id: inv.loc, on_hand }));
   if (!changes.length) return;
+  const saveButton = invRootEl()?.querySelector('[data-inv-save]');
+  if (saveButton) { saveButton.disabled = true; uxBusy(saveButton); }
+  let succeeded = false;
   try {
     const { data } = await invApi('/api/inventory/levels', { method: 'POST', body: JSON.stringify({ changes }) });
     (data || []).forEach(r => { const item = inv.items.find(i => i.id === r.item_id); if (item) item.levels = { ...item.levels, [r.location_id]: { ...(item.levels?.[r.location_id] || {}), on_hand: r.on_hand } }; });
     const changed = Object.keys(inv.edits); inv.edits = {};
+    succeeded = true;
     setTimeout(() => { renderInventoryList(); changed.forEach(id => uxFlash(`[data-inv-item="${CSS.escape(id)}"]`)); invSyncLowBadge(); }, 450);
     toast('បានរក្សាទុកស្តុក។');
   } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកស្តុកបានទេ។', 'error'); }
+  finally { if (saveButton) { saveButton.disabled = false; uxDone(saveButton, succeeded); } }
 }
 
 // Item sheet: details, stock per location, stock in/out, history.
