@@ -15341,7 +15341,7 @@ html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-yo
 /* YouTube IFrame API replaces #customYoutubeFrame with the iframe itself. */
 html body #homeShortsPopup .custom-youtube-player:fullscreen .custom-youtube-screen > iframe,
 html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-youtube-screen > iframe {
-  position: absolute !important;
+  position: absolute;
   inset: 0;
   display: block;
   width: 100%;
