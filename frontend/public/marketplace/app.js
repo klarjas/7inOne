@@ -13167,6 +13167,13 @@ let homeJobsRequestId = 0;
 let homePropertiesRequestId = 0;
 let homeHighlightsRequestId = 0;
 
+// Home side blocks are refreshed every time Home is shown. Only touch the DOM when the content
+// really changed, so the photos do not blink (reload) when coming back to Home.
+function homeSetHtml(el, html) {
+  if (!el || el.__homeHtml === html) return;
+  el.__homeHtml = html;
+  el.innerHTML = html;
+}
 async function loadHomeJobs() {
   const requestId = ++homeJobsRequestId;
   const list = $('homeJobsList');
@@ -13176,9 +13183,9 @@ async function loadHomeJobs() {
     const res = await api('/api/marketplace/listings?type=job&limit=6');
     if (requestId !== homeJobsRequestId) return;
     const jobs = (res.data || []).filter(item => item.listing_type === 'job').slice(0, 6);
-    list.innerHTML = jobs.length ? jobs.map(job => {
+    homeSetHtml(list, jobs.length ? jobs.map(job => {
       return jobStdRowHtml(job, 'data-home-job="' + esc(job.id) + '"');
-    }).join('') : '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>';
+    }).join('') : '<div class="home-jobs-empty">' + ic('briefcase', 22) + '<span>មិនទាន់មានការងារថ្មីទេ</span></div>');
   } catch (error) {
     if (requestId !== homeJobsRequestId) return;
     console.warn('Could not load home jobs:', error.message);
@@ -13241,8 +13248,8 @@ async function loadHomeHighlights() {
     const res = await api('/api/products/highlights');
     if (requestId !== homeHighlightsRequestId) return;
     const bestItems = (res.data?.best_sellers || []).slice(0, 4), dealItems = (res.data?.deals || []).slice(0, 4);
-    best.innerHTML = bestItems.length ? bestItems.map(tile).join('') : empty('មិនទាន់មានទំនិញទេ');
-    deals.innerHTML = dealItems.length ? dealItems.map(tile).join('') : empty('មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ');
+    homeSetHtml(best, bestItems.length ? bestItems.map(tile).join('') : empty('មិនទាន់មានទំនិញទេ'));
+    homeSetHtml(deals, dealItems.length ? dealItems.map(tile).join('') : empty('មិនទាន់មានទំនិញបញ្ចុះតម្លៃទេ'));
   } catch (error) {
     if (requestId !== homeHighlightsRequestId) return;
     console.warn('Could not load home highlights:', error.message);
@@ -13261,7 +13268,7 @@ async function loadHomeProperties() {
     const res = await api('/api/marketplace/listings?type=real_estate&limit=6');
     if (requestId !== homePropertiesRequestId) return;
     const items = (res.data || []).filter(item => item.listing_type === 'real_estate').slice(0, 6);
-    list.innerHTML = items.length ? items.map(item => {
+    homeSetHtml(list, items.length ? items.map(item => {
       const amount = item.price ?? item.rent_amount ?? item.price_label;
       const period = ({ daily: ' / ថ្ងៃ', yearly: ' / ឆ្នាំ' })[item.price_period || item.rent_period] || '';
       const price = amount != null && amount !== '' && Number(amount) > 0 ? money(amount) + period : 'ទាក់ទងសួរតម្លៃ';
@@ -13270,7 +13277,7 @@ async function loadHomeProperties() {
       const details = [item.bedrooms ? item.bedrooms + ' បន្ទប់គេង' : '', item.bathrooms ? item.bathrooms + ' បន្ទប់ទឹក' : ''].filter(Boolean).join(' · ');
       const brief = (summary || details || cardLocation(item.location) || 'ព័ត៌មានលម្អិតអចលនទ្រព្យ').slice(0, 82);
       return '<button type="button" class="home-store-row home-prop-row" data-home-property="' + esc(item.id) + '"><span class="home-prop-img">' + img + '</span><span class="home-store-text"><b>' + esc(item.title || 'អចលនទ្រព្យ') + '</b><span class="home-prop-summary">' + esc(brief) + '</span><span class="home-prop-price">' + esc(price) + '</span><small>' + ic('pin', 11) + ' ' + esc(cardLocation(item.location) || 'ភ្នំពេញ') + (details ? ' · ' + esc(details) : '') + '</small></span></button>';
-    }).join('') : '<div class="home-jobs-empty">' + ic('home', 22) + '<span>មិនទាន់មានអចលនទ្រព្យទេ</span></div>';
+    }).join('') : '<div class="home-jobs-empty">' + ic('home', 22) + '<span>មិនទាន់មានអចលនទ្រព្យទេ</span></div>');
   } catch (error) {
     if (requestId !== homePropertiesRequestId) return;
     console.warn('Could not load home properties:', error.message);
