@@ -13120,7 +13120,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
       listingVideoPlayer = null;
     }
     const iframe = document.createElement('iframe');
-    iframe.title = title || 'YouTube video';
+    iframe.title = title || 'វីដេអូ YouTube';
     iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&controls=1&playsinline=1&rel=0';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
