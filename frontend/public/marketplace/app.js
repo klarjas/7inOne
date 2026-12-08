@@ -11859,10 +11859,19 @@ function renderSellerChatMessages(messages, forceScroll = false) {
   if (!target) return;
   const wasNearBottom = forceScroll || (target.scrollHeight - target.scrollTop - target.clientHeight < 110);
 
+  let lastConv = null;
+  const multi = new Set((messages || []).map(m => m._conv?.id).filter(Boolean)).size > 1;
   target.innerHTML = (messages || []).map((msg) => {
-    const own = msg.sender_role === state.chatMode;
+    const own = typeof msg._own === 'boolean' ? msg._own : msg.sender_role === state.chatMode;
     const senderIsShop = msg.sender_role === 'seller';
-    const participant = state.chatConversation || {};
+    const participant = msg._conv || state.chatConversation || {};
+    // Several conversations in one thread: a small «អំពី …» line where the topic changes.
+    let topic = '';
+    if (multi && msg._conv && msg._conv.id !== lastConv) {
+      const label = msg._conv.product?.title || '';
+      if (label) topic = `<div class="seller-chat-topic">${ic('bag', 13)}<span>${esc(label)}</span></div>`;
+    }
+    if (msg._conv) lastConv = msg._conv.id;
     const senderName = senderIsShop
       ? (participant.vendor?.store_name || 'ហាងអ្នកលក់')
       : (participant.buyer?.display_name || 'អ្នកទិញ');
@@ -11884,7 +11893,7 @@ function renderSellerChatMessages(messages, forceScroll = false) {
       content = `<p>${esc(msg.body || '').replace(/\n/g, '<br>')}</p>`;
     }
     const time = esc(new Date(msg.created_at).toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' }));
-    return `<div class="seller-chat-message-row ${own ? 'own' : 'other'}">${own ? '' : avatar}<div class="seller-chat-bubble ${own ? 'own' : 'other'}">${content}<small>${time}</small></div>${own ? avatar : ''}</div>`;
+    return topic + `<div class="seller-chat-message-row ${own ? 'own' : 'other'}">${own ? '' : avatar}<div class="seller-chat-bubble ${own ? 'own' : 'other'}">${content}<small>${time}</small></div>${own ? avatar : ''}</div>`;
   }).join('') || '<p class="py-8 text-center text-xs text-slate-400">មិនទាន់មានសារទេ។ សូមចាប់ផ្ដើមសន្ទនា។</p>';
 
   if (wasNearBottom) scrollSellerChatToBottom();
@@ -11892,6 +11901,37 @@ function renderSellerChatMessages(messages, forceScroll = false) {
 
 const SELLER_CHAT_INBOX_SKELETON = '<div class="chat-sk-inbox" role="status" aria-label="កំពុងផ្ទុកសារ">' +
   [[58, 82], [44, 70], [66, 52], [50, 76]].map(([a, b]) => `<div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:${a}%"></span><span class="skeleton" style="width:${b}%"></span></span></div>`).join('') + '</div>';
+// One row per person (like Messenger): every conversation with the same other person — about any
+// product or post, in either direction — is grouped, and opening it shows them as one thread.
+function chatOtherUserKey(chat) {
+  if (!chat) return '';
+  const id = chat.current_role === 'buyer' ? (chat.vendor?.user_id || chat.recipient_id || (chat.vendor_id ? 'shop:' + chat.vendor_id : '')) : chat.buyer_id;
+  return String(id || 'chat:' + chat.id);
+}
+function chatPeople(rows) {
+  const people = new Map();
+  rows.forEach(chat => {
+    const key = chatOtherUserKey(chat);
+    if (!people.has(key)) people.set(key, { key, chats: [] });
+    people.get(key).chats.push(chat);
+  });
+  return [...people.values()].map(person => {
+    person.chats.sort((a, b) => new Date(b.last_message_at || 0) - new Date(a.last_message_at || 0));
+    person.lead = person.chats[0];
+    person.unread = person.chats.reduce((sum, chat) => sum + Number(chat.unread_count || 0), 0);
+    person.online = person.chats.some(chat => chat.other_online);
+    person.archived = person.chats.every(chat => chat.archived);
+    return person;
+  }).sort((a, b) => new Date(b.lead.last_message_at || 0) - new Date(a.lead.last_message_at || 0));
+}
+// The conversation ids shown together with this one (same person); the opened one stays the reply target.
+function chatGroupIds(conversationId) {
+  const chat = state.chatInbox.find(row => String(row.id) === String(conversationId));
+  if (!chat) return [String(conversationId)];
+  const key = chatOtherUserKey(chat);
+  const ids = state.chatInbox.filter(row => chatOtherUserKey(row) === key).map(row => String(row.id));
+  return ids.includes(String(conversationId)) ? ids : [String(conversationId), ...ids];
+}
 function renderSellerChatInbox() {
   const target = $('sellerChatInboxList');
   if (!target) return;
@@ -11903,10 +11943,12 @@ function renderSellerChatInbox() {
   badge.classList.toggle('hidden', !total);
 
   // Archived chats stay out of the inbox until a new message arrives (server decides `archived`).
-  const archivedCount = state.chatInbox.filter(chat => chat.archived).length;
+  const people = chatPeople(state.chatInbox);
+  const archivedCount = people.filter(person => person.archived).length;
   const showArchived = Boolean(state.chatShowArchived && archivedCount);
   if (!archivedCount) state.chatShowArchived = false;
-  const rows = state.chatInbox.filter(chat => Boolean(chat.archived) === showArchived);
+  const activeKey = state.chatConversationId ? chatOtherUserKey(state.chatInbox.find(row => String(row.id) === String(state.chatConversationId))) : '';
+  const rows = people.filter(person => person.archived === showArchived).map(person => ({ ...person.lead, unread_count: person.unread, other_online: person.online, archived: person.archived, _key: person.key, _ids: person.chats.map(chat => chat.id).join(',') }));
   const head = $('sellerChatInboxTitle');
   if (head) head.textContent = showArchived ? 'បណ្ណសារ' : 'ប្រអប់សារ';
   const toggle = $('sellerChatArchiveToggle');
@@ -11927,19 +11969,21 @@ function renderSellerChatInbox() {
     const online = chat.other_online ? '<i class="chat-online-dot" aria-hidden="true"></i>' : '';
     const unread = Number(chat.unread_count) > 0 ? `<span class="chat-unread-count">${Number(chat.unread_count)}</span>` : '';
     const archiveLabel = chat.archived ? 'យកចេញពីបណ្ណសារ' : 'ដាក់ក្នុងបណ្ណសារ';
-    return `<div class="seller-chat-inbox-row"><button type="button" data-unified-chat="${esc(chat.id)}" class="seller-chat-inbox-item ${Number(chat.unread_count) > 0 ? 'unread' : ''} ${String(chat.id) === String(state.chatConversationId || '') ? 'active' : ''}"><span class="chat-avatar-wrap">${img}${online}</span><span class="min-w-0 flex-1"><b class="block truncate">${esc(displayName)}</b><small class="block truncate">${chat.other_online ? '<span class="chat-online-text">អនឡាញ</span> · ' : ''}${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</small></span>${unread}</button><button type="button" class="chat-archive-btn" data-chat-archive="${esc(chat.id)}" data-archived="${chat.archived ? '1' : '0'}" aria-label="${archiveLabel}" title="${archiveLabel}">${ic(chat.archived ? 'inbox' : 'archive', 16)}</button></div>`;
+    return `<div class="seller-chat-inbox-row"><button type="button" data-unified-chat="${esc(chat.id)}" class="seller-chat-inbox-item ${Number(chat.unread_count) > 0 ? 'unread' : ''} ${chat._key === activeKey ? 'active' : ''}"><span class="chat-avatar-wrap">${img}${online}</span><span class="min-w-0 flex-1"><b class="block truncate">${esc(displayName)}</b><small class="block truncate">${chat.other_online ? '<span class="chat-online-text">អនឡាញ</span> · ' : ''}${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</small></span>${unread}</button><button type="button" class="chat-archive-btn" data-chat-archive="${esc(chat._ids)}" data-archived="${chat.archived ? '1' : '0'}" aria-label="${archiveLabel}" title="${archiveLabel}">${ic(chat.archived ? 'inbox' : 'archive', 16)}</button></div>`;
   }).join('') || `<p class="py-8 text-center text-xs text-slate-400">${showArchived ? 'មិនមានសន្ទនាក្នុងបណ្ណសារទេ។' : 'មិនទាន់មានសន្ទនាទេ។'}</p>`;
 }
 
-async function setSellerChatArchived(id, archived) {
-  const chat = state.chatInbox.find(row => String(row.id) === String(id));
-  if (chat) chat.archived = archived;
+async function setSellerChatArchived(idList, archived) {
+  const ids = String(idList).split(',').filter(Boolean);  // a person row archives all of their conversations
+  const chats = state.chatInbox.filter(row => ids.includes(String(row.id)));
+  const mark = value => chats.forEach(row => { row.archived = value; });
+  mark(archived);
   renderSellerChatInbox();
   try {
-    await api('/api/seller-chat/conversations/' + encodeURIComponent(id) + '/archive', { method: 'PATCH', body: JSON.stringify({ archived }) });
+    await Promise.all(ids.map(id => api('/api/seller-chat/conversations/' + encodeURIComponent(id) + '/archive', { method: 'PATCH', body: JSON.stringify({ archived }) })));
     toast(archived ? 'បានដាក់សន្ទនាក្នុងបណ្ណសារ។' : 'បានយកសន្ទនាចេញពីបណ្ណសារ។');
   } catch (error) {
-    if (chat) chat.archived = !archived;
+    mark(!archived);
     renderSellerChatInbox();
     toast(error.message || 'មិនអាចរក្សាទុកសន្ទនាក្នុងបណ្ណសារបានទេ។', 'error');
   }
@@ -11960,10 +12004,21 @@ async function loadUnifiedSellerChatInbox() {
 
 async function loadSellerChatConversation(scrollToBottom = false) {
   if (!state.chatConversationId || !state.session) return;
-  const res = await api('/api/seller-chat/conversations/' + encodeURIComponent(state.chatConversationId));
-  const data = res.data || {};
+  const ids = chatGroupIds(state.chatConversationId);
+  const results = await Promise.all(ids.map(id => id === String(state.chatConversationId)
+    ? api('/api/seller-chat/conversations/' + encodeURIComponent(id))
+    : api('/api/seller-chat/conversations/' + encodeURIComponent(id)).catch(() => null)));
+  const data = results[ids.indexOf(String(state.chatConversationId))]?.data || {};
   const conv = data.conversation || {};
-  const messages = data.messages || [];
+  // One thread per person: messages of every conversation with them, oldest first; each keeps its own side.
+  const messages = results.flatMap(result => {
+    const c = result?.data?.conversation; if (!c) return [];
+    const role = String(c.current_role || 'buyer').toLowerCase();
+    return (result.data.messages || []).map(m => ({ ...m, _own: m.sender_role === role, _conv: c }));
+  }).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  state.chatGroupConversationIds = ids;
+  // Marked read on open: clear the unread counts of the grouped rows here too.
+  state.chatInbox.forEach(row => { if (ids.includes(String(row.id))) row.unread_count = 0; });
 
   // current_role identifies the viewer; display the opposite participant's identity.
   state.chatConversation = conv;
@@ -11991,7 +12046,7 @@ async function loadSellerChatConversation(scrollToBottom = false) {
     : `<span class="grid h-full w-full place-items-center text-slate-400">${ic(otherIsShop ? 'store' : 'user', 18)}</span>`;
 
   state.chatLoadedMessages = messages;
-  const pending = state.chatPendingMedia.filter((m) => m.conversation_id === state.chatConversationId);
+  const pending = state.chatPendingMedia.filter((m) => (state.chatGroupConversationIds || [state.chatConversationId]).map(String).includes(String(m.conversation_id)));
   renderSellerChatMessages([...messages, ...pending], scrollToBottom);
 
   $('sellerChatInboxPane').classList.add('mobile-hidden');

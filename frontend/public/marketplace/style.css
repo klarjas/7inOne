@@ -15218,3 +15218,9 @@ html body .cd.cd-shown,html body .product-card.cd-shown{animation:none}
   html body #view-product .k24-bar.k24-bar .k24-bar-chat.k24-bar-chat{border:0;background:color-mix(in srgb,var(--theme-text) 11%,transparent);color:var(--theme-heading);font-weight:600}
   html body #view-product .k24-bar.k24-bar > :active{background:color-mix(in srgb,var(--theme-text) 15%,transparent)}
 }
+
+/* ===== Chat: one thread per person — a quiet «about …» line where the topic (product) changes ===== */
+html body .seller-chat-topic{display:flex;align-items:center;gap:8px;margin:14px 4px 8px;color:var(--theme-muted);font-size:12px;font-weight:500}
+html body .seller-chat-topic::before,html body .seller-chat-topic::after{content:"";flex:1;height:1px;background:var(--theme-border)}
+html body .seller-chat-topic span{max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .seller-chat-topic svg{flex:none}
