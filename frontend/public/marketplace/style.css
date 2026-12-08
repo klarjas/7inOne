@@ -15118,4 +15118,5 @@ html body #view-stock .stk-pick .modern-select-trigger svg{position:static;flex:
 html body #view-stock .stk-pick .modern-select-trigger:hover,html body #view-stock .stk-pick .modern-select-trigger:hover svg{color:var(--theme-accent)}
 
 /* ===== Header logo: the uploaded logo fills the mark — no frame or ring around it ===== */
-html body .site-logo-mark:has(> img),html body #footerLogoMark:has(> img){background:none;box-shadow:none}
+html[data-theme] body .site-logo-mark:has(> img),html[data-theme] body #footerLogoMark:has(> img){border-radius:0;background:none;box-shadow:none}
+html[data-theme] body .site-logo-mark > img,html[data-theme] body #footerLogoMark > img{border-radius:0;background:none;object-fit:contain}

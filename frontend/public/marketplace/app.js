@@ -3177,7 +3177,7 @@ function setAvatar(target, url, name = '') {
   if (!url) { fallback(); return; }
   target.classList.add('img-scan-wrap', 'shimmer-scan');
   target.classList.remove('is-loaded', 'is-failed');
-  target.innerHTML = `<img src="${esc(url)}" alt="" class="h-full w-full object-cover">`;
+  target.innerHTML = `<img src="${esc(url)}" alt="" class="h-full w-full object-contain">`;
   const img = target.querySelector('img');
   if (img) {
     img.addEventListener('load', () => {
@@ -3329,7 +3329,7 @@ function applySiteBranding(data = {}) {
     // the saved logo is already on screen
   } else if (mark) {
     if (b.siteLogoUrl) {
-      mark.innerHTML = `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-cover">`;
+      mark.innerHTML = `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-contain">`;
       mark.querySelector('img')?.addEventListener('error', () => { mark.innerHTML = ic('bag', 20); }, { once: true });
     } else {
       mark.innerHTML = ic('bag', 20);
@@ -3338,7 +3338,7 @@ function applySiteBranding(data = {}) {
 
   const footerMark = $('footerLogoMark');
   if (footerMark) {
-    footerMark.innerHTML = b.siteLogoUrl ? `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-cover rounded-lg">` : '7';
+    footerMark.innerHTML = b.siteLogoUrl ? `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-contain">` : '7';
   }
 
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
@@ -11913,7 +11913,7 @@ async function loadSellerChatConversation(scrollToBottom = false) {
     ? `<img src="${esc(otherAvatar)}" alt="${esc(otherName)}" class="h-full w-full rounded-full object-cover">`
     : `<span class="grid h-full w-full place-items-center text-slate-400">${ic(otherIsShop ? 'store' : 'user', 18)}</span>`;
   $('sellerChatProductImage').innerHTML = otherAvatar
-    ? `<img src="${esc(otherAvatar)}" alt="${esc(otherName)}" class="h-full w-full object-cover">`
+    ? `<img src="${esc(otherAvatar)}" alt="${esc(otherName)}" class="h-full w-full object-contain">`
     : `<span class="grid h-full w-full place-items-center text-slate-400">${ic(otherIsShop ? 'store' : 'user', 18)}</span>`;
 
   state.chatLoadedMessages = messages;
