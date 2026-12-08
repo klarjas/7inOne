@@ -3323,7 +3323,7 @@ function applySiteBranding(data = {}) {
   const mark = $('siteLogoMark');
   if (mark) {
     if (b.siteLogoUrl) {
-      mark.innerHTML = `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-contain bg-white p-1">`;
+      mark.innerHTML = `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-cover">`;
       mark.querySelector('img')?.addEventListener('error', () => { mark.innerHTML = ic('bag', 20); }, { once: true });
     } else {
       mark.innerHTML = ic('bag', 20);
@@ -3332,14 +3332,45 @@ function applySiteBranding(data = {}) {
 
   const footerMark = $('footerLogoMark');
   if (footerMark) {
-    footerMark.innerHTML = b.siteLogoUrl ? `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-contain rounded-lg bg-white p-1">` : '7';
+    footerMark.innerHTML = b.siteLogoUrl ? `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-cover rounded-lg">` : '7';
   }
 
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
 
   syncHomeHeroImagesFromProducts();
   renderHomeSidePosters();
+  renderBrandingPreviews();
 }
+
+// Admin «Brand & Hero»: previews show what is saved now, or the new file picked (before saving).
+function renderBrandingPreviews() {
+  const b = state.siteBranding || {};
+  const pick = id => { const f = $(id)?.files?.[0]; return f ? URL.createObjectURL(f) : ''; };
+  const logoBox = $('brandLogoPreview'), favBox = $('brandFaviconPreview'), heroBox = $('heroBannerPreviews');
+  const logo = pick('brandingLogoUpload') || b.siteLogoUrl || '';
+  const fav = pick('brandingFaviconUpload') || b.faviconUrl || '';
+  if (logoBox) logoBox.innerHTML = logo ? `<img src="${esc(logo)}" alt="">` : `<span>${esc(Array.from($('brandTitleInput')?.value || b.siteTitle || '7')[0])}</span>`;
+  if (favBox) favBox.innerHTML = fav ? `<img src="${esc(fav)}" alt="">` : '<span>7</span>';
+  if ($('brandPreviewTitle')) $('brandPreviewTitle').textContent = $('brandTitleInput')?.value || b.siteTitle || '';
+  if ($('brandPreviewSubtitle')) $('brandPreviewSubtitle').textContent = $('brandSubtitleInput')?.value || b.siteSubtitle || '';
+  if ($('brandHeroPreviewBadge')) $('brandHeroPreviewBadge').textContent = $('heroBadgeInput')?.value || b.heroBadge || '';
+  if ($('brandHeroPreviewTitle')) $('brandHeroPreviewTitle').textContent = $('heroTitleInput')?.value || b.heroTitle || '';
+  if ($('brandHeroPreviewSubtitle')) $('brandHeroPreviewSubtitle').textContent = $('heroSubtitleInput')?.value || b.heroSubtitle || '';
+  if (heroBox) {
+    const picked = Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).map(f => URL.createObjectURL(f));
+    const saved = $('clearHeroImages')?.checked ? [] : (Array.isArray(b.heroImages) ? b.heroImages : []).map(i => i?.url).filter(Boolean);
+    const list = (picked.length ? picked : saved).slice(0, 3);
+    heroBox.innerHTML = [0, 1, 2].map(i => list[i] ? `<img src="${esc(list[i])}" alt="">` : `<div class="hero-admin-preview-empty">0${i + 1}</div>`).join('');
+  }
+}
+document.addEventListener('change', event => {
+  if (!event.target.matches?.('#brandingLogoUpload, #brandingFaviconUpload, #brandingHeroUpload, #clearHeroImages')) return;
+  renderBrandingPreviews();
+  uxFlash(event.target.id === 'brandingHeroUpload' || event.target.id === 'clearHeroImages' ? '#heroBannerPreviews' : event.target.id === 'brandingLogoUpload' ? '#brandLogoPreview' : '#brandFaviconPreview');
+});
+document.addEventListener('input', event => {
+  if (event.target.matches?.('#brandTitleInput, #brandSubtitleInput, #heroBadgeInput, #heroTitleInput, #heroSubtitleInput')) renderBrandingPreviews();
+});
 
 function renderHomeSidePosters() {
   const rail = $('homeJobsRail');
@@ -10279,7 +10310,7 @@ async function renderSeller() {
   $('sellerDashboardContent').classList.remove('hidden');
   $('sellerVerificationNotice').classList.toggle('hidden', isVerifiedSeller());
   $('sellerVerificationNotice').classList.toggle('flex', !isVerifiedSeller());
-  if (state.me?.vendor?.status === 'approved' && (!inv.shopId || inv.shopId === state.me.vendor.id)) { inv.shopId = state.me.vendor.id; void loadInventory(); }  // fills the «ស្តុក» low-stock badge
+  // fills the «ស្តុក» low-stock badge
 
   try {
     const [stats, productsRes, offers, ordersRes, postsRes] = await Promise.all([
@@ -10953,7 +10984,7 @@ function exportSellerOrdersCsv() {
 const SELLER_POST_TABS = ['products', 'jobs', 'property'];
 const SELLER_PAGE_TITLES = { inventory: 'ស្តុក', supplier: 'ផលិតផលអ្នកផ្គត់ផ្គង់', jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
-  if (tab === 'inventory') { inv.section = 'items'; void showView('stock'); return; }  // «ស្តុក» has its own page
+  if (tab === 'inventory') { inv.section = 'items'; void showView('stock'); return; }  // old links: «ស្តុក» has its own page (account menu)
   if (!tab || tab === 'overview') tab = 'shop';  // «ផ្ទាំងដើម» was removed: the shop page is the first page
   if (tab === 'offers' || tab === 'supplier') tab = 'shop';  // removed from the shop dashboard
   if (tab === 'supplier' && !state.supplierLoaded) { state.supplierLoaded = true; void renderAdminSupplierProducts(); }
@@ -11616,6 +11647,7 @@ async function renderAdmin() {
   $('heroBadgeInput').value = b.heroBadge || '';
   $('heroTitleInput').value = b.heroTitle || '';
   $('heroSubtitleInput').value = b.heroSubtitle || '';
+  renderBrandingPreviews();
   $('maintenanceToggle').checked = state.maintenanceMode;
   $('maintenanceMessageInput').value = state.maintenanceMessage;
   if ($('buyerSafetyTipsInput')) $('buyerSafetyTipsInput').value = buyerSafetyTips().join('\n');
@@ -15024,7 +15056,7 @@ function bindEvents() {
   });
   $('resetBuyerSafetyTips')?.addEventListener('click', () => void saveBuyerSafetyTips([], 'បានប្រើអត្ថបទដើមវិញ។'));
   $('saveMaintenanceSettings')?.addEventListener('click', async () => { try { const payload = { maintenanceMode: Boolean($('maintenanceToggle')?.checked), maintenanceMessage: $('maintenanceMessageInput')?.value || '' }; const res = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(payload) }); state.maintenanceMode = payload.maintenanceMode; state.maintenanceMessage = payload.maintenanceMessage; applyMaintenanceUI(); if ($('maintenanceStatusHint')) $('maintenanceStatusHint').textContent = state.maintenanceMode ? 'ស្ថានភាពបច្ចុប្បន្ន៖ការថែទាំ' : 'ស្ថានភាពបច្ចុប្បន្ន៖ កំពុងដំណើរការ'; toast(res.message || 'បានរក្សាទុកការកំណត់ការថែទាំ។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកការកំណត់ការថែទាំបានទេ។', 'error'); } });
-  $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); applySiteBranding(res.data || {}); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និងបដាជោគជ័យ'; toast('បានរក្សាទុក Brand ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
+  $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); ['brandingLogoUpload', 'brandingFaviconUpload', 'brandingHeroUpload'].forEach(id => { if ($(id)) $(id).value = ''; }); if ($('clearHeroImages')) $('clearHeroImages').checked = false; applySiteBranding(res.data || {}); uxFlash('#siteBrandingPanel'); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និងបដាជោគជ័យ'; toast('បានរក្សាទុក Brand ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
   $('telegramDiagnosticsBtn')?.addEventListener('click', async () => {
     const target = $('telegramDiagnosticsResult');
     const button = $('telegramDiagnosticsBtn');
