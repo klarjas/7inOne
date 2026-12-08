@@ -14932,3 +14932,131 @@ html body :is(#view-seller,#view-stock,.inv-dlg) button:is(.inv-main,.inv-in,.in
 #homeShortsPopup .custom-youtube-player:fullscreen .custom-youtube-screen>iframe,#homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-youtube-screen>iframe{position:absolute;inset:0;width:100%;height:100%}
 @media(max-width:560px){#homeShortsPopup.home-shorts-popup{width:calc(100vw - 20px);min-width:0;max-width:none;max-height:calc(100dvh - 20px)}#homeShortsPopup .custom-youtube-controls{padding:6px 7px 8px}#homeShortsPopup .custom-youtube-control-row{gap:3px}#homeShortsPopup .custom-youtube-control-row button{min-width:27px;height:29px;padding:0 5px}#homeShortsPopup .custom-youtube-volume{width:54px}}
 @media(prefers-reduced-motion:reduce){#homeShortsPopup .custom-youtube-center-play{transition:none}}
+
+
+/* ===== Seller Posts polish: compact actions, responsive filters and right drawers ===== */
+html body #view-seller .sd-posts .sd-act {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--theme-text);
+  transition: color .16s ease, opacity .16s ease;
+}
+html body #view-seller .sd-posts .sd-act:hover { color: var(--theme-accent); }
+html body #view-seller .sd-posts .sd-act.is-danger { color: var(--theme-danger); }
+html body #view-seller .sd-posts .sd-act.is-danger:hover { color: var(--theme-danger); opacity: .72; }
+html body #view-seller .sd-posts .sd-num,
+html body #view-seller .sd-posts .sd-prod-price {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+html body #view-seller .sd-posts .sd-post.ux-flash {
+  background: var(--theme-accent-soft);
+  transition: background-color .2s ease;
+}
+html body #view-seller .sd-toolbar .sd-post-status-filter { min-width: 148px; }
+html body #view-seller .sd-toolbar .sd-post-status-filter select { max-width: 180px; }
+html body #view-seller .seller-confirm-drawer .pe-panel { width: min(440px, 100%); }
+html body #view-seller .seller-confirm-drawer .seller-confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-top: 22px;
+}
+html body .seller-confirm-drawer .seller-confirm-body > p {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 14px;
+  line-height: 1.7;
+}
+html body .seller-confirm-drawer .seller-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--theme-border);
+}
+html body .seller-confirm-drawer .seller-confirm-actions button {
+  min-width: 96px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--theme-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+html body .seller-confirm-drawer .seller-confirm-actions .seller-confirm-submit {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+}
+html body .seller-confirm-drawer .seller-confirm-actions .seller-confirm-submit.is-danger {
+  border-color: var(--theme-danger);
+  color: var(--theme-danger);
+}
+html body .seller-confirm-drawer .seller-confirm-actions button:hover { color: var(--theme-accent); }
+html body .seller-confirm-drawer .seller-confirm-actions button:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+/* Add/Edit product uses the same right-side drawer pattern as post editing. */
+html body #productFormModal.modal.open {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 0;
+}
+html body #productFormModal .modal-box {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  overflow-y: auto;
+  border-radius: 16px 0 0 16px;
+  transform: translateX(28px);
+  transition: transform .22s ease;
+}
+html body #productFormModal.open .modal-box { transform: translateX(0); }
+html body #productFormModal .modal-box > div:first-child {
+  position: sticky;
+  top: -1px;
+  z-index: 3;
+  flex: 0 0 auto;
+  padding-top: 8px;
+  padding-bottom: 12px;
+  background: var(--theme-surface);
+}
+html body #productFormModal #productForm { padding-bottom: 8px; }
+@media (min-width: 761px) {
+  html body:has(#view-seller.active) #floatingPostBtn { display: none; }
+}
+@media (max-width: 760px) {
+  html body #view-seller .sd-toolbar { flex-wrap: wrap; gap: 8px; }
+  html body #view-seller .sd-toolbar .sd-search { flex: 1 1 100%; }
+  html body #view-seller .sd-toolbar .sd-post-status-filter,
+  html body #view-seller .sd-toolbar .sd-select { flex: 1 1 0; min-width: 0; }
+  html body #view-seller .sd-toolbar .sd-select select { max-width: 100%; }
+  html body #view-seller .sd-posts .sd-post .sd-act { width: 32px; min-width: 32px; height: 32px; }
+  html body #productFormModal.modal.open { align-items: stretch; justify-content: flex-end; }
+  html body #productFormModal .modal-box {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 16px;
+    border-radius: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #view-seller .sd-posts .sd-act,
+  html body #productFormModal .modal-box { transition: none; }
+}
