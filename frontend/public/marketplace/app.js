@@ -10896,7 +10896,7 @@ async function sellerConfirmDrawer({ title, message, confirmLabel = 'បញ្�
   drawer.innerHTML = `<div class="pe-dim" data-seller-confirm-cancel></div>
     <aside class="pe-panel" role="dialog" aria-modal="true" aria-labelledby="sellerConfirmTitle">
       <header class="pe-head"><button type="button" class="pe-x" data-seller-confirm-cancel aria-label="បិទ" title="បិទ">${ic('x',18)}</button><span class="pe-title"><b id="sellerConfirmTitle">${esc(marketplaceUiText(title))}</b></span></header>
-      <div class="pe-body seller-confirm-body"><p>${esc(marketplaceUiText(message))}</p><footer class="seller-confirm-actions"><button type="button" class="seller-confirm-cancel" data-seller-confirm-cancel>បោះបង់</button><button type="button" class="seller-confirm-submit${danger ? ' is-danger' : ''}" data-seller-confirm-submit>${esc(marketplaceUiText(confirmLabel))}</button></footer></div>
+      <div class="pe-body seller-confirm-body"><p>${esc(marketplaceUiText(message))}</p><footer class="seller-confirm-actions"><button type="button" class="seller-confirm-cancel" data-seller-confirm-cancel>${esc(marketplaceUiText('បោះបង់'))}</button><button type="button" class="seller-confirm-submit${danger ? ' is-danger' : ''}" data-seller-confirm-submit>${esc(marketplaceUiText(confirmLabel))}</button></footer></div>
     </aside>`;
   document.body.appendChild(drawer);
   drawer.hidden = false;
