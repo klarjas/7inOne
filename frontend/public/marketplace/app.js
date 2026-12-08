@@ -7123,17 +7123,7 @@ function renderProductDetail(options = {}) {
   // Swipe left/right on the main image (phones and tablets) moves through the album.
   const galleryStage = $('productDetail').querySelector('.product-gallery-stage');
   if (galleryStage && !state.productGalleryVideoActive) setGalleryBlur(galleryStage, images[state.productGalleryIndex]?.image_url);
-  // Size the photo frame to the album's first photo (between portrait 4:5 and wide 16:10),
-  // so photos fill the frame instead of floating in empty bands. Stays fixed while browsing.
-  if (galleryStage && images[0]?.image_url) {
-    const probe = new Image();
-    probe.onload = () => {
-      if (!probe.naturalWidth || !probe.naturalHeight || !galleryStage.isConnected) return;
-      const ratio = Math.min(1.6, Math.max(0.8, probe.naturalWidth / probe.naturalHeight));
-      galleryStage.style.setProperty('--gallery-ratio', ratio.toFixed(3));
-    };
-    probe.src = images[0].image_url;
-  }
+  // The product photo frame has a fixed 1:1 layout; image dimensions never resize the gallery.
   if (galleryStage && galleryCount > 1) {
     let touchStartX = null, touchStartY = null;
     galleryStage.addEventListener('touchstart', (event) => { const t = event.touches[0]; touchStartX = t.clientX; touchStartY = t.clientY; }, { passive: true });
