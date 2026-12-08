@@ -15254,8 +15254,13 @@ html body .product-upload-progress > span {
   background: var(--theme-accent);
 }
 
-/* Inventory actions: keep the success check, but remove the expanding ring around the button. */
-html body :is(#view-seller,#view-stock) :is(.inv-main,.inv-in,.inv-out).ux-ok,
-html body:has(:is(#view-seller,#view-stock).active) .inv-dlg :is(.inv-main,.inv-in,.inv-out).ux-ok {
+/* Inventory save/action feedback: no save-button border or expanding ring; use a neutral theme-colored check. */
+html body :is(#view-seller,#view-stock,.inv-dlg) button[type="submit"].inv-main {
+  border: 0;
+}
+html body :is(#view-seller,#view-stock,.inv-dlg) :is(.inv-main,.inv-in,.inv-out).ux-ok {
   animation: ux-okpop .35s ease-out;
+}
+html body :is(#view-seller,#view-stock,.inv-dlg) button:is(.inv-main,.inv-in,.inv-out).ux-ok::after {
+  background: var(--theme-text);
 }
