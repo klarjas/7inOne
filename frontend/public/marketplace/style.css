@@ -12028,10 +12028,8 @@ body.admin-watermark-modal-open{overflow:hidden}
 
 
 /* ===== Home hero banner: Fade + slow zoom (Ken Burns) ===== */
-html body #homeTopCarousel .home-hero-slide{transition:opacity .9s ease,visibility 0s linear .9s}
-html body #homeTopCarousel .home-hero-slide.is-active{transition:opacity .9s ease,visibility 0s}
-html body #homeTopCarousel .home-hero-slide>img{transform:scale(1.08);transform-origin:50% 50%;will-change:transform}
-html body #homeTopCarousel .home-hero-slide.is-active>img{animation:heroKenBurns 5.5s ease-out both}
+html body #homeTopCarousel .home-hero-slide{transition:opacity .8s ease,visibility 0s linear .8s}
+html body #homeTopCarousel .home-hero-slide.is-active{transition:opacity .8s ease,visibility 0s}
 html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*{animation:heroCopyIn .8s ease-out both}
 html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*:nth-child(2){animation-delay:.12s}
 html body #homeTopCarousel .home-hero-slide.is-active .home-hero-copy>*:nth-child(3){animation-delay:.24s}
@@ -13223,11 +13221,6 @@ html body .share-sheet-link button{display:flex;flex:none;align-items:center;gap
 html[data-theme="dark"] body .share-sheet-link button{color:#0b1220}
 
 /* Home banners slide sideways (no fade, no zoom). */
-html body #homeTopCarousel.is-sliding-hero{overflow:hidden;touch-action:pan-y}
-html body #homeTopCarousel.is-sliding-hero .home-hero-slide{opacity:1!important;visibility:visible!important;transition:transform .55s cubic-bezier(.22,.61,.36,1)!important;will-change:transform;backface-visibility:hidden}
-html body #homeTopCarousel.is-sliding-hero .home-hero-slide>img,
-html body #homeTopCarousel.is-sliding-hero .home-hero-slide.is-active>img{animation:none!important;transform:none!important}
-@media (prefers-reduced-motion:reduce){html body #homeTopCarousel.is-sliding-hero .home-hero-slide{transition:none!important}}
 
 /* Full-screen photo viewer (like a phone gallery) */
 html body .pv-viewer{position:fixed;inset:0;z-index:1400;display:flex;flex-direction:column;background:#000;color:#fff;opacity:0;transition:opacity .18s ease;overscroll-behavior:contain}
@@ -13373,7 +13366,6 @@ html body #view-product .k24-seller-actions .k24-wide{flex:1}
   html body #mobileMarketNav .mobile-nav-post small{color:var(--theme-accent);font-weight:600}
   html body #mobileMarketNav{align-items:center}
 }
-html body #homeTopCarousel.is-sliding-hero .home-hero-slide.home-hero-slide{opacity:var(--hero-o,1)!important;transition:transform .6s cubic-bezier(.22,.61,.36,1),opacity .6s ease!important}
 /* category / search results: square photos like the home page */
 html body #productGrid .cd .ph{aspect-ratio:1/1!important;height:auto!important}
 html body #productGrid .cd .ph img{width:100%;height:100%;object-fit:cover}
