@@ -14754,6 +14754,9 @@ html body #view-home.home-loading .home-category-name::before{left:50%;top:50%;w
 html body #view-home.home-loading .home-category-cell{pointer-events:none}
 html body #view-home:not(.home-loading) :is(.home-jobs-head,.home-hl-head,.home-categories-card){animation:homeSkIn .35s ease both}
 @keyframes homeSkIn{from{opacity:.4}to{opacity:1}}
+/* Played once: returning to Home (page shown again) must not replay the fade-ins (looked like blinking). */
+html body #view-home img.img-ready.img-shown{animation:none}
+html body #view-home.home-revealed:not(.home-loading) :is(.home-jobs-head,.home-hl-head,.home-categories-card){animation:none}
 @media (prefers-reduced-motion:reduce){
   html body #view-home img.img-wait,html body #view-home img.img-ready,html body #skeletonGrid .sk-card .skeleton,
   html body #view-home.home-loading #homeTopCarousel::after,html body #view-home.home-loading .home-categories-grid .home-category-image::after,
