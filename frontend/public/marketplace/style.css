@@ -4913,22 +4913,8 @@ html[data-theme="dark"] #view-seller .overflow-hidden.rounded-3xl.bg-white.soft-
 
 
 
-/* Product form save button — inline loading state */
-#productFormModal #productSaveButton{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  min-width:150px;
-  transition:opacity .18s ease,filter .18s ease;
-}
-#productFormModal #productSaveButton:disabled{
-  cursor:wait;
-  opacity:.82;
-  filter:saturate(.78);
-}
-/* Use the shared action-feedback spinner only; hide the save label while it is active. */
-#productFormModal #productSaveButton.ux-busy > *{opacity:0}
+/* Product save keeps its width; the shared action-feedback state controls loading visuals. */
+#productFormModal #productSaveButton{min-width:150px}
 
 
 /* Buyer/seller chat identity header and in-chat image preview */
@@ -14228,7 +14214,7 @@ html body .pe-body button[data-my-post-action="cancel"]{border:0!important;box-s
 /* photo being uploaded: dimmed with a spinner */
 .ux-uploading{position:relative;pointer-events:none}
 .ux-uploading::before{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;background:rgba(15,23,42,.45)}
-.ux-uploading::after{content:"";position:absolute;top:50%;left:50%;z-index:4;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-right-color:transparent;border-radius:50%;animation:ux-spin .7s linear infinite}
+.ux-uploading::after{content:"";position:absolute;top:50%;left:50%;z-index:4;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid currentColor;border-top-color:currentColor;border-radius:50%;animation:ux-spin .7s linear infinite}
 html body #view-seller .sd-si-logo.ux-uploading::before{border-radius:18px}
 @media (prefers-reduced-motion:reduce){
   .ux-ok,.ux-fail,.ux-flash,.ux-in,.ux-pop,.ux-bump svg{animation:none!important}
@@ -15239,3 +15225,14 @@ html[data-theme="dark"] body .ux-busy::after{
   border-radius:50%;
   opacity:1;
 }
+html[data-theme="colorful"] body .ux-uploading::after{
+  border-color:color-mix(in srgb,#000 13%,transparent);
+  border-top-color:#000;
+  color:#000;
+}
+html[data-theme="dark"] body .ux-uploading::after{
+  border-color:color-mix(in srgb,#fff 18%,transparent);
+  border-top-color:#fff;
+  color:#fff;
+}
+html body #view-admin .ux-busy > *,html body .ad-dlg .ux-busy > *{opacity:0}
