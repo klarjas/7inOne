@@ -15319,25 +15319,31 @@ html body #homeShortsPopup .home-shorts-popup-stage {
 }
 html body #homeShortsPopup .custom-youtube-player:fullscreen,
 html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100vw;
   height: 100dvh;
   max-width: none;
   aspect-ratio: auto;
   margin: 0;
+  overflow: hidden;
   background: #000;
 }
 html body #homeShortsPopup .custom-youtube-player:fullscreen .custom-youtube-screen,
 html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-youtube-screen {
   position: relative;
+  flex: 1 1 auto;
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: 0;
   aspect-ratio: auto;
 }
-html body #homeShortsPopup .custom-youtube-player:fullscreen .custom-youtube-frame,
-html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-youtube-frame {
-  position: absolute;
+/* YouTube IFrame API replaces #customYoutubeFrame with the iframe itself. */
+html body #homeShortsPopup .custom-youtube-player:fullscreen .custom-youtube-screen > iframe,
+html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-youtube-screen > iframe {
+  position: absolute !important;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
 }
