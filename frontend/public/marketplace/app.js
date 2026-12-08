@@ -15987,7 +15987,7 @@ function openInventoryForm(item = null, preset = {}) {
       <label class="inv-f"><span>កំណត់សម្គាល់</span><textarea name="note" maxlength="1000" rows="2">${esc(v.note || '')}</textarea></label>
       <p class="inv-form-err" data-inv-form-err></p>
       <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="submit" class="inv-main">${item ? 'រក្សាទុក' : 'បន្ថែម'}</button></div>
-    </form>`, { drawer: Boolean(item) });
+    </form>`, { drawer: Boolean(item) && inv.rootId === 'invRootStock' });
   setTimeout(() => $('invFormDialog')?.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
 }
 function openInventoryLocationForm(loc = null, { selectAfter = false } = {}) {
@@ -15998,7 +15998,7 @@ function openInventoryLocationForm(loc = null, { selectAfter = false } = {}) {
       <label class="inv-f"><span>ឈ្មោះទីតាំង</span><input name="name" maxlength="60" value="${esc(loc?.name || '')}" placeholder="ឈ្មោះទីតាំងថ្មី ឧ. ឃ្លាំង ទួលគោក" required></label>
       <p class="inv-form-err" data-inv-location-err></p>
       <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="submit" class="inv-main">${loc ? 'រក្សាទុក' : 'បន្ថែម'}</button></div>
-    </form>`, { drawer: true });
+    </form>`, { drawer: inv.rootId === 'invRootStock' });
   setTimeout(() => $('invLocationDialog')?.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
 }
 async function submitInventoryLocationForm(form) {
