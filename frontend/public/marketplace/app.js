@@ -3298,6 +3298,7 @@ function applyFavicon(url) {
   }
 
   state.faviconUrl = url;
+  if (link.href === new URL(url, location.href).href) return;  // already showing it: do not reload (no blink)
   link.onerror = () => {
     if (link.href !== DEFAULT_FAVICON_URL) {
       link.type = 'image/svg+xml';
@@ -3320,8 +3321,13 @@ function applySiteBranding(data = {}) {
   if ($('footerSiteTitle')) $('footerSiteTitle').textContent = title;
   if ($('footerSiteSubtitle')) $('footerSiteSubtitle').textContent = subtitle;
 
+  // Remember the brand so the next visit paints it at once (see index.html).
+  try { localStorage.setItem('7inone:brand', JSON.stringify({ title, subtitle, logo: b.siteLogoUrl || '', favicon: b.faviconUrl || '' })); } catch {}
   const mark = $('siteLogoMark');
-  if (mark) {
+  const shown = mark?.querySelector('img');
+  if (mark && b.siteLogoUrl && shown && shown.src === new URL(b.siteLogoUrl, location.href).href) {
+    // the saved logo is already on screen
+  } else if (mark) {
     if (b.siteLogoUrl) {
       mark.innerHTML = `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full object-cover">`;
       mark.querySelector('img')?.addEventListener('error', () => { mark.innerHTML = ic('bag', 20); }, { once: true });
@@ -13385,7 +13391,7 @@ function initNavIcons(root = document) {
 }
 
 function initIcons() {
-  $('logoIcon').innerHTML = ic('bag', 20);
+  if ($('logoIcon')) $('logoIcon').innerHTML = ic('bag', 20);  // only when no saved logo was painted
   $('searchIcon').innerHTML = ic('search', 17);
   $('searchBtn').innerHTML = ic('search', 16);
   $('postIcon').innerHTML = ic('plus', 16);
