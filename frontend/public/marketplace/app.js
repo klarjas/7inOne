@@ -14478,10 +14478,12 @@ function bindEvents() {
       youtube_video_url: $('productYoutubeVideoUrl').value.trim()
     };
     const originalSaveButtonHTML = saveButton?.innerHTML || '';
+    let saveSucceeded = false;
     if (saveButton) {
       saveButton.disabled = true;
-      saveButton.setAttribute('aria-busy', 'true');
-      saveButton.innerHTML = '<span class="product-save-spinner" aria-hidden="true"></span><span>កំពុងរក្សាទុក...</span>';
+      // This form saves through several API requests; keep one shared loader active
+      // for the whole operation instead of stacking a local spinner with api() feedback.
+      uxBusy(saveButton);
     }
     try {
       const r = id
@@ -14556,6 +14558,7 @@ function bindEvents() {
       closeModal('productFormModal');
       state.productsCacheByKey?.clear();
       await Promise.all([renderSeller(), loadProducts({ force: true }), loadHomeHighlights()]);
+      saveSucceeded = true;
       toast('បានរក្សាទុកទំនិញជោគជ័យ!');
     } catch (err) {
       toast(err.message || 'មិនអាចរក្សាទុកទំនិញបានទេ។', 'error');
@@ -14563,8 +14566,8 @@ function bindEvents() {
       if ($('productUploadStatus')) $('productUploadStatus').hidden = true;
       if (saveButton) {
         saveButton.disabled = false;
-        saveButton.removeAttribute('aria-busy');
         saveButton.innerHTML = originalSaveButtonHTML;
+        uxDone(saveButton, saveSucceeded);
       }
     }
   });
