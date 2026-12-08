@@ -12658,11 +12658,9 @@ html body .modern-select-trigger.is-placeholder .modern-select-value{color:var(-
 html body .modern-select-trigger.is-invalid{border-color:var(--theme-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-danger) 14%,transparent)}
 html body .modern-select-option.is-placeholder{color:var(--theme-muted);font-weight:400}
 
-/* Similar items: one row of 5 on PC and laptops (14" screens are often 1280–1366px wide);
-   the 6th item only shows on smaller screens, where they come as 3 + 3 or 2 + 2 + 2. */
+/* Similar products: show all 6 items in one row on large screens. */
 @media (min-width:1100px){
-  html body #view-product .product-related-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-  html body #view-product .product-related-grid > :nth-child(n+6){display:none}
+  html body #view-product .product-related-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 }
 @media (min-width:761px) and (max-width:1099px){html body #view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
