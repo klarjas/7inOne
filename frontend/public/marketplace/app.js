@@ -155,6 +155,19 @@ function composeProductDescription(short, full) {
   return head ? head + PRODUCT_DESC_SEPARATOR + body : body;
 }
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  // «ស្តុក» page
+  "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
+  "ចលនា": { 'zh-CN': "变动", en: "Moves" },
+  "ស្កេន": { 'zh-CN': "扫描", en: "Scan" },
+  "ក្រុម": { 'zh-CN': "团队", en: "Team" },
+  "Dashboard ហាង": { 'zh-CN': "店铺后台", en: "Shop dashboard" },
+  "មិនទាន់មានចលនាស្តុកទេ": { 'zh-CN': "还没有库存变动", en: "No stock moves yet" },
+  "ពេលស្តុកចូល ចេញ ឬកែចំនួន វានឹងបង្ហាញនៅទីនេះ។": { 'zh-CN': "入库、出库或修改数量后会显示在这里。", en: "Stock in, out and count changes show up here." },
+  "ឯកតា": { 'zh-CN': "件", en: "units" },
+  "ប្តូរឈ្មោះ": { 'zh-CN': "重命名", en: "Rename" },
+  "ឈ្មោះទីតាំង": { 'zh-CN': "地点名称", en: "Location name" },
+  "បានប្តូរឈ្មោះទីតាំង។": { 'zh-CN': "地点已重命名。", en: "Location renamed." },
+  "ទំនិញនេះត្រូវបានលុបហើយ។": { 'zh-CN': "此商品已被删除。", en: "This item was deleted." },
   // «ស្តុក» team (inventory part 2) + inventory server messages
   "កែចំនួនស្តុក": { 'zh-CN': "修改库存数量", en: "Change stock" },
   "កំណត់ខ្លួនឯង": { 'zh-CN': "自定义", en: "Custom" },
@@ -3138,7 +3151,7 @@ function showView(name, options = {}) {
   if (!options.deferLoad) {
     if (name === 'profile') tasks.push(renderProfile());
     if (name === 'seller') tasks.push(renderSeller());
-    if (name === 'stock') tasks.push(renderInventory('invRootStock'));
+    if (name === 'stock') tasks.push(renderStockApp());
     if (name === 'admin') tasks.push(renderAdmin());
     if (name === 'product') tasks.push(Promise.resolve().then(() => renderProductDetail()));
     if (name === 'store') tasks.push(Promise.resolve().then(() => renderStorefront()));
@@ -10940,6 +10953,7 @@ function exportSellerOrdersCsv() {
 const SELLER_POST_TABS = ['products', 'jobs', 'property'];
 const SELLER_PAGE_TITLES = { inventory: 'ស្តុក', supplier: 'ផលិតផលអ្នកផ្គត់ផ្គង់', jobs: 'ការប្រកាស', property: 'ការប្រកាស', overview: 'ផ្ទាំងដើម', products: 'ការប្រកាស', orders: 'ការបញ្ជាទិញ', offers: 'សំណើតថ្លៃ', shop: 'ព័ត៌មានហាង' };
 function switchSellerTab(tab, filter) {
+  if (tab === 'inventory') { inv.section = 'items'; void showView('stock'); return; }  // «ស្តុក» has its own page
   if (!tab || tab === 'overview') tab = 'shop';  // «ផ្ទាំងដើម» was removed: the shop page is the first page
   if (tab === 'offers' || tab === 'supplier') tab = 'shop';  // removed from the shop dashboard
   if (tab === 'supplier' && !state.supplierLoaded) { state.supplierLoaded = true; void renderAdminSupplierProducts(); }
@@ -10967,7 +10981,7 @@ function switchSellerTab(tab, filter) {
   const title = $('sellerPageTitle'); if (title) title.textContent = SELLER_PAGE_TITLES[tab] || '';
   const exportBtn = $('sellerOrdersExport'); if (exportBtn) exportBtn.hidden = tab !== 'orders';
   const addBtn = $('addProductBtn'); if (addBtn) addBtn.hidden = tab === 'inventory';  // «ស្តុក» has its own «បន្ថែមទំនិញ»
-  if (tab === 'inventory') void renderInventory();
+
   if (tab !== 'orders') closeSellerOrder();
   syncSellerBarRenew();
   document.querySelector('.sd-sec [data-seller-tab="' + tab + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
@@ -15290,7 +15304,7 @@ function initCategoryStripMouseDrag() {
 // ===== «ស្តុក» — private shop inventory (free for verified shops; never public) =====
 // Server: backend/inventory.js · Tables: supabase/migrations/20261208120000_shop_inventory.sql
 const inv = { loaded: false, loading: false, locations: [], items: [], categories: [], loc: '', tab: 'all', q: '', edits: {}, error: '', errorCode: '',
-  rootId: 'invRoot', shopId: '', shops: [], me: null };
+  rootId: 'invRoot', shopId: '', shops: [], me: null, section: 'items' };
 // Every inventory request says which shop it is for (own shop, or a team the person is in).
 const invApi = (path, options = {}) => api(path, { ...options, headers: { ...(options.headers || {}), ...(inv.shopId ? { 'x-shop-id': inv.shopId } : {}) } });
 const invCan = perm => Boolean(inv.me?.permissions?.includes(perm));
@@ -15380,9 +15394,9 @@ async function invLoadShops() {
   syncTeamShopsNav();
   return inv.shops;
 }
-// Account menu: «ស្តុកហាង» appears for people who are in a shop team.
+// Account menu: «ស្តុកហាង» appears for verified owners and team members.
 function syncTeamShopsNav() {
-  const inTeam = (inv.shops || []).some(s => s.role !== 'owner');
+  const inTeam = (inv.shops || []).length > 0;
   document.querySelectorAll('[data-team-stock]').forEach(b => { b.hidden = !inTeam; });
 }
 const INV_ROLE_NAMES = { owner: 'ម្ចាស់ហាង', manager: 'អ្នកគ្រប់គ្រង', stock: 'បុគ្គលិកស្តុក', seller: 'អ្នកលក់', custom: 'កំណត់ខ្លួនឯង' };
@@ -15394,23 +15408,15 @@ async function renderInventory(rootId = inv.rootId) {
     if (state.me?.vendor?.status !== 'approved') { root.innerHTML = invLockedHtml(); return; }
     if (inv.shopId !== state.me.vendor.id) Object.assign(inv, { shopId: state.me.vendor.id, loaded: false, loc: '', tab: 'all', q: '', edits: {}, me: null });
   }
-  if (!inv.shopsLoaded) { if (!inv.loaded) root.innerHTML = invSkeleton(); await invLoadShops(); }
-  if (rootId !== 'invRoot') {
-    // «ស្តុក» page for team members: the teams this person is in.
-    if (!inv.shops.length) { root.innerHTML = `<div class="inv-empty">${ic('users', 28)}<b>អ្នកមិនទាន់នៅក្នុងក្រុមការងារហាងណាទេ</b><p>សុំតំណអញ្ជើញពីម្ចាស់ហាង ហើយបើកវានៅលើទូរសព្ទ ឬកុំព្យូទ័រនេះ។</p></div>`; return; }
-    if (!inv.shops.some(s => s.id === inv.shopId)) { inv.shopId = (inv.shops.find(s => s.role !== 'owner') || inv.shops[0]).id; inv.loaded = false; }
-  }
   if (!inv.loaded) { root.innerHTML = invSkeleton(); await loadInventory(); }
   if (inv.error && !inv.loaded) { root.innerHTML = `<p class="inv-none is-error">${esc(inv.error)}</p>`; return; }
   const tabs = [['all', 'ទាំងអស់'], ['low', 'ជិតអស់'], ...inv.categories.map(c => ['cat:' + c, c])];
-  const shops = rootId !== 'invRoot' && inv.shops.length > 1 ? `<label class="inv-loc inv-shop">${ic('store', 15)}<select data-inv-shop aria-label="ហាង">${inv.shops.map(s => `<option value="${esc(s.id)}" ${s.id === inv.shopId ? 'selected' : ''}>${esc(s.store_name)}</option>`).join('')}</select></label>` : '';
   const isOwner = inv.me?.is_owner;
   root.innerHTML = `<div class="inv-head">
-      ${shops}
       <label class="inv-loc">${ic('pin', 15)}<select data-inv-loc aria-label="ទីតាំង">${inv.locations.map(l => `<option value="${esc(l.id)}" ${l.id === inv.loc ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}${invCan('locations') ? '<option value="__new">+ បន្ថែមទីតាំង</option>' : ''}</select></label>
-      <span class="inv-private">${ic(isOwner ? 'lock' : 'user', 13)} <span>${isOwner ? 'ឯកជន' : esc(INV_ROLE_NAMES[inv.me?.role] || '')}</span></span>
+      ${rootId === 'invRoot' || isOwner ? `<span class="inv-private">${ic(isOwner ? 'lock' : 'user', 13)} <span>${isOwner ? 'ឯកជន' : esc(INV_ROLE_NAMES[inv.me?.role] || '')}</span></span>` : ''}
       <span class="inv-sp"></span>
-      ${invCan('team') ? `<button type="button" class="inv-ghost" data-inv-team>${ic('users', 16)} <span>ក្រុមការងារ</span></button>` : ''}
+      ${rootId === 'invRoot' && invCan('team') ? `<button type="button" class="inv-ghost" data-inv-team>${ic('users', 16)} <span>ក្រុមការងារ</span></button>` : ''}
       ${invCan('product_edit') ? `<button type="button" class="inv-main" data-inv-add>${ic('plus', 15)} <span>បន្ថែមទំនិញ</span></button>` : ''}
     </div>
     <div class="inv-search"><span class="inv-search-box">${ic('search', 17)}<input data-inv-search type="search" autocomplete="off" value="${esc(inv.q)}" placeholder="ស្វែងរកឈ្មោះ SKU ឬ barcode" aria-label="ស្វែងរកស្តុក"></span><button type="button" class="inv-scan" data-inv-scan="search" title="ស្កេន barcode" aria-label="ស្កេន barcode">${ic('barcode', 20)}</button></div>
@@ -15477,11 +15483,14 @@ async function openTeamDialog() {
   const dlg = invDialog('invTeamDialog', `<div class="ad-dlg-head"><button type="button" class="ad-ib inv-tm-back" data-tm-back aria-label="ត្រឡប់ក្រោយ" title="ត្រឡប់ក្រោយ">${ic('chevronLeft', 20)}</button><h3>ក្រុមការងារ</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
     <div class="inv-tm"><div class="inv-tm-list" data-tm-list><span class="skeleton inv-sk-row"></span><span class="skeleton inv-sk-row"></span></div><div class="inv-tm-detail" data-tm-detail></div></div>`);
   dlg.classList.add('inv-team-dlg');
+  await invTeamFetch(dlg);
+}
+async function invTeamFetch(host) {
   try {
     const { data } = await invApi('/api/inventory/team');
     Object.assign(invTeam, { owner: data.owner, members: data.members || [], sel: window.matchMedia('(min-width: 761px)').matches ? 'owner' : null, draft: null });
     renderTeamDialog();
-  } catch (error) { dlg.querySelector('[data-tm-list]').innerHTML = `<p class="inv-none is-error">${esc(error.message || '')}</p>`; }
+  } catch (error) { const list = host.querySelector('[data-tm-list]'); if (list) list.innerHTML = `<p class="inv-none is-error">${esc(error.message || '')}</p>`; }
 }
 function invTeamCurrent() { return invTeam.sel === 'new' ? invTeam.draft : invTeam.members.find(x => x.id === invTeam.sel); }
 function invTeamReadForm(dlg, m) {
@@ -15539,6 +15548,141 @@ document.addEventListener('change', event => {
     renderTeamDialog(); return;
   }
   if ('tmLocAll' in t.dataset) { dlg.querySelectorAll('[data-tm-loc]').forEach(i => { i.disabled = t.checked; if (t.checked) i.checked = true; }); }
+});
+
+// ---- «ស្តុក» page (#stock): its own screen for the owner and the team ----
+const STK_SECTIONS = { items: 'ទំនិញ', low: 'ជិតអស់', moves: 'ចលនាស្តុក', locations: 'ទីតាំង', team: 'ក្រុមការងារ' };
+const invRerender = () => (inv.rootId === 'invRootStock' ? renderStockApp() : renderInventory());
+const stkShop = () => inv.shops.find(s => s.id === inv.shopId) || {};
+function stkAvatar(shop, cls = '') {
+  return `<span class="stk-av ${cls}">${shop.store_logo_url ? `<img src="${esc(shop.store_logo_url)}" alt="">` : invInitials(shop.store_name)}</span>`;
+}
+function stkShopPicker() {
+  const shop = stkShop();
+  return inv.shops.length > 1
+    ? `<label class="stk-pick"><select data-inv-shop aria-label="ហាង">${inv.shops.map(s => `<option value="${esc(s.id)}" ${s.id === inv.shopId ? 'selected' : ''}>${esc(s.store_name)}</option>`).join('')}</select></label>`
+    : `<b class="stk-pick">${esc(shop.store_name || '')}</b>`;
+}
+function stkSkeletonHtml() {
+  return `<aside class="stk-side"><span class="stk-sk-shop"><i class="skeleton stk-av"></i><span><i class="skeleton stk-sk-line"></i><i class="skeleton stk-sk-line is-short"></i></span></span>${'<i class="skeleton stk-sk-nav"></i>'.repeat(5)}</aside>
+    <div class="stk-main"><header class="stk-phead"><span class="stk-sk-shop"><i class="skeleton stk-av is-sm"></i><span><i class="skeleton stk-sk-line"></i></span></span></header><header class="stk-bar"><i class="skeleton stk-sk-line is-title"></i></header><div class="inv">${invSkeleton()}</div></div>`;
+}
+function stkNavHtml() {
+  const low = inv.items.filter(invIsLow).length;
+  const btn = (key, icon, extra = '') => `<button type="button" class="stk-nav${inv.section === key ? ' is-active' : ''}" data-stk-go="${key}">${ic(icon, 17)}<span>${esc(STK_SECTIONS[key])}</span>${extra}</button>`;
+  return `<p class="stk-grp">ស្តុក</p>
+    ${btn('items', 'package')}
+    ${btn('low', 'alert', low ? `<b class="stk-n">${low}</b>` : '')}
+    ${btn('moves', 'refresh-cw')}
+    ${btn('locations', 'pin')}
+    ${invCan('team') || inv.me?.is_owner ? '<p class="stk-grp">ហាង</p>' : ''}
+    ${invCan('team') ? btn('team', 'users') : ''}
+    ${inv.me?.is_owner ? `<button type="button" class="stk-nav" data-stk-dash>${ic('store', 17)}<span>Dashboard ហាង</span></button>` : ''}`;
+}
+function stkTabsHtml() {
+  const tab = (key, icon, label, attr = `data-stk-go="${key}"`) => `<button type="button" class="${inv.section === key || (key === 'items' && inv.section === 'low') ? 'is-active' : ''}" ${attr}>${ic(icon, 21)}<span>${esc(label)}</span></button>`;
+  return `${tab('items', 'package', 'ទំនិញ')}${tab('moves', 'refresh-cw', 'ចលនា')}
+    <button type="button" class="stk-tab-scan" data-stk-scan aria-label="ស្កេន barcode"><span>${ic('barcode', 22)}</span><span>ស្កេន</span></button>
+    ${tab('locations', 'pin', 'ទីតាំង')}${invCan('team') ? tab('team', 'users', 'ក្រុម') : inv.me?.is_owner ? tab('dash', 'store', 'ហាង', 'data-stk-dash') : tab('low', 'alert', 'ជិតអស់')}`;
+}
+async function renderStockApp() {
+  inv.rootId = 'invRootStock';
+  const app = $('stockApp'); if (!app || !state.session) return;
+  if (!inv.shopsLoaded || !inv.loaded) app.innerHTML = stkSkeletonHtml();
+  if (!inv.shopsLoaded) await invLoadShops();
+  if (!inv.shops.length) {
+    app.innerHTML = `<div class="stk-alone">${state.me?.vendor ? invLockedHtml() : `<div class="inv-empty">${ic('users', 28)}<b>អ្នកមិនទាន់នៅក្នុងក្រុមការងារហាងណាទេ</b><p>សុំតំណអញ្ជើញពីម្ចាស់ហាង ហើយបើកវានៅលើទូរសព្ទ ឬកុំព្យូទ័រនេះ។</p></div>`}</div>`;
+    return;
+  }
+  if (!inv.shops.some(s => s.id === inv.shopId)) Object.assign(inv, { shopId: (inv.shops.find(s => s.role === 'owner') || inv.shops[0]).id, loaded: false, loc: '', edits: {}, me: null });
+  if (!inv.loaded) await loadInventory();
+  if (!inv.loaded) { app.innerHTML = `<div class="stk-alone"><p class="inv-none is-error">${esc(inv.error || 'មិនអាចផ្ទុកស្តុកបានទេ។')}</p></div>`; return; }
+  if (!STK_SECTIONS[inv.section] || (inv.section === 'team' && !invCan('team'))) inv.section = 'items';
+  const shop = stkShop();
+  app.innerHTML = `<aside class="stk-side">
+      <div class="stk-shop">${stkAvatar(shop)}<span class="stk-shop-text">${stkShopPicker()}<small>${esc(INV_ROLE_NAMES[shop.role] || '')}</small></span></div>
+      <nav class="stk-navs" aria-label="ស្តុក">${stkNavHtml()}</nav>
+    </aside>
+    <div class="stk-main">
+      <header class="stk-phead"><button type="button" class="stk-ib" data-stk-dash aria-label="ត្រឡប់ក្រោយ" title="ត្រឡប់ក្រោយ">${ic('chevronLeft', 22)}</button>${stkAvatar(shop, 'is-sm')}<span class="stk-shop-text">${stkShopPicker()}<small>${esc(INV_ROLE_NAMES[shop.role] || '')}</small></span></header>
+      <header class="stk-bar"><h1 data-stk-title>${esc(STK_SECTIONS[inv.section])}</h1></header>
+      <div id="invRootStock" class="inv inv-root"></div>
+    </div>
+    <nav class="stk-tabs" aria-label="ស្តុក">${stkTabsHtml()}</nav>`;
+  renderStockSection();
+}
+function stkSyncChrome() {
+  const app = $('stockApp'); if (!app?.querySelector('.stk-navs')) return;
+  app.querySelector('.stk-navs').innerHTML = stkNavHtml();
+  app.querySelector('.stk-tabs').innerHTML = stkTabsHtml();
+  app.querySelector('[data-stk-title]').textContent = marketplaceUiText(STK_SECTIONS[inv.section]);
+}
+function renderStockSection() {
+  const app = $('stockApp'); const root = $('invRootStock'); if (!app || !root) return;
+  stkSyncChrome();
+  root.className = 'inv inv-root is-' + inv.section;
+  if (inv.section === 'items' || inv.section === 'low') {
+    if (inv.section === 'low') inv.tab = 'low'; else if (inv.tab === 'low') inv.tab = 'all';
+    void renderInventory('invRootStock');
+  } else if (inv.section === 'moves') void renderStockMoves(root);
+  else if (inv.section === 'locations') renderStockLocations(root);
+  else if (inv.section === 'team') renderTeamPage(root);
+  uxIn(root);
+}
+async function renderStockMoves(root) {
+  root.innerHTML = `<div class="stk-list">${'<span class="skeleton inv-sk-row"></span>'.repeat(5)}</div>`;
+  try {
+    const { data } = await invApi('/api/inventory/movements');
+    if (inv.section !== 'moves') return;
+    root.innerHTML = (data || []).length ? `<div class="stk-list">${data.map(m => `<button type="button" class="stk-mv" data-stk-item="${esc(m.item_id)}">
+        <span class="inv-thumb">${m.item_image_url ? `<img src="${esc(m.item_image_url)}" alt="" loading="lazy">` : ic('package', 18)}</span>
+        <span class="stk-mv-text"><b>${esc(m.item_name)}</b><small><span>${esc(INV_REASON[m.reason] || m.reason)}</span>${m.note ? ' · ' + esc(m.note) : ''}</small><small>${esc(m.location_name)}${m.actor_name ? ' · ' + esc(m.actor_name) : ''}</small></span>
+        <span class="stk-mv-side"><b class="${m.delta > 0 ? 'is-in' : 'is-out'}">${m.delta > 0 ? '+' : ''}${m.delta}</b><small>${esc(fmtDate(m.created_at))}</small></span>
+      </button>`).join('')}</div>`
+      : `<div class="inv-empty">${ic('refresh-cw', 28)}<b>មិនទាន់មានចលនាស្តុកទេ</b><p>ពេលស្តុកចូល ចេញ ឬកែចំនួន វានឹងបង្ហាញនៅទីនេះ។</p></div>`;
+    uxIn(root);
+  } catch (error) { root.innerHTML = `<p class="inv-none is-error">${esc(error.message || 'មិនអាចផ្ទុកប្រវត្តិបានទេ។')}</p>`; }
+}
+function renderStockLocations(root) {
+  root.innerHTML = `${invCan('locations') ? `<div class="stk-tools"><span class="inv-sp"></span><button type="button" class="inv-main" data-stk-loc-add>${ic('plus', 15)} <span>បន្ថែមទីតាំង</span></button></div>` : ''}
+    <div class="stk-list">${inv.locations.map(l => {
+      const kinds = inv.items.filter(i => invQty(i, l.id) > 0).length;
+      const units = inv.items.reduce((sum, i) => sum + invQty(i, l.id), 0);
+      return `<div class="stk-loc" data-stk-loc-row="${esc(l.id)}"><button type="button" class="stk-loc-open" data-stk-loc-open="${esc(l.id)}"><span class="stk-loc-ic">${ic('pin', 18)}</span><span class="stk-mv-text"><b>${esc(l.name)}</b><small><span>${kinds}</span> <span>មុខទំនិញ</span> · <span>${units}</span> <span>ឯកតា</span></small></span></button>${invCan('locations') ? `<button type="button" class="inv-ghost" data-stk-loc-rename="${esc(l.id)}">${ic('pencil', 14)} <span>ប្តូរឈ្មោះ</span></button>` : ''}</div>`;
+    }).join('')}</div>`;
+}
+function renderTeamPage(root) {
+  root.innerHTML = `<div id="invTeamDialog" class="inv-team-dlg inv-team-page"><button type="button" class="inv-tm-back" data-tm-back>${ic('chevronLeft', 18)} <span>ក្រុមការងារ</span></button><div class="inv-tm"><div class="inv-tm-list" data-tm-list><span class="skeleton inv-sk-row"></span><span class="skeleton inv-sk-row"></span></div><div class="inv-tm-detail" data-tm-detail></div></div></div>`;
+  void invTeamFetch(root.firstElementChild);
+}
+document.addEventListener('click', async event => {
+  const t = event.target; if (!t.closest?.('#stockApp')) return;
+  const go = t.closest('[data-stk-go]');
+  if (go) {
+    if (Object.keys(inv.edits).length && !window.confirm(marketplaceUiText('បោះបង់ការកែដែលមិនទាន់រក្សាទុក?'))) return;
+    inv.edits = {}; inv.section = go.dataset.stkGo; renderStockSection(); window.scrollTo({ top: 0 }); return;
+  }
+  if (t.closest('[data-stk-dash]')) { void showView(inv.me?.is_owner ? 'seller' : 'profile'); return; }
+  if (t.closest('[data-stk-scan]')) { openBarcodeScanner(code => { inv.section = 'items'; renderStockSection(); invHandleCode(code); }); return; }
+  const item = t.closest('[data-stk-item]');
+  if (item) { if (inv.items.some(i => i.id === item.dataset.stkItem)) void openInventoryItem(item.dataset.stkItem); else toast('ទំនិញនេះត្រូវបានលុបហើយ។'); return; }
+  const open = t.closest('[data-stk-loc-open]');
+  if (open) { inv.loc = open.dataset.stkLocOpen; inv.section = 'items'; renderStockSection(); return; }
+  const rename = t.closest('[data-stk-loc-rename]');
+  const add = t.closest('[data-stk-loc-add]');
+  if (rename || add) {
+    const loc = rename ? inv.locations.find(l => l.id === rename.dataset.stkLocRename) : null;
+    const name = window.prompt(marketplaceUiText(loc ? 'ឈ្មោះទីតាំង' : 'ឈ្មោះទីតាំងថ្មី ឧ. ឃ្លាំង ទួលគោក'), loc?.name || '');
+    if (!name || !name.trim() || name.trim() === loc?.name) return;
+    try {
+      const { data } = loc
+        ? await invApi('/api/inventory/locations/' + encodeURIComponent(loc.id), { method: 'PATCH', body: JSON.stringify({ name: name.trim() }) })
+        : await invApi('/api/inventory/locations', { method: 'POST', body: JSON.stringify({ name: name.trim() }) });
+      if (loc) Object.assign(loc, data); else inv.locations.push(data);
+      toast(loc ? 'បានប្តូរឈ្មោះទីតាំង។' : 'បានបន្ថែមទីតាំង។');
+      setTimeout(() => { renderStockLocations($('invRootStock')); uxFlash(`[data-stk-loc-row="${data.id}"]`); }, 450);
+    } catch (error) { toast(error.message || 'មិនអាចបន្ថែមទីតាំងបានទេ។', 'error'); }
+  }
 });
 
 // ---- Joining a team from an invite link (#join/CODE) ----
@@ -15714,7 +15858,7 @@ async function submitInventoryForm(form) {
   try {
     await invApi('/api/inventory/items' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PATCH' : 'POST', body });
     await loadInventory(true);
-    setTimeout(() => { invCloseDialog('invFormDialog'); void renderInventory(); }, 450);
+    setTimeout(() => { invCloseDialog('invFormDialog'); void invRerender(); }, 450);
     toast(id ? 'បានរក្សាទុកទំនិញ។' : 'បានបន្ថែមទំនិញ។');
   } catch (error) { err.textContent = error.message || marketplaceUiText('មិនអាចរក្សាទុកទំនិញបានទេ។'); }
 }
@@ -15811,7 +15955,7 @@ document.addEventListener('click', async event => {
     return;
   }
   const tab = t.closest('[data-inv-tab]');
-  if (tab) { inv.tab = tab.dataset.invTab; invRootEl().querySelectorAll('[data-inv-tab]').forEach(b => b.classList.toggle('is-active', b === tab)); renderInventoryList(); uxIn(invRootEl()?.querySelector('[data-inv-list]')); return; }
+  if (tab) { inv.tab = tab.dataset.invTab; if (inv.rootId === 'invRootStock' && t.closest('#invRootStock')) { inv.section = inv.tab === 'low' ? 'low' : 'items'; stkSyncChrome(); } invRootEl().querySelectorAll('[data-inv-tab]').forEach(b => b.classList.toggle('is-active', b === tab)); renderInventoryList(); uxIn(invRootEl()?.querySelector('[data-inv-list]')); return; }
   const step = t.closest('[data-inv-step]');
   if (step) {
     const row = step.closest('[data-inv-item]'); const item = inv.items.find(i => i.id === row.dataset.invItem);
@@ -15857,7 +16001,7 @@ document.addEventListener('change', async event => {
   if (t.matches?.('[data-inv-shop]')) {
     if (Object.keys(inv.edits).length && !window.confirm(marketplaceUiText('បោះបង់ការកែដែលមិនទាន់រក្សាទុក?'))) { t.value = inv.shopId; return; }
     Object.assign(inv, { shopId: t.value, loaded: false, loc: '', tab: 'all', q: '', edits: {}, me: null });
-    void renderInventory(); return;
+    void invRerender(); return;
   }
   if (t.matches?.('[data-inv-loc]')) {
     if (t.value === '__new') {
@@ -15865,7 +16009,7 @@ document.addEventListener('change', async event => {
       if (!name || !name.trim()) { t.value = inv.loc; return; }
       try { const { data } = await invApi('/api/inventory/locations', { method: 'POST', body: JSON.stringify({ name: name.trim() }) }); inv.locations.push(data); inv.loc = data.id; toast('បានបន្ថែមទីតាំង។'); }
       catch (error) { toast(error.message || 'មិនអាចបន្ថែមទីតាំងបានទេ។', 'error'); }
-      void renderInventory(); return;
+      void invRerender(); return;
     }
     if (Object.keys(inv.edits).length && !window.confirm(marketplaceUiText('បោះបង់ការកែដែលមិនទាន់រក្សាទុក?'))) { t.value = inv.loc; return; }
     inv.loc = t.value; inv.edits = {}; renderInventoryList(); uxIn(invRootEl()?.querySelector('[data-inv-list]')); invSyncLowBadge(); return;
