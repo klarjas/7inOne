@@ -124,7 +124,7 @@
             if (b.subtitle) document.getElementById('siteSubtitle').textContent = b.subtitle;
             if (b.logo) {
               var img = document.createElement('img');
-              img.src = b.logo; img.alt = ''; img.className = 'h-full w-full object-cover';
+              img.src = b.logo; img.alt = ''; img.className = 'h-full w-full object-contain';
               var mark = document.getElementById('siteLogoMark'); mark.textContent = ''; mark.appendChild(img);
             }
           } catch (e) {}
