@@ -92,6 +92,9 @@
   `"ខ្មែរ": { 'zh-CN': "中文", en: "English" },`
   This covers visible text and `aria-label`, `title`, `placeholder`, toasts and server
   error messages shown to users.
+- **Every entry needs both `en` and `'zh-CN'`** — also entries keyed by an English server message
+  (`"Item not found.": { km: "…", 'zh-CN': "…", en: "Item not found." }`). One missing text makes the
+  language switcher refuse English / 中文 for everyone. `npm run check` runs `scripts/check-i18n.mjs` to catch it.
 - Text with numbers (e.g. «នៅសល់ 5», «3 ការវាយតម្លៃ») needs a regex in
   `MARKETPLACE_MESSAGE_PATTERNS`.
 - Before opening a PR, switch the language selector to English and 中文 and check the
