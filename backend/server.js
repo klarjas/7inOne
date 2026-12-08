@@ -3526,11 +3526,11 @@ app.post('/api/vendors/register', authenticate, upload.fields(VERIFICATION_DOC_K
     if (existing?.status === 'approved') return fail(res, 409, 'This store is already verified.');
     if (existing?.status === 'pending' && verificationReady(existing)) return fail(res, 409, 'Verification documents are already awaiting review.');
     const hasFiles = Object.keys(files).length > 0;
-    if (existing && !hasFiles) return fail(res, 400, 'Upload the verification documents to request verification.');
+    if (existing && !hasFiles && !verificationReady(existing)) return fail(res, 400, 'Upload the verification documents to request verification.');
     // A new shop may be created without documents; once documents are sent, all three must be there.
     const priorDocs = verificationDocs(existing);
     const missing = VERIFICATION_DOC_KINDS.filter(kind => !files[kind] && !priorDocs[kind]?.file_id);
-    if (hasFiles && missing.length) return fail(res, 400, 'Upload all three documents: owner holding ID card at the shop, ID card, and shop front.');
+    if ((hasFiles || existing) && missing.length && !existing?.document_file_id) return fail(res, 400, 'Upload all three documents: owner holding ID card at the shop, ID card, and shop front.');
 
     const nextDocs = { ...priorDocs };
     for (const [kind, file] of Object.entries(files)) {
@@ -4301,11 +4301,32 @@ app.get('/api/admin/vendors/:id/document', authenticate, requireAdmin, async (re
 app.patch('/api/admin/vendors/:id', authenticate, requireAdmin, async (req, res) => {
   const status = clean(req.body.status, 20);
   if (!['approved','rejected','blocked','pending'].includes(status)) return fail(res, 400, 'Invalid vendor status');
-  const { data: currentVendor, error: currentVendorError } = await supabase.from('vendors').select('id,user_id,document_file_id,verification_telegram_files').eq('id', req.params.id).maybeSingle();
+  const { data: currentVendor, error: currentVendorError } = await supabase.from('vendors').select('id,user_id,store_name,document_file_id,verification_telegram_files').eq('id', req.params.id).maybeSingle();
   if (currentVendorError || !currentVendor) return fail(res, 404, 'Seller not found');
   if (status === 'approved' && !verificationReady(currentVendor)) return fail(res, 400, 'All three verification documents are required before approving verification.');
-  const { data, error } = await supabase.from('vendors').update({ status, reviewed_at: new Date().toISOString(), review_note: clean(req.body.review_note, 500) || null }).eq('id', req.params.id).select().single();
+  const reviewNote = clean(req.body.review_note, 1000) || null;
+  const patch = { status, reviewed_at: new Date().toISOString(), review_note: reviewNote };
+  // Rejection can ask the seller to send specific documents again: those are cleared so the
+  // seller's form shows them as missing; the other documents stay on file.
+  const redoKinds = status === 'rejected' && Array.isArray(req.body.redo_docs)
+    ? [...new Set(req.body.redo_docs.map(String))].filter(kind => VERIFICATION_DOC_KINDS.includes(kind)) : [];
+  const priorDocs = verificationDocs(currentVendor);
+  if (redoKinds.length) patch.verification_telegram_files = Object.fromEntries(Object.entries(priorDocs).filter(([kind]) => !redoKinds.includes(kind)));
+  const { data, error } = await supabase.from('vendors').update(patch).eq('id', req.params.id).select().single();
   if (error) return fail(res, 400, 'Could not update vendor');
+  for (const kind of redoKinds) if (priorDocs[kind]?.message_id) await deleteTelegramMessage(priorDocs[kind].message_id);
+  // Tell the seller on Telegram (when linked) so they know what to fix.
+  if (['approved', 'rejected'].includes(status)) {
+    const html = s => String(s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const docNames = { owner_with_id: 'រូបម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណនៅហាង', id_card: 'អត្តសញ្ញាណប័ណ្ណ', shop_front: 'រូបមុខហាង' };
+    const text = status === 'approved'
+      ? `✅ <b>7inOne · ហាង «${html(currentVendor.store_name)}» ត្រូវបានផ្ទៀងផ្ទាត់</b>\n\nអ្នកអាចលក់បានហើយ។`
+      : `⚠️ <b>7inOne · ពាក្យស្នើសុំហាង «${html(currentVendor.store_name)}» មិនទាន់ឆ្លងកាត់</b>`
+        + (reviewNote ? `\n\n📝 ${html(reviewNote)}` : '')
+        + (redoKinds.length ? `\n\n📎 សូមដាក់ម្តងទៀត៖ ${redoKinds.map(k => docNames[k]).join(' · ')}` : '')
+        + '\n\nសូមកែ ហើយដាក់ស្នើម្តងទៀតពីទំព័រហាងរបស់អ្នក។';
+    orderBot.notifyUser?.(currentVendor.user_id, text)?.catch?.(() => {});
+  }
   if (status === 'approved') {
     await supabase.from('profiles').update({ role: 'vendor' })
       .eq('id', data.user_id).neq('role', 'admin');

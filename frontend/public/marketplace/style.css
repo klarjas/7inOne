@@ -14669,3 +14669,70 @@ html body .chat-sk-bubble{display:block;height:34px;max-width:78%;border-radius:
 html body .chat-sk-bubble.is-in{align-self:flex-start;border-bottom-left-radius:5px}
 html body .chat-sk-bubble.is-out{align-self:flex-end;border-bottom-right-radius:5px}
 html body .chat-sk-bubble:nth-child(4){height:52px}
+/* Admin documents: tiles open in-site viewers */
+html body .ad-app-dlg .ad-doc-open{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+html body .ad-app-dlg .ad-doc-open img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
+html body .ad-app-dlg .ad-doc-open:hover img{transform:scale(1.03)}
+html body .ad-app-dlg .ad-doc-zoom{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body .ad-app-dlg .ad-doc-media button.ad-doc-file{width:100%;height:100%;border:0;cursor:pointer}
+/* Full-screen PDF viewer (same dark frame as the photo viewer) */
+html body .pdf-viewer .pdf-pages{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(64px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+html body .pdf-viewer .pdf-page{display:block;max-width:100%;height:auto;border-radius:6px;background:#fff}
+html body .pdf-viewer .pdf-sk{display:block;width:min(900px,100%);aspect-ratio:1/1.41;border-radius:6px;opacity:.25}
+html body .pdf-viewer .pdf-frame{width:min(900px,100%);flex:1;min-height:80vh;border:0;border-radius:6px;background:#fff}
+html body .pdf-viewer .pdf-err{margin:auto;color:rgba(255,255,255,.75);font-size:14px}
+html body .pdf-viewer .pv-count{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+/* Admin reject panel: reason chips with ready-made text */
+html body .ad-app-dlg [hidden]{display:none!important}
+html body .ad-app-dlg .ad-reject{margin-top:6px;padding:12px 0 2px;border-top:1px solid var(--theme-border)}
+html body .ad-app-dlg .ad-reject-chips span{font-size:12.5px}
+html body .ad-app-dlg .ad-hint-sm{margin:8px 0 0;color:var(--theme-muted);font-size:11.5px}
+html body .ad-app-dlg .ad-dlg-foot .ad-danger-line{height:40px}
+/* Seller: rejection message + documents to send again */
+html body .seller-docs .seller-reject-note{margin:4px 0 8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--theme-danger,#e11d48) 9%,transparent);color:var(--theme-text);font-size:12.5px;line-height:1.6}
+html body .seller-docs .seller-reject-note b{display:flex;align-items:center;gap:6px;color:var(--theme-danger,#e11d48);font-weight:600}
+html body .seller-docs .seller-reject-note p{margin:4px 0 2px;white-space:pre-line}
+html body .seller-docs .seller-reject-note small{color:var(--theme-muted);font-size:11.5px}
+html body .seller-docs .seller-doc.is-redo .seller-doc-state{color:var(--theme-danger,#e11d48)}
+html body .sd-link.is-danger{color:var(--theme-danger,#e11d48)!important}
+html body .sd-link.is-muted{color:var(--theme-muted)!important;cursor:default}
+/* Seller registration form: sections, calm picker feedback, compact footer */
+html body #sellerModal .seller-sec{display:flex;align-items:center;gap:8px;margin:2px 0 6px;color:var(--theme-muted);font-size:12px;font-weight:600}
+html body #sellerModal .seller-doc-count{margin-left:auto;color:var(--theme-muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+html body #sellerModal .seller-doc-count.is-done{color:var(--theme-success,#16a34a)}
+html body #sellerModal .seller-docs .seller-doc{border-radius:0;padding:10px 0}
+html body #sellerModal .seller-docs .seller-doc:hover .seller-doc-text b{color:var(--theme-heading)}
+html body #sellerModal .seller-docs .seller-doc:active{background:none}
+html body #sellerModal .seller-docs .seller-doc:active .seller-doc-thumb{transform:scale(.94)}
+html body #sellerModal .seller-docs .seller-doc-thumb{transition:transform .15s ease;background:color-mix(in srgb,var(--theme-text) 6%,var(--theme-surface));color:var(--theme-muted)}
+html body #sellerModal .seller-docs .seller-doc-thumb.is-pop{animation:seller-thumb-pop .32s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes seller-thumb-pop{from{transform:scale(.7);opacity:.3}to{transform:none;opacity:1}}
+html body #sellerModal .seller-docs .seller-doc:focus-within{outline:0}
+html body #sellerModal .seller-docs .seller-doc:focus-within .seller-doc-thumb{box-shadow:0 0 0 2px var(--theme-accent)}
+html body #sellerModal .seller-docs .seller-doc-state{font-weight:500}
+html body #sellerModal .seller-form-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--theme-border)}
+html body #sellerModal .seller-btn-ghost{height:42px;padding:0 16px;border:0;border-radius:12px;background:none;color:var(--theme-muted);font-size:13.5px}
+html body #sellerModal .seller-btn-ghost:hover{color:var(--theme-accent)}
+html body #sellerModal .seller-btn-main{position:relative;min-width:132px;height:42px;padding:0 22px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-size:13.5px;font-weight:600}
+html body #sellerModal .seller-btn-main:active{background:var(--theme-accent-soft)}
+@media (prefers-reduced-motion:reduce){html body #sellerModal .seller-docs .seller-doc-thumb.is-pop{animation:none}}
+@media (max-width:760px){
+  html body #sellerModal .seller-form-foot{position:sticky;bottom:-24px;z-index:2;margin:14px -24px -24px;padding:12px 24px calc(12px + env(safe-area-inset-bottom));background:var(--theme-surface)}
+  html body #sellerModal .seller-form-foot button{flex:1;height:46px}
+}
+/* Home product-card skeletons: the shimmer keyframes were missing and a theme rule flattened the
+   background, so the cards stood still. One moving shimmer for every theme. */
+@keyframes skCardShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+html body #skeletonGrid .sk-card .skeleton,html[data-theme] body #view-home #skeletonGrid .sk-card .skeleton{
+  background-color:var(--theme-surface-raised)!important;
+  background-image:linear-gradient(100deg,var(--theme-surface-raised) 30%,color-mix(in srgb,var(--theme-surface-raised) 55%,var(--theme-heading) 14%) 50%,var(--theme-surface-raised) 70%)!important;
+  background-size:220% 100%!important;animation:skCardShimmer 1.3s linear infinite!important}
+/* Home: photos fade in; until a photo arrives its frame shimmers (no blank white/grey boxes). */
+@keyframes imgFrameShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+html body #view-home img.img-wait{opacity:0}
+html body #view-home img.img-ready{opacity:1;transition:opacity .35s ease}
+html body #view-home :has(> img.img-wait){
+  background-color:var(--theme-surface-raised)!important;
+  background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--theme-heading) 12%,transparent) 50%,transparent 70%)!important;
+  background-size:220% 100%!important;animation:imgFrameShimmer 1.3s linear infinite}
+@media (prefers-reduced-motion:reduce){html body #skeletonGrid .sk-card .skeleton,html body #view-home :has(> img.img-wait){animation:none!important}html body #view-home img.img-ready{transition:none}}

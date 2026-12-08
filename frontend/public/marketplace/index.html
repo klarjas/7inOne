@@ -1131,13 +1131,14 @@
         <button type="button" class="seller-signup-later" data-close="sellerModal">ពេលក្រោយ</button>
       </div>
       <form class="space-y-3" id="sellerApplyForm">
+        <p class="seller-sec">ព័ត៌មានហាង</p>
         <div class="grid gap-3 sm:grid-cols-2">
           <label><span class="label">ឈ្មោះហាង *</span><input class="field" id="shopName" maxlength="70" placeholder="ឧ. ហាងទូរស័ព្ទ សុភា" required /></label>
           <label><span class="label">លេខទូរស័ព្ទ / Telegram *</span><input class="field" id="shopContact" placeholder="012 345 678 / @username" required /></label>
           <label class="sm:col-span-2"><span class="label">អាសយដ្ឋានហាង *</span><input class="field" id="shopAddress" placeholder="ផ្ទះលេខ... ផ្លូវ... ខណ្ឌ... រាជធានី/ខេត្ត" required /></label>
         </div>
         <div class="seller-docs" id="sellerDocs">
-          <span class="label">ឯកសារផ្ទៀងផ្ទាត់</span>
+          <p class="seller-sec label">ឯកសារផ្ទៀងផ្ទាត់ <span class="seller-doc-count" data-doc-count>0/3</span></p>
           <p class="seller-docs-hint">ដាក់គ្រប់ទាំង ៣ ដើម្បីស្នើផ្ទៀងផ្ទាត់ · ហាងថ្មីអាចដាក់ពេលក្រោយ · ទំហំអតិបរមា 20MB</p>
           <label class="seller-doc" for="sellerDoc_owner_with_id" data-seller-doc="owner_with_id">
             <span class="seller-doc-thumb" data-doc-thumb></span>
@@ -1158,7 +1159,10 @@
           </label>
           <input accept="image/jpeg,image/png,image/webp" class="hidden" id="sellerDoc_shop_front" data-seller-doc-input="shop_front" type="file" />
         </div>
-        <button type="submit" class="brand-gradient w-full rounded-full py-3 text-[12px] font-bold text-white">បង្កើតហាង / ដាក់ស្នើផ្ទៀងផ្ទាត់</button>
+        <div class="seller-form-foot">
+          <button type="button" class="seller-btn-ghost" data-close="sellerModal">បោះបង់</button>
+          <button type="submit" class="seller-btn-main">ដាក់ស្នើ</button>
+        </div>
       </form>
     </section>
   </div>
