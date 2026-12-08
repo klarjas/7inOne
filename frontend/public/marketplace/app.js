@@ -14642,16 +14642,19 @@ function bindEvents() {
       if (!eligible.length) { toast('សូមជ្រើសរើសផលិតផលដែលអាច Renew បាន។', 'error'); return; }
       const confirmed = await appDialog({ mode: 'confirm', title: 'Renew ផលិតផលជាក្រុម', message: 'តើអ្នកចង់ Renew ផលិតផលចំនួន ' + eligible.length + ' មុខ រយៈពេល ៧ ថ្ងៃទៀតមែនទេ?', confirmLabel: 'Renew ' + eligible.length + ' ផលិតផល' });
       if (!confirmed) return;
+      const busyButton = uxBusy(bulkRenew);
       bulkRenew.disabled = true;
       let succeeded = 0;
       const failed = [];
-      for (const id of eligible) {
-        try { await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ renew: true }) }); succeeded++; }
-        catch (error) { failed.push(error.message || id); }
-      }
-      state.sellerSelectedProductIds = [];
-      toast('Renew បាន ' + succeeded + '/' + eligible.length + ' ផលិតផល' + (failed.length ? ' · បរាជ័យ ' + failed.length + ' មុខ' : ''));
-      await Promise.all([renderSeller(), loadProducts()]);
+      try {
+        for (const id of eligible) {
+          try { await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ renew: true }) }); succeeded++; }
+          catch (error) { failed.push(error.message || id); }
+        }
+        state.sellerSelectedProductIds = [];
+        toast('Renew បាន ' + succeeded + '/' + eligible.length + ' ផលិតផល' + (failed.length ? ' · បរាជ័យ ' + failed.length + ' មុខ' : ''));
+        await Promise.all([renderSeller(), loadProducts()]);
+      } finally { uxDone(busyButton, failed.length === 0); }
       return;
     }
     const postOpen = e.target.closest('[data-sd-post-open]');
@@ -14704,15 +14707,20 @@ function bindEvents() {
         const expiry = product ? auroraProductExpiry(product) : null;
         if (!product || !expiry?.canRenew || product.status !== 'active') { toast('ផលិតផលនេះមិនអាចបន្តសុពលភាពបានទេ។', 'error'); return; }
         if (!(await appDialog({ title: 'បន្តការផ្សាយផលិតផល', message: 'តើអ្នកចង់បន្តការផ្សាយ "' + product.title + '" រយៈពេល ៧ ថ្ងៃទៀតមែនទេ?', confirmLabel: 'បន្តសុពលភាព៧ ថ្ងៃ' }))) return;
+        const busyButton = uxBusy(actionBtn);
         actionBtn.disabled = true;
+        let renewed = false;
         try {
           await api('/api/products/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ renew: true }) });
+          renewed = true;
           state.sellerSelectedProductIds = [];
           toast('បានបន្តសុពលភាពផលិតផល ៧ ថ្ងៃជោគជ័យ។');
           await Promise.all([renderSeller(), loadProducts()]);
         } catch (error) {
           toast(error.message || 'មិនអាចបន្តសុពលភាពផលិតផលបានទេ។', 'error');
-          actionBtn.disabled = false;
+        } finally {
+          uxDone(busyButton, renewed);
+          if (!renewed && actionBtn.isConnected) actionBtn.disabled = false;
         }
       } else if (actionBtn.dataset.sellerAction === 'edit') {
         const prod = state.sellerProductCache.find((x) => String(x.id) === String(id));
