@@ -10691,7 +10691,7 @@ html body #view-home .home-categories-grid .home-category-cell{width:100%;min-he
 html body #view-home .home-categories-grid .home-category-image{width:60px;height:60px;flex:0 0 60px;overflow:hidden;border:0!important;border-radius:16px!important;box-shadow:none!important;color:var(--theme-accent);transition:transform .18s ease}
 html body #view-home .home-categories-grid .home-category-image svg{width:26px;height:26px}
 html body #view-home .home-categories-grid .home-category-image img{width:100%;height:100%;object-fit:cover}
-html body #view-home .home-category-wrap.has-image .home-category-image{background:transparent!important}
+html body #view-home .home-category-wrap.has-image .home-category-image:has(> img.img-ready){background:transparent!important}
 
 html body #view-home .home-categories-grid .home-category-name{color:var(--theme-text);font-size:12px;font-weight:500}
 html body #view-home .home-categories-grid .home-category-cell:hover .home-category-name{color:var(--theme-accent)}
@@ -12978,7 +12978,7 @@ html body .job-card-b .jcb-thumb.is-letter svg{color:var(--theme-accent)}
   html body #view-home .home-hero-grid .home-categories-grid .home-category-cell{display:flex!important;flex-direction:column;align-items:center;gap:6px;width:100%;min-height:0!important;padding:2px!important;border:0!important;background:transparent!important;box-shadow:none!important}
   html body #view-home .home-hero-grid .home-categories-grid .home-category-image{display:grid!important;place-items:center;width:56px!important;height:56px!important;border-radius:14px!important;background:var(--theme-accent-soft)!important;color:var(--theme-accent)}
   html body #view-home .home-hero-grid .home-categories-grid .home-category-image svg{width:26px;height:26px}
-  html body #view-home .home-hero-grid .home-categories-grid .home-category-wrap.has-image .home-category-image{background:transparent!important}
+  html body #view-home .home-hero-grid .home-categories-grid .home-category-wrap.has-image .home-category-image:has(> img.img-ready){background:transparent!important}
   html body #view-home .home-hero-grid .home-categories-grid .home-category-image img{width:100%;height:100%;object-fit:contain}
   html body #view-home .home-hero-grid .home-categories-grid .home-category-name{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;min-height:0!important;max-height:2.8em;color:var(--theme-text)!important;font-size:12px!important;font-weight:500!important;line-height:1.4!important;text-align:center;white-space:normal!important}
 }
@@ -13027,7 +13027,7 @@ html body :is(.product-seller-logo,.home-hl-store-img,.home-store-logo,.listing-
 
 /* Category icons like iPhone app icons: every tile the same rounded square, the picture fills it. */
 html body #view-home .home-categories-grid .home-category-image{display:grid!important;place-items:center;flex:0 0 auto!important;aspect-ratio:1/1!important;overflow:hidden!important;border-radius:23%!important;border:1px solid var(--theme-border)!important;background:var(--theme-accent-soft)!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
-html body #view-home .home-categories-grid .home-category-wrap.has-image .home-category-image{background:#fff!important}
+html body #view-home .home-categories-grid .home-category-wrap.has-image .home-category-image:has(> img.img-ready){background:#fff!important}
 html body #view-home .home-categories-grid .home-category-image img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:0!important}
 @media (min-width:1024px){html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:48px!important;height:48px!important;flex-basis:48px!important}}
 @media (max-width:640px){html body #view-home .home-hero-grid .home-categories-grid .home-category-image{width:60px!important;height:60px!important}}
@@ -14650,8 +14650,7 @@ html body #view-admin button.ad-doc small{margin-left:3px;color:var(--theme-mute
 html body #view-admin .ad-sk-num{display:block;width:44px;height:26px;border-radius:8px}
 html body .ad-loading .skeleton{display:block}
 /* Action feedback · style A: spinner while saving → the button's text turns into a drawn ✓ */
-button.ux-ok,button.ux-ok *{color:transparent!important;transition:none}
-button.ux-ok > img,button.ux-ok > svg{opacity:0}
+button.ux-ok > *{opacity:0}
 button.ux-ok::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--theme-success,#16a34a);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -14683,7 +14682,7 @@ html body .pdf-viewer .pdf-frame{width:min(900px,100%);flex:1;min-height:80vh;bo
 html body .pdf-viewer .pdf-err{margin:auto;color:rgba(255,255,255,.75);font-size:14px}
 html body .pdf-viewer .pv-count{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 /* Admin reject panel: reason chips with ready-made text */
-html body .ad-app-dlg [hidden]{display:none!important}
+html body .ad-app-dlg :is(button,div)[hidden]{display:none}
 html body .ad-app-dlg .ad-reject{margin-top:6px;padding:12px 0 2px;border-top:1px solid var(--theme-border)}
 html body .ad-app-dlg .ad-reject-chips span{font-size:12.5px}
 html body .ad-app-dlg .ad-hint-sm{margin:8px 0 0;color:var(--theme-muted);font-size:11.5px}
@@ -14694,8 +14693,8 @@ html body .seller-docs .seller-reject-note b{display:flex;align-items:center;gap
 html body .seller-docs .seller-reject-note p{margin:4px 0 2px;white-space:pre-line}
 html body .seller-docs .seller-reject-note small{color:var(--theme-muted);font-size:11.5px}
 html body .seller-docs .seller-doc.is-redo .seller-doc-state{color:var(--theme-danger,#e11d48)}
-html body .sd-link.is-danger{color:var(--theme-danger,#e11d48)!important}
-html body .sd-link.is-muted{color:var(--theme-muted)!important;cursor:default}
+html body #view-seller .sd-link.is-danger{color:var(--theme-danger,#e11d48)}
+html body #view-seller .sd-link.is-muted{color:var(--theme-muted);cursor:default}
 /* Seller registration form: sections, calm picker feedback, compact footer */
 html body #sellerModal .seller-sec{display:flex;align-items:center;gap:8px;margin:2px 0 6px;color:var(--theme-muted);font-size:12px;font-weight:600}
 html body #sellerModal .seller-doc-count{margin-left:auto;color:var(--theme-muted);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -14720,43 +14719,43 @@ html body #sellerModal .seller-btn-main:active{background:var(--theme-accent-sof
   html body #sellerModal .seller-form-foot{position:sticky;bottom:-24px;z-index:2;margin:14px -24px -24px;padding:12px 24px calc(12px + env(safe-area-inset-bottom));background:var(--theme-surface)}
   html body #sellerModal .seller-form-foot button{flex:1;height:46px}
 }
-/* Home product-card skeletons: the shimmer keyframes were missing and a theme rule flattened the
-   background, so the cards stood still. One moving shimmer for every theme. */
+/* Home product-card skeletons: the shimmer keyframes were missing (theme.css no longer flattens them). */
 @keyframes skCardShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
-html body #skeletonGrid .sk-card .skeleton,html[data-theme] body #view-home #skeletonGrid .sk-card .skeleton{
-  background-color:var(--theme-surface-raised)!important;
-  background-image:linear-gradient(100deg,var(--theme-surface-raised) 30%,color-mix(in srgb,var(--theme-surface-raised) 55%,var(--theme-heading) 14%) 50%,var(--theme-surface-raised) 70%)!important;
-  background-size:220% 100%!important;animation:skCardShimmer 1.3s linear infinite!important}
-/* Home: photos fade in; until a photo arrives its frame shimmers (no blank white/grey boxes). */
+/* Home photos: until a photo arrives, the <img> itself shimmers (its background shows until the photo
+   paints over it), so no frame rule has to be overridden. Then the photo fades in. */
 @keyframes imgFrameShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
-html body #view-home img.img-wait{opacity:0}
-html body #view-home img.img-ready{opacity:1;transition:opacity .35s ease}
-html body #view-home :has(> img.img-wait){
-  background-color:var(--theme-surface-raised)!important;
-  background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--theme-heading) 12%,transparent) 50%,transparent 70%)!important;
-  background-size:220% 100%!important;animation:imgFrameShimmer 1.3s linear infinite}
-@media (prefers-reduced-motion:reduce){html body #skeletonGrid .sk-card .skeleton,html body #view-home :has(> img.img-wait){animation:none!important}html body #view-home img.img-ready{transition:none}}
-/* Home first load: banner, section titles and categories are skeletons too (no half-real page). */
+@keyframes imgFadeIn{from{opacity:0}to{opacity:1}}
+html body #view-home img.img-wait{
+  color:transparent;background-color:var(--theme-surface-raised);
+  background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--theme-heading) 12%,transparent) 50%,transparent 70%);
+  background-size:220% 100%;animation:imgFrameShimmer 1.3s linear infinite}
+html body #view-home img.img-ready{animation:imgFadeIn .35s ease}
+/* Category photo that fails to load: the category icon is shown instead of an empty box. */
+html body #view-home .home-category-fallback{display:none}
+html body #view-home .home-category-image.is-broken .home-category-fallback{display:grid;place-items:center;width:100%;height:100%}
+/* Home first load: banner, section titles and categories are skeletons too (no half-real page).
+   Overlays (::after / ::before) carry the shimmer, so the old banner and tile rules are not fought. */
 @keyframes homeSkShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
-html body #view-home.home-loading :is(.home-hero-carousel,.home-jobs-head,.home-hl-head,.home-category-image,.home-category-name){
-  position:relative;color:transparent!important}
-html body #view-home.home-loading .home-hero-carousel > *{opacity:0!important;transition:none!important}
-html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name) > *,
-html body #view-home.home-loading .home-category-image > *{visibility:hidden}
-html body #view-home.home-loading :is(.home-hero-carousel,.home-category-image),
-html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name)::before{
-  background-color:var(--theme-surface-raised)!important;
-  background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--theme-heading) 12%,transparent) 50%,transparent 70%)!important;
-  background-size:220% 100%!important;animation:homeSkShimmer 1.3s linear infinite;box-shadow:none!important;border-color:transparent!important}
-html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head)::before{content:"";position:absolute;left:0;top:50%;width:min(150px,50%);height:14px;margin-top:-7px;border-radius:7px}
-html body #view-home.home-loading .home-category-name::before{content:"";position:absolute;left:50%;top:50%;width:70%;max-width:84px;height:10px;margin:-5px 0 0 -35%;border-radius:5px}
-html body #view-home.home-loading .home-category-cell{pointer-events:none}
-html body #view-home:not(.home-loading) :is(.home-hero-carousel,.home-jobs-head,.home-hl-head,.home-categories-card){animation:homeSkIn .35s ease both}
-@keyframes homeSkIn{from{opacity:.4}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){html body #view-home.home-loading *,html body #view-home.home-loading *::before{animation:none!important}html body #view-home:not(.home-loading) *{animation:none}}
-/* (stronger than the carousel's own !important rules) */
-html body #view-home.home-loading #homeTopCarousel.home-hero-carousel .home-hero-slide.home-hero-slide,
-html body #view-home.home-loading #homeTopCarousel.home-hero-carousel > *{opacity:0!important;visibility:hidden!important}
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name,.home-category-image){position:relative}
 html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head) > *,
-html body #view-home.home-loading .home-categories-grid .home-category-name{visibility:hidden!important}
-html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name)::before{visibility:visible}
+html body #view-home.home-loading .home-categories-grid .home-category-name{visibility:hidden}
+html body #view-home.home-loading #homeTopCarousel::after,
+html body #view-home.home-loading .home-categories-grid .home-category-image::after,
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name)::before{
+  content:"";position:absolute;visibility:visible;
+  background-color:var(--theme-surface-raised);
+  background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--theme-heading) 12%,transparent) 50%,transparent 70%);
+  background-size:220% 100%;animation:homeSkShimmer 1.3s linear infinite}
+html body #view-home.home-loading #homeTopCarousel::after{inset:0;z-index:30;border-radius:inherit}
+html body #view-home.home-loading .home-categories-grid .home-category-image::after{inset:-1px;z-index:2;border-radius:inherit}
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head)::before{left:0;top:50%;width:min(150px,50%);height:14px;margin-top:-7px;border-radius:7px}
+html body #view-home.home-loading .home-category-name::before{left:50%;top:50%;width:70%;max-width:84px;height:10px;margin:-5px 0 0 -35%;border-radius:5px}
+html body #view-home.home-loading .home-category-cell{pointer-events:none}
+html body #view-home:not(.home-loading) :is(.home-jobs-head,.home-hl-head,.home-categories-card){animation:homeSkIn .35s ease both}
+@keyframes homeSkIn{from{opacity:.4}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  html body #view-home img.img-wait,html body #view-home img.img-ready,html body #skeletonGrid .sk-card .skeleton,
+  html body #view-home.home-loading #homeTopCarousel::after,html body #view-home.home-loading .home-categories-grid .home-category-image::after,
+  html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name)::before,
+  html body #view-home:not(.home-loading) :is(.home-jobs-head,.home-hl-head,.home-categories-card){animation:none}
+}

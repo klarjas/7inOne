@@ -61,6 +61,11 @@
   `theme.css`, `category-page.css`, `mobile-responsive.css`).
 - `style.css` has many legacy rules. Add new rules as a block at the **end** of `style.css`
   with enough specificity (e.g. `html body #view-product …`) instead of editing old rules.
+- **Never use `!important`** — not in new CSS, not in changed CSS, not in inline styles, for any
+  change from now on. When an old rule wins, fix or narrow that old rule at its source (e.g. make
+  it apply only in the state where it is needed), use a more specific selector, or use a property
+  the old rule does not touch. Do not "win" with `!important`. (Old `!important` rules already in
+  the code may be narrowed or removed when you touch them.)
 - Backend: `backend/server.js` (Express + Supabase).
 
 ## Translation (always)

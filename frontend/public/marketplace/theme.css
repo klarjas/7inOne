@@ -520,7 +520,7 @@ html[data-theme] #view-home #skeletonGrid {
   box-shadow: none;
 }
 html[data-theme] #view-home #skeletonGrid .skeleton {
-  background: var(--theme-surface-raised);
+  background-color: var(--theme-surface-raised);
 }
 html[data-theme] #view-home #skeletonGrid .skeleton::after {
   background: linear-gradient(
