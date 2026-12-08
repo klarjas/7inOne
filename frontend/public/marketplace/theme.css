@@ -25,7 +25,7 @@ html[data-theme="dark"] {
   --theme-success: #4ADE80;
   --theme-warning: #FBBF24;
   --theme-danger: #FB7185;
-  --theme-on-photo-danger: #FF453A; /* text drawn on product photos: same in both themes */
+  --theme-on-photo-discount: #FF453A; /* discount % on product photos (price is green here) */
   --theme-on-accent: #FFFFFF;
   --product-detail-accent-text: #8FD0F5;
 }
@@ -52,7 +52,7 @@ html[data-theme="colorful"] {
   --theme-success: #15803D;
   --theme-warning: #92400E;
   --theme-danger: #B42345;
-  --theme-on-photo-danger: #FF453A; /* text drawn on product photos: same in both themes */
+  --theme-on-photo-discount: #FF9500; /* discount % on product photos: orange, so it does not clash with the red price */
   --theme-product-title: #2563EB;
   --theme-product-price: #DC2626;
   --theme-on-accent: #FFFFFF;
