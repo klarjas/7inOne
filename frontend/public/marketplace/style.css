@@ -15228,7 +15228,7 @@ html body .seller-chat-topic svg{flex:none}
 html body .inv-dlg.is-drawer{align-items:stretch;justify-content:flex-end;padding:0}
 html body .inv-dlg.is-drawer .ad-dlg-box{display:block;width:min(560px,100%);height:100dvh;max-height:100dvh;margin:0;padding:22px 24px;border-radius:16px 0 0 16px;transform:translateX(28px);opacity:0;transition:transform .18s ease,opacity .18s ease}
 html body .inv-dlg.is-drawer.is-open .ad-dlg-box{transform:translateX(0);opacity:1}
-html body #view-stock .ux-busy > *,html body .inv-dlg .ux-busy > *{opacity:0}
+html body #view-stock .ux-busy > *,html body:has(#view-stock.active) .inv-dlg .ux-busy > *{opacity:0}
 @media (max-width:760px){
   html body .inv-dlg.is-drawer{align-items:stretch;justify-content:flex-end;padding:0}
   html body .inv-dlg.is-drawer .ad-dlg-box{width:100%;height:100dvh;max-height:100dvh;padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:0}
