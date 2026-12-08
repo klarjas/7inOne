@@ -12997,6 +12997,15 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
     videoScreen.addEventListener('pointerup', stopVideoDrag);
     videoScreen.addEventListener('pointercancel', stopVideoDrag);
   }
+  // Start every opening centered; dragging only changes this instance's position.
+  popup.style.position = 'fixed';
+  popup.style.top = '50%';
+  popup.style.left = '50%';
+  popup.style.right = 'auto';
+  popup.style.bottom = 'auto';
+  popup.style.transform = 'translate(-50%, -50%)';
+  popup.style.margin = '0';
+
   // Non-modal floating player: keep the marketplace interactive behind it.
   if (!popup.open) popup.show();
 
@@ -13083,8 +13092,15 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
       } else if (action === 'settings') {
         settings.hidden = !settings.hidden;
       } else if (action === 'fullscreen') {
-        if (document.fullscreenElement) document.exitFullscreen?.();
-        else playerShell.requestFullscreen?.();
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+        } else {
+          const request = playerShell.requestFullscreen || playerShell.webkitRequestFullscreen;
+          if (request) {
+            const result = request.call(playerShell, { navigationUI: 'hide' });
+            result?.catch?.(() => {});
+          }
+        }
       }
     } catch {}
   });
@@ -13127,7 +13143,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
       width: '100%',
       height: '100%',
       videoId,
-      playerVars: { autoplay: 1, cc_load_policy: 0, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1, rel: 0, enablejsapi: 1, origin: window.location.origin },
+      playerVars: { autoplay: 1, cc_load_policy: 0, controls: 0, disablekb: 1, fs: 1, modestbranding: 1, playsinline: 1, rel: 0, enablejsapi: 1, origin: window.location.origin },
       events: {
         onReady: event => {
           if (session !== listingVideoSession) {
