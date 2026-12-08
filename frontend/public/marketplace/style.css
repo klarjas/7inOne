@@ -15356,7 +15356,7 @@ html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-yo
 }
 
 
-/* Video popup refinement: compact 500px default and remove the stray focused frame edge. */
+/* Video popup refinement: compact 500px default, no top gap, and edge-to-edge video. */
 html body #homeShortsPopup {
   width: min(500px, calc(100vw - 32px));
   height: auto;
@@ -15364,6 +15364,8 @@ html body #homeShortsPopup {
   min-height: 0;
   max-width: 500px;
   max-height: calc(100dvh - 32px);
+  padding-top: 0;
+  margin-top: 0;
   resize: none;
 }
 html body #homeShortsPopup .home-shorts-popup-layout {
@@ -15373,12 +15375,17 @@ html body #homeShortsPopup .home-shorts-popup-layout {
   height: auto;
   min-height: 0;
   padding: 0;
+  padding-top: 0;
+  margin-top: 0;
   overflow: hidden;
 }
 html body #homeShortsPopup .home-shorts-popup-stage {
   display: block;
   width: 100%;
   height: auto;
+  min-height: 0;
+  padding-top: 0;
+  margin-top: 0;
   aspect-ratio: 16 / 9;
   outline: 0;
   border: 0;
@@ -15388,6 +15395,9 @@ html body #homeShortsPopup .custom-youtube-player {
   display: block;
   width: 100%;
   height: auto;
+  min-height: 0;
+  padding-top: 0;
+  margin-top: 0;
   aspect-ratio: 16 / 9;
   outline: 0;
   border: 0;
@@ -15399,6 +15409,14 @@ html body #homeShortsPopup .custom-youtube-screen > iframe {
   outline: 0;
   border: 0;
   box-shadow: none;
+}
+html body #homeShortsPopup .home-shorts-popup-stage iframe,
+html body #homeShortsPopup .home-shorts-popup-stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 @media (max-width: 560px) {
   html body #homeShortsPopup {
