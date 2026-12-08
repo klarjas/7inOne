@@ -16165,7 +16165,9 @@ async function submitInventoryForm(form) {
   }
   const body = new FormData();
   ['name', 'barcode', 'sku', 'category', 'supplier', 'cost_price', 'sell_price', 'low_stock_at', 'note'].forEach(k => { if (form.elements[k]) body.append(k, form.elements[k].value.trim()); });
-  const file = form.elements.image.files?.[0]; if (file) body.append('image', file);
+  const selectedFile = form.elements.image.files?.[0];
+  const file = selectedFile ? await compressInventoryImage(selectedFile) : null;
+  if (file) body.append('image', file, file.name);
   const id = form.dataset.invForm;
   if (!id) body.append('stock', JSON.stringify([...form.querySelectorAll('[data-inv-start]')].map(i => ({ location_id: i.dataset.invStart, qty: Math.max(0, Math.round(Number(i.value) || 0)) }))));
   form.dataset.saving = '1';
