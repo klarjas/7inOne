@@ -162,6 +162,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំពុងបង្កើត...": { 'zh-CN': "正在创建…", en: "Creating…" },
   "កំពុងកែស្តុក...": { 'zh-CN': "正在更新库存…", en: "Updating stock…" },
   "កំពុងលុប...": { 'zh-CN': "正在删除…", en: "Deleting…" },
+  "ទីតាំង": { 'zh-CN': "地点", en: "Location" },
+  "ចំនួន": { 'zh-CN': "数量", en: "Quantity" },
   "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
   "ចលនា": { 'zh-CN': "变动", en: "Moves" },
   "ស្កេន": { 'zh-CN': "扫描", en: "Scan" },
@@ -15864,7 +15866,7 @@ function invDialog(id, html, { drawer = false } = {}) {
   let dlg = $(id);
   if (!dlg) { dlg = document.createElement('div'); dlg.id = id; dlg.className = 'ad-dlg inv-dlg'; dlg.hidden = true; document.body.appendChild(dlg); }
   dlg.classList.toggle('is-drawer', drawer);
-  const stockDrawer = drawer && inv.rootId === 'invRootStock';
+  const stockDrawer = drawer && inv.rootId === 'invRootStock' && id === 'invItemDialog';
   const mount = stockDrawer ? document.querySelector('#view-stock .stk') : document.body;
   if (mount && dlg.parentElement !== mount) mount.appendChild(dlg);
   dlg.innerHTML = `<div class="ad-dlg-dim" data-inv-close></div><div class="ad-dlg-box" role="dialog" aria-modal="${stockDrawer ? 'false' : 'true'}">${html}</div>`;
@@ -15934,13 +15936,13 @@ async function invStockDrawerSetBusy(dlg, button, label) {
   if (!dlg || dlg.dataset.busy === '1') return false;
   dlg.dataset.busy = '1';
   dlg.querySelectorAll('[data-inv-move], [data-inv-level-step], [data-inv-delete-confirm]').forEach(control => { control.disabled = true; });
-  if (button) { button.disabled = true; button.innerHTML = invStockSpinner() + '<span>' + esc(marketplaceUiText(label)) + '</span>'; }
+  if (button) { button.dataset.invBusyHtml = button.innerHTML; button.disabled = true; button.innerHTML = invStockSpinner() + '<span>' + esc(marketplaceUiText(label)) + '</span>'; }
   return true;
 }
 function invStockDrawerClearBusy(dlg) {
   if (!dlg) return;
   delete dlg.dataset.busy;
-  dlg.querySelectorAll('[data-inv-move], [data-inv-level-step], [data-inv-delete-confirm]').forEach(control => { control.disabled = false; });
+  dlg.querySelectorAll('[data-inv-move], [data-inv-level-step], [data-inv-delete-confirm]').forEach(control => { control.disabled = false; if (control.dataset.invBusyHtml) { control.innerHTML = control.dataset.invBusyHtml; delete control.dataset.invBusyHtml; } });
 }
 async function invMoveStockDrawer(dlg, kind) {
   if (!dlg || dlg.dataset.busy === '1') return;
