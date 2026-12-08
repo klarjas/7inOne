@@ -168,6 +168,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ឯកតា": { 'zh-CN': "件", en: "units" },
   "ប្តូរឈ្មោះ": { 'zh-CN': "重命名", en: "Rename" },
   "ឈ្មោះទីតាំង": { 'zh-CN': "地点名称", en: "Location name" },
+  "Could not save the location.": { km: "មិនអាចរក្សាទុកទីតាំងបានទេ។", 'zh-CN': "无法保存地点。", en: "Could not save the location." },
   "បានប្តូរឈ្មោះទីតាំង។": { 'zh-CN': "地点已重命名。", en: "Location renamed." },
   "ទំនិញនេះត្រូវបានលុបហើយ។": { 'zh-CN': "此商品已被删除。", en: "This item was deleted." },
   // «ស្តុក» team (inventory part 2) + inventory server messages
@@ -15824,16 +15825,8 @@ document.addEventListener('click', async event => {
   const add = t.closest('[data-stk-loc-add]');
   if (rename || add) {
     const loc = rename ? inv.locations.find(l => l.id === rename.dataset.stkLocRename) : null;
-    const name = window.prompt(marketplaceUiText(loc ? 'ឈ្មោះទីតាំង' : 'ឈ្មោះទីតាំងថ្មី ឧ. ឃ្លាំង ទួលគោក'), loc?.name || '');
-    if (!name || !name.trim() || name.trim() === loc?.name) return;
-    try {
-      const { data } = loc
-        ? await invApi('/api/inventory/locations/' + encodeURIComponent(loc.id), { method: 'PATCH', body: JSON.stringify({ name: name.trim() }) })
-        : await invApi('/api/inventory/locations', { method: 'POST', body: JSON.stringify({ name: name.trim() }) });
-      if (loc) Object.assign(loc, data); else inv.locations.push(data);
-      toast(loc ? 'បានប្តូរឈ្មោះទីតាំង។' : 'បានបន្ថែមទីតាំង។');
-      setTimeout(() => { renderStockLocations($('invRootStock')); uxFlash(`[data-stk-loc-row="${data.id}"]`); }, 450);
-    } catch (error) { toast(error.message || 'មិនអាចបន្ថែមទីតាំងបានទេ។', 'error'); }
+    openInventoryLocationForm(loc);
+    return;
   }
 });
 
@@ -15905,9 +15898,10 @@ async function saveInventoryEdits() {
 }
 
 // Item sheet: details, stock per location, stock in/out, history.
-function invDialog(id, html) {
+function invDialog(id, html, { drawer = false } = {}) {
   let dlg = $(id);
   if (!dlg) { dlg = document.createElement('div'); dlg.id = id; dlg.className = 'ad-dlg inv-dlg'; dlg.hidden = true; document.body.appendChild(dlg); }
+  dlg.classList.toggle('is-drawer', drawer);
   dlg.innerHTML = `<div class="ad-dlg-dim" data-inv-close></div><div class="ad-dlg-box" role="dialog" aria-modal="true">${html}</div>`;
   if (dlg.hidden) {
     dlg.hidden = false; requestAnimationFrame(() => dlg.classList.add('is-open'));
@@ -15991,8 +15985,45 @@ function openInventoryForm(item = null, preset = {}) {
       <label class="inv-f"><span>កំណត់សម្គាល់</span><textarea name="note" maxlength="1000" rows="2">${esc(v.note || '')}</textarea></label>
       <p class="inv-form-err" data-inv-form-err></p>
       <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="submit" class="inv-main">${item ? 'រក្សាទុក' : 'បន្ថែម'}</button></div>
-    </form>`);
+    </form>`, { drawer: Boolean(item) && inv.rootId === 'invRootStock' });
   setTimeout(() => $('invFormDialog')?.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
+}
+function openInventoryLocationForm(loc = null, { selectAfter = false } = {}) {
+  const title = loc ? 'ប្តូរឈ្មោះ' : 'បន្ថែមទីតាំង';
+  invDialog('invLocationDialog', `
+    <form class="inv-form" data-inv-location-form="${esc(loc?.id || '')}" data-inv-location-select="${selectAfter ? '1' : '0'}" novalidate>
+      <div class="ad-dlg-head"><h3>${title}</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
+      <label class="inv-f"><span>ឈ្មោះទីតាំង</span><input name="name" maxlength="60" value="${esc(loc?.name || '')}" placeholder="ឈ្មោះទីតាំងថ្មី ឧ. ឃ្លាំង ទួលគោក" required></label>
+      <p class="inv-form-err" data-inv-location-err></p>
+      <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="submit" class="inv-main">${loc ? 'រក្សាទុក' : 'បន្ថែម'}</button></div>
+    </form>`, { drawer: inv.rootId === 'invRootStock' });
+  setTimeout(() => $('invLocationDialog')?.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
+}
+async function submitInventoryLocationForm(form) {
+  if (form.dataset.saving === '1') return;
+  const input = form.elements.name;
+  const name = String(input?.value || '').trim();
+  const err = form.querySelector('[data-inv-location-err]');
+  err.textContent = '';
+  if (!name) { err.textContent = marketplaceUiText('Enter a location name.'); input?.focus(); return; }
+  const id = form.dataset.invLocationForm;
+  const selectAfter = form.dataset.invLocationSelect === '1';
+  form.dataset.saving = '1';
+  try {
+    const { data } = await invApi('/api/inventory/locations' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PATCH' : 'POST', body: JSON.stringify({ name }) });
+    const existing = inv.locations.find(location => location.id === data.id);
+    if (existing) Object.assign(existing, data); else inv.locations.push(data);
+    if (selectAfter) inv.loc = data.id;
+    toast(id ? 'បានប្តូរឈ្មោះទីតាំង។' : 'បានបន្ថែមទីតាំង។');
+    setTimeout(() => {
+      invCloseDialog('invLocationDialog');
+      if (inv.section === 'locations') { renderStockLocations($('invRootStock')); uxFlash(`[data-stk-loc-row="${data.id}"]`); }
+      else void invRerender();
+    }, 450);
+  } catch (error) {
+    delete form.dataset.saving;
+    err.textContent = error.message || marketplaceUiText('Could not save the location.');
+  }
 }
 async function submitInventoryForm(form) {
   const err = form.querySelector('[data-inv-form-err]'); err.textContent = '';
@@ -16094,7 +16125,7 @@ function invHandleCode(code) {
 // Events (one delegated listener for the panel and its dialogs).
 document.addEventListener('click', async event => {
   const t = event.target;
-  if (!t.closest?.('.inv-root, #invItemDialog, #invFormDialog')) return;
+  if (!t.closest?.('.inv-root, #invItemDialog, #invFormDialog, #invLocationDialog')) return;
   if (t.closest('[data-inv-team]')) { void openTeamDialog(); return; }
   if (t.closest('[data-inv-close]')) { invCloseDialog(t.closest('.inv-dlg').id); return; }
   if (t.closest('[data-inv-add]')) { openInventoryForm(); return; }
@@ -16162,11 +16193,9 @@ document.addEventListener('change', async event => {
   }
   if (t.matches?.('[data-inv-loc]')) {
     if (t.value === '__new') {
-      const name = window.prompt(marketplaceUiText('ឈ្មោះទីតាំងថ្មី ឧ. ឃ្លាំង ទួលគោក'));
-      if (!name || !name.trim()) { t.value = inv.loc; return; }
-      try { const { data } = await invApi('/api/inventory/locations', { method: 'POST', body: JSON.stringify({ name: name.trim() }) }); inv.locations.push(data); inv.loc = data.id; toast('បានបន្ថែមទីតាំង។'); }
-      catch (error) { toast(error.message || 'មិនអាចបន្ថែមទីតាំងបានទេ។', 'error'); }
-      void invRerender(); return;
+      t.value = inv.loc;
+      openInventoryLocationForm(null, { selectAfter: true });
+      return;
     }
     if (Object.keys(inv.edits).length && !window.confirm(marketplaceUiText('បោះបង់ការកែដែលមិនទាន់រក្សាទុក?'))) { t.value = inv.loc; return; }
     inv.loc = t.value; inv.edits = {}; renderInventoryList(); uxIn(invRootEl()?.querySelector('[data-inv-list]')); invSyncLowBadge(); return;
@@ -16178,6 +16207,8 @@ document.addEventListener('change', async event => {
   }
 });
 document.addEventListener('submit', event => {
+  const locationForm = event.target.closest?.('[data-inv-location-form]');
+  if (locationForm) { event.preventDefault(); void submitInventoryLocationForm(locationForm); return; }
   const form = event.target.closest?.('[data-inv-form]'); if (!form) return;
   event.preventDefault(); void submitInventoryForm(form);
 });
