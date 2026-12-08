@@ -260,9 +260,11 @@ export function registerModerationRoutes(app, { supabase, authenticate, requireA
   app.post('/api/admin/moderation/unblock', authenticate, requireAdmin, async (req, res) => {
     const userId = clean(req.body?.user_id, 80);
     if (!userId) return fail(res, 400, 'Invalid account');
-    const { data: vendor } = await supabase.from('vendors').select('id,document_file_id,status').eq('user_id', userId).maybeSingle();
-    if (vendor?.status === 'blocked') await supabase.from('vendors').update({ status: vendor.document_file_id ? 'approved' : 'pending', reviewed_at: nowIso(), review_note: null }).eq('id', vendor.id);
-    if (vendor?.document_file_id) await supabase.from('profiles').update({ role: 'vendor' }).eq('id', userId).neq('role', 'admin');
+    const { data: vendor } = await supabase.from('vendors').select('id,document_file_id,verification_telegram_files,status').eq('user_id', userId).maybeSingle();
+    const docs = vendor?.verification_telegram_files || {};
+    const verified = Boolean(vendor?.document_file_id) || ['owner_with_id', 'id_card', 'shop_front'].every(kind => docs[kind]?.file_id);
+    if (vendor?.status === 'blocked') await supabase.from('vendors').update({ status: verified ? 'approved' : 'pending', reviewed_at: nowIso(), review_note: null }).eq('id', vendor.id);
+    if (verified) await supabase.from('profiles').update({ role: 'vendor' }).eq('id', userId).neq('role', 'admin');
     await supabase.from('profiles').update({ posting_blocked_at: null }).eq('id', userId);
     res.json({ data: { unblocked: true } });
   });
