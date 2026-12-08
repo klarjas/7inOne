@@ -14989,3 +14989,32 @@ html body .inv-team-dlg .inv-tm-detail .ad-dlg-foot{position:sticky;bottom:-20px
   html body .inv-team-dlg .inv-tm-detail .ad-dlg-foot{margin:16px -22px calc(-18px - env(safe-area-inset-bottom));padding:12px 22px calc(12px + env(safe-area-inset-bottom))}
 }
 html body .inv-dlg .inv-sw input[type="checkbox"]:disabled{visibility:hidden}
+
+/* ===== Shop dashboard: skeleton until its data arrives; no empty badge dots ===== */
+html body #view-seller .sd-app:not(.is-ready) .sd-panel{display:none}
+html body #view-seller .sd-app.is-ready .sd-loading{display:none}
+html body #view-seller .sd-n.is-alert:empty,html body #view-seller .sd-sec [data-sd-count]:empty{display:none}
+html body #view-seller .sd-loading{display:flex;flex-direction:column;gap:14px;padding:22px 28px 28px}
+html body #view-seller .sd-loading .skeleton,html body #view-seller .sd-sk-shop .skeleton{display:block;border-radius:12px}
+html body #view-seller .sd-loading{max-width:916px}
+html body #view-seller .sd-sk-cover{height:200px;border-radius:16px}
+html body #view-seller .sd-sk-id{display:flex;align-items:flex-end;gap:16px;margin:-52px 0 4px 20px}
+html body #view-seller .sd-sk-id > span{display:flex;flex:1;flex-direction:column;gap:8px;padding-bottom:6px}
+html body #view-seller .sd-loading .sd-sk-logo{flex:none;width:92px;height:92px;border-radius:20px;outline:4px solid var(--theme-bg)}
+html body #view-seller .sd-sk-rows{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+html body #view-seller .sd-sk-rows .skeleton{height:44px}
+html body #view-seller .sd-sk-line{height:14px;border-radius:7px}
+html body #view-seller .sd-sk-line.is-w30{width:30%}
+html body #view-seller .sd-sk-line.is-w40{width:40%}
+html body #view-seller .sd-sk-line.is-w70{width:70%}
+html body #view-seller .sd-sk-shop{display:flex;flex:1;align-items:center;gap:10px;min-width:0}
+html body #view-seller .sd-sk-shop > span{display:flex;flex:1;flex-direction:column;gap:7px;min-width:0}
+html body #view-seller .sd-sk-shop .sd-sk-av{flex:none;width:42px;height:42px;border-radius:12px}
+@media (max-width:760px){
+  html body #view-seller .sd-loading{min-height:calc(100dvh - 260px);padding:16px}
+  html body #view-seller .sd-sk-cover{height:150px}
+  html body #view-seller .sd-sk-id{margin:-40px 0 4px 14px}
+  html body #view-seller .sd-loading .sd-sk-logo{width:76px;height:76px;border-radius:18px}
+  html body #view-seller .sd-sk-shop .sd-sk-av{width:52px;height:52px;border-radius:14px}
+}
+@media (prefers-reduced-motion:reduce){html body #view-seller .sd-loading .skeleton::after,html body #view-seller .sd-sk-shop .skeleton::after{animation:none}}
