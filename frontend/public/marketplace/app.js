@@ -2675,6 +2675,7 @@ function markImageDone(event) {
 document.addEventListener('animationend', event => {
   if (event.animationName === 'imgFadeIn') event.target.classList?.add('img-shown');
   if (event.animationName === 'homeSkIn') $('view-home')?.classList.add('home-revealed');
+  if (event.target.classList?.contains('cd') || event.target.classList?.contains('product-card')) event.target.classList.add('cd-shown');  // product cards: enter once (cardIn / productCardEnter), not on every return
 }, true);
 document.addEventListener('load', markImageDone, true);
 document.addEventListener('error', markImageDone, true);  // a broken photo must not shimmer forever
@@ -14106,6 +14107,8 @@ function bindEvents() {
     if (routeName === 'category' && routeId === 'jobs') {
       let jobCat='all'; try { jobCat=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       if (activeView === 'category' && state.jobsPage && state.jobsPage.category === (LISTING_TAXONOMY.jobs?.[jobCat] ? jobCat : 'all')) return;
+      // Back from a job to the same jobs list: show it as it was (no reload, no re-render, same scroll).
+      if (activeView === 'product' && state.jobsPage && state.jobsPage.category === (LISTING_TAXONOMY.jobs?.[jobCat] ? jobCat : 'all')) { void showView('category', { fromHistory: true, preserveScroll: true }); return; }
       openJobsPage(jobCat, { fromHistory: true, preserveScroll: true });
       return;
     }
@@ -14117,6 +14120,9 @@ function bindEvents() {
       if(window.location.hash.replace(/^#/,'')!==canonical) history.replaceState(null,'','#'+canonical);
       const currentCategorySelection=state.activeSubcategory;
       if(activeView==='category' && state.activeCategory===routeId && (currentCategorySelection||'all')===resolved.value) return;
+      // Back from a product to the same category: show the page as it was (filters, loaded cards, scroll) —
+      // reopening it reset the list and re-rendered every card, which blinked.
+      if(activeView==='product' && !state.jobsPage && state.activeCategory===routeId && (currentCategorySelection||'all')===resolved.value && state.lastProductGridHtml){ void showView('category',{fromHistory:true,preserveScroll:true}); return; }
       openCategoryPage(routeId, resolved.value, {fromHistory:true,preserveScroll:true});
       return;
     }

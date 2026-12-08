@@ -15195,3 +15195,8 @@ html[data-theme="colorful"] body .product-price-stock-row .pr-off{color:var(--th
 
 /* Back to a page: it is just there again (no fade-in replay, which looked like a blink). */
 html body .view.active.is-restored{animation:none}
+
+/* Product cards slide in once. Without this, every card replays its (staggered) entrance each time the
+   page is shown again — e.g. Back from a product to the category page, which looked like blinking. */
+html body :is(#productGrid,#view-home,#view-category,#view-store,#view-product) .cd.cd-shown.cd-shown.cd-shown,
+html body .cd.cd-shown,html body .product-card.cd-shown{animation:none}

@@ -56,6 +56,8 @@
   `.is-restored` (no fade-in). Do not scroll to the top or replay animations on history navigation.
 - A CSS entrance animation plays again every time a hidden view is shown again (`display:none` → visible).
   Play fade-ins once only (e.g. `img-shown`, `home-revealed`) or not at all when coming back.
+- Back to a page that is still in memory (e.g. product → Back → same category): just `showView()` it
+  again — do not reopen it (no filter reset, no reload, no re-render).
 - Do not rebuild a list with `innerHTML` when its data did not change; keep the already-loaded `<img>` nodes
   (see `homeSetHtml`) so photos never reload or blink.
 - Background saves (view counts, «បានមើល», presence, autosave) pass `{ silent: true }`; taps that only open
