@@ -2478,7 +2478,10 @@ function markImageWaiting(img) {
 }
 function markImageDone(event) {
   const img = event.target;
-  if (!(img instanceof HTMLImageElement) || !img.classList.contains('img-wait')) return;
+  if (!(img instanceof HTMLImageElement)) return;
+  const frame = img.parentElement?.classList.contains('home-category-image') ? img.parentElement : null;
+  if (event.type === 'error' && frame) { frame.classList.add('is-broken'); img.remove(); return; }
+  if (!img.classList.contains('img-wait')) return;
   img.classList.remove('img-wait'); img.classList.add('img-ready');
 }
 document.addEventListener('load', markImageDone, true);
@@ -2633,7 +2636,11 @@ function uxDone(el, ok = true) {
   if (!el.isConnected) return;
   el.classList.remove('ux-ok', 'ux-fail'); void el.offsetWidth;
   el.classList.add(ok ? 'ux-ok' : 'ux-fail');
-  setTimeout(() => { el.classList.remove('ux-ok', 'ux-fail'); if (el.dataset.uxPos) { el.style.position = ''; delete el.dataset.uxPos; } }, ok ? 900 : 600);
+  // Style A: the button's own text makes way for the drawn ✓ (inline colour, restored afterwards).
+  const hideLabel = ok && el.tagName === 'BUTTON';
+  const prevColor = el.style.color;
+  if (hideLabel) el.style.color = 'transparent';
+  setTimeout(() => { el.classList.remove('ux-ok', 'ux-fail'); if (hideLabel) el.style.color = prevColor; if (el.dataset.uxPos) { el.style.position = ''; delete el.dataset.uxPos; } }, ok ? 900 : 600);
 }
 // Soft highlight on a row/card that just changed.
 function uxFlash(target) {
@@ -8784,7 +8791,8 @@ function renderHomeTaxonomyTiles() {
   // Same order as the category page; "ការងារ" (jobs) sits after phones and opens the job listings.
   // Admin can set a picture per category (small glass buttons on each tile).
   const images = state.siteBranding?.categoryImages || {};
-  const visual = (key, icon) => images[key] ? '<img src="' + esc(images[key]) + '" alt="" loading="lazy">' : icon;
+  // The icon stays in the markup as a fallback if the photo cannot load.
+  const visual = (key, icon) => images[key] ? '<img src="' + esc(images[key]) + '" alt="" loading="lazy"><span class="home-category-fallback">' + icon + '</span>' : icon;
   const adminTools = key => '<span class="home-category-admin"><button type="button" data-category-image-edit="' + key + '" aria-label="ប្តូររូប" title="ប្តូររូប">' + ic('camera', 13) + '</button>' + (images[key] ? '<button type="button" data-category-image-remove="' + key + '" aria-label="ដករូបចេញ" title="ដករូបចេញ">' + ic('x', 13) + '</button>' : '') + '</span>';
   const cell = (key, attrs, icon, label) => '<div class="home-category-wrap' + (images[key] ? ' has-image' : '') + '"><button type="button" class="home-category-cell" ' + attrs + '><span class="home-category-image">' + visual(key, icon) + '</span><span class="home-category-name">' + esc(label) + '</span></button>' + adminTools(key) + '</div>';
   const jobsCell = cell('jobs', 'data-home-jobs', ic('briefcase', 24), 'ការងារ');
