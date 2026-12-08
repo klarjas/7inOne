@@ -12658,11 +12658,16 @@ html body .modern-select-trigger.is-placeholder .modern-select-value{color:var(-
 html body .modern-select-trigger.is-invalid{border-color:var(--theme-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-danger) 14%,transparent)}
 html body .modern-select-option.is-placeholder{color:var(--theme-muted);font-weight:400}
 
-/* Similar products: show all 6 items in one row on large screens. */
-@media (min-width:1100px){
+/* Similar products: 6 on wide desktops, 5 on 14-inch laptop widths. */
+@media (min-width:1440px){
   html body #view-product .product-related-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 }
-@media (min-width:761px) and (max-width:1099px){html body #view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px) and (max-width:1439px){
+  html body #view-product .product-related-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+}
+@media (min-width:761px) and (max-width:1099px){
+  html body #view-product .product-related-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 
 /* Account › shop: one look for the shop everywhere (logo or first letter, same buttons, plain status text). */
 html body #view-profile .acc-avatar.is-shop-logo{display:grid;place-items:center;overflow:hidden;border-radius:18px;background:var(--theme-accent-soft)}
