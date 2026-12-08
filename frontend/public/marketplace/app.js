@@ -13015,7 +13015,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
   const settings = playerShell.querySelector('.custom-youtube-settings');
   const loading = playerShell.querySelector('.custom-youtube-loading');
   const showNativeYouTubeFallback = () => {
-    if (session !== listingVideoSession || !frameHost.isConnected) return;
+    if (session !== listingVideoSession || !videoScreen.isConnected) return;
     stopListingVideoProgress();
     if (listingVideoPlayer) {
       try { listingVideoPlayer.destroy(); } catch {}
@@ -13027,7 +13027,11 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    frameHost.replaceChildren(iframe);
+    iframe.dataset.nativeFallback = 'true';
+    const mount = frameHost.isConnected ? frameHost : document.createElement('div');
+    mount.className = 'custom-youtube-frame';
+    mount.replaceChildren(iframe);
+    if (!mount.isConnected) videoScreen.insertBefore(mount, videoScreen.querySelector('.custom-youtube-center-play'));
     playerShell.querySelector('.custom-youtube-controls').hidden = true;
     playerShell.querySelector('.custom-youtube-center-play').hidden = true;
     loading.hidden = true;
