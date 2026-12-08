@@ -3409,7 +3409,7 @@ app.get('/api/me', authenticate, async (req, res) => {
     vendorFor(req.user.id)
   ]);
   const normalized = profile ? { ...withoutStorageFields(profile), avatar_url: normalizeMediaUrl(profile.avatar_url) || mediaProxyUrl(profile.avatar_file_id) || publicMediaUrl(profile.avatar_path), cover_url: normalizeMediaUrl(profile.cover_url) || mediaProxyUrl(profile.cover_file_id) || publicMediaUrl(profile.cover_path) } : null;
-  const safeVendor = vendor ? publicVendor(vendor) : null;
+  const safeVendor = vendor ? { ...publicVendor(vendor), verification_docs: verificationDocsStatus(vendor) } : null;
   res.json({ data: { user: { id: req.user.id, email: req.user.email, phone: req.user.phone || null }, profile: normalized, vendor: safeVendor, isAdmin: profile?.role === 'admin' } });
 });
 app.patch('/api/me', authenticate, async (req, res) => {
@@ -3489,35 +3489,70 @@ app.post('/api/me/media', authenticate, upload.single('file'), async (req, res) 
   }
 });
 
-app.post('/api/vendors/register', authenticate, upload.single('document'), async (req, res) => {
-  let uploaded = null;
+// Seller verification needs three documents (photos; the ID card may also be a PDF):
+//   owner_with_id – the owner at the shop holding their ID card
+//   id_card       – the ID card itself
+//   shop_front    – the front of the shop
+const VERIFICATION_DOC_KINDS = Object.freeze(['owner_with_id', 'id_card', 'shop_front']);
+const VERIFICATION_DOC_ALLOW_PDF = Object.freeze({ owner_with_id: false, id_card: true, shop_front: false });
+function verificationDocs(vendor) {
+  const docs = vendor?.verification_telegram_files;
+  return docs && typeof docs === 'object' && !Array.isArray(docs) ? docs : {};
+}
+// Ready for review: all three new documents, or the single document of an older application.
+function verificationReady(vendor) {
+  const docs = verificationDocs(vendor);
+  return VERIFICATION_DOC_KINDS.every(kind => docs[kind]?.file_id) || Boolean(vendor?.document_file_id);
+}
+function verificationDocsStatus(vendor) {
+  const docs = verificationDocs(vendor);
+  return Object.fromEntries(VERIFICATION_DOC_KINDS.map(kind => [kind, Boolean(docs[kind]?.file_id)]));
+}
+
+app.post('/api/vendors/register', authenticate, upload.fields(VERIFICATION_DOC_KINDS.map(name => ({ name, maxCount: 1 }))), async (req, res) => {
+  const uploaded = [];
   try {
     const store_name = clean(req.body.store_name, 80), description = clean(req.body.description, 1000);
-    const contact_phone = clean(req.body.contact_phone, 60), address = clean(req.body.address, 300), file = req.file;
+    const contact_phone = clean(req.body.contact_phone, 60), address = clean(req.body.address, 300);
     if (store_name.length < 2 || contact_phone.length < 6 || address.length < 5) return fail(res, 400, 'Complete store name, contact and address.');
-    const invalidDocument = file ? documentUploadError(file) : null;
-    if (invalidDocument) return fail(res, 400, invalidDocument);
+    const files = Object.fromEntries(VERIFICATION_DOC_KINDS.map(kind => [kind, req.files?.[kind]?.[0]]).filter(([, file]) => file));
+    for (const [kind, file] of Object.entries(files)) {
+      const invalid = VERIFICATION_DOC_ALLOW_PDF[kind] ? documentUploadError(file) : imageUploadError(file);
+      if (invalid) return fail(res, 400, invalid);
+    }
     const { data: existing, error: lookupError } = await vendorFor(req.user.id);
     if (lookupError) return fail(res, 500, 'Could not check existing seller account.');
     if (existing?.status === 'blocked') return fail(res, 403, 'This seller account is blocked.');
     if (existing?.status === 'approved') return fail(res, 409, 'This store is already verified.');
-    if (existing?.status === 'pending' && existing.document_file_id) return fail(res, 409, 'Verification document is already awaiting review.');
-    if (existing && !file) return fail(res, 400, 'Upload a verification document to request verification.');
-    if (file) uploaded = await uploadToTelegram(file, undefined, { allowPdf: true });
+    if (existing?.status === 'pending' && verificationReady(existing)) return fail(res, 409, 'Verification documents are already awaiting review.');
+    const hasFiles = Object.keys(files).length > 0;
+    if (existing && !hasFiles) return fail(res, 400, 'Upload the verification documents to request verification.');
+    // A new shop may be created without documents; once documents are sent, all three must be there.
+    const priorDocs = verificationDocs(existing);
+    const missing = VERIFICATION_DOC_KINDS.filter(kind => !files[kind] && !priorDocs[kind]?.file_id);
+    if (hasFiles && missing.length) return fail(res, 400, 'Upload all three documents: owner holding ID card at the shop, ID card, and shop front.');
+
+    const nextDocs = { ...priorDocs };
+    for (const [kind, file] of Object.entries(files)) {
+      const media = await uploadToTelegram(file, undefined, { allowPdf: VERIFICATION_DOC_ALLOW_PDF[kind] });
+      uploaded.push(media);
+      nextDocs[kind] = { file_id: media.fileId, message_id: media.messageId, mime_type: media.mimeType, uploaded_at: new Date().toISOString() };
+    }
     const values = { user_id: req.user.id, store_name, description, contact_phone, address, status: 'pending', reviewed_at: null, review_note: null };
-    if (uploaded) Object.assign(values, { document_path: null, document_file_id: uploaded.fileId, document_message_id: uploaded.messageId, document_mime_type: uploaded.mimeType, document_url: mediaProxyUrl(uploaded.fileId) });
+    if (hasFiles) values.verification_telegram_files = nextDocs;
     const result = existing ? await supabase.from('vendors').update(values).eq('id', existing.id).select().single() : await supabase.from('vendors').insert(values).select().single();
     if (result.error) {
-      if (uploaded?.messageId) await deleteTelegramMessage(uploaded.messageId);
+      for (const media of uploaded) await deleteTelegramMessage(media.messageId);
       console.error('Seller registration save failed:', result.error.message);
       return fail(res, 500, 'Could not save seller registration.');
     }
-    if (uploaded && existing?.document_message_id && existing.document_message_id !== uploaded.messageId) await deleteTelegramMessage(existing.document_message_id);
-    const safeVendor = publicVendor(result.data);
-    const documentUrl = result.data.document_file_id ? mediaProxyUrl(result.data.document_file_id) : null;
-    return res.status(existing ? 200 : 201).json({ data: { ...safeVendor, document_url: documentUrl } });
+    for (const kind of Object.keys(files)) {
+      const old = priorDocs[kind]?.message_id;
+      if (old && old !== nextDocs[kind]?.message_id) await deleteTelegramMessage(old);
+    }
+    return res.status(existing ? 200 : 201).json({ data: { ...publicVendor(result.data), verification_docs: verificationDocsStatus(result.data) } });
   } catch (error) {
-    if (uploaded?.messageId) await deleteTelegramMessage(uploaded.messageId);
+    for (const media of uploaded) await deleteTelegramMessage(media.messageId);
     console.error('Seller registration failed:', error.message);
     return fail(res, 502, 'Could not submit seller registration. Please try again.');
   }
@@ -4203,7 +4238,11 @@ app.get('/api/admin/vendors', authenticate, requireAdmin, async (_req, res) => {
   if (error) return fail(res, 500, 'Could not load vendors');
   const enriched = (data || []).map(vendor => {
     const { document_path, document_file_id, document_message_id, ...safeVendor } = vendor;
-    return { ...publicVendor(safeVendor), document_url: vendor.document_file_id ? `/api/admin/vendors/${encodeURIComponent(vendor.id)}/document` : vendor.document_url || null };
+    const base = `/api/admin/vendors/${encodeURIComponent(vendor.id)}/document`;
+    const docs = verificationDocs(vendor);
+    const documents = VERIFICATION_DOC_KINDS.filter(kind => docs[kind]?.file_id).map(kind => ({ kind, url: base + '?kind=' + kind, mime_type: docs[kind].mime_type || null }));
+    if (vendor.document_file_id) documents.push({ kind: 'legacy', url: base, mime_type: vendor.document_mime_type || null });
+    return { ...publicVendor(safeVendor), document_url: documents[0]?.url || null, documents, docs_ready: verificationReady(vendor) };
   });
   res.json({ data: enriched });
 });
@@ -4246,9 +4285,12 @@ app.patch('/api/admin/vendors/:id/profile', authenticate, requireAdmin, upload.f
 app.get('/api/admin/vendors/:id/document', authenticate, requireAdmin, async (req, res) => {
   try {
     const { data: vendor, error } = await supabase.from('vendors')
-      .select('document_file_id,document_mime_type').eq('id', req.params.id).maybeSingle();
-    if (error || !vendor?.document_file_id) return fail(res, 404, 'Seller verification document not found.');
-    return await streamTelegramFile(vendor.document_file_id, res, vendor.document_mime_type || 'application/octet-stream',
+      .select('document_file_id,document_mime_type,verification_telegram_files').eq('id', req.params.id).maybeSingle();
+    const kind = clean(req.query.kind, 30);
+    const doc = kind ? verificationDocs(vendor)[kind] : null;
+    const fileId = kind ? (VERIFICATION_DOC_KINDS.includes(kind) ? doc?.file_id : null) : vendor?.document_file_id;
+    if (error || !fileId) return fail(res, 404, 'Seller verification document not found.');
+    return await streamTelegramFile(fileId, res, (kind ? doc?.mime_type : vendor.document_mime_type) || 'application/octet-stream',
       'inline', 'private, no-store');
   } catch (error) {
     console.error('Seller document proxy failed:', error.message);
@@ -4259,9 +4301,9 @@ app.get('/api/admin/vendors/:id/document', authenticate, requireAdmin, async (re
 app.patch('/api/admin/vendors/:id', authenticate, requireAdmin, async (req, res) => {
   const status = clean(req.body.status, 20);
   if (!['approved','rejected','blocked','pending'].includes(status)) return fail(res, 400, 'Invalid vendor status');
-  const { data: currentVendor, error: currentVendorError } = await supabase.from('vendors').select('id,user_id,document_file_id').eq('id', req.params.id).maybeSingle();
+  const { data: currentVendor, error: currentVendorError } = await supabase.from('vendors').select('id,user_id,document_file_id,verification_telegram_files').eq('id', req.params.id).maybeSingle();
   if (currentVendorError || !currentVendor) return fail(res, 404, 'Seller not found');
-  if (status === 'approved' && !currentVendor.document_file_id) return fail(res, 400, 'A verification document is required before approving verification.');
+  if (status === 'approved' && !verificationReady(currentVendor)) return fail(res, 400, 'All three verification documents are required before approving verification.');
   const { data, error } = await supabase.from('vendors').update({ status, reviewed_at: new Date().toISOString(), review_note: clean(req.body.review_note, 500) || null }).eq('id', req.params.id).select().single();
   if (error) return fail(res, 400, 'Could not update vendor');
   if (status === 'approved') {

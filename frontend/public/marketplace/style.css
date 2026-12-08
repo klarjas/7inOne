@@ -14605,3 +14605,56 @@ html body .ad-app-dlg .ad-doc-file-go{display:inline-flex;align-items:center;gap
 html body .ad-app-dlg .ad-doc-file:hover .ad-doc-file-go{color:var(--theme-accent)}
 html body .ad-app-dlg .ad-doc-file:active{background:var(--theme-accent-soft)}
 html body .ad-app-dlg .ad-doc-file + .ad-doc-pdf{margin-top:10px}
+/* Seller verification: three document pickers (plain rows, thin dividers) */
+html body .seller-docs .seller-docs-hint{margin:2px 0 6px;color:var(--theme-muted);font-size:11.5px;line-height:1.6}
+html body .seller-docs .seller-doc{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--theme-border);cursor:pointer;border-radius:10px}
+html body .seller-docs .seller-doc:last-of-type{border-bottom:0}
+html body .seller-docs .seller-doc-thumb{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:11px;overflow:hidden;background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body .seller-docs .seller-doc-thumb img{width:100%;height:100%;object-fit:cover}
+html body .seller-docs .seller-doc-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+html body .seller-docs .seller-doc-text b{color:var(--theme-heading);font-size:13px;font-weight:600}
+html body .seller-docs .seller-doc-text small{color:var(--theme-muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .seller-docs .seller-doc-state{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--theme-accent);font-size:12.5px;font-weight:600}
+html body .seller-docs .seller-doc:hover .seller-doc-text b{color:var(--theme-accent)}
+html body .seller-docs .seller-doc:active{background:var(--theme-accent-soft)}
+html body .seller-docs .seller-doc.is-picked .seller-doc-state,html body .seller-docs .seller-doc.is-on-file .seller-doc-state{color:var(--theme-success,#16a34a)}
+html body .seller-docs .seller-doc.is-on-file .seller-doc-thumb{background:color-mix(in srgb,var(--theme-success,#16a34a) 12%,transparent);color:var(--theme-success,#16a34a)}
+html body .seller-docs .seller-doc.is-missing .seller-doc-text b,html body .seller-docs .seller-doc.is-missing .seller-doc-state{color:var(--theme-danger,#e11d48)}
+html body .seller-docs .seller-doc:focus-within{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media (max-width:760px){html body .seller-docs .seller-doc{padding:12px 2px}html body .seller-docs .seller-doc-thumb{flex-basis:52px;width:52px;height:52px}}
+/* Admin dialog: three document tiles */
+html body .ad-app-dlg .ad-doc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html body .ad-app-dlg .ad-doc-tile{margin:0;min-width:0}
+html body .ad-app-dlg .ad-doc-tile figcaption{margin:0 0 5px;color:var(--theme-text);font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .ad-app-dlg .ad-doc-media{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--theme-text) 5%,var(--theme-surface))}
+html body .ad-app-dlg .ad-doc-media > a{display:block;width:100%;height:100%}
+html body .ad-app-dlg .ad-doc-media img{width:100%;height:100%;object-fit:cover}
+html body .ad-app-dlg .ad-doc-media .skeleton{position:absolute;inset:0;border-radius:0}
+html body .ad-app-dlg .ad-doc-media.is-missing{gap:4px;align-content:center;border:1px dashed var(--theme-border);background:none;color:var(--theme-muted)}
+html body .ad-app-dlg .ad-doc-media.is-missing small{font-size:11.5px}
+html body .ad-app-dlg .ad-doc-media .ad-doc-file{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;background:none;border-radius:0;text-align:center}
+html body .ad-app-dlg .ad-doc-media .ad-doc-file b{color:var(--theme-heading);font-size:13px;font-weight:600}
+html body .ad-app-dlg .ad-doc-media .ad-doc-file small{color:var(--theme-muted);font-size:11px}
+html body .ad-app-dlg .ad-doc-media .ad-doc-file-go{font-size:12px}
+html body .ad-app-dlg .ad-doc-media .ad-doc-err{padding:8px;font-size:12px;text-align:center}
+html body .ad-app-dlg .ad-doc-grid + .ad-doc-err{margin-top:8px}
+html body #view-admin button.ad-doc small{margin-left:3px;color:var(--theme-muted);font-size:11.5px}
+@media (max-width:760px){
+  html body .ad-app-dlg .ad-doc-grid{grid-template-columns:1fr 1fr}
+  html body .ad-app-dlg .ad-doc-tile:first-child{grid-column:1 / -1}
+  html body .ad-app-dlg .ad-doc-tile:first-child .ad-doc-media{aspect-ratio:16/10}
+}
+/* Shop page · real estate: 5 cards per row on PC (4 on narrow PC, 2 on phones) */
+@media (min-width:1024px){html body #view-store .store-home-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+@media (min-width:861px) and (max-width:1023px){html body #view-store .store-home-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+html body #view-admin .ad-sk-num{display:block;width:44px;height:26px;border-radius:8px}
+html body .ad-loading .skeleton{display:block}
+/* Action feedback · style A: spinner while saving → the button's text turns into a drawn ✓ */
+button.ux-ok,button.ux-ok *{color:transparent!important;transition:none}
+button.ux-ok > img,button.ux-ok > svg{opacity:0}
+button.ux-ok::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--theme-success,#16a34a);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation:ux-check-in .32s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes ux-check-in{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){button.ux-ok::after{animation:none}}

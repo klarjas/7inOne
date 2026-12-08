@@ -1346,6 +1346,22 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Watermark": { 'zh-CN': "水印", en: "Watermark" },
   "បានបដិសេធ / បិទ": { 'zh-CN': "已拒绝 / 已关闭", en: "Rejected / closed" },
   "មិនទាន់ដាក់ឯកសារ": { 'zh-CN': "未上传文件", en: "No document yet" },
+  "ឯកសារមិនគ្រប់": { 'zh-CN': "文件不全", en: "Missing documents" },
+  "ឯកសារមិនទាន់គ្រប់ ៣ ដូច្នេះមិនទាន់អាចអនុម័តបានទេ។": { 'zh-CN': "三份文件尚未齐全，暂时无法批准。", en: "Not all three documents are in yet, so it cannot be approved." },
+  "ម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណនៅហាង": { 'zh-CN': "店主在店内手持身份证", en: "Owner holding ID at the shop" },
+  "មុខហាង": { 'zh-CN': "店面", en: "Shop front" },
+  "មិនទាន់ដាក់": { 'zh-CN': "未上传", en: "Not uploaded" },
+  "រូបម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណនៅហាង": { 'zh-CN': "店主在店内手持身份证的照片", en: "Photo of the owner holding their ID card at the shop" },
+  "អត្តសញ្ញាណប័ណ្ណ": { 'zh-CN': "身份证", en: "ID card" },
+  "រូបមុខហាង": { 'zh-CN': "店面照片", en: "Shop front photo" },
+  "រូបភាព · ឲ្យឃើញមុខ និងហាង": { 'zh-CN': "图片 · 需看清人脸和店铺", en: "Photo · face and shop clearly visible" },
+  "រូបភាព ឬ PDF · ឲ្យអានអក្សរបានច្បាស់": { 'zh-CN': "图片或 PDF · 文字清晰可读", en: "Photo or PDF · text clearly readable" },
+  "រូបភាព · ឲ្យឃើញស្លាកហាង": { 'zh-CN': "图片 · 需看清店铺招牌", en: "Photo · shop sign visible" },
+  "ដាក់គ្រប់ទាំង ៣ ដើម្បីស្នើផ្ទៀងផ្ទាត់ · ហាងថ្មីអាចដាក់ពេលក្រោយ · ទំហំអតិបរមា 20MB": { 'zh-CN': "提交全部 3 份文件以申请验证 · 新店铺可稍后提交 · 最大 20MB", en: "Upload all 3 to request verification · new shops can add them later · max 20MB" },
+  "ជ្រើស": { 'zh-CN': "选择", en: "Choose" },
+  "បានដាក់រួច": { 'zh-CN': "已上传", en: "On file" },
+  "រួចរាល់": { 'zh-CN': "已选择", en: "Ready" },
+  "សូមដាក់ឯកសារគ្រប់ទាំង ៣។": { 'zh-CN': "请上传全部 3 份文件。", en: "Please upload all 3 documents." },
   "រូបភាព (JPG, PNG, WEBP) ឬ PDF · ទំហំអតិបរមា 20MB": { 'zh-CN': "图片（JPG、PNG、WEBP）或 PDF · 最大 20MB", en: "Image (JPG, PNG, WEBP) or PDF · Maximum size 20MB" },
   "ឯកសារ PDF": { 'zh-CN': "PDF 文件", en: "PDF document" },
   "បើកមើល": { 'zh-CN': "打开查看", en: "Open" },
@@ -1362,7 +1378,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ថ្ងៃស្នើសុំ": { 'zh-CN': "申请日期", en: "Applied on" },
   "ថ្ងៃពិនិត្យ": { 'zh-CN': "审核日期", en: "Reviewed on" },
   "កំណត់សម្គាល់": { 'zh-CN': "备注", en: "Note" },
-  "ឯកសារផ្ទៀងផ្ទាត់": { 'zh-CN': "验证文件", en: "Verification document" },
+  "ឯកសារផ្ទៀងផ្ទាត់": { 'zh-CN': "验证文件", en: "Verification documents" },
   "កំពុងផ្ទុកឯកសារ...": { 'zh-CN': "正在加载文件...", en: "Loading document..." },
   "មិនអាចបើកឯកសារបានទេ។": { 'zh-CN': "无法打开文件。", en: "Could not open the document." },
   "បើកក្នុងផ្ទាំងថ្មី": { 'zh-CN': "在新标签页打开", en: "Open in new tab" },
@@ -8297,6 +8313,38 @@ function savedCard(p) {
 /* --------------------------------------------------------------------------
    11. Seller Center & Admin Panel
    -------------------------------------------------------------------------- */
+// Seller verification documents: three pickers, each shows a thumbnail (photo) or file icon (PDF).
+const SELLER_DOC_KINDS = ['owner_with_id', 'id_card', 'shop_front'];
+function resetSellerDocPickers(onFile = {}) {
+  state.sellerDocsOnFile = onFile;
+  SELLER_DOC_KINDS.forEach(kind => {
+    const row = document.querySelector(`[data-seller-doc="${kind}"]`); if (!row) return;
+    const input = row.nextElementSibling; if (input?.dataset.sellerDocInput) input.value = '';
+    const old = row.dataset.previewUrl; if (old) { URL.revokeObjectURL(old); delete row.dataset.previewUrl; }
+    row.classList.remove('is-picked', 'is-missing');
+    row.classList.toggle('is-on-file', Boolean(onFile[kind]));
+    row.querySelector('[data-doc-thumb]').innerHTML = ic(onFile[kind] ? 'check' : kind === 'id_card' ? 'file' : 'image', 20);
+    row.querySelector('[data-doc-state]').textContent = onFile[kind] ? 'បានដាក់រួច' : 'ជ្រើស';
+  });
+}
+function pickSellerDoc(input) {
+  const kind = input.dataset.sellerDocInput, file = input.files?.[0];
+  const row = document.querySelector(`[data-seller-doc="${kind}"]`); if (!row || !file) return;
+  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+  const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+  const allowPdf = kind === 'id_card';
+  const fail = message => { input.value = ''; uxDone(row, false); toast(message, 'error'); };
+  if (!(isImage || (allowPdf && isPdf))) return fail(allowPdf ? 'សូមជ្រើសរើសរូបភាព ឬឯកសារ PDF។' : 'សូមជ្រើសរើសឯកសាររូបភាព។');
+  if (file.size > 20 * 1024 * 1024) return fail('ឯកសារត្រូវមានទំហំមិនលើស 20MB។');
+  const old = row.dataset.previewUrl; if (old) URL.revokeObjectURL(old);
+  const thumb = row.querySelector('[data-doc-thumb]');
+  if (isImage) { const url = URL.createObjectURL(file); row.dataset.previewUrl = url; thumb.innerHTML = `<img src="${url}" alt="">`; }
+  else { delete row.dataset.previewUrl; thumb.innerHTML = ic('file', 20); }
+  row.querySelector('[data-doc-note]').textContent = file.name;
+  row.querySelector('[data-doc-state]').innerHTML = ic('check', 14) + ' រួចរាល់';
+  row.classList.add('is-picked'); row.classList.remove('is-missing');
+  uxFlash(row);
+}
 function openSellerModal() {
   if (!requireLogin()) return;
   const vendor = state.me?.vendor;
@@ -8306,10 +8354,7 @@ function openSellerModal() {
   $('shopName').value = vendor?.store_name || '';
   $('shopContact').value = vendor?.contact_phone || '';
   $('shopAddress').value = vendor?.address || '';
-  $('sellerDocThumb').innerHTML = ic('file', 22);
-  if ($('sellerDocName')) $('sellerDocName').textContent = 'ចុចដើម្បីបង្ហោះឯកសារ';
-  $('sellerDocPreview').innerHTML = '';
-  $('sellerDocPreview').classList.add('hidden');
+  resetSellerDocPickers(vendor?.verification_docs || {});
   $('sellerSignupNote')?.classList.add('hidden');
   openModal('sellerModal');
 }
@@ -10067,7 +10112,7 @@ const adminAuroraPages = { published: 1, pending: 1 };
 async function renderAdminSupplierProducts() {
   const target = $('adminSupplierProductsList');
   if (!target || !isAdmin()) return;
-  target.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">កំពុងផ្ទុកផលិតផល AURORA...</p>';
+  target.innerHTML = '<div class="ad-loading" role="status" aria-label="កំពុងផ្ទុក...">' + '<span class="skeleton"></span>'.repeat(3) + '</div>';
   try {
     const result = await api('/api/admin/supplier-products');
     state.adminSupplierProducts = result.data || [];
@@ -10880,20 +10925,20 @@ function renderAdminApplications() {
   const vendors = (state.adminVendors || []).filter(v => !q || adminAppSearchText(v).includes(q));
   // «រង់ចាំ» = only requests an admin can act on (same rule as the count card and badge).
   // Shops that registered without a document are listed apart, so the numbers always match.
-  const groups = { pending: vendors.filter(v => v.status === 'pending' && v.document_url), approved: vendors.filter(v => v.status === 'approved'), rejected: vendors.filter(v => ['rejected', 'blocked'].includes(v.status)), nodoc: vendors.filter(v => v.status === 'pending' && !v.document_url) };
+  const groups = { pending: vendors.filter(v => v.status === 'pending' && v.docs_ready), approved: vendors.filter(v => v.status === 'approved'), rejected: vendors.filter(v => ['rejected', 'blocked'].includes(v.status)), nodoc: vendors.filter(v => v.status === 'pending' && !v.docs_ready) };
   if (!groups.nodoc.length) delete groups.nodoc;
   let tab = groups[state.adminAppTab] ? state.adminAppTab : 'pending';
   // While searching, jump to the first tab that has a match.
   if (q && !groups[tab].length) tab = Object.keys(groups).find(k => groups[k].length) || tab;
-  const labels = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ / បិទ', nodoc: 'មិនទាន់ដាក់ឯកសារ' };
+  const labels = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ / បិទ', nodoc: 'ឯកសារមិនគ្រប់' };
   const statusText = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ', blocked: 'បានបិទ' };
   const box = $('adminApplications'); if (!box) return;
   box.innerHTML = `<div class="ad-seg" role="tablist">${Object.keys(groups).map(k => `<button type="button" class="${k === tab ? 'is-active' : ''}" data-admin-app-tab="${k}">${esc(labels[k])} <small>${groups[k].length}</small></button>`).join('')}</div>
     ${groups[tab].map(v => `<div class="ad-row" data-admin-vendor="${esc(v.id)}">
       <button type="button" class="ad-app-open" data-admin-app-open="${esc(v.id)}" title="មើលព័ត៌មាន"><span class="ad-shop-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '?').slice(0, 2).join('').toUpperCase())}</span>
       <span class="ad-row-main"><b>${esc(v.store_name || '')}</b><small>${[v.public_shop_id ? 'ID ' + v.public_shop_id : '', v.contact_phone, normalizeKhLocation(v.store_location || v.address || ''), v.created_at ? fmtDate(v.created_at) : ''].filter(Boolean).map(esc).join(' · ')}</small></span></button>
-      ${v.document_url ? `<button type="button" class="ad-doc" data-admin-app-open="${esc(v.id)}" title="មើលឯកសារ" aria-label="មើលឯកសារ">${ic('file', 18)}<span>ឯកសារ</span></button>` : '<span class="ad-muted">គ្មានឯកសារ</span>'}
-      <span class="ad-row-acts">${v.status === 'pending' && v.document_url ? `<button type="button" class="ad-quiet" data-admin-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button><button type="button" class="ad-line" data-admin-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : `<span class="ad-state is-${esc(v.status)}">${esc(statusText[v.status] || v.status)}</span>`}</span>
+      ${(v.documents || []).length ? `<button type="button" class="ad-doc" data-admin-app-open="${esc(v.id)}" title="មើលឯកសារ" aria-label="មើលឯកសារ">${ic('file', 18)}<span>ឯកសារ</span><small>${v.docs_ready ? '✓' : (v.documents || []).length + '/3'}</small></button>` : '<span class="ad-muted">គ្មានឯកសារ</span>'}
+      <span class="ad-row-acts">${v.status === 'pending' && v.docs_ready ? `<button type="button" class="ad-quiet" data-admin-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button><button type="button" class="ad-line" data-admin-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : `<span class="ad-state is-${esc(v.status)}">${esc(statusText[v.status] || v.status)}</span>`}</span>
     </div>`).join('') || `<p class="ad-empty">${q ? 'រកមិនឃើញពាក្យស្នើសុំដែលត្រូវនឹងការស្វែងរកទេ។' : 'មិនមានពាក្យស្នើសុំក្នុងផ្នែកនេះទេ។'}</p>`}`;
 }
 // Search by shop ID / code, store name, phone or owner. Spaces, dashes and case are ignored,
@@ -10911,27 +10956,32 @@ document.addEventListener('input', event => {
 // Application details: shop info, the verification document (fetched with the admin's token,
 // because the document route needs the Authorization header) and approve / reject.
 function adminDocumentBlobUrls() { return (state.adminDocBlobs ||= []); }
-async function loadAdminVendorDocument(vendor, box) {
+const ADMIN_DOC_LABELS = { owner_with_id: 'ម្ចាស់កាន់អត្តសញ្ញាណប័ណ្ណនៅហាង', id_card: 'អត្តសញ្ញាណប័ណ្ណ', shop_front: 'មុខហាង', legacy: 'ឯកសារ' };
+function adminDocTiles(v) {
+  const have = Object.fromEntries((v.documents || []).map(d => [d.kind, d]));
+  const kinds = have.legacy && !['owner_with_id', 'id_card', 'shop_front'].some(k => have[k]) ? ['legacy'] : ['owner_with_id', 'id_card', 'shop_front'];
+  return `<div class="ad-doc-grid">${kinds.map(kind => `<figure class="ad-doc-tile">
+      <figcaption>${esc(ADMIN_DOC_LABELS[kind])}</figcaption>
+      ${have[kind] ? `<div class="ad-doc-media" data-doc-url="${esc(have[kind].url)}"><span class="skeleton"></span></div>` : `<div class="ad-doc-media is-missing">${ic('image', 20)}<small>មិនទាន់ដាក់</small></div>`}
+    </figure>`).join('')}</div>`;
+}
+function adminDocSize(bytes) { return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB'; }
+async function loadAdminVendorDocument(url, box) {
   if (!box) return;
-  box.innerHTML = `<div class="ad-doc-load"><span class="skeleton"></span><small>កំពុងផ្ទុកឯកសារ...</small></div>`;
   try {
     const headers = state.session?.access_token ? { Authorization: 'Bearer ' + state.session.access_token } : {};
-    const response = await fetch(vendor.document_url, { headers, cache: 'no-store' });
+    const response = await fetch(url, { headers, cache: 'no-store' });
     if (!response.ok) throw new Error(String(response.status));
     const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    adminDocumentBlobUrls().push(url);
+    const blobUrl = URL.createObjectURL(blob);
+    adminDocumentBlobUrls().push(blobUrl);
     const isImage = (blob.type || '').startsWith('image/');
-    const isPdf = blob.type === 'application/pdf';
-    // PDFs: a file card that opens the PDF (works on every phone); PC also gets an inline preview.
-    const inlinePdf = isPdf && window.matchMedia('(min-width: 761px)').matches;
     box.innerHTML = isImage
-      ? `<a class="ad-doc-img" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="ឯកសារផ្ទៀងផ្ទាត់"></a><a class="ad-doc" href="${url}" target="_blank" rel="noopener">${ic('external-link', 15)}<span>បើកក្នុងផ្ទាំងថ្មី</span></a>`
-      : `<a class="ad-doc-file" href="${url}" target="_blank" rel="noopener"><span class="ad-doc-file-ic">${ic('file', 22)}</span><span class="ad-row-main"><b>${isPdf ? 'ឯកសារ PDF' : 'ឯកសារ'}</b><small>${esc(blob.size >= 1048576 ? (blob.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(blob.size / 1024)) + ' KB')}</small></span><span class="ad-doc-file-go">${ic('external-link', 15)} បើកមើល</span></a>`
-        + (inlinePdf ? `<iframe class="ad-doc-pdf" src="${url}" title="ឯកសារផ្ទៀងផ្ទាត់"></iframe>` : '');
+      ? `<a href="${blobUrl}" target="_blank" rel="noopener" title="បើកក្នុងផ្ទាំងថ្មី"><img src="${blobUrl}" alt=""></a>`
+      : `<a class="ad-doc-file" href="${blobUrl}" target="_blank" rel="noopener"><span class="ad-doc-file-ic">${ic('file', 22)}</span><b>${blob.type === 'application/pdf' ? 'PDF' : 'ឯកសារ'}</b><small>${esc(adminDocSize(blob.size))}</small><span class="ad-doc-file-go">${ic('external-link', 14)} បើកមើល</span></a>`;
     uxIn(box);
   } catch {
-    box.innerHTML = '<p class="ad-doc-err">មិនអាចបើកឯកសារបានទេ។</p>';
+    box.innerHTML = `<p class="ad-doc-err">មិនអាចបើកឯកសារបានទេ។</p>`;
   }
 }
 function closeAdminVendorDialog() {
@@ -10964,14 +11014,15 @@ function openAdminVendorDialog(id, opener) {
       <span class="ad-row-main"><b>${esc(v.store_name || '')}</b><small class="ad-state is-${esc(v.status)}">${esc(statusText[v.status] || v.status)}</small></span></div>
     <dl class="ad-info">${rows.map(([k, value]) => `<div><dt>${esc(k)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
     <p class="ad-lbl">ឯកសារផ្ទៀងផ្ទាត់</p>
-    <div class="ad-doc-view" data-app-doc>${v.document_url ? '' : '<p class="ad-doc-err is-muted">ហាងនេះមិនទាន់ដាក់ឯកសារ ដូច្នេះមិនទាន់អាចអនុម័តបានទេ។</p>'}</div>
+    ${adminDocTiles(v)}
+    ${v.docs_ready ? '' : '<p class="ad-doc-err is-muted">ឯកសារមិនទាន់គ្រប់ ៣ ដូច្នេះមិនទាន់អាចអនុម័តបានទេ។</p>'}
     ${canReview ? `<p class="ad-lbl">កំណត់សម្គាល់ (មិនចាំបាច់)</p><textarea data-app-note maxlength="500" rows="2"></textarea>
-    <div class="ad-dlg-foot"><button type="button" class="ad-quiet" data-app-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button>${v.document_url ? `<button type="button" class="ad-line" data-app-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : ''}</div>` : ''}
+    <div class="ad-dlg-foot"><button type="button" class="ad-quiet" data-app-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button>${v.docs_ready ? `<button type="button" class="ad-line" data-app-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : ''}</div>` : ''}
   </div>`;
   dlg.hidden = false; requestAnimationFrame(() => dlg.classList.add('is-open'));
   dlg.onkeydown = e => { if (e.key === 'Escape') closeAdminVendorDialog(); };
   dlg.querySelector('.ad-dlg-head .ad-ib')?.focus({ preventScroll: true });
-  if (v.document_url) void loadAdminVendorDocument(v, dlg.querySelector('[data-app-doc]'));
+  dlg.querySelectorAll('[data-doc-url]').forEach(box => void loadAdminVendorDocument(box.dataset.docUrl, box));
 }
 document.addEventListener('click', async event => {
   const open = event.target.closest?.('[data-admin-app-open]');
@@ -10982,6 +11033,7 @@ document.addEventListener('click', async event => {
   const vendorId = review.dataset.id; if (!vendorId) return;
   try {
     await api('/api/admin/vendors/' + encodeURIComponent(vendorId), { method: 'PATCH', body: JSON.stringify({ status: review.dataset.appReview, review_note: dlg.querySelector('[data-app-note]')?.value.trim() || '' }) });
+    if (!uxReduced()) await new Promise(r => setTimeout(r, 550));  // let the ✓ on the button be seen
     closeAdminVendorDialog();
     await renderAdmin();
     uxFlash(`#adminApplications [data-admin-vendor="${CSS.escape(String(vendorId))}"]`);
@@ -11223,15 +11275,21 @@ async function renderAdmin() {
       } finally { if (button) button.disabled = false; }
     });
   }
+  // First load: shimmer skeleton on the counters and the list instead of «0» / an empty list.
+  if (!state.adminVendors) {
+    ['adminPendingCount', 'adminApprovedCount', 'adminRejectedCount'].forEach(id => { const n = $(id); if (n) n.innerHTML = '<span class="skeleton ad-sk-num"></span>'; });
+    const list = $('adminApplications');
+    if (list) list.innerHTML = '<div class="ad-loading" role="status" aria-label="កំពុងផ្ទុក...">' + '<span class="skeleton"></span>'.repeat(3) + '</div>';
+  }
   try {
     const res = await api('/api/admin/vendors');
     const vendors = res.data || [];
-    $('adminPendingCount').textContent = vendors.filter((v) => v.status === 'pending' && v.document_url).length;
+    $('adminPendingCount').textContent = vendors.filter((v) => v.status === 'pending' && v.docs_ready).length;
     $('adminApprovedCount').textContent = vendors.filter((v) => v.status === 'approved').length;
     $('adminRejectedCount').textContent = vendors.filter((v) => ['rejected', 'blocked'].includes(v.status)).length;
     state.adminVendors = vendors;
     renderAdminApplications();
-    document.querySelectorAll('[data-admin-pending-badge]').forEach(badge => { const n = vendors.filter(v => v.status === 'pending' && v.document_url).length; badge.textContent = n; badge.hidden = !n; });
+    document.querySelectorAll('[data-admin-pending-badge]').forEach(badge => { const n = vendors.filter(v => v.status === 'pending' && v.docs_ready).length; badge.textContent = n; badge.hidden = !n; });
     await renderAdminManagedShop(vendors);
   } catch (e) {
     const message = e?.message || 'មិនអាចផ្ទុកទិន្នន័យអ្នកគ្រប់គ្រងបានទេ។';
@@ -11239,6 +11297,7 @@ async function renderAdmin() {
     const shopStatus = $('adminManagedShopStatus');
     if (applications) applications.innerHTML = '<p class="ad-empty is-error">' + esc(message) + '</p>';
     if (shopStatus) shopStatus.textContent = message;
+    ['adminPendingCount', 'adminApprovedCount', 'adminRejectedCount'].forEach(id => { const n = $(id); if (n?.querySelector('.skeleton')) n.textContent = '—'; });
     state.adminLoadedFor = null;
     toast('មិនអាចផ្ទុកអ្នកគ្រប់គ្រង៖ ' + message, 'error');
   }
@@ -12896,7 +12955,7 @@ function initIcons() {
   $('kpiRatingIcon').innerHTML = ic('star', 15);
   $('kpiSalesIcon').innerHTML = ic('checkcircle', 15);
   $('addProductIcon').innerHTML = ic('plus', 15);
-  $('sellerDocThumb').innerHTML = ic('file', 22);
+  resetSellerDocPickers();
   $('year').textContent = new Date().getFullYear();
 
   document.querySelectorAll('[data-icon]').forEach((node) => { node.innerHTML = ic(node.dataset.icon, Number(node.dataset.iconSize) || 18); });
@@ -14162,8 +14221,8 @@ function bindEvents() {
   document.addEventListener('change', (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || input.type !== 'file') return;
-    if (!String(input.accept || '').toLowerCase().includes('image')) return;
-    if (['productImage', 'avatarUpload', 'coverUpload', 'sellerDocument', 'sellerShopLogo', 'sellerShopCover'].includes(input.id)) return;  // these show the new photo in place
+    if (!String(input.accept || '').toLowerCase().includes('image') || input.dataset.sellerDocInput) return;
+    if (['productImage', 'avatarUpload', 'coverUpload', 'sellerShopLogo', 'sellerShopCover'].includes(input.id)) return;  // these show the new photo in place
 
     const files = Array.from(input.files || []).filter(file => file.type.startsWith('image/'));
     const previousUrls = uploadPreviewUrls.get(input) || [];
@@ -14207,26 +14266,24 @@ function bindEvents() {
     preview.appendChild(grid);
   });
 
-  $('sellerDocument')?.addEventListener('change', () => {
-    const file = $('sellerDocument').files?.[0], preview = $('sellerDocPreview');
-    if (!preview) return; preview.innerHTML = '';
-    if (!file) { preview.classList.add('hidden'); return; }
-    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
-    const isImage = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
-    const name = $('sellerDocName');
-    if (!isPdf && !isImage) { $('sellerDocument').value = ''; preview.classList.add('hidden'); if (name) name.textContent = 'ចុចដើម្បីបង្ហោះឯកសារ'; toast('សូមជ្រើសរើសរូបភាព ឬឯកសារ PDF។', 'error'); return; }
-    if (file.size > 20 * 1024 * 1024) { $('sellerDocument').value = ''; preview.classList.add('hidden'); if (name) name.textContent = 'ចុចដើម្បីបង្ហោះឯកសារ'; toast('ឯកសារត្រូវមានទំហំមិនលើស 20MB។', 'error'); return; }
-    if (name) name.textContent = file.name;
-    $('sellerDocThumb').innerHTML = ic(isPdf ? 'file' : 'image', 22);
-    // A PDF shows its name and icon in the picker (phones cannot preview PDFs inline); a photo shows a preview.
-    if (isPdf) { preview.classList.add('hidden'); uxFlash('label[for="sellerDocument"]'); return; }
-    const img = document.createElement('img'); img.src = URL.createObjectURL(file); img.alt = 'Document preview'; img.className = 'max-h-48 w-full object-contain'; preview.appendChild(img);
-    preview.classList.remove('hidden'); uxIn(preview);
+  document.addEventListener('change', event => {
+    const input = event.target.closest?.('[data-seller-doc-input]');
+    if (input) pickSellerDoc(input);
   });
   $('sellerApplyForm')?.addEventListener('submit', async (e) => {
     e.preventDefault(); if (!requireLogin()) return;
     const form = new FormData(); form.append('store_name', $('shopName')?.value.trim() || ''); form.append('contact_phone', $('shopContact')?.value.trim() || ''); form.append('address', $('shopAddress')?.value.trim() || '');
-    const file = $('sellerDocument')?.files?.[0]; if (file) form.append('document', file);
+    const docInputs = [...document.querySelectorAll('[data-seller-doc-input]')];
+    const picked = docInputs.filter(i => i.files?.[0]);
+    const onFile = state.sellerDocsOnFile || {};
+    // Once documents are sent, all three must be there (picked now or already on file).
+    const missing = picked.length ? docInputs.filter(i => !i.files?.[0] && !onFile[i.dataset.sellerDocInput]) : [];
+    if (missing.length) {
+      missing.forEach(i => { const row = document.querySelector(`[data-seller-doc="${i.dataset.sellerDocInput}"]`); row?.classList.add('is-missing'); uxDone(row, false); });
+      toast('សូមដាក់ឯកសារគ្រប់ទាំង ៣។', 'error');
+      return;
+    }
+    picked.forEach(i => form.append(i.dataset.sellerDocInput, i.files[0]));
     try { await api('/api/vendors/register', { method: 'POST', body: form }); closeModal('sellerModal'); $('sellerApplyForm').reset(); await refreshSession(); toast('បានដាក់ពាក្យស្នើសុំអ្នកលក់ជោគជ័យ!'); await showView('seller'); }
     catch (err) { toast(err.message || 'មិនអាចដាក់ពាក្យបានទេ។', 'error'); }
   });
