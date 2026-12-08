@@ -4126,9 +4126,7 @@ html[data-theme="dark"] #view-seller .overflow-hidden.rounded-3xl.bg-white.soft-
 }
 
 /* Mobile chat navigation icon — Steam Blue */
-.mobile-market-item[data-action="open-chat"] [data-nav-icon="chat"] {
-  color: var(--theme-accent);
-}
+
 
 /* Support chat launcher: center its icon and add a subtle Steam-blue glow. */
 #supportChatLauncher {
@@ -13348,23 +13346,12 @@ html body #view-product .k24-seller-actions .k24-wide{flex:1}
   html body #floatingPostBtn,html body #supportChatLauncher{display:none!important}
   html body:has(#view-product.active) #mobileMarketNav{display:none!important}
   html body:has(#view-stock.active) #mobileMarketNav{display:none}
-  html body:not(:has(#view-product.active, #view-stock.active)) #mobileMarketNav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end;min-height:64px;padding-top:4px}
-  html body #mobileMarketNav .mobile-market-item{position:relative;gap:3px;min-height:52px}
-  html body #mobileMarketNav .mobile-market-item > span[data-nav-icon]{width:26px;height:26px}
-  html body #mobileMarketNav .mobile-market-item > span[data-nav-icon] svg{width:24px!important;height:24px!important}
-  html body #mobileMarketNav .mobile-market-item small{font-size:11.5px}
-  html body #mobileMarketNav .mobile-nav-post-icon{display:grid;place-items:center;width:50px;height:50px;margin-top:-20px;border-radius:50%;background:var(--theme-accent);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--theme-accent) 40%,transparent);border:3px solid var(--theme-surface)}
-  html[data-theme="dark"] body #mobileMarketNav .mobile-nav-post-icon{color:#0b1220}
-  html body #mobileMarketNav .mobile-nav-post small{color:var(--theme-heading);font-weight:600}
-  html body #mobileMarketNav [data-cart-count]{position:absolute;top:2px;left:calc(50% + 6px)}
+  html body:not(:has(#view-product.active, #view-stock.active)) #mobileMarketNav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  html body #mobileMarketNav [data-cart-count]{position:absolute;top:4px;left:calc(50% + 6px)}
 }
 
 /* ===== Phone menu: plain «ប្រកាស» icon (no bubble), shop icon for home; banner slide+fade; 1:1 category photos; job row swipes ===== */
 @media (max-width:639px){
-  html body #mobileMarketNav .mobile-nav-post-icon{width:28px;height:28px;margin:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--theme-accent)!important}
-  html body #mobileMarketNav .mobile-nav-post-icon svg{width:28px;height:28px}
-  html body #mobileMarketNav .mobile-nav-post small{color:var(--theme-accent);font-weight:600}
-  html body #mobileMarketNav{align-items:center}
 }
 /* category / search results: square photos like the home page */
 html body #productGrid .cd .ph{aspect-ratio:1/1!important;height:auto!important}
@@ -15200,3 +15187,23 @@ html body .view.active.is-restored{animation:none}
    page is shown again — e.g. Back from a product to the category page, which looked like blinking. */
 html body :is(#productGrid,#view-home,#view-category,#view-store,#view-product) .cd.cd-shown.cd-shown.cd-shown,
 html body .cd.cd-shown,html body .product-card.cd-shown{animation:none}
+
+
+/* ===== Phone menu bar: floating see-through «glass» capsule, icons only, no colour =====
+   Labels stay for screen readers (visually hidden). Active item = soft grey pill; «ប្រកាស» = plain round button. */
+@media (max-width:639px){
+  :root{--fab-bottom:calc(90px + env(safe-area-inset-bottom))}
+  html body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  html body #mobileMarketNav{left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));align-items:center;height:64px;min-height:0;padding:0 6px;border:1px solid color-mix(in srgb,var(--theme-text) 10%,transparent);border-radius:32px;background:color-mix(in srgb,var(--theme-surface) 58%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 10px 30px rgba(0,0,0,.16)}
+  html body #mobileMarketNav .mobile-market-item{position:relative;display:grid;place-items:center;height:50px;min-height:0;margin:0 3px;padding:0;border-radius:25px;color:color-mix(in srgb,var(--theme-heading) 72%,transparent);transition:background-color .18s ease,color .18s ease}
+  html body #mobileMarketNav .mobile-market-item.active{background:color-mix(in srgb,var(--theme-text) 11%,transparent);color:var(--theme-heading)}
+  html body #mobileMarketNav .mobile-market-item:active{background:color-mix(in srgb,var(--theme-text) 14%,transparent)}
+  html body #mobileMarketNav .mobile-market-item small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html body #mobileMarketNav .mobile-market-item > span[data-nav-icon]{width:24px;height:24px}
+  html body #mobileMarketNav .mobile-market-item > span[data-nav-icon] svg{width:24px;height:24px}
+  html body #mobileMarketNav .mobile-nav-post{background:none}
+  html body #mobileMarketNav .mobile-nav-post-icon{display:grid;place-items:center;width:50px;height:50px;margin:0;border:1px solid color-mix(in srgb,var(--theme-text) 12%,transparent);border-radius:50%;background:var(--theme-surface);box-shadow:0 4px 14px rgba(0,0,0,.12);color:var(--theme-heading)}
+  html body #mobileMarketNav .mobile-nav-post-icon svg{width:26px;height:26px}
+  html body #mobileMarketNav .mobile-nav-post:active .mobile-nav-post-icon{transform:scale(.95)}
+}
+@media (max-width:639px) and (prefers-reduced-motion:reduce){html body #mobileMarketNav .mobile-market-item{transition:none}}
