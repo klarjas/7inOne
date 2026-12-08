@@ -15278,3 +15278,21 @@ html body :is(#view-seller,#view-stock,.inv-dlg) :is(.inv-main,.inv-in,.inv-out)
 html body :is(#view-seller,#view-stock,.inv-dlg) button:is(.inv-main,.inv-in,.inv-out).ux-ok::after {
   background: var(--theme-text);
 }
+
+/* Video popup: the player is the only content; no shop, product, title, or related-item panels. */
+html body #homeShortsPopup #homeShortsPopupMeta { display: none; }
+html body #homeShortsPopup.is-product-gallery-popup {
+  overflow: hidden;
+}
+html body #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-layout {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+html body #homeShortsPopup.is-product-gallery-popup .home-shorts-popup-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
