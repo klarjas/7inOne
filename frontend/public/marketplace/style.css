@@ -15407,3 +15407,21 @@ html body #homeShortsPopup .custom-youtube-screen > iframe {
     max-height: calc(100dvh - 20px);
   }
 }
+
+
+/* Preserve the full-viewport player layout after tightening the popup default. */
+html body #homeShortsPopup .custom-youtube-player:fullscreen,
+html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+}
+html body #homeShortsPopup .custom-youtube-player:fullscreen .custom-youtube-screen,
+html body #homeShortsPopup .custom-youtube-player:-webkit-full-screen .custom-youtube-screen {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+}
