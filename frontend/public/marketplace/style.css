@@ -15027,6 +15027,12 @@ html body #view-stock .stk-nav.is-active {
   color: var(--theme-accent);
   border-color: transparent;
 }
+html body #view-stock .inv-tabs {
+  background: var(--theme-surface-raised);
+}
+html body #view-stock .inv-tabs button.is-active {
+  background: var(--theme-surface);
+}
 html body #view-stock .inv-row.ux-flash,
 html body #view-stock .inv-row.ux-ok {
   border-radius: 10px;
@@ -15036,6 +15042,8 @@ html body #view-stock .inv-row.ux-ok {
 @media (min-width:761px) {
   html body #view-stock .stk:has(> .inv-dlg.is-drawer:not([hidden])) {
     grid-template-columns: 240px minmax(0,1fr) minmax(360px,400px);
+    margin-top: 0;
+    min-height: calc(100vh - 68px);
   }
   html body #view-stock .stk > .inv-dlg.is-drawer:not([hidden]) {
     position: sticky;
