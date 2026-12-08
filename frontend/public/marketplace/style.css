@@ -15222,3 +15222,20 @@ html body #view-stock .ux-busy > *,html body:has(#view-stock.active) .inv-dlg .u
 @media (prefers-reduced-motion:reduce){
   html body .inv-dlg.is-drawer .ad-dlg-box{transition:none}
 }
+
+
+/* Action feedback spinner: quiet circular track + rotating arc, theme-matched. */
+html[data-theme="colorful"] body .ux-busy::after{
+  width:20px;height:20px;margin:-10px 0 0 -10px;
+  border:3px solid color-mix(in srgb,#000 13%,transparent);
+  border-top-color:#000;
+  border-radius:50%;
+  opacity:1;
+}
+html[data-theme="dark"] body .ux-busy::after{
+  width:20px;height:20px;margin:-10px 0 0 -10px;
+  border:3px solid color-mix(in srgb,#fff 18%,transparent);
+  border-top-color:#fff;
+  border-radius:50%;
+  opacity:1;
+}
