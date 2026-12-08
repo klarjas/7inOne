@@ -158,6 +158,10 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ត្រឡប់ទៅខាងលើ": { 'zh-CN': "返回顶部", en: "Back to top" },
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类别", en: "All categories" },
   // «ស្តុក» page
+  "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存…", en: "Saving…" },
+  "កំពុងបង្កើត...": { 'zh-CN': "正在创建…", en: "Creating…" },
+  "កំពុងកែស្តុក...": { 'zh-CN': "正在更新库存…", en: "Updating stock…" },
+  "កំពុងលុប...": { 'zh-CN': "正在删除…", en: "Deleting…" },
   "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
   "ចលនា": { 'zh-CN': "变动", en: "Moves" },
   "ស្កេន": { 'zh-CN': "扫描", en: "Scan" },
@@ -15403,7 +15407,7 @@ function initCategoryStripMouseDrag() {
 // ===== «ស្តុក» — private shop inventory (free for verified shops; never public) =====
 // Server: backend/inventory.js · Tables: supabase/migrations/20261208120000_shop_inventory.sql
 const inv = { loaded: false, loading: false, locations: [], items: [], categories: [], loc: '', tab: 'all', q: '', edits: {}, error: '', errorCode: '',
-  rootId: 'invRoot', shopId: '', shops: [], me: null, section: 'items' };
+  rootId: 'invRoot', shopId: '', shops: [], me: null, section: 'items', drawerMode: 'view' };
 // Every inventory request says which shop it is for (own shop, or a team the person is in).
 const invApi = (path, options = {}) => api(path, { ...options, headers: { ...(options.headers || {}), ...(inv.shopId ? { 'x-shop-id': inv.shopId } : {}) } });
 const invCan = perm => Boolean(inv.me?.permissions?.includes(perm));
@@ -15860,7 +15864,10 @@ function invDialog(id, html, { drawer = false } = {}) {
   let dlg = $(id);
   if (!dlg) { dlg = document.createElement('div'); dlg.id = id; dlg.className = 'ad-dlg inv-dlg'; dlg.hidden = true; document.body.appendChild(dlg); }
   dlg.classList.toggle('is-drawer', drawer);
-  dlg.innerHTML = `<div class="ad-dlg-dim" data-inv-close></div><div class="ad-dlg-box" role="dialog" aria-modal="true">${html}</div>`;
+  const stockDrawer = drawer && inv.rootId === 'invRootStock';
+  const mount = stockDrawer ? document.querySelector('#view-stock .stk') : document.body;
+  if (mount && dlg.parentElement !== mount) mount.appendChild(dlg);
+  dlg.innerHTML = `<div class="ad-dlg-dim" data-inv-close></div><div class="ad-dlg-box" role="dialog" aria-modal="${stockDrawer ? 'false' : 'true'}">${html}</div>`;
   if (dlg.hidden) {
     dlg.hidden = false; requestAnimationFrame(() => dlg.classList.add('is-open'));
     dlg._release = overlayBackGuard(() => invCloseDialog(id));
@@ -15876,8 +15883,123 @@ function invCloseDialog(id) {
   setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; syncBodyScrollLock(); }, 160);
 }
 const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់លើហាង', import: 'នាំចូល', initial: 'ស្តុកដំបូង' };
+
+function invStockSpinner() {
+  return '<svg class="inv-stock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path></svg>';
+}
+function invStockDrawerFooter(item, confirm = false) {
+  if (confirm) return '<span class="inv-stock-delete-prompt">' + esc(marketplaceUiText('លុបទំនិញនេះពីស្តុក?')) + '</span><span class="inv-sp"></span><button type="button" class="inv-ghost" data-inv-delete-cancel>' + esc(marketplaceUiText('បោះបង់')) + '</button><button type="button" class="inv-delete-confirm" data-inv-delete-confirm>' + esc(marketplaceUiText('បញ្ជាក់')) + '</button>';
+  return (invCan('product_delete') ? '<button type="button" class="inv-delete-action" data-inv-delete="' + esc(item.id) + '">' + ic('trash', 14) + '<span>' + esc(marketplaceUiText('លុប')) + '</span></button>' : '') + '<span class="inv-sp"></span>' + (invCan('product_edit') ? '<button type="button" class="inv-edit-action" data-inv-edit="' + esc(item.id) + '">' + ic('pencil', 14) + '<span>' + esc(marketplaceUiText('កែព័ត៌មាន')) + '</span></button>' : '');
+}
+function renderInventoryStockDrawer(item) {
+  const levels = inv.locations.map(location => {
+    const qty = invQty(item, location.id);
+    return '<div class="inv-stock-level"><dt>' + esc(location.name) + '</dt><dd><b data-inv-level="' + esc(location.id) + '">' + qty + '</b>' +
+      (invCan('stock_edit') ? '<span class="inv-stock-level-step"><button type="button" data-inv-level-step="-1" data-inv-level-location="' + esc(location.id) + '" aria-label="' + esc(marketplaceUiText('ដកមួយ')) + '">' + ic('minus', 14) + '</button><button type="button" data-inv-level-step="1" data-inv-level-location="' + esc(location.id) + '" aria-label="' + esc(marketplaceUiText('បន្ថែមមួយ')) + '">' + ic('plus', 14) + '</button></span>' : '') + '</dd></div>';
+  }).join('');
+  const move = invCan('stock_edit') ? '<p class="ad-lbl">' + esc(marketplaceUiText('ស្តុកចូល / ចេញ')) + '</p><div class="inv-move">' +
+    '<select data-inv-move-loc aria-label="' + esc(marketplaceUiText('ទីតាំង')) + '">' + inv.locations.map(l => '<option value="' + esc(l.id) + '"' + (l.id === inv.loc ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') + '</select>' +
+    '<input type="number" inputmode="numeric" min="1" step="1" value="1" data-inv-move-n aria-label="' + esc(marketplaceUiText('ចំនួន')) + '">' +
+    '<input type="text" maxlength="300" data-inv-move-note placeholder="' + esc(marketplaceUiText('កំណត់សម្គាល់ ឧ. ទិញពីអ្នកផ្គត់ផ្គង់')) + '" aria-label="' + esc(marketplaceUiText('កំណត់សម្គាល់')) + '">' +
+    '<span class="inv-move-btns"><button type="button" class="inv-out" data-inv-move="out">' + ic('minus', 14) + '<span>' + esc(marketplaceUiText('ចេញ')) + '</span></button><button type="button" class="inv-in" data-inv-move="in">' + ic('plus', 14) + '<span>' + esc(marketplaceUiText('ចូល')) + '</span></button></span></div>' : '';
+  const html = '<div class="inv-stock-drawer"><div class="ad-dlg-head inv-stock-drawer-head"><h3>' + esc(item.name) + '</h3><button type="button" class="ad-ib" data-inv-close aria-label="' + esc(marketplaceUiText('បិទ')) + '" title="' + esc(marketplaceUiText('បិទ')) + '">' + ic('x', 18) + '</button></div>' +
+    '<div class="inv-stock-drawer-body"><div class="inv-item-top"><span class="inv-thumb is-big">' + (item.image_url ? '<img src="' + esc(item.image_url) + '" alt="">' : ic('package', 24)) + '</span><dl class="inv-facts"><div><dt>SKU</dt><dd>' + esc(item.sku || '—') + '</dd></div><div><dt>Barcode</dt><dd>' + esc(item.barcode || '—') + '</dd></div>' +
+    (invCan('cost_view') ? '<div><dt>តម្លៃដើម</dt><dd>' + invMoney(item.cost_price) + '</dd></div>' : '') + '<div><dt>តម្លៃលក់</dt><dd>' + invMoney(item.sell_price) + '</dd></div></dl></div>' +
+    '<p class="ad-lbl">' + esc(marketplaceUiText('ស្តុកតាមទីតាំង')) + '</p><dl class="inv-levels">' + levels + '</dl>' + move +
+    '<p class="ad-lbl">' + esc(marketplaceUiText('ប្រវត្តិ')) + '</p><div class="inv-hist" data-inv-hist><span class="skeleton inv-sk-row"></span><span class="skeleton inv-sk-row"></span></div></div>' +
+    '<div class="ad-dlg-foot inv-stock-drawer-foot">' + invStockDrawerFooter(item, inv.drawerMode === 'confirm-delete') + '</div></div>';
+  const dlg = invDialog('invItemDialog', html, { drawer: true });
+  dlg.dataset.item = item.id;
+  return dlg;
+}
+function openInventoryStockForm(item = null, preset = {}) {
+  const v = item || preset;
+  const cats = inv.categories.map(c => '<option value="' + esc(c) + '"></option>').join('');
+  const fields = '<label class="inv-photo"><span class="inv-thumb is-big" data-inv-photo>' + (v.image_url ? '<img src="' + esc(v.image_url) + '" alt="">' : ic('camera', 22)) + '</span><span><b>រូបទំនិញ</b><small>មិនចាំបាច់ · JPG, PNG, WEBP</small></span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden></label>' +
+    '<label class="inv-f"><span>ឈ្មោះទំនិញ *</span><input name="name" maxlength="160" value="' + esc(v.name || '') + '" required></label>' +
+    '<div class="inv-f2"><label class="inv-f"><span>Barcode</span><span class="inv-with-btn"><input name="barcode" maxlength="64" inputmode="numeric" value="' + esc(v.barcode || '') + '"><button type="button" class="inv-scan" data-inv-scan="field" title="ស្កេន barcode" aria-label="ស្កេន barcode">' + ic('barcode', 18) + '</button></span></label><label class="inv-f"><span>SKU</span><input name="sku" maxlength="64" value="' + esc(v.sku || '') + '"></label></div>' +
+    '<div class="inv-f2"><label class="inv-f"><span>ប្រភេទ</span><input name="category" maxlength="60" list="invCats" value="' + esc(v.category || '') + '"><datalist id="invCats">' + cats + '</datalist></label><label class="inv-f"><span>អ្នកផ្គត់ផ្គង់</span><input name="supplier" maxlength="120" value="' + esc(v.supplier || '') + '"></label></div>' +
+    '<div class="inv-f3">' + (invCan('cost_view') ? '<label class="inv-f"><span>តម្លៃដើម ($)</span><input name="cost_price" type="number" inputmode="decimal" min="0" step="0.01" value="' + (v.cost_price ?? '') + '"></label>' : '') +
+    '<label class="inv-f"><span>តម្លៃលក់ ($)</span><input name="sell_price" type="number" inputmode="decimal" min="0" step="0.01" value="' + (v.sell_price ?? '') + '"></label><label class="inv-f"><span>ជូនដំណឹងពេលនៅសល់</span><input name="low_stock_at" type="number" inputmode="numeric" min="0" step="1" value="' + (v.low_stock_at ?? 0) + '"></label></div>' +
+    (item || !invCan('stock_edit') ? '' : '<p class="ad-lbl">ស្តុកដំបូង</p><div class="inv-start">' + inv.locations.map(l => '<label class="inv-f"><span>' + esc(l.name) + '</span><input type="number" inputmode="numeric" min="0" step="1" value="0" data-inv-start="' + esc(l.id) + '"></label>').join('') + '</div>') +
+    '<label class="inv-f"><span>កំណត់សម្គាល់</span><textarea name="note" maxlength="1000" rows="2">' + esc(v.note || '') + '</textarea></label><p class="inv-form-err" data-inv-form-err></p>';
+  const html = '<div class="inv-stock-drawer"><div class="ad-dlg-head inv-stock-drawer-head"><h3>' + esc(marketplaceUiText(item ? 'កែព័ត៌មានទំនិញ' : 'បន្ថែមទំនិញ')) + '</h3><button type="button" class="ad-ib" data-inv-close aria-label="' + esc(marketplaceUiText('បិទ')) + '" title="' + esc(marketplaceUiText('បិទ')) + '">' + ic('x', 18) + '</button></div>' +
+    '<form class="inv-form inv-stock-form" data-inv-form="' + esc(item?.id || '') + '" novalidate><div class="inv-stock-drawer-body">' + fields + '</div>' +
+    '<div class="ad-dlg-foot inv-stock-drawer-foot"><button type="button" class="inv-ghost" ' + (item ? 'data-inv-detail-back' : 'data-inv-close') + '>' + esc(marketplaceUiText('បោះបង់')) + '</button><span class="inv-sp"></span><button type="submit" class="inv-main">' + esc(marketplaceUiText(item ? 'រក្សាទុក' : 'បន្ថែម')) + '</button></div></form></div>';
+  const dlg = invDialog('invItemDialog', html, { drawer: true });
+  dlg.dataset.item = item?.id || '';
+  setTimeout(() => dlg.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
+}
+async function invStockDrawerSetBusy(dlg, button, label) {
+  if (!dlg || dlg.dataset.busy === '1') return false;
+  dlg.dataset.busy = '1';
+  dlg.querySelectorAll('[data-inv-move], [data-inv-level-step], [data-inv-delete-confirm]').forEach(control => { control.disabled = true; });
+  if (button) { button.disabled = true; button.innerHTML = invStockSpinner() + '<span>' + esc(marketplaceUiText(label)) + '</span>'; }
+  return true;
+}
+function invStockDrawerClearBusy(dlg) {
+  if (!dlg) return;
+  delete dlg.dataset.busy;
+  dlg.querySelectorAll('[data-inv-move], [data-inv-level-step], [data-inv-delete-confirm]').forEach(control => { control.disabled = false; });
+}
+async function invMoveStockDrawer(dlg, kind) {
+  if (!dlg || dlg.dataset.busy === '1') return;
+  const id = dlg.dataset.item, n = Math.round(Number(dlg.querySelector('[data-inv-move-n]')?.value));
+  const locId = dlg.querySelector('[data-inv-move-loc]')?.value;
+  if (!n || n < 1) { toast('សូមវាយចំនួនចាប់ពី 1', 'error'); return; }
+  const button = dlg.querySelector('[data-inv-move="' + kind + '"]');
+  if (!await invStockDrawerSetBusy(dlg, button, 'កំពុងកែស្តុក...')) return;
+  try {
+    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason: kind, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]')?.value.trim() || '' }) });
+    const item = inv.items.find(i => i.id === id);
+    if (item) item.levels = { ...item.levels, [locId]: { ...(item.levels?.[locId] || {}), on_hand: data.on_hand } };
+    delete inv.edits[id]; invStockDrawerClearBusy(dlg);
+    renderInventoryList(); invSyncLowBadge(); toast(kind === 'in' ? 'បានបញ្ចូលស្តុក។' : 'បានកាត់ស្តុក។');
+    await openInventoryItem(id); uxFlash('[data-inv-item="' + CSS.escape(id) + '"]');
+  } catch (error) { invStockDrawerClearBusy(dlg); toast(error.message || 'មិនអាចកែស្តុកបានទេ។', 'error'); }
+}
+async function invAdjustStockDrawer(dlg, button) {
+  if (!dlg || dlg.dataset.busy === '1') return;
+  const id = dlg.dataset.item, locId = button.dataset.invLevelLocation, delta = Number(button.dataset.invLevelStep);
+  const item = inv.items.find(i => i.id === id);
+  if (!item || (delta < 0 && invQty(item, locId) < 1)) { toast('ស្តុកមិនអាចតិចជាង 0 បានទេ។', 'error'); return; }
+  if (!await invStockDrawerSetBusy(dlg, button, 'កំពុងកែស្តុក...')) return;
+  try {
+    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason: 'adjust', delta, note: '' }) });
+    item.levels = { ...item.levels, [locId]: { ...(item.levels?.[locId] || {}), on_hand: data.on_hand } };
+    delete inv.edits[id]; invStockDrawerClearBusy(dlg);
+    renderInventoryList(); invSyncLowBadge(); toast('បានកែចំនួនស្តុក។');
+    await openInventoryItem(id); uxFlash('[data-inv-item="' + CSS.escape(id) + '"]');
+  } catch (error) { invStockDrawerClearBusy(dlg); toast(error.message || 'មិនអាចកែស្តុកបានទេ។', 'error'); }
+}
+async function invDeleteStockDrawer(dlg) {
+  if (!dlg || dlg.dataset.busy === '1') return;
+  const id = dlg.dataset.item, button = dlg.querySelector('[data-inv-delete-confirm]');
+  if (!await invStockDrawerSetBusy(dlg, button, 'កំពុងលុប...')) return;
+  try {
+    const row = document.querySelector('[data-inv-item="' + CSS.escape(id) + '"]');
+    await invApi('/api/inventory/items/' + encodeURIComponent(id), { method: 'DELETE' });
+    await uxRemove(row);
+    inv.items = inv.items.filter(item => item.id !== id); delete inv.edits[id];
+    invCloseDialog('invItemDialog'); renderInventoryList(); invSyncLowBadge();
+    inv.drawerMode = 'view'; toast('បានលុបទំនិញ។');
+  } catch (error) { invStockDrawerClearBusy(dlg); toast(error.message || 'មិនអាចលុបទំនិញបានទេ។', 'error'); }
+}
+
 async function openInventoryItem(id) {
   const item = inv.items.find(i => i.id === id); if (!item) return;
+  if (inv.rootId === 'invRootStock') {
+    inv.drawerMode = 'view';
+    const dlg = renderInventoryStockDrawer(item);
+    try {
+      const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(item.id) + '/history');
+      const box = dlg.querySelector('[data-inv-hist]');
+      if (!box || dlg.dataset.item !== item.id) return;
+      box.innerHTML = (data || []).map(m => '<div class="inv-hist-row"><b class="' + (m.delta > 0 ? 'is-in' : 'is-out') + '">' + (m.delta > 0 ? '+' : '') + m.delta + '</b><span><span>' + esc(INV_REASON[m.reason] || m.reason) + '</span>' + (m.note ? ' · ' + esc(m.note) : '') + '<small>' + esc(m.location_name) + (m.actor_name ? ' · ' + esc(m.actor_name) : '') + '</small></span><small>' + esc(fmtDate(m.created_at)) + '</small></div>').join('') || '<p class="inv-none">មិនទាន់មានប្រវត្តិ</p>';
+      uxIn(box);
+    } catch { const box = dlg.querySelector('[data-inv-hist]'); if (box) box.innerHTML = '<p class="inv-none is-error">មិនអាចផ្ទុកប្រវត្តិបានទេ។</p>'; }
+    return;
+  }
   const levels = inv.locations.map(l => `<div><dt>${esc(l.name)}</dt><dd>${invQty(item, l.id)}</dd></div>`).join('');
   const dlg = invDialog('invItemDialog', `
     <div class="ad-dlg-head"><h3>${esc(item.name)}</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
@@ -15902,6 +16024,7 @@ async function openInventoryItem(id) {
   } catch { const box = dlg.querySelector('[data-inv-hist]'); if (box) box.innerHTML = '<p class="inv-none is-error">មិនអាចផ្ទុកប្រវត្តិបានទេ។</p>'; }
 }
 async function invMove(dlg, kind) {
+  if (inv.rootId === 'invRootStock') return invMoveStockDrawer(dlg, kind);
   const id = dlg.dataset.item, n = Math.round(Number(dlg.querySelector('[data-inv-move-n]').value));
   const locId = dlg.querySelector('[data-inv-move-loc]').value;
   const input = dlg.querySelector('[data-inv-move-n]');
@@ -15919,6 +16042,7 @@ async function invMove(dlg, kind) {
 
 // Add / edit form.
 function openInventoryForm(item = null, preset = {}) {
+  if (inv.rootId === 'invRootStock') { openInventoryStockForm(item, preset); return; }
   const reuseItemDrawer = Boolean(item && preset.reuseItemDrawer && inv.rootId === 'invRootStock');
   const dialogId = reuseItemDrawer ? 'invItemDialog' : 'invFormDialog';
   const v = item || preset;
@@ -15986,6 +16110,10 @@ async function submitInventoryLocationForm(form) {
   }
 }
 async function submitInventoryForm(form) {
+  if (form.dataset.saving === '1') return;
+  const stockDrawer = inv.rootId === 'invRootStock';
+  const submitButton = form.querySelector('button[type="submit"]');
+  const originalButtonHtml = submitButton?.innerHTML || '';
   const err = form.querySelector('[data-inv-form-err]'); err.textContent = '';
   const name = form.elements.name.value.trim();
   if (!name) { err.textContent = marketplaceUiText('សូមបញ្ចូលឈ្មោះទំនិញ។'); uxDone(form.elements.name, false); form.elements.name.focus(); return; }
@@ -15998,16 +16126,31 @@ async function submitInventoryForm(form) {
   const file = form.elements.image.files?.[0]; if (file) body.append('image', file);
   const id = form.dataset.invForm;
   if (!id) body.append('stock', JSON.stringify([...form.querySelectorAll('[data-inv-start]')].map(i => ({ location_id: i.dataset.invStart, qty: Math.max(0, Math.round(Number(i.value) || 0)) }))));
+  form.dataset.saving = '1';
+  if (stockDrawer && submitButton) { submitButton.disabled = true; submitButton.innerHTML = invStockSpinner() + '<span>' + esc(marketplaceUiText(id ? 'កំពុងរក្សាទុក...' : 'កំពុងបង្កើត...')) + '</span>'; }
   try {
     const dialogId = form.closest('.inv-dlg')?.id || 'invFormDialog';
-    await invApi('/api/inventory/items' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PATCH' : 'POST', body });
+    const result = await invApi('/api/inventory/items' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PATCH' : 'POST', body });
     await loadInventory(true);
-    setTimeout(() => {
-      if (dialogId === 'invItemDialog' && id && inv.rootId === 'invRootStock') void openInventoryItem(id);
-      else { invCloseDialog(dialogId); void invRerender(); }
-    }, 450);
-    toast(id ? 'បានរក្សាទុកទំនិញ។' : 'បានបន្ថែមទំនិញ។');
-  } catch (error) { err.textContent = error.message || marketplaceUiText('មិនអាចរក្សាទុកទំនិញបានទេ។'); }
+    if (stockDrawer) {
+      renderInventoryList(); invSyncLowBadge();
+      const targetId = id || result.data?.id;
+      if (targetId) void openInventoryItem(targetId);
+      else invCloseDialog(dialogId);
+      toast(id ? 'បានរក្សាទុកទំនិញ។' : 'បានបន្ថែមទំនិញ។');
+      if (targetId) setTimeout(() => uxFlash('[data-inv-item="' + CSS.escape(targetId) + '"]'), 260);
+    } else {
+      setTimeout(() => {
+        if (dialogId === 'invItemDialog' && id && inv.rootId === 'invRootStock') void openInventoryItem(id);
+        else { invCloseDialog(dialogId); void invRerender(); }
+      }, 450);
+      toast(id ? 'បានរក្សាទុកទំនិញ។' : 'បានបន្ថែមទំនិញ។');
+    }
+  } catch (error) {
+    delete form.dataset.saving;
+    if (stockDrawer && submitButton) { submitButton.disabled = false; submitButton.innerHTML = originalButtonHtml; }
+    err.textContent = error.message || marketplaceUiText('មិនអាចរក្សាទុកទំនិញបានទេ។');
+  }
 }
 
 // Barcode scanner: phone camera (BarcodeDetector where the browser has it, ZXing otherwise).
@@ -16083,7 +16226,7 @@ function invHandleCode(code) {
   if (item) { inv.q = ''; const s = invRootEl()?.querySelector('[data-inv-search]'); if (s) s.value = ''; renderInventoryList(); void openInventoryItem(item.id); return; }
   invDialog('invItemDialog', `<div class="ad-dlg-head"><h3>រកមិនឃើញ barcode នេះ</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
     <p class="inv-code">${esc(code)}</p><p class="inv-none">បង្កើតទំនិញថ្មីជាមួយ barcode នេះ?</p>
-    <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="button" class="inv-main" data-inv-add-code="${esc(code)}">${ic('plus', 15)} បន្ថែមទំនិញ</button></div>`);
+    <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="button" class="inv-main" data-inv-add-code="${esc(code)}">${ic('plus', 15)} បន្ថែមទំនិញ</button></div>`, { drawer: inv.rootId === 'invRootStock' });
 }
 
 // Events (one delegated listener for the panel and its dialogs).
@@ -16093,6 +16236,12 @@ document.addEventListener('click', async event => {
   if (t.closest('[data-inv-team]')) { void openTeamDialog(); return; }
   const detailBack = t.closest('[data-inv-detail-back]');
   if (detailBack) { const id = detailBack.closest('[data-inv-form]')?.dataset.invForm; if (id) void openInventoryItem(id); return; }
+  const deleteCancel = t.closest('[data-inv-delete-cancel]');
+  if (deleteCancel) { const dlg = deleteCancel.closest('.inv-dlg'); const item = inv.items.find(i => i.id === dlg?.dataset.item); if (item) dlg.querySelector('.inv-stock-drawer-foot').innerHTML = invStockDrawerFooter(item, false); return; }
+  const deleteConfirm = t.closest('[data-inv-delete-confirm]');
+  if (deleteConfirm) { void invDeleteStockDrawer(deleteConfirm.closest('.inv-dlg')); return; }
+  const levelStep = t.closest('[data-inv-level-step]');
+  if (levelStep) { void invAdjustStockDrawer(levelStep.closest('.inv-dlg'), levelStep); return; }
   if (t.closest('[data-inv-close]')) { invCloseDialog(t.closest('.inv-dlg').id); return; }
   if (t.closest('[data-inv-add]')) { openInventoryForm(); return; }
   const addCode = t.closest('[data-inv-add-code]');
@@ -16124,6 +16273,11 @@ document.addEventListener('click', async event => {
   }
   const del = t.closest('[data-inv-delete]');
   if (del) {
+    if (inv.rootId === 'invRootStock') {
+      const dlg = del.closest('.inv-dlg'); const item = inv.items.find(i => i.id === del.dataset.invDelete);
+      if (dlg && item) dlg.querySelector('.inv-stock-drawer-foot').innerHTML = invStockDrawerFooter(item, true);
+      return;
+    }
     if (!window.confirm(marketplaceUiText('លុបទំនិញនេះពីស្តុក?'))) return;
     try {
       await invApi('/api/inventory/items/' + encodeURIComponent(del.dataset.invDelete), { method: 'DELETE' });
