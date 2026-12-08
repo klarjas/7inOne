@@ -12973,7 +12973,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
     videoScreen.dataset.popupDragBound = '1';
     let videoDrag = null;
     videoScreen.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || event.target.closest('.custom-youtube-controls, button, input, select, a')) return;
+      if (event.button !== 0 || event.target.closest('.custom-youtube-controls, button, input, select, a, iframe[data-native-fallback="true"]')) return;
       const rect = popup.getBoundingClientRect();
       videoDrag = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left: rect.left, top: rect.top };
       try { videoScreen.setPointerCapture(event.pointerId); } catch {}
@@ -13015,7 +13015,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
   const settings = playerShell.querySelector('.custom-youtube-settings');
   const loading = playerShell.querySelector('.custom-youtube-loading');
   const showNativeYouTubeFallback = () => {
-    if (session !== listingVideoSession || !frameHost.isConnected) return;
+    if (session !== listingVideoSession || !videoScreen.isConnected) return;
     stopListingVideoProgress();
     if (listingVideoPlayer) {
       try { listingVideoPlayer.destroy(); } catch {}
@@ -13027,7 +13027,11 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    frameHost.replaceChildren(iframe);
+    iframe.dataset.nativeFallback = 'true';
+    const mount = frameHost.isConnected ? frameHost : document.createElement('div');
+    mount.className = 'custom-youtube-frame';
+    mount.replaceChildren(iframe);
+    if (!mount.isConnected) videoScreen.insertBefore(mount, videoScreen.querySelector('.custom-youtube-center-play'));
     playerShell.querySelector('.custom-youtube-controls').hidden = true;
     playerShell.querySelector('.custom-youtube-center-play').hidden = true;
     loading.hidden = true;
