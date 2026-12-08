@@ -10317,6 +10317,9 @@ async function renderSeller() {
     renderSellerOrders();
   } catch (e) {
     toast('មិនអាចផ្ទុក Dashboard៖ ' + e.message, 'error');
+  } finally {
+    $('sellerDashboardContent').classList.add('is-ready');  // swap the skeleton for the real panels
+    uxIn(document.querySelector('#view-seller .sd-main'));
   }
 }
 
