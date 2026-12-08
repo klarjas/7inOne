@@ -10895,7 +10895,7 @@ async function sellerConfirmDrawer({ title, message, confirmLabel = 'បញ្�
   drawer.className = 'pe-drawer seller-confirm-drawer';
   drawer.innerHTML = `<div class="pe-dim" data-seller-confirm-cancel></div>
     <aside class="pe-panel" role="dialog" aria-modal="true" aria-labelledby="sellerConfirmTitle">
-      <header class="pe-head"><button type="button" class="pe-x" data-seller-confirm-cancel aria-label="បិទ" title="បិទ">${ic('x',18)}</button><span class="pe-title"><b id="sellerConfirmTitle">${esc(marketplaceUiText(title))}</b></span></header>
+      <header class="pe-head"><button type="button" class="pe-x" data-seller-confirm-cancel aria-label="${esc(marketplaceUiText('បិទ'))}" title="${esc(marketplaceUiText('បិទ'))}">${ic('x',18)}</button><span class="pe-title"><b id="sellerConfirmTitle">${esc(marketplaceUiText(title))}</b></span></header>
       <div class="pe-body seller-confirm-body"><p>${esc(marketplaceUiText(message))}</p><footer class="seller-confirm-actions"><button type="button" class="seller-confirm-cancel" data-seller-confirm-cancel>${esc(marketplaceUiText('បោះបង់'))}</button><button type="button" class="seller-confirm-submit${danger ? ' is-danger' : ''}" data-seller-confirm-submit>${esc(marketplaceUiText(confirmLabel))}</button></footer></div>
     </aside>`;
   document.body.appendChild(drawer);
@@ -15174,8 +15174,13 @@ function bindEvents() {
       }
       requestBody = JSON.stringify(payload);
     }
+    const saveButton = form.querySelector('[type="submit"]');
+    const busyButton = uxBusy(saveButton);
+    if (saveButton) saveButton.disabled = true;
+    let saved = false;
     try {
       await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method:'PATCH', body:requestBody });
+      saved = true;
       state.myPostEditing = null;
       closePostEditDrawer();
       toast('បានកែប្រែប្រកាសជោគជ័យ។');
@@ -15187,6 +15192,7 @@ function bindEvents() {
         uxFlash(document.querySelector(`[data-my-post-card="${CSS.escape(type + ':' + id)}"]`));
       }
     } catch (err) { toast(err.message || 'មិនអាចកែប្រែប្រកាសបានទេ។', 'error'); }
+    finally { uxDone(busyButton, saved); if (!saved && saveButton?.isConnected) saveButton.disabled = false; }
   });
 
   $('telegramConnectLink')?.addEventListener('click', (event) => { if (!event.currentTarget.hasAttribute('href')) event.preventDefault(); });
