@@ -12946,6 +12946,7 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
       '<div class="custom-youtube-frame" id="customYoutubeFrame"></div>' +
       '<button type="button" class="custom-youtube-center-play" data-video-action="toggle" aria-label="ចាក់វីដេអូ"><span data-video-play-icon></span></button>' +
       '<div class="custom-youtube-loading">កំពុងផ្ទុកវីដេអូ...</div>' +
+      '</div>' +
       '<div class="custom-youtube-controls">' +
       '<div class="custom-youtube-progress-row"><span class="custom-youtube-current">0:00</span><input class="custom-youtube-seek" data-video-seek type="range" min="0" max="1000" value="0" step="1" aria-label="ទីតាំងវីដេអូ"><span class="custom-youtube-duration">0:00</span></div>' +
       '<div class="custom-youtube-control-row">' +
