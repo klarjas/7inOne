@@ -14658,3 +14658,14 @@ button.ux-ok::after{content:"";position:absolute;top:50%;left:50%;width:18px;hei
   animation:ux-check-in .32s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes ux-check-in{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){button.ux-ok::after{animation:none}}
+/* Seller chat: shimmer skeletons (inbox rows + message bubbles) */
+html body .chat-sk-inbox{display:grid;gap:2px;padding:6px 4px}
+html body .chat-sk-row{display:flex;align-items:center;gap:12px;padding:10px 8px}
+html body .chat-sk-av{flex:0 0 44px;width:44px;height:44px;border-radius:50%}
+html body .chat-sk-lines{flex:1;display:grid;gap:7px}
+html body .chat-sk-lines .skeleton{display:block;height:10px;border-radius:5px}
+html body .chat-sk-thread{display:flex;flex-direction:column;gap:10px;padding:14px 12px}
+html body .chat-sk-bubble{display:block;height:34px;max-width:78%;border-radius:16px}
+html body .chat-sk-bubble.is-in{align-self:flex-start;border-bottom-left-radius:5px}
+html body .chat-sk-bubble.is-out{align-self:flex-end;border-bottom-right-radius:5px}
+html body .chat-sk-bubble:nth-child(4){height:52px}

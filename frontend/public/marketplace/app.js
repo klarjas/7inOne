@@ -800,6 +800,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បង្រួមឆាត": { 'zh-CN': "收起聊天", en: "Minimize chat" },
   "ប្រអប់សារ": { 'zh-CN': "收件箱", en: "Inbox" },
   "ធ្វើបច្ចុប្បន្នភាព": { 'zh-CN': "刷新", en: "Refresh" },
+  "មិនអាចផ្ទុកសន្ទនាបានទេ។": { 'zh-CN': "无法加载对话。", en: "Couldn't load the conversation." },
   "កំពុងផ្ទុកសារ": { 'zh-CN': "正在加载消息", en: "Loading messages" },
   "ត្រឡប់ទៅប្រអប់សារ": { 'zh-CN': "返回收件箱", en: "Back to inbox" },
   "ជ្រើសរើសសន្ទនា": { 'zh-CN': "选择对话", en: "Select a conversation" },
@@ -2722,7 +2723,7 @@ function withTimeout(promise, timeoutMs, message) {
 
 async function refreshSession() {
   if (!state.supabase) {
-    state.session = null;
+    state.session = null; state.chatInboxLoaded = false;
     state.me = null;
     syncHeader();
     applyMaintenanceUI();
@@ -2739,7 +2740,7 @@ async function refreshSession() {
     state.session = data.session || null;
   } catch (error) {
     console.warn('Could not restore Supabase session:', error.message);
-    state.session = null;
+    state.session = null; state.chatInboxLoaded = false;
   }
 
   const revision = ++state.authRevision;
@@ -11375,9 +11376,13 @@ function renderSellerChatMessages(messages, forceScroll = false) {
   if (wasNearBottom) scrollSellerChatToBottom();
 }
 
+const SELLER_CHAT_INBOX_SKELETON = '<div class="chat-sk-inbox" role="status" aria-label="កំពុងផ្ទុកសារ">' +
+  [[58, 82], [44, 70], [66, 52], [50, 76]].map(([a, b]) => `<div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:${a}%"></span><span class="skeleton" style="width:${b}%"></span></span></div>`).join('') + '</div>';
 function renderSellerChatInbox() {
   const target = $('sellerChatInboxList');
   if (!target) return;
+  // Until the first inbox load finishes, show a skeleton rather than «no conversations yet».
+  if (!state.chatInboxLoaded && !state.chatInbox.length) { target.innerHTML = SELLER_CHAT_INBOX_SKELETON; return; }
   const total = state.chatInbox.reduce((sum, row) => sum + Number(row.unread_count || 0), 0);
   const badge = $('sellerChatUnreadBadge');
   badge.textContent = total > 99 ? '99+' : String(total);
@@ -11431,9 +11436,11 @@ async function loadUnifiedSellerChatInbox() {
   try {
     const res = await api('/api/seller-chat/inbox');
     state.chatInbox = res.data || [];
+    state.chatInboxLoaded = true;
     renderSellerChatInbox();
   } catch (err) {
     console.warn('Chat inbox load failed:', err.message);
+    if (!state.chatInboxLoaded) { state.chatInboxLoaded = true; renderSellerChatInbox(); }
   }
 }
 
@@ -11479,6 +11486,12 @@ async function loadSellerChatConversation(scrollToBottom = false) {
   $('sellerChatThread').classList.add('mobile-active');
 }
 
+// Shimmer skeleton while a conversation loads: chat bubbles on both sides.
+function sellerChatMessagesSkeleton() {
+  const bubbles = [['in', 62], ['in', 40], ['out', 54], ['in', 70], ['out', 36], ['out', 58]];
+  return '<div class="chat-sk-thread" role="status" aria-label="កំពុងផ្ទុកសន្ទនា">' +
+    bubbles.map(([side, w]) => `<span class="skeleton chat-sk-bubble is-${side}" style="width:${w}%"></span>`).join('') + '</div>';
+}
 async function openSellerChat(conversationId, mode, draftProduct = null) {
   state.chatConversationId = conversationId;
   state.chatDraftProduct = draftProduct || null;
@@ -11487,8 +11500,12 @@ async function openSellerChat(conversationId, mode, draftProduct = null) {
   if (mode) state.chatMode = mode;
 
   openModal('sellerChatModal');
-  $('sellerChatMessages').innerHTML = '<div class="global-loading" role="status" aria-label="កំពុងផ្ទុកសន្ទនា"><div class="loader" aria-hidden="true"></div><span>កំពុងផ្ទុកសន្ទនា...</span></div>';
-  await loadSellerChatConversation(true);
+  $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton();
+  // Show the conversation pane right away (with its skeleton) instead of the inbox while it loads.
+  $('sellerChatInboxPane').classList.add('mobile-hidden');
+  $('sellerChatThread').classList.add('mobile-active');
+  try { await loadSellerChatConversation(true); }
+  catch (error) { $('sellerChatMessages').innerHTML = '<p class="py-8 text-center text-xs text-rose-500">មិនអាចផ្ទុកសន្ទនាបានទេ។</p>'; }
   await loadUnifiedSellerChatInbox();
   scrollSellerChatToBottom();
   setTimeout(() => $('sellerChatInput')?.focus(), 80);
@@ -13722,7 +13739,7 @@ function bindEvents() {
     if (a === 'login') openAuth();
     if (a === 'logout') void (async () => {
       await state.supabase.auth.signOut();
-      state.session = null;
+      state.session = null; state.chatInboxLoaded = false;
       state.me = null;
       state.savedIds.clear();
       state.savedListingKeys.clear();
