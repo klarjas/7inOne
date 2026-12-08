@@ -1345,6 +1345,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បដា": { 'zh-CN': "横幅", en: "Banners" },
   "Watermark": { 'zh-CN': "水印", en: "Watermark" },
   "បានបដិសេធ / បិទ": { 'zh-CN': "已拒绝 / 已关闭", en: "Rejected / closed" },
+  "មិនទាន់ដាក់ឯកសារ": { 'zh-CN': "未上传文件", en: "No document yet" },
   "បានបិទ": { 'zh-CN': "已关闭", en: "Closed" },
   "ឯកសារ": { 'zh-CN': "文件", en: "Document" },
   "មើលឯកសារ": { 'zh-CN': "查看文件", en: "View document" },
@@ -10852,9 +10853,12 @@ document.addEventListener('click', event => {
 });
 function renderAdminApplications() {
   const vendors = state.adminVendors || [];
-  const tab = state.adminAppTab || 'pending';
-  const groups = { pending: vendors.filter(v => v.status === 'pending'), approved: vendors.filter(v => v.status === 'approved'), rejected: vendors.filter(v => ['rejected', 'blocked'].includes(v.status)) };
-  const labels = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ / បិទ' };
+  // «រង់ចាំ» = only requests an admin can act on (same rule as the count card and badge).
+  // Shops that registered without a document are listed apart, so the numbers always match.
+  const groups = { pending: vendors.filter(v => v.status === 'pending' && v.document_url), approved: vendors.filter(v => v.status === 'approved'), rejected: vendors.filter(v => ['rejected', 'blocked'].includes(v.status)), nodoc: vendors.filter(v => v.status === 'pending' && !v.document_url) };
+  if (!groups.nodoc.length) delete groups.nodoc;
+  const tab = groups[state.adminAppTab] ? state.adminAppTab : 'pending';
+  const labels = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ / បិទ', nodoc: 'មិនទាន់ដាក់ឯកសារ' };
   const statusText = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ', blocked: 'បានបិទ' };
   const box = $('adminApplications'); if (!box) return;
   box.innerHTML = `<div class="ad-seg" role="tablist">${Object.keys(groups).map(k => `<button type="button" class="${k === tab ? 'is-active' : ''}" data-admin-app-tab="${k}">${esc(labels[k])} <small>${groups[k].length}</small></button>`).join('')}</div>
