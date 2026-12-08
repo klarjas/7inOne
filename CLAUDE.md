@@ -55,7 +55,9 @@
   (`viewScroll`, `history.scrollRestoration = 'manual'`) and restores it in the same frame; the view gets
   `.is-restored` (no fade-in). Do not scroll to the top or replay animations on history navigation.
 - A CSS entrance animation plays again every time a hidden view is shown again (`display:none` → visible).
-  Play fade-ins once only (e.g. `img-shown`, `home-revealed`) or not at all when coming back.
+  Play fade-ins once only (e.g. `img-shown`, `home-revealed`, product cards `cd-shown`) or not at all when
+  coming back. Test it: open a page, scroll to the bottom, open an item, press Back, and take ~10 screenshots in a
+  row — every frame must look the same.
 - Back to a page that is still in memory (e.g. product → Back → same category): just `showView()` it
   again — do not reopen it (no filter reset, no reload, no re-render).
 - Do not rebuild a list with `innerHTML` when its data did not change; keep the already-loaded `<img>` nodes
