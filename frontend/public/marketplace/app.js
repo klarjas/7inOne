@@ -2850,9 +2850,12 @@ function uxRemove(el) {
 }
 // New content (a tab, a list) eases in instead of popping.
 function uxIn(el) { if (!el || uxReduced()) return; el.classList.remove('ux-in'); void el.offsetWidth; el.classList.add('ux-in'); }
+// Taps that only open something (a card, a link, the logo, a nav item) never get the ✓:
+// a background save that happens to follow them (view count, «បានមើល») is not their action.
+const UX_NAV = 'a[href], .site-brand-lockup, [data-view], [data-home-product], [data-home-job], [data-home-property], [data-action="view-listing"], [data-action="open-product"], [data-sd-go], [data-stk-go], [data-inv-open], .product-card, .cd, .job-card-b, .home-hl-item, .home-store-row';
 async function api(path, options = {}) {
   const method = String(options.method || 'GET').toUpperCase();
-  const fresh = method !== 'GET' && !options.silent && uxAction.el && performance.now() - uxAction.at < 1200;
+  const fresh = method !== 'GET' && !options.silent && uxAction.el && performance.now() - uxAction.at < 1200 && !uxAction.el.closest?.(UX_NAV);
   const busy = fresh ? uxBusy(uxAction.el) : null;
   if (fresh) uxAction.el = null;
   try { const result = await apiRequest(path, options); uxDone(busy, true); return result; }
@@ -2915,7 +2918,7 @@ async function apiRequest(path, options = {}) {
 }
 
 async function apiUploadWithProgress(path, formData, onProgress, allowRefresh = true) {
-  const busy = allowRefresh && uxAction.el && performance.now() - uxAction.at < 1200 ? uxBusy(uxAction.el) : null;
+  const busy = allowRefresh && uxAction.el && performance.now() - uxAction.at < 1200 && !uxAction.el.closest?.(UX_NAV) ? uxBusy(uxAction.el) : null;
   if (busy) uxAction.el = null;
   try { const result = await apiUploadRequest(path, formData, onProgress, allowRefresh); uxDone(busy, true); return result; }
   catch (error) { uxDone(busy, false); throw error; }
@@ -12152,11 +12155,11 @@ function countJobView(id) {
   if (!id) return;
   const key = '7inone.jobViewed.' + id;
   try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch {}
-  void api('/api/jobs/' + encodeURIComponent(id) + '/view', { method: 'POST' }).catch(() => {});
+  void api('/api/jobs/' + encodeURIComponent(id) + '/view', { method: 'POST', silent: true }).catch(() => {});
 }
 function recordRecentlyViewed(type, id) {
   if (!state.session || !id || !['product', 'job', 'real_estate'].includes(type)) return;
-  void api('/api/recently-viewed', { method: 'POST', body: JSON.stringify({ listing_type: type, id: String(id) }) }).catch(() => {});
+  void api('/api/recently-viewed', { method: 'POST', silent: true, body: JSON.stringify({ listing_type: type, id: String(id) }) }).catch(() => {});
 }
 function viewedDayGroup(iso) {
   const d = new Date(iso); if (Number.isNaN(d.getTime())) return 'មុននេះ';
