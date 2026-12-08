@@ -14759,3 +14759,8 @@ html body #view-home:not(.home-loading) :is(.home-jobs-head,.home-hl-head,.home-
   html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name)::before,
   html body #view-home:not(.home-loading) :is(.home-jobs-head,.home-hl-head,.home-categories-card){animation:none}
 }
+/* Product card: discount % sits on the photo (top-right), no background — style គ២:
+   red text with a faint dark shadow so it reads on light and dark photos. */
+html body .cd .im .cd-off{position:absolute;top:8px;right:10px;z-index:2;color:var(--theme-on-photo-danger);font-size:15px;font-weight:600;line-height:1;letter-spacing:.2px;text-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
+/* Phones: the ♡ sits on the photo's top-right, so the % moves to the top-left. */
+@media (max-width:760px){html body .cd .im .cd-off{top:8px;right:auto;left:9px;font-size:13px}}
