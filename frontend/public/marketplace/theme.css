@@ -52,7 +52,7 @@ html[data-theme="colorful"] {
   --theme-success: #15803D;
   --theme-warning: #92400E;
   --theme-danger: #B42345;
-  --theme-on-photo-discount: #FF9500; /* discount % on product photos: orange, so it does not clash with the red price */
+  --theme-on-photo-discount: #4e7f45; /* discount percentage in the Colorful theme */
   --theme-product-title: #2563EB;
   --theme-product-price: #DC2626;
   --theme-on-accent: #FFFFFF;
