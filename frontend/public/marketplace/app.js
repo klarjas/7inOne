@@ -155,6 +155,12 @@ function composeProductDescription(short, full) {
   return head ? head + PRODUCT_DESC_SEPARATOR + body : body;
 }
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "លក់រួច / ជួលរួច": { 'zh-CN': "已售出 / 已出租", en: "Sold / Rented" },
+  "បោះបង់": { 'zh-CN': "取消", en: "Cancel" },
+  "លុបទំនិញ": { 'zh-CN': "删除商品", en: "Delete product" },
+  "តើអ្នកពិតជាចង់លុបទំនិញនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។": { 'zh-CN': "确定要删除此商品吗？此操作无法撤销。", en: "Are you sure you want to delete this product? This cannot be undone." },
+  "មិនអាចលុបប្រកាសបានទេ": { 'zh-CN': "无法删除发布", en: "Could not delete post" },
+  "មិនអាចលុបទំនិញបានទេ។": { 'zh-CN': "无法删除商品。", en: "Could not delete product." },
   "ស្ថានភាពប្រកាស": { 'zh-CN': "发布状态", en: "Post status" },
   "កំពុងផ្សាយ": { 'zh-CN': "正在发布", en: "Active" },
   "ផុតសុពលភាព": { 'zh-CN': "已过期", en: "Expired" },
@@ -14656,14 +14662,16 @@ function bindEvents() {
       const row = postDelete.closest('.sd-row');
       const busyButton = uxBusy(confirmButton);
       confirmButton.disabled = true;
+      let deleted = false;
       try {
         await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+        deleted = true;
         await uxRemove(row);
         state.sellerPosts = (state.sellerPosts || []).filter(p => !(p.type === type && String(p.id) === String(id)));
         renderSellerPosts(); switchSellerTab(state.sellerActiveTab || 'overview');
         toast('បានលុបប្រកាស');
-      } catch (error) { toast(error.message || 'មិនអាចលុបប្រកាសបានទេ', 'error'); }
-      finally { uxDone(busyButton, true); }
+      } catch (error) { toast(error.message || marketplaceUiText('មិនអាចលុបប្រកាសបានទេ'), 'error'); }
+      finally { uxDone(busyButton, deleted); }
       return;
     }
     const postCat = e.target.closest('[data-sd-post-cat]');
@@ -14705,12 +14713,14 @@ function bindEvents() {
         if (!confirmButton) return;
         const busyButton = uxBusy(confirmButton);
         confirmButton.disabled = true;
+        let deleted = false;
         try {
           await api('/api/products/' + encodeURIComponent(id), { method: 'DELETE' });
+          deleted = true;
           toast('បានលុបទំនិញរួចរាល់។');
           await Promise.all([renderSeller(), loadProducts()]);
-        } catch (error) { toast(error.message || 'មិនអាចលុបទំនិញបានទេ។', 'error'); }
-        finally { uxDone(busyButton, true); }
+        } catch (error) { toast(error.message || marketplaceUiText('មិនអាចលុបទំនិញបានទេ។'), 'error'); }
+        finally { uxDone(busyButton, deleted); }
       }
     }
   });
