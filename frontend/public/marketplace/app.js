@@ -464,7 +464,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អ្នកលក់": { 'zh-CN': "卖家", en: "Seller" },
   "អ្នកលក់បានផ្ទៀងផ្ទាត់": { 'zh-CN': "已认证卖家", en: "Verified seller" },
   "ប្រភេទ": { 'zh-CN': "类别", en: "Category" },
-  "ស្ថានភាព": { 'zh-CN': "状态", en: "Condition" },
+  "ស្ថានភាព": { 'zh-CN': "状态", en: "Status" },
   "កាលបរិច្ឆេទបង្ហោះ": { 'zh-CN': "发布日期", en: "Date posted" },
   "រូបភាពផលិតផល": { 'zh-CN': "商品图片", en: "Product image" },
   "ហាងអ្នកលក់": { 'zh-CN': "卖家店铺", en: "Seller shop" },
@@ -10903,17 +10903,24 @@ async function sellerConfirmDrawer({ title, message, confirmLabel = 'បញ្�
   document.documentElement.classList.add('pe-open');
   requestAnimationFrame(() => drawer.classList.add('is-open'));
   return new Promise(resolve => {
-    const finish = confirmed => {
+    const close = () => {
       drawer.classList.remove('is-open');
       document.documentElement.classList.remove('pe-open');
       setTimeout(() => drawer.remove(), 220);
-      resolve(confirmed ? drawer.querySelector('[data-seller-confirm-submit]') : null);
     };
+    let settled = false;
     drawer.addEventListener('click', event => {
-      if (event.target.closest('[data-seller-confirm-cancel]')) finish(false);
-      if (event.target.closest('[data-seller-confirm-submit]')) finish(true);
-    }, { once: false });
-    drawer._sellerConfirmFinish = finish;
+      if (settled) return;
+      if (event.target.closest('[data-seller-confirm-cancel]')) {
+        settled = true;
+        close();
+        resolve(null);
+      }
+      if (event.target.closest('[data-seller-confirm-submit]')) {
+        settled = true;
+        resolve({ button: drawer.querySelector('[data-seller-confirm-submit]'), close });
+      }
+    });
   });
 }
 function renderSellerPosts() {
@@ -10997,6 +11004,7 @@ function renderSellerPosts() {
     if (select) {
       select.innerHTML = '<option value="all">' + marketplaceUiText('ទាំងអស់') + ' (' + filtered.length + ')</option>' +
         [...cats.entries()].sort((a,b) => b[1].n - a[1].n).map(([key,c]) => '<option value="' + esc(key) + '">' + esc(c.label) + ' (' + c.n + ')</option>').join('');
+      if (!cats.has(chosen)) state.sellerPostCategory[kind] = 'all';
       select.value = cats.has(chosen) ? chosen : 'all';
       if (!select.dataset.sdPostsBound) {
         select.dataset.sdPostsBound = '1';
@@ -14657,8 +14665,9 @@ function bindEvents() {
     const postDelete = e.target.closest('[data-sd-post-delete]');
     if (postDelete) {
       const type = postDelete.dataset.sdPostDelete, id = postDelete.dataset.id;
-      const confirmButton = await sellerConfirmDrawer({ title: 'លុបប្រកាស', message: 'តើអ្នកចង់លុបប្រកាសនេះមែនទេ?', confirmLabel: 'លុប', danger: true });
-      if (!confirmButton) return;
+      const confirmation = await sellerConfirmDrawer({ title: 'លុបប្រកាស', message: 'តើអ្នកចង់លុបប្រកាសនេះមែនទេ?', confirmLabel: 'លុប', danger: true });
+      if (!confirmation) return;
+      const { button: confirmButton, close: closeConfirmation } = confirmation;
       const row = postDelete.closest('.sd-row');
       const busyButton = uxBusy(confirmButton);
       confirmButton.disabled = true;
@@ -14671,7 +14680,7 @@ function bindEvents() {
         renderSellerPosts(); switchSellerTab(state.sellerActiveTab || 'overview');
         toast('បានលុបប្រកាស');
       } catch (error) { toast(error.message || marketplaceUiText('មិនអាចលុបប្រកាសបានទេ'), 'error'); }
-      finally { uxDone(busyButton, deleted); }
+      finally { uxDone(busyButton, deleted); closeConfirmation(); }
       return;
     }
     const postCat = e.target.closest('[data-sd-post-cat]');
@@ -14709,8 +14718,9 @@ function bindEvents() {
         const prod = state.sellerProductCache.find((x) => String(x.id) === String(id));
         if (prod) renderProductForm(prod);
       } else if (actionBtn.dataset.sellerAction === 'delete') {
-        const confirmButton = await sellerConfirmDrawer({ title: 'លុបទំនិញ', message: 'តើអ្នកពិតជាចង់លុបទំនិញនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។', confirmLabel: 'លុបទំនិញ', danger: true });
-        if (!confirmButton) return;
+        const confirmation = await sellerConfirmDrawer({ title: 'លុបទំនិញ', message: 'តើអ្នកពិតជាចង់លុបទំនិញនេះមែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់ក្រោយបានទេ។', confirmLabel: 'លុបទំនិញ', danger: true });
+        if (!confirmation) return;
+        const { button: confirmButton, close: closeConfirmation } = confirmation;
         const busyButton = uxBusy(confirmButton);
         confirmButton.disabled = true;
         let deleted = false;
@@ -14720,7 +14730,7 @@ function bindEvents() {
           toast('បានលុបទំនិញរួចរាល់។');
           await Promise.all([renderSeller(), loadProducts()]);
         } catch (error) { toast(error.message || marketplaceUiText('មិនអាចលុបទំនិញបានទេ។'), 'error'); }
-        finally { uxDone(busyButton, deleted); }
+        finally { uxDone(busyButton, deleted); closeConfirmation(); }
       }
     }
   });
