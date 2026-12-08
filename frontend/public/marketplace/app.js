@@ -1346,6 +1346,23 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Watermark": { 'zh-CN': "水印", en: "Watermark" },
   "បានបដិសេធ / បិទ": { 'zh-CN': "已拒绝 / 已关闭", en: "Rejected / closed" },
   "មិនទាន់ដាក់ឯកសារ": { 'zh-CN': "未上传文件", en: "No document yet" },
+  "ស្វែងរក ID ហាង ឈ្មោះ ឬលេខទូរសព្ទ...": { 'zh-CN': "搜索店铺 ID、名称或电话...", en: "Search shop ID, name or phone..." },
+  "ស្វែងរកពាក្យស្នើសុំ": { 'zh-CN': "搜索申请", en: "Search applications" },
+  "រកមិនឃើញពាក្យស្នើសុំដែលត្រូវនឹងការស្វែងរកទេ។": { 'zh-CN': "没有符合搜索的申请。", en: "No applications match your search." },
+  "ព័ត៌មានពាក្យស្នើសុំ": { 'zh-CN': "申请详情", en: "Application details" },
+  "មើលព័ត៌មាន": { 'zh-CN': "查看详情", en: "View details" },
+  "ID ហាង": { 'zh-CN': "店铺 ID", en: "Shop ID" },
+  "លេខទូរសព្ទ": { 'zh-CN': "电话", en: "Phone" },
+  "ម្ចាស់គណនី": { 'zh-CN': "账户所有者", en: "Account owner" },
+  "ថ្ងៃស្នើសុំ": { 'zh-CN': "申请日期", en: "Applied on" },
+  "ថ្ងៃពិនិត្យ": { 'zh-CN': "审核日期", en: "Reviewed on" },
+  "កំណត់សម្គាល់": { 'zh-CN': "备注", en: "Note" },
+  "ឯកសារផ្ទៀងផ្ទាត់": { 'zh-CN': "验证文件", en: "Verification document" },
+  "កំពុងផ្ទុកឯកសារ...": { 'zh-CN': "正在加载文件...", en: "Loading document..." },
+  "មិនអាចបើកឯកសារបានទេ។": { 'zh-CN': "无法打开文件。", en: "Could not open the document." },
+  "បើកក្នុងផ្ទាំងថ្មី": { 'zh-CN': "在新标签页打开", en: "Open in new tab" },
+  "ហាងនេះមិនទាន់ដាក់ឯកសារ ដូច្នេះមិនទាន់អាចអនុម័តបានទេ។": { 'zh-CN': "该店铺尚未上传文件，暂时无法批准。", en: "This shop has not uploaded a document yet, so it cannot be approved." },
+  "កំណត់សម្គាល់ (មិនចាំបាច់)": { 'zh-CN': "备注（可选）", en: "Note (optional)" },
   "បានបិទ": { 'zh-CN': "已关闭", en: "Closed" },
   "ឯកសារ": { 'zh-CN': "文件", en: "Document" },
   "មើលឯកសារ": { 'zh-CN': "查看文件", en: "View document" },
@@ -10852,23 +10869,115 @@ document.addEventListener('click', event => {
   if (isAdmin() && state.adminLoadedFor !== state.session?.user?.id) void renderAdmin();
 });
 function renderAdminApplications() {
-  const vendors = state.adminVendors || [];
+  const q = adminAppQueryKey(state.adminAppQuery);
+  const vendors = (state.adminVendors || []).filter(v => !q || adminAppSearchText(v).includes(q));
   // «រង់ចាំ» = only requests an admin can act on (same rule as the count card and badge).
   // Shops that registered without a document are listed apart, so the numbers always match.
   const groups = { pending: vendors.filter(v => v.status === 'pending' && v.document_url), approved: vendors.filter(v => v.status === 'approved'), rejected: vendors.filter(v => ['rejected', 'blocked'].includes(v.status)), nodoc: vendors.filter(v => v.status === 'pending' && !v.document_url) };
   if (!groups.nodoc.length) delete groups.nodoc;
-  const tab = groups[state.adminAppTab] ? state.adminAppTab : 'pending';
+  let tab = groups[state.adminAppTab] ? state.adminAppTab : 'pending';
+  // While searching, jump to the first tab that has a match.
+  if (q && !groups[tab].length) tab = Object.keys(groups).find(k => groups[k].length) || tab;
   const labels = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ / បិទ', nodoc: 'មិនទាន់ដាក់ឯកសារ' };
   const statusText = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ', blocked: 'បានបិទ' };
   const box = $('adminApplications'); if (!box) return;
   box.innerHTML = `<div class="ad-seg" role="tablist">${Object.keys(groups).map(k => `<button type="button" class="${k === tab ? 'is-active' : ''}" data-admin-app-tab="${k}">${esc(labels[k])} <small>${groups[k].length}</small></button>`).join('')}</div>
     ${groups[tab].map(v => `<div class="ad-row" data-admin-vendor="${esc(v.id)}">
-      <span class="ad-shop-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '?').slice(0, 2).join('').toUpperCase())}</span>
-      <span class="ad-row-main"><b>${esc(v.store_name || '')}</b><small>${[v.public_shop_id ? 'ID ' + v.public_shop_id : '', v.contact_phone, normalizeKhLocation(v.store_location || v.address || ''), v.created_at ? fmtDate(v.created_at) : ''].filter(Boolean).map(esc).join(' · ')}</small></span>
-      ${v.document_url ? `<a class="ad-doc" href="${esc(v.document_url)}" target="_blank" rel="noopener" title="មើលឯកសារ" aria-label="មើលឯកសារ">${ic('file', 18)}<span>ឯកសារ</span></a>` : '<span class="ad-muted">គ្មានឯកសារ</span>'}
+      <button type="button" class="ad-app-open" data-admin-app-open="${esc(v.id)}" title="មើលព័ត៌មាន"><span class="ad-shop-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '?').slice(0, 2).join('').toUpperCase())}</span>
+      <span class="ad-row-main"><b>${esc(v.store_name || '')}</b><small>${[v.public_shop_id ? 'ID ' + v.public_shop_id : '', v.contact_phone, normalizeKhLocation(v.store_location || v.address || ''), v.created_at ? fmtDate(v.created_at) : ''].filter(Boolean).map(esc).join(' · ')}</small></span></button>
+      ${v.document_url ? `<button type="button" class="ad-doc" data-admin-app-open="${esc(v.id)}" title="មើលឯកសារ" aria-label="មើលឯកសារ">${ic('file', 18)}<span>ឯកសារ</span></button>` : '<span class="ad-muted">គ្មានឯកសារ</span>'}
       <span class="ad-row-acts">${v.status === 'pending' && v.document_url ? `<button type="button" class="ad-quiet" data-admin-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button><button type="button" class="ad-line" data-admin-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : `<span class="ad-state is-${esc(v.status)}">${esc(statusText[v.status] || v.status)}</span>`}</span>
-    </div>`).join('') || '<p class="ad-empty">មិនមានពាក្យស្នើសុំក្នុងផ្នែកនេះទេ។</p>'}`;
+    </div>`).join('') || `<p class="ad-empty">${q ? 'រកមិនឃើញពាក្យស្នើសុំដែលត្រូវនឹងការស្វែងរកទេ។' : 'មិនមានពាក្យស្នើសុំក្នុងផ្នែកនេះទេ។'}</p>`}`;
 }
+// Search by shop ID / code, store name, phone or owner. Spaces, dashes and case are ignored,
+// so «h004», «H-004» and «012 345 678» all match.
+function adminAppQueryKey(value) { return String(value || '').toLowerCase().replace(/[\s\-_.·]/g, ''); }
+function adminAppSearchText(v) {
+  return adminAppQueryKey([v.public_shop_id, v.shop_code, v.store_name, v.contact_phone, v.profiles?.display_name, v.profiles?.phone].filter(Boolean).join('|'));
+}
+document.addEventListener('input', event => {
+  if (event.target?.id !== 'adminAppSearch') return;
+  state.adminAppQuery = event.target.value;
+  renderAdminApplications();
+});
+
+// Application details: shop info, the verification document (fetched with the admin's token,
+// because the document route needs the Authorization header) and approve / reject.
+function adminDocumentBlobUrls() { return (state.adminDocBlobs ||= []); }
+async function loadAdminVendorDocument(vendor, box) {
+  if (!box) return;
+  box.innerHTML = `<div class="ad-doc-load"><span class="skeleton"></span><small>កំពុងផ្ទុកឯកសារ...</small></div>`;
+  try {
+    const headers = state.session?.access_token ? { Authorization: 'Bearer ' + state.session.access_token } : {};
+    const response = await fetch(vendor.document_url, { headers, cache: 'no-store' });
+    if (!response.ok) throw new Error(String(response.status));
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    adminDocumentBlobUrls().push(url);
+    const isImage = (blob.type || '').startsWith('image/');
+    const isPdf = blob.type === 'application/pdf';
+    box.innerHTML = (isImage ? `<a class="ad-doc-img" href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="ឯកសារផ្ទៀងផ្ទាត់"></a>`
+      : isPdf ? `<iframe class="ad-doc-pdf" src="${url}" title="ឯកសារផ្ទៀងផ្ទាត់"></iframe>` : '')
+      + `<a class="ad-doc" href="${url}" target="_blank" rel="noopener">${ic('external-link', 15)}<span>បើកក្នុងផ្ទាំងថ្មី</span></a>`;
+    uxIn(box);
+  } catch {
+    box.innerHTML = '<p class="ad-doc-err">មិនអាចបើកឯកសារបានទេ។</p>';
+  }
+}
+function closeAdminVendorDialog() {
+  const dlg = $('adminAppDialog'); if (!dlg || dlg.hidden) return;
+  dlg.classList.remove('is-open');
+  setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; adminDocumentBlobUrls().splice(0).forEach(u => URL.revokeObjectURL(u)); }, 160);
+  state.adminAppOpenedFrom?.focus?.({ preventScroll: true });
+}
+function openAdminVendorDialog(id, opener) {
+  const v = (state.adminVendors || []).find(x => String(x.id) === String(id)); if (!v) return;
+  state.adminAppOpenedFrom = opener || null;
+  let dlg = $('adminAppDialog');
+  if (!dlg) { dlg = document.createElement('div'); dlg.id = 'adminAppDialog'; dlg.className = 'ad-dlg ad-app-dlg'; dlg.hidden = true; document.body.appendChild(dlg); }
+  const statusText = { pending: 'រង់ចាំ', approved: 'បានអនុម័ត', rejected: 'បានបដិសេធ', blocked: 'បានបិទ' };
+  const owner = v.profiles || {};
+  const rows = [
+    ['ID ហាង', [v.public_shop_id, v.shop_code && v.shop_code !== v.public_shop_id ? v.shop_code : ''].filter(Boolean).join(' · ')],
+    ['លេខទូរសព្ទ', v.contact_phone],
+    ['ទីតាំង', normalizeKhLocation(v.store_location || v.address || '')],
+    ['ម្ចាស់គណនី', [owner.display_name, owner.phone].filter(Boolean).join(' · ')],
+    ['ថ្ងៃស្នើសុំ', v.created_at ? fmtDate(v.created_at) : ''],
+    ['ថ្ងៃពិនិត្យ', v.reviewed_at ? fmtDate(v.reviewed_at) : ''],
+    ['កំណត់សម្គាល់', v.review_note],
+    ['ការពិពណ៌នា', v.description]
+  ].filter(([, value]) => value);
+  const canReview = v.status === 'pending';
+  dlg.innerHTML = `<div class="ad-dlg-dim" data-app-dlg-close></div><div class="ad-dlg-box" role="dialog" aria-modal="true" aria-labelledby="adminAppDlgTitle">
+    <div class="ad-dlg-head"><h3 id="adminAppDlgTitle">ព័ត៌មានពាក្យស្នើសុំ</h3><button type="button" class="ad-ib" data-app-dlg-close title="បិទ" aria-label="បិទ">${ic('x', 18)}</button></div>
+    <div class="ad-dlg-post"><span class="ad-shop-logo">${v.store_logo_url ? `<img src="${esc(v.store_logo_url)}" alt="">` : esc(Array.from(v.store_name || '?').slice(0, 2).join('').toUpperCase())}</span>
+      <span class="ad-row-main"><b>${esc(v.store_name || '')}</b><small class="ad-state is-${esc(v.status)}">${esc(statusText[v.status] || v.status)}</small></span></div>
+    <dl class="ad-info">${rows.map(([k, value]) => `<div><dt>${esc(k)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+    <p class="ad-lbl">ឯកសារផ្ទៀងផ្ទាត់</p>
+    <div class="ad-doc-view" data-app-doc>${v.document_url ? '' : '<p class="ad-doc-err is-muted">ហាងនេះមិនទាន់ដាក់ឯកសារ ដូច្នេះមិនទាន់អាចអនុម័តបានទេ។</p>'}</div>
+    ${canReview ? `<p class="ad-lbl">កំណត់សម្គាល់ (មិនចាំបាច់)</p><textarea data-app-note maxlength="500" rows="2"></textarea>
+    <div class="ad-dlg-foot"><button type="button" class="ad-quiet" data-app-review="rejected" data-id="${esc(v.id)}">បដិសេធ</button>${v.document_url ? `<button type="button" class="ad-line" data-app-review="approved" data-id="${esc(v.id)}">${ic('check', 14)} អនុម័ត</button>` : ''}</div>` : ''}
+  </div>`;
+  dlg.hidden = false; requestAnimationFrame(() => dlg.classList.add('is-open'));
+  dlg.onkeydown = e => { if (e.key === 'Escape') closeAdminVendorDialog(); };
+  dlg.querySelector('.ad-dlg-head .ad-ib')?.focus({ preventScroll: true });
+  if (v.document_url) void loadAdminVendorDocument(v, dlg.querySelector('[data-app-doc]'));
+}
+document.addEventListener('click', async event => {
+  const open = event.target.closest?.('[data-admin-app-open]');
+  if (open) { openAdminVendorDialog(open.dataset.adminAppOpen, open); return; }
+  if (event.target.closest?.('[data-app-dlg-close]')) { closeAdminVendorDialog(); return; }
+  const review = event.target.closest?.('#adminAppDialog [data-app-review]'); if (!review) return;
+  const dlg = $('adminAppDialog');
+  const vendorId = review.dataset.id; if (!vendorId) return;
+  try {
+    await api('/api/admin/vendors/' + encodeURIComponent(vendorId), { method: 'PATCH', body: JSON.stringify({ status: review.dataset.appReview, review_note: dlg.querySelector('[data-app-note]')?.value.trim() || '' }) });
+    closeAdminVendorDialog();
+    await renderAdmin();
+    uxFlash(`#adminApplications [data-admin-vendor="${CSS.escape(String(vendorId))}"]`);
+    toast('បានធ្វើបច្ចុប្បន្នភាពពាក្យស្នើសុំ។');
+  } catch (error) { toast(error.message || 'មិនអាចពិនិត្យពាក្យស្នើសុំបានទេ។', 'error'); }
+});
 document.addEventListener('click', event => {
   const t = event.target.closest?.('[data-admin-app-tab]'); if (!t) return;
   state.adminAppTab = t.dataset.adminAppTab; renderAdminApplications(); uxIn($('adminApplications'));
