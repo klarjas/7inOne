@@ -155,6 +155,7 @@ function composeProductDescription(short, full) {
   return head ? head + PRODUCT_DESC_SEPARATOR + body : body;
 }
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
+  "ប្រភេទទាំងអស់": { 'zh-CN': "所有类别", en: "All categories" },
   // «ស្តុក» page
   "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
   "ចលនា": { 'zh-CN': "变动", en: "Moves" },
@@ -15451,17 +15452,23 @@ async function renderInventory(rootId = inv.rootId) {
   }
   if (!inv.loaded) { root.innerHTML = invSkeleton(); await loadInventory(); }
   if (inv.error && !inv.loaded) { root.innerHTML = `<p class="inv-none is-error">${esc(inv.error)}</p>`; return; }
-  const tabs = [['all', 'ទាំងអស់'], ['low', 'ជិតអស់'], ...inv.categories.map(c => ['cat:' + c, c])];
+  if (inv.tab.startsWith('cat:') && !inv.categories.includes(inv.tab.slice(4))) inv.tab = 'all';
+  // Filter is one dropdown (all · low stock · each category), like the location picker.
+  const filter = `<label class="inv-loc inv-filter">${ic('layers', 15)}<select data-inv-filter aria-label="ប្រភេទ">
+      <option value="all" ${inv.tab === 'all' ? 'selected' : ''}>ប្រភេទទាំងអស់</option>
+      <option value="low" ${inv.tab === 'low' ? 'selected' : ''}>ជិតអស់</option>
+      ${inv.categories.map(c => `<option value="${esc('cat:' + c)}" ${inv.tab === 'cat:' + c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+    </select></label>`;
   const isOwner = inv.me?.is_owner;
   root.innerHTML = `<div class="inv-head">
       <label class="inv-loc">${ic('pin', 15)}<select data-inv-loc aria-label="ទីតាំង">${inv.locations.map(l => `<option value="${esc(l.id)}" ${l.id === inv.loc ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}${invCan('locations') ? '<option value="__new">+ បន្ថែមទីតាំង</option>' : ''}</select></label>
+      ${filter}
       ${rootId === 'invRoot' || isOwner ? `<span class="inv-private">${ic(isOwner ? 'lock' : 'user', 13)} <span>${isOwner ? 'ឯកជន' : esc(INV_ROLE_NAMES[inv.me?.role] || '')}</span></span>` : ''}
       <span class="inv-sp"></span>
       ${rootId === 'invRoot' && invCan('team') ? `<button type="button" class="inv-ghost" data-inv-team>${ic('users', 16)} <span>ក្រុមការងារ</span></button>` : ''}
       ${invCan('product_edit') ? `<button type="button" class="inv-main" data-inv-add>${ic('plus', 15)} <span>បន្ថែមទំនិញ</span></button>` : ''}
     </div>
-    <div class="inv-search"><span class="inv-search-box">${ic('search', 17)}<input data-inv-search type="search" autocomplete="off" value="${esc(inv.q)}" placeholder="ស្វែងរកឈ្មោះ SKU ឬ barcode" aria-label="ស្វែងរកស្តុក"></span><button type="button" class="inv-scan" data-inv-scan="search" title="ស្កេន barcode" aria-label="ស្កេន barcode">${ic('barcode', 20)}</button></div>
-    <div class="inv-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" class="${inv.tab === k ? 'is-active' : ''}" data-inv-tab="${esc(k)}">${esc(l)}${k === 'low' ? ` <small>${inv.items.filter(invIsLow).length}</small>` : ''}</button>`).join('')}</div>
+    <div class="inv-search"><span class="inv-search-box">${ic('search', 17)}<input data-inv-search type="search" autocomplete="off" value="${esc(inv.q)}" placeholder="ស្វែងរកឈ្មោះ SKU ឬ barcode" aria-label="ស្វែងរកស្តុក"></span><button type="button" class="inv-scan" data-inv-scan="search" title="ស្កេន barcode" aria-label="ស្កេន barcode">${ic('barcode', 20)}</button>${invCan('product_edit') ? `<button type="button" class="inv-scan inv-add-mini" data-inv-add title="បន្ថែមទំនិញ" aria-label="បន្ថែមទំនិញ">${ic('plus', 20)}</button>` : ''}</div>
     <div class="inv-list" data-inv-list></div>
     <div data-inv-savebar></div>`;
   renderInventoryList();
@@ -16043,6 +16050,11 @@ document.addEventListener('change', async event => {
     if (Object.keys(inv.edits).length && !window.confirm(marketplaceUiText('បោះបង់ការកែដែលមិនទាន់រក្សាទុក?'))) { t.value = inv.shopId; return; }
     Object.assign(inv, { shopId: t.value, loaded: false, loc: '', tab: 'all', q: '', edits: {}, me: null });
     void invRerender(); return;
+  }
+  if (t.matches?.('[data-inv-filter]')) {
+    inv.tab = t.value;
+    if (inv.rootId === 'invRootStock') { inv.section = inv.tab === 'low' ? 'low' : 'items'; stkSyncChrome(); }
+    renderInventoryList(); uxIn(invRootEl()?.querySelector('[data-inv-list]')); return;
   }
   if (t.matches?.('[data-inv-loc]')) {
     if (t.value === '__new') {

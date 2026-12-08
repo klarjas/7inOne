@@ -15043,7 +15043,6 @@ html body #view-stock .stk-phead,html body #view-stock .stk-tabs{display:none}
 html body #view-stock .stk-bar{display:flex;align-items:center;height:64px;padding:0 28px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
 html body #view-stock .stk-bar h1{margin:0;color:var(--theme-heading);font-size:19px;font-weight:600}
 html body #view-stock .stk-main > .inv{padding:18px 28px 0}
-html body #view-stock .stk-main > .inv.is-low .inv-tabs{display:none}
 /* skeleton */
 html body #view-stock .stk-sk-shop{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
 html body #view-stock .stk-sk-shop > span{display:flex;flex:1;flex-direction:column;gap:7px}
@@ -15120,3 +15119,31 @@ html body #view-stock .stk-pick .modern-select-trigger:hover,html body #view-sto
 /* ===== Header logo: the uploaded logo fills the mark — no frame or ring around it ===== */
 html[data-theme] body .site-logo-mark:has(> img),html[data-theme] body #footerLogoMark:has(> img){border-radius:0;background:none;box-shadow:none}
 html[data-theme] body .site-logo-mark > img,html[data-theme] body #footerLogoMark > img{border-radius:0;background:none;object-fit:contain}
+
+/* ===== «ស្តុក» toolbar: quiet buttons that follow the theme (not bright accent outlines) ===== */
+html body :is(#view-seller,#view-stock) .inv-head .inv-main,
+html body :is(#view-seller,#view-stock) .inv-search .inv-scan{border-color:var(--theme-border);background:var(--theme-surface);color:var(--theme-heading);font-weight:500}
+html body :is(#view-seller,#view-stock) .inv-head .inv-main svg,
+html body :is(#view-seller,#view-stock) .inv-search .inv-scan svg{color:var(--theme-accent)}
+html body :is(#view-seller,#view-stock) .inv-head .inv-main:hover,
+html body :is(#view-seller,#view-stock) .inv-search .inv-scan:hover{color:var(--theme-accent)}
+html body :is(#view-seller,#view-stock) .inv-head .inv-main:active,
+html body :is(#view-seller,#view-stock) .inv-search .inv-scan:active{background:var(--theme-accent-soft)}
+html body :is(#view-seller,#view-stock) .inv-head .inv-filter{color:var(--theme-muted)}
+@media (max-width:760px){
+  /* phone: location · category · add on one line */
+  html body :is(#view-seller,#view-stock) .inv-head{flex-wrap:nowrap;gap:8px}
+  html body :is(#view-seller,#view-stock) .inv-head > :is(.inv-private,.inv-sp){display:none}
+  html body :is(#view-seller,#view-stock) .inv-head .inv-loc{flex:1 1 0;min-width:0}
+  html body :is(#view-seller,#view-stock) .inv-head .inv-loc > svg{display:none}
+  html body :is(#view-seller,#view-stock) .inv-head .inv-loc .modern-select-trigger{width:100%;min-width:0}
+  html body :is(#view-seller,#view-stock) .inv-head .inv-loc .modern-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body :is(#view-seller,#view-stock) .inv-head .inv-main{flex:none}
+}
+/* «ស្តុក» page on phone: scanning is in the bottom tab bar, so the search row gets ➕ (add item) instead of a second scan button */
+html body :is(#view-seller,#view-stock) .inv-search .inv-add-mini{display:none}
+@media (max-width:760px){
+  html body #view-stock .inv-search [data-inv-scan]{display:none}
+  html body #view-stock .inv-search .inv-add-mini{display:grid}
+  html body #view-stock .inv-head > .inv-main{display:none}
+}
