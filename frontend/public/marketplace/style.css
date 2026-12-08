@@ -15237,3 +15237,19 @@ html[data-theme="dark"] body .ux-uploading::after{
   color:#fff;
 }
 html body #view-admin .ux-busy > *,html body .ad-dlg .ux-busy > *{opacity:0}
+
+/* ===== Upload progress: no card or track surface; let the active theme show through ===== */
+html body .product-upload-status {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--theme-text);
+}
+html body .product-upload-progress {
+  background: transparent;
+}
+html body .product-upload-progress > span {
+  background: var(--theme-accent);
+}
