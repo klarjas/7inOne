@@ -12867,19 +12867,23 @@ function loadYouTubeIframeApi() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   if (listingVideoApiPromise) return listingVideoApiPromise;
   listingVideoApiPromise = new Promise((resolve, reject) => {
+    const timeout = window.setTimeout(() => reject(new Error('YouTube Player API ឆ្លើយតបយឺត ឬត្រូវបានរារាំង។')), 12000);
+    const finish = (callback, value) => { window.clearTimeout(timeout); callback(value); };
     const previousReady = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
       try { if (typeof previousReady === 'function') previousReady(); } catch {}
-      if (window.YT?.Player) resolve(window.YT);
-      else reject(new Error('YouTube Player API មិនអាចដំណើរការបានទេ។'));
+      if (window.YT?.Player) finish(resolve, window.YT);
+      else finish(reject, new Error('YouTube Player API មិនអាចដំណើរការបានទេ។'));
     };
     let script = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
     if (!script) {
       script = document.createElement('script');
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
-      script.onerror = () => reject(new Error('មិនអាចផ្ទុក YouTube Player API បានទេ។'));
+      script.onerror = () => finish(reject, new Error('មិនអាចផ្ទុក YouTube Player API បានទេ។'));
       document.head.appendChild(script);
+    } else {
+      script.addEventListener('error', () => finish(reject, new Error('មិនអាចផ្ទុក YouTube Player API បានទេ。')), { once: true });
     }
   }).catch(error => {
     if (!window.YT?.Player) {
@@ -13108,6 +13112,24 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
   const volume = playerShell.querySelector('[data-video-volume]');
   const settings = playerShell.querySelector('.custom-youtube-settings');
   const loading = playerShell.querySelector('.custom-youtube-loading');
+  const showNativeYouTubeFallback = () => {
+    if (session !== listingVideoSession || !frameHost.isConnected) return;
+    stopListingVideoProgress();
+    if (listingVideoPlayer) {
+      try { listingVideoPlayer.destroy(); } catch {}
+      listingVideoPlayer = null;
+    }
+    const iframe = document.createElement('iframe');
+    iframe.title = title || 'YouTube video';
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&controls=1&playsinline=1&rel=0';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    frameHost.replaceChildren(iframe);
+    playerShell.querySelector('.custom-youtube-controls').hidden = true;
+    playerShell.querySelector('.custom-youtube-center-play').hidden = true;
+    loading.hidden = true;
+  };
 
   const formatTime = seconds => {
     const value = Math.max(0, Math.floor(Number(seconds) || 0));
@@ -13225,8 +13247,13 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
           captionsButton?.setAttribute('aria-pressed', 'false');
           captionsButton?.classList.remove('is-active');
           try { event.target.unloadModule('captions'); } catch {}
-          event.target.setVolume(Number(volume.value));
-          event.target.playVideo();
+          try {
+            event.target.setVolume(Number(volume.value));
+            event.target.playVideo();
+          } catch {
+            showNativeYouTubeFallback();
+            return;
+          }
           stopListingVideoProgress();
           listingVideoProgressTimer = window.setInterval(updateProgress, 250);
         },
@@ -13245,15 +13272,14 @@ function openListingVideoPopup(url, title = 'វីដេអូ', meta = {}) {
         },
         onError: () => {
           if (session !== listingVideoSession) return;
-          loading.textContent = 'មិនអាចចាក់វីដេអូនេះបានទេ។ សូមពិនិត្យ តំណ YouTube។';
-          loading.hidden = false;
+          showNativeYouTubeFallback();
         }
       }
     });
   }).catch(error => {
     if (session !== listingVideoSession) return;
-    loading.textContent = error.message || 'មិនអាចផ្ទុក YouTube Player បានទេ។';
-    loading.hidden = false;
+    console.warn('YouTube IFrame API unavailable; using native player controls.', error);
+    showNativeYouTubeFallback();
   });
 }
 function listingVideoButton(item) {
