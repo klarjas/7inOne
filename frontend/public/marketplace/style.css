@@ -14935,6 +14935,35 @@ html body :is(#view-seller,#view-stock,.inv-dlg) button:is(.inv-main,.inv-in,.in
 
 
 /* ===== #stock only: charcoal / Colorful palette + sticky inline product drawer ===== */
+/* The shared site header follows the stock palette only while #stock is the active view. */
+html[data-theme="dark"] body:has(#view-stock.active) {
+  --theme-page: #0F0F10;
+  --theme-header: #111214;
+  --theme-surface: #18191B;
+  --theme-surface-raised: #212226;
+  --theme-control: #212226;
+  --theme-text: #F3F4F6;
+  --theme-heading: #F3F4F6;
+  --theme-muted: #9CA3AF;
+  --theme-border: rgba(255,255,255,.075);
+  --theme-accent: #66C0F4;
+  --theme-accent-strong: #66C0F4;
+  --theme-accent-soft: rgba(102,192,244,.12);
+}
+html[data-theme="colorful"] body:has(#view-stock.active) {
+  --theme-page: #EEF3FA;
+  --theme-header: #FFFFFF;
+  --theme-surface: #FFFFFF;
+  --theme-surface-raised: #F1F5F9;
+  --theme-control: #F1F5F9;
+  --theme-text: #0F172A;
+  --theme-heading: #0F172A;
+  --theme-muted: #475569;
+  --theme-border: rgba(15,23,42,.08);
+  --theme-accent: #1D4ED8;
+  --theme-accent-strong: #1D4ED8;
+  --theme-accent-soft: rgba(29,78,216,.08);
+}
 html[data-theme="dark"] body #view-stock {
   --theme-page: #0F0F10;
   --theme-header: #111214;
