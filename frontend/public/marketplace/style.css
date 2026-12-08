@@ -15147,3 +15147,9 @@ html body :is(#view-seller,#view-stock) .inv-search .inv-add-mini{display:none}
   html body #view-stock .inv-search .inv-add-mini{display:grid}
   html body #view-stock .inv-head > .inv-main{display:none}
 }
+
+/* ===== «ស្តុក» photos: 1:1 boxes that show the whole photo (no cut edges) ===== */
+html body :is(#view-seller,#view-stock,.inv-dlg) .inv-thumb{aspect-ratio:1/1}
+html body :is(#view-seller,#view-stock,.inv-dlg) .inv-thumb img{object-fit:contain}
+html body .inv-dlg .inv-item-top .inv-thumb.is-big{flex-basis:96px;width:96px;height:96px;border-radius:16px}
+html body .inv-dlg .inv-photo .inv-thumb.is-big{flex-basis:112px;width:112px;height:112px;border-radius:16px}

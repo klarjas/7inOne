@@ -865,44 +865,21 @@ async function ratingsFor(vendorIds) {
   return grouped;
 }
 
-const SITE_PRESENCE_TTL_MS = 70_000;
-// «អ្នកកំពុងនៅលើគេហទំព័រ»: one person = one browser (visitor_id kept in localStorage),
-// however many tabs they open. Each tab pings with its own tab_id; the person counts once
-// while at least one of their tabs is still alive.
-const sitePresence = new Map(); // visitorId -> Map(tabId -> lastSeen)
-function pruneSitePresence() {
-  const cutoff = Date.now() - SITE_PRESENCE_TTL_MS;
-  for (const [visitorId, tabs] of sitePresence) {
-    for (const [tabId, lastSeen] of tabs) if (lastSeen < cutoff) tabs.delete(tabId);
-    if (!tabs.size) sitePresence.delete(visitorId);
-  }
-}
-function sitePresenceVisitorId(value) {
-  const visitorId = clean(value, 80);
-  return /^[A-Za-z0-9-]{16,80}$/.test(visitorId) ? visitorId : null;
+// «អនឡាញ» in the header: only signed-in people, once each however many tabs or devices
+// they have open (see userPresence below, fed by POST /api/user/presence every ~25 s).
+function onlineUserCount() {
+  pruneUserPresence();
+  return userPresence.size;
 }
 app.get('/api/site/online', (_req, res) => {
-  pruneSitePresence();
   res.set('Cache-Control', 'no-store');
-  return res.json({ data: { count: sitePresence.size } });
+  return res.json({ data: { count: onlineUserCount() } });
 });
-app.post('/api/site/presence', (req, res) => {
-  const visitorId = sitePresenceVisitorId(req.body?.visitor_id);
-  if (!visitorId) return fail(res, 400, 'A valid visitor ID is required');
-  const tabId = sitePresenceVisitorId(req.body?.tab_id) || visitorId; // older pages send no tab_id
-  let tabs = sitePresence.get(visitorId);
-  if (req.body?.leave === true) {
-    tabs?.delete(tabId);
-    if (tabs && !tabs.size) sitePresence.delete(visitorId);
-  } else {
-    if (!tabs) { tabs = new Map(); sitePresence.set(visitorId, tabs); }
-    tabs.set(tabId, Date.now());
-  }
-  pruneSitePresence();
+// Older pages still post here: answer with the count, track nothing (visitors are not counted).
+app.post('/api/site/presence', (_req, res) => {
   res.set('Cache-Control', 'no-store');
-  return res.json({ data: { count: sitePresence.size } });
+  return res.json({ data: { count: onlineUserCount() } });
 });
-setInterval(pruneSitePresence, 20_000).unref?.();
 
 const VENDOR_PRESENCE_TTL_MS = 65_000;
 const vendorPresence = new Map();
@@ -964,20 +941,37 @@ setInterval(pruneVendorPresence, 20_000).unref?.();
 
 // Signed-in users who have the website open (Messenger-style "online" dot in chat).
 const USER_PRESENCE_TTL_MS = 70_000;
+// userId -> Map(tabId -> lastSeen): a person stays online while any of their tabs/devices pings.
 const userPresence = new Map();
+function pruneUserPresence() {
+  const cutoff = Date.now() - USER_PRESENCE_TTL_MS;
+  for (const [userId, tabs] of userPresence) {
+    for (const [tabId, lastSeen] of tabs) if (lastSeen < cutoff) tabs.delete(tabId);
+    if (!tabs.size) userPresence.delete(userId);
+  }
+}
 function isUserOnline(userId) {
-  const lastSeen = userId ? userPresence.get(String(userId)) : 0;
-  return Boolean(lastSeen && Date.now() - lastSeen < USER_PRESENCE_TTL_MS);
+  const tabs = userId ? userPresence.get(String(userId)) : null;
+  if (!tabs) return false;
+  const cutoff = Date.now() - USER_PRESENCE_TTL_MS;
+  for (const lastSeen of tabs.values()) if (lastSeen >= cutoff) return true;
+  return false;
 }
 app.post('/api/user/presence', authenticate, (req, res) => {
-  if (req.body?.leave === true) userPresence.delete(String(req.user.id));
-  else userPresence.set(String(req.user.id), Date.now());
+  const userId = String(req.user.id);
+  const rawTab = clean(req.body?.tab_id, 80);
+  const tabId = /^[A-Za-z0-9-]{16,80}$/.test(rawTab) ? rawTab : 'page'; // older pages send no tab_id
+  let tabs = userPresence.get(userId);
+  if (req.body?.leave === true) {
+    tabs?.delete(tabId);
+    if (tabs && !tabs.size) userPresence.delete(userId);
+  } else {
+    if (!tabs) { tabs = new Map(); userPresence.set(userId, tabs); }
+    tabs.set(tabId, Date.now());
+  }
   return res.status(204).end();
 });
-setInterval(() => {
-  const cutoff = Date.now() - USER_PRESENCE_TTL_MS;
-  for (const [userId, lastSeen] of userPresence) if (lastSeen < cutoff) userPresence.delete(userId);
-}, 30_000).unref?.();
+setInterval(pruneUserPresence, 30_000).unref?.();
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', service: '7inOne', database: Boolean(supabase) }));
 

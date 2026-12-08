@@ -3041,6 +3041,7 @@ async function refreshSession() {
   applyMaintenanceUI();
   if (state.session) void syncVendorPresence();
   invAfterSession();
+  if (state.session && state.sitePresenceStarted) void sendSitePresence();  // signed in: count this person now
   return Boolean(state.session);
 }
 
@@ -15250,35 +15251,25 @@ function updateSiteOnlineCount(count) {
 async function sendSitePresence(leave = false) {
   if (!state.sitePresenceVisitorId) return;
   // Signed-in users: lets chat partners see a green "online" dot while this site is open.
+  let ping = null;
   if (state.session?.access_token) {
-    fetch('/api/user/presence', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token }, body: JSON.stringify({ leave }), keepalive: leave }).catch(() => {});
+    ping = fetch('/api/user/presence', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + state.session.access_token }, body: JSON.stringify({ leave, tab_id: state.sitePresenceTabId }), keepalive: leave }).catch(() => {});
   }
   // While the chat panel is open, refresh the inbox so online dots stay current.
   if (!leave && !document.hidden && $('sellerChatModal')?.classList.contains('open') && Date.now() - (state.chatInboxRefreshedAt || 0) > 20_000) {
     state.chatInboxRefreshedAt = Date.now();
     void loadUnifiedSellerChatInbox();
   }
+  if (leave) return;
+  // «អនឡាញ» counts signed-in people only (the server counts each person once).
   try {
-    const response = await fetch('/api/site/presence', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitor_id: state.sitePresenceVisitorId, tab_id: state.sitePresenceTabId, leave }),
-      cache: 'no-store',
-      keepalive: leave
-    });
-    if (!response.ok) throw new Error(`Presence request failed (${response.status})`);
+    if (ping) await ping;  // count after this tab's own ping
+    const response = await fetch('/api/site/online', { cache: 'no-store' });
+    if (!response.ok) return;
     const result = await response.json();
-    if (!leave) updateSiteOnlineCount(result?.data?.count);
-  } catch (error) {
-    if (leave) return;
-    try {
-      const response = await fetch('/api/site/online', { cache: 'no-store' });
-      if (!response.ok) return;
-      const result = await response.json();
-      updateSiteOnlineCount(result?.data?.count);
-    } catch (readError) {
-      console.warn('Could not refresh website online count:', readError.message);
-    }
+    updateSiteOnlineCount(result?.data?.count);
+  } catch (readError) {
+    console.warn('Could not refresh website online count:', readError.message);
   }
 }
 
