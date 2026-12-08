@@ -14736,3 +14736,27 @@ html body #view-home :has(> img.img-wait){
   background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--theme-heading) 12%,transparent) 50%,transparent 70%)!important;
   background-size:220% 100%!important;animation:imgFrameShimmer 1.3s linear infinite}
 @media (prefers-reduced-motion:reduce){html body #skeletonGrid .sk-card .skeleton,html body #view-home :has(> img.img-wait){animation:none!important}html body #view-home img.img-ready{transition:none}}
+/* Home first load: banner, section titles and categories are skeletons too (no half-real page). */
+@keyframes homeSkShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+html body #view-home.home-loading :is(.home-hero-carousel,.home-jobs-head,.home-hl-head,.home-category-image,.home-category-name){
+  position:relative;color:transparent!important}
+html body #view-home.home-loading .home-hero-carousel > *{opacity:0!important;transition:none!important}
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name) > *,
+html body #view-home.home-loading .home-category-image > *{visibility:hidden}
+html body #view-home.home-loading :is(.home-hero-carousel,.home-category-image),
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name)::before{
+  background-color:var(--theme-surface-raised)!important;
+  background-image:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--theme-heading) 12%,transparent) 50%,transparent 70%)!important;
+  background-size:220% 100%!important;animation:homeSkShimmer 1.3s linear infinite;box-shadow:none!important;border-color:transparent!important}
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head)::before{content:"";position:absolute;left:0;top:50%;width:min(150px,50%);height:14px;margin-top:-7px;border-radius:7px}
+html body #view-home.home-loading .home-category-name::before{content:"";position:absolute;left:50%;top:50%;width:70%;max-width:84px;height:10px;margin:-5px 0 0 -35%;border-radius:5px}
+html body #view-home.home-loading .home-category-cell{pointer-events:none}
+html body #view-home:not(.home-loading) :is(.home-hero-carousel,.home-jobs-head,.home-hl-head,.home-categories-card){animation:homeSkIn .35s ease both}
+@keyframes homeSkIn{from{opacity:.4}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){html body #view-home.home-loading *,html body #view-home.home-loading *::before{animation:none!important}html body #view-home:not(.home-loading) *{animation:none}}
+/* (stronger than the carousel's own !important rules) */
+html body #view-home.home-loading #homeTopCarousel.home-hero-carousel .home-hero-slide.home-hero-slide,
+html body #view-home.home-loading #homeTopCarousel.home-hero-carousel > *{opacity:0!important;visibility:hidden!important}
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head) > *,
+html body #view-home.home-loading .home-categories-grid .home-category-name{visibility:hidden!important}
+html body #view-home.home-loading :is(.home-jobs-head,.home-hl-head,.home-category-name)::before{visibility:visible}

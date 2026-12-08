@@ -15102,9 +15102,11 @@ async function boot() {
   initCategoryStripMouseDrag();
   initIcons();
   initHomeTopCarousel();
-  void loadHomeJobs();
-  void loadHomeProperties();
-  void loadHomeHighlights();
+  // The whole top of the home page stays one skeleton (banner, titles, categories, lists) until its
+  // data is in, so real and placeholder content never show mixed. Never longer than 10 s.
+  const homeReady = () => $('view-home')?.classList.remove('home-loading');
+  void Promise.allSettled([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]).then(homeReady);
+  setTimeout(homeReady, 10000);
   $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob, { sourceElement: row }); });
   bindEvents();
   startSitePresence();
