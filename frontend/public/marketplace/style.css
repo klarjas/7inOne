@@ -13354,7 +13354,8 @@ html body #view-product .k24-seller-actions .k24-wide{flex:1}
 @media (max-width:639px){
   html body #floatingPostBtn,html body #supportChatLauncher{display:none!important}
   html body:has(#view-product.active) #mobileMarketNav{display:none!important}
-  html body:not(:has(#view-product.active)) #mobileMarketNav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end;min-height:64px;padding-top:4px}
+  html body:has(#view-stock.active) #mobileMarketNav{display:none}
+  html body:not(:has(#view-product.active, #view-stock.active)) #mobileMarketNav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:end;min-height:64px;padding-top:4px}
   html body #mobileMarketNav .mobile-market-item{position:relative;gap:3px;min-height:52px}
   html body #mobileMarketNav .mobile-market-item > span[data-nav-icon]{width:26px;height:26px}
   html body #mobileMarketNav .mobile-market-item > span[data-nav-icon] svg{width:24px!important;height:24px!important}
@@ -14908,10 +14909,6 @@ html body .inv-scanner.no-camera .inv-frame i{animation:none;opacity:0}
 }
 
 /* ===== «ស្តុក» part 2: staff page, shop switcher, team & permissions, invite links ===== */
-html body #view-stock .inv-page{max-width:1080px;padding-top:18px;padding-bottom:110px}
-html body #view-stock .inv-page-head{margin:0 0 12px}
-html body #view-stock .inv-page-head h1{margin:0;color:var(--theme-heading);font-size:22px;font-weight:600}
-html body #view-stock .inv-page-head small{color:var(--theme-muted);font-size:13px}
 html body :is(#view-seller,#view-stock) .inv-private > span{font-weight:500}
 html body :is(#view-seller,#view-stock) .inv-qty.is-readonly b{min-width:64px;color:var(--theme-heading);font-size:15px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
 html body :is(#view-seller,#view-stock) .inv-qty.is-readonly b.is-low{color:var(--theme-warning)}
@@ -14971,8 +14968,6 @@ html body .inv-dlg .inv-join-perms{display:flex;flex-direction:column;gap:6px;ma
 html body .inv-dlg .inv-join-perms li{display:flex;align-items:center;gap:8px;color:var(--theme-text);font-size:13.5px}
 html body .inv-dlg .inv-join-perms li svg{color:var(--theme-success)}
 @media (max-width:760px){
-  html body #view-stock .inv-page{padding-top:12px}
-  html body #view-stock .inv-page-head h1{font-size:20px}
   html body .inv-team-dlg .inv-tm{display:block}
   html body .inv-team-dlg.show-detail .inv-tm-list,html body .inv-team-dlg:not(.show-detail) .inv-tm-detail{display:none}
   html body .inv-team-dlg.show-detail .inv-tm-back{display:grid}
@@ -15018,3 +15013,106 @@ html body #view-seller .sd-sk-shop .sd-sk-av{flex:none;width:42px;height:42px;bo
   html body #view-seller .sd-sk-shop .sd-sk-av{width:52px;height:52px;border-radius:14px}
 }
 @media (prefers-reduced-motion:reduce){html body #view-seller .sd-loading .skeleton::after,html body #view-seller .sd-sk-shop .skeleton::after{animation:none}}
+
+/* ===== «ស្តុក» page (#stock): its own screen — PC side menu, phone header + bottom tabs ===== */
+html body #view-stock .stk{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start;min-height:calc(100vh - 118px);margin-top:20px;margin-bottom:28px;border:1px solid var(--theme-border);border-radius:16px;overflow:clip;background:var(--theme-page)}
+html body #view-stock .stk:has(> .stk-alone){display:block;min-height:0}
+html body #view-stock .stk-alone{padding:40px 20px}
+html body #view-stock .stk-side{position:sticky;top:90px;display:flex;flex-direction:column;gap:2px;height:calc(100vh - 118px);padding:16px 12px;overflow-y:auto;border-right:1px solid var(--theme-border);background:var(--theme-surface)}
+html body #view-stock .stk-shop{display:flex;align-items:center;gap:10px;padding:2px 6px 14px;margin-bottom:4px;border-bottom:1px solid var(--theme-border)}
+html body #view-stock .stk-av{display:grid;flex:none;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:12px;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:13px;font-weight:600}
+html body #view-stock .stk-av.is-sm{width:34px;height:34px;border-radius:10px;font-size:12px}
+html body #view-stock .stk-av img{width:100%;height:100%;object-fit:cover}
+html body #view-stock .stk-shop-text{display:flex;flex:1;flex-direction:column;min-width:0}
+html body #view-stock .stk-shop-text small{color:var(--theme-muted);font-size:12px}
+html body #view-stock .stk-pick{position:relative;display:flex;align-items:center;gap:4px;min-width:0;color:var(--theme-heading);font-size:14px;font-weight:600}
+html body #view-stock b.stk-pick{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #view-stock .stk-pick select{flex:1;min-width:0;padding:0 18px 0 0;border:0;background:none;color:inherit;font:inherit;-webkit-appearance:none;appearance:none;cursor:pointer;text-overflow:ellipsis}
+html body #view-stock .stk-pick svg{position:absolute;right:0;color:var(--theme-muted);pointer-events:none}
+html body #view-stock .stk-pick:hover,html body #view-stock .stk-pick:hover svg{color:var(--theme-accent)}
+html body #view-stock .stk-grp{margin:14px 10px 4px;color:var(--theme-muted);font-size:11.5px;font-weight:500}
+html body #view-stock .stk-navs{display:flex;flex-direction:column;gap:2px}
+html body #view-stock .stk-nav{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--theme-text);font-size:13.5px;text-align:left}
+html body #view-stock .stk-nav svg{color:var(--theme-muted)}
+html body #view-stock .stk-nav:hover,html body #view-stock .stk-nav:hover svg{color:var(--theme-accent)}
+html body #view-stock .stk-nav.is-active{background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
+html body #view-stock .stk-nav.is-active svg{color:var(--theme-accent)}
+html body #view-stock .stk-n{margin-left:auto;color:var(--theme-warning);font-size:12px;font-weight:600}
+html body #view-stock .stk-main{min-width:0;padding:0 0 40px}
+html body #view-stock .stk-phead,html body #view-stock .stk-tabs{display:none}
+html body #view-stock .stk-bar{display:flex;align-items:center;height:64px;padding:0 28px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
+html body #view-stock .stk-bar h1{margin:0;color:var(--theme-heading);font-size:19px;font-weight:600}
+html body #view-stock .stk-main > .inv{padding:18px 28px 0}
+html body #view-stock .stk-main > .inv.is-low .inv-tabs{display:none}
+/* skeleton */
+html body #view-stock .stk-sk-shop{display:flex;align-items:center;gap:10px;padding:2px 6px 14px}
+html body #view-stock .stk-sk-shop > span{display:flex;flex:1;flex-direction:column;gap:7px}
+html body #view-stock .stk .skeleton{display:block;border-radius:10px}
+html body #view-stock .stk-sk-line{width:80%;height:12px}
+html body #view-stock .stk-sk-line.is-short{width:45%}
+html body #view-stock .stk-sk-line.is-title{width:120px;height:18px}
+html body #view-stock .stk-sk-nav{height:34px;margin:4px 6px}
+/* movements + locations lists */
+html body #view-stock .stk-list{display:flex;flex-direction:column}
+html body #view-stock .stk-tools{display:flex;align-items:center;margin-bottom:8px}
+html body #view-stock .stk-mv{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 2px;border:0;border-bottom:1px solid var(--theme-border);border-radius:0;background:none;color:var(--theme-text);text-align:left}
+html body #view-stock .stk-mv:hover b{color:var(--theme-accent)}
+html body #view-stock .stk-mv:active{background:var(--theme-accent-soft)}
+html body #view-stock .stk-mv-text{display:flex;flex:1;flex-direction:column;gap:1px;min-width:0}
+html body #view-stock .stk-mv-text b{overflow:hidden;color:var(--theme-heading);font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+html body #view-stock .stk-mv-text small{color:var(--theme-muted);font-size:12.5px}
+html body #view-stock .stk-mv-side{display:flex;flex:none;flex-direction:column;align-items:flex-end;gap:2px}
+html body #view-stock .stk-mv-side b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+html body #view-stock .stk-mv-side b.is-in{color:var(--theme-success)}
+html body #view-stock .stk-mv-side b.is-out{color:var(--theme-danger)}
+html body #view-stock .stk-mv-side small{color:var(--theme-muted);font-size:12px}
+html body #view-stock .stk-loc{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--theme-border)}
+html body #view-stock .stk-loc-open{display:flex;flex:1;align-items:center;gap:12px;min-width:0;min-height:64px;padding:10px 2px;border:0;background:none;color:var(--theme-text);text-align:left}
+html body #view-stock .stk-loc-open:hover b{color:var(--theme-accent)}
+html body #view-stock .stk-loc-ic{display:grid;flex:none;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--theme-accent-soft);color:var(--theme-accent)}
+html body #view-stock .stk-loc .inv-ghost{flex:none}
+/* team as a page */
+html body #view-stock .inv-team-page .inv-tm-back{display:none}
+html body #view-stock .inv-team-page .inv-tm-detail .ad-dlg-foot{bottom:0;margin:16px 0 0;padding:12px 0;background:var(--theme-page)}
+html body #view-stock .inv-team-page .inv-av{display:grid;flex:0 0 38px;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--theme-accent-soft);color:var(--theme-accent);font-size:13px;font-weight:600}
+html body #view-stock .inv-team-page .inv-av.is-big{flex-basis:48px;width:48px;height:48px;font-size:16px}
+html body #view-stock .inv-team-page .inv-sw{position:relative;flex:none;width:44px;height:26px}
+html body #view-stock .inv-team-page .inv-sw input[type="checkbox"]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+html body #view-stock .inv-team-page .inv-sw input[type="checkbox"]:disabled{visibility:hidden}
+html body #view-stock .inv-team-page .inv-sw i{position:absolute;inset:0;border-radius:13px;background:color-mix(in srgb,var(--theme-text) 18%,var(--theme-surface));transition:background .18s ease;pointer-events:none}
+html body #view-stock .inv-team-page .inv-sw i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s ease}
+html body #view-stock .inv-team-page .inv-sw input:checked + i{background:var(--theme-accent)}
+html body #view-stock .inv-team-page .inv-sw input:checked + i::after{transform:translateX(18px)}
+html body #view-stock .inv-team-page .inv-sw input:disabled + i{opacity:.5}
+html body #view-stock .inv-team-page .inv-sw input:focus-visible + i{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media (max-width:760px){
+  html body #view-stock .stk{display:block;width:100%;min-height:calc(100dvh - 60px);margin:0;border:0;border-radius:0;background:var(--theme-page)}
+  html body #view-stock .stk-side,html body #view-stock .stk-bar{display:none}
+  html body #view-stock .stk-main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  html body #view-stock .stk-phead{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body #view-stock .stk-ib{display:grid;flex:none;place-items:center;width:40px;height:40px;margin-left:-6px;border:0;border-radius:12px;background:none;color:var(--theme-heading)}
+  html body #view-stock .stk-ib:active{background:var(--theme-accent-soft)}
+  html body #view-stock .stk-pick{font-size:15px}
+  html body #view-stock .stk-main > .inv{padding:12px 14px 0}
+  html body #view-stock .stk-tabs{position:fixed;right:0;bottom:0;left:0;z-index:90;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;min-height:64px;padding:4px 0 calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body #view-stock .stk-tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 0 0;border:0;background:none;color:var(--theme-muted);font-size:11.5px}
+  html body #view-stock .stk-tabs button.is-active{color:var(--theme-accent);font-weight:600}
+  html body #view-stock .stk-tabs button:active{color:var(--theme-accent)}
+  html body #view-stock .stk-tabs .stk-tab-scan > span:first-child{display:grid;place-items:center;width:50px;height:50px;margin-top:-22px;border:1px solid var(--theme-accent);border-radius:50%;background:var(--theme-surface);color:var(--theme-accent)}
+  html body #view-stock .stk-tabs .stk-tab-scan:active > span:first-child{background:var(--theme-accent-soft)}
+  html body #view-stock .stk-tabs .stk-tab-scan{color:var(--theme-accent)}
+  html body #view-stock .inv-team-page.show-detail .inv-tm-back{display:flex;align-items:center;gap:4px;height:40px;margin:-4px 0 6px -8px;padding:0 8px;border:0;background:none;color:var(--theme-accent);font-size:14px}
+  html body #view-stock .inv-team-page .inv-tm-detail .ad-dlg-foot{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));margin:16px -14px 0;padding:12px 14px}
+  html body #view-stock .stk-loc .inv-ghost span{display:none}
+}
+@media (prefers-reduced-motion:reduce){html body #view-stock .inv-team-page .inv-sw :is(i,i::after){transition:none}}
+/* the page fades in without a transform, so the phone tab bar stays fixed to the screen */
+html body #view-stock.view{animation:productViewFade .3s ease backwards;will-change:auto}
+html body #view-stock .inv-team-page .ad-dlg-foot{display:flex;align-items:center;gap:8px}
+html body #view-stock .inv-team-page .ad-quiet{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border:0;background:none;color:var(--theme-muted);font-size:13px}
+html body #view-stock .inv-team-page .ad-quiet:hover{color:var(--theme-danger)}
+@media (prefers-reduced-motion:reduce){html body #view-stock.view{animation:none}}
+html body #view-stock .stk-pick .modern-select-trigger{gap:4px;width:100%;min-height:0;height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--theme-heading);font-size:inherit;font-weight:600}
+html body #view-stock .stk-pick .modern-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #view-stock .stk-pick .modern-select-trigger svg{position:static;flex:none;color:var(--theme-muted)}
+html body #view-stock .stk-pick .modern-select-trigger:hover,html body #view-stock .stk-pick .modern-select-trigger:hover svg{color:var(--theme-accent)}

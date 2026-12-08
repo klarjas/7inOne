@@ -255,6 +255,24 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
     return res.json({ data: (data || []).filter(m => locAllowed(req, m.location_id)).map(({ inventory_locations: loc, actor_id, ...m }) => ({ ...m, location_name: loc?.name || '', actor_name: names[actor_id] || '' })) });
   });
 
+  // «ចលនាស្តុក»: latest stock movements of the whole shop (only the locations this person may use).
+  app.get('/api/inventory/movements', ...guard, async (req, res) => {
+    let query = supabase.from('inventory_movements')
+      .select('id,item_id,delta,on_hand_after,reason,note,created_at,location_id,actor_id,inventory_locations(name),inventory_items(name,image_url)')
+      .eq('vendor_id', req.vendor.id).order('created_at', { ascending: false }).limit(150);
+    const loc = clean(req.query.location, 64);
+    if (loc) {
+      if (!locAllowed(req, loc)) return fail(res, 403, "You don't have permission for this location.");
+      query = query.eq('location_id', loc);
+    } else if (req.allowedLocs) query = query.in('location_id', req.allowedLocs.length ? req.allowedLocs : ['00000000-0000-0000-0000-000000000000']);
+    const { data, error } = await query;
+    if (error) return fail(res, 500, 'Could not load the history.');
+    const actorIds = [...new Set((data || []).map(m => m.actor_id).filter(Boolean))];
+    const { data: people } = actorIds.length ? await supabase.from('profiles').select('id,display_name').in('id', actorIds) : { data: [] };
+    const names = Object.fromEntries((people || []).map(p => [p.id, p.display_name]));
+    return res.json({ data: (data || []).map(({ inventory_locations: l, inventory_items: it, actor_id, ...m }) => ({ ...m, location_name: l?.name || '', item_name: it?.name || '', item_image_url: it?.image_url || '', actor_name: names[actor_id] || '' })) });
+  });
+
   // Barcode scanner / search box: exact barcode or SKU.
   app.get('/api/inventory/lookup', ...guard, async (req, res) => {
     const code = clean(req.query.code, 64).replace(/\s+/g, '');
