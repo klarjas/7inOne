@@ -16241,7 +16241,7 @@ document.addEventListener('click', async event => {
   const detailBack = t.closest('[data-inv-detail-back]');
   if (detailBack) { const id = detailBack.closest('[data-inv-form]')?.dataset.invForm; if (id) void openInventoryItem(id); return; }
   const deleteCancel = t.closest('[data-inv-delete-cancel]');
-  if (deleteCancel) { const dlg = deleteCancel.closest('.inv-dlg'); const item = inv.items.find(i => i.id === dlg?.dataset.item); if (item) dlg.querySelector('.inv-stock-drawer-foot').innerHTML = invStockDrawerFooter(item, false); return; }
+  if (deleteCancel) { inv.drawerMode = 'view'; const dlg = deleteCancel.closest('.inv-dlg'); const item = inv.items.find(i => i.id === dlg?.dataset.item); if (item) dlg.querySelector('.inv-stock-drawer-foot').innerHTML = invStockDrawerFooter(item, false); return; }
   const deleteConfirm = t.closest('[data-inv-delete-confirm]');
   if (deleteConfirm) { void invDeleteStockDrawer(deleteConfirm.closest('.inv-dlg')); return; }
   const levelStep = t.closest('[data-inv-level-step]');
@@ -16279,6 +16279,7 @@ document.addEventListener('click', async event => {
   if (del) {
     if (inv.rootId === 'invRootStock') {
       const dlg = del.closest('.inv-dlg'); const item = inv.items.find(i => i.id === del.dataset.invDelete);
+      inv.drawerMode = 'confirm-delete';
       if (dlg && item) dlg.querySelector('.inv-stock-drawer-foot').innerHTML = invStockDrawerFooter(item, true);
       return;
     }
