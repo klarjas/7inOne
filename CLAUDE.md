@@ -48,6 +48,19 @@
   - Cart badge pops by itself when the count grows.
 - Keep it light: short animations, colour/tint only, respect `prefers-reduced-motion`.
 
+## No blinking, no jumping (every change)
+- Never set `html{scroll-behavior:smooth}` (or any page-wide smooth scroll). Ask for smooth scrolling in JS
+  only where it is wanted (e.g. the ↑ back-to-top button).
+- Back / Forward must show the page **exactly where it was, at once**: `showView()` saves each view's scroll
+  (`viewScroll`, `history.scrollRestoration = 'manual'`) and restores it in the same frame; the view gets
+  `.is-restored` (no fade-in). Do not scroll to the top or replay animations on history navigation.
+- A CSS entrance animation plays again every time a hidden view is shown again (`display:none` → visible).
+  Play fade-ins once only (e.g. `img-shown`, `home-revealed`) or not at all when coming back.
+- Do not rebuild a list with `innerHTML` when its data did not change; keep the already-loaded `<img>` nodes
+  (see `homeSetHtml`) so photos never reload or blink.
+- Background saves (view counts, «បានមើល», presence, autosave) pass `{ silent: true }`; taps that only open
+  something (cards, links, logo, menus) never get the ✓ / spinner (`UX_NAV`).
+
 ## Phone and PC (every change)
 - Every change must be built for **phones too**, not only PC. On phones it should look and feel
   like a real mobile app (e.g. swipe rows with scroll-snap, bottom bars, large touch targets,
