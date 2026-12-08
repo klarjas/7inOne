@@ -15934,7 +15934,7 @@ async function openInventoryItem(id) {
       <span class="inv-move-btns"><button type="button" class="inv-out" data-inv-move="out">${ic('minus', 14)} ចេញ</button><button type="button" class="inv-in" data-inv-move="in">${ic('plus', 14)} ចូល</button></span>
     </div>` : ''}
     <p class="ad-lbl">ប្រវត្តិ</p><div class="inv-hist" data-inv-hist><span class="skeleton inv-sk-row"></span><span class="skeleton inv-sk-row"></span></div>
-    ${invCan('product_edit') || invCan('product_delete') ? `<div class="ad-dlg-foot">${invCan('product_delete') ? `<button type="button" class="ad-quiet" data-inv-delete="${esc(item.id)}">${ic('trash', 14)} លុប</button>` : ''}<span class="inv-sp"></span>${invCan('product_edit') ? `<button type="button" class="inv-ghost" data-inv-edit="${esc(item.id)}">${ic('pencil', 14)} កែព័ត៌មាន</button>` : ''}</div>` : ''}`);
+    ${invCan('product_edit') || invCan('product_delete') ? `<div class="ad-dlg-foot">${invCan('product_delete') ? `<button type="button" class="ad-quiet" data-inv-delete="${esc(item.id)}">${ic('trash', 14)} លុប</button>` : ''}<span class="inv-sp"></span>${invCan('product_edit') ? `<button type="button" class="inv-ghost" data-inv-edit="${esc(item.id)}">${ic('pencil', 14)} កែព័ត៌មាន</button>` : ''}</div>` : ''}`, { drawer: inv.rootId === 'invRootStock' });
   dlg.dataset.item = item.id;
   try {
     const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(item.id) + '/history');
@@ -15961,11 +15961,13 @@ async function invMove(dlg, kind) {
 
 // Add / edit form.
 function openInventoryForm(item = null, preset = {}) {
+  const reuseItemDrawer = Boolean(item && preset.reuseItemDrawer && inv.rootId === 'invRootStock');
+  const dialogId = reuseItemDrawer ? 'invItemDialog' : 'invFormDialog';
   const v = item || preset;
   const cats = inv.categories.map(c => `<option value="${esc(c)}">`).join('');
-  invDialog('invFormDialog', `
+  invDialog(dialogId, `
     <form class="inv-form" data-inv-form="${esc(item?.id || '')}" novalidate>
-      <div class="ad-dlg-head"><h3>${item ? 'កែព័ត៌មានទំនិញ' : 'បន្ថែមទំនិញ'}</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
+      <div class="ad-dlg-head">${reuseItemDrawer ? `<button type="button" class="ad-ib" data-inv-detail-back aria-label="${esc(marketplaceUiText('ត្រឡប់ក្រោយ'))}" title="${esc(marketplaceUiText('ត្រឡប់ក្រោយ'))}">${ic('chevronLeft', 20)}</button>` : ''}<h3>${item ? 'កែព័ត៌មានទំនិញ' : 'បន្ថែមទំនិញ'}</h3><button type="button" class="ad-ib" data-inv-close aria-label="បិទ" title="បិទ">${ic('x', 18)}</button></div>
       <label class="inv-photo"><span class="inv-thumb is-big" data-inv-photo>${v.image_url ? `<img src="${esc(v.image_url)}" alt="">` : ic('camera', 22)}</span><span><b>រូបទំនិញ</b><small>មិនចាំបាច់ · JPG, PNG, WEBP</small></span><input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden></label>
       <label class="inv-f"><span>ឈ្មោះទំនិញ *</span><input name="name" maxlength="160" value="${esc(v.name || '')}" required></label>
       <div class="inv-f2">
@@ -15984,9 +15986,9 @@ function openInventoryForm(item = null, preset = {}) {
       ${item || !invCan('stock_edit') ? '' : `<p class="ad-lbl">ស្តុកដំបូង</p><div class="inv-start">${inv.locations.map(l => `<label class="inv-f"><span>${esc(l.name)}</span><input type="number" inputmode="numeric" min="0" step="1" value="0" data-inv-start="${esc(l.id)}"></label>`).join('')}</div>`}
       <label class="inv-f"><span>កំណត់សម្គាល់</span><textarea name="note" maxlength="1000" rows="2">${esc(v.note || '')}</textarea></label>
       <p class="inv-form-err" data-inv-form-err></p>
-      <div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><button type="submit" class="inv-main">${item ? 'រក្សាទុក' : 'បន្ថែម'}</button></div>
+      <div class="ad-dlg-foot"><button type="button" class="inv-ghost" ${reuseItemDrawer ? 'data-inv-detail-back' : 'data-inv-close'}>បោះបង់</button><button type="submit" class="inv-main">${item ? 'រក្សាទុក' : 'បន្ថែម'}</button></div>
     </form>`, { drawer: Boolean(item) && inv.rootId === 'invRootStock' });
-  setTimeout(() => $('invFormDialog')?.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
+  setTimeout(() => $(dialogId)?.querySelector('[name="name"]')?.focus({ preventScroll: true }), 60);
 }
 function openInventoryLocationForm(loc = null, { selectAfter = false } = {}) {
   const title = loc ? 'ប្តូរឈ្មោះ' : 'បន្ថែមទីតាំង';
@@ -16039,9 +16041,13 @@ async function submitInventoryForm(form) {
   const id = form.dataset.invForm;
   if (!id) body.append('stock', JSON.stringify([...form.querySelectorAll('[data-inv-start]')].map(i => ({ location_id: i.dataset.invStart, qty: Math.max(0, Math.round(Number(i.value) || 0)) }))));
   try {
+    const dialogId = form.closest('.inv-dlg')?.id || 'invFormDialog';
     await invApi('/api/inventory/items' + (id ? '/' + encodeURIComponent(id) : ''), { method: id ? 'PATCH' : 'POST', body });
     await loadInventory(true);
-    setTimeout(() => { invCloseDialog('invFormDialog'); void invRerender(); }, 450);
+    setTimeout(() => {
+      if (dialogId === 'invItemDialog' && id && inv.rootId === 'invRootStock') void openInventoryItem(id);
+      else { invCloseDialog(dialogId); void invRerender(); }
+    }, 450);
     toast(id ? 'បានរក្សាទុកទំនិញ។' : 'បានបន្ថែមទំនិញ។');
   } catch (error) { err.textContent = error.message || marketplaceUiText('មិនអាចរក្សាទុកទំនិញបានទេ។'); }
 }
@@ -16127,6 +16133,8 @@ document.addEventListener('click', async event => {
   const t = event.target;
   if (!t.closest?.('.inv-root, #invItemDialog, #invFormDialog')) return;
   if (t.closest('[data-inv-team]')) { void openTeamDialog(); return; }
+  const detailBack = t.closest('[data-inv-detail-back]');
+  if (detailBack) { const id = detailBack.closest('[data-inv-form]')?.dataset.invForm; if (id) void openInventoryItem(id); return; }
   if (t.closest('[data-inv-close]')) { invCloseDialog(t.closest('.inv-dlg').id); return; }
   if (t.closest('[data-inv-add]')) { openInventoryForm(); return; }
   const addCode = t.closest('[data-inv-add-code]');
@@ -16151,7 +16159,11 @@ document.addEventListener('click', async event => {
   if (t.closest('[data-inv-save]')) { void saveInventoryEdits(); return; }
   const mv = t.closest('[data-inv-move]'); if (mv) { void invMove(t.closest('.inv-dlg'), mv.dataset.invMove); return; }
   const edit = t.closest('[data-inv-edit]');
-  if (edit) { const item = inv.items.find(i => i.id === edit.dataset.invEdit); invCloseDialog('invItemDialog'); setTimeout(() => openInventoryForm(item), 200); return; }
+  if (edit) {
+    const item = inv.items.find(i => i.id === edit.dataset.invEdit);
+    if (inv.rootId === 'invRootStock') { openInventoryForm(item, { reuseItemDrawer: true }); return; }
+    invCloseDialog('invItemDialog'); setTimeout(() => openInventoryForm(item), 200); return;
+  }
   const del = t.closest('[data-inv-delete]');
   if (del) {
     if (!window.confirm(marketplaceUiText('លុបទំនិញនេះពីស្តុក?'))) return;
@@ -16200,7 +16212,7 @@ document.addEventListener('change', async event => {
     if (Object.keys(inv.edits).length && !window.confirm(marketplaceUiText('បោះបង់ការកែដែលមិនទាន់រក្សាទុក?'))) { t.value = inv.loc; return; }
     inv.loc = t.value; inv.edits = {}; renderInventoryList(); uxIn(invRootEl()?.querySelector('[data-inv-list]')); invSyncLowBadge(); return;
   }
-  if (t.matches?.('#invFormDialog input[name="image"]')) {
+  if (t.matches?.('.inv-dlg [data-inv-form] input[name="image"]')) {
     const file = t.files?.[0]; if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { t.value = ''; toast('សូមប្រើ JPG, PNG ឬ WEBP ប៉ុណ្ណោះ។', 'error'); return; }
     const box = t.closest('.inv-photo').querySelector('[data-inv-photo]'); box.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="">`; uxIn(box);
