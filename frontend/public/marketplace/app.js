@@ -16113,6 +16113,44 @@ async function submitInventoryLocationForm(form) {
     err.textContent = error.message || marketplaceUiText('Could not save the location.');
   }
 }
+// Compress inventory photos on the device before sending them over the network.
+// Telegram remains the only image-storage destination; the server still validates the image bytes.
+async function compressInventoryImage(file) {
+  if (!file || !/^image\/(?:jpeg|png|webp)$/i.test(file.type) || file.size <= 700 * 1024) return file;
+  if (typeof createImageBitmap !== 'function') return file;
+
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    const maxEdge = 1920;
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d', { alpha: true });
+    if (!context) return file;
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    const encode = quality => new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+    let compressed = await encode(0.84);
+    if (!compressed) return file;
+    if (compressed.size > 1.5 * 1024 * 1024) compressed = await encode(0.76);
+    if (compressed && compressed.size > 1.5 * 1024 * 1024) compressed = await encode(0.68);
+    if (!compressed || compressed.size >= file.size) return file;
+
+    const baseName = String(file.name || 'inventory-image').replace(/\.[^.]*$/, '') || 'inventory-image';
+    return new File([compressed], baseName + '.webp', {
+      type: 'image/webp',
+      lastModified: file.lastModified || Date.now()
+    });
+  } catch (error) {
+    console.warn('Inventory image compression failed; uploading the original image:', error);
+    return file;
+  } finally {
+    bitmap?.close?.();
+  }
+}
+
 async function submitInventoryForm(form) {
   if (form.dataset.saving === '1') return;
   const stockDrawer = inv.rootId === 'invRootStock';
@@ -16127,7 +16165,9 @@ async function submitInventoryForm(form) {
   }
   const body = new FormData();
   ['name', 'barcode', 'sku', 'category', 'supplier', 'cost_price', 'sell_price', 'low_stock_at', 'note'].forEach(k => { if (form.elements[k]) body.append(k, form.elements[k].value.trim()); });
-  const file = form.elements.image.files?.[0]; if (file) body.append('image', file);
+  const selectedFile = form.elements.image.files?.[0];
+  const file = selectedFile ? await compressInventoryImage(selectedFile) : null;
+  if (file) body.append('image', file, file.name);
   const id = form.dataset.invForm;
   if (!id) body.append('stock', JSON.stringify([...form.querySelectorAll('[data-inv-start]')].map(i => ({ location_id: i.dataset.invStart, qty: Math.max(0, Math.round(Number(i.value) || 0)) }))));
   form.dataset.saving = '1';
