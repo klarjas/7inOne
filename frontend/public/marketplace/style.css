@@ -4927,25 +4927,8 @@ html[data-theme="dark"] #view-seller .overflow-hidden.rounded-3xl.bg-white.soft-
   opacity:.82;
   filter:saturate(.78);
 }
-#productFormModal #productSaveButton[aria-busy="true"]{
-  pointer-events:none;
-}
-#productFormModal .product-save-spinner{
-  display:inline-block;
-  width:15px;
-  height:15px;
-  flex:0 0 15px;
-  border:2px solid rgba(255,255,255,.38);
-  border-top-color:#fff;
-  border-radius:50%;
-  animation:productSaveSpin .7s linear infinite;
-}
-@keyframes productSaveSpin{
-  to{transform:rotate(360deg)}
-}
-@media(prefers-reduced-motion:reduce){
-  #productFormModal .product-save-spinner{animation-duration:1.8s}
-}
+/* Use the shared action-feedback spinner only; hide the save label while it is active. */
+#productFormModal #productSaveButton.ux-busy > *{opacity:0}
 
 
 /* Buyer/seller chat identity header and in-chat image preview */
