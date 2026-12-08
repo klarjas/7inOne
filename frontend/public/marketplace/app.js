@@ -3082,6 +3082,9 @@ function restoreCategoryLayoutToHome() {
   state.activeSubcategory = 'all';
 }
 
+const viewScroll = {};
+// The app puts the scroll back itself (in showView); the browser doing it a moment later made the page blink.
+try { history.scrollRestoration = 'manual'; } catch {}
 function showView(name, options = {}) {
   const previousView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
   if (name !== 'product') closeProductSheet();
@@ -3126,8 +3129,16 @@ function showView(name, options = {}) {
     }
   }
 
+  // Remember where each page was scrolled, so Back can put it back exactly (see below).
+  const leaving = document.querySelector('.view.active');
+  if (leaving && previousView !== name) viewScroll[leaving.id] = window.scrollY;
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
-  $('view-' + name)?.classList.add('active');
+  const entering = $('view-' + name);
+  // Back / Forward: no fade-in and no frame at the top — the page is simply there again, where it was.
+  const restoreY = options.fromHistory && previousView !== name ? viewScroll['view-' + name] : undefined;
+  entering?.classList.toggle('is-restored', restoreY != null);
+  entering?.classList.add('active');
+  if (restoreY != null) window.scrollTo({ top: restoreY, behavior: 'instant' });
   document.querySelectorAll('#mobileMarketNav [data-view]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
