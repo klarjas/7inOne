@@ -16116,7 +16116,7 @@ async function submitInventoryLocationForm(form) {
 // Compress inventory photos on the device before sending them over the network.
 // Telegram remains the only image-storage destination; the server still validates the image bytes.
 async function compressInventoryImage(file) {
-  if (!file || !/^image\\/(?:jpeg|png|webp)$/i.test(file.type) || file.size <= 700 * 1024) return file;
+  if (!file || !/^image\/(?:jpeg|png|webp)$/i.test(file.type) || file.size <= 700 * 1024) return file;
   if (typeof createImageBitmap !== 'function') return file;
 
   let bitmap;
@@ -16138,7 +16138,7 @@ async function compressInventoryImage(file) {
     if (compressed && compressed.size > 1.5 * 1024 * 1024) compressed = await encode(0.68);
     if (!compressed || compressed.size >= file.size) return file;
 
-    const baseName = String(file.name || 'inventory-image').replace(/\\.[^.]*$/, '') || 'inventory-image';
+    const baseName = String(file.name || 'inventory-image').replace(/\.[^.]*$/, '') || 'inventory-image';
     return new File([compressed], baseName + '.webp', {
       type: 'image/webp',
       lastModified: file.lastModified || Date.now()
