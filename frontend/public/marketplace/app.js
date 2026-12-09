@@ -1775,6 +1775,17 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 // Extra UI strings found by scanning every view in English/Chinese. Keys are the
 // exact Khmer source text; user content (titles, names, messages) is never listed.
 const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
+  "ប្រព័ន្ធសម្រាប់លក់": { en: "Systems for Sale", 'zh-CN': "销售系统" },
+  "ផលិតផលឌីជីថល": { en: "Digital Products", 'zh-CN': "数字产品" },
+  "ជ្រើសរើសប្រព័ន្ធអាជីវកម្មដែលអ្នកត្រូវការ។": { en: "Choose the business system you need.", 'zh-CN': "选择您需要的商业系统。" },
+  "ប្រព័ន្ធ POS": { en: "POS System", 'zh-CN': "POS 系统" },
+  "ប្រព័ន្ធ Website": { en: "Website System", 'zh-CN': "网站系统" },
+  "ប្រព័ន្ធគ្រប់គ្រងស្តុក": { en: "Stock Management System", 'zh-CN': "库存管理系统" },
+  "ប្រព័ន្ធភោជនីយដ្ឋាន": { en: "Restaurant System", 'zh-CN': "餐饮管理系统" },
+  "ប្រព័ន្ធកក់សេវាកម្ម": { en: "Booking System", 'zh-CN': "预约系统" },
+  "កម្មវិធីអាជីវកម្ម": { en: "Business Software", 'zh-CN': "商业软件" },
+  "ប្រព័ន្ធអាជីវកម្ម": { en: "Business Systems", 'zh-CN': "商业系统" },
+  "ប្រព័ន្ធគ្រប់គ្រងអាជីវកម្ម": { en: "Business Management System", 'zh-CN': "业务管理系统" },
   "ចុចអានមុនដាក់ពាក្យ": { en: "Tap to read before applying", 'zh-CN': "申请前请阅读" },
   "ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកដាក់ពាក្យ": { en: "Safety tips for applicants", 'zh-CN': "求职者安全提示" },
   "ព័ត៌មានបន្ថែម": { en: "More info", 'zh-CN': "更多信息" },
