@@ -1,8 +1,8 @@
 'use client';
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from 'react';
 import {useRouter} from 'next/navigation';
-import {getSupabaseBrowserClient} from '../../lib/supabase';
-import {useSiteLocale} from '../../lib/site-locale';
+import {getSupabaseBrowserClient} from '../lib/supabase';
+import {useSiteLocale} from '../lib/site-locale';
 import styles from '../app/product-studio/product-studio.module.css';
 
 type Item={id:string;productName:string;category:string;subcategory:string;styleName?:string;originalFilename:string;sizeBytes:number;sourcePath:string;sourceCommit?:string|null;createdAt:string;status:string;demoUrl?:string|null;rollbackOf?:string|null};
