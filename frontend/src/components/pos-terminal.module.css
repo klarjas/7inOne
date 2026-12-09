@@ -36,9 +36,9 @@ html[data-theme="dark"] .tabs,html[data-theme="dark"] .productImage,html[data-th
 html[data-theme="dark"] .tabs button,html[data-theme="dark"] .categories button,html[data-theme="dark"] .methods button,html[data-theme="dark"] .headerActions select,html[data-theme="dark"] .location select,html[data-theme="dark"] .currency select,html[data-theme="dark"] .search input,html[data-theme="dark"] .cashField input,html[data-theme="dark"] .totals input,html[data-theme="dark"] .qty button{background:#101822;color:#c8d5e3;border-color:#304256}
 html[data-theme="dark"] .tabs .active{background:#2a3b4f;color:#e4edf5}
 html[data-theme="dark"] .categories button.chosen,html[data-theme="dark"] .methods button.selected{background:#1b3447;border-color:#4b8bb2;color:#8ecdf1}
-html[data-theme="dark"] .cartHeading,html[data-theme="dark"] .cartLine,html[data-theme="dark"] .totals .total,html[data-theme="dark"] td,html[data-theme="dark"] th,html[data-theme="dark"] .bestRow{border-color:#2b3b4c}
-html[data-theme="dark"] th{background:#1b2838;color:#a6b5c6}
-html[data-theme="dark"] td{color:#c5d1de}
+html[data-theme="dark"] .cartHeading,html[data-theme="dark"] .cartLine,html[data-theme="dark"] .totals .total,html[data-theme="dark"] .panel td,html[data-theme="dark"] .panel th,html[data-theme="dark"] .bestRow{border-color:#2b3b4c}
+html[data-theme="dark"] .panel th{background:#1b2838;color:#a6b5c6}
+html[data-theme="dark"] .panel td{color:#c5d1de}
 html[data-theme="dark"] .demoNote{background:#1b3447;color:#9ed1ee}
 html[data-theme="dark"] .checkout{border-color:#66c0f4;color:#8ecdf1}
 html[data-theme="dark"] .receipt header,html[data-theme="dark"] .receiptLine{border-color:#405064}
