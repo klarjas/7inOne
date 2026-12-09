@@ -164,6 +164,20 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំពុងលុប...": { 'zh-CN': "正在删除…", en: "Deleting…" },
   "ទីតាំង": { 'zh-CN': "地点", en: "Location" },
   "ចំនួន": { 'zh-CN': "数量", en: "Quantity" },
+  "នាំចូល": { 'zh-CN': "采购入库", en: "Purchase / import" },
+  "លក់ចេញ": { 'zh-CN': "销售出库", en: "Sale" },
+  "ត្រឡប់ពីអតិថិជន": { 'zh-CN': "客户退货", en: "Customer return" },
+  "ប្រគល់ទៅអ្នកផ្គត់ផ្គង់": { 'zh-CN': "退回供应商", en: "Supplier return" },
+  "ខូចខាត": { 'zh-CN': "损坏", en: "Damaged" },
+  "បាត់បង់": { 'zh-CN': "丢失", en: "Loss" },
+  "ផុតកំណត់": { 'zh-CN': "过期", en: "Expired" },
+  "ប្រភេទចលនា": { 'zh-CN': "变动类型", en: "Movement reason" },
+  "ប្រភេទចលនាមិនត្រូវនឹងប៊ូតុងដែលបានជ្រើសទេ។": { 'zh-CN': "变动类型与所选按钮不匹配。", en: "The movement reason does not match the selected direction." },
+  "កែចំនួនទទួល": { 'zh-CN': "更正收货数量", en: "Receipt quantity correction" },
+  "ផ្ទេរចេញ": { 'zh-CN': "调出", en: "Transfer out" },
+  "ផ្ទេរចូល": { 'zh-CN': "调入", en: "Transfer in" },
+  "ខ្វះពេលផ្ទេរ": { 'zh-CN': "调拨途中短少", en: "Transfer shortage" },
+  "លើសពេលផ្ទេរ": { 'zh-CN': "调拨收货超额", en: "Transfer overage" },
   "បានកែចំនួនស្តុក។": { 'zh-CN': "库存数量已更新。", en: "Stock quantity updated." },
   "ស្តុកមិនអាចតិចជាង 0 បានទេ។": { 'zh-CN': "库存不能低于 0。", en: "Stock cannot go below 0." },
   "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
@@ -172,6 +186,53 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ក្រុម": { 'zh-CN': "团队", en: "Team" },
   "Dashboard ហាង": { 'zh-CN': "店铺后台", en: "Shop dashboard" },
   "មិនទាន់មានចលនាស្តុកទេ": { 'zh-CN': "还没有库存变动", en: "No stock moves yet" },
+  "ផ្ទេរស្តុក": { 'zh-CN': "库存调拨", en: "Stock transfers" },
+  "ផ្ទេរ": { 'zh-CN': "调拨", en: "Transfer" },
+  "ដកចេញ": { 'zh-CN': "移除", en: "Remove" },
+  "Received quantity must be a whole number of 0 or more.": { km: "ចំនួនទទួលត្រូវជាចំនួនគត់ចាប់ពី 0 ឡើងទៅ។", 'zh-CN': "收货数量必须为 0 或以上的整数。", en: "Received quantity must be a whole number of 0 or more." },
+  "Could not save transfer items.": { km: "មិនអាចរក្សាទុកទំនិញក្នុងការផ្ទេរបានទេ។", 'zh-CN': "无法保存调拨商品。", en: "Could not save transfer items." },
+  "បង្កើតការផ្ទេរ": { 'zh-CN': "创建调拨", en: "New transfer" },
+  "ឃ្លាំងដើម": { 'zh-CN': "调出仓库", en: "From location" },
+  "ឃ្លាំងគោលដៅ": { 'zh-CN': "调入仓库", en: "To location" },
+  "ជ្រើសទំនិញ": { 'zh-CN': "选择商品", en: "Choose item" },
+  "បន្ថែមក្នុងបញ្ជី": { 'zh-CN': "添加到清单", en: "Add item" },
+  "បរិមាណផ្ទេរ": { 'zh-CN': "调拨数量", en: "Transfer quantity" },
+  "មូលហេតុ / កំណត់ចំណាំ": { 'zh-CN': "原因 / 备注", en: "Reason / note" },
+  "មិនទាន់មានការផ្ទេរទេ": { 'zh-CN': "暂无库存调拨", en: "No transfers yet" },
+  "កំពុងដឹកជញ្ជូន": { 'zh-CN': "运输中", en: "In transit" },
+  "ទទួលបានខ្លះ": { 'zh-CN': "部分收货", en: "Partially received" },
+  "បានបញ្ចប់": { 'zh-CN': "已完成", en: "Completed" },
+  "ព្រាង": { 'zh-CN': "草稿", en: "Draft" },
+  "បានបោះបង់": { 'zh-CN': "已取消", en: "Cancelled" },
+  "បញ្ជូនចេញ": { 'zh-CN': "发出调拨", en: "Dispatch" },
+  "ទទួលស្តុក": { 'zh-CN': "接收库存", en: "Receive stock" },
+  "ចំនួនផ្ញើ": { 'zh-CN': "发出数量", en: "Qty sent" },
+  "ចំនួនទទួល": { 'zh-CN': "实际收货数量", en: "Qty received" },
+  "មូលហេតុខុសចំនួន": { 'zh-CN': "数量差异原因", en: "Discrepancy reason" },
+  "រក្សាទុកការទទួល": { 'zh-CN': "保存收货", en: "Save receipt" },
+  "បញ្ចប់ការទទួល": { 'zh-CN': "完成收货", en: "Finalize receipt" },
+  "បន្ថែមទំនិញមួយយ៉ាងហោចណាស់": { 'zh-CN': "请至少添加一个商品", en: "Add at least one item" },
+  "បានបង្កើតការផ្ទេរ។": { 'zh-CN': "调拨已创建。", en: "Transfer created." },
+  "បានបញ្ជូនស្តុកចេញ។": { 'zh-CN': "库存已发出。", en: "Stock dispatched." },
+  "បានរក្សាទុកការទទួល។": { 'zh-CN': "收货已保存。", en: "Receipt saved." },
+  "ទំនិញនេះមានក្នុងបញ្ជីរួចហើយ": { 'zh-CN': "该商品已在清单中", en: "This item is already on the list" },
+  "ជ្រើសឃ្លាំងពីរផ្សេងគ្នា": { 'zh-CN': "请选择两个不同的仓库", en: "Choose two different locations" },
+  "Choose two different locations.": { km: "សូមជ្រើសរើសទីតាំងពីរផ្សេងគ្នា។", 'zh-CN': "请选择两个不同的地点。", en: "Choose two different locations." },
+  "Add at least one item to the transfer.": { km: "សូមបន្ថែមទំនិញយ៉ាងតិចមួយមុខសម្រាប់ផ្ទេរ។", 'zh-CN': "请至少添加一个调拨商品。", en: "Add at least one item to the transfer." },
+  "Each item needs a unique item and a quantity above zero.": { km: "ទំនិញនីមួយៗត្រូវមានតែមួយជួរ និងចំនួនធំជាងសូន្យ។", 'zh-CN': "每种商品只能添加一次，数量必须大于零。", en: "Each item needs a unique item and a quantity above zero." },
+  "Location not found.": { km: "រកទីតាំងមិនឃើញទេ។", 'zh-CN': "未找到地点。", en: "Location not found." },
+  "One or more items could not be found.": { km: "រកទំនិញមួយ ឬច្រើនមុខមិនឃើញទេ។", 'zh-CN': "未找到一个或多个商品。", en: "One or more items could not be found." },
+  "Not enough stock for this transfer.": { km: "ស្តុកមិនគ្រប់គ្រាន់សម្រាប់ផ្ទេរទេ។", 'zh-CN': "库存不足，无法调拨。", en: "Not enough stock for this transfer." },
+  "This transfer has already been dispatched.": { km: "ការផ្ទេរនេះបានបញ្ជូនចេញរួចហើយ។", 'zh-CN': "此调拨已发出。", en: "This transfer has already been dispatched." },
+  "Enter a valid received quantity for every item.": { km: "សូមបញ្ចូលចំនួនទទួលត្រឹមត្រូវសម្រាប់ទំនិញនីមួយៗ។", 'zh-CN': "请为每种商品输入有效的收货数量。", en: "Enter a valid received quantity for every item." },
+  "This transfer cannot be received in its current status.": { km: "ស្ថានភាពបច្ចុប្បន្នមិនអាចទទួលការផ្ទេរនេះបានទេ។", 'zh-CN': "当前状态无法接收此调拨。", en: "This transfer cannot be received in its current status." },
+  "Transfer not found.": { km: "រកការផ្ទេរមិនឃើញទេ។", 'zh-CN': "未找到调拨单。", en: "Transfer not found." },
+  "Cannot reduce the received quantity because some of that stock is no longer available.": { km: "មិនអាចបន្ថយចំនួនទទួលបានទេ ព្រោះស្តុកមួយចំនួនត្រូវបានប្រើ ឬលក់រួចហើយ។", 'zh-CN': "部分已收货库存已被使用或售出，无法减少收货数量。", en: "Cannot reduce the received quantity because some of that stock is no longer available." },
+  "Could not load transfers.": { km: "មិនអាចផ្ទុកការផ្ទេរស្តុកបានទេ។", 'zh-CN': "无法加载库存调拨。", en: "Could not load transfers." },
+  "Could not create the transfer.": { km: "មិនអាចបង្កើតការផ្ទេរបានទេ។", 'zh-CN': "无法创建调拨。", en: "Could not create the transfer." },
+  "Could not dispatch the transfer.": { km: "មិនអាចបញ្ជូនស្តុកចេញបានទេ។", 'zh-CN': "无法发出调拨。", en: "Could not dispatch the transfer." },
+  "Could not receive the transfer.": { km: "មិនអាចទទួលស្តុកបានទេ។", 'zh-CN': "无法接收库存。", en: "Could not receive the transfer." },
+  "Add a reason for any quantity difference before completing.": { km: "សូមបញ្ចូលមូលហេតុ នៅពេលចំនួនទទួលខុសពីចំនួនផ្ញើ។", 'zh-CN': "收货数量与发货数量不同时，请填写原因。", en: "Add a reason for any quantity difference before completing." },
   "ពេលស្តុកចូល ចេញ ឬកែចំនួន វានឹងបង្ហាញនៅទីនេះ។": { 'zh-CN': "入库、出库或修改数量后会显示在这里。", en: "Stock in, out and count changes show up here." },
   "ឯកតា": { 'zh-CN': "件", en: "units" },
   "ប្តូរឈ្មោះ": { 'zh-CN': "重命名", en: "Rename" },
@@ -15665,7 +15726,7 @@ document.addEventListener('change', event => {
 });
 
 // ---- «ស្តុក» page (#stock): its own screen for the owner and the team ----
-const STK_SECTIONS = { items: 'ទំនិញ', low: 'ជិតអស់', moves: 'ចលនាស្តុក', locations: 'ទីតាំង', team: 'ក្រុមការងារ' };
+const STK_SECTIONS = { items: 'ទំនិញ', low: 'ជិតអស់', moves: 'ចលនាស្តុក', transfers: 'ផ្ទេរស្តុក', locations: 'ទីតាំង', team: 'ក្រុមការងារ' };
 const invRerender = () => (inv.rootId === 'invRootStock' ? renderStockApp() : renderInventory());
 const stkShop = () => inv.shops.find(s => s.id === inv.shopId) || {};
 function stkAvatar(shop, cls = '') {
@@ -15688,6 +15749,7 @@ function stkNavHtml() {
     ${btn('items', 'package')}
     ${btn('low', 'alert', low ? `<b class="stk-n">${low}</b>` : '')}
     ${btn('moves', 'refresh-cw')}
+    ${btn('transfers', 'truck')}
     ${btn('locations', 'pin')}
     ${invCan('team') || inv.me?.is_owner ? '<p class="stk-grp">ហាង</p>' : ''}
     ${invCan('team') ? btn('team', 'users') : ''}
@@ -15695,7 +15757,7 @@ function stkNavHtml() {
 }
 function stkTabsHtml() {
   const tab = (key, icon, label, attr = `data-stk-go="${key}"`) => `<button type="button" class="${inv.section === key || (key === 'items' && inv.section === 'low') ? 'is-active' : ''}" ${attr}>${ic(icon, 21)}<span>${esc(label)}</span></button>`;
-  return `${tab('items', 'package', 'ទំនិញ')}${tab('moves', 'refresh-cw', 'ចលនា')}
+  return `${tab('items', 'package', 'ទំនិញ')}${tab('moves', 'refresh-cw', 'ចលនា')}${tab('transfers', 'truck', 'ផ្ទេរ')}
     <button type="button" class="stk-tab-scan" data-stk-scan aria-label="ស្កេន barcode"><span>${ic('barcode', 22)}</span><span>ស្កេន</span></button>
     ${tab('locations', 'pin', 'ទីតាំង')}${invCan('team') ? tab('team', 'users', 'ក្រុម') : inv.me?.is_owner ? tab('dash', 'store', 'ហាង', 'data-stk-dash') : tab('low', 'alert', 'ជិតអស់')}`;
 }
@@ -15739,6 +15801,7 @@ function renderStockSection() {
     if (inv.section === 'low') inv.tab = 'low'; else if (inv.tab === 'low') inv.tab = 'all';
     void renderInventory('invRootStock');
   } else if (inv.section === 'moves') void renderStockMoves(root);
+  else if (inv.section === 'transfers') void renderStockTransfers(root);
   else if (inv.section === 'locations') renderStockLocations(root);
   else if (inv.section === 'team') renderTeamPage(root);
   uxIn(root);
@@ -15750,13 +15813,50 @@ async function renderStockMoves(root) {
     if (inv.section !== 'moves') return;
     root.innerHTML = (data || []).length ? `<div class="stk-list">${data.map(m => `<button type="button" class="stk-mv" data-stk-item="${esc(m.item_id)}">
         <span class="inv-thumb">${m.item_image_url ? `<img src="${esc(m.item_image_url)}" alt="" loading="lazy">` : ic('package', 18)}</span>
-        <span class="stk-mv-text"><b>${esc(m.item_name)}</b><small><span>${esc(INV_REASON[m.reason] || m.reason)}</span>${m.note ? ' · ' + esc(m.note) : ''}</small><small>${esc(m.location_name)}${m.actor_name ? ' · ' + esc(m.actor_name) : ''}</small></span>
+        <span class="stk-mv-text"><b>${esc(m.item_name)}</b><small><span>${esc(marketplaceUiText(INV_REASON[m.reason] || m.reason))}</span>${m.note ? ' · ' + esc(m.note) : ''}</small><small>${esc(m.location_name)}${m.actor_name ? ' · ' + esc(m.actor_name) : ''}${m.total_cost != null ? ' · ' + esc(invMoney(m.total_cost)) : ''}${m.total_price != null ? ' · ' + esc(invMoney(m.total_price)) : ''}</small></span>
         <span class="stk-mv-side"><b class="${m.delta > 0 ? 'is-in' : 'is-out'}">${m.delta > 0 ? '+' : ''}${m.delta}</b><small>${esc(fmtDate(m.created_at))}</small></span>
       </button>`).join('')}</div>`
       : `<div class="inv-empty">${ic('refresh-cw', 28)}<b>មិនទាន់មានចលនាស្តុកទេ</b><p>ពេលស្តុកចូល ចេញ ឬកែចំនួន វានឹងបង្ហាញនៅទីនេះ។</p></div>`;
     uxIn(root);
   } catch (error) { root.innerHTML = `<p class="inv-none is-error">${esc(error.message || 'មិនអាចផ្ទុកប្រវត្តិបានទេ។')}</p>`; }
 }
+async function renderStockTransfers(root) {
+  root.innerHTML = '<div class="stk-tools">' + (invCan('stock_edit') ? '<span class="inv-sp"></span><button type="button" class="inv-main" data-stk-transfer-add>' + ic('plus',15) + ' <span>' + esc(marketplaceUiText('បង្កើតការផ្ទេរ')) + '</span></button>' : '') + '</div><div class="stk-list">' + '<span class="skeleton inv-sk-row"></span>'.repeat(4) + '</div>';
+  try {
+    const result = await invApi('/api/inventory/transfers');
+    if (inv.section !== 'transfers') return;
+    const names = { draft:'ព្រាង', in_transit:'កំពុងដឹកជញ្ជូន', partially_received:'ទទួលបានខ្លះ', completed:'បានបញ្ចប់', cancelled:'បានបោះបង់' };
+    const list = root.querySelector('.stk-list'), rows = result.data || [];
+    list.innerHTML = rows.length ? rows.map(t => '<article class="stk-transfer" data-stk-transfer="' + esc(t.id) + '"><div class="stk-transfer-head"><b>' + esc(t.transfer_no) + '</b><span>' + esc(marketplaceUiText(names[t.status] || t.status)) + '</span></div><small>' + esc(inv.locations.find(l=>l.id===t.source_location_id)?.name || '') + ' → ' + esc(inv.locations.find(l=>l.id===t.destination_location_id)?.name || '') + '</small><div class="stk-transfer-lines">' + (t.lines||[]).map(line=>'<div><span>'+esc(line.item_name)+(line.unit_cost!=null ? '<small> · '+esc(invMoney(line.unit_cost))+' × '+line.quantity_sent+'</small>' : '')+'</span><b>'+line.quantity_received+'/'+line.quantity_sent+(line.unit_cost!=null ? ' · '+esc(invMoney(line.unit_cost*line.quantity_sent)) : '')+'</b></div>').join('') + '</div>' + (t.note ? '<small>'+esc(t.note)+'</small>' : '') + (t.status==='draft' && invCan('stock_edit') ? '<button type="button" class="inv-ghost" data-stk-transfer-dispatch="'+esc(t.id)+'">'+esc(marketplaceUiText('បញ្ជូនចេញ'))+'</button>' : '') + (['in_transit','partially_received'].includes(t.status) && invCan('stock_edit') ? '<button type="button" class="inv-ghost" data-stk-transfer-receive="'+esc(t.id)+'">'+esc(marketplaceUiText('ទទួលស្តុក'))+'</button>' : '') + '</article>').join('') : '<div class="inv-empty">'+ic('truck',28)+'<b>'+esc(marketplaceUiText('មិនទាន់មានការផ្ទេរទេ'))+'</b></div>';
+    uxIn(root);
+  } catch(error) { root.querySelector('.stk-list').innerHTML='<p class="inv-none is-error">'+esc(error.message || marketplaceUiText('Could not load transfers.'))+'</p>'; }
+}
+function openStockTransferDialog() {
+  const locs = inv.locations.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.name)+'</option>').join('');
+  const items = inv.items.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.name)+(i.sku?' · '+esc(i.sku):'')+'</option>').join('');
+  invDialog('stkTransferDialog','<div class="ad-dlg-head"><h3>'+esc(marketplaceUiText('បង្កើតការផ្ទេរ'))+'</h3><button type="button" class="ad-ib" data-inv-close>'+ic('x',18)+'</button></div><div class="inv-form"><label>'+esc(marketplaceUiText('ឃ្លាំងដើម'))+'<select data-stk-transfer-source>'+locs+'</select></label><label>'+esc(marketplaceUiText('ឃ្លាំងគោលដៅ'))+'<select data-stk-transfer-destination>'+locs+'</select></label><div class="stk-transfer-addrow"><select data-stk-transfer-item><option value="">'+esc(marketplaceUiText('ជ្រើសទំនិញ'))+'</option>'+items+'</select><input type="number" min="1" step="1" value="1" data-stk-transfer-qty><button type="button" class="inv-ghost" data-stk-transfer-line-add>'+ic('plus',15)+'</button></div><div class="stk-transfer-lines" data-stk-transfer-lines></div><label>'+esc(marketplaceUiText('មូលហេតុ / កំណត់ចំណាំ'))+'<textarea data-stk-transfer-note rows="2"></textarea></label><div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><span class="inv-sp"></span><button type="button" class="inv-main" data-stk-transfer-save>បង្កើត</button></div></div>');
+}
+function openStockTransferReceive(transfer) {
+  const lines=(transfer.lines||[]).map(line=>'<div class="stk-transfer-receive-line" data-stk-receive-line="'+esc(line.id)+'"><b>'+esc(line.item_name)+'</b><small>'+esc(marketplaceUiText('ចំនួនផ្ញើ'))+': '+line.quantity_sent+' · '+esc(marketplaceUiText('ចំនួនទទួល'))+': '+line.quantity_received+'</small><input type="number" min="0" step="1" value="'+line.quantity_received+'" data-stk-receive-qty><input type="text" maxlength="300" data-stk-receive-reason placeholder="'+esc(marketplaceUiText('មូលហេតុខុសចំនួន'))+'"></div>').join('');
+  invDialog('stkTransferDialog','<div class="ad-dlg-head"><h3>'+esc(marketplaceUiText('ទទួលស្តុក'))+' · '+esc(transfer.transfer_no)+'</h3><button type="button" class="ad-ib" data-inv-close>'+ic('x',18)+'</button></div><div class="stk-transfer-receive">'+lines+'<div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បិទ</button><span class="inv-sp"></span><button type="button" class="inv-ghost" data-stk-transfer-receive-save="false">'+esc(marketplaceUiText('រក្សាទុកការទទួល'))+'</button><button type="button" class="inv-main" data-stk-transfer-receive-save="true">'+esc(marketplaceUiText('បញ្ចប់ការទទួល'))+'</button></div></div>');
+}
+document.addEventListener('click', async event => {
+  const t=event.target;
+  if(t.closest?.('[data-stk-transfer-add]')) { openStockTransferDialog(); return; }
+  const dispatch=t.closest?.('[data-stk-transfer-dispatch]');
+  if(dispatch) { dispatch.disabled=true; try { await invApi('/api/inventory/transfers/'+encodeURIComponent(dispatch.dataset.stkTransferDispatch)+'/dispatch',{method:'POST'}); toast(marketplaceUiText('បានបញ្ជូនស្តុកចេញ។')); await renderStockTransfers($('invRootStock')); } catch(error) { toast(error.message || marketplaceUiText('Could not dispatch the transfer.'),'error'); dispatch.disabled=false; } return; }
+  const receive=t.closest?.('[data-stk-transfer-receive]');
+  if(receive) { try { const r=await invApi('/api/inventory/transfers'); const transfer=(r.data||[]).find(x=>x.id===receive.dataset.stkTransferReceive); if(transfer) openStockTransferReceive(transfer); } catch(error) { toast(error.message || marketplaceUiText('Could not load transfers.'),'error'); } return; }
+  const add=t.closest?.('[data-stk-transfer-line-add]');
+  if(add) { const dlg=$('stkTransferDialog'), item=dlg.querySelector('[data-stk-transfer-item]'), qty=dlg.querySelector('[data-stk-transfer-qty]'), found=inv.items.find(i=>i.id===item.value), amount=Number(qty.value); if(!found || !Number.isInteger(amount) || amount<1) { toast(marketplaceUiText('ជ្រើសទំនិញ')); return; } const list=dlg.querySelector('[data-stk-transfer-lines]'); if(list.querySelector('[data-stk-transfer-line="'+found.id+'"]')) { toast(marketplaceUiText('ទំនិញនេះមានក្នុងបញ្ជីរួចហើយ')); return; } const row=document.createElement('div'); row.dataset.stkTransferLine=found.id; row.dataset.quantity=String(amount); row.innerHTML='<span>'+esc(found.name)+'</span><b>'+amount+'</b><button type="button" class="inv-ghost" data-stk-transfer-line-remove aria-label="'+esc(marketplaceUiText('ដកចេញ'))+'">'+ic('x',14)+'</button>'; list.appendChild(row); item.value=''; qty.value='1'; return; }
+  const remove=t.closest?.('[data-stk-transfer-line-remove]');
+  if(remove) { remove.closest('[data-stk-transfer-line]')?.remove(); return; }
+  const save=t.closest?.('[data-stk-transfer-save]');
+  if(save) { const dlg=$('stkTransferDialog'), lines=[...dlg.querySelectorAll('[data-stk-transfer-line]')].map(row=>({item_id:row.dataset.stkTransferLine,quantity:Number(row.dataset.quantity)})), source=dlg.querySelector('[data-stk-transfer-source]').value, destination=dlg.querySelector('[data-stk-transfer-destination]').value; if(!lines.length) { toast(marketplaceUiText('បន្ថែមទំនិញមួយយ៉ាងហោចណាស់'),'error'); return; } if(source===destination) { toast(marketplaceUiText('ជ្រើសឃ្លាំងពីរផ្សេងគ្នា'),'error'); return; } save.disabled=true; try { await invApi('/api/inventory/transfers',{method:'POST',body:JSON.stringify({source_location_id:source,destination_location_id:destination,note:dlg.querySelector('[data-stk-transfer-note]').value,lines})}); toast(marketplaceUiText('បានបង្កើតការផ្ទេរ។')); invCloseDialog('stkTransferDialog'); await renderStockTransfers($('invRootStock')); } catch(error) { toast(error.message || marketplaceUiText('Could not create the transfer.'),'error'); save.disabled=false; } return; }
+  const receiveSave=t.closest?.('[data-stk-transfer-receive-save]');
+  if(receiveSave) { const dlg=$('stkTransferDialog'), transferNo=dlg.querySelector('h3')?.textContent.split(' · ')[1], lines=[...dlg.querySelectorAll('[data-stk-receive-line]')].map(row=>({line_id:row.dataset.stkReceiveLine,quantity_received:Number(row.querySelector('[data-stk-receive-qty]').value),discrepancy_reason:row.querySelector('[data-stk-receive-reason]').value})), finalize=receiveSave.dataset.stkTransferReceiveSave==='true'; receiveSave.disabled=true; try { const r=await invApi('/api/inventory/transfers'), transfer=(r.data||[]).find(x=>x.transfer_no===transferNo); if(!transfer) throw new Error('Transfer not found.'); await invApi('/api/inventory/transfers/'+encodeURIComponent(transfer.id)+'/receive',{method:'POST',body:JSON.stringify({lines,finalize})}); toast(marketplaceUiText('បានរក្សាទុកការទទួល។')); invCloseDialog('stkTransferDialog'); await renderStockTransfers($('invRootStock')); } catch(error) { toast(error.message || marketplaceUiText('Could not receive the transfer.'),'error'); receiveSave.disabled=false; } }
+});
+
 function renderStockLocations(root) {
   root.innerHTML = `${invCan('locations') ? `<div class="stk-tools"><span class="inv-sp"></span><button type="button" class="inv-main" data-stk-loc-add>${ic('plus', 15)} <span>បន្ថែមទីតាំង</span></button></div>` : ''}
     <div class="stk-list">${inv.locations.map(l => {
@@ -15886,7 +15986,7 @@ function invCloseDialog(id) {
   dlg.classList.remove('is-open');
   setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; syncBodyScrollLock(); }, 160);
 }
-const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់លើហាង', import: 'នាំចូល', initial: 'ស្តុកដំបូង' };
+const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់ចេញ', import: 'នាំចូល', initial: 'ស្តុកដំបូង', return_in: 'ត្រឡប់ពីអតិថិជន', return_out: 'ប្រគល់ទៅអ្នកផ្គត់ផ្គង់', damage: 'ខូចខាត', loss: 'បាត់បង់', expiry: 'ផុតកំណត់', transfer_receipt_adjustment: 'កែចំនួនទទួល', transfer_out: 'ផ្ទេរចេញ', transfer_in: 'ផ្ទេរចូល', transfer_shortage: 'ខ្វះពេលផ្ទេរ', transfer_overage: 'លើសពេលផ្ទេរ' };
 
 function invStockSpinner() {
   return '<svg class="inv-stock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path></svg>';
@@ -15903,6 +16003,7 @@ function renderInventoryStockDrawer(item) {
   }).join('');
   const move = invCan('stock_edit') ? '<p class="ad-lbl">' + esc(marketplaceUiText('ស្តុកចូល / ចេញ')) + '</p><div class="inv-move">' +
     '<select data-inv-move-loc aria-label="' + esc(marketplaceUiText('ទីតាំង')) + '">' + inv.locations.map(l => '<option value="' + esc(l.id) + '"' + (l.id === inv.loc ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') + '</select>' +
+    '<select data-inv-move-reason aria-label="' + esc(marketplaceUiText('ប្រភេទចលនា')) + '"><option value="in">' + esc(marketplaceUiText('ចូល')) + '</option><option value="import">' + esc(marketplaceUiText('នាំចូល')) + '</option><option value="return_in">' + esc(marketplaceUiText('ត្រឡប់ពីអតិថិជន')) + '</option><option value="out">' + esc(marketplaceUiText('ចេញ')) + '</option><option value="sale">' + esc(marketplaceUiText('លក់ចេញ')) + '</option><option value="return_out">' + esc(marketplaceUiText('ប្រគល់ទៅអ្នកផ្គត់ផ្គង់')) + '</option><option value="damage">' + esc(marketplaceUiText('ខូចខាត')) + '</option><option value="loss">' + esc(marketplaceUiText('បាត់បង់')) + '</option><option value="expiry">' + esc(marketplaceUiText('ផុតកំណត់')) + '</option></select>' +
     '<input type="number" inputmode="numeric" min="1" step="1" value="1" data-inv-move-n aria-label="' + esc(marketplaceUiText('ចំនួន')) + '">' +
     '<input type="text" maxlength="300" data-inv-move-note placeholder="' + esc(marketplaceUiText('កំណត់សម្គាល់ ឧ. ទិញពីអ្នកផ្គត់ផ្គង់')) + '" aria-label="' + esc(marketplaceUiText('កំណត់សម្គាល់')) + '">' +
     '<span class="inv-move-btns"><button type="button" class="inv-out" data-inv-move="out">' + ic('minus', 14) + '<span>' + esc(marketplaceUiText('ចេញ')) + '</span></button><button type="button" class="inv-in" data-inv-move="in">' + ic('plus', 14) + '<span>' + esc(marketplaceUiText('ចូល')) + '</span></button></span></div>' : '';
@@ -15951,10 +16052,13 @@ async function invMoveStockDrawer(dlg, kind) {
   const id = dlg.dataset.item, n = Math.round(Number(dlg.querySelector('[data-inv-move-n]')?.value));
   const locId = dlg.querySelector('[data-inv-move-loc]')?.value;
   if (!n || n < 1) { toast('សូមវាយចំនួនចាប់ពី 1', 'error'); return; }
+  const reason = dlg.querySelector('[data-inv-move-reason]')?.value || kind;
+  const inboundReason = ['in', 'import', 'return_in'].includes(reason);
+  if ((kind === 'in') !== inboundReason) { toast('ប្រភេទចលនាមិនត្រូវនឹងប៊ូតុងដែលបានជ្រើសទេ។', 'error'); return; }
   const button = dlg.querySelector('[data-inv-move="' + kind + '"]');
   if (!await invStockDrawerSetBusy(dlg, button, 'កំពុងកែស្តុក...')) return;
   try {
-    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason: kind, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]')?.value.trim() || '' }) });
+    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]')?.value.trim() || '' }) });
     const item = inv.items.find(i => i.id === id);
     if (item) item.levels = { ...item.levels, [locId]: { ...(item.levels?.[locId] || {}), on_hand: data.on_hand } };
     delete inv.edits[id]; invStockDrawerClearBusy(dlg);
