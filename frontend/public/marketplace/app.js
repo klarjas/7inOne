@@ -172,6 +172,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បាត់បង់": { 'zh-CN': "丢失", en: "Loss" },
   "ផុតកំណត់": { 'zh-CN': "过期", en: "Expired" },
   "ប្រភេទចលនា": { 'zh-CN': "变动类型", en: "Movement reason" },
+  "ប្រភេទចលនាមិនត្រូវនឹងប៊ូតុងដែលបានជ្រើសទេ។": { 'zh-CN': "变动类型与所选按钮不匹配。", en: "The movement reason does not match the selected direction." },
   "ផ្ទេរចេញ": { 'zh-CN': "调出", en: "Transfer out" },
   "ផ្ទេរចូល": { 'zh-CN': "调入", en: "Transfer in" },
   "ខ្វះពេលផ្ទេរ": { 'zh-CN': "调拨途中短少", en: "Transfer shortage" },
@@ -16045,10 +16046,13 @@ async function invMoveStockDrawer(dlg, kind) {
   const id = dlg.dataset.item, n = Math.round(Number(dlg.querySelector('[data-inv-move-n]')?.value));
   const locId = dlg.querySelector('[data-inv-move-loc]')?.value;
   if (!n || n < 1) { toast('សូមវាយចំនួនចាប់ពី 1', 'error'); return; }
+  const reason = dlg.querySelector('[data-inv-move-reason]')?.value || kind;
+  const inboundReason = ['in', 'import', 'return_in'].includes(reason);
+  if ((kind === 'in') !== inboundReason) { toast('ប្រភេទចលនាមិនត្រូវនឹងប៊ូតុងដែលបានជ្រើសទេ។', 'error'); return; }
   const button = dlg.querySelector('[data-inv-move="' + kind + '"]');
   if (!await invStockDrawerSetBusy(dlg, button, 'កំពុងកែស្តុក...')) return;
   try {
-    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason: dlg.querySelector('[data-inv-move-reason]')?.value || kind, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]')?.value.trim() || '' }) });
+    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]')?.value.trim() || '' }) });
     const item = inv.items.find(i => i.id === id);
     if (item) item.levels = { ...item.levels, [locId]: { ...(item.levels?.[locId] || {}), on_hand: data.on_hand } };
     delete inv.edits[id]; invStockDrawerClearBusy(dlg);
