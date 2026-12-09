@@ -11470,7 +11470,7 @@ function bindImageWatermarkControls() {
 }
 
 // ===== Admin page: one section at a time (sidebar on PC, icon tabs on phone) =====
-const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន្ធ', moderation: 'ពិនិត្យការផុស', applications: 'ពាក្យស្នើសុំអ្នកលក់', shop: 'ហាងផ្លូវការ', brand: 'Brand & បដា', safety: 'ការណែនាំសុវត្ថិភាព', watermark: 'Watermark រូបភាព', 'product-studio': 'Product Studio' };
+const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន្ធ', moderation: 'ពិនិត្យការផុស', applications: 'ពាក្យស្នើសុំអ្នកលក់', shop: 'ហាងផ្លូវការ', brand: 'Brand & បដា', safety: 'ការណែនាំសុវត្ថិភាព', watermark: 'Watermark រូបភាព' };
 function switchAdminPanel(key) {
   if (!ADMIN_PANEL_TITLES[key]) key = 'system';
   state.adminPanel = key;
@@ -16004,7 +16004,6 @@ async function openJoinDialog(code) {
 }
 document.addEventListener('click', async event => {
   const t = event.target; if (!t.closest?.('#invJoinDialog')) return;
-  if (t.closest('[data-inv-close]')) { invCloseDialog('invJoinDialog'); return; }
   if (t.closest('[data-join-login]')) { invCloseDialog('invJoinDialog'); openAuth(); return; }
   const accept = t.closest('[data-join-accept]');
   if (accept) {
@@ -16074,6 +16073,14 @@ function invCloseDialog(id) {
   dlg.classList.remove('is-open');
   setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; syncBodyScrollLock(); }, 160);
 }
+
+// One close handler for every inventory dialog, including dialogs mounted outside the stock root.
+document.addEventListener('click', event => {
+  const close = event.target.closest?.('.inv-dlg [data-inv-close]');
+  if (!close) return;
+  const dialog = close.closest('.inv-dlg');
+  if (dialog) invCloseDialog(dialog.id);
+});
 const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់ចេញ', import: 'នាំចូល', initial: 'ស្តុកដំបូង', return_in: 'ត្រឡប់ពីអតិថិជន', return_out: 'ប្រគល់ទៅអ្នកផ្គត់ផ្គង់', damage: 'ខូចខាត', loss: 'បាត់បង់', expiry: 'ផុតកំណត់', transfer_receipt_adjustment: 'កែចំនួនទទួល', transfer_out: 'ផ្ទេរចេញ', transfer_in: 'ផ្ទេរចូល', transfer_shortage: 'ខ្វះពេលផ្ទេរ', transfer_overage: 'លើសពេលផ្ទេរ' };
 
 function invStockSpinner() {
@@ -16478,7 +16485,6 @@ document.addEventListener('click', async event => {
   if (deleteConfirm) { void invDeleteStockDrawer(deleteConfirm.closest('.inv-dlg')); return; }
   const levelStep = t.closest('[data-inv-level-step]');
   if (levelStep) { void invAdjustStockDrawer(levelStep.closest('.inv-dlg'), levelStep); return; }
-  if (t.closest('[data-inv-close]')) { invCloseDialog(t.closest('.inv-dlg').id); return; }
   if (t.closest('[data-inv-add]')) { openInventoryForm(); return; }
   const addCode = t.closest('[data-inv-add-code]');
   if (addCode) { invCloseDialog('invItemDialog'); setTimeout(() => openInventoryForm(null, { barcode: addCode.dataset.invAddCode }), 200); return; }
