@@ -1119,7 +1119,7 @@ async function getSiteBranding({ includeStorage = false } = {}){
   }).filter(([,item])=>item?.url))};
 }
 // Home category pictures chosen by Admin (stored on Telegram; only file ids are saved).
-const CATEGORY_IMAGE_KEYS = ['computers','computer_accessories','phones','jobs','vehicles','property','fashion','furniture'];
+const CATEGORY_IMAGE_KEYS = ['computers','computer_accessories','phones','systems','jobs','vehicles','property','fashion','furniture'];
 async function getCategoryImages({ includeStorage = false } = {}) {
   if (!supabase) return {};
   const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();
