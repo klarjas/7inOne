@@ -26,6 +26,11 @@ export function useSiteLocale(): SiteLocale {
 }
 
 const dashboardCatalog: Record<string, [string, string, string]> = {
+  "Product Studio": [
+    "Product Studio",
+    "产品工作室",
+    "Product Studio"
+  ],
   "Overview": [
     "ទិដ្ឋភាពទូទៅ",
     "概览",
