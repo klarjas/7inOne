@@ -1760,6 +1760,11 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សាកល្បងផ្ទាល់": { en: "Live demo", 'zh-CN': "在线演示" },
   "មិនប៉ះពាល់ទិន្នន័យហាងពិត": { en: "Does not affect real shop data", 'zh-CN': "不会影响真实店铺数据" },
   "បើក Demo": { en: "Open demo", 'zh-CN': "打开演示" },
+  "POS ហាងកាហ្វេ": { en: "Cafe POS", 'zh-CN': "咖啡店 POS" },
+  "POS ម៉ាត": { en: "Mart POS", 'zh-CN': "超市 POS" },
+  "POS ក្លឹប": { en: "Club POS", 'zh-CN': "俱乐部 POS" },
+  "POS A": { en: "POS A", 'zh-CN': "POS A" },
+  "POS B": { en: "POS B", 'zh-CN': "POS B" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -2248,7 +2253,7 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
 // MARKETPLACE_TAXONOMY using its English labels and this Chinese table.
 const MARKETPLACE_DYNAMIC_MESSAGES = Object.create(null);
 const MARKETPLACE_ZH_BY_EN = {
-  'Computers':'电脑','Computer Accessories':'电脑配件','Phones & Electronics':'手机与电子产品','Systems for Sale':'销售系统','POS System':'POS 系统','Website System':'网站系统','Stock Management System':'库存管理系统','Restaurant System':'餐饮管理系统','Booking System':'预约系统','Vehicles':'汽车与摩托车','Property':'房地产','Fashion':'服装','Furniture':'家具',
+  'Computers':'电脑','Computer Accessories':'电脑配件','Phones & Electronics':'手机与电子产品','Systems for Sale':'销售系统','POS System':'POS 系统','Cafe POS':'咖啡店 POS','Mart POS':'超市 POS','Club POS':'俱乐部 POS','Website System':'网站系统','Stock Management System':'库存管理系统','Restaurant System':'餐饮管理系统','Booking System':'预约系统','Vehicles':'汽车与摩托车','Property':'房地产','Fashion':'服装','Furniture':'家具',
   'Laptops':'笔记本电脑','Desktop PCs':'台式电脑','All-in-One PCs':'一体机','Monitors':'显示器','Computer Hardware':'电脑硬件',
   'Laptop Bags':'电脑包','Keyboards':'键盘','Computer Mice':'鼠标','Chargers':'充电器','Cables & Adapters':'线材与转接头','Webcams':'摄像头','Headphones & Speakers':'耳机与音箱','Other Accessories':'其他配件',
   'Smartphones':'智能手机','Tablets & iPad':'平板与 iPad','Computers & Laptops':'电脑与笔记本','Phone Accessories':'手机配件','Cameras':'相机','Audio':'音频设备','Gaming':'游戏','Network & Internet':'网络设备','Printers & Scanners':'打印机与扫描仪','Software & Licenses':'软件与授权','Other Electronics':'其他电子产品',
@@ -4042,18 +4047,21 @@ function discountPercent(original, price) {
 }
 function productCard(p, index) {
   if (p.demoProduct) {
-    const title = marketplaceUiText('ប្រព័ន្ធ POS');
+    const industryLabels = { cafe: 'POS ហាងកាហ្វេ', mart: 'POS ម៉ាត', club: 'POS ក្លឹប' };
+    const title = marketplaceUiText(industryLabels[p.demoIndustry] || 'ប្រព័ន្ធ POS');
+    const styleLabel = marketplaceUiText(p.demoStyle === 'b' ? 'POS B' : 'POS A');
+    const demoHref = '/pos/demo/?industry=' + encodeURIComponent(p.demoIndustry || 'cafe') + '&style=' + encodeURIComponent(p.demoStyle || 'a');
     return `
     <article class="cd pos-demo-product-card" style="animation-delay:${Math.min(index, 12) * 30}ms">
       <div class="ph im pos-demo-product-art" aria-hidden="true">
-        <div class="pos-demo-product-mark">${ic('monitor', 38)}<span>POS</span></div>
+        <div class="pos-demo-product-mark">${ic('monitor', 38)}<span>${esc(styleLabel)}</span></div>
       </div>
       <div class="cb">
         <h3>${esc(title)}</h3>
         <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
         <p class="cd-description">${esc(marketplaceUiText('សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។'))}</p>
         <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
-        <a class="pos-demo-product-link" href="/pos/demo/">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
+        <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
       </div>
     </article>`;
   }
@@ -4207,7 +4215,7 @@ function renderCategoryTypeTree(root) {
   const types = sub && sub !== 'all' ? subcategoryTypes(state.activeCategory, sub) : [];
   const anchor = [...root.querySelectorAll('[data-category-sub]')].find(el => el.dataset.categorySub === sub);
   if (!types.length || !anchor) return;
-  const inSub = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory && inferMarketplaceSubcategory(item) === sub);
+  const inSub = state.products.filter(item => item.listing_type === 'product' && !item.demoProduct && item.category === state.activeCategory && inferMarketplaceSubcategory(item) === sub);
   const counts = new Map();
   inSub.forEach(item => { const t = productTypeOf(item, sub); if (t) counts.set(t, (counts.get(t) || 0) + 1); });
   // Products without a type go in "ផ្សេងៗ" so the numbers always add up to the sub-category total.
@@ -4382,25 +4390,34 @@ function renderProducts() {
     return true;
   });
   const posDemoQuery = String(state.searchTerm || '').trim().toLocaleLowerCase();
-  const posDemoMatchesSearch = !posDemoQuery || ['pos', 'ប្រព័ន្ធ pos', 'pos 系统'].some(term =>
-    term.includes(posDemoQuery) || posDemoQuery.includes(term)
-  );
-  const hasActiveProductFilters = state.activeCondition !== 'all' || state.activeDetailType !== 'all' ||
+  const posDemoMatchesSearch = !posDemoQuery || ['pos', 'ប្រព័ន្ធ pos', 'pos 系统', 'cafe pos', 'mart pos', 'club pos', 'pos a', 'pos b']
+    .some(term => term.includes(posDemoQuery) || posDemoQuery.includes(term));
+  const hasActiveProductFilters = state.activeCondition !== 'all' ||
     Boolean(state.activeLocation || state.activeLocationDistrict || state.specPriceMin !== '' || state.specPriceMax !== '') ||
     Boolean(state.categoryUnsortedOnly) || Object.values(state.activeSpecFilters || {}).some(values => values?.length);
   if (!state.jobsPage && state.activeCategory === 'systems' &&
       (state.activeSubcategory === 'all' || state.activeSubcategory === 'ប្រព័ន្ធ POS') &&
       !hasActiveProductFilters && posDemoMatchesSearch) {
-    list.push({
-      id: '__phsar_pos_demo__',
-      listing_type: 'product',
-      demoProduct: true,
-      title: 'ប្រព័ន្ធ POS',
-      category: 'systems',
-      subcategory: 'ប្រព័ន្ធ POS',
-      description: 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
-      created_at: '2026-12-09T00:00:00.000Z'
-    });
+    const demoTypes = [
+      { industry: 'cafe', type: 'POS ហាងកាហ្វេ' },
+      { industry: 'mart', type: 'POS ម៉ាត' },
+      { industry: 'club', type: 'POS ក្លឹប' }
+    ];
+    demoTypes.forEach(({ industry, type }) => ['a', 'b'].forEach(style => {
+      list.push({
+        id: '__phsar_pos_demo__' + industry + '-' + style,
+        listing_type: 'product',
+        demoProduct: true,
+        demoIndustry: industry,
+        demoStyle: style,
+        title: type + ' · POS ' + style.toUpperCase(),
+        category: 'systems',
+        subcategory: 'ប្រព័ន្ធ POS',
+        detail_type: type,
+        description: 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
+        created_at: '2026-12-09T00:00:00.000Z'
+      });
+    }));
   }
   const getSortPrice = (item) => {
     const rawPrice = item.price_label ?? item.display_price ?? item.price ?? '';
@@ -4453,7 +4470,8 @@ function renderProducts() {
   }
   updateProductGridFooter();
   const categoryCount=$('categoryResultCount');
-  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=list.length.toLocaleString('km-KH')+(state.jobsPage?' ការងារ':state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
+  const realResultCount = list.filter(item => !item.demoProduct).length;
+  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=realResultCount.toLocaleString('km-KH')+(state.jobsPage?' ការងារ':state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
   if (state.jobsPage && inCategoryView) {
     renderJobsSidebar();
     if (!document.activeElement?.matches?.('[data-jobs-salary]')) renderJobsFilters();
@@ -9362,6 +9380,9 @@ const SUBCATEGORY_TYPES = {
     'កាបូប': ['កាបូបដៃ', 'កាបូបស្ពាយ', 'កាបូបលុយ', 'វ៉ាលី'],
     'នាឡិកា និងគ្រឿងអលង្ការ': ['នាឡិកា', 'វ៉ែនតា', 'គ្រឿងអលង្ការ']
   },
+  systems: {
+    'ប្រព័ន្ធ POS': ['POS ហាងកាហ្វេ', 'POS ម៉ាត', 'POS ក្លឹប']
+  },
   furniture: {
     'បន្ទប់គេង': ['គ្រែ', 'ពូក', 'ទូខោអាវ', 'តុតុបតែងមុខ'],
     'បន្ទប់ទទួលភ្ញៀវ': ['សាឡុង', 'តុកាហ្វេ', 'ទូទូរទស្សន៍', 'ធ្នើរ'],
@@ -9370,6 +9391,9 @@ const SUBCATEGORY_TYPES = {
     'គ្រឿងតុបតែងផ្ទះ': ['ភ្លើងបំភ្លឺ', 'វាំងនន', 'កំរាល', 'គ្រឿងតុបតែង']
   }
 };
+registerTaxonomyTranslations('POS ហាងកាហ្វេ', 'Cafe POS');
+registerTaxonomyTranslations('POS ម៉ាត', 'Mart POS');
+registerTaxonomyTranslations('POS ក្លឹប', 'Club POS');
 function subcategoryTypes(category, subcategory) {
   return SUBCATEGORY_TYPES[category]?.[subcategory] || [];
 }

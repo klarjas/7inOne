@@ -20,6 +20,23 @@ const demoProducts:Product[]=[
 {id:'d7',name:'ទឹកផ្លែឈើ',sku:'DR-003',category:'ភេសជ្ជៈ',sell_price:1.5,levels:[{location_id:'demo',on_hand:20,unavailable:0}]},
 {id:'d8',name:'មីកញ្ចប់',sku:'FD-003',category:'អាហារ',sell_price:.75,levels:[{location_id:'demo',on_hand:45,unavailable:0}]}
 ];
+const demoProductsByIndustry:Record<'cafe'|'mart'|'club',Product[]> = {
+ cafe:[
+  {id:'c1',name:'អាមេរិកាណូ',sku:'CF-001',category:'កាហ្វេ',sell_price:2,levels:[{location_id:'demo',on_hand:30,unavailable:0}]},
+  {id:'c2',name:'ឡាតេ',sku:'CF-002',category:'កាហ្វេ',sell_price:2.5,levels:[{location_id:'demo',on_hand:25,unavailable:0}]},
+  {id:'c3',name:'តែទឹកដោះគោ',sku:'TE-001',category:'ភេសជ្ជៈ',sell_price:2,levels:[{location_id:'demo',on_hand:20,unavailable:0}]},
+  {id:'c4',name:'នំខេក',sku:'FD-001',category:'អាហារ',sell_price:2.75,levels:[{location_id:'demo',on_hand:12,unavailable:0}]},
+  {id:'c5',name:'Croissant',sku:'FD-002',category:'អាហារ',sell_price:1.8,levels:[{location_id:'demo',on_hand:16,unavailable:0}]}
+ ],
+ mart:demoProducts,
+ club:[
+  {id:'k1',name:'សំបុត្រចូល Club',sku:'TK-001',category:'សំបុត្រ',sell_price:5,levels:[{location_id:'demo',on_hand:100,unavailable:0}]},
+  {id:'k2',name:'ភេសជ្ជៈ Soft Drink',sku:'DR-001',category:'ភេសជ្ជៈ',sell_price:2,levels:[{location_id:'demo',on_hand:40,unavailable:0}]},
+  {id:'k3',name:'Cocktail Mocktail',sku:'DR-002',category:'ភេសជ្ជៈ',sell_price:4,levels:[{location_id:'demo',on_hand:25,unavailable:0}]},
+  {id:'k4',name:'អាហារសម្រន់',sku:'FD-001',category:'អាហារ',sell_price:3.5,levels:[{location_id:'demo',on_hand:18,unavailable:0}]},
+  {id:'k5',name:'កក់តុ VIP',sku:'SV-001',category:'សេវាកម្ម',sell_price:20,levels:[{location_id:'demo',on_hand:8,unavailable:0}]}
+ ]
+};
 const labels={
  km:{title:'ប្រព័ន្ធលក់ POS',terminal:'ផ្ទាំងលក់',sales:'ប្រវត្តិលក់',reports:'របាយការណ៍',search:'ស្វែងរក ឬស្កេន Barcode',all:'ទាំងអស់',cart:'កន្ត្រក',empty:'មិនទាន់មានទំនិញ',subtotal:'សរុបរង',discount:'បញ្ចុះតម្លៃ',tax:'ពន្ធ %',total:'សរុបត្រូវបង់',cash:'សាច់ប្រាក់',qr:'QR Payment',received:'ប្រាក់ទទួល',change:'ប្រាក់អាប់',checkout:'បញ្ចប់ការលក់',clear:'សម្អាត',location:'ទីតាំងស្តុក',currency:'រូបិយប័ណ្ណ',exchange:'អត្រា 1 USD = KHR',pending:'រង់ចាំបញ្ជាក់',paid:'បានទូទាត់',verify:'បញ្ជាក់ QR',print:'បោះពុម្ពបង្កាន់ដៃ',loading:'កំពុងផ្ទុក...',login:'សូមចូលគណនីហាង ដើម្បីប្រើ POS។',noProducts:'មិនទាន់មានទំនិញក្នុងស្តុក។',success:'ការលក់បានរក្សាទុក។',failed:'មិនអាចបញ្ចប់ការលក់បានទេ។',count:'វិក្កយបត្រ',revenue:'ចំណូល',best:'ទំនិញលក់ដាច់',demo:'របៀបសាកល្បង',demoNote:'ទិន្នន័យ Demo ដាច់ដោយឡែក។ មិនប៉ះពាល់ស្តុក ឬការលក់ពិតទេ។',receipt:'បង្កាន់ដៃ',status:'ស្ថានភាព',date:'កាលបរិច្ឆេទ',action:'សកម្មភាព',noSales:'មិនទាន់មានប្រវត្តិលក់។',cashShort:'ប្រាក់ទទួលមិនគ្រប់ទេ។',stock:'ស្តុក',close:'បិទ'},
  en:{title:'Point of Sale',terminal:'Terminal',sales:'Sales history',reports:'Reports',search:'Search or scan barcode',all:'All',cart:'Cart',empty:'Your cart is empty',subtotal:'Subtotal',discount:'Discount',tax:'Tax %',total:'Total due',cash:'Cash',qr:'QR payment',received:'Cash received',change:'Change',checkout:'Complete sale',clear:'Clear',location:'Stock location',currency:'Currency',exchange:'1 USD = KHR',pending:'Pending',paid:'Paid',verify:'Verify QR',print:'Print receipt',loading:'Loading...',login:'Sign in to your shop account to use POS.',noProducts:'No inventory products yet.',success:'Sale saved.',failed:'Could not complete sale.',count:'Receipts',revenue:'Revenue',best:'Best sellers',demo:'Demo mode',demoNote:'Isolated demo data. Real inventory and sales are not affected.',receipt:'Receipt',status:'Status',date:'Date',action:'Action',noSales:'No sales yet.',cashShort:'Cash received is insufficient.',stock:'Stock',close:'Close'},
@@ -28,12 +45,16 @@ const labels={
 
 export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
+ const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a'),[demoIndustry,setDemoIndustry]=useState<'cafe'|'mart'|'club'>('cafe');
+ useEffect(()=>{if(demo){const params=new URLSearchParams(window.location.search);const industry=params.get('industry');const selected: 'cafe'|'mart'|'club'=industry==='mart'||industry==='club'?industry:'cafe';setDemoIndustry(selected);setDemoStyle(params.get('style')==='b'?'b':'a');setProducts(demoProductsByIndustry[selected]);}},[demo]);
  const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all');
  const [tab,setTab]=useState<'terminal'|'sales'|'reports'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
  const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
  const [cash,setCash]=useState(''),[discount,setDiscount]=useState('0'),[tax,setTax]=useState('0'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!demo);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[lastSale,setLastSale]=useState<any>(null),[shopName,setShopName]=useState(demo?`${platformConfig.brandName} POS Demo`:'POS');
  const t=labels[locale],fx=currency==='KHR'?(Number(exchange)||4100):1;
+ const industryName=demoIndustry==='cafe'?(locale==='en'?'Cafe':locale==='zh'?'咖啡店':'ហាងកាហ្វេ'):demoIndustry==='mart'?(locale==='en'?'Mart':locale==='zh'?'超市':'ម៉ាត'):(locale==='en'?'Club':locale==='zh'?'俱乐部':'ក្លឹប');
+ const displayShopName=demo?(`${platformConfig.brandName} ${industryName} POS Demo`):shopName;
  const money=(n:number,c: string=currency)=>new Intl.NumberFormat(locale==='km'?'km-KH':locale==='zh'?'zh-CN':'en-US',{minimumFractionDigits:c==='KHR'?0:2,maximumFractionDigits:c==='KHR'?0:2}).format(n)+' '+c;
  const available=(p:Product)=>{const l=p.levels?.find(x=>x.location_id===locationId);return l?Math.max(0,l.on_hand-l.unavailable):0;};
  const categories=useMemo(()=>['all',...Array.from(new Set(products.map(p=>p.category).filter(Boolean) as string[]))],[products]);
@@ -78,8 +99,8 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const verify=async(s:Sale)=>{try{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session)return;
   const r=await fetch('/api/pos/sales/'+s.id+'/verify-qr',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({})}),j=await r.json();if(!r.ok)throw new Error(j.error);await loadSales();
  }catch(e){setError(e instanceof Error?e.message:t.failed);}};
- return <main className={styles.shell}>
-  <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>P</span><span><b>{shopName}</b><small>{t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo}</span>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
+ return <main className={styles.shell + (demo && demoStyle==='b' ? ' '+styles.styleB : '')}>
+  <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>P</span><span><b>{displayShopName}</b><small>{t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo} · POS {demoStyle.toUpperCase()}</span>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
   {demo&&<div className={styles.demoNote}>{t.demoNote}</div>}
   <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button></nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
   {error&&<div className={styles.error} role="alert">{error}</div>}{notice&&<div className={styles.notice} role="status">{notice}</div>}
@@ -102,6 +123,6 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
   </aside></section>}
   {tab==='sales'&&<section className={styles.panel}><h2>{t.sales}</h2>{sales.length===0?<p>{t.noSales}</p>:<div className={styles.tableWrap}><table><thead><tr><th>{t.receipt}</th><th>{t.date}</th><th>{t.total}</th><th>{t.status}</th><th>{t.action}</th></tr></thead><tbody>{sales.map(s=><tr key={s.id}><td>{s.sale_no}</td><td>{new Date(s.created_at).toLocaleString()}</td><td>{money(Number(s.total),s.currency)}</td><td>{s.payment_status==='paid'?t.paid:t.pending}</td><td>{s.payment_method==='qr'&&s.payment_status==='pending'?<button onClick={()=>verify(s)}>{t.verify}</button>:'—'}</td></tr>)}</tbody></table></div>}</section>}
   {tab==='reports'&&<section className={styles.panel}><h2>{t.reports}</h2>{report?<><div className={styles.stats}><div><small>{t.count}</small><b>{report.count}</b></div>{Object.entries(report.totals||{}).map(([c,v])=><div key={c}><small>{t.revenue} · {c}</small><b>{money(Number(v),c)}</b></div>)}</div><h3>{t.best}</h3>{(report.best_sellers||[]).map((p:any)=><div className={styles.bestRow} key={p.name}><span>{p.name}</span><b>{p.quantity}</b></div>)}</>:<p>{t.loading}</p>}</section>}
-  {lastSale&&<div className={styles.overlay}><section className={styles.receipt}><header><b>{shopName}</b><span>{t.receipt}</span><small>{lastSale.sale_no}</small><small>{new Date(lastSale.created_at).toLocaleString()}</small></header>{lastSale.lines.map((x:any,i:number)=><div className={styles.receiptLine} key={i}><span>{x.name} × {x.quantity}</span><b>{money(x.price*x.quantity,lastSale.currency)}</b></div>)}<div className={styles.total}><span>{t.total}</span><b>{money(lastSale.total,lastSale.currency)}</b></div><p>{lastSale.payment_status==='paid'?t.paid:t.pending}</p><div className={styles.receiptActions}><button onClick={()=>window.print()}>{t.print}</button><button onClick={()=>setLastSale(null)}>{t.close}</button></div></section></div>}
+  {lastSale&&<div className={styles.overlay}><section className={styles.receipt}><header><b>{displayShopName}</b><span>{t.receipt}</span><small>{lastSale.sale_no}</small><small>{new Date(lastSale.created_at).toLocaleString()}</small></header>{lastSale.lines.map((x:any,i:number)=><div className={styles.receiptLine} key={i}><span>{x.name} × {x.quantity}</span><b>{money(x.price*x.quantity,lastSale.currency)}</b></div>)}<div className={styles.total}><span>{t.total}</span><b>{money(lastSale.total,lastSale.currency)}</b></div><p>{lastSale.payment_status==='paid'?t.paid:t.pending}</p><div className={styles.receiptActions}><button onClick={()=>window.print()}>{t.print}</button><button onClick={()=>setLastSale(null)}>{t.close}</button></div></section></div>}
  </main>;
 }

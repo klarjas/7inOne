@@ -49,3 +49,11 @@ html[data-theme="dark"] .receipt header,html[data-theme="dark"] .receiptLine{bor
  .receipt{width:80mm;max-width:80mm;margin:0 auto;border-radius:0;padding:4mm;color:#111;background:#fff}
  .receiptActions{display:none}
 }
+
+
+/* POS B is an alternate catalog-first layout; POS A keeps the standard split terminal. */
+.styleB .workspace{grid-template-columns:minmax(0,1fr)}
+.styleB .cart{position:static;min-height:0}
+.styleB .productGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.styleB .productGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.styleB .productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
