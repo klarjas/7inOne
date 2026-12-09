@@ -15,6 +15,24 @@ export function ProductStudioPanel({embedded=false}:{embedded?:boolean}){
  const request=useCallback(async(path:string,options:RequestInit={})=>{const headers=new Headers(options.headers);headers.set('Authorization','Bearer '+token);if(!(options.body instanceof FormData)&&!headers.has('Content-Type'))headers.set('Content-Type','application/json');const response=await fetch(path,{...options,headers});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Request failed');return result;},[token]);
  const refresh=useCallback(async()=>{if(!token)return;setBusy(true);setError('');try{setData(await request('/api/admin/product-studio') as Data);}catch(e){setError(e instanceof Error?e.message:'មិនអាចទាញយកទិន្នន័យបានទេ។');}finally{setBusy(false);}},[request,token]);
  useEffect(()=>{let active=true;const supabase=getSupabaseBrowserClient();supabase.auth.getSession().then(async({data:d})=>{if(!active)return;const session=d.session;if(!session){router.replace('/');return;}setToken(session.access_token);try{const r=await fetch('/api/me',{headers:{Authorization:'Bearer '+session.access_token}});const body=await r.json().catch(()=>({}));if(!r.ok||!(body.data?.isAdmin??body.isAdmin)){router.replace('/dashboard');return;}if(active)setAdmin(true);}catch{if(active)router.replace('/dashboard');}});const {data:listener}=supabase.auth.onAuthStateChange((_e,s)=>{if(!s)router.replace('/');else setToken(s.access_token);});return()=>{active=false;listener.subscription.unsubscribe();};},[router]);
+ useEffect(()=>{
+  if(!embedded)return;
+  let observer:MutationObserver|undefined;
+  try{
+   const parentRoot=window.parent.document.documentElement;
+   const themeVars=['--theme-page','--theme-header','--theme-surface','--theme-surface-raised','--theme-surface-soft','--theme-text','--theme-heading','--theme-muted','--theme-border','--theme-accent','--theme-accent-strong','--theme-accent-soft','--theme-control','--theme-control-text','--theme-shadow','--theme-success','--theme-warning','--theme-danger'];
+   const syncTheme=()=>{
+    const source=window.parent.getComputedStyle(parentRoot);
+    const root=document.documentElement;
+    root.dataset.theme=parentRoot.dataset.theme==='colorful'?'colorful':'dark';
+    themeVars.forEach(name=>{const value=source.getPropertyValue(name).trim();if(value)root.style.setProperty(name,value);});
+   };
+   syncTheme();
+   observer=new MutationObserver(syncTheme);
+   observer.observe(parentRoot,{attributes:true,attributeFilter:['data-theme']});
+  }catch(error){console.warn('Product Studio could not sync the Admin theme.',error);}
+  return()=>observer?.disconnect();
+ },[embedded]);
  useEffect(()=>{if(admin&&token)void refresh();},[admin,token,refresh]);
  const items=data?.items||[],filtered=useMemo(()=>{const q=query.trim().toLowerCase();return items.filter(x=>!q||[x.productName,x.category,x.subcategory,x.styleName,x.status].some(v=>String(v||'').toLowerCase().includes(q)));},[items,query]);
  const statusLabel=(status:string)=>{const v=labels[status];return v?(locale==='km'?v[0]:locale==='zh-CN'?v[1]:v[2]):status;};
