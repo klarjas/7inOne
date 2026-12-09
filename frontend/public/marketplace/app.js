@@ -4048,10 +4048,12 @@ function discountPercent(original, price) {
 }
 function productCard(p, index) {
   if (p.demoProduct) {
-    const industryLabels = { cafe: 'POS ហាងកាហ្វេ', mart: 'POS ម៉ាត', club: 'POS ក្លឹប' };
+    const industryLabels = { cafe: 'POS ហាងកាហ្វេ', mart: 'POS ម៉ាត', club: 'POS ក្លឹប', khmerpos: 'KhmerPOS' };
     const title = marketplaceUiText(industryLabels[p.demoIndustry] || 'ប្រព័ន្ធ POS');
-    const styleLabel = marketplaceUiText(p.demoStyle === 'b' ? 'POS B' : 'POS A');
-    const demoHref = '/pos/demo/?industry=' + encodeURIComponent(p.demoIndustry || 'cafe') + '&style=' + encodeURIComponent(p.demoStyle || 'a');
+    const styleLabel = marketplaceUiText(p.demoStyle === 'khmerpos' ? 'v1.0' : (p.demoStyle === 'b' ? 'POS B' : 'POS A'));
+    const demoHref = p.demoStyle === 'khmerpos'
+      ? '/pos/demo/khmerpos/'
+      : '/pos/demo/?industry=' + encodeURIComponent(p.demoIndustry || 'cafe') + '&style=' + encodeURIComponent(p.demoStyle || 'a');
     return `
     <article class="cd pos-demo-product-card" style="animation-delay:${Math.min(index, 12) * 30}ms">
       <div class="ph im pos-demo-product-art" aria-hidden="true">
@@ -4419,6 +4421,19 @@ function renderProducts() {
         created_at: '2026-12-09T00:00:00.000Z'
       });
     }));
+    list.push({
+      id: '__phsar_pos_demo__khmerpos-v1',
+      listing_type: 'product',
+      demoProduct: true,
+      demoIndustry: 'khmerpos',
+      demoStyle: 'khmerpos',
+      title: 'KhmerPOS v1.0',
+      category: 'systems',
+      subcategory: 'ប្រព័ន្ធ POS',
+      detail_type: 'KhmerPOS',
+      description: 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
+      created_at: '2026-12-10T00:00:00.000Z'
+    });
   }
   const getSortPrice = (item) => {
     const rawPrice = item.price_label ?? item.display_price ?? item.price ?? '';
@@ -9382,7 +9397,7 @@ const SUBCATEGORY_TYPES = {
     'នាឡិកា និងគ្រឿងអលង្ការ': ['នាឡិកា', 'វ៉ែនតា', 'គ្រឿងអលង្ការ']
   },
   systems: {
-    'ប្រព័ន្ធ POS': ['POS ហាងកាហ្វេ', 'POS ម៉ាត', 'POS ក្លឹប']
+    'ប្រព័ន្ធ POS': ['POS ហាងកាហ្វេ', 'POS ម៉ាត', 'POS ក្លឹប', 'KhmerPOS']
   },
   furniture: {
     'បន្ទប់គេង': ['គ្រែ', 'ពូក', 'ទូខោអាវ', 'តុតុបតែងមុខ'],
@@ -9395,6 +9410,7 @@ const SUBCATEGORY_TYPES = {
 registerTaxonomyTranslations('POS ហាងកាហ្វេ', 'Cafe POS');
 registerTaxonomyTranslations('POS ម៉ាត', 'Mart POS');
 registerTaxonomyTranslations('POS ក្លឹប', 'Club POS');
+registerTaxonomyTranslations('KhmerPOS', 'KhmerPOS');
 function subcategoryTypes(category, subcategory) {
   return SUBCATEGORY_TYPES[category]?.[subcategory] || [];
 }
