@@ -11,6 +11,7 @@
 - Be explicit about what is known, uncertain, inspected, changed, tested, committed, pushed, merged, or deployed. Never claim work is complete if it is only proposed, previewed, or partially implemented.
 - The owner's latest explicit instruction takes precedence over older preferences. If instructions conflict and there is no clear latest decision, stop and ask rather than silently choosing. Follow the more restrictive safety rule in the meantime.
 - The owner controls deployment (including Render). Do not deploy on the owner's behalf unless the owner explicitly authorizes that specific deployment.
+- `https://phsar.onrender.com/` is a temporary/current Render address, not a permanent canonical domain. Do not hardcode it throughout the application or assume it will remain unchanged. The owner may change the domain in the future; keep the production base URL centralized/configurable (prefer environment or deployment configuration where appropriate), and update references consistently when the owner supplies the replacement domain. Do not deploy or change the domain without explicit authorization.
 
 ## 2. Mandatory work and approval workflow
 
