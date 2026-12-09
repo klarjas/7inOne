@@ -5060,9 +5060,9 @@ function openSystemsPage(options = {}) {
     const t = key => window.SiteI18n?.t(key) || key;
     const cards = [
       { key: 'pos', icon: 'monitor', title: 'ប្រព័ន្ធ POS', description: 'ប្រព័ន្ធគិតលុយ និងគ្រប់គ្រងការលក់សម្រាប់ហាង។', href: '/pos/', demo: '/pos/demo/', status: 'អាចប្រើបាន' },
-      { key: 'website', icon: 'globe', title: 'ប្រព័ន្ធ Website', description: 'បង្កើត Website សម្រាប់អាជីវកម្ម និងហាងរបស់អ្នក។', href: '/website/', demo: '/website/demo/', status: 'កំពុងរៀបចំ' },
+      { key: 'website', icon: 'monitor', title: 'ប្រព័ន្ធ Website', description: 'បង្កើត Website សម្រាប់អាជីវកម្ម និងហាងរបស់អ្នក។', href: '/website/', demo: '/website/demo/', status: 'កំពុងរៀបចំ' },
       { key: 'stock', icon: 'package', title: 'ប្រព័ន្ធគ្រប់គ្រងស្តុក', description: 'គ្រប់គ្រងទំនិញ ចំនួនស្តុក និងប្រវត្តិចេញចូល។', status: 'កំពុងរៀបចំ' },
-      { key: 'restaurant', icon: 'utensils', title: 'ប្រព័ន្ធភោជនីយដ្ឋាន', description: 'គ្រប់គ្រងតុ ការកុម្ម៉ង់ និងការទូទាត់។', status: 'កំពុងរៀបចំ' },
+      { key: 'restaurant', icon: 'store', title: 'ប្រព័ន្ធភោជនីយដ្ឋាន', description: 'គ្រប់គ្រងតុ ការកុម្ម៉ង់ និងការទូទាត់។', status: 'កំពុងរៀបចំ' },
       { key: 'booking', icon: 'calendar', title: 'ប្រព័ន្ធកក់សេវាកម្ម', description: 'គ្រប់គ្រងការកក់ និងកាលវិភាគសេវាកម្ម។', status: 'កំពុងរៀបចំ' }
     ];
     content.hidden = false;
@@ -5076,6 +5076,10 @@ function openSystemsPage(options = {}) {
   if (!options.fromHistory) window.location.hash = 'systems';
   else if (String(window.location.hash || '').replace(/^#/, '') !== 'systems') history.replaceState(null, '', '#systems');
 }
+window.addEventListener('7inone:locale-change', () => {
+  if (String(window.location.hash || '') === '#systems') openSystemsPage({ fromHistory: true, preserveScroll: true });
+  else renderHomeTaxonomyTiles();
+});
 function leaveCategoryPage(options={}) {
  if(!options.fromHistory) window.location.hash='home';
  void showView('home',{fromHistory:true,preserveScroll:options.preserveScroll===true});
