@@ -278,7 +278,7 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
   // ---- Warehouse transfers: quantities stay in transit until received. ----
   app.get('/api/inventory/transfers', ...guard, async (req, res) => {
     let query = supabase.from('inventory_transfers')
-      .select('id,transfer_no,status,note,created_at,dispatched_at,received_at,source_location_id,destination_location_id,inventory_locations!inventory_transfers_source_location_id_fkey(name),inventory_transfer_lines(id,item_id,quantity_sent,quantity_received,unit_cost,discrepancy_reason,inventory_items(name,sku))')
+      .select('id,transfer_no,status,note,created_at,dispatched_at,received_at,source_location_id,destination_location_id,inventory_transfer_lines(id,item_id,quantity_sent,quantity_received,unit_cost,discrepancy_reason,inventory_items(name,sku))')
       .eq('vendor_id', req.vendor.id).order('created_at', { ascending: false }).limit(100);
     if (req.allowedLocs) {
       if (!req.allowedLocs.length) return res.json({ data: [] });
