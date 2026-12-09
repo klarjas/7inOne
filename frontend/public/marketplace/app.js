@@ -173,6 +173,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ផុតកំណត់": { 'zh-CN': "过期", en: "Expired" },
   "ប្រភេទចលនា": { 'zh-CN': "变动类型", en: "Movement reason" },
   "ប្រភេទចលនាមិនត្រូវនឹងប៊ូតុងដែលបានជ្រើសទេ។": { 'zh-CN': "变动类型与所选按钮不匹配。", en: "The movement reason does not match the selected direction." },
+  "កែចំនួនទទួល": { 'zh-CN': "更正收货数量", en: "Receipt quantity correction" },
   "ផ្ទេរចេញ": { 'zh-CN': "调出", en: "Transfer out" },
   "ផ្ទេរចូល": { 'zh-CN': "调入", en: "Transfer in" },
   "ខ្វះពេលផ្ទេរ": { 'zh-CN': "调拨途中短少", en: "Transfer shortage" },
@@ -222,6 +223,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Enter a valid received quantity for every item.": { km: "សូមបញ្ចូលចំនួនទទួលត្រឹមត្រូវសម្រាប់ទំនិញនីមួយៗ។", 'zh-CN': "请为每种商品输入有效的收货数量。", en: "Enter a valid received quantity for every item." },
   "This transfer cannot be received in its current status.": { km: "ស្ថានភាពបច្ចុប្បន្នមិនអាចទទួលការផ្ទេរនេះបានទេ។", 'zh-CN': "当前状态无法接收此调拨。", en: "This transfer cannot be received in its current status." },
   "Transfer not found.": { km: "រកការផ្ទេរមិនឃើញទេ។", 'zh-CN': "未找到调拨单。", en: "Transfer not found." },
+  "Cannot reduce the received quantity because some of that stock is no longer available.": { km: "មិនអាចបន្ថយចំនួនទទួលបានទេ ព្រោះស្តុកមួយចំនួនត្រូវបានប្រើ ឬលក់រួចហើយ។", 'zh-CN': "部分已收货库存已被使用或售出，无法减少收货数量。", en: "Cannot reduce the received quantity because some of that stock is no longer available." },
   "Could not load transfers.": { km: "មិនអាចផ្ទុកការផ្ទេរស្តុកបានទេ។", 'zh-CN': "无法加载库存调拨。", en: "Could not load transfers." },
   "Could not create the transfer.": { km: "មិនអាចបង្កើតការផ្ទេរបានទេ។", 'zh-CN': "无法创建调拨。", en: "Could not create the transfer." },
   "Could not dispatch the transfer.": { km: "មិនអាចបញ្ជូនស្តុកចេញបានទេ។", 'zh-CN': "无法发出调拨。", en: "Could not dispatch the transfer." },
@@ -15831,7 +15833,7 @@ function openStockTransferDialog() {
   invDialog('stkTransferDialog','<div class="ad-dlg-head"><h3>'+esc(marketplaceUiText('បង្កើតការផ្ទេរ'))+'</h3><button type="button" class="ad-ib" data-inv-close>'+ic('x',18)+'</button></div><div class="inv-form"><label>'+esc(marketplaceUiText('ឃ្លាំងដើម'))+'<select data-stk-transfer-source>'+locs+'</select></label><label>'+esc(marketplaceUiText('ឃ្លាំងគោលដៅ'))+'<select data-stk-transfer-destination>'+locs+'</select></label><div class="stk-transfer-addrow"><select data-stk-transfer-item><option value="">'+esc(marketplaceUiText('ជ្រើសទំនិញ'))+'</option>'+items+'</select><input type="number" min="1" step="1" value="1" data-stk-transfer-qty><button type="button" class="inv-ghost" data-stk-transfer-line-add>'+ic('plus',15)+'</button></div><div class="stk-transfer-lines" data-stk-transfer-lines></div><label>'+esc(marketplaceUiText('មូលហេតុ / កំណត់ចំណាំ'))+'<textarea data-stk-transfer-note rows="2"></textarea></label><div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បោះបង់</button><span class="inv-sp"></span><button type="button" class="inv-main" data-stk-transfer-save>បង្កើត</button></div></div>');
 }
 function openStockTransferReceive(transfer) {
-  const lines=(transfer.lines||[]).map(line=>'<div class="stk-transfer-receive-line" data-stk-receive-line="'+esc(line.id)+'"><b>'+esc(line.item_name)+'</b><small>'+esc(marketplaceUiText('ចំនួនផ្ញើ'))+': '+line.quantity_sent+' · '+esc(marketplaceUiText('ចំនួនទទួល'))+': '+line.quantity_received+'</small><input type="number" min="'+line.quantity_received+'" step="1" value="'+line.quantity_received+'" data-stk-receive-qty><input type="text" maxlength="300" data-stk-receive-reason placeholder="'+esc(marketplaceUiText('មូលហេតុខុសចំនួន'))+'"></div>').join('');
+  const lines=(transfer.lines||[]).map(line=>'<div class="stk-transfer-receive-line" data-stk-receive-line="'+esc(line.id)+'"><b>'+esc(line.item_name)+'</b><small>'+esc(marketplaceUiText('ចំនួនផ្ញើ'))+': '+line.quantity_sent+' · '+esc(marketplaceUiText('ចំនួនទទួល'))+': '+line.quantity_received+'</small><input type="number" min="0" step="1" value="'+line.quantity_received+'" data-stk-receive-qty><input type="text" maxlength="300" data-stk-receive-reason placeholder="'+esc(marketplaceUiText('មូលហេតុខុសចំនួន'))+'"></div>').join('');
   invDialog('stkTransferDialog','<div class="ad-dlg-head"><h3>'+esc(marketplaceUiText('ទទួលស្តុក'))+' · '+esc(transfer.transfer_no)+'</h3><button type="button" class="ad-ib" data-inv-close>'+ic('x',18)+'</button></div><div class="stk-transfer-receive">'+lines+'<div class="ad-dlg-foot"><button type="button" class="inv-ghost" data-inv-close>បិទ</button><span class="inv-sp"></span><button type="button" class="inv-ghost" data-stk-transfer-receive-save="false">'+esc(marketplaceUiText('រក្សាទុកការទទួល'))+'</button><button type="button" class="inv-main" data-stk-transfer-receive-save="true">'+esc(marketplaceUiText('បញ្ចប់ការទទួល'))+'</button></div></div>');
 }
 document.addEventListener('click', async event => {
@@ -15980,7 +15982,7 @@ function invCloseDialog(id) {
   dlg.classList.remove('is-open');
   setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; syncBodyScrollLock(); }, 160);
 }
-const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់ចេញ', import: 'នាំចូល', initial: 'ស្តុកដំបូង', return_in: 'ត្រឡប់ពីអតិថិជន', return_out: 'ប្រគល់ទៅអ្នកផ្គត់ផ្គង់', damage: 'ខូចខាត', loss: 'បាត់បង់', expiry: 'ផុតកំណត់', transfer_out: 'ផ្ទេរចេញ', transfer_in: 'ផ្ទេរចូល', transfer_shortage: 'ខ្វះពេលផ្ទេរ', transfer_overage: 'លើសពេលផ្ទេរ' };
+const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់ចេញ', import: 'នាំចូល', initial: 'ស្តុកដំបូង', return_in: 'ត្រឡប់ពីអតិថិជន', return_out: 'ប្រគល់ទៅអ្នកផ្គត់ផ្គង់', damage: 'ខូចខាត', loss: 'បាត់បង់', expiry: 'ផុតកំណត់', transfer_receipt_adjustment: 'កែចំនួនទទួល', transfer_out: 'ផ្ទេរចេញ', transfer_in: 'ផ្ទេរចូល', transfer_shortage: 'ខ្វះពេលផ្ទេរ', transfer_overage: 'លើសពេលផ្ទេរ' };
 
 function invStockSpinner() {
   return '<svg class="inv-stock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path></svg>';
