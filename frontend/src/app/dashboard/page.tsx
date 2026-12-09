@@ -138,7 +138,7 @@ export default function DashboardPage() {
 
   const tabs: {id:Tab;label:string;icon:any}[] = [
     {id:'overview',label:'Overview',icon:ClipboardList},{id:'products',label:'Products',icon:Package},{id:'orders',label:'Orders',icon:Store},
-    ...(role === 'admin' ? [{id:'supplier-products' as Tab,label:'Supplier Products',icon:ClipboardList},{id:'vendors' as Tab,label:'Vendors',icon:Store},{id:'moderation' as Tab,label:'Moderation',icon:ShieldCheck}] : vendor ? [{id:'shop' as Tab,label:'Shop settings',icon:Store}] : [])
+    ...(role === 'admin' ? [{id:'supplier-products' as Tab,label:'Supplier Products',icon:ClipboardList},{id:'vendors' as Tab,label:'Vendors',icon:Store},{id:'moderation' as Tab,label:'Moderation',icon:ShieldCheck},{id:'product-studio' as Tab,label:tx('Product Studio'),icon:Database}] : vendor ? [{id:'shop' as Tab,label:'Shop settings',icon:Store}] : [])
   ];
   const selectedSupplierProduct = data.find(row => row.id === supplierSelectedId) || null;
   const filteredSupplierProducts = data.filter(row => [row.title,row.supplier_source?.supplier_name,row.supplier_source?.supplier_product_code].some(value=>String(value||'').toLowerCase().includes(supplierQuery.trim().toLowerCase())));
