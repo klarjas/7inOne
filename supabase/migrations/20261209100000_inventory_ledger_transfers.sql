@@ -13,9 +13,9 @@ alter table public.inventory_movements
 
 alter table public.inventory_movements
   add column if not exists unit_cost numeric(12,2),
-  add column if not exists total_cost numeric(14,2),
+  add column if not exists total_cost numeric(20,2),
   add column if not exists unit_price numeric(12,2),
-  add column if not exists total_price numeric(14,2),
+  add column if not exists total_price numeric(20,2),
   add column if not exists reference_type text,
   add column if not exists reference_id uuid;
 
