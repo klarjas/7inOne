@@ -4768,7 +4768,7 @@ function renderCategoryDrawer() {
     if (!meta) return '';
     const visual = images[id] ? '<img src="' + esc(images[id]) + '" alt="" loading="lazy">' : (meta.icon || '▦');
     return '<button type="button" class="cat-drawer-cell' + (id === active ? ' is-active' : '') + '" data-cat-drawer-go="' + esc(id) + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="cat-drawer-img">' + visual + '</span><span class="cat-drawer-name">' + esc(meta.label_km || meta.title || id) + '</span></button>';
-  }).join('');
+  }).join('') + '<button type="button" class="cat-drawer-cell" data-cat-drawer-systems><span class="cat-drawer-img">' + ic('package', 24) + '</span><span class="cat-drawer-name">' + esc(window.SiteI18n?.t('ប្រព័ន្ធសម្រាប់លក់') || 'ប្រព័ន្ធសម្រាប់លក់') + '</span></button>';
 }
 let categoryDrawerRelease = null;
 function openCategoryDrawer() {
@@ -4786,6 +4786,7 @@ document.addEventListener('click', event => {
   const drawer = $('categoryDrawer');
   if (!drawer || !drawer.contains(t)) return;
   if (t === drawer || t.closest('[data-close-cat-drawer]')) { closeCategoryDrawer(); return; }
+  if (t.closest('[data-cat-drawer-systems]')) { closeCategoryDrawer(); setTimeout(() => openSystemsPage(), 60); return; }
   const go = t.closest('[data-cat-drawer-go]');
   if (!go) return;
   const id = go.dataset.catDrawerGo;
@@ -9207,7 +9208,7 @@ function renderHomeTaxonomyTiles() {
   const adminTools = key => '<span class="home-category-admin"><button type="button" data-category-image-edit="' + key + '" aria-label="ប្តូររូប" title="ប្តូររូប">' + ic('camera', 13) + '</button>' + (images[key] ? '<button type="button" data-category-image-remove="' + key + '" aria-label="ដករូបចេញ" title="ដករូបចេញ">' + ic('x', 13) + '</button>' : '') + '</span>';
   const cell = (key, attrs, icon, label) => '<div class="home-category-wrap' + (images[key] ? ' has-image' : '') + '"><button type="button" class="home-category-cell" ' + attrs + '><span class="home-category-image">' + visual(key, icon) + '</span><span class="home-category-name">' + esc(label) + '</span></button>' + adminTools(key) + '</div>';
   const jobsCell = cell('jobs', 'data-home-jobs', ic('briefcase', 24), 'ការងារ');
-  const systemsCell = '<div class="home-category-wrap"><button type="button" class="home-category-cell" data-home-systems><span class="home-category-image">' + ic('layers', 24) + '</span><span class="home-category-name">' + esc(window.SiteI18n?.t('ប្រព័ន្ធសម្រាប់លក់') || 'ប្រព័ន្ធសម្រាប់លក់') + '</span></button></div>';
+  const systemsCell = '<div class="home-category-wrap"><button type="button" class="home-category-cell" data-home-systems><span class="home-category-image">' + ic('package', 24) + '</span><span class="home-category-name">' + esc(window.SiteI18n?.t('ប្រព័ន្ធសម្រាប់លក់') || 'ប្រព័ន្ធសម្រាប់លក់') + '</span></button></div>';
   root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).map(([category, meta]) =>
     cell(category, 'data-home-category data-category="' + esc(category) + '"', meta.icon || '▦', meta.label_km || meta.title) +
     (category === 'phones' ? jobsCell : '')
