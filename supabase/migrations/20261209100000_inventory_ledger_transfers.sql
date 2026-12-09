@@ -8,7 +8,7 @@ alter table public.inventory_movements
   check (reason in (
     'in','out','adjust','sale','import','initial',
     'return_in','return_out','damage','loss','expiry',
-    'transfer_out','transfer_in','transfer_shortage','transfer_overage'
+    'transfer_out','transfer_in','transfer_shortage','transfer_overage','transfer_receipt_adjustment'
   ));
 
 alter table public.inventory_movements
@@ -145,7 +145,7 @@ begin
       where id=(entry->>'line_id')::uuid and transfer_id=t.id for update;
     if not found then raise exception 'inventory_transfer_line_not_found'; end if;
     desired := (entry->>'quantity_received')::int;
-    if desired < line.quantity_received or desired < 0 or desired > 10000000 then
+    if desired < 0 or desired > 10000000 then
       raise exception 'inventory_transfer_invalid_quantity';
     end if;
     reason_text := nullif(btrim(coalesce(entry->>'discrepancy_reason','')),'');
@@ -153,35 +153,51 @@ begin
       raise exception 'inventory_transfer_discrepancy_reason_required';
     end if;
     received_delta := desired - line.quantity_received;
-    if received_delta > 0 then
+    if received_delta <> 0 then
       insert into public.inventory_levels(item_id,location_id,on_hand)
         values(line.item_id,t.destination_location_id,0)
         on conflict(item_id,location_id) do nothing;
       select on_hand into current_qty from public.inventory_levels
         where item_id=line.item_id and location_id=t.destination_location_id for update;
-      update public.inventory_levels set on_hand=on_hand+received_delta,updated_at=now()
-        where item_id=line.item_id and location_id=t.destination_location_id;
-      regular_delta := greatest(least(desired,line.quantity_sent)-line.quantity_received,0);
-      over_delta := received_delta-regular_delta;
-      if regular_delta > 0 then
+      if received_delta < 0 then
+        if current_qty < abs(received_delta) then
+          raise exception 'inventory_transfer_correction_exceeds_available_stock';
+        end if;
+        update public.inventory_levels set on_hand=on_hand+received_delta,updated_at=now()
+          where item_id=line.item_id and location_id=t.destination_location_id;
         insert into public.inventory_movements(
           vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
           unit_cost,total_cost,reference_type,reference_id
         ) values (
-          p_vendor,line.item_id,t.destination_location_id,regular_delta,current_qty+regular_delta,
-          'transfer_in',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
-          round(coalesce(line.unit_cost,0)*regular_delta,2),'transfer',t.id
+          p_vendor,line.item_id,t.destination_location_id,received_delta,current_qty+received_delta,
+          'transfer_receipt_adjustment',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
+          round(coalesce(line.unit_cost,0)*abs(received_delta),2),'transfer',t.id
         );
-      end if;
-      if over_delta > 0 then
-        insert into public.inventory_movements(
-          vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
-          unit_cost,total_cost,reference_type,reference_id
-        ) values (
-          p_vendor,line.item_id,t.destination_location_id,over_delta,current_qty+received_delta,
-          'transfer_overage',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
-          round(coalesce(line.unit_cost,0)*over_delta,2),'transfer',t.id
-        );
+      else
+        update public.inventory_levels set on_hand=on_hand+received_delta,updated_at=now()
+          where item_id=line.item_id and location_id=t.destination_location_id;
+        regular_delta := greatest(least(desired,line.quantity_sent)-line.quantity_received,0);
+        over_delta := received_delta-regular_delta;
+        if regular_delta > 0 then
+          insert into public.inventory_movements(
+            vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
+            unit_cost,total_cost,reference_type,reference_id
+          ) values (
+            p_vendor,line.item_id,t.destination_location_id,regular_delta,current_qty+regular_delta,
+            'transfer_in',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
+            round(coalesce(line.unit_cost,0)*regular_delta,2),'transfer',t.id
+          );
+        end if;
+        if over_delta > 0 then
+          insert into public.inventory_movements(
+            vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
+            unit_cost,total_cost,reference_type,reference_id
+          ) values (
+            p_vendor,line.item_id,t.destination_location_id,over_delta,current_qty+received_delta,
+            'transfer_overage',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
+            round(coalesce(line.unit_cost,0)*over_delta,2),'transfer',t.id
+          );
+        end if;
       end if;
     end if;
     update public.inventory_transfer_lines
