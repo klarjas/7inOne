@@ -135,7 +135,8 @@ begin
   update inventory_levels il set on_hand=il.on_hand+ln.quantity,updated_at=now()
    where il.item_id=ln.item_id and il.location_id=s.location_id returning il.on_hand into qty_after;
   insert into inventory_movements(vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,unit_cost,total_cost,reference_type,reference_id)
-  values(p_vendor,ln.item_id,s.location_id,ln.quantity,qty_after,'return_in',s.sale_no,p_actor,ln.unit_cost,
+  values(p_vendor,ln.item_id,s.location_id,ln.quantity,qty_after,'return_in',s.sale_no,p_actor,
+   case when ln.unit_cost is not null then round(ln.unit_cost/nullif(s.exchange_rate,0),2) else null end,
    case when ln.unit_cost is not null then round(ln.unit_cost*ln.quantity/nullif(s.exchange_rate,0),2) else null end,'pos_sale',s.id);
  end loop;
  update pos_sales set payment_status='cancelled' where id=s.id;
