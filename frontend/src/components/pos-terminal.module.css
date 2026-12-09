@@ -28,4 +28,24 @@
 @media(max-width:1100px){.workspace,.toolbar,.panel,.demoNote,.error,.notice{width:calc(100% - 28px)}.productGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.workspace{grid-template-columns:minmax(0,1fr) 340px}}
 @media(max-width:760px){.header{height:60px;padding:0 14px}.headerActions{gap:9px}.headerActions a{display:none}.toolbar{margin:12px auto;align-items:flex-start;gap:10px}.tabs button{padding:9px 11px}.location{display:grid;gap:4px;font-size:10px}.location select{min-width:110px;max-width:135px}.workspace{display:flex;flex-direction:column;gap:14px}.catalog{width:100%}.productGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.product{padding:8px}.productImage{aspect-ratio:1.1}.product b{font-size:11px}.cart{position:static;width:100%;min-height:0}.cartLines{max-height:220px}.panel{padding:14px}.demoNote{line-height:1.6}}
 @media(max-width:420px){.productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand b{font-size:13px}.brand small{font-size:10px}.demoTag{display:none}.headerActions select{padding:7px}.cartLine{grid-template-columns:minmax(0,1fr) auto}.cartLine>strong{grid-column:1/-1;text-align:right}.stats div{flex:1;min-width:120px}}
-@media print{.header,.toolbar,.workspace,.panel,.demoNote,.error,.notice,.overlay{display:none!important}.shell{background:#fff}.overlay{display:block!important;position:static;background:none;padding:0}.receipt{width:80mm;max-width:80mm;margin:0 auto;border-radius:0;padding:4mm}.receiptActions{display:none}}
+html[data-theme="dark"] .shell{background:#101822;color:#dce5ee}
+html[data-theme="dark"] .header,html[data-theme="dark"] .cart,html[data-theme="dark"] .panel,html[data-theme="dark"] .product,html[data-theme="dark"] .receipt{background:#16202d;color:#dce5ee;border-color:#2a3a4b}
+html[data-theme="dark"] .brand,html[data-theme="dark"] .cartLine b,html[data-theme="dark"] .cartHeading h2,html[data-theme="dark"] .product b,html[data-theme="dark"] .cartLine>strong,html[data-theme="dark"] .receipt{color:#dce5ee}
+html[data-theme="dark"] .brand small,html[data-theme="dark"] .location,html[data-theme="dark"] .cartLine small,html[data-theme="dark"] .product small,html[data-theme="dark"] .totals>div,html[data-theme="dark"] .totals>label,html[data-theme="dark"] .panel p{color:#94a5b8}
+html[data-theme="dark"] .tabs,html[data-theme="dark"] .productImage,html[data-theme="dark"] .stats div{background:#1b2838}
+html[data-theme="dark"] .tabs button,html[data-theme="dark"] .categories button,html[data-theme="dark"] .methods button,html[data-theme="dark"] .headerActions select,html[data-theme="dark"] .location select,html[data-theme="dark"] .currency select,html[data-theme="dark"] .search input,html[data-theme="dark"] .cashField input,html[data-theme="dark"] .totals input,html[data-theme="dark"] .qty button{background:#101822;color:#c8d5e3;border-color:#304256}
+html[data-theme="dark"] .tabs .active{background:#2a3b4f;color:#e4edf5}
+html[data-theme="dark"] .categories button.chosen,html[data-theme="dark"] .methods button.selected{background:#1b3447;border-color:#4b8bb2;color:#8ecdf1}
+html[data-theme="dark"] .cartHeading,html[data-theme="dark"] .cartLine,html[data-theme="dark"] .totals .total,html[data-theme="dark"] td,html[data-theme="dark"] th,html[data-theme="dark"] .bestRow{border-color:#2b3b4c}
+html[data-theme="dark"] th{background:#1b2838;color:#a6b5c6}
+html[data-theme="dark"] td{color:#c5d1de}
+html[data-theme="dark"] .demoNote{background:#1b3447;color:#9ed1ee}
+html[data-theme="dark"] .checkout{border-color:#66c0f4;color:#8ecdf1}
+html[data-theme="dark"] .receipt header,html[data-theme="dark"] .receiptLine{border-color:#405064}
+@media print{
+ .shell>.header,.shell>.toolbar,.shell>.workspace,.shell>.panel,.shell>.demoNote,.shell>.error,.shell>.notice{display:none}
+ .shell{background:#fff}
+ .shell>.overlay{display:block;position:static;background:none;padding:0}
+ .receipt{width:80mm;max-width:80mm;margin:0 auto;border-radius:0;padding:4mm;color:#111;background:#fff}
+ .receiptActions{display:none}
+}
