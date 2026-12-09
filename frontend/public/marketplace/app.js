@@ -495,7 +495,6 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចផ្ទុកអ្នកគ្រប់គ្រង៖ ": { 'zh-CN': "无法加载管理后台：", en: "Could not load Admin: " },
   "មិនអាចទាញយកការងារបានទេ៖ ": { 'zh-CN': "无法加载职位：", en: "Could not load jobs: " },
   "មិនអាចទាញយកប្រកាសបានទេ៖ ": { 'zh-CN': "无法加载帖子：", en: "Could not load posts: " },
-  "បោះបង់": { 'zh-CN': "取消", en: "Cancel" },
   "មូលហេតុ": { 'zh-CN': "原因", en: "Reason" },
   "យល់ព្រម": { 'zh-CN': "确认", en: "Confirm" },
   "ផ្ញើរបាយការណ៍": { 'zh-CN': "提交举报", en: "Submit report" },
@@ -529,7 +528,6 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កែប្រែ": { 'zh-CN': "编辑", en: "Edit" },
   "រូបថ្មីបង្ហោះតាម Telegram ដើម។ រូបចាស់មិនត្រូវបានលុបដោយស្វ័យប្រវត្តិទេ។": { 'zh-CN': "新图片将通过原有 Telegram 流程上传。旧图片不会自动删除。", en: "New images use the existing Telegram upload flow. Old images are not automatically deleted." },
   "បង្ហាញផលិតផលនៅលើហាង": { 'zh-CN': "在店铺中显示商品", en: "Show product in shop" },
-  "រក្សាទុក": { 'zh-CN': "保存", en: "Save" },
   "កំពុងផ្ទុកព័ត៌មានហាង": { 'zh-CN': "正在加载店铺信息", en: "Loading shop information" },
   "មិនទាន់មានពិន្ទុ": { 'zh-CN': "暂无评分", en: "Not rated yet" },
   "មុខទំនិញ": { 'zh-CN': "件商品", en: "products" },
@@ -915,7 +913,6 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ជ្រើសរើសរូបភាពផលិតផល": { 'zh-CN': "选择商品图片", en: "Choose product images" },
   "JPG / PNG / WEBP · រូបនីមួយៗមិនលើស ២០MB": { 'zh-CN': "JPG / PNG / WEBP · 每张图片不超过 20MB", en: "JPG / PNG / WEBP · Each image up to 20MB" },
   "បន្ថែមរូប": { 'zh-CN': "添加图片", en: "Add image" },
-  "កំពុងបង្ហោះរូបភាព...": { 'zh-CN': "正在上传图片...", en: "Uploading images..." },
   "ចុច «កំណត់ជារូបមេ» លើរូបដែលអ្នកចង់ឲ្យបង្ហាញមុនគេ។ អាចដាក់បានអតិបរមា ១០ រូប។": { 'zh-CN': "点击“设为主图”以选择首先显示的图片。最多可上传 10 张。", en: "Click “Set as main image” to choose the first image shown. Up to 10 images allowed." },
   "រក្សាទុកទំនិញ": { 'zh-CN': "保存商品", en: "Save product" },
   "តើអ្នកចង់បង្ហោះអ្វី?": { 'zh-CN': "您想发布什么？", en: "What would you like to post?" },
@@ -1766,6 +1763,36 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "POS ក្លឹប": { en: "Club POS", 'zh-CN': "俱乐部 POS" },
   "POS A": { en: "POS A", 'zh-CN': "POS A" },
   "POS B": { en: "POS B", 'zh-CN': "POS B" },
+  "កែព័ត៌មានកាត": { 'zh-CN': "编辑卡片信息", en: "Edit card details" },
+  "រូបភាពកាត": { 'zh-CN': "卡片图片", en: "Card image" },
+  "ប្តូររូបភាព": { 'zh-CN': "更换图片", en: "Change image" },
+  "ចំណងជើងលើកាត": { 'zh-CN': "卡片标题", en: "Card title" },
+  "ព័ត៌មានសង្ខេបលើកាត": { 'zh-CN': "卡片简介", en: "Card summary" },
+  "ជ្រើសរើសរូបភាព": { 'zh-CN': "选择图片", en: "Choose image" },
+  "រូបភាពបច្ចុប្បន្ន": { 'zh-CN': "当前图片", en: "Current image" },
+  "បានរក្សាទុកព័ត៌មានកាត។": { 'zh-CN': "卡片信息已保存。", en: "Card details saved." },
+  "មិនអាចរក្សាទុកព័ត៌មានកាតបានទេ។": { 'zh-CN': "无法保存卡片信息。", en: "Could not save card details." },
+  "សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WEBP។": { 'zh-CN': "请选择 JPG、PNG 或 WEBP 图片。", en: "Choose a JPG, PNG or WEBP image." },
+  "កែប្រែព័ត៌មានកាត": { 'zh-CN': "编辑卡片", en: "Edit card" },
+  "សម្រាប់ Admin ប៉ុណ្ណោះ។": { 'zh-CN': "仅限管理员。", en: "Admin only." },
+  "អាចប្តូររូបភាព ចំណងជើង ព័ត៌មានសង្ខេប និងតម្លៃ។": { 'zh-CN': "可更换图片、标题、简介和价格。", en: "Change the image, title, summary and price." },
+  "ចំណងជើងត្រូវមានយ៉ាងតិច ២ តួអក្សរ។": { 'zh-CN': "标题至少需要 2 个字符。", en: "The title must be at least 2 characters." },
+  "តម្លៃមិនត្រឹមត្រូវទេ។": { 'zh-CN': "请输入有效价格。", en: "Enter a valid price." },
+  "Admin only": { km: "សម្រាប់ Admin ប៉ុណ្ណោះ។", 'zh-CN': "仅限管理员。", en: "Admin only" },
+  "Could not verify System Sale product.": { km: "មិនអាចផ្ទៀងផ្ទាត់ផលិតផល System Sale បានទេ។", 'zh-CN': "无法验证销售系统商品。", en: "Could not verify System Sale product." },
+  "System Sale product not found.": { km: "រកមិនឃើញផលិតផល System Sale ទេ។", 'zh-CN': "未找到销售系统商品。", en: "System Sale product not found." },
+  "Title must be at least 2 characters.": { km: "ចំណងជើងត្រូវមានយ៉ាងតិច ២ តួអក្សរ។", 'zh-CN': "标题至少需要 2 个字符。", en: "Title must be at least 2 characters." },
+  "Invalid price.": { km: "តម្លៃមិនត្រឹមត្រូវទេ។", 'zh-CN': "价格无效。", en: "Invalid price." },
+  "No card fields supplied.": { km: "មិនមានព័ត៌មានកាតសម្រាប់រក្សាទុកទេ។", 'zh-CN': "没有可保存的卡片字段。", en: "No card fields supplied." },
+  "Could not update System Sale card.": { km: "មិនអាចកែព័ត៌មានកាត System Sale បានទេ។", 'zh-CN': "无法更新销售系统卡片。", en: "Could not update System Sale card." },
+  "Could not read current product image.": { km: "មិនអាចអានរូបភាពផលិតផលបច្ចុប្បន្នបានទេ។", 'zh-CN': "无法读取当前商品图片。", en: "Could not read current product image." },
+  "Could not update System Sale cover image.": { km: "មិនអាចប្តូររូបភាពកាត System Sale បានទេ។", 'zh-CN': "无法更新销售系统卡片图片。", en: "Could not update System Sale cover image." },
+  "No image": { km: "មិនមានរូបភាព", 'zh-CN': "暂无图片", en: "No image" },
+
+  "រក្សាទុក": { 'zh-CN': "保存", en: "Save" },
+  "បោះបង់": { 'zh-CN': "取消", en: "Cancel" },
+  "កំពុងបង្ហោះរូបភាព...": { 'zh-CN': "正在上传图片…", en: "Uploading image…" },
+
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -2248,6 +2275,8 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ពិន្ទុផ្កាយមធ្យម": { en: "Average rating", 'zh-CN': "平均评分" },
   "លក់បានជោគជ័យ": { en: "Completed sales", 'zh-CN': "成交数" },
   "បន្តសុពលភាព · ៧ ថ្ងៃ": { en: "Renew · 7 days", 'zh-CN': "续期 · 7 天" },
+
+
 });
 
 // Taxonomy labels (categories / sub-categories) are registered at startup from
@@ -4078,13 +4107,17 @@ function productCard(p, index) {
   const cardSpecs = productCardSpecs(p);
   const description = productCardShortCaption(p) || cardSpecs.map(([label, value]) => `${label}: ${value}`).join('\n');
   const cardPrice = p.display_price ?? p.price;
+  const canEditSystemSaleCard = isAdmin() && state.activeCategory === 'systems' &&
+    document.querySelector('.view.active')?.id === 'view-category' &&
+    String(p.category || '').trim().toLowerCase() === 'systems';
 
   const location = normalizeKhLocation(p.location, normalizeKhLocation(p.vendors?.store_location));
   const specLine = cardSpecs.slice(0, 3).map(([, value]) => String(value).trim()).filter(Boolean).join(' · ');
   return `
-  <article class="cd" style="animation-delay:${Math.min(index, 12) * 30}ms">
+  <article class="cd" ${canEditSystemSaleCard ? `data-system-sale-card="${esc(p.id)}"` : ''} style="animation-delay:${Math.min(index, 12) * 30}ms">
     <div class="ph im">
       <button class="absolute inset-0 z-[1] h-full w-full" type="button" data-action="view" data-id="${esc(p.id)}" aria-label="មើល ${esc(p.title)}"></button>
+      ${canEditSystemSaleCard ? `<button type="button" class="system-sale-card-edit" data-system-sale-edit data-id="${esc(p.id)}" title="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}" aria-label="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}">${ic('pencil', 14)}</button>` : ''}
       ${image
         ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-main-wrap"><img src="${esc(image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="cd-main"></span>${secondImage ? `<span class="img-scan-wrap shimmer-scan cd-image-wrap cd-secondary-wrap"><img src="${esc(secondImage)}" alt="" loading="lazy" decoding="async" class="cd-secondary"></span>` : ''}`
         : ic('image', 36)}
@@ -4113,6 +4146,146 @@ function productCard(p, index) {
   </article>`;
 }
 
+
+
+let systemSaleEditorPreviewUrl = '';
+function closeSystemSaleCardEditor() {
+  const overlay = document.querySelector('.system-sale-editor-backdrop');
+  if (!overlay) return;
+  document.removeEventListener('keydown', overlay._systemSaleEscapeHandler);
+  if (systemSaleEditorPreviewUrl) URL.revokeObjectURL(systemSaleEditorPreviewUrl);
+  systemSaleEditorPreviewUrl = '';
+  overlay.remove();
+  syncBodyScrollLock();
+}
+function openSystemSaleCardEditor(product) {
+  if (!isAdmin() || state.activeCategory !== 'systems' ||
+      document.querySelector('.view.active')?.id !== 'view-category' ||
+      !product || product.demoProduct || String(product.category || '').trim().toLowerCase() !== 'systems') {
+    toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error');
+    return;
+  }
+  closeSystemSaleCardEditor();
+  const currentImage = productImage(product);
+  const descriptionParts = productDescriptionParts(product);
+  const overlay = document.createElement('div');
+  overlay.className = 'system-sale-editor-backdrop';
+  overlay.innerHTML = `
+    <aside class="system-sale-editor-panel" role="dialog" aria-modal="true" aria-labelledby="systemSaleEditorTitle">
+      <header class="system-sale-editor-header">
+        <div><h2 id="systemSaleEditorTitle">${esc(marketplaceUiText('កែព័ត៌មានកាត'))}</h2><p>${esc(marketplaceUiText('អាចប្តូររូបភាព ចំណងជើង ព័ត៌មានសង្ខេប និងតម្លៃ។'))}</p></div>
+        <button type="button" class="system-sale-editor-close" data-system-sale-close aria-label="${esc(marketplaceUiText('បោះបង់'))}">${ic('x', 18)}</button>
+      </header>
+      <form class="system-sale-editor-form" id="systemSaleCardEditForm">
+        <div class="system-sale-editor-image-field">
+          <label>${esc(marketplaceUiText('រូបភាពកាត'))}</label>
+          <div class="system-sale-editor-image-row">
+            <div class="system-sale-editor-image-preview">${currentImage ? `<img id="systemSaleCardImagePreview" src="${esc(currentImage)}" alt="${esc(marketplaceUiText('រូបភាពបច្ចុប្បន្ន'))}">` : `<span id="systemSaleCardImagePreview" class="system-sale-editor-image-empty">${ic('image', 24)}</span>`}</div>
+            <div class="system-sale-editor-image-actions">
+              <label class="system-sale-editor-file-label" for="systemSaleCardImage">${ic('image-plus', 15)}<span>${esc(marketplaceUiText('ជ្រើសរើសរូបភាព'))}</span></label>
+              <input id="systemSaleCardImage" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+              <small>${esc(marketplaceUiText('រូបភាពបច្ចុប្បន្ន'))}</small>
+              <span id="systemSaleCardImageStatus" class="system-sale-editor-status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+        <label class="system-sale-editor-field"><span>${esc(marketplaceUiText('ចំណងជើងលើកាត'))}</span><input class="field" name="title" type="text" maxlength="160" required value="${esc(product.title || '')}"></label>
+        <label class="system-sale-editor-field"><span>${esc(marketplaceUiText('ព័ត៌មានសង្ខេបលើកាត'))}</span><textarea class="field" name="summary" rows="4" maxlength="5000">${esc(descriptionParts.short || '')}</textarea></label>
+        <label class="system-sale-editor-field"><span>${esc(marketplaceUiText('តម្លៃ (USD)'))}</span><input class="field" name="price" type="number" min="0" step="0.01" required value="${esc(String(product.price ?? 0))}"></label>
+        <footer class="system-sale-editor-actions">
+          <button type="button" class="system-sale-editor-cancel" data-system-sale-close>${esc(marketplaceUiText('បោះបង់'))}</button>
+          <button type="submit" class="system-sale-editor-save">${esc(marketplaceUiText('រក្សាទុក'))}</button>
+        </footer>
+      </form>
+    </aside>`;
+  overlay._systemSaleEscapeHandler = event => { if (event.key === 'Escape') closeSystemSaleCardEditor(); };
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay || event.target.closest?.('[data-system-sale-close]')) closeSystemSaleCardEditor();
+  });
+  const imageInput = overlay.querySelector('#systemSaleCardImage');
+  imageInput.addEventListener('change', () => {
+    const file = imageInput.files?.[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 20 * 1024 * 1024) {
+      imageInput.value = '';
+      toast(marketplaceUiText('សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WEBP។'), 'error');
+      return;
+    }
+    if (systemSaleEditorPreviewUrl) URL.revokeObjectURL(systemSaleEditorPreviewUrl);
+    systemSaleEditorPreviewUrl = URL.createObjectURL(file);
+    const preview = overlay.querySelector('#systemSaleCardImagePreview');
+    if (preview?.tagName === 'IMG') preview.src = systemSaleEditorPreviewUrl;
+    else if (preview) {
+      preview.outerHTML = `<img id="systemSaleCardImagePreview" src="${systemSaleEditorPreviewUrl}" alt="${esc(marketplaceUiText('រូបភាពបច្ចុប្បន្ន'))}">`;
+    }
+    overlay.querySelector('#systemSaleCardImageStatus').textContent = file.name;
+  });
+  overlay.querySelector('#systemSaleCardEditForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!isAdmin()) { toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error'); return; }
+    const form = event.currentTarget;
+    const saveButton = form.querySelector('[type="submit"]');
+    const title = String(form.elements.title.value || '').trim();
+    const summary = String(form.elements.summary.value || '').trim();
+    const price = Number(form.elements.price.value);
+    if (title.length < 2) { toast(marketplaceUiText('ចំណងជើងត្រូវមានយ៉ាងតិច ២ តួអក្សរ។'), 'error'); return; }
+    if (!Number.isFinite(price) || price < 0) { toast(marketplaceUiText('តម្លៃមិនត្រឹមត្រូវទេ។'), 'error'); return; }
+    saveButton.disabled = true;
+    const patch = { title, description: composeProductDescription(summary, descriptionParts.full), price };
+    try {
+      const updated = await api('/api/admin/system-sale/products/' + encodeURIComponent(product.id), {
+        method: 'PATCH', body: JSON.stringify(patch)
+      });
+      Object.assign(product, updated.data || patch);
+      const selectedImage = imageInput.files?.[0];
+      if (selectedImage) {
+        const formData = new FormData();
+        formData.append('image', selectedImage);
+        const imageResult = await apiUploadWithProgress(
+          '/api/admin/system-sale/products/' + encodeURIComponent(product.id) + '/cover-image',
+          formData,
+          percent => {
+            const status = overlay.querySelector('#systemSaleCardImageStatus');
+            if (status) status.textContent = marketplaceUiText('កំពុងបង្ហោះរូបភាព...') + ' ' + percent + '%';
+          }
+        );
+        const nextImage = imageResult.data;
+        if (nextImage) {
+          const existing = Array.isArray(product.product_images) ? product.product_images : [];
+          const imageIndex = existing.findIndex(image => String(image.id) === String(nextImage.id));
+          if (imageIndex >= 0) existing[imageIndex] = nextImage;
+          else existing.push(nextImage);
+          product.product_images = existing;
+        }
+      }
+      const productIndex = state.products.findIndex(item => String(item.id) === String(product.id));
+      if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
+      closeSystemSaleCardEditor();
+      renderProducts();
+      uxFlash(document.querySelector('[data-system-sale-card="' + product.id + '"]'));
+      toast(marketplaceUiText('បានរក្សាទុកព័ត៌មានកាត។'));
+    } catch (error) {
+      const productIndex = state.products.findIndex(item => String(item.id) === String(product.id));
+      if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
+      renderProducts();
+      toast(error.message || marketplaceUiText('មិនអាចរក្សាទុកព័ត៌មានកាតបានទេ។'), 'error');
+      saveButton.disabled = false;
+    }
+  });
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', overlay._systemSaleEscapeHandler);
+  syncBodyScrollLock();
+  overlay.querySelector('input[name="title"]')?.focus();
+}
+document.addEventListener('click', event => {
+  const editButton = event.target.closest?.('[data-system-sale-edit]');
+  if (!editButton) return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (!isAdmin()) { toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error'); return; }
+  const product = state.products.find(item => String(item.id) === String(editButton.dataset.id));
+  openSystemSaleCardEditor(product);
+});
 
 function marketplaceCard(item, index) {
   if (item.listing_type === 'product') return productCard(item, index);
