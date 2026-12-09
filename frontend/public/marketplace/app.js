@@ -4768,7 +4768,7 @@ function renderCategoryDrawer() {
     if (!meta) return '';
     const visual = images[id] ? '<img src="' + esc(images[id]) + '" alt="" loading="lazy">' : (meta.icon || '▦');
     return '<button type="button" class="cat-drawer-cell' + (id === active ? ' is-active' : '') + '" data-cat-drawer-go="' + esc(id) + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="cat-drawer-img">' + visual + '</span><span class="cat-drawer-name">' + esc(meta.label_km || meta.title || id) + '</span></button>';
-  }).join('');
+  }).join('') + '<button type="button" class="cat-drawer-cell" data-cat-drawer-systems><span class="cat-drawer-img">' + ic('package', 24) + '</span><span class="cat-drawer-name">' + esc(window.SiteI18n?.t('ប្រព័ន្ធសម្រាប់លក់') || 'ប្រព័ន្ធសម្រាប់លក់') + '</span></button>';
 }
 let categoryDrawerRelease = null;
 function openCategoryDrawer() {
@@ -4786,6 +4786,7 @@ document.addEventListener('click', event => {
   const drawer = $('categoryDrawer');
   if (!drawer || !drawer.contains(t)) return;
   if (t === drawer || t.closest('[data-close-cat-drawer]')) { closeCategoryDrawer(); return; }
+  if (t.closest('[data-cat-drawer-systems]')) { closeCategoryDrawer(); setTimeout(() => openSystemsPage(), 60); return; }
   const go = t.closest('[data-cat-drawer-go]');
   if (!go) return;
   const id = go.dataset.catDrawerGo;
@@ -5027,6 +5028,59 @@ function openCategoryPage(category, subcategory='all', options={}) {
  else if(String(window.location.hash||'').replace(/^#/,'')!==canonicalRoute) history.replaceState(null,'','#'+canonicalRoute);
  void loadProducts();
 }
+function openSystemsPage(options = {}) {
+  state.jobsPage = null;
+  state.activeCategory = 'all';
+  state.activeSubcategory = 'all';
+  state.activeListingType = 'all';
+  state.searchTerm = '';
+  const root = $('marketplaceCategoryPage');
+  const mount = $('categoryViewMount');
+  const layout = document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
+  if (root && layout && mount) {
+    mount.append(root, layout);
+    root.hidden = false;
+    layout.hidden = true;
+    layout.classList.remove('is-category-results');
+  }
+  document.querySelector('.home-top-sections')?.classList.add('is-category-hidden');
+  const breadcrumb = $('categoryPageBreadcrumb');
+  if (breadcrumb) { breadcrumb.textContent = window.SiteI18n?.t('ប្រព័ន្ធសម្រាប់លក់') || 'ប្រព័ន្ធសម្រាប់លក់'; delete breadcrumb.dataset.jobsCrumb; }
+  const sub = $('categoryPageBreadcrumbSub');
+  if (sub) sub.hidden = true;
+  const separator = $('categoryPageBreadcrumbSeparator');
+  if (separator) separator.hidden = true;
+  const tiles = $('categorySubcategoryTiles');
+  if (tiles) tiles.hidden = true;
+  const notFound = $('categoryNotFound');
+  if (notFound) notFound.hidden = true;
+  const resultsBar = $('categoryResultsBar');
+  if (resultsBar) resultsBar.hidden = true;
+  const content = $('systemsCategoryContent');
+  if (content) {
+    const t = key => window.SiteI18n?.t(key) || key;
+    const cards = [
+      { key: 'pos', icon: 'monitor', title: 'ប្រព័ន្ធ POS', description: 'ប្រព័ន្ធគិតលុយ និងគ្រប់គ្រងការលក់សម្រាប់ហាង។', href: '/pos/', demo: '/pos/demo/', status: 'អាចប្រើបាន' },
+      { key: 'website', icon: 'monitor', title: 'ប្រព័ន្ធ Website', description: 'បង្កើត Website សម្រាប់អាជីវកម្ម និងហាងរបស់អ្នក។', href: '/website/', demo: '/website/demo/', status: 'កំពុងរៀបចំ' },
+      { key: 'stock', icon: 'package', title: 'ប្រព័ន្ធគ្រប់គ្រងស្តុក', description: 'គ្រប់គ្រងទំនិញ ចំនួនស្តុក និងប្រវត្តិចេញចូល។', status: 'កំពុងរៀបចំ' },
+      { key: 'restaurant', icon: 'store', title: 'ប្រព័ន្ធភោជនីយដ្ឋាន', description: 'គ្រប់គ្រងតុ ការកុម្ម៉ង់ និងការទូទាត់។', status: 'កំពុងរៀបចំ' },
+      { key: 'booking', icon: 'calendar', title: 'ប្រព័ន្ធកក់សេវាកម្ម', description: 'គ្រប់គ្រងការកក់ និងកាលវិភាគសេវាកម្ម។', status: 'កំពុងរៀបចំ' }
+    ];
+    content.hidden = false;
+    content.innerHTML = '<header class="systems-page-heading"><span>' + t('ផលិតផលឌីជីថល') + '</span><h1>' + t('ប្រព័ន្ធសម្រាប់លក់') + '</h1><p>' + t('ជ្រើសរើសប្រព័ន្ធអាជីវកម្មដែលអ្នកត្រូវការ។') + '</p></header><div class="systems-product-grid">' +
+      cards.map(card => '<article class="systems-product-card"><div class="systems-product-icon">' + ic(card.icon, 26) + '</div><div class="systems-product-copy"><span class="systems-product-status">' + t(card.status) + '</span><h2>' + t(card.title) + '</h2><p>' + t(card.description) + '</p></div><div class="systems-product-actions">' +
+        (card.href ? '<a class="systems-product-link" href="' + card.href + '">' + t('មើលព័ត៌មាន') + '</a>' : '<span class="systems-product-soon">' + t('នឹងមានក្នុងពេលឆាប់ៗ') + '</span>') +
+        (card.demo ? '<a class="systems-product-demo" href="' + card.demo + '">' + t('សាកល្បង Demo') + '</a>' : '') + '</div></article>').join('') +
+      '</div>';
+  }
+  void showView('category', { fromHistory: true, preserveScroll: options.preserveScroll === true });
+  if (!options.fromHistory) window.location.hash = 'systems';
+  else if (String(window.location.hash || '').replace(/^#/, '') !== 'systems') history.replaceState(null, '', '#systems');
+}
+window.addEventListener('7inone:locale-change', () => {
+  if (String(window.location.hash || '') === '#systems') openSystemsPage({ fromHistory: true, preserveScroll: true });
+  else renderHomeTaxonomyTiles();
+});
 function leaveCategoryPage(options={}) {
  if(!options.fromHistory) window.location.hash='home';
  void showView('home',{fromHistory:true,preserveScroll:options.preserveScroll===true});
@@ -9154,10 +9208,11 @@ function renderHomeTaxonomyTiles() {
   const adminTools = key => '<span class="home-category-admin"><button type="button" data-category-image-edit="' + key + '" aria-label="ប្តូររូប" title="ប្តូររូប">' + ic('camera', 13) + '</button>' + (images[key] ? '<button type="button" data-category-image-remove="' + key + '" aria-label="ដករូបចេញ" title="ដករូបចេញ">' + ic('x', 13) + '</button>' : '') + '</span>';
   const cell = (key, attrs, icon, label) => '<div class="home-category-wrap' + (images[key] ? ' has-image' : '') + '"><button type="button" class="home-category-cell" ' + attrs + '><span class="home-category-image">' + visual(key, icon) + '</span><span class="home-category-name">' + esc(label) + '</span></button>' + adminTools(key) + '</div>';
   const jobsCell = cell('jobs', 'data-home-jobs', ic('briefcase', 24), 'ការងារ');
+  const systemsCell = '<div class="home-category-wrap"><button type="button" class="home-category-cell" data-home-systems><span class="home-category-image">' + ic('package', 24) + '</span><span class="home-category-name">' + esc(window.SiteI18n?.t('ប្រព័ន្ធសម្រាប់លក់') || 'ប្រព័ន្ធសម្រាប់លក់') + '</span></button></div>';
   root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).map(([category, meta]) =>
     cell(category, 'data-home-category data-category="' + esc(category) + '"', meta.icon || '▦', meta.label_km || meta.title) +
     (category === 'phones' ? jobsCell : '')
-  ).join('');
+  ).join('') + systemsCell;
 }
 // Admin: change / remove the banner that is showing now (one slot at a time).
 function activeHeroSlot() {
@@ -13938,6 +13993,8 @@ function bindEvents() {
   }
   const catImageRemove = e.target.closest('[data-category-image-remove]');
   if (catImageRemove) { void removeCategoryImage(catImageRemove.dataset.categoryImageRemove); return; }
+  const systemsCategory = e.target.closest('[data-home-systems]');
+  if (systemsCategory) { openSystemsPage(); return; }
   const homeCategory = e.target.closest('[data-home-category]');
   if (homeCategory) { openCategoryPage(homeCategory.dataset.category, homeCategory.dataset.homeSubcategory || 'all'); return; }
   const homeNav = e.target.closest('[data-category-page="true"]');
@@ -14174,6 +14231,7 @@ function bindEvents() {
     if (activeView === 'product' && productDetailTransition?.canReturn &&
         routeName === productDetailTransition.sourceViewName &&
         beginProductDetailBack(routeName, true)) return;
+    if (routeName === 'systems') { openSystemsPage({ fromHistory: true, preserveScroll: true }); return; }
     if (routeName === 'category' && routeId === 'jobs') {
       let jobCat='all'; try { jobCat=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       if (activeView === 'category' && state.jobsPage && state.jobsPage.category === (LISTING_TAXONOMY.jobs?.[jobCat] ? jobCat : 'all')) return;
@@ -16509,7 +16567,7 @@ async function boot() {
   } catch (routeError) {
     console.warn('Invalid category route encoding:', routeError);
   }
-  const initialView = bootRouteParts[0] === 'category' ? 'category' : (document.documentElement.dataset.initialView || 'home');
+  const initialView = ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
   const initialListingId = document.documentElement.dataset.initialListingId || '';
@@ -16517,6 +16575,7 @@ async function boot() {
 
   // Activate the requested route immediately; data and auth restoration continue in the background.
   void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
+  if (bootRouteParts[0] === 'systems') openSystemsPage({ fromHistory: true, preserveScroll: true });
   document.documentElement.classList.remove('route-restoring');
   if (window.__7inoneRouteRestoreSafetyTimer) {
     window.clearTimeout(window.__7inoneRouteRestoreSafetyTimer);
@@ -16602,9 +16661,11 @@ async function boot() {
     state.routeAccessReady = true;
 
     // Always load the public storefront even if session restoration or profile lookup fails.
-    const tasks = bootRouteParts[0] === 'category'
-      ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
-      : [loadProducts(), loadJobs()];
+    const tasks = bootRouteParts[0] === 'systems'
+      ? [loadJobs()]
+      : bootRouteParts[0] === 'category'
+        ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
+        : [loadProducts(), loadJobs()];
     if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
       tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true }));
     } else if (!initialCategory && initialView === 'product' && initialProductId) {
