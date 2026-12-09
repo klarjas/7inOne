@@ -86,7 +86,38 @@ function registerProductStudioRoutes(app, { authenticate, requireAdmin }) {
     }
   });
 
-  app.post('/api/admin/product-studio/upload', authenticate, requireAdmin, upload.single('file'), async (req, res) => {
+  app.post('/api/admin/product-studio/upload', authenticate, requireAdmin,
+    (req, res, next) => {
+      console.info('[Product Studio upload diagnostic]', {
+        stage: 'server-request-received',
+        contentType: String(req.headers['content-type'] || '').split(';')[0]
+      });
+      next();
+    },
+    upload.single('file'),
+    (req, res, next) => {
+      const body = req.body || {};
+      let metadataKeys = [];
+      try {
+        const raw = body.metadata;
+        const metadata = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        if (metadata && typeof metadata === 'object' && !Array.isArray(metadata)) {
+          metadataKeys = Object.keys(metadata).sort();
+        }
+      } catch {}
+      console.info('[Product Studio upload diagnostic]', {
+        stage: 'server-multipart-parsed',
+        bodyKeys: Object.keys(body).sort(),
+        metadataKeys,
+        hasProductName: typeof body.productName === 'string' && !!body.productName.trim(),
+        hasCategory: typeof body.category === 'string' && !!body.category.trim(),
+        hasSubcategory: typeof body.subcategory === 'string' && !!body.subcategory.trim(),
+        hasMetadata: typeof body.metadata === 'string' && !!body.metadata.trim(),
+        hasFile: !!req.file
+      });
+      next();
+    },
+    async (req, res) => {
     const { token, repo, branch, baseBranch } = config();
     if (!token) return res.status(503).json({ error: 'Product Studio មិនទាន់ភ្ជាប់ GitHub Token ទេ។' });
     const file = req.file;
