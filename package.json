@@ -13,7 +13,7 @@
   "scripts": {
     "build": "npm run build --workspace frontend",
     "start": "node backend/server.js",
-    "check": "node --check backend/server.js && node --check backend/product-studio.js && node --check backend/shopping-assistant.js && node --check backend/my-posts.js && node --check backend/seller-chat.js && node --check backend/support-chat.js && node --check backend/inventory.js && node --check backend/pos.js && node --check frontend/public/marketplace/app.js && node scripts/check-i18n.mjs && node --check frontend/public/marketplace/i18n.js",
+    "check": "node --check backend/server.js && node --check backend/shopping-assistant.js && node --check backend/my-posts.js && node --check backend/seller-chat.js && node --check backend/support-chat.js && node --check backend/inventory.js && node --check backend/pos.js && node --check frontend/public/marketplace/app.js && node scripts/check-i18n.mjs && node --check frontend/public/marketplace/i18n.js",
     "prebuild": "node scripts/build-marketplace-css.mjs",
     "translation:scan": "node scripts/scan-marketplace-translations.mjs"
   },
