@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 
 const MAX_LOCATIONS = 10;
 const MAX_ITEMS = 5000;
-const REASONS = new Set(['in', 'out', 'adjust']);
+const REASONS = new Set(['in', 'out', 'adjust', 'import', 'sale', 'return_in', 'return_out', 'damage', 'loss', 'expiry']);
 const ITEM_FIELDS = 'id,name,sku,barcode,category,cost_price,sell_price,low_stock_at,supplier,note,image_url,product_id,created_at,updated_at';
 export const SHOP_PERMISSIONS = ['stock_view', 'stock_edit', 'product_edit', 'product_delete', 'cost_view', 'locations', 'team'];
 const MEMBER_ROLES = new Set(['manager', 'stock', 'seller', 'custom']);
@@ -214,7 +214,9 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
     const reason = clean(req.body?.reason, 10);
     const delta = Number(req.body?.delta);
     if (!REASONS.has(reason) || !Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 10_000_000) return fail(res, 400, 'Enter a whole number.');
-    if ((reason === 'in' && delta < 0) || (reason === 'out' && delta > 0)) return fail(res, 400, 'Invalid stock change.');
+    const inbound = new Set(['in', 'import', 'return_in']);
+    const outbound = new Set(['out', 'sale', 'return_out', 'damage', 'loss', 'expiry']);
+    if ((inbound.has(reason) && delta < 0) || (outbound.has(reason) && delta > 0)) return fail(res, 400, 'Invalid stock change.');
     const locationId = clean(req.body?.location_id, 60);
     if (!locAllowed(req, locationId)) return fail(res, 403, "You don't have permission for this location.");
     const { data, error } = await move(req, req.params.id, locationId, delta, reason, clean(req.body?.note, 300));
