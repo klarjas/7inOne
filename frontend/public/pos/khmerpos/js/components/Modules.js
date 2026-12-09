@@ -1,0 +1,483 @@
+import { store } from '../store.js';
+import { openDrawer, closeDrawer, openConfirmModal, showToast } from './Drawer.js';
+import { openFxExchangeDrawer } from './PosTerminal.js';
+
+export function renderDashboard(container) {
+  const paidSales = store.state.sales.filter(s => s.status === 'Paid');
+  const revenue = paidSales.reduce((sum, s) => sum + s.total, 0);
+  const lowStockCount = store.state.products.filter(p => p.stock <= p.minStock).length;
+
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+        <button class="btn btn-fx" id="dash-fx-btn">ប្តូរប្រាក់ / New FX</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Today's Revenue</div><div class="kpi-value tabular">$${revenue.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value tabular">${paidSales.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">FX Transactions</div><div class="kpi-value tabular">${store.state.fxHistory.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Low Stock Alerts</div><div class="kpi-value tabular" style="color:var(--color-warning);">${lowStockCount}</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Best-Selling Products</h3>
+          ${store.state.products.slice(0, 4).map(p => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--color-border);">
+              <span>${p.nameKh}</span>
+              <strong class="tabular">$${p.price.toFixed(2)}</strong>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Recent Transactions</h3>
+          ${store.state.sales.slice(0, 5).map(s => `
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--color-border);">
+              <div><strong>${s.id}</strong> <span style="font-size:12px;color:var(--color-text-muted);">· ${s.customerName}</span></div>
+              <strong class="tabular">$${s.total.toFixed(2)}</strong>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  container.querySelector('#dash-fx-btn').onclick = openFxExchangeDrawer;
+}
+
+export function renderCurrencyExchange(container) {
+  const { fxRates, fxHistory } = store.state;
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header">
+        <h1 class="page-title">សេវាប្តូរប្រាក់ (Currency Exchange)</h1>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" id="btn-edit-rates">Update Rates</button>
+          <button class="btn btn-fx" id="btn-new-fx">+ New Exchange</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">USD → KHR (Buy)</div><div class="kpi-value tabular">៛${fxRates.USD_TO_KHR_BUY.toLocaleString()}</div></div>
+        <div class="kpi-card"><div class="kpi-label">KHR → USD (Sell)</div><div class="kpi-value tabular">៛${fxRates.USD_TO_KHR_SELL.toLocaleString()}</div></div>
+        <div class="kpi-card"><div class="kpi-label">THB → KHR (Buy)</div><div class="kpi-value tabular">៛${fxRates.THB_TO_KHR_BUY}</div></div>
+      </div>
+
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Date</th><th>Pair</th><th>Customer Gives</th><th>Customer Receives</th><th>Rate</th><th>Note</th></tr></thead>
+          <tbody>
+            ${fxHistory.map(fx => `
+              <tr>
+                <td><strong>${fx.id}</strong></td>
+                <td>${fx.date}</td>
+                <td><span class="badge badge-info">${fx.pair}</span></td>
+                <td class="tabular">${fx.giveAmount.toLocaleString()} ${fx.giveCurrency}</td>
+                <td class="tabular"><strong>${fx.receiveAmount.toLocaleString()} ${fx.receiveCurrency}</strong></td>
+                <td class="tabular">${fx.rate}</td>
+                <td>${fx.note}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  container.querySelector('#btn-new-fx').onclick = openFxExchangeDrawer;
+  container.querySelector('#btn-edit-rates').onclick = () => {
+    openDrawer({
+      title: 'Update FX Exchange Rates',
+      bodyHtml: `
+        <div class="form-group"><label class="form-label">USD Buy (KHR)</label><input id="r-buy" class="form-input" type="number" value="${fxRates.USD_TO_KHR_BUY}" /></div>
+        <div class="form-group"><label class="form-label">USD Sell (KHR)</label><input id="r-sell" class="form-input" type="number" value="${fxRates.USD_TO_KHR_SELL}" /></div>
+        <div class="form-group"><label class="form-label">THB Buy (KHR)</label><input id="r-thb" class="form-input" type="number" value="${fxRates.THB_TO_KHR_BUY}" /></div>
+      `,
+      footerHtml: `<button class="btn btn-outline" id="r-cancel">Cancel</button><button class="btn btn-fx" id="r-save">Save Rates</button>`,
+      onMount: (body, footer) => {
+        footer.querySelector('#r-cancel').onclick = closeDrawer;
+        footer.querySelector('#r-save').onclick = () => {
+          store.updateFxRates({
+            USD_TO_KHR_BUY: Number(body.querySelector('#r-buy').value),
+            USD_TO_KHR_SELL: Number(body.querySelector('#r-sell').value),
+            THB_TO_KHR_BUY: Number(body.querySelector('#r-thb').value)
+          });
+          closeDrawer();
+          showToast('FX rates updated');
+        };
+      }
+    });
+  };
+}
+
+export function renderSalesHistory(container) {
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header"><h1 class="page-title">Sales History</h1></div>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Method</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${store.state.sales.map(s => `
+              <tr>
+                <td><strong>${s.id}</strong></td>
+                <td>${s.date}</td>
+                <td>${s.customerName}</td>
+                <td>${s.paymentMethod}</td>
+                <td class="tabular"><strong>$${s.total.toFixed(2)}</strong></td>
+                <td><span class="badge ${s.status === 'Paid' ? 'badge-success' : 'badge-danger'}">${s.status}</span></td>
+                <td><button class="btn btn-outline btn-sm" data-view-sale="${s.id}">Receipt</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  container.querySelectorAll('[data-view-sale]').forEach(btn => {
+    btn.onclick = () => {
+      const s = store.state.sales.find(x => x.id === btn.dataset.viewSale);
+      openDrawer({
+        title: `Receipt · ${s.id}`,
+        bodyHtml: `
+          <div style="text-align:center;border-bottom:1px dashed var(--color-border-strong);padding-bottom:12px;">
+            <strong>${store.state.settings.storeName}</strong>
+            <div style="font-size:12px;color:var(--color-text-muted);">${store.state.settings.address}</div>
+            <div style="font-size:12px;margin-top:4px;">${s.date} · ${s.customerName}</div>
+          </div>
+          ${s.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${i.name} × ${i.qty}</span><span class="tabular">$${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
+          <div style="border-top:1px dashed var(--color-border-strong);padding-top:10px;display:flex;justify-content:space-between;font-weight:800;">
+            <span>TOTAL (${s.paymentMethod})</span><span class="tabular">$${s.total.toFixed(2)}</span>
+          </div>
+        `,
+        footerHtml: s.status === 'Paid'
+          ? `<button class="btn btn-danger" id="void-sale-btn">Void Order</button><button class="btn btn-primary" onclick="window.print()">Print</button>`
+          : `<button class="btn btn-outline" id="close-sale-btn">Close</button>`,
+        onMount: (_, footer) => {
+          const voidBtn = footer.querySelector('#void-sale-btn');
+          if (voidBtn) {
+            voidBtn.onclick = () => {
+              openConfirmModal({
+                title: `Cancel Order ${s.id}?`,
+                message: 'This action marks the order as Cancelled.',
+                confirmLabel: 'Cancel Order',
+                onConfirm: () => { store.cancelSale(s.id); closeDrawer(); showToast(`Order ${s.id} cancelled`); }
+              });
+            };
+          }
+          const closeBtn = footer.querySelector('#close-sale-btn');
+          if (closeBtn) closeBtn.onclick = closeDrawer;
+        }
+      });
+    };
+  });
+}
+
+export function renderProducts(container) {
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header">
+        <h1 class="page-title">Products</h1>
+        <button class="btn btn-primary" id="btn-add-product">+ Add Product</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead><tr><th>SKU</th><th>Product</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+          <tbody>
+            ${store.state.products.map(p => `
+              <tr>
+                <td class="tabular">${p.sku}</td>
+                <td><strong>${p.nameKh}</strong></td>
+                <td class="tabular">$${p.price.toFixed(2)}</td>
+                <td><span class="badge ${p.stock <= p.minStock ? 'badge-warning' : 'badge-success'}">${p.stock}</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm" data-edit-prod="${p.id}">Edit</button>
+                  <button class="btn btn-ghost-danger btn-sm" data-del-prod="${p.id}">Delete</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+
+  const openProdDrawer = (prod = null) => {
+    openDrawer({
+      title: prod ? `Edit ${prod.nameKh}` : 'Add New Product',
+      bodyHtml: `
+        <div class="form-group"><label class="form-label">Name *</label><input id="p-name" class="form-input" value="${prod ? prod.nameKh : ''}" /></div>
+        <div class="form-group"><label class="form-label">SKU</label><input id="p-sku" class="form-input" value="${prod ? prod.sku : 'CF-' + Math.floor(100 + Math.random() * 899)}" /></div>
+        <div class="form-group"><label class="form-label">Category</label>
+          <select id="p-cat" class="form-select">
+            ${store.state.categories.filter(c => c.id !== 'cat-all').map(c => `<option value="${c.id}" ${prod && prod.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="form-group"><label class="form-label">Price ($) *</label><input id="p-price" class="form-input" type="number" step="0.01" value="${prod ? prod.price : 3.50}" /></div>
+          <div class="form-group"><label class="form-label">Stock</label><input id="p-stock" class="form-input" type="number" value="${prod ? prod.stock : 25}" /></div>
+        </div>
+        <div id="p-err" class="form-error" style="display:none;"></div>
+      `,
+      footerHtml: `<button class="btn btn-outline" id="p-cancel">Cancel</button><button class="btn btn-primary" id="p-save">Save Product</button>`,
+      onMount: (body, footer) => {
+        footer.querySelector('#p-cancel').onclick = closeDrawer;
+        footer.querySelector('#p-save').onclick = () => {
+          const res = store.saveProduct({
+            id: prod ? prod.id : null,
+            nameKh: body.querySelector('#p-name').value.trim(), nameEn: body.querySelector('#p-name').value.trim(),
+            sku: body.querySelector('#p-sku').value.trim(),
+            categoryId: body.querySelector('#p-cat').value,
+            price: parseFloat(body.querySelector('#p-price').value),
+            stock: parseInt(body.querySelector('#p-stock').value, 10) || 0,
+            minStock: 8
+          });
+          if (!res.ok) {
+            const err = body.querySelector('#p-err');
+            err.textContent = res.error;
+            err.style.display = 'block';
+            return;
+          }
+          closeDrawer();
+          showToast('Product saved');
+        };
+      }
+    });
+  };
+
+  container.querySelector('#btn-add-product').onclick = () => openProdDrawer();
+  container.querySelectorAll('[data-edit-prod]').forEach(b => {
+    b.onclick = () => openProdDrawer(store.state.products.find(p => p.id === b.dataset.editProd));
+  });
+  container.querySelectorAll('[data-del-prod]').forEach(b => {
+    b.onclick = () => openConfirmModal({
+      title: 'Delete Product?',
+      message: 'This product will be removed from your catalog.',
+      confirmLabel: 'Delete',
+      onConfirm: () => { store.deleteProduct(b.dataset.delProd); showToast('Product deleted'); }
+    });
+  });
+}
+
+export function renderCategories(container) {
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header">
+        <h1 class="page-title">Categories</h1>
+        <button class="btn btn-primary" id="btn-add-cat">+ Add Category</button>
+      </div>
+      <div class="kpi-grid">
+        ${store.state.categories.filter(c => c.id !== 'cat-all').map(c => `
+          <div class="kpi-card">
+            <strong>${c.name}</strong>
+            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">${c.subcategories.join(', ') || 'General'}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  container.querySelector('#btn-add-cat').onclick = () => {
+    openDrawer({
+      title: 'Add Category',
+      bodyHtml: `<div class="form-group"><label class="form-label">Category Name *</label><input id="c-name" class="form-input" placeholder="e.g. Smoothies" /></div>`,
+      footerHtml: `<button class="btn btn-outline" id="c-cancel">Cancel</button><button class="btn btn-primary" id="c-save">Save</button>`,
+      onMount: (body, footer) => {
+        footer.querySelector('#c-cancel').onclick = closeDrawer;
+        footer.querySelector('#c-save').onclick = () => {
+          const res = store.saveCategory({ name: body.querySelector('#c-name').value.trim() });
+          if (res.ok) { closeDrawer(); showToast('Category added'); }
+        };
+      }
+    });
+  };
+}
+
+export function renderCustomers(container) {
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header"><h1 class="page-title">Customers</h1><button class="btn btn-primary" id="btn-add-cust">+ Add Customer</button></div>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Phone</th><th>Points</th><th>Total Spent</th></tr></thead>
+          <tbody>
+            ${store.state.customers.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td class="tabular">${c.points}</td><td class="tabular">$${c.totalSpent.toFixed(2)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  container.querySelector('#btn-add-cust').onclick = () => {
+    openDrawer({
+      title: 'Add Customer',
+      bodyHtml: `
+        <div class="form-group"><label class="form-label">Customer Name *</label><input id="cu-name" class="form-input" /></div>
+        <div class="form-group"><label class="form-label">Phone</label><input id="cu-phone" class="form-input" /></div>
+      `,
+      footerHtml: `<button class="btn btn-outline" id="cu-cancel">Cancel</button><button class="btn btn-primary" id="cu-save">Save</button>`,
+      onMount: (body, footer) => {
+        footer.querySelector('#cu-cancel').onclick = closeDrawer;
+        footer.querySelector('#cu-save').onclick = () => {
+          const res = store.saveCustomer({ name: body.querySelector('#cu-name').value.trim(), phone: body.querySelector('#cu-phone').value.trim() });
+          if (res.ok) { closeDrawer(); showToast('Customer saved'); }
+        };
+      }
+    });
+  };
+}
+
+export function renderSuppliers(container) {
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header"><h1 class="page-title">Suppliers</h1><button class="btn btn-primary" id="btn-add-sup">+ Add Supplier</button></div>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>Category</th></tr></thead>
+          <tbody>
+            ${store.state.suppliers.map(s => `<tr><td><strong>${s.name}</strong></td><td>${s.contact}</td><td>${s.phone}</td><td>${s.category}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  container.querySelector('#btn-add-sup').onclick = () => {
+    openDrawer({
+      title: 'Add Supplier',
+      bodyHtml: `
+        <div class="form-group"><label class="form-label">Supplier Name *</label><input id="su-name" class="form-input" /></div>
+        <div class="form-group"><label class="form-label">Contact Person</label><input id="su-contact" class="form-input" /></div>
+        <div class="form-group"><label class="form-label">Phone</label><input id="su-phone" class="form-input" /></div>
+      `,
+      footerHtml: `<button class="btn btn-outline" id="su-cancel">Cancel</button><button class="btn btn-primary" id="su-save">Save</button>`,
+      onMount: (body, footer) => {
+        footer.querySelector('#su-cancel').onclick = closeDrawer;
+        footer.querySelector('#su-save').onclick = () => {
+          const res = store.saveSupplier({ name: body.querySelector('#su-name').value.trim(), contact: body.querySelector('#su-contact').value.trim(), phone: body.querySelector('#su-phone').value.trim(), category: 'General' });
+          if (res.ok) { closeDrawer(); showToast('Supplier saved'); }
+        };
+      }
+    });
+  };
+}
+
+export function renderInventory(container) {
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header">
+        <h1 class="page-title">Inventory &amp; Stock</h1>
+        <button class="btn btn-primary" id="btn-stock-adj">Stock In / Out / Adjust</button>
+      </div>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Warehouse</th></tr></thead>
+          <tbody>
+            ${store.state.stockHistory.map(h => `<tr><td>${h.date}</td><td><strong>${h.product}</strong></td><td><span class="badge badge-info">${h.type}</span></td><td class="tabular">${h.qty}</td><td>${h.warehouse}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  container.querySelector('#btn-stock-adj').onclick = () => {
+    openDrawer({
+      title: 'Stock Operation',
+      bodyHtml: `
+        <div class="form-group"><label class="form-label">Product</label>
+          <select id="st-prod" class="form-select">${store.state.products.map(p => `<option value="${p.id}">${p.nameKh} (Cur: ${p.stock})</option>`).join('')}</select>
+        </div>
+        <div class="form-group"><label class="form-label">Operation</label>
+          <select id="st-type" class="form-select"><option>Stock In</option><option>Stock Out</option><option>Adjustment</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Quantity</label><input id="st-qty" class="form-input" type="number" value="10" /></div>
+      `,
+      footerHtml: `<button class="btn btn-outline" id="st-cancel">Cancel</button><button class="btn btn-primary" id="st-save">Apply</button>`,
+      onMount: (body, footer) => {
+        footer.querySelector('#st-cancel').onclick = closeDrawer;
+        footer.querySelector('#st-save').onclick = () => {
+          const res = store.adjustStock({
+            productId: body.querySelector('#st-prod').value,
+            type: body.querySelector('#st-type').value,
+            qty: body.querySelector('#st-qty').value
+          });
+          if (res.ok) { closeDrawer(); showToast('Stock updated'); }
+        };
+      }
+    });
+  };
+}
+
+export function renderExpenses(container) {
+  const totalExp = store.state.expenses.reduce((s, e) => s + e.amount, 0);
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header"><h1 class="page-title">Expenses ($${totalExp.toFixed(2)})</h1><button class="btn btn-primary" id="btn-add-exp">+ Add Expense</button></div>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
+          <tbody>
+            ${store.state.expenses.map(e => `<tr><td><strong>${e.id}</strong></td><td>${e.date}</td><td>${e.category}</td><td>${e.title}</td><td class="tabular">$${e.amount.toFixed(2)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  container.querySelector('#btn-add-exp').onclick = () => {
+    openDrawer({
+      title: 'Add Expense',
+      bodyHtml: `
+        <div class="form-group"><label class="form-label">Description *</label><input id="ex-title" class="form-input" /></div>
+        <div class="form-group"><label class="form-label">Category</label><select id="ex-cat" class="form-select"><option>Ingredients</option><option>Utilities</option><option>Packaging</option><option>Rent</option></select></div>
+        <div class="form-group"><label class="form-label">Amount ($) *</label><input id="ex-amt" class="form-input" type="number" step="0.01" /></div>
+      `,
+      footerHtml: `<button class="btn btn-outline" id="ex-cancel">Cancel</button><button class="btn btn-primary" id="ex-save">Save</button>`,
+      onMount: (body, footer) => {
+        footer.querySelector('#ex-cancel').onclick = closeDrawer;
+        footer.querySelector('#ex-save').onclick = () => {
+          const res = store.addExpense({ title: body.querySelector('#ex-title').value.trim(), category: body.querySelector('#ex-cat').value, amount: parseFloat(body.querySelector('#ex-amt').value) });
+          if (res.ok) { closeDrawer(); showToast('Expense recorded'); }
+        };
+      }
+    });
+  };
+}
+
+export function renderReports(container) {
+  const salesTotal = store.state.sales.filter(s => s.status === 'Paid').reduce((sum, s) => sum + s.total, 0);
+  const expTotal = store.state.expenses.reduce((sum, e) => sum + e.amount, 0);
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header"><h1 class="page-title">Reports</h1></div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Gross Sales</div><div class="kpi-value tabular">$${salesTotal.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-value tabular">$${expTotal.toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Net Profit</div><div class="kpi-value tabular" style="color:var(--color-success);">$${(salesTotal - expTotal).toFixed(2)}</div></div>
+      </div>
+    </div>
+  `;
+}
+
+export function renderSettings(container) {
+  const s = store.state.settings;
+  container.innerHTML = `
+    <div class="module-page">
+      <div class="page-header"><h1 class="page-title">Settings</h1></div>
+      <div class="card" style="max-width:600px;display:flex;flex-direction:column;gap:14px;">
+        <div class="form-group"><label class="form-label">Store Name</label><input id="set-name" class="form-input" value="${s.storeName}" /></div>
+        <div class="form-group"><label class="form-label">Address</label><input id="set-addr" class="form-input" value="${s.address}" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group"><label class="form-label">VAT Tax Rate (%)</label><input id="set-tax" class="form-input" type="number" value="${s.taxRate}" /></div>
+          <div class="form-group"><label class="form-label">POS KHR Rate ($1 = ៛)</label><input id="set-khr" class="form-input" type="number" value="${s.khrRate}" /></div>
+        </div>
+        <button class="btn btn-primary" id="btn-save-settings" style="align-self:flex-start;">Save Settings</button>
+      </div>
+    </div>
+  `;
+  container.querySelector('#btn-save-settings').onclick = () => {
+    store.updateSettings({
+      storeName: container.querySelector('#set-name').value.trim(),
+      address: container.querySelector('#set-addr').value.trim(),
+      taxRate: Number(container.querySelector('#set-tax').value),
+      khrRate: Number(container.querySelector('#set-khr').value)
+    });
+    showToast('Settings saved');
+  };
+}

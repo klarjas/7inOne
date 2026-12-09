@@ -1,7 +1,7 @@
 /**
  * Platform-wide identity and product routes.
- * Change the brand in one place; never hardcode the current brand/domain in product pages.
- * NEXT_PUBLIC_PLATFORM_BRAND can override the default at build time.
+ * Keep routes relative to the current origin so the domain can change without code edits.
+ * NEXT_PUBLIC_PLATFORM_BRAND can override the display brand at build time.
  */
 export const platformConfig = Object.freeze({
   brandName: process.env.NEXT_PUBLIC_PLATFORM_BRAND?.trim() || 'Phsar',
@@ -14,6 +14,7 @@ export const platformProducts = Object.freeze({
     key: 'pos',
     name: 'POS System',
     path: '/pos/',
+    terminalPath: '/pos/terminal/',
     demoPath: '/pos/demo/',
     description: 'Point of sale and shop operations.',
   },
