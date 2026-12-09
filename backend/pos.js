@@ -87,13 +87,13 @@ export function registerPosRoutes(app,{supabase,authenticate,clean,fail}) {
    const from=clean(req.query.from,10),to=clean(req.query.to,10);
    const start=/^\d{4}-\d{2}-\d{2}$/.test(from)?from+'T00:00:00.000Z':new Date(Date.now()-6*864e5).toISOString();
    const end=/^\d{4}-\d{2}-\d{2}$/.test(to)?to+'T23:59:59.999Z':new Date().toISOString();
-   let query=supabase.from('pos_sales').select('id,location_id,total,currency,payment_status,created_at,pos_sale_lines(item_name,quantity,line_total)')
+   let query=supabase.from('pos_sales').select('id,location_id,total,currency,payment_status,created_at,pos_sale_lines(item_name,quantity,line_total,unit_cost)')
     .eq('vendor_id',req.vendor.id).eq('payment_status','paid').gte('created_at',start).lte('created_at',end).order('created_at',{ascending:false}).limit(5000);
    if(req.allowedLocs)query=query.in('location_id',req.allowedLocs);
    const {data,error}=await query;
-   if(error)throw error;const rows=data||[],totals={},best={};
-   for(const s of rows){totals[s.currency]=(totals[s.currency]||0)+Number(s.total||0);for(const l of s.pos_sale_lines||[])best[l.item_name]=(best[l.item_name]||0)+Number(l.quantity||0);}
-   return res.json({data:{count:rows.length,totals,best_sellers:Object.entries(best).map(([name,quantity])=>({name,quantity})).sort((a,b)=>b.quantity-a.quantity).slice(0,10)}});
+   if(error)throw error;const rows=data||[],totals={},best={};let grossProfit=0,hasCost=req.perms.has('cost_view');
+   for(const sale of rows){totals[sale.currency]=(totals[sale.currency]||0)+Number(sale.total||0);for(const line of sale.pos_sale_lines||[]){best[line.item_name]=(best[line.item_name]||0)+Number(line.quantity||0);if(hasCost&&line.unit_cost!=null)grossProfit+=Number(line.line_total)-Number(line.unit_cost)*Number(line.quantity);}}
+   return res.json({data:{count:rows.length,totals,gross_profit:hasCost?grossProfit:null,best_sellers:Object.entries(best).map(([name,quantity])=>({name,quantity})).sort((a,b)=>b.quantity-a.quantity).slice(0,10)}});
   }catch(e){console.error('POS reports failed:',e.message);return fail(res,500,'Could not load sales report.');}
  });
 }
