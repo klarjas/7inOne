@@ -4047,7 +4047,8 @@ function discountPercent(original, price) {
 }
 function productCard(p, index) {
   if (p.demoProduct) {
-    const title = marketplaceUiText(p.title);
+    const industryLabels = { cafe: 'POS ហាងកាហ្វេ', mart: 'POS ម៉ាត', club: 'POS ក្លឹប' };
+    const title = marketplaceUiText(industryLabels[p.demoIndustry] || 'ប្រព័ន្ធ POS');
     const styleLabel = marketplaceUiText(p.demoStyle === 'b' ? 'POS B' : 'POS A');
     const demoHref = '/pos/demo/?industry=' + encodeURIComponent(p.demoIndustry || 'cafe') + '&style=' + encodeURIComponent(p.demoStyle || 'a');
     return `
@@ -4391,7 +4392,7 @@ function renderProducts() {
   const posDemoQuery = String(state.searchTerm || '').trim().toLocaleLowerCase();
   const posDemoMatchesSearch = !posDemoQuery || ['pos', 'ប្រព័ន្ធ pos', 'pos 系统', 'cafe pos', 'mart pos', 'club pos', 'pos a', 'pos b']
     .some(term => term.includes(posDemoQuery) || posDemoQuery.includes(term));
-  const hasActiveProductFilters = state.activeCondition !== 'all' || state.activeDetailType !== 'all' ||
+  const hasActiveProductFilters = state.activeCondition !== 'all' ||
     Boolean(state.activeLocation || state.activeLocationDistrict || state.specPriceMin !== '' || state.specPriceMax !== '') ||
     Boolean(state.categoryUnsortedOnly) || Object.values(state.activeSpecFilters || {}).some(values => values?.length);
   if (!state.jobsPage && state.activeCategory === 'systems' &&
