@@ -1,3 +1,4 @@
 import PosTerminal from '../../components/pos-terminal';
-export const metadata={title:'POS System | Phsar',description:'Point of sale for shops.'};
+import { platformConfig, platformProducts } from '../../lib/platform-config';
+export const metadata={title:`${platformProducts.pos.name} | ${platformConfig.brandName}`,description:platformProducts.pos.description};
 export default function PosPage(){return <PosTerminal/>;}
