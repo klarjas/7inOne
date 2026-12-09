@@ -6,10 +6,9 @@ import { useRouter } from 'next/navigation';
 import { getSupabaseBrowserClient } from '../../lib/supabase';
 import { dashboardText, useSiteLocale } from '../../lib/site-locale';
 import { ArrowLeft, Store, Package, ClipboardList, ShieldCheck, Plus, RefreshCw, LogOut, Check, X, Upload, Ban, Search, Database } from 'lucide-react';
-import { ProductStudioPanel } from '../../components/product-studio-panel';
 
 type AnyRow = Record<string, any>;
-type Tab = 'overview' | 'products' | 'supplier-products' | 'orders' | 'vendors' | 'moderation' | 'shop' | 'product-studio';
+type Tab = 'overview' | 'products' | 'supplier-products' | 'orders' | 'vendors' | 'moderation' | 'shop';
 export default function DashboardPage() {
   const router = useRouter();
   const locale = useSiteLocale();
@@ -138,7 +137,7 @@ export default function DashboardPage() {
 
   const tabs: {id:Tab;label:string;icon:any}[] = [
     {id:'overview',label:'Overview',icon:ClipboardList},{id:'products',label:'Products',icon:Package},{id:'orders',label:'Orders',icon:Store},
-    ...(role === 'admin' ? [{id:'supplier-products' as Tab,label:'Supplier Products',icon:ClipboardList},{id:'vendors' as Tab,label:'Vendors',icon:Store},{id:'moderation' as Tab,label:'Moderation',icon:ShieldCheck},{id:'product-studio' as Tab,label:tx('Product Studio'),icon:Database}] : vendor ? [{id:'shop' as Tab,label:'Shop settings',icon:Store}] : [])
+    ...(role === 'admin' ? [{id:'supplier-products' as Tab,label:'Supplier Products',icon:ClipboardList},{id:'vendors' as Tab,label:'Vendors',icon:Store},{id:'moderation' as Tab,label:'Moderation',icon:ShieldCheck}] : vendor ? [{id:'shop' as Tab,label:'Shop settings',icon:Store}] : [])
   ];
   const selectedSupplierProduct = data.find(row => row.id === supplierSelectedId) || null;
   const filteredSupplierProducts = data.filter(row => [row.title,row.supplier_source?.supplier_name,row.supplier_source?.supplier_product_code].some(value=>String(value||'').toLowerCase().includes(supplierQuery.trim().toLowerCase())));
@@ -198,7 +197,6 @@ export default function DashboardPage() {
       <section className="min-w-0">
         {message && <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{message}</div>}
         {busy && <p className="mb-3 text-sm text-slate-500">{tx("Processing…")}</p>}
-        {tab==='product-studio' && role==='admin' && <ProductStudioPanel embedded />}
         {tab==='overview' && <><h2 className="mb-5 text-2xl font-black">{tx("Overview")}</h2>{role==='admin' ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[['Vendors',overview.vendors],['Pending vendors',overview.pendingVendors],['Products',overview.products],['Pending products',overview.pendingProducts],['Orders',overview.orders],['Customers',overview.customers],['Revenue',`$${Number(overview.revenue||0).toFixed(2)}`]].map(([label,value])=><div key={String(label)} className="rounded-2xl border bg-white p-5"><p className="text-sm text-slate-500">{label}</p><p className="mt-2 text-3xl font-black">{value ?? '—'}</p></div>)}</div> : <div className="rounded-2xl border bg-white p-6"><h3 className="text-lg font-bold">{tx("Welcome to your account")}</h3><p className="mt-2 text-sm text-slate-600">{vendor ? `Store: ${vendor.store_name} · Status: ${vendor.status}` : 'You can shop products or apply to become a seller.'}</p><div className="mt-5 flex flex-wrap gap-3"><button onClick={()=>setTab('orders')} className="rounded-xl bg-slate-900 px-4 py-2 text-white">{tx("My orders")}</button>{vendor && <button onClick={()=>setTab('products')} className="rounded-xl border px-4 py-2">{tx("Manage products")}</button>}</div></div>}</>}
         {tab==='overview' && role!=='admin' && !vendor && <form onSubmit={applyVendor} className="mt-5 max-w-xl rounded-2xl border bg-white p-6"><h3 className="text-lg font-black">{tx("Open your store")}</h3><p className="mb-4 text-sm text-slate-500">{tx("Submit your seller application for admin review.")}</p><input required minLength={2} value={storeName} onChange={e=>setStoreName(e.target.value)} placeholder={tx("Store name")} className="mb-3 w-full rounded-xl border px-4 py-3"/><textarea value={storeDescription} onChange={e=>setStoreDescription(e.target.value)} placeholder={tx("Describe your store")} className="mb-3 min-h-24 w-full rounded-xl border px-4 py-3"/><button disabled={busy} className="rounded-xl bg-amber-500 px-5 py-3 font-bold text-white">{tx("Apply to sell")}</button></form>}
         {tab==='overview' && vendor?.status==='pending' && <div className="mt-5 rounded-2xl border bg-white p-6"><p className="font-bold">{tx("Seller application pending")}</p><p className="mt-1 text-sm text-slate-500">{tx("Admin will review your store before product listing is enabled.")}</p></div>}
