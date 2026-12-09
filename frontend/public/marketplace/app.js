@@ -15792,7 +15792,7 @@ async function renderStockMoves(root) {
     if (inv.section !== 'moves') return;
     root.innerHTML = (data || []).length ? `<div class="stk-list">${data.map(m => `<button type="button" class="stk-mv" data-stk-item="${esc(m.item_id)}">
         <span class="inv-thumb">${m.item_image_url ? `<img src="${esc(m.item_image_url)}" alt="" loading="lazy">` : ic('package', 18)}</span>
-        <span class="stk-mv-text"><b>${esc(m.item_name)}</b><small><span>${esc(INV_REASON[m.reason] || m.reason)}</span>${m.note ? ' · ' + esc(m.note) : ''}</small><small>${esc(m.location_name)}${m.actor_name ? ' · ' + esc(m.actor_name) : ''}</small></span>
+        <span class="stk-mv-text"><b>${esc(m.item_name)}</b><small><span>${esc(INV_REASON[m.reason] || m.reason)}</span>${m.note ? ' · ' + esc(m.note) : ''}</small><small>${esc(m.location_name)}${m.actor_name ? ' · ' + esc(m.actor_name) : ''}${m.total_cost != null ? ' · ' + esc(invMoney(m.total_cost)) : ''}${m.total_price != null ? ' · ' + esc(invMoney(m.total_price)) : ''}</small></span>
         <span class="stk-mv-side"><b class="${m.delta > 0 ? 'is-in' : 'is-out'}">${m.delta > 0 ? '+' : ''}${m.delta}</b><small>${esc(fmtDate(m.created_at))}</small></span>
       </button>`).join('')}</div>`
       : `<div class="inv-empty">${ic('refresh-cw', 28)}<b>មិនទាន់មានចលនាស្តុកទេ</b><p>ពេលស្តុកចូល ចេញ ឬកែចំនួន វានឹងបង្ហាញនៅទីនេះ។</p></div>`;
