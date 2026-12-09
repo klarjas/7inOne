@@ -1756,6 +1756,10 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ម៉ាក": { 'zh-CN': "品牌", en: "Brand" },
   "ស្វែងរកក្នុងហាងនេះ": { 'zh-CN': "搜索本店", en: "Search this shop" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { 'zh-CN': "店铺管理", en: "Shop dashboard" },
+  "សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។": { en: "Try the POS system with sample data.", 'zh-CN': "使用示例数据试用 POS 系统。" },
+  "សាកល្បងផ្ទាល់": { en: "Live demo", 'zh-CN': "在线演示" },
+  "មិនប៉ះពាល់ទិន្នន័យហាងពិត": { en: "Does not affect real shop data", 'zh-CN': "不会影响真实店铺数据" },
+  "បើក Demo": { en: "Open demo", 'zh-CN': "打开演示" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1786,6 +1790,10 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "កម្មវិធីអាជីវកម្ម": { en: "Business Software", 'zh-CN': "商业软件" },
   "ប្រព័ន្ធអាជីវកម្ម": { en: "Business Systems", 'zh-CN': "商业系统" },
   "ប្រព័ន្ធគ្រប់គ្រងអាជីវកម្ម": { en: "Business Management System", 'zh-CN': "业务管理系统" },
+
+
+
+
   "ចុចអានមុនដាក់ពាក្យ": { en: "Tap to read before applying", 'zh-CN': "申请前请阅读" },
   "ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកដាក់ពាក្យ": { en: "Safety tips for applicants", 'zh-CN': "求职者安全提示" },
   "ព័ត៌មានបន្ថែម": { en: "More info", 'zh-CN': "更多信息" },
@@ -4033,6 +4041,22 @@ function discountPercent(original, price) {
   return Number.isFinite(o) && Number.isFinite(p) && o > p && p >= 0 ? Math.round((1 - p / o) * 100) : 0;
 }
 function productCard(p, index) {
+  if (p.demoProduct) {
+    const title = marketplaceUiText('ប្រព័ន្ធ POS');
+    return `
+    <article class="cd pos-demo-product-card" style="animation-delay:${Math.min(index, 12) * 30}ms">
+      <div class="ph im pos-demo-product-art" aria-hidden="true">
+        <div class="pos-demo-product-mark">${ic('monitor', 38)}<span>POS</span></div>
+      </div>
+      <div class="cb">
+        <h3>${esc(title)}</h3>
+        <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
+        <p class="cd-description">${esc(marketplaceUiText('សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។'))}</p>
+        <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
+        <a class="pos-demo-product-link" href="/pos/demo/">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
+      </div>
+    </article>`;
+  }
   const images = (p.product_images || []).filter((item) => item.image_url).sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
   const image = images[0]?.image_url || '';
   const secondImage = images[1]?.image_url || '';
@@ -4357,6 +4381,27 @@ function renderProducts() {
     }
     return true;
   });
+  const posDemoQuery = String(state.searchTerm || '').trim().toLocaleLowerCase();
+  const posDemoMatchesSearch = !posDemoQuery || ['pos', 'ប្រព័ន្ធ pos', 'pos 系统'].some(term =>
+    term.includes(posDemoQuery) || posDemoQuery.includes(term)
+  );
+  const hasActiveProductFilters = state.activeCondition !== 'all' || state.activeDetailType !== 'all' ||
+    Boolean(state.activeLocation || state.activeLocationDistrict || state.specPriceMin !== '' || state.specPriceMax !== '') ||
+    Boolean(state.categoryUnsortedOnly) || Object.values(state.activeSpecFilters || {}).some(values => values?.length);
+  if (!state.jobsPage && state.activeCategory === 'systems' &&
+      (state.activeSubcategory === 'all' || state.activeSubcategory === 'ប្រព័ន្ធ POS') &&
+      !hasActiveProductFilters && posDemoMatchesSearch) {
+    list.push({
+      id: '__phsar_pos_demo__',
+      listing_type: 'product',
+      demoProduct: true,
+      title: 'ប្រព័ន្ធ POS',
+      category: 'systems',
+      subcategory: 'ប្រព័ន្ធ POS',
+      description: 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
+      created_at: '2026-12-09T00:00:00.000Z'
+    });
+  }
   const getSortPrice = (item) => {
     const rawPrice = item.price_label ?? item.display_price ?? item.price ?? '';
     const match = String(rawPrice).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
