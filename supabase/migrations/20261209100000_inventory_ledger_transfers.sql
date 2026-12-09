@@ -281,7 +281,7 @@ begin
       nullif(btrim(coalesce(p_note,'')),''),p_actor,
       item_cost,case when item_cost is not null then round(item_cost*abs(p_delta),2) else null end,
       case when p_reason='sale' then item_price else null end,
-      case when p_reason='sale' then round(coalesce(item_price,0)*abs(p_delta),2) else null end
+      case when p_reason='sale' and item_price is not null then round(item_price*abs(p_delta),2) else null end
     );
   end if;
   update public.inventory_items set updated_at=now() where id=p_item;
