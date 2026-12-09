@@ -210,9 +210,12 @@ begin
     return jsonb_build_object('id',t.id,'status','completed');
   end if;
 
-  update public.inventory_transfers set status='partially_received'
-    where id=t.id;
-  return jsonb_build_object('id',t.id,'status','partially_received');
+  if exists(select 1 from public.inventory_transfer_lines where transfer_id=t.id and quantity_received > 0) then
+    update public.inventory_transfers set status='partially_received' where id=t.id;
+    return jsonb_build_object('id',t.id,'status','partially_received');
+  end if;
+  update public.inventory_transfers set status='in_transit' where id=t.id;
+  return jsonb_build_object('id',t.id,'status','in_transit');
 end;
 $$;
 
