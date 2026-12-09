@@ -96,22 +96,30 @@ function registerProductStudioRoutes(app, { authenticate, requireAdmin }) {
     const id = randomUUID();
     const filename = clean(file.originalname, 100).replace(/[^a-zA-Z0-9._-]/g, '-').replace(/^[-.]+/, '') || 'product.zip';
     if (!filename.toLowerCase().endsWith('.zip')) return res.status(400).json({ error: 'ឯកសារត្រូវមាន .zip extension។' });
-    // Read one metadata payload placed before the file part in FormData.
-    // This avoids depending on multipart field ordering for individual fields.
+    // Accept both the structured metadata payload and individual multipart fields.
+    // Individual fields are a compatibility fallback for browsers/proxies that omit
+    // or reorder the metadata part in multipart requests.
     let metadata = {};
     try {
       const rawMetadata = req.body?.metadata;
-      if (typeof rawMetadata === 'string') metadata = JSON.parse(rawMetadata);
-      else if (rawMetadata && typeof rawMetadata === 'object') metadata = rawMetadata;
+      if (typeof rawMetadata === 'string' && rawMetadata.trim()) metadata = JSON.parse(rawMetadata);
+      else if (rawMetadata && typeof rawMetadata === 'object' && !Array.isArray(rawMetadata)) metadata = rawMetadata;
     } catch {
       return res.status(400).json({ error: 'ព័ត៌មានផលិតផលមិនត្រឹមត្រូវទេ។ សូមបំពេញម្ដងទៀត។' });
     }
-    const fields = { ...req.body, ...metadata };
-    const category = clean(fields.category, 60);
-    const subcategory = clean(fields.subcategory, 60);
-    const productName = clean(fields.productName, 100);
-    const styleName = clean(fields.styleName, 100);
-    if (!category || !subcategory || !productName) return res.status(400).json({ error: 'សូមបំពេញឈ្មោះផលិតផល Category និង Subcategory។' });
+    const pickField = (...values) => values.find(value => typeof value === 'string' && value.trim()) || '';
+    const productName = clean(pickField(metadata.productName, req.body?.productName, req.body?.product_name), 100);
+    const category = clean(pickField(metadata.category, req.body?.category), 60);
+    const subcategory = clean(pickField(metadata.subcategory, req.body?.subcategory), 60);
+    const styleName = clean(pickField(metadata.styleName, req.body?.styleName, req.body?.style_name), 100);
+    if (!productName || !category || !subcategory) {
+      const missing = [
+        !productName ? 'ឈ្មោះផលិតផល' : '',
+        !category ? 'Category' : '',
+        !subcategory ? 'Subcategory' : ''
+      ].filter(Boolean).join(', ');
+      return res.status(400).json({ error: 'សូមបំពេញ៖ ' + missing + '។' });
+    }
 
     const sourcePath = `product-studio/uploads/${id}/${filename}`;
     const entryPath = `product-studio/registry/${id}.json`;
