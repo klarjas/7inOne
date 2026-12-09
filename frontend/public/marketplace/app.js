@@ -4791,8 +4791,7 @@ document.addEventListener('click', event => {
   if (!go) return;
   const id = go.dataset.catDrawerGo;
   closeCategoryDrawer();
-  // Same as tapping that category's chip (the chips stay in the page for PC).
-  const chip = id === 'jobs' ? document.querySelector('#categorySubcategoryTiles [data-category-jobs]') : document.querySelector('#categorySubcategoryTiles [data-category="' + CSS.escape(id) + '"]');
+  // Navigate through the same category-page handler used by the home category tiles.
   setTimeout(() => { if (id === 'jobs') openJobsPage('all'); else openCategoryPage(id); }, 60);
 });
 
@@ -8943,7 +8942,7 @@ const MARKETPLACE_TAXONOMY = {
     details: ['iPhone','Samsung Galaxy','Xiaomi / Redmi','OPPO','Vivo','Huawei','iPad','Android Tablet','Laptop','Desktop PC','CPU','RAM','GPU / VGA','Motherboard','HDD','SATA SSD','NVMe / M.2 SSD','External SSD','USB Flash Drive','Power Supply','Monitor','Keyboard','Mouse','Webcam','Router','Switch','Printer','Scanner','Headphones','Speaker','Camera Lens','Gaming Console','Software License']
   },
   systems: {
-    title:"ប្រព័ន្ធសម្រាប់លក់ (Systems for Sale)", description:"POS, Website, Stock Management, Restaurant និង Business Systems", icon:"📦",
+    title:"ប្រព័ន្ធសម្រាប់លក់ (Systems for Sale)", description:"ប្រព័ន្ធ POS, Website, គ្រប់គ្រងស្តុក និងកម្មវិធីអាជីវកម្មផ្សេងៗ", icon:"📦",
     subs: ['ប្រព័ន្ធ POS','ប្រព័ន្ធ Website','ប្រព័ន្ធគ្រប់គ្រងស្តុក','ប្រព័ន្ធភោជនីយដ្ឋាន','ប្រព័ន្ធកក់សេវាកម្ម'],
     details: ['POS System','Website System','Stock Management System','Restaurant System','Booking System','Business Software']
   },
