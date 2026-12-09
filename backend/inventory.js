@@ -248,19 +248,19 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
     const current = await itemFor(req, req.params.id);
     if (!current) return fail(res, 404, 'Item not found.');
     const { data, error } = await supabase.from('inventory_movements')
-      .select('id,delta,on_hand_after,reason,note,created_at,location_id,actor_id,inventory_locations(name)')
+      .select('id,delta,on_hand_after,reason,note,created_at,location_id,actor_id,unit_cost,total_cost,unit_price,total_price,reference_type,reference_id,inventory_locations(name)')
       .eq('item_id', current.id).order('created_at', { ascending: false }).limit(100);
     if (error) return fail(res, 500, 'Could not load the history.');
     const actorIds = [...new Set((data || []).map(m => m.actor_id).filter(Boolean))];
     const { data: people } = actorIds.length ? await supabase.from('profiles').select('id,display_name').in('id', actorIds) : { data: [] };
     const names = Object.fromEntries((people || []).map(p => [p.id, p.display_name]));
-    return res.json({ data: (data || []).filter(m => locAllowed(req, m.location_id)).map(({ inventory_locations: loc, actor_id, ...m }) => ({ ...m, location_name: loc?.name || '', actor_name: names[actor_id] || '' })) });
+    return res.json({ data: (data || []).filter(m => locAllowed(req, m.location_id)).map(({ inventory_locations: loc, actor_id, ...m }) => ({ ...m, ...(req.perms.has('cost_view') ? {} : { unit_cost: null, total_cost: null }), location_name: loc?.name || '', actor_name: names[actor_id] || '' })) });
   });
 
   // «ចលនាស្តុក»: latest stock movements of the whole shop (only the locations this person may use).
   app.get('/api/inventory/movements', ...guard, async (req, res) => {
     let query = supabase.from('inventory_movements')
-      .select('id,item_id,delta,on_hand_after,reason,note,created_at,location_id,actor_id,inventory_locations(name),inventory_items(name,image_url)')
+      .select('id,item_id,delta,on_hand_after,reason,note,created_at,location_id,actor_id,unit_cost,total_cost,unit_price,total_price,reference_type,reference_id,inventory_locations(name),inventory_items(name,image_url)')
       .eq('vendor_id', req.vendor.id).order('created_at', { ascending: false }).limit(150);
     const loc = clean(req.query.location, 64);
     if (loc) {
@@ -272,7 +272,7 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
     const actorIds = [...new Set((data || []).map(m => m.actor_id).filter(Boolean))];
     const { data: people } = actorIds.length ? await supabase.from('profiles').select('id,display_name').in('id', actorIds) : { data: [] };
     const names = Object.fromEntries((people || []).map(p => [p.id, p.display_name]));
-    return res.json({ data: (data || []).map(({ inventory_locations: l, inventory_items: it, actor_id, ...m }) => ({ ...m, location_name: l?.name || '', item_name: it?.name || '', item_image_url: it?.image_url || '', actor_name: names[actor_id] || '' })) });
+    return res.json({ data: (data || []).map(({ inventory_locations: l, inventory_items: it, actor_id, ...m }) => ({ ...m, ...(req.perms.has('cost_view') ? {} : { unit_cost: null, total_cost: null }), location_name: l?.name || '', item_name: it?.name || '', item_image_url: it?.image_url || '', actor_name: names[actor_id] || '' })) });
   });
 
   // ---- Warehouse transfers: quantities stay in transit until received. ----
