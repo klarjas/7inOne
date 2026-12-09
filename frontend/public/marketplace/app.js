@@ -3103,6 +3103,11 @@ async function loadIdentity(sessionSnapshot = state.session, revision = state.au
       state.session?.user?.id !== sessionSnapshot.user?.id) return null;
 
   state.me = res.data;
+  // Cards may already be on screen when an Admin signs in; refresh the System Sale grid
+  // so its Admin-only edit controls appear as soon as the verified profile is available.
+  if (state.activeCategory === 'systems' && document.querySelector('.view.active')?.id === 'view-category' && $('productGrid')) {
+    renderProducts();
+  }
   return res.data;
 }
 
@@ -4093,7 +4098,10 @@ function productCard(p, index) {
         <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
         <p class="cd-description">${esc(marketplaceUiText('សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។'))}</p>
         <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
-        <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
+        <div class="pos-demo-product-actions">
+          <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
+          <a class="pos-demo-product-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 14)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>
+        </div>
       </div>
     </article>`;
   }

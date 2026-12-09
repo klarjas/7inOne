@@ -15677,3 +15677,41 @@ html body .system-sale-editor-actions button:disabled {
     animation: none;
   }
 }
+
+
+/* System Sale demo cards: keep Demo and Buy Now aligned as a compact action pair. */
+html[data-theme] .pos-demo-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+html[data-theme] .pos-demo-product-actions .pos-demo-product-link {
+  margin-top: 0;
+}
+html[data-theme] .pos-demo-product-buy {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 13px;
+  border: 1px solid var(--theme-accent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--theme-accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .16s ease, border-color .16s ease;
+}
+html[data-theme] .pos-demo-product-buy:hover {
+  color: var(--theme-heading);
+}
+@media (max-width: 640px) {
+  html[data-theme] .pos-demo-product-actions > a {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}

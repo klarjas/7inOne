@@ -57,3 +57,7 @@ html[data-theme="dark"] .receipt header,html[data-theme="dark"] .receiptLine{bor
 .styleB .productGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.styleB .productGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.styleB .productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.buyNow{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid #3986b2;border-radius:9px;background:transparent;color:#327da7;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;transition:color .15s,border-color .15s}.buyNow:hover{color:#1e5f87}
+@media(max-width:760px){.headerActions a:not(.buyNow){display:none}.headerActions .buyNow{display:inline-flex}}
+html[data-theme="dark"] .buyNow{border-color:#66c0f4;color:#8ecdf1}
