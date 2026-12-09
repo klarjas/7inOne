@@ -1521,7 +1521,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ទំនាក់ទំនង": { 'zh-CN': "联系方式", en: "Contact" },
   "ហៅទូរស័ព្ទ": { 'zh-CN': "拨打电话", en: "Call" },
   "លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។": { 'zh-CN': "电话号码无效。", en: "Invalid phone number." },
-  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },  "ផ្ទាំងអ្នកគ្រប់គ្រង": { 'zh-CN': "管理后台", en: "Admin dashboard" },
+  "Telegram username មិនត្រឹមត្រូវទេ។": { 'zh-CN': "Telegram 用户名无效。", en: "Invalid Telegram username." },  "Product Studio": { km: "Product Studio", 'zh-CN': "产品工作室", en: "Product Studio" },
+  "ផ្ទាំងអ្នកគ្រប់គ្រង": { 'zh-CN': "管理后台", en: "Admin dashboard" },
   "ម៉ឺនុយអ្នកគ្រប់គ្រង": { 'zh-CN': "管理菜单", en: "Admin menu" },
   "ប្រព័ន្ធ": { 'zh-CN': "系统", en: "System" },
   "ស្ថានភាពប្រព័ន្ធ": { 'zh-CN': "系统状态", en: "System status" },
@@ -11469,7 +11470,7 @@ function bindImageWatermarkControls() {
 }
 
 // ===== Admin page: one section at a time (sidebar on PC, icon tabs on phone) =====
-const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន្ធ', moderation: 'ពិនិត្យការផុស', applications: 'ពាក្យស្នើសុំអ្នកលក់', shop: 'ហាងផ្លូវការ', brand: 'Brand & បដា', safety: 'ការណែនាំសុវត្ថិភាព', watermark: 'Watermark រូបភាព' };
+const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន្ធ', moderation: 'ពិនិត្យការផុស', applications: 'ពាក្យស្នើសុំអ្នកលក់', shop: 'ហាងផ្លូវការ', brand: 'Brand & បដា', safety: 'ការណែនាំសុវត្ថិភាព', watermark: 'Watermark រូបភាព', 'product-studio': 'Product Studio' };
 function switchAdminPanel(key) {
   if (!ADMIN_PANEL_TITLES[key]) key = 'system';
   state.adminPanel = key;
