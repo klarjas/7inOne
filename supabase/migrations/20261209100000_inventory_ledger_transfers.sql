@@ -102,7 +102,7 @@ begin
     ) values (
       p_vendor,line.item_id,t.source_location_id,-line.quantity_sent,next_qty,
       'transfer_out',t.transfer_no,p_actor,line.unit_cost,
-      round(coalesce(line.unit_cost,0)*line.quantity_sent,2),'transfer',t.id
+      case when line.unit_cost is not null then round(line.unit_cost*line.quantity_sent,2) else null end,'transfer',t.id
     );
   end loop;
 
@@ -171,7 +171,7 @@ begin
         ) values (
           p_vendor,line.item_id,t.destination_location_id,received_delta,current_qty+received_delta,
           'transfer_receipt_adjustment',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
-          round(coalesce(line.unit_cost,0)*abs(received_delta),2),'transfer',t.id
+          case when line.unit_cost is not null then round(line.unit_cost*abs(received_delta),2) else null end,'transfer',t.id
         );
       else
         update public.inventory_levels set on_hand=on_hand+received_delta,updated_at=now()
@@ -185,7 +185,7 @@ begin
           ) values (
             p_vendor,line.item_id,t.destination_location_id,regular_delta,current_qty+regular_delta,
             'transfer_in',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
-            round(coalesce(line.unit_cost,0)*regular_delta,2),'transfer',t.id
+            case when line.unit_cost is not null then round(line.unit_cost*regular_delta,2) else null end,'transfer',t.id
           );
         end if;
         if over_delta > 0 then
@@ -195,7 +195,7 @@ begin
           ) values (
             p_vendor,line.item_id,t.destination_location_id,over_delta,current_qty+received_delta,
             'transfer_overage',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
-            round(coalesce(line.unit_cost,0)*over_delta,2),'transfer',t.id
+            case when line.unit_cost is not null then round(line.unit_cost*over_delta,2) else null end,'transfer',t.id
           );
         end if;
       end if;
@@ -222,7 +222,7 @@ begin
       coalesce((select on_hand from public.inventory_levels
         where item_id=l.item_id and location_id=t.source_location_id),0),
       'transfer_shortage',coalesce(l.discrepancy_reason,t.transfer_no),p_actor,l.unit_cost,
-      round(coalesce(l.unit_cost,0)*greatest(l.quantity_sent-l.quantity_received,0),2),
+      case when l.unit_cost is not null then round(l.unit_cost*greatest(l.quantity_sent-l.quantity_received,0),2) else null end,
       'transfer',t.id
     from public.inventory_transfer_lines l
     where l.transfer_id=t.id and l.quantity_received < l.quantity_sent;
@@ -279,7 +279,7 @@ begin
     ) values (
       p_vendor,p_item,p_location,p_delta,next_qty,p_reason,
       nullif(btrim(coalesce(p_note,'')),''),p_actor,
-      item_cost,round(coalesce(item_cost,0)*abs(p_delta),2),
+      item_cost,case when item_cost is not null then round(item_cost*abs(p_delta),2) else null end,
       case when p_reason='sale' then item_price else null end,
       case when p_reason='sale' then round(coalesce(item_price,0)*abs(p_delta),2) else null end
     );
