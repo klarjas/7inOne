@@ -43,8 +43,25 @@ function registerProductStudioRoutes(app, { authenticate, requireAdmin }) {
   const config = () => ({
     token: process.env.PRODUCT_STUDIO_GITHUB_TOKEN,
     repo: clean(process.env.PRODUCT_STUDIO_GITHUB_REPO || 'klarjas/7inOne', 100),
-    branch: clean(process.env.PRODUCT_STUDIO_GITHUB_BRANCH || 'main', 100)
+    branch: clean(process.env.PRODUCT_STUDIO_GITHUB_BRANCH || 'product-studio-inbox', 100),
+    baseBranch: clean(process.env.PRODUCT_STUDIO_BASE_BRANCH || 'main', 100)
   });
+
+  async function ensureWritableBranch(token, repo, branch, baseBranch) {
+    if (!branch || branch === baseBranch) {
+      throw new Error('Product Studio uploads must use a dedicated non-production branch.');
+    }
+    try {
+      await githubRequest(token, `/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
+    } catch (error) {
+      if (error.status !== 404) throw error;
+      const base = await githubRequest(token, `/repos/${repo}/git/ref/heads/${encodeURIComponent(baseBranch)}`);
+      await githubRequest(token, `/repos/${repo}/git/refs`, {
+        method: 'POST',
+        body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: base.object.sha })
+      });
+    }
+  }
 
   app.get('/api/admin/product-studio', authenticate, requireAdmin, async (req, res) => {
     const { token, repo, branch } = config();
@@ -70,7 +87,7 @@ function registerProductStudioRoutes(app, { authenticate, requireAdmin }) {
   });
 
   app.post('/api/admin/product-studio/upload', authenticate, requireAdmin, upload.single('file'), async (req, res) => {
-    const { token, repo, branch } = config();
+    const { token, repo, branch, baseBranch } = config();
     if (!token) return res.status(503).json({ error: 'Product Studio មិនទាន់ភ្ជាប់ GitHub Token ទេ។' });
     const file = req.file;
     if (!file || !zipSignature(file.buffer)) return res.status(400).json({ error: 'សូមជ្រើសរើស ZIP file ត្រឹមត្រូវ។' });
@@ -95,6 +112,7 @@ function registerProductStudioRoutes(app, { authenticate, requireAdmin }) {
       status: 'Uploaded', demoUrl: null, rollbackOf: null
     };
     try {
+      await ensureWritableBranch(token, repo, branch, baseBranch);
       const saved = await githubRequest(token, `/repos/${repo}/contents/${sourcePath}`, {
         method: 'PUT',
         body: JSON.stringify({
@@ -127,11 +145,12 @@ function registerProductStudioRoutes(app, { authenticate, requireAdmin }) {
   });
 
   app.post('/api/admin/product-studio/:id/rollback', authenticate, requireAdmin, async (req, res) => {
-    const { token, repo, branch } = config();
+    const { token, repo, branch, baseBranch } = config();
     if (!token) return res.status(503).json({ error: 'Product Studio មិនទាន់ភ្ជាប់ GitHub Token ទេ។' });
     const targetId = String(req.body?.versionId || '');
     if (!safeId(req.params.id) || !safeId(targetId)) return res.status(400).json({ error: 'Version ID មិនត្រឹមត្រូវ។' });
     try {
+      await ensureWritableBranch(token, repo, branch, baseBranch);
       const target = await githubRequest(token, `/repos/${repo}/contents/product-studio/registry/${targetId}.json?ref=${encodeURIComponent(branch)}`);
       const version = JSON.parse(Buffer.from(target.content || '', 'base64').toString('utf8'));
       if (version.id !== targetId || version.status === 'Validation Failed') return res.status(400).json({ error: 'មិនអាច Rollback ទៅ version នេះបានទេ។' });
