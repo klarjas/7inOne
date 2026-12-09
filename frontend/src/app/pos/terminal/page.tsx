@@ -1,5 +1,5 @@
 import PosTerminal from '../../../components/pos-terminal';
-import { platformConfig, platformProducts } from '../../../lib/platform-config';
+import { platformConfig } from '../../../lib/platform-config';
 
 export const metadata = {
   title: `POS Terminal | ${platformConfig.brandName}`,
