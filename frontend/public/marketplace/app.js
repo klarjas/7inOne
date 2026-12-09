@@ -2253,7 +2253,7 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
 // MARKETPLACE_TAXONOMY using its English labels and this Chinese table.
 const MARKETPLACE_DYNAMIC_MESSAGES = Object.create(null);
 const MARKETPLACE_ZH_BY_EN = {
-  'Computers':'电脑','Computer Accessories':'电脑配件','Phones & Electronics':'手机与电子产品','Systems for Sale':'销售系统','POS System':'POS 系统','Website System':'网站系统','Stock Management System':'库存管理系统','Restaurant System':'餐饮管理系统','Booking System':'预约系统','Vehicles':'汽车与摩托车','Property':'房地产','Fashion':'服装','Furniture':'家具',
+  'Computers':'电脑','Computer Accessories':'电脑配件','Phones & Electronics':'手机与电子产品','Systems for Sale':'销售系统','POS System':'POS 系统','Cafe POS':'咖啡店 POS','Mart POS':'超市 POS','Club POS':'俱乐部 POS','Website System':'网站系统','Stock Management System':'库存管理系统','Restaurant System':'餐饮管理系统','Booking System':'预约系统','Vehicles':'汽车与摩托车','Property':'房地产','Fashion':'服装','Furniture':'家具',
   'Laptops':'笔记本电脑','Desktop PCs':'台式电脑','All-in-One PCs':'一体机','Monitors':'显示器','Computer Hardware':'电脑硬件',
   'Laptop Bags':'电脑包','Keyboards':'键盘','Computer Mice':'鼠标','Chargers':'充电器','Cables & Adapters':'线材与转接头','Webcams':'摄像头','Headphones & Speakers':'耳机与音箱','Other Accessories':'其他配件',
   'Smartphones':'智能手机','Tablets & iPad':'平板与 iPad','Computers & Laptops':'电脑与笔记本','Phone Accessories':'手机配件','Cameras':'相机','Audio':'音频设备','Gaming':'游戏','Network & Internet':'网络设备','Printers & Scanners':'打印机与扫描仪','Software & Licenses':'软件与授权','Other Electronics':'其他电子产品',
@@ -9391,6 +9391,9 @@ const SUBCATEGORY_TYPES = {
     'គ្រឿងតុបតែងផ្ទះ': ['ភ្លើងបំភ្លឺ', 'វាំងនន', 'កំរាល', 'គ្រឿងតុបតែង']
   }
 };
+registerTaxonomyTranslations('POS ហាងកាហ្វេ', 'Cafe POS');
+registerTaxonomyTranslations('POS ម៉ាត', 'Mart POS');
+registerTaxonomyTranslations('POS ក្លឹប', 'Club POS');
 function subcategoryTypes(category, subcategory) {
   return SUBCATEGORY_TYPES[category]?.[subcategory] || [];
 }
