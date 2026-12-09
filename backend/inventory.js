@@ -355,6 +355,7 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
       const msg = String(error.message || '');
       if (msg.includes('inventory_not_enough_stock')) return fail(res, 400, 'Not enough stock for this transfer.');
       if (msg.includes('inventory_transfer_not_draft')) return fail(res, 409, 'This transfer has already been dispatched.');
+      if (msg.includes('inventory_item_not_found')) return fail(res, 404, 'Item not found.');
       console.error('Transfer dispatch failed:', msg);
       return fail(res, 500, 'Could not dispatch the transfer.');
     }
@@ -381,7 +382,8 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
     if (error) {
       const msg = String(error.message || '');
       if (msg.includes('discrepancy_reason_required')) return fail(res, 400, 'Add a reason for any quantity difference before completing.');
-      if (msg.includes('invalid_quantity')) return fail(res, 400, 'Received quantity cannot be lower than the quantity already received.');
+      if (msg.includes('invalid_quantity')) return fail(res, 400, 'Received quantity must be a whole number of 0 or more.');
+      if (msg.includes('correction_exceeds_available_stock')) return fail(res, 409, 'Cannot reduce the received quantity because some of that stock is no longer available.');
       if (msg.includes('not_receivable')) return fail(res, 409, 'This transfer cannot be received in its current status.');
       console.error('Transfer receipt failed:', msg);
       return fail(res, 500, 'Could not receive the transfer.');
