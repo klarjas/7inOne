@@ -164,6 +164,14 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំពុងលុប...": { 'zh-CN': "正在删除…", en: "Deleting…" },
   "ទីតាំង": { 'zh-CN': "地点", en: "Location" },
   "ចំនួន": { 'zh-CN': "数量", en: "Quantity" },
+  "នាំចូល": { 'zh-CN': "采购入库", en: "Purchase / import" },
+  "លក់ចេញ": { 'zh-CN': "销售出库", en: "Sale" },
+  "ត្រឡប់ពីអតិថិជន": { 'zh-CN': "客户退货", en: "Customer return" },
+  "ប្រគល់ទៅអ្នកផ្គត់ផ្គង់": { 'zh-CN': "退回供应商", en: "Supplier return" },
+  "ខូចខាត": { 'zh-CN': "损坏", en: "Damaged" },
+  "បាត់បង់": { 'zh-CN': "丢失", en: "Loss" },
+  "ផុតកំណត់": { 'zh-CN': "过期", en: "Expired" },
+  "ប្រភេទចលនា": { 'zh-CN': "变动类型", en: "Movement reason" },
   "បានកែចំនួនស្តុក។": { 'zh-CN': "库存数量已更新。", en: "Stock quantity updated." },
   "ស្តុកមិនអាចតិចជាង 0 បានទេ។": { 'zh-CN': "库存不能低于 0。", en: "Stock cannot go below 0." },
   "ចលនាស្តុក": { 'zh-CN': "库存变动", en: "Stock moves" },
@@ -15957,7 +15965,7 @@ function invCloseDialog(id) {
   dlg.classList.remove('is-open');
   setTimeout(() => { dlg.hidden = true; dlg.innerHTML = ''; syncBodyScrollLock(); }, 160);
 }
-const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់លើហាង', import: 'នាំចូល', initial: 'ស្តុកដំបូង' };
+const INV_REASON = { in: 'ចូល', out: 'ចេញ', adjust: 'កែចំនួន', sale: 'លក់ចេញ', import: 'នាំចូល', initial: 'ស្តុកដំបូង', return_in: 'ត្រឡប់ពីអតិថិជន', return_out: 'ប្រគល់ទៅអ្នកផ្គត់ផ្គង់', damage: 'ខូចខាត', loss: 'បាត់បង់', expiry: 'ផុតកំណត់', transfer_out: 'ផ្ទេរចេញ', transfer_in: 'ផ្ទេរចូល', transfer_shortage: 'ខ្វះពេលផ្ទេរ', transfer_overage: 'លើសពេលផ្ទេរ' };
 
 function invStockSpinner() {
   return '<svg class="inv-stock-spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="3"></circle><path d="M21 12a9 9 0 0 0-9-9" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path></svg>';
@@ -15974,6 +15982,7 @@ function renderInventoryStockDrawer(item) {
   }).join('');
   const move = invCan('stock_edit') ? '<p class="ad-lbl">' + esc(marketplaceUiText('ស្តុកចូល / ចេញ')) + '</p><div class="inv-move">' +
     '<select data-inv-move-loc aria-label="' + esc(marketplaceUiText('ទីតាំង')) + '">' + inv.locations.map(l => '<option value="' + esc(l.id) + '"' + (l.id === inv.loc ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') + '</select>' +
+    '<select data-inv-move-reason aria-label="' + esc(marketplaceUiText('ប្រភេទចលនា')) + '"><option value="in">' + esc(marketplaceUiText('ចូល')) + '</option><option value="import">' + esc(marketplaceUiText('នាំចូល')) + '</option><option value="return_in">' + esc(marketplaceUiText('ត្រឡប់ពីអតិថិជន')) + '</option><option value="out">' + esc(marketplaceUiText('ចេញ')) + '</option><option value="sale">' + esc(marketplaceUiText('លក់ចេញ')) + '</option><option value="return_out">' + esc(marketplaceUiText('ប្រគល់ទៅអ្នកផ្គត់ផ្គង់')) + '</option><option value="damage">' + esc(marketplaceUiText('ខូចខាត')) + '</option><option value="loss">' + esc(marketplaceUiText('បាត់បង់')) + '</option><option value="expiry">' + esc(marketplaceUiText('ផុតកំណត់')) + '</option></select>' +
     '<input type="number" inputmode="numeric" min="1" step="1" value="1" data-inv-move-n aria-label="' + esc(marketplaceUiText('ចំនួន')) + '">' +
     '<input type="text" maxlength="300" data-inv-move-note placeholder="' + esc(marketplaceUiText('កំណត់សម្គាល់ ឧ. ទិញពីអ្នកផ្គត់ផ្គង់')) + '" aria-label="' + esc(marketplaceUiText('កំណត់សម្គាល់')) + '">' +
     '<span class="inv-move-btns"><button type="button" class="inv-out" data-inv-move="out">' + ic('minus', 14) + '<span>' + esc(marketplaceUiText('ចេញ')) + '</span></button><button type="button" class="inv-in" data-inv-move="in">' + ic('plus', 14) + '<span>' + esc(marketplaceUiText('ចូល')) + '</span></button></span></div>' : '';
@@ -16025,7 +16034,7 @@ async function invMoveStockDrawer(dlg, kind) {
   const button = dlg.querySelector('[data-inv-move="' + kind + '"]');
   if (!await invStockDrawerSetBusy(dlg, button, 'កំពុងកែស្តុក...')) return;
   try {
-    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason: kind, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]')?.value.trim() || '' }) });
+    const { data } = await invApi('/api/inventory/items/' + encodeURIComponent(id) + '/move', { method: 'POST', body: JSON.stringify({ location_id: locId, reason: dlg.querySelector('[data-inv-move-reason]')?.value || kind, delta: kind === 'in' ? n : -n, note: dlg.querySelector('[data-inv-move-note]')?.value.trim() || '' }) });
     const item = inv.items.find(i => i.id === id);
     if (item) item.levels = { ...item.levels, [locId]: { ...(item.levels?.[locId] || {}), on_hand: data.on_hand } };
     delete inv.edits[id]; invStockDrawerClearBusy(dlg);
