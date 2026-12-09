@@ -1756,6 +1756,10 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ម៉ាក": { 'zh-CN': "品牌", en: "Brand" },
   "ស្វែងរកក្នុងហាងនេះ": { 'zh-CN': "搜索本店", en: "Search this shop" },
   "ផ្ទាំងគ្រប់គ្រងហាង": { 'zh-CN': "店铺管理", en: "Shop dashboard" },
+  "សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។": { en: "Try the POS system with sample data.", 'zh-CN': "使用示例数据试用 POS 系统。" },
+  "សាកល្បងផ្ទាល់": { en: "Live demo", 'zh-CN': "在线演示" },
+  "មិនប៉ះពាល់ទិន្នន័យហាងពិត": { en: "Does not affect real shop data", 'zh-CN': "不会影响真实店铺数据" },
+  "បើក Demo": { en: "Open demo", 'zh-CN': "打开演示" },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -1786,10 +1790,10 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "កម្មវិធីអាជីវកម្ម": { en: "Business Software", 'zh-CN': "商业软件" },
   "ប្រព័ន្ធអាជីវកម្ម": { en: "Business Systems", 'zh-CN': "商业系统" },
   "ប្រព័ន្ធគ្រប់គ្រងអាជីវកម្ម": { en: "Business Management System", 'zh-CN': "业务管理系统" },
-  "សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។": { en: "Try the POS system with sample data.", 'zh-CN': "使用示例数据试用 POS 系统。" },
-  "សាកល្បងផ្ទាល់": { en: "Live demo", 'zh-CN': "在线演示" },
-  "មិនប៉ះពាល់ទិន្នន័យហាងពិត": { en: "Does not affect real shop data", 'zh-CN': "不会影响真实店铺数据" },
-  "បើក Demo": { en: "Open demo", 'zh-CN': "打开演示" },
+
+
+
+
   "ចុចអានមុនដាក់ពាក្យ": { en: "Tap to read before applying", 'zh-CN': "申请前请阅读" },
   "ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកដាក់ពាក្យ": { en: "Safety tips for applicants", 'zh-CN': "求职者安全提示" },
   "ព័ត៌មានបន្ថែម": { en: "More info", 'zh-CN': "更多信息" },
