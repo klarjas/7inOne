@@ -158,15 +158,28 @@ begin
         where item_id=line.item_id and location_id=t.destination_location_id for update;
       update public.inventory_levels set on_hand=on_hand+received_delta,updated_at=now()
         where item_id=line.item_id and location_id=t.destination_location_id;
-      insert into public.inventory_movements(
-        vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
-        unit_cost,total_cost,reference_type,reference_id
-      ) values (
-        p_vendor,line.item_id,t.destination_location_id,received_delta,current_qty+received_delta,
-        case when desired > line.quantity_sent then 'transfer_overage' else 'transfer_in' end,
-        coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
-        round(coalesce(line.unit_cost,0)*received_delta,2),'transfer',t.id
-      );
+      regular_delta := greatest(least(desired,line.quantity_sent)-line.quantity_received,0);
+      over_delta := received_delta-regular_delta;
+      if regular_delta > 0 then
+        insert into public.inventory_movements(
+          vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
+          unit_cost,total_cost,reference_type,reference_id
+        ) values (
+          p_vendor,line.item_id,t.destination_location_id,regular_delta,current_qty+regular_delta,
+          'transfer_in',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
+          round(coalesce(line.unit_cost,0)*regular_delta,2),'transfer',t.id
+        );
+      end if;
+      if over_delta > 0 then
+        insert into public.inventory_movements(
+          vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
+          unit_cost,total_cost,reference_type,reference_id
+        ) values (
+          p_vendor,line.item_id,t.destination_location_id,over_delta,current_qty+received_delta,
+          'transfer_overage',coalesce(reason_text,t.transfer_no),p_actor,line.unit_cost,
+          round(coalesce(line.unit_cost,0)*over_delta,2),'transfer',t.id
+        );
+      end if;
     end if;
     update public.inventory_transfer_lines
       set quantity_received=desired,
@@ -207,3 +220,49 @@ revoke all on function public.inventory_dispatch_transfer(uuid,uuid,uuid) from p
 revoke all on function public.inventory_receive_transfer(uuid,uuid,jsonb,boolean,uuid) from public,anon,authenticated;
 grant execute on function public.inventory_dispatch_transfer(uuid,uuid,uuid) to service_role;
 grant execute on function public.inventory_receive_transfer(uuid,uuid,jsonb,boolean,uuid) to service_role;
+
+
+-- Keep the existing movement RPC contract while recording valuation snapshots.
+create or replace function public.inventory_apply_movement(
+  p_vendor uuid, p_item uuid, p_location uuid, p_delta int, p_reason text, p_note text, p_actor uuid
+) returns int
+language plpgsql
+as $$
+declare
+  current_qty int;
+  next_qty int;
+  item_cost numeric(12,2);
+  item_price numeric(12,2);
+begin
+  select cost_price,sell_price into item_cost,item_price
+    from public.inventory_items
+    where id=p_item and vendor_id=p_vendor and not archived;
+  if not found then raise exception 'inventory_item_not_found'; end if;
+  if not exists (select 1 from public.inventory_locations where id=p_location and vendor_id=p_vendor) then
+    raise exception 'inventory_location_not_found';
+  end if;
+  insert into public.inventory_levels(item_id,location_id,on_hand)
+    values(p_item,p_location,0)
+    on conflict(item_id,location_id) do nothing;
+  select on_hand into current_qty from public.inventory_levels
+    where item_id=p_item and location_id=p_location for update;
+  next_qty := current_qty+p_delta;
+  if next_qty < 0 then raise exception 'inventory_not_enough_stock'; end if;
+  update public.inventory_levels set on_hand=next_qty,updated_at=now()
+    where item_id=p_item and location_id=p_location;
+  if p_delta <> 0 then
+    insert into public.inventory_movements(
+      vendor_id,item_id,location_id,delta,on_hand_after,reason,note,actor_id,
+      unit_cost,total_cost,unit_price,total_price
+    ) values (
+      p_vendor,p_item,p_location,p_delta,next_qty,p_reason,
+      nullif(btrim(coalesce(p_note,'')),''),p_actor,
+      item_cost,round(coalesce(item_cost,0)*abs(p_delta),2),
+      case when p_reason='sale' then item_price else null end,
+      case when p_reason='sale' then round(coalesce(item_price,0)*abs(p_delta),2) else null end
+    );
+  end if;
+  update public.inventory_items set updated_at=now() where id=p_item;
+  return next_qty;
+end;
+$$;
