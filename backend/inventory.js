@@ -273,6 +273,120 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
     return res.json({ data: (data || []).map(({ inventory_locations: l, inventory_items: it, actor_id, ...m }) => ({ ...m, location_name: l?.name || '', item_name: it?.name || '', item_image_url: it?.image_url || '', actor_name: names[actor_id] || '' })) });
   });
 
+  // ---- Warehouse transfers: quantities stay in transit until received. ----
+  app.get('/api/inventory/transfers', ...guard, async (req, res) => {
+    let query = supabase.from('inventory_transfers')
+      .select('id,transfer_no,status,note,created_at,dispatched_at,received_at,source_location_id,destination_location_id,inventory_locations!inventory_transfers_source_location_id_fkey(name),inventory_transfer_lines(id,item_id,quantity_sent,quantity_received,unit_cost,discrepancy_reason,inventory_items(name,sku))')
+      .eq('vendor_id', req.vendor.id).order('created_at', { ascending: false }).limit(100);
+    if (req.allowedLocs) {
+      if (!req.allowedLocs.length) return res.json({ data: [] });
+      query = query.in('source_location_id', req.allowedLocs).in('destination_location_id', req.allowedLocs);
+    }
+    const { data, error } = await query;
+    if (error) {
+      console.error('Inventory transfers load failed:', error.message);
+      return fail(res, 500, 'Could not load transfers.');
+    }
+    const rows = (data || []).filter(t => locAllowed(req, t.source_location_id) && locAllowed(req, t.destination_location_id));
+    return res.json({ data: rows.map(t => ({
+      ...t,
+      lines: (t.inventory_transfer_lines || []).map(({ inventory_items: item, ...line }) => ({
+        ...line, item_name: item?.name || '', sku: item?.sku || ''
+      })),
+      inventory_transfer_lines: undefined,
+      source_location_name: t.inventory_locations?.name || ''
+    })).map(({ inventory_locations, ...t }) => ({
+      ...t,
+      lines: t.lines.map(line => req.perms.has('cost_view') ? line : { ...line, unit_cost: null })
+    })) });
+  });
+
+  app.post('/api/inventory/transfers', ...guard, need('stock_edit'), async (req, res) => {
+    const source = clean(req.body?.source_location_id, 60);
+    const destination = clean(req.body?.destination_location_id, 60);
+    if (!source || !destination || source === destination) return fail(res, 400, 'Choose two different locations.');
+    if (!locAllowed(req, source) || !locAllowed(req, destination)) return fail(res, 403, "You don't have permission for this location.");
+    const input = Array.isArray(req.body?.lines) ? req.body.lines.slice(0, 200) : [];
+    if (!input.length) return fail(res, 400, 'Add at least one item to the transfer.');
+    const seen = new Set();
+    const lines = [];
+    for (const row of input) {
+      const itemId = clean(row?.item_id, 60);
+      const quantity = count(row?.quantity, 10000000);
+      if (!itemId || !quantity || seen.has(itemId)) return fail(res, 400, 'Each item needs a unique item and a quantity above zero.');
+      seen.add(itemId);
+      lines.push({ item_id: itemId, quantity_sent: quantity });
+    }
+    const { data: locations, error: locError } = await supabase.from('inventory_locations')
+      .select('id').eq('vendor_id', req.vendor.id).in('id', [source, destination]);
+    if (locError || locations?.length !== 2) return fail(res, 400, 'Location not found.');
+    const { data: items, error: itemError } = await supabase.from('inventory_items')
+      .select('id,cost_price').eq('vendor_id', req.vendor.id).eq('archived', false).in('id', lines.map(x => x.item_id));
+    if (itemError || items?.length !== lines.length) return fail(res, 400, 'One or more items could not be found.');
+    const costs = new Map((items || []).map(item => [item.id, item.cost_price]));
+    const transferNo = 'TR-' + Date.now().toString(36).toUpperCase() + '-' + randomBytes(2).toString('hex').toUpperCase();
+    const { data: transfer, error } = await supabase.from('inventory_transfers').insert({
+      vendor_id: req.vendor.id, transfer_no: transferNo, source_location_id: source,
+      destination_location_id: destination, note: clean(req.body?.note, 500) || null, created_by: req.user.id
+    }).select('id,transfer_no,status').single();
+    if (error) return fail(res, 500, 'Could not create the transfer.');
+    const { error: linesError } = await supabase.from('inventory_transfer_lines').insert(
+      lines.map(line => ({ ...line, transfer_id: transfer.id, unit_cost: costs.get(line.item_id) }))
+    );
+    if (linesError) {
+      await supabase.from('inventory_transfers').delete().eq('id', transfer.id).eq('vendor_id', req.vendor.id);
+      console.error('Transfer lines create failed:', linesError.message);
+      return fail(res, 500, 'Could not save transfer items.');
+    }
+    return res.status(201).json({ data: transfer });
+  });
+
+  app.post('/api/inventory/transfers/:id/dispatch', ...guard, need('stock_edit'), async (req, res) => {
+    const { data: transfer } = await supabase.from('inventory_transfers')
+      .select('id,source_location_id,destination_location_id').eq('id', req.params.id).eq('vendor_id', req.vendor.id).maybeSingle();
+    if (!transfer) return fail(res, 404, 'Transfer not found.');
+    if (!locAllowed(req, transfer.source_location_id) || !locAllowed(req, transfer.destination_location_id)) return fail(res, 403, "You don't have permission for this location.");
+    const { data, error } = await supabase.rpc('inventory_dispatch_transfer', {
+      p_vendor: req.vendor.id, p_transfer: transfer.id, p_actor: req.user.id
+    });
+    if (error) {
+      const msg = String(error.message || '');
+      if (msg.includes('inventory_not_enough_stock')) return fail(res, 400, 'Not enough stock for this transfer.');
+      if (msg.includes('inventory_transfer_not_draft')) return fail(res, 409, 'This transfer has already been dispatched.');
+      console.error('Transfer dispatch failed:', msg);
+      return fail(res, 500, 'Could not dispatch the transfer.');
+    }
+    return res.json({ data });
+  });
+
+  app.post('/api/inventory/transfers/:id/receive', ...guard, need('stock_edit'), async (req, res) => {
+    const { data: transfer } = await supabase.from('inventory_transfers')
+      .select('id,source_location_id,destination_location_id').eq('id', req.params.id).eq('vendor_id', req.vendor.id).maybeSingle();
+    if (!transfer) return fail(res, 404, 'Transfer not found.');
+    if (!locAllowed(req, transfer.source_location_id) || !locAllowed(req, transfer.destination_location_id)) return fail(res, 403, "You don't have permission for this location.");
+    const lines = Array.isArray(req.body?.lines) ? req.body.lines.slice(0, 200) : [];
+    if (!lines.length || lines.some(line => !line?.line_id || count(line?.quantity_received, 10000000) === undefined)) {
+      return fail(res, 400, 'Enter a valid received quantity for every item.');
+    }
+    const { data, error } = await supabase.rpc('inventory_receive_transfer', {
+      p_vendor: req.vendor.id, p_transfer: transfer.id,
+      p_lines: lines.map(line => ({
+        line_id: line.line_id, quantity_received: Number(line.quantity_received),
+        discrepancy_reason: clean(line.discrepancy_reason, 300) || null
+      })),
+      p_finalize: req.body?.finalize === true, p_actor: req.user.id
+    });
+    if (error) {
+      const msg = String(error.message || '');
+      if (msg.includes('discrepancy_reason_required')) return fail(res, 400, 'Add a reason for any quantity difference before completing.');
+      if (msg.includes('invalid_quantity')) return fail(res, 400, 'Received quantity cannot be lower than the quantity already received.');
+      if (msg.includes('not_receivable')) return fail(res, 409, 'This transfer cannot be received in its current status.');
+      console.error('Transfer receipt failed:', msg);
+      return fail(res, 500, 'Could not receive the transfer.');
+    }
+    return res.json({ data });
+  });
+
   // Barcode scanner / search box: exact barcode or SKU.
   app.get('/api/inventory/lookup', ...guard, async (req, res) => {
     const code = clean(req.query.code, 64).replace(/\s+/g, '');
