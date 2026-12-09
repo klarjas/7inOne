@@ -1,0 +1,106 @@
+'use client';
+
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { getSupabaseBrowserClient } from '../lib/supabase';
+import styles from './pos-terminal.module.css';
+
+type Product={id:string;name:string;sku?:string|null;barcode?:string|null;category?:string|null;sell_price:number|null;image_url?:string|null;levels?:{location_id:string;on_hand:number;unavailable:number}[]};
+type Location={id:string;name:string};
+type Line={product:Product;quantity:number};
+type Sale={id:string;sale_no:string;total:number;currency:string;payment_method:string;payment_status:string;created_at:string;pos_sale_lines?:{item_name:string;quantity:number;unit_price:number;line_total:number}[]};
+type Locale='km'|'en'|'zh';
+const demoProducts:Product[]=[
+{id:'d1',name:'កាហ្វេកំប៉ុង',sku:'DR-001',category:'ភេសជ្ជៈ',sell_price:1.25,levels:[{location_id:'demo',on_hand:24,unavailable:0}]},
+{id:'d2',name:'ទឹកសុទ្ធ 500ml',sku:'DR-002',category:'ភេសជ្ជៈ',sell_price:.5,levels:[{location_id:'demo',on_hand:60,unavailable:0}]},
+{id:'d3',name:'នំបុ័ងសាំងវិច',sku:'FD-001',category:'អាហារ',sell_price:1.75,levels:[{location_id:'demo',on_hand:12,unavailable:0}]},
+{id:'d4',name:'ស្ករគ្រាប់',sku:'FD-002',category:'អាហារ',sell_price:.25,levels:[{location_id:'demo',on_hand:100,unavailable:0}]},
+{id:'d5',name:'សាប៊ូលាងដៃ',sku:'HC-001',category:'ប្រើប្រាស់',sell_price:2.5,levels:[{location_id:'demo',on_hand:18,unavailable:0}]},
+{id:'d6',name:'ក្រដាសជូតមាត់',sku:'HC-002',category:'ប្រើប្រាស់',sell_price:1,levels:[{location_id:'demo',on_hand:32,unavailable:0}]},
+{id:'d7',name:'ទឹកផ្លែឈើ',sku:'DR-003',category:'ភេសជ្ជៈ',sell_price:1.5,levels:[{location_id:'demo',on_hand:20,unavailable:0}]},
+{id:'d8',name:'មីកញ្ចប់',sku:'FD-003',category:'អាហារ',sell_price:.75,levels:[{location_id:'demo',on_hand:45,unavailable:0}]}
+];
+const labels={
+ km:{title:'ប្រព័ន្ធលក់ POS',terminal:'ផ្ទាំងលក់',sales:'ប្រវត្តិលក់',reports:'របាយការណ៍',search:'ស្វែងរក ឬស្កេន Barcode',all:'ទាំងអស់',cart:'កន្ត្រក',empty:'មិនទាន់មានទំនិញ',subtotal:'សរុបរង',discount:'បញ្ចុះតម្លៃ',tax:'ពន្ធ %',total:'សរុបត្រូវបង់',cash:'សាច់ប្រាក់',qr:'QR Payment',received:'ប្រាក់ទទួល',change:'ប្រាក់អាប់',checkout:'បញ្ចប់ការលក់',clear:'សម្អាត',location:'ទីតាំងស្តុក',currency:'រូបិយប័ណ្ណ',exchange:'អត្រា 1 USD = KHR',pending:'រង់ចាំបញ្ជាក់',paid:'បានទូទាត់',verify:'បញ្ជាក់ QR',print:'បោះពុម្ពបង្កាន់ដៃ',loading:'កំពុងផ្ទុក...',login:'សូមចូលគណនីហាង ដើម្បីប្រើ POS។',noProducts:'មិនទាន់មានទំនិញក្នុងស្តុក។',success:'ការលក់បានរក្សាទុក។',failed:'មិនអាចបញ្ចប់ការលក់បានទេ។',count:'វិក្កយបត្រ',revenue:'ចំណូល',best:'ទំនិញលក់ដាច់',demo:'របៀបសាកល្បង',demoNote:'ទិន្នន័យ Demo ដាច់ដោយឡែក។ មិនប៉ះពាល់ស្តុក ឬការលក់ពិតទេ។',receipt:'បង្កាន់ដៃ',status:'ស្ថានភាព',date:'កាលបរិច្ឆេទ',action:'សកម្មភាព',noSales:'មិនទាន់មានប្រវត្តិលក់។',cashShort:'ប្រាក់ទទួលមិនគ្រប់ទេ។',stock:'ស្តុក',close:'បិទ'},
+ en:{title:'Point of Sale',terminal:'Terminal',sales:'Sales history',reports:'Reports',search:'Search or scan barcode',all:'All',cart:'Cart',empty:'Your cart is empty',subtotal:'Subtotal',discount:'Discount',tax:'Tax %',total:'Total due',cash:'Cash',qr:'QR payment',received:'Cash received',change:'Change',checkout:'Complete sale',clear:'Clear',location:'Stock location',currency:'Currency',exchange:'1 USD = KHR',pending:'Pending',paid:'Paid',verify:'Verify QR',print:'Print receipt',loading:'Loading...',login:'Sign in to your shop account to use POS.',noProducts:'No inventory products yet.',success:'Sale saved.',failed:'Could not complete sale.',count:'Receipts',revenue:'Revenue',best:'Best sellers',demo:'Demo mode',demoNote:'Isolated demo data. Real inventory and sales are not affected.',receipt:'Receipt',status:'Status',date:'Date',action:'Action',noSales:'No sales yet.',cashShort:'Cash received is insufficient.',stock:'Stock',close:'Close'},
+ zh:{title:'收银系统',terminal:'收银台',sales:'销售记录',reports:'报表',search:'搜索或扫描条码',all:'全部',cart:'购物车',empty:'购物车为空',subtotal:'小计',discount:'折扣',tax:'税率 %',total:'应付总额',cash:'现金',qr:'二维码支付',received:'实收现金',change:'找零',checkout:'完成销售',clear:'清空',location:'库存位置',currency:'货币',exchange:'1 美元 = 瑞尔',pending:'待确认',paid:'已支付',verify:'确认二维码支付',print:'打印收据',loading:'加载中...',login:'请登录商店账户以使用 POS。',noProducts:'暂无库存商品。',success:'销售已保存。',failed:'无法完成销售。',count:'订单数',revenue:'收入',best:'畅销商品',demo:'演示模式',demoNote:'独立演示数据，不会影响真实库存或销售。',receipt:'收据',status:'状态',date:'日期',action:'操作',noSales:'暂无销售记录。',cashShort:'实收现金不足。',stock:'库存',close:'关闭'}
+} satisfies Record<Locale,Record<string,string>>;
+
+export default function PosTerminal({demo=false}:{demo?:boolean}){
+ const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
+ const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all');
+ const [tab,setTab]=useState<'terminal'|'sales'|'reports'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
+ const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
+ const [cash,setCash]=useState(''),[discount,setDiscount]=useState('0'),[tax,setTax]=useState('0'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!demo);
+ const [error,setError]=useState(''),[notice,setNotice]=useState(''),[lastSale,setLastSale]=useState<any>(null),[shopName,setShopName]=useState(demo?'Phsar POS Demo':'POS');
+ const t=labels[locale],fx=currency==='KHR'?(Number(exchange)||4100):1;
+ const money=(n:number,c: string=currency)=>new Intl.NumberFormat(locale==='km'?'km-KH':locale==='zh'?'zh-CN':'en-US',{minimumFractionDigits:c==='KHR'?0:2,maximumFractionDigits:c==='KHR'?0:2}).format(n)+' '+c;
+ const available=(p:Product)=>{const l=p.levels?.find(x=>x.location_id===locationId);return l?Math.max(0,l.on_hand-l.unavailable):0;};
+ const categories=useMemo(()=>['all',...Array.from(new Set(products.map(p=>p.category).filter(Boolean) as string[]))],[products]);
+ const filtered=useMemo(()=>products.filter(p=>(category==='all'||p.category===category)&&[p.name,p.sku,p.barcode].some(v=>(v||'').toLowerCase().includes(search.toLowerCase()))),[products,category,search]);
+ const subtotal=cart.reduce((n,x)=>n+(Number(x.product.sell_price)||0)*x.quantity,0)*fx;
+ const off=Math.min(Math.max(0,Number(discount)||0),subtotal),taxAmount=(subtotal-off)*Math.min(30,Math.max(0,Number(tax)||0))/100,total=subtotal-off+taxAmount;
+ const cashAmount=Number(cash)||0,change=Math.max(0,cashAmount-total);
+ const refresh=useCallback(async()=>{
+  if(demo){setLoading(false);return;}setLoading(true);setError('');
+  try{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session){setError(t.login);return;}
+   const r=await fetch('/api/pos/bootstrap',{headers:{Authorization:'Bearer '+session.access_token}}),j=await r.json();if(!r.ok)throw new Error(j.error||t.failed);
+   setProducts(j.data.products||[]);setLocations(j.data.locations||[]);setLocationId(v=>v||j.data.locations?.[0]?.id||'');setShopName(j.data.shop?.name||'POS');
+  }catch(e){setError(e instanceof Error?e.message:t.failed);}finally{setLoading(false);}
+ },[demo,t.login,t.failed]);
+ useEffect(()=>{refresh();},[refresh]);
+ const loadSales=useCallback(async()=>{if(demo)return;try{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session)return;
+  const r=await fetch('/api/pos/sales',{headers:{Authorization:'Bearer '+session.access_token}}),j=await r.json();if(!r.ok)throw new Error(j.error);setSales(j.data||[]);
+ }catch(e){setError(e instanceof Error?e.message:t.failed);}},[demo,t.failed]);
+ const loadReport=useCallback(async()=>{if(demo){setReport({count:0,totals:{USD:0},best_sellers:[]});return;}try{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session)return;
+  const r=await fetch('/api/pos/reports',{headers:{Authorization:'Bearer '+session.access_token}}),j=await r.json();if(!r.ok)throw new Error(j.error);setReport(j.data);
+ }catch(e){setError(e instanceof Error?e.message:t.failed);}},[demo,t.failed]);
+ useEffect(()=>{if(tab==='sales')loadSales();if(tab==='reports')loadReport();},[tab,loadSales,loadReport]);
+ const add=(p:Product)=>{if(available(p)<=0)return;setCart(old=>{const x=old.find(a=>a.product.id===p.id);return x?old.map(a=>a.product.id===p.id?{...a,quantity:Math.min(available(p),a.quantity+1)}:a):[...old,{product:p,quantity:1}];});};
+ const scan=(e:KeyboardEvent<HTMLInputElement>)=>{if(e.key!=='Enter')return;const q=search.trim().toLowerCase(),p=products.find(x=>(x.barcode||'').toLowerCase()===q||(x.sku||'').toLowerCase()===q);if(p){add(p);setSearch('');}};
+ const setQty=(id:string,n:number)=>setCart(old=>old.map(x=>x.product.id===id?{...x,quantity:Math.min(available(x.product),Math.max(0,n))}:x).filter(x=>x.quantity>0));
+ const checkout=async()=>{
+  if(!cart.length||busy)return;if(payment==='cash'&&cashAmount<total){setError(t.cashShort);return;}
+  setBusy(true);setError('');setNotice('');
+  try{let result:any;
+   if(demo){result={sale_no:'DEMO-'+Date.now(),total,currency,payment_status:payment==='cash'?'paid':'pending',change_due:change,created_at:new Date().toISOString(),lines:cart.map(x=>({name:x.product.name,quantity:x.quantity,price:Number(x.product.sell_price)*fx}))};
+    setProducts(old=>old.map(p=>({...p,levels:p.levels?.map(l=>l.location_id===locationId?{...l,on_hand:Math.max(0,l.on_hand-(cart.find(x=>x.product.id===p.id)?.quantity||0))}:l)})));
+   }else{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session)throw new Error(t.login);
+    const r=await fetch('/api/pos/checkout',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({
+     location_id:locationId,items:cart.map(x=>({item_id:x.product.id,quantity:x.quantity})),payment_method:payment,currency,exchange_rate:fx,
+     cash_received:payment==='cash'?cashAmount:null,discount_amount:off,tax_rate:Number(tax)||0,idempotency_key:crypto.randomUUID()
+    })}),j=await r.json();if(!r.ok)throw new Error(j.error||t.failed);result=j.data;
+   }
+   setLastSale({...result,lines:result.lines||cart.map(x=>({name:x.product.name,quantity:x.quantity,price:Number(x.product.sell_price)*fx})),created_at:result.created_at||new Date().toISOString()});
+   setCart([]);setCash('');setDiscount('0');setNotice(t.success);if(!demo)await refresh();
+  }catch(e){setError(e instanceof Error?e.message:t.failed);}finally{setBusy(false);}
+ };
+ const verify=async(s:Sale)=>{try{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session)return;
+  const r=await fetch('/api/pos/sales/'+s.id+'/verify-qr',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({})}),j=await r.json();if(!r.ok)throw new Error(j.error);await loadSales();
+ }catch(e){setError(e instanceof Error?e.message:t.failed);}};
+ return <main className={styles.shell}>
+  <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>P</span><span><b>{shopName}</b><small>{t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo}</span>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
+  {demo&&<div className={styles.demoNote}>{t.demoNote}</div>}
+  <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button></nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
+  {error&&<div className={styles.error} role="alert">{error}</div>}{notice&&<div className={styles.notice} role="status">{notice}</div>}
+  {loading?<div className={styles.loading}>{t.loading}</div>:null}
+  {tab==='terminal'&&<section className={styles.workspace}><div className={styles.catalog}>
+   <div className={styles.search}><input value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={scan} placeholder={t.search}/><span>⌕</span></div>
+   <div className={styles.categories}>{categories.map(c=><button key={c} className={category===c?styles.chosen:''} onClick={()=>setCategory(c)}>{c==='all'?t.all:c}</button>)}</div>
+   {!loading&&products.length===0?<p className={styles.emptyPage}>{t.noProducts}</p>:<div className={styles.productGrid}>{filtered.map(p=><button key={p.id} className={styles.product} disabled={available(p)<=0} onClick={()=>add(p)}>
+    <span className={styles.productImage}>{p.image_url?<img src={p.image_url} alt=""/>:p.name.slice(0,1)}</span><b>{p.name}</b><small>{p.sku||p.category||''}</small><strong>{money((Number(p.sell_price)||0)*fx)}</strong><small>{t.stock}: {available(p)}</small>
+   </button>)}</div>}
+  </div><aside className={styles.cart}><div className={styles.cartHeading}><h2>{t.cart}</h2><button onClick={()=>setCart([])}>{t.clear}</button></div>
+   {cart.length===0?<div className={styles.cartEmpty}>{t.empty}</div>:<div className={styles.cartLines}>{cart.map(x=><div className={styles.cartLine} key={x.product.id}><div><b>{x.product.name}</b><small>{money(Number(x.product.sell_price)*fx)}</small></div><div className={styles.qty}><button onClick={()=>setQty(x.product.id,x.quantity-1)}>−</button><span>{x.quantity}</span><button onClick={()=>setQty(x.product.id,x.quantity+1)}>+</button></div><strong>{money(Number(x.product.sell_price)*x.quantity*fx)}</strong></div>)}</div>}
+   <div className={styles.totals}><div><span>{t.subtotal}</span><b>{money(subtotal)}</b></div><label>{t.discount}<input type="number" min="0" value={discount} onChange={e=>setDiscount(e.target.value)}/></label><label>{t.tax}<input type="number" min="0" max="30" value={tax} onChange={e=>setTax(e.target.value)}/></label><div className={styles.total}><span>{t.total}</span><b>{money(total)}</b></div></div>
+   <div className={styles.pay}><div className={styles.methods}><button className={payment==='cash'?styles.selected:''} onClick={()=>setPayment('cash')}>{t.cash}</button><button className={payment==='qr'?styles.selected:''} onClick={()=>setPayment('qr')}>{t.qr}</button></div>
+    <label className={styles.currency}>{t.currency}<select value={currency} onChange={e=>setCurrency(e.target.value as 'USD'|'KHR')}><option value="USD">USD</option><option value="KHR">KHR</option></select></label>
+    {currency==='KHR'&&<label className={styles.cashField}>{t.exchange}<input type="number" min="1000" max="10000" value={exchange} onChange={e=>setExchange(e.target.value)}/></label>}
+    {payment==='cash'&&<><label className={styles.cashField}>{t.received}<input type="number" min="0" value={cash} onChange={e=>setCash(e.target.value)}/></label><div className={styles.total}><span>{t.change}</span><b>{money(change)}</b></div></>}
+    <button className={styles.checkout} disabled={!cart.length||busy||!locationId} onClick={checkout}>{busy?'…':t.checkout}</button>
+   </div>
+  </aside></section>}
+  {tab==='sales'&&<section className={styles.panel}><h2>{t.sales}</h2>{sales.length===0?<p>{t.noSales}</p>:<div className={styles.tableWrap}><table><thead><tr><th>{t.receipt}</th><th>{t.date}</th><th>{t.total}</th><th>{t.status}</th><th>{t.action}</th></tr></thead><tbody>{sales.map(s=><tr key={s.id}><td>{s.sale_no}</td><td>{new Date(s.created_at).toLocaleString()}</td><td>{money(Number(s.total),s.currency)}</td><td>{s.payment_status==='paid'?t.paid:t.pending}</td><td>{s.payment_method==='qr'&&s.payment_status==='pending'?<button onClick={()=>verify(s)}>{t.verify}</button>:'—'}</td></tr>)}</tbody></table></div>}</section>}
+  {tab==='reports'&&<section className={styles.panel}><h2>{t.reports}</h2>{report?<><div className={styles.stats}><div><small>{t.count}</small><b>{report.count}</b></div>{Object.entries(report.totals||{}).map(([c,v])=><div key={c}><small>{t.revenue} · {c}</small><b>{money(Number(v),c)}</b></div>)}</div><h3>{t.best}</h3>{(report.best_sellers||[]).map((p:any)=><div className={styles.bestRow} key={p.name}><span>{p.name}</span><b>{p.quantity}</b></div>)}</>:<p>{t.loading}</p>}</section>}
+  {lastSale&&<div className={styles.overlay}><section className={styles.receipt}><header><b>{shopName}</b><span>{t.receipt}</span><small>{lastSale.sale_no}</small><small>{new Date(lastSale.created_at).toLocaleString()}</small></header>{lastSale.lines.map((x:any,i:number)=><div className={styles.receiptLine} key={i}><span>{x.name} × {x.quantity}</span><b>{money(x.price*x.quantity,lastSale.currency)}</b></div>)}<div className={styles.total}><span>{t.total}</span><b>{money(lastSale.total,lastSale.currency)}</b></div><p>{lastSale.payment_status==='paid'?t.paid:t.pending}</p><div className={styles.receiptActions}><button onClick={()=>window.print()}>{t.print}</button><button onClick={()=>setLastSale(null)}>{t.close}</button></div></section></div>}
+ </main>;
+}
