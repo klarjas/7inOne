@@ -42,15 +42,15 @@
   <link rel="stylesheet" href="./mobile-responsive.css" />
   <link rel="stylesheet" href="./theme.css" />
   <link rel="stylesheet" href="./category-page.css" />
-  <link rel="stylesheet" href="./system-marketplace.css" />
 
   <!-- Instant Route Restoration (Prevents Flash of Wrong Page) -->
   <script>
     (function () {
       var navigationEntry = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
       if (navigationEntry && navigationEntry.type === 'reload') document.documentElement.classList.add('document-refresh');
-      var allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category', 'stock', 'systems'];
+      var allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category', 'stock'];
       var rawHash = String(window.location.hash || '').replace(/^#/, '');
+      if (rawHash === 'systems') { rawHash = 'category/systems'; window.history.replaceState(null, '', '#category/systems'); }
       var parts = rawHash.split('/');
       var hashView = parts[0] || '';
       var fromStorage = '';
@@ -256,7 +256,7 @@
       </section>
 
       <div id="homeCategoryReturnPoint" hidden></div>
-      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="ទីតាំងទំព័រ"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><h1 id="categoryResultsTitle" class="sr-only"></h1><div id="categorySubcategoryTiles" class="category-subcategory-chips" aria-label="ប្រភេទរង"></div><div id="categoryNotFound" class="category-not-found" hidden role="status"></div><div id="systemsCategoryContent" hidden></div></section>
+      <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="ទីតាំងទំព័រ"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><h1 id="categoryResultsTitle" class="sr-only"></h1><div id="categorySubcategoryTiles" class="category-subcategory-chips" aria-label="ប្រភេទរង"></div><div id="categoryNotFound" class="category-not-found" hidden role="status"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
