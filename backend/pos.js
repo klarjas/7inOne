@@ -63,8 +63,9 @@ export function registerPosRoutes(app,{supabase,authenticate,clean,fail}) {
  });
  app.get('/api/pos/sales',...guard,need('stock_view'),async(req,res)=>{
   const limit=Math.min(Math.max(Number(req.query.limit)||50,1),100);
-  const {data,error}=await supabase.from('pos_sales').select('id,sale_no,subtotal,discount_amount,tax_amount,total,currency,exchange_rate,payment_method,payment_status,cash_received,change_due,cashier_id,created_at,paid_at,pos_sale_lines(id,item_name,sku,quantity,unit_price,line_total)')
+  const {data,error}=await supabase.from('pos_sales').select('id,location_id,sale_no,subtotal,discount_amount,tax_amount,total,currency,exchange_rate,payment_method,payment_status,cash_received,change_due,cashier_id,created_at,paid_at,pos_sale_lines(id,item_name,sku,quantity,unit_price,line_total)')
    .eq('vendor_id',req.vendor.id).order('created_at',{ascending:false}).limit(limit);
+  if(req.allowedLocs) query=query.in('location_id',req.allowedLocs);
   if(error){console.error('POS sales list failed:',error.message);return fail(res,500,'Could not load sales history.');}
   return res.json({data:data||[]});
  });
@@ -85,8 +86,10 @@ export function registerPosRoutes(app,{supabase,authenticate,clean,fail}) {
    const from=clean(req.query.from,10),to=clean(req.query.to,10);
    const start=/^\d{4}-\d{2}-\d{2}$/.test(from)?from+'T00:00:00.000Z':new Date(Date.now()-6*864e5).toISOString();
    const end=/^\d{4}-\d{2}-\d{2}$/.test(to)?to+'T23:59:59.999Z':new Date().toISOString();
-   const {data,error}=await supabase.from('pos_sales').select('id,total,currency,payment_status,created_at,pos_sale_lines(item_name,quantity,line_total)')
+   let query=supabase.from('pos_sales').select('id,location_id,total,currency,payment_status,created_at,pos_sale_lines(item_name,quantity,line_total)')
     .eq('vendor_id',req.vendor.id).eq('payment_status','paid').gte('created_at',start).lte('created_at',end).order('created_at',{ascending:false}).limit(5000);
+   if(req.allowedLocs)query=query.in('location_id',req.allowedLocs);
+   const {data,error}=await query;
    if(error)throw error;const rows=data||[],totals={},best={};
    for(const s of rows){totals[s.currency]=(totals[s.currency]||0)+Number(s.total||0);for(const l of s.pos_sale_lines||[])best[l.item_name]=(best[l.item_name]||0)+Number(l.quantity||0);}
    return res.json({data:{count:rows.length,totals,best_sellers:Object.entries(best).map(([name,quantity])=>({name,quantity})).sort((a,b)=>b.quantity-a.quantity).slice(0,10)}});
