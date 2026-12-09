@@ -99,7 +99,7 @@
 - Backend: `backend/server.js` (Express + Supabase).
 
 ### CSS
-- `style.css` contains legacy rules. When adding a new rule, follow the existing repository conventions and inspect the cascade first; avoid layering duplicate/conflicting patches. If an old rule wins, prefer fixing or narrowing that old rule at its source, or using a properly scoped selector/property.
+- `style.css` contains many legacy rules. Add new rules as a block at the **end** of `style.css` with enough specificity (e.g. `html body #view-product …`) instead of scattering new rules through the file. Inspect the cascade first and avoid duplicate/conflicting patches. If an old rule wins, prefer fixing or narrowing that old rule at its source (e.g. make it apply only in the state where it is needed), or use a properly scoped/more specific selector or a property the old rule does not touch.
 - **Never use `!important`** in new CSS, changed CSS, or inline styles. Existing `!important` rules may be narrowed or removed when the touched code requires it. Do not use `!important` to override another rule.
 
 ### Translation (always)
@@ -156,6 +156,6 @@
 
 ## 12. Communication and repository-specific handling
 
-- When the owner shares a GitHub image link, first try to retrieve and inspect the actual image through connected GitHub tools. Do not ask for an upload before trying the GitHub route. If direct access fails, explain the specific limitation and only then ask for another way to provide it. Never claim to have seen an image until its content is actually retrieved and inspected.
+- When the owner shares an image link from GitHub, first try to inspect and display the actual image directly using connected GitHub tools (for example, fetch the image file from its repository path and render the returned image bytes). Do not ask the owner to upload the image before trying the GitHub route. If direct access fails, explain the specific access limitation and only then ask for an alternative such as a direct upload. Never claim to have seen an image until its actual image content has been retrieved and inspected.
 - If the owner asks to inspect, inspect first; do not silently start modifying files.
 - When a UI change is requested, distinguish clearly between a working prototype/preview and code integrated into the repository.
