@@ -15385,3 +15385,60 @@ html[data-theme] #stockApp .stk-transfer-receive-line input[type="text"] {
     flex-basis: 100%;
   }
 }
+
+
+/* Native Marketplace POS demo product card */
+html[data-theme] .pos-demo-product-card .pos-demo-product-art {
+  display: grid;
+  place-items: center;
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent);
+}
+html[data-theme] .pos-demo-product-mark {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--theme-accent);
+}
+html[data-theme] .pos-demo-product-mark span {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+html[data-theme] .pos-demo-product-card .pos-demo-product-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-muted);
+}
+html[data-theme] .pos-demo-product-card .pos-demo-product-note svg {
+  flex: 0 0 auto;
+  color: var(--theme-success);
+}
+html[data-theme] .pos-demo-product-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 0 13px;
+  border: 1px solid var(--theme-accent);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--theme-accent);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .16s ease, border-color .16s ease;
+}
+html[data-theme] .pos-demo-product-link:hover {
+  color: var(--theme-heading);
+  border-color: var(--theme-heading);
+}
+@media (max-width: 640px) {
+  html[data-theme] .pos-demo-product-link {
+    width: 100%;
+    min-height: 42px;
+  }
+}
