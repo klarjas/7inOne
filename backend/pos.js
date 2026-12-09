@@ -63,9 +63,10 @@ export function registerPosRoutes(app,{supabase,authenticate,clean,fail}) {
  });
  app.get('/api/pos/sales',...guard,need('stock_view'),async(req,res)=>{
   const limit=Math.min(Math.max(Number(req.query.limit)||50,1),100);
-  const {data,error}=await supabase.from('pos_sales').select('id,location_id,sale_no,subtotal,discount_amount,tax_amount,total,currency,exchange_rate,payment_method,payment_status,cash_received,change_due,cashier_id,created_at,paid_at,pos_sale_lines(id,item_name,sku,quantity,unit_price,line_total)')
+  let query=supabase.from('pos_sales').select('id,location_id,sale_no,subtotal,discount_amount,tax_amount,total,currency,exchange_rate,payment_method,payment_status,cash_received,change_due,cashier_id,created_at,paid_at,pos_sale_lines(id,item_name,sku,quantity,unit_price,line_total)')
    .eq('vendor_id',req.vendor.id).order('created_at',{ascending:false}).limit(limit);
-  if(req.allowedLocs) query=query.in('location_id',req.allowedLocs);
+  if(req.allowedLocs)query=query.in('location_id',req.allowedLocs);
+  const {data,error}=await query;
   if(error){console.error('POS sales list failed:',error.message);return fail(res,500,'Could not load sales history.');}
   return res.json({data:data||[]});
  });
