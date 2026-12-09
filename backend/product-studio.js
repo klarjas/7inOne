@@ -96,10 +96,21 @@ function registerProductStudioRoutes(app, { authenticate, requireAdmin }) {
     const id = randomUUID();
     const filename = clean(file.originalname, 100).replace(/[^a-zA-Z0-9._-]/g, '-').replace(/^[-.]+/, '') || 'product.zip';
     if (!filename.toLowerCase().endsWith('.zip')) return res.status(400).json({ error: 'ឯកសារត្រូវមាន .zip extension។' });
-    const category = clean(req.body.category, 60);
-    const subcategory = clean(req.body.subcategory, 60);
-    const productName = clean(req.body.productName, 100);
-    const styleName = clean(req.body.styleName, 100);
+    // Read one metadata payload placed before the file part in FormData.
+    // This avoids depending on multipart field ordering for individual fields.
+    let metadata = {};
+    try {
+      const rawMetadata = req.body?.metadata;
+      if (typeof rawMetadata === 'string') metadata = JSON.parse(rawMetadata);
+      else if (rawMetadata && typeof rawMetadata === 'object') metadata = rawMetadata;
+    } catch {
+      return res.status(400).json({ error: 'ព័ត៌មានផលិតផលមិនត្រឹមត្រូវទេ។ សូមបំពេញម្ដងទៀត។' });
+    }
+    const fields = { ...req.body, ...metadata };
+    const category = clean(fields.category, 60);
+    const subcategory = clean(fields.subcategory, 60);
+    const productName = clean(fields.productName, 100);
+    const styleName = clean(fields.styleName, 100);
     if (!category || !subcategory || !productName) return res.status(400).json({ error: 'សូមបំពេញឈ្មោះផលិតផល Category និង Subcategory។' });
 
     const sourcePath = `product-studio/uploads/${id}/${filename}`;
