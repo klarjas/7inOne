@@ -28,6 +28,8 @@ const labels={
 
 export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
+ const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a');
+ useEffect(()=>{if(demo){const params=new URLSearchParams(window.location.search);setDemoStyle(params.get('style')==='b'?'b':'a');}},[demo]);
  const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all');
  const [tab,setTab]=useState<'terminal'|'sales'|'reports'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
  const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
@@ -78,8 +80,8 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const verify=async(s:Sale)=>{try{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session)return;
   const r=await fetch('/api/pos/sales/'+s.id+'/verify-qr',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({})}),j=await r.json();if(!r.ok)throw new Error(j.error);await loadSales();
  }catch(e){setError(e instanceof Error?e.message:t.failed);}};
- return <main className={styles.shell}>
-  <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>P</span><span><b>{shopName}</b><small>{t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo}</span>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
+ return <main className={styles.shell + (demo && demoStyle==='b' ? ' '+styles.styleB : '')}>
+  <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>P</span><span><b>{shopName}</b><small>{t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo} · POS {demoStyle.toUpperCase()}</span>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
   {demo&&<div className={styles.demoNote}>{t.demoNote}</div>}
   <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button></nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
   {error&&<div className={styles.error} role="alert">{error}</div>}{notice&&<div className={styles.notice} role="status">{notice}</div>}
