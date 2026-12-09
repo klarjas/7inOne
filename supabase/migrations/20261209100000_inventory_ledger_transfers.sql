@@ -76,11 +76,15 @@ begin
   if t.status <> 'draft' then raise exception 'inventory_transfer_not_draft'; end if;
 
   for line in
-    select l.*, i.name from public.inventory_transfer_lines l
+    select l.*, i.name, i.vendor_id as item_vendor_id, i.archived as item_archived
+    from public.inventory_transfer_lines l
     join public.inventory_items i on i.id = l.item_id
-    where l.transfer_id = t.id and i.vendor_id = p_vendor and not i.archived
+    where l.transfer_id = t.id
     for update of l
   loop
+    if line.item_vendor_id <> p_vendor or line.item_archived then
+      raise exception 'inventory_item_not_found';
+    end if;
     insert into public.inventory_levels(item_id,location_id,on_hand)
       values(line.item_id,t.source_location_id,0)
       on conflict(item_id,location_id) do nothing;
@@ -124,7 +128,6 @@ declare
   received_delta int;
   current_qty int;
   reason_text text;
-  remaining_sent int;
   regular_delta int;
   over_delta int;
 begin
