@@ -3710,6 +3710,69 @@ app.patch('/api/products/:id', authenticate, async (req, res) => {
   if (error) return fail(res, 400, 'Could not update product');
   res.json({ data });
 });
+
+app.patch('/api/admin/system-sale/products/:id', authenticate, requireAdmin, async (req, res) => {
+  const { data: existing, error: lookupError } = await supabase.from('products')
+    .select('id,category').eq('id', req.params.id).maybeSingle();
+  if (lookupError) return fail(res, 500, 'Could not verify System Sale product.');
+  if (!existing || String(existing.category || '').trim().toLowerCase() !== 'systems') {
+    return fail(res, 404, 'System Sale product not found.');
+  }
+  const patch = {};
+  if (req.body.title !== undefined) patch.title = clean(req.body.title, 160);
+  if (req.body.description !== undefined) patch.description = clean(req.body.description, 5000);
+  if (req.body.price !== undefined) patch.price = Number(req.body.price);
+  if (patch.title !== undefined && patch.title.length < 2) return fail(res, 400, 'Title must be at least 2 characters.');
+  if (patch.price !== undefined && (!Number.isFinite(patch.price) || patch.price < 0)) return fail(res, 400, 'Invalid price.');
+  if (!Object.keys(patch).length) return fail(res, 400, 'No card fields supplied.');
+  patch.updated_at = new Date().toISOString();
+  const { data, error } = await supabase.from('products').update(patch).eq('id', existing.id).select().single();
+  if (error) return fail(res, 400, 'Could not update System Sale card.');
+  return res.json({ data });
+});
+
+app.post('/api/admin/system-sale/products/:id/cover-image', authenticate, requireAdmin, upload.single('image'), async (req, res) => {
+  const { data: product, error: productError } = await supabase.from('products')
+    .select('id,category').eq('id', req.params.id).maybeSingle();
+  if (productError) return fail(res, 500, 'Could not verify System Sale product.');
+  if (!product || String(product.category || '').trim().toLowerCase() !== 'systems') {
+    return fail(res, 404, 'System Sale product not found.');
+  }
+  const invalid = imageUploadError(req.file, 20 * 1024 * 1024);
+  if (invalid) return fail(res, 400, invalid);
+  const { data: currentImages, error: imageLookupError } = await supabase.from('product_images')
+    .select('id,telegram_message_id,sort_order').eq('product_id', product.id)
+    .order('sort_order', { ascending: true });
+  if (imageLookupError) return fail(res, 500, 'Could not read current product image.');
+  let uploaded;
+  try {
+    uploaded = await uploadToTelegram(req.file, 20 * 1024 * 1024);
+    const currentMain = (currentImages || [])[0];
+    const imagePayload = {
+      product_id: product.id,
+      telegram_message_id: uploaded.messageId,
+      file_id: uploaded.fileId,
+      image_url: mediaProxyUrl(uploaded.fileId),
+      sort_order: currentMain ? Number(currentMain.sort_order || 0) : 0
+    };
+    let data, error;
+    if (currentMain) {
+      ({ data, error } = await supabase.from('product_images').update(imagePayload)
+        .eq('id', currentMain.id).select('id,product_id,file_id,telegram_message_id,image_url,sort_order').single());
+    } else {
+      ({ data, error } = await supabase.from('product_images').insert(imagePayload)
+        .select('id,product_id,file_id,telegram_message_id,image_url,sort_order').single());
+    }
+    if (error) throw error;
+    if (currentMain?.telegram_message_id) await deleteTelegramMessage(currentMain.telegram_message_id);
+    return res.status(currentMain ? 200 : 201).json({ data });
+  } catch (error) {
+    if (uploaded?.messageId) await deleteTelegramMessage(uploaded.messageId);
+    console.error('System Sale cover image update failed:', error.message);
+    return fail(res, 502, 'Could not update System Sale cover image.');
+  }
+});
+
 app.delete('/api/products/:id', authenticate, async (req, res) => {
   const [{ data: vendor }, admin] = await Promise.all([vendorFor(req.user.id), isAdmin(req.user.id)]);
   const { data: product } = await supabase.from('products').select('id,vendor_id,product_images(id,telegram_message_id),product_gift_images(telegram_message_id)').eq('id', req.params.id).maybeSingle();
