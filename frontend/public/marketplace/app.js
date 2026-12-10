@@ -4245,8 +4245,8 @@ function openSystemSaleCardEditor(product) {
     if (!Number.isFinite(price) || price < 0) { toast(marketplaceUiText('តម្លៃមិនត្រឹមត្រូវទេ។'), 'error'); return; }
     saveButton.disabled = true;
     const patch = { title, description: composeProductDescription(summary, descriptionParts.full), price };
+    let imageSaved = false;
     try {
-      let imageSaved = false;
       const selectedImage = imageInput.files?.[0];
       // Upload first so a failed image upload cannot leave title/price changes saved
       // while the editor reports that the whole operation failed.
@@ -4293,6 +4293,7 @@ function openSystemSaleCardEditor(product) {
       uxFlash(document.querySelector('[data-system-sale-card="' + product.id + '"]'));
       toast(marketplaceUiText('បានរក្សាទុកព័ត៌មានកាត។'));
     } catch (error) {
+      uxDone(saveButton, false);
       if (imageSaved) {
         const productIndex = state.products.findIndex(item => String(item.id) === String(product.id));
         if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
