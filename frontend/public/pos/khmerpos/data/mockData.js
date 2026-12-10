@@ -11,18 +11,18 @@ export const MOCK_CATEGORIES = [
 ];
 
 export const MOCK_PRODUCTS = [
-  { id: 'p-1', sku: '885001', barcode: '885001', nameKh: 'កាហ្វេទឹកដោះគោទឹកកក', nameEn: 'Iced Latte', categoryId: 'cat-drinks', price: 1.75, stock: 45, minStock: 10, badge: 'ពេញនិយម', icon: 'coffee' },
-  { id: 'p-2', sku: '885002', barcode: '885002', nameKh: 'អាមេរិកាណូទឹកកក', nameEn: 'Iced Americano', categoryId: 'cat-drinks', price: 1.50, stock: 38, minStock: 10, badge: '', icon: 'coffee' },
-  { id: 'p-3', sku: '885003', barcode: '885003', nameKh: 'តែបៃតងទឹកដោះគោ', nameEn: 'Matcha Green Tea', categoryId: 'cat-drinks', price: 2.00, stock: 28, minStock: 8, badge: 'លក់ដាច់', icon: 'coffee' },
-  { id: 'p-4', sku: '885004', barcode: '885004', nameKh: 'ផាសិនសូដា', nameEn: 'Passion Soda', categoryId: 'cat-drinks', price: 1.50, stock: 30, minStock: 8, badge: '', icon: 'coffee' },
-  { id: 'p-5', sku: '885005', barcode: '885005', nameKh: 'នំប៉័ងប៉ាតេពិសេស', nameEn: 'Khmer Pate Bread', categoryId: 'cat-food', price: 1.75, stock: 16, minStock: 5, badge: '', icon: 'bell' },
-  { id: 'p-6', sku: '885006', barcode: '885006', nameKh: 'នំក្រូសង់ប័រ', nameEn: 'Butter Croissant', categoryId: 'cat-food', price: 1.50, stock: 6, minStock: 8, badge: 'ថ្មី', icon: 'bell' },
-  { id: 'p-7', sku: '885007', barcode: '885007', nameKh: 'មីកំប៉ុង Mama', nameEn: 'Instant Cup Noodle', categoryId: 'cat-food', price: 0.75, stock: 50, minStock: 12, badge: '', icon: 'bell' },
-  { id: 'p-8', sku: '885008', barcode: '885008', nameKh: 'ទឹកបរិសុទ្ធ 500ml', nameEn: 'Pure Water 500ml', categoryId: 'cat-mart', price: 0.25, stock: 120, minStock: 24, badge: '', icon: 'bag' },
-  { id: 'p-9', sku: '885009', barcode: '885009', nameKh: 'ភេសជ្ជៈប៉ូវកម្លាំង Sting', nameEn: 'Sting Energy 330ml', categoryId: 'cat-mart', price: 0.75, stock: 64, minStock: 12, badge: '', icon: 'bag' },
-  { id: 'p-10', sku: '885010', barcode: '885010', nameKh: 'ទឹកដោះគោឆៅ Meiji', nameEn: 'Fresh Milk 200ml', categoryId: 'cat-mart', price: 0.85, stock: 22, minStock: 8, badge: '', icon: 'bag' },
-  { id: 'p-11', sku: '885011', barcode: '885011', nameKh: 'ស្ករគ្រាប់ Mint', nameEn: 'Mint Candy Pack', categoryId: 'cat-mart', price: 0.50, stock: 40, minStock: 10, badge: '', icon: 'bag' },
-  { id: 'p-12', sku: '885012', barcode: '885012', nameKh: 'ដំឡូងបំពង Lay\'s', nameEn: 'Potato Chips', categoryId: 'cat-mart', price: 1.25, stock: 18, minStock: 6, badge: '', icon: 'bell' }
+  { id: 'p-1', sku: '885001', barcode: '885001', nameKh: 'កាហ្វេទឹកដោះគោទឹកកក', nameEn: 'Iced Latte', categoryId: 'cat-drinks', price: 1.75, stock: 45, minStock: 10, badge: 'ពេញនិយម', icon: 'coffee' , imageUrl: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=640&auto=format&fit=crop'},
+  { id: 'p-2', sku: '885002', barcode: '885002', nameKh: 'អាមេរិកាណូទឹកកក', nameEn: 'Iced Americano', categoryId: 'cat-drinks', price: 1.50, stock: 38, minStock: 10, badge: '', icon: 'coffee' , imageUrl: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=640&auto=format&fit=crop'},
+  { id: 'p-3', sku: '885003', barcode: '885003', nameKh: 'តែបៃតងទឹកដោះគោ', nameEn: 'Matcha Green Tea', categoryId: 'cat-drinks', price: 2.00, stock: 28, minStock: 8, badge: 'លក់ដាច់', icon: 'coffee' , imageUrl: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=640&auto=format&fit=crop'},
+  { id: 'p-4', sku: '885004', barcode: '885004', nameKh: 'ផាសិនសូដា', nameEn: 'Passion Soda', categoryId: 'cat-drinks', price: 1.50, stock: 30, minStock: 8, badge: '', icon: 'coffee' , imageUrl: 'https://images.unsplash.com/photo-1546173159-315724a31696?w=640&auto=format&fit=crop'},
+  { id: 'p-5', sku: '885005', barcode: '885005', nameKh: 'នំប៉័ងប៉ាតេពិសេស', nameEn: 'Khmer Pate Bread', categoryId: 'cat-food', price: 1.75, stock: 16, minStock: 5, badge: '', icon: 'bell' , imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=640&auto=format&fit=crop'},
+  { id: 'p-6', sku: '885006', barcode: '885006', nameKh: 'នំក្រូសង់ប័រ', nameEn: 'Butter Croissant', categoryId: 'cat-food', price: 1.50, stock: 6, minStock: 8, badge: 'ថ្មី', icon: 'bell' , imageUrl: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=640&auto=format&fit=crop'},
+  { id: 'p-7', sku: '885007', barcode: '885007', nameKh: 'មីកំប៉ុង Mama', nameEn: 'Instant Cup Noodle', categoryId: 'cat-food', price: 0.75, stock: 50, minStock: 12, badge: '', icon: 'bell' , imageUrl: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=640&auto=format&fit=crop'},
+  { id: 'p-8', sku: '885008', barcode: '885008', nameKh: 'ទឹកបរិសុទ្ធ 500ml', nameEn: 'Pure Water 500ml', categoryId: 'cat-mart', price: 0.25, stock: 120, minStock: 24, badge: '', icon: 'bag' , imageUrl: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=640&auto=format&fit=crop'},
+  { id: 'p-9', sku: '885009', barcode: '885009', nameKh: 'ភេសជ្ជៈប៉ូវកម្លាំង Sting', nameEn: 'Sting Energy 330ml', categoryId: 'cat-mart', price: 0.75, stock: 64, minStock: 12, badge: '', icon: 'bag' , imageUrl: 'https://images.unsplash.com/photo-1622543925917-763c34d1a86e?w=640&auto=format&fit=crop'},
+  { id: 'p-10', sku: '885010', barcode: '885010', nameKh: 'ទឹកដោះគោឆៅ Meiji', nameEn: 'Fresh Milk 200ml', categoryId: 'cat-mart', price: 0.85, stock: 22, minStock: 8, badge: '', icon: 'bag' , imageUrl: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=640&auto=format&fit=crop'},
+  { id: 'p-11', sku: '885011', barcode: '885011', nameKh: 'ស្ករគ្រាប់ Mint', nameEn: 'Mint Candy Pack', categoryId: 'cat-mart', price: 0.50, stock: 40, minStock: 10, badge: '', icon: 'bag' , imageUrl: 'https://images.unsplash.com/photo-1582058091505-f87a2e55a40f?w=640&auto=format&fit=crop'},
+  { id: 'p-12', sku: '885012', barcode: '885012', nameKh: 'ដំឡូងបំពង Lay\'s', nameEn: 'Potato Chips', categoryId: 'cat-mart', price: 1.25, stock: 18, minStock: 6, badge: '', icon: 'bell' , imageUrl: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=640&auto=format&fit=crop'}
 ];
 
 export const MOCK_CUSTOMERS = [
