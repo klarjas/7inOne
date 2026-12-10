@@ -829,3 +829,27 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
   .payment-item { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; }
   .payment-item-image { width: 64px; }
 }
+
+
+/* Product thumbnails in the current invoice/cart list. */
+.cart-item { justify-content: flex-start; }
+.cart-item-image {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-bg-elevated);
+}
+.cart-item-image-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+}
+.cart-item-image-placeholder svg { width: 22px; height: 22px; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-info > div:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -12954,7 +12954,7 @@ html body #view-product .k24-seller-actions .k24-wide{flex:1}
 @media (max-width:639px){
 }
 /* category / search results: square photos like the home page */
-html body #productGrid .cd .ph{aspect-ratio:1/1!important;height:auto!important}
+html body #productGrid .cd:not(.system-sale-category-card) .ph{aspect-ratio:1/1!important;height:auto!important}
 html body #productGrid .cd .ph img{width:100%;height:100%;object-fit:cover}
 /* home «ការងារថ្មីៗ»: swipe left/right; up/down drags still scroll the page */
 @media (max-width:1023px){
