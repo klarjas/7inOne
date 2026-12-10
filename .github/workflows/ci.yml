@@ -22,3 +22,24 @@ jobs:
         run: npm run check
       - name: Build storefront
         run: npm run build
+      - name: Install screenshot browser
+        run: |
+          mkdir -p ~/.local/share/fonts
+          cp docs/fonts/*/*.ttf ~/.local/share/fonts/
+          fc-cache -f
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Capture PC and mobile screenshots (light and dark)
+        run: |
+          python3 -m http.server 8765 --directory frontend/public > /tmp/7inone-http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          node scripts/ui-screenshots.mjs
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: system-sale-ui-screenshots
+          path: artifacts/ui-screenshots/
+          if-no-files-found: warn
+          retention-days: 7
