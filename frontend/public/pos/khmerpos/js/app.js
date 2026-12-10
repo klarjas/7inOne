@@ -47,6 +47,22 @@ function renderApp() {
   if (fxRateEl) fxRateEl.textContent = `1$ = ${store.state.settings.khrRate.toLocaleString()}៛`;
 }
 
+async function loadDemoCardBranding() {
+  const nameElement = document.querySelector('.header-name');
+  if (!nameElement) return;
+  try {
+    const response = await fetch('/api/site/pos-demo-card', { cache: 'no-store' });
+    if (!response.ok) return;
+    const result = await response.json();
+    const title = String(result?.data?.title || '').trim();
+    if (!title) return;
+    nameElement.textContent = title;
+    document.title = title + ' — POS Demo';
+  } catch (error) {
+    console.warn('Could not load POS demo card title:', error.message);
+  }
+}
+
 function init() {
   const themeButton = document.getElementById('btn-theme-toggle');
   const applyTheme = (theme) => {
@@ -104,6 +120,7 @@ function init() {
     }
   });
 
+  void loadDemoCardBranding();
   store.subscribe(renderApp);
   renderApp();
 }
