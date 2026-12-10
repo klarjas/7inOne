@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import SiteFaviconSync from '../favicon-sync';
+import SiteFaviconSync from '../khmerpos/favicon-sync';
 
 export const metadata = {
   title: 'POS Demo | Phsar',
