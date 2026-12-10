@@ -1614,14 +1614,5 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" crossorigin="anonymous"></script>
   <script src="./i18n.js" defer></script>
   <script src="./app.js" defer></script>
-  <script>
-    if ("serviceWorker" in navigator && location.protocol === "https:") {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(function (error) {
-          console.warn("Phsar app installation support is unavailable:", error);
-        });
-      });
-    }
-  </script>
   </body>
 </html>
