@@ -4083,24 +4083,49 @@ function discountPercent(original, price) {
   const o = Number(original), p = Number(price);
   return Number.isFinite(o) && Number.isFinite(p) && o > p && p >= 0 ? Math.round((1 - p / o) * 100) : 0;
 }
+let khmerPosDemoCardSettings = null;
+let khmerPosDemoCardSettingsPromise = null;
+function loadKhmerPosDemoCardSettings() {
+  if (khmerPosDemoCardSettingsPromise) return khmerPosDemoCardSettingsPromise;
+  khmerPosDemoCardSettingsPromise = api('/api/site/pos-demo-card').then(result => {
+    khmerPosDemoCardSettings = result.data || {};
+    const demo = state.products.find(item => item.demoProduct && item.demoStyle === 'khmerpos');
+    if (demo) {
+      Object.assign(demo, khmerPosDemoCardSettings);
+      demo.product_images = demo.image_url ? [{ id: '__khmerpos_demo_cover__', image_url: demo.image_url, sort_order: 0 }] : [];
+      if (state.activeCategory === 'systems') renderProducts();
+    }
+    return khmerPosDemoCardSettings;
+  }).catch(() => {
+    khmerPosDemoCardSettingsPromise = null;
+    return null;
+  });
+  return khmerPosDemoCardSettingsPromise;
+}
 function productCard(p, index) {
   if (p.demoProduct) {
     const industryLabels = { cafe: 'POS ហាងកាហ្វេ', mart: 'POS ម៉ាត', club: 'POS ក្លឹប', khmerpos: 'KhmerPOS' };
     const isKhmerPosDemo = p.demoStyle === 'khmerpos';
-    const title = isKhmerPosDemo ? 'KhmerPOS Demo v1.0' : marketplaceUiText(industryLabels[p.demoIndustry] || 'ប្រព័ន្ធ POS');
+    if (isKhmerPosDemo && !khmerPosDemoCardSettingsPromise) loadKhmerPosDemoCardSettings();
+    const title = isKhmerPosDemo ? (p.title || 'KhmerPOS Demo v1.0') : marketplaceUiText(industryLabels[p.demoIndustry] || 'ប្រព័ន្ធ POS');
+    const description = isKhmerPosDemo ? (p.description || 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។') : marketplaceUiText('សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។');
     const styleLabel = marketplaceUiText(p.demoStyle === 'khmerpos' ? 'v1.0' : (p.demoStyle === 'b' ? 'POS B' : 'POS A'));
     const demoHref = p.demoStyle === 'khmerpos'
       ? '/pos/demo/khmerpos/'
       : '/pos/demo/?industry=' + encodeURIComponent(p.demoIndustry || 'cafe') + '&style=' + encodeURIComponent(p.demoStyle || 'a');
+    const demoImage = isKhmerPosDemo ? (p.image_url || p.product_images?.[0]?.image_url || '') : '';
+    const canEditDemoCard = isKhmerPosDemo && isAdmin() && state.activeCategory === 'systems';
     return `
     <article class="cd pos-demo-product-card" style="animation-delay:${Math.min(index, 12) * 30}ms">
-      <div class="ph im pos-demo-product-art" aria-hidden="true">
-        <div class="pos-demo-product-mark">${ic('monitor', 38)}<span>${esc(styleLabel)}</span></div>
+      <div class="ph im pos-demo-product-art" ${demoImage ? '' : 'aria-hidden="true"'}>
+        ${demoImage ? `<img src="${esc(demoImage)}" alt="${esc(title)}" loading="lazy" decoding="async" class="cd-main">` : `<div class="pos-demo-product-mark">${ic('monitor', 38)}<span>${esc(styleLabel)}</span></div>`}
+        ${canEditDemoCard ? `<button type="button" class="system-sale-card-edit" data-demo-card-edit data-id="${esc(p.id)}" title="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}" aria-label="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}">${ic('pencil', 14)}</button>` : ''}
       </div>
       <div class="cb">
         <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 12)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>` : ''}</h3>
         <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
-        <p class="cd-description">${esc(marketplaceUiText('សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។'))}</p>
+        <p class="cd-description">${esc(description)}</p>
+        ${isKhmerPosDemo ? `<p class="cd-description">${esc(money(p.price ?? 0))}</p>` : ''}
         <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
         <div class="pos-demo-product-actions">
           <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
@@ -4174,13 +4199,13 @@ function closeSystemSaleCardEditor() {
   syncBodyScrollLock();
 }
 function openSystemSaleCardEditor(product) {
-  if (!isAdmin() || state.activeCategory !== 'systems' || !product || product.demoProduct) {
+  if (!isAdmin() || state.activeCategory !== 'systems' || !product) {
     toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error');
     return;
   }
   closeSystemSaleCardEditor();
-  const currentImage = productImage(product);
-  const descriptionParts = productDescriptionParts(product);
+  const currentImage = product.demoProduct ? (product.image_url || product.product_images?.[0]?.image_url || '') : productImage(product);
+  const descriptionParts = product.demoProduct ? { short: product.description || '', full: '' } : productDescriptionParts(product);
   const overlay = document.createElement('div');
   overlay.className = 'system-sale-editor-backdrop';
   overlay.innerHTML = `
@@ -4254,7 +4279,7 @@ function openSystemSaleCardEditor(product) {
         const formData = new FormData();
         formData.append('image', selectedImage);
         const imageResult = await apiUploadWithProgress(
-          '/api/admin/system-sale/products/' + encodeURIComponent(product.id) + '/cover-image',
+          (product.demoProduct ? '/api/admin/pos-demo-card/cover-image' : '/api/admin/system-sale/products/' + encodeURIComponent(product.id) + '/cover-image'),
           formData,
           percent => {
             const status = overlay.querySelector('#systemSaleCardImageStatus');
@@ -4268,7 +4293,7 @@ function openSystemSaleCardEditor(product) {
           const imageIndex = existing.findIndex(image => String(image.id) === String(nextImage.id));
           if (imageIndex >= 0) existing[imageIndex] = nextImage;
           else existing.push(nextImage);
-          product.product_images = existing;
+          product.product_images = existing;\n          if (product.demoProduct) product.image_url = nextImage.image_url;
           const preview = overlay.querySelector('#systemSaleCardImagePreview');
           if (nextImage.image_url && preview) {
             if (preview.tagName === 'IMG') preview.src = nextImage.image_url;
@@ -4290,7 +4315,7 @@ function openSystemSaleCardEditor(product) {
       if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
       closeSystemSaleCardEditor();
       renderProducts();
-      uxFlash(document.querySelector('[data-system-sale-card="' + product.id + '"]'));
+      uxFlash(document.querySelector('[data-system-sale-card="' + product.id + '"], .pos-demo-product-card'));
       toast(marketplaceUiText('បានរក្សាទុកព័ត៌មានកាត។'));
     } catch (error) {
       uxDone(saveButton, false);
@@ -4311,7 +4336,7 @@ function openSystemSaleCardEditor(product) {
   overlay.querySelector('input[name="title"]')?.focus();
 }
 document.addEventListener('click', event => {
-  const editButton = event.target.closest?.('[data-system-sale-edit]');
+  const editButton = event.target.closest?.('[data-system-sale-edit], [data-demo-card-edit]');
   if (!editButton) return;
   event.preventDefault();
   event.stopPropagation();
