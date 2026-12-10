@@ -212,7 +212,7 @@ export function renderProducts(container) {
             <div id="p-image-preview" class="product-image-preview">${prod?.imageDataUrl || prod?.imageUrl ? `<img src="${prod.imageDataUrl || prod.imageUrl}" alt="">` : '<span>រូបទំនិញ</span>'}</div>
             <div class="product-image-actions">
               <label class="btn btn-outline btn-sm" for="p-image-file">Choose Image</label>
-              <button type="button" class="btn btn-ghost-danger btn-sm" id="p-image-remove" ${prod?.imageDataUrl ? '' : 'disabled'}>Remove</button>
+              <button type="button" class="btn btn-ghost-danger btn-sm" id="p-image-remove" ${prod?.imageDataUrl || prod?.imageUrl ? '' : 'disabled'}>Remove</button>
               <input id="p-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
               <small>JPG, PNG, WEBP · Max 3MB · Demo preview only</small>
             </div>
