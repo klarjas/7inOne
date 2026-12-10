@@ -15772,9 +15772,8 @@ html[data-theme] body .site-logo-mark > img {
 
 
 /* Compact PWA installation action in the global header. */
-.pwa-install-btn{display:inline-flex;min-height:36px;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid var(--theme-accent);border-radius:999px;background:transparent;color:var(--theme-accent);font-size:12px;font-weight:600;white-space:nowrap;transition:color .18s ease,border-color .18s ease}
+.pwa-install-btn{display:none;min-height:36px;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid var(--theme-accent);border-radius:999px;background:transparent;color:var(--theme-accent);font-size:12px;font-weight:600;white-space:nowrap;transition:color .18s ease,border-color .18s ease}
 .pwa-install-btn:hover{color:var(--theme-accent-strong)}
 .pwa-install-btn:active{background:var(--theme-accent-soft)}
-.pwa-install-btn[hidden]{display:none}
-@media(max-width:700px){.pwa-install-btn{width:36px;min-width:36px;padding:0}.pwa-install-btn span{display:none}}
+@media(max-width:700px){.pwa-install-btn:not([hidden]){display:inline-flex;width:36px;min-width:36px;padding:0}.pwa-install-btn span{display:none}}
 @media(prefers-reduced-motion:reduce){.pwa-install-btn{transition:none}}
