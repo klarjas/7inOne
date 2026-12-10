@@ -380,9 +380,12 @@ button {
 
 .prod-card-top {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
 }
+
+.prod-badge { align-self: flex-start; }
 
 .prod-icon-box {
   width: 100%;
