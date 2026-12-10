@@ -47,7 +47,7 @@ export function renderPosTerminal(container) {
               return `
                 <button class="product-card" data-prod-id="${p.id}">
                   <div class="prod-card-top">
-                    <div class="prod-icon-box">${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="">` : getIconSvg(p.icon)}</div>
+                    <div class="prod-icon-box">${p.imageDataUrl || p.imageUrl ? `<img src="${p.imageDataUrl || p.imageUrl}" alt="${p.nameKh}">` : getIconSvg(p.icon)}</div>
                     ${p.badge ? `<span class="prod-badge">${p.badge}</span>` : ''}
                   </div>
                   <div>
@@ -225,6 +225,20 @@ export function openPaymentDrawer() {
     openDrawer({
       title: 'ទូទាត់ & ព្រីនវិក្កយបត្រ',
       bodyHtml: `
+        <div class="payment-items">
+          ${store.state.cart.map(item => `
+            <div class="payment-item">
+              ${item.imageDataUrl || item.imageUrl
+                ? `<img class="payment-item-image" src="${item.imageDataUrl || item.imageUrl}" alt="${item.name}">`
+                : `<div class="payment-item-image" style="display:grid;place-items:center;">${getIconSvg('coffee')}</div>`}
+              <div>
+                <div class="payment-item-name">${item.name}</div>
+                <div class="payment-item-meta">${item.qty} × ${item.price.toFixed(2)}</div>
+              </div>
+              <div class="payment-item-total">${(item.qty * item.price).toFixed(2)}</div>
+            </div>
+          `).join('')}
+        </div>
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div style="font-size:12px;color:var(--color-text-muted);">សរុបត្រូវបង់</div>
