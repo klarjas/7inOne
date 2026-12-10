@@ -110,6 +110,8 @@ class PosStore {
         productId,
         name: prod.nameKh,
         nameEn: prod.nameEn,
+        imageUrl: prod.imageUrl || '',
+        imageDataUrl: prod.imageDataUrl || '',
         price: prod.price,
         qty: 1
       });
