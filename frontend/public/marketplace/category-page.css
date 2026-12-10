@@ -226,3 +226,22 @@ html #view-category > #categoryViewMount > .home-layout-shell.amazon-store-body{
 @media (max-width:1023px){
   html #view-category:not(.category-filters-open) #categoryViewMount .home-main-content{grid-row:1}
 }
+
+
+/* System Sale category: four desktop columns and 4:3 product artwork only. */
+html #view-category #categoryViewMount #productGrid.is-system-sale-category:not(.is-list) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-category-card > .ph.im {
+  aspect-ratio: 4 / 3;
+}
+@media (max-width: 1023px) {
+  html #view-category #categoryViewMount #productGrid.is-system-sale-category:not(.is-list) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  html #view-category #categoryViewMount #productGrid.is-system-sale-category:not(.is-list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
