@@ -78,6 +78,83 @@
     @media(max-width:900px){.refresh-skeleton-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.refresh-skeleton-content{width:calc(100% - 24px)}}
     @media(max-width:639px){.refresh-skeleton-header{height:58px;padding:0 12px;gap:8px}.refresh-skeleton-brand{width:76px;flex-basis:76px}.refresh-skeleton-action{width:38px;flex-basis:38px}.refresh-skeleton-content{margin:14px auto}.refresh-skeleton-hero{height:148px}.refresh-skeleton-category-row{gap:8px;margin:15px 0;overflow:hidden}.refresh-skeleton-category-row i{min-width:70px;height:32px}.refresh-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.refresh-skeleton-card{padding:7px;gap:7px}}
     @media(prefers-reduced-motion:reduce){#refreshSkeleton .skeleton::after{animation:none}}
+
+    #refreshSkeleton .refresh-page-skeleton{display:none}
+    html.document-refresh[data-refresh-view="home"] #refreshSkeleton [data-refresh-page="home"],
+    html.document-refresh[data-refresh-view="category"] #refreshSkeleton [data-refresh-page="category"],
+    html.document-refresh[data-refresh-view="product"] #refreshSkeleton [data-refresh-page="product"],
+    html.document-refresh[data-refresh-view="store"] #refreshSkeleton [data-refresh-page="store"],
+    html.document-refresh[data-refresh-view="profile"] #refreshSkeleton [data-refresh-page="profile"],
+    html.document-refresh[data-refresh-view="seller"] #refreshSkeleton [data-refresh-page="seller"],
+    html.document-refresh[data-refresh-view="admin"] #refreshSkeleton [data-refresh-page="admin"],
+    html.document-refresh[data-refresh-view="stock"] #refreshSkeleton [data-refresh-page="stock"]{display:block}
+    #refreshSkeleton .refresh-crumb{display:flex;gap:12px;margin:0 0 22px}
+    #refreshSkeleton .refresh-crumb i{height:12px;width:82px}
+    #refreshSkeleton .refresh-crumb i:last-child{width:125px}
+    #refreshSkeleton .refresh-category-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}
+    #refreshSkeleton .refresh-category-sidebar{display:grid;align-content:start;gap:16px;padding:18px;background:var(--theme-surface);border-radius:12px}
+    #refreshSkeleton .refresh-category-sidebar i{height:13px;width:82%}
+    #refreshSkeleton .refresh-category-sidebar i:first-child{height:18px;width:58%;margin-bottom:8px}
+    #refreshSkeleton .refresh-category-title{display:flex;justify-content:space-between;align-items:center;margin:2px 0 18px}
+    #refreshSkeleton .refresh-category-title i:first-child{height:20px;width:180px}
+    #refreshSkeleton .refresh-category-title i:last-child{height:34px;width:120px}
+    #refreshSkeleton .refresh-category-chips{display:flex;gap:10px;margin-bottom:18px}
+    #refreshSkeleton .refresh-category-chips i{height:34px;width:100px;border-radius:18px}
+    #refreshSkeleton .refresh-product-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:34px}
+    #refreshSkeleton .refresh-product-main{aspect-ratio:1.15;border-radius:14px}
+    #refreshSkeleton .refresh-product-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+    #refreshSkeleton .refresh-product-thumbs i{aspect-ratio:1;border-radius:8px}
+    #refreshSkeleton .refresh-product-info{display:grid;align-content:start;gap:16px;padding:8px 0}
+    #refreshSkeleton .refresh-product-info>i{height:14px;width:90%}
+    #refreshSkeleton .refresh-product-info>i:nth-child(2){width:56%}
+    #refreshSkeleton .refresh-product-info>i:nth-child(3){width:36%}
+    #refreshSkeleton .refresh-product-price{height:38px;width:45%;margin:8px 0}
+    #refreshSkeleton .refresh-product-actions{display:flex;gap:12px;margin-top:8px}
+    #refreshSkeleton .refresh-product-actions i{height:44px;flex:1;border-radius:10px}
+    #refreshSkeleton .refresh-product-lower{margin-top:36px;display:grid;gap:16px}
+    #refreshSkeleton .refresh-product-lower>i{height:16px;width:160px}
+    #refreshSkeleton .refresh-store-banner{height:190px;border-radius:14px}
+    #refreshSkeleton .refresh-store-head{display:flex;align-items:center;gap:16px;margin:18px 0 24px}
+    #refreshSkeleton .refresh-store-avatar{width:76px;height:76px;border-radius:50%;flex:none}
+    #refreshSkeleton .refresh-store-head>div{display:grid;gap:10px;flex:1}
+    #refreshSkeleton .refresh-store-head>div i:first-child{height:17px;width:180px}
+    #refreshSkeleton .refresh-store-head>div i:last-child{height:11px;width:120px}
+    #refreshSkeleton .refresh-store-follow{width:110px;height:38px;border-radius:10px}
+    #refreshSkeleton .refresh-store-tabs{display:flex;gap:24px;margin:18px 0}
+    #refreshSkeleton .refresh-store-tabs i{height:14px;width:78px}
+    #refreshSkeleton .refresh-account-layout,#refreshSkeleton .refresh-dashboard-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}
+    #refreshSkeleton .refresh-account-nav,#refreshSkeleton .refresh-dashboard-nav{display:grid;align-content:start;gap:18px;padding:18px;background:var(--theme-surface);border-radius:12px}
+    #refreshSkeleton .refresh-account-nav i,#refreshSkeleton .refresh-dashboard-nav>i:not(.refresh-dashboard-brand){height:14px;width:88%}
+    #refreshSkeleton .refresh-dashboard-brand{height:46px;width:70%;margin-bottom:12px}
+    #refreshSkeleton .refresh-account-main,#refreshSkeleton .refresh-dashboard-main{display:grid;align-content:start;gap:18px}
+    #refreshSkeleton .refresh-account-heading,#refreshSkeleton .refresh-dashboard-heading{height:22px;width:220px}
+    #refreshSkeleton .refresh-account-stats,#refreshSkeleton .refresh-dashboard-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    #refreshSkeleton .refresh-dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    #refreshSkeleton .refresh-account-stats i,#refreshSkeleton .refresh-dashboard-stats i{height:94px;border-radius:12px;background:var(--theme-surface)}
+    #refreshSkeleton .refresh-account-panel,#refreshSkeleton .refresh-dashboard-panel{height:180px;border-radius:12px;background:var(--theme-surface)}
+    #refreshSkeleton .refresh-dashboard-panel{height:210px}
+    #refreshSkeleton .refresh-dashboard-table{height:320px;border-radius:12px;background:var(--theme-surface)}
+    @media(max-width:760px){
+      #refreshSkeleton .refresh-category-layout{grid-template-columns:1fr}
+      #refreshSkeleton .refresh-category-sidebar{display:none}
+      #refreshSkeleton .refresh-product-layout{grid-template-columns:1fr;gap:18px}
+      #refreshSkeleton .refresh-product-main{aspect-ratio:1.35}
+      #refreshSkeleton .refresh-store-banner{height:125px}
+      #refreshSkeleton .refresh-store-avatar{width:58px;height:58px}
+      #refreshSkeleton .refresh-account-layout,#refreshSkeleton .refresh-dashboard-layout{grid-template-columns:1fr;gap:16px}
+      #refreshSkeleton .refresh-account-nav,#refreshSkeleton .refresh-dashboard-nav{display:none}
+      #refreshSkeleton .refresh-account-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #refreshSkeleton .refresh-dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #refreshSkeleton .refresh-account-panel{height:130px}
+    }
+    @media(max-width:639px){
+      #refreshSkeleton .refresh-skeleton-content{margin:14px auto}
+      #refreshSkeleton .refresh-category-chips{overflow:hidden}
+      #refreshSkeleton .refresh-category-chips i{flex:0 0 78px}
+      #refreshSkeleton .refresh-store-head{gap:10px}
+      #refreshSkeleton .refresh-store-follow{width:78px}
+      #refreshSkeleton .refresh-product-info{gap:12px}
+    }
     #appSplashScreen .splash-content{display:flex;width:min(88vw,420px);max-width:88vw;flex-direction:column;align-items:center;text-align:center;gap:14px}
     #appSplashScreen .splash-brand-mark{width:92px;height:92px;flex:0 0 92px;display:grid;place-items:center;overflow:hidden;border-radius:0;background:transparent;font-size:42px;color:var(--theme-accent,#2563EB);font-weight:800}
     #appSplashScreen .splash-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
@@ -134,6 +211,9 @@
       document.documentElement.dataset.initialListingId = listingId;
       document.documentElement.dataset.initialStoreId = storeId;
       document.documentElement.dataset.initialCategory = categoryId;
+      document.documentElement.dataset.refreshView = initial;
+      document.documentElement.dataset.refreshKind = listingType || (categoryId === 'jobs' ? 'job' : '');
+      document.documentElement.dataset.refreshCategory = categoryId;
       document.documentElement.classList.add('route-restoring');
       // Fail open if the application bundle is delayed or fails to initialize.
       window.__7inoneRouteRestoreSafetyTimer = window.setTimeout(function () {
@@ -148,10 +228,40 @@
   <div id="refreshSkeleton" aria-hidden="true">
     <div class="refresh-skeleton-header"><span class="refresh-skeleton-logo skeleton"></span><span class="refresh-skeleton-brand"><i class="skeleton"></i><i class="skeleton"></i></span><span class="refresh-skeleton-search skeleton"></span><span class="refresh-skeleton-action skeleton"></span></div>
     <div class="refresh-skeleton-content">
-      <div class="refresh-skeleton-hero skeleton"></div>
-      <div class="refresh-skeleton-category-row"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div>
-      <div class="refresh-skeleton-section"><i class="skeleton"></i><i class="skeleton"></i></div>
-      <div class="refresh-skeleton-grid"><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div></div>
+      <section class="refresh-page-skeleton" data-refresh-page="home">
+        <div class="refresh-skeleton-hero skeleton"></div>
+        <div class="refresh-skeleton-category-row"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div>
+        <div class="refresh-skeleton-section"><i class="skeleton"></i><i class="skeleton"></i></div>
+        <div class="refresh-skeleton-grid"><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div></div>
+      </section>
+      <section class="refresh-page-skeleton" data-refresh-page="category">
+        <div class="refresh-crumb"><i class="skeleton"></i><i class="skeleton"></i></div>
+        <div class="refresh-category-layout">
+          <aside class="refresh-category-sidebar"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></aside>
+          <div class="refresh-category-results"><div class="refresh-category-title"><i class="skeleton"></i><i class="skeleton"></i></div><div class="refresh-category-chips"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div><div class="refresh-skeleton-grid"><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div></div></div>
+        </div>
+      </section>
+      <section class="refresh-page-skeleton" data-refresh-page="product">
+        <div class="refresh-crumb"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div>
+        <div class="refresh-product-layout"><div class="refresh-product-gallery"><div class="refresh-product-main skeleton"></div><div class="refresh-product-thumbs"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div></div><div class="refresh-product-info"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><div class="refresh-product-price skeleton"></div><i class="skeleton"></i><i class="skeleton"></i><div class="refresh-product-actions"><i class="skeleton"></i><i class="skeleton"></i></div></div></div>
+        <div class="refresh-product-lower"><i class="skeleton"></i><i class="skeleton"></i><div class="refresh-skeleton-grid"><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><b class="skeleton"></b></div></div></div>
+      </section>
+      <section class="refresh-page-skeleton" data-refresh-page="store">
+        <div class="refresh-store-banner skeleton"></div><div class="refresh-store-head"><span class="refresh-store-avatar skeleton"></span><div><i class="skeleton"></i><i class="skeleton"></i></div><span class="refresh-store-follow skeleton"></span></div>
+        <div class="refresh-store-tabs"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div><div class="refresh-skeleton-grid"><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div><div class="refresh-skeleton-card"><span class="skeleton"></span><i class="skeleton"></i><i class="skeleton"></i><b class="skeleton"></b></div></div>
+      </section>
+      <section class="refresh-page-skeleton" data-refresh-page="profile">
+        <div class="refresh-account-layout"><aside class="refresh-account-nav"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></aside><div class="refresh-account-main"><i class="refresh-account-heading skeleton"></i><div class="refresh-account-stats"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div><div class="refresh-account-panel skeleton"></div><div class="refresh-account-panel skeleton"></div></div></div>
+      </section>
+      <section class="refresh-page-skeleton" data-refresh-page="seller">
+        <div class="refresh-dashboard-layout"><aside class="refresh-dashboard-nav"><i class="refresh-dashboard-brand skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></aside><div class="refresh-dashboard-main"><i class="refresh-dashboard-heading skeleton"></i><div class="refresh-dashboard-stats"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div><div class="refresh-dashboard-panel skeleton"></div><div class="refresh-dashboard-panel skeleton"></div></div></div>
+      </section>
+      <section class="refresh-page-skeleton" data-refresh-page="admin">
+        <div class="refresh-dashboard-layout"><aside class="refresh-dashboard-nav"><i class="refresh-dashboard-brand skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></aside><div class="refresh-dashboard-main"><i class="refresh-dashboard-heading skeleton"></i><div class="refresh-dashboard-stats"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div><div class="refresh-dashboard-panel skeleton"></div><div class="refresh-dashboard-table skeleton"></div></div></div>
+      </section>
+      <section class="refresh-page-skeleton" data-refresh-page="stock">
+        <div class="refresh-dashboard-layout"><aside class="refresh-dashboard-nav"><i class="refresh-dashboard-brand skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></aside><div class="refresh-dashboard-main"><i class="refresh-dashboard-heading skeleton"></i><div class="refresh-dashboard-stats"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div><div class="refresh-dashboard-table skeleton"></div></div></div>
+      </section>
     </div>
   </div>
   <div id="appSplashScreen" role="status" aria-live="polite">
