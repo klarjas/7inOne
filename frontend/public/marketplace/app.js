@@ -1771,6 +1771,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ជ្រើសរើសរូបភាព": { 'zh-CN': "选择图片", en: "Choose image" },
   "រូបភាពបច្ចុប្បន្ន": { 'zh-CN': "当前图片", en: "Current image" },
   "បានរក្សាទុកព័ត៌មានកាត។": { 'zh-CN': "卡片信息已保存。", en: "Card details saved." },
+  "រូបភាពបានរក្សាទុក។": { 'zh-CN': "图片已保存。", en: "Image saved." },
+  "រូបភាពបានរក្សាទុក ប៉ុន្តែព័ត៌មានផ្សេងទៀតមិនទាន់រក្សាទុកទេ។": { 'zh-CN': "图片已保存，但其他信息尚未保存。", en: "The image was saved, but the other details were not saved yet." },
   "មិនអាចរក្សាទុកព័ត៌មានកាតបានទេ។": { 'zh-CN': "无法保存卡片信息。", en: "Could not save card details." },
   "សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WEBP។": { 'zh-CN': "请选择 JPG、PNG 或 WEBP 图片。", en: "Choose a JPG, PNG or WEBP image." },
   "កែប្រែព័ត៌មានកាត": { 'zh-CN': "编辑卡片", en: "Edit card" },
@@ -3103,9 +3105,10 @@ async function loadIdentity(sessionSnapshot = state.session, revision = state.au
       state.session?.user?.id !== sessionSnapshot.user?.id) return null;
 
   state.me = res.data;
-  // Cards may already be on screen when an Admin signs in; refresh the System Sale grid
-  // so its Admin-only edit controls appear as soon as the verified profile is available.
-  if (document.querySelector('.view.active')?.id === 'view-category' && $('productGrid')) {
+  // Cards may already be rendered before the Admin profile finishes loading.
+  // Use route state rather than the active DOM view: category navigation moves
+  // the shared product grid between views, so the active-view check can miss this race.
+  if (state.activeCategory === 'systems' && $('productGrid')) {
     renderProducts();
   }
   return res.data;
@@ -4116,9 +4119,12 @@ function productCard(p, index) {
   const cardSpecs = productCardSpecs(p);
   const description = productCardShortCaption(p) || cardSpecs.map(([label, value]) => `${label}: ${value}`).join('\n');
   const cardPrice = p.display_price ?? p.price;
+  // The category route is authoritative: its listing query already filters to
+  // Systems for Sale. Do not depend on an optional product category field or
+  // which view currently owns the shared product grid.
   const canEditSystemSaleCard = isAdmin() &&
-    document.querySelector('.view.active')?.id === 'view-category' &&
-    String(p.category || '').trim().toLowerCase() === 'systems';
+    state.activeCategory === 'systems' &&
+    !p.demoProduct;
 
   const location = normalizeKhLocation(p.location, normalizeKhLocation(p.vendors?.store_location));
   const specLine = cardSpecs.slice(0, 3).map(([, value]) => String(value).trim()).filter(Boolean).join(' · ');
@@ -4168,8 +4174,7 @@ function closeSystemSaleCardEditor() {
   syncBodyScrollLock();
 }
 function openSystemSaleCardEditor(product) {
-  if (!isAdmin() || document.querySelector('.view.active')?.id !== 'view-category' ||
-      !product || product.demoProduct || String(product.category || '').trim().toLowerCase() !== 'systems') {
+  if (!isAdmin() || state.activeCategory !== 'systems' || !product || product.demoProduct) {
     toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error');
     return;
   }
@@ -4240,12 +4245,11 @@ function openSystemSaleCardEditor(product) {
     if (!Number.isFinite(price) || price < 0) { toast(marketplaceUiText('តម្លៃមិនត្រឹមត្រូវទេ។'), 'error'); return; }
     saveButton.disabled = true;
     const patch = { title, description: composeProductDescription(summary, descriptionParts.full), price };
+    let imageSaved = false;
     try {
-      const updated = await api('/api/admin/system-sale/products/' + encodeURIComponent(product.id), {
-        method: 'PATCH', body: JSON.stringify(patch)
-      });
-      Object.assign(product, updated.data || patch);
       const selectedImage = imageInput.files?.[0];
+      // Upload first so a failed image upload cannot leave title/price changes saved
+      // while the editor reports that the whole operation failed.
       if (selectedImage) {
         const formData = new FormData();
         formData.append('image', selectedImage);
@@ -4257,6 +4261,7 @@ function openSystemSaleCardEditor(product) {
             if (status) status.textContent = marketplaceUiText('កំពុងបង្ហោះរូបភាព...') + ' ' + percent + '%';
           }
         );
+        imageSaved = true;
         const nextImage = imageResult.data;
         if (nextImage) {
           const existing = Array.isArray(product.product_images) ? product.product_images : [];
@@ -4264,8 +4269,23 @@ function openSystemSaleCardEditor(product) {
           if (imageIndex >= 0) existing[imageIndex] = nextImage;
           else existing.push(nextImage);
           product.product_images = existing;
+          const preview = overlay.querySelector('#systemSaleCardImagePreview');
+          if (nextImage.image_url && preview) {
+            if (preview.tagName === 'IMG') preview.src = nextImage.image_url;
+            else preview.outerHTML = '<img id="systemSaleCardImagePreview" src="' + esc(nextImage.image_url) + '" alt="' + esc(marketplaceUiText('រូបភាពបច្ចុប្បន្ន')) + '">';
+          }
+          if (systemSaleEditorPreviewUrl) URL.revokeObjectURL(systemSaleEditorPreviewUrl);
+          systemSaleEditorPreviewUrl = '';
+          imageInput.value = '';
+          const status = overlay.querySelector('#systemSaleCardImageStatus');
+          if (status) status.textContent = marketplaceUiText('រូបភាពបានរក្សាទុក។');
         }
       }
+
+      const updated = await api('/api/admin/system-sale/products/' + encodeURIComponent(product.id), {
+        method: 'PATCH', body: JSON.stringify(patch)
+      });
+      Object.assign(product, updated.data || patch);
       const productIndex = state.products.findIndex(item => String(item.id) === String(product.id));
       if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
       closeSystemSaleCardEditor();
@@ -4273,10 +4293,15 @@ function openSystemSaleCardEditor(product) {
       uxFlash(document.querySelector('[data-system-sale-card="' + product.id + '"]'));
       toast(marketplaceUiText('បានរក្សាទុកព័ត៌មានកាត។'));
     } catch (error) {
-      const productIndex = state.products.findIndex(item => String(item.id) === String(product.id));
-      if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
-      renderProducts();
-      toast(error.message || marketplaceUiText('មិនអាចរក្សាទុកព័ត៌មានកាតបានទេ។'), 'error');
+      uxDone(saveButton, false);
+      if (imageSaved) {
+        const productIndex = state.products.findIndex(item => String(item.id) === String(product.id));
+        if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
+        renderProducts();
+        toast(marketplaceUiText('រូបភាពបានរក្សាទុក ប៉ុន្តែព័ត៌មានផ្សេងទៀតមិនទាន់រក្សាទុកទេ។'), 'error');
+      } else {
+        toast(error.message || marketplaceUiText('មិនអាចរក្សាទុកព័ត៌មានកាតបានទេ។'), 'error');
+      }
       saveButton.disabled = false;
     }
   });
