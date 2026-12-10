@@ -1095,7 +1095,7 @@ const DEFAULT_SITE_BRANDING = {
   heroSubtitle: 'ស្វែងរកទំនិញដែលអ្នកស្រឡាញ់ ឬដាក់លក់របស់ដែលអ្នកមិនប្រើ។ ភ្ជាប់អ្នកទិញ និងអ្នកលក់នៅទូទាំងប្រទេសកម្ពុជា។'
 };
 async function getSiteBranding({ includeStorage = false } = {}){
-  const defaults = { ...DEFAULT_SITE_BRANDING, siteLogoUrl: '', faviconUrl: '', heroImages: [], sidePosters: {} };
+  const defaults = { ...DEFAULT_SITE_BRANDING, pwaShortName: DEFAULT_SITE_BRANDING.siteTitle, splashTitle: DEFAULT_SITE_BRANDING.siteTitle, splashSubtitle: DEFAULT_SITE_BRANDING.siteSubtitle, splashBackgroundColor: '#171A21', splashTextColor: '#FFFFFF', pwaThemeColor: '#1B2838', splashScreenUrl: '', siteLogoUrl: '', faviconUrl: '', heroImages: [], sidePosters: {} };
   if(!supabase)return defaults;
   const {data,error}=await supabase.from('site_settings').select('value,updated_at').eq('key','site_branding').maybeSingle();
   if(error){console.error('Could not read website branding:',error.message);return defaults}
@@ -1457,14 +1457,14 @@ app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{nam
     const logoVersion=newLogo?randomUUID():clean(prior.siteLogoVersion,80)||clean(prior.faviconVersion,80)||randomUUID();
     const faviconVersion=newFavicon?randomUUID():clean(prior.faviconVersion,80)||clean(prior.siteLogoVersion,80)||randomUUID();
     const splashVersion=newSplash?randomUUID():clean(prior.splashScreenVersion,80)||randomUUID();
-    const splashFileId=clearSplashImage?null:(newSplash?.fileId||priorSplashId||null);
+    const splashFileId=newSplash?.fileId||(clearSplashImage?null:(priorSplashId||null));
     const logoFileId=newLogo?.fileId||priorLogoId||null,faviconFileId=newFavicon?.fileId||priorFaviconId||null;
     const value={...prior,
       siteLogoUrl:logoFileId?'/api/site/logo?v='+encodeURIComponent(logoVersion):clean(prior.siteLogoUrl,2000),
       siteLogoFileId:logoFileId,siteLogoMessageId:newLogo?.messageId||clean(prior.siteLogoMessageId,40)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconMessageId,40):'')||null,siteLogoMimeType:newLogo?.mimeType||clean(prior.siteLogoMimeType,80)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconMimeType,80):'')||null,siteLogoVersion:logoVersion,
       faviconUrl:faviconFileId?'/api/site/favicon?v='+encodeURIComponent(faviconVersion):clean(prior.faviconUrl,2000),
       faviconFileId:faviconFileId,faviconMessageId:newFavicon?.messageId||clean(prior.faviconMessageId,40)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoMessageId,40):'')||null,faviconMimeType:newFavicon?.mimeType||clean(prior.faviconMimeType,80)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoMimeType,80):'')||null,faviconVersion:faviconVersion,
-      splashScreenFileId:splashFileId,splashScreenMessageId:clearSplashImage?null:(newSplash?.messageId||clean(prior.splashScreenMessageId,40)||null),splashScreenMimeType:clearSplashImage?null:(newSplash?.mimeType||clean(prior.splashScreenMimeType,80)||null),splashScreenVersion:splashVersion,
+      splashScreenFileId:splashFileId,splashScreenMessageId:newSplash?.messageId||(clearSplashImage?null:(clean(prior.splashScreenMessageId,40)||null)),splashScreenMimeType:newSplash?.mimeType||(clearSplashImage?null:(clean(prior.splashScreenMimeType,80)||null)),splashScreenVersion:splashVersion,
       siteTitle:clean(req.body.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(req.body.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,pwaShortName:clean(req.body.pwaShortName,24)||clean(req.body.siteTitle,24)||DEFAULT_SITE_BRANDING.siteTitle,splashTitle:clean(req.body.splashTitle,80)||clean(req.body.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,splashSubtitle:clean(req.body.splashSubtitle,160)||clean(req.body.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,splashBackgroundColor:/^#[0-9a-f]{6}$/i.test(req.body.splashBackgroundColor||'')?req.body.splashBackgroundColor:'#171A21',splashTextColor:/^#[0-9a-f]{6}$/i.test(req.body.splashTextColor||'')?req.body.splashTextColor:'#FFFFFF',pwaThemeColor:/^#[0-9a-f]{6}$/i.test(req.body.pwaThemeColor||'')?req.body.pwaThemeColor:'#1B2838',heroBadge:clean(req.body.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(req.body.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(req.body.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,
       heroImages:newHero.length?newHero:(clearHeroImages?[]:(Array.isArray(prior.heroImages)?prior.heroImages.slice(0,3):[])),sidePosters:newSidePosters};
     const {error:saveError}=await supabase.from('site_settings').upsert({key:'site_branding',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(saveError)throw saveError;
