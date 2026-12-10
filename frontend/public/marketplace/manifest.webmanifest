@@ -1,0 +1,26 @@
+{
+  "id": "/marketplace/",
+  "name": "Phsar",
+  "short_name": "Phsar",
+  "description": "Phsar marketplace",
+  "start_url": "/marketplace/index.html",
+  "scope": "/marketplace/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171A21",
+  "theme_color": "#1B2838",
+  "icons": [
+    {
+      "src": "./icons/phsar-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/phsar-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
