@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import SiteFaviconSync from '../favicon-sync';
+import SiteFaviconSync from './favicon-sync';
 
 export const metadata = {
   title: 'Coffee POS-001 | Phsar',
