@@ -15746,3 +15746,14 @@ html body #view-category .cd .system-sale-card-edit {
   background: rgba(15,23,42,.82);
   color: #fff;
 }
+
+
+/* Keep the KhmerPOS demo price visible outside the generic hidden description styles. */
+html[data-theme] .pos-demo-product-card .pos-demo-product-price {
+  display: block;
+  margin: 8px 0 4px;
+  color: var(--theme-accent);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
