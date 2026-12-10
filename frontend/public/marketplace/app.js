@@ -3540,7 +3540,7 @@ async function renderAppSplashScreen() {
   const hasCustomBackground = /^#[0-9a-f]{6}$/i.test(b.splashBackgroundColor || '') && b.splashBackgroundColor.toLowerCase() !== '#171a21';
   const hasCustomText = /^#[0-9a-f]{6}$/i.test(b.splashTextColor || '') && b.splashTextColor.toLowerCase() !== '#ffffff';
   const background = hasCustomBackground ? b.splashBackgroundColor : themePage;
-  const color = hasCustomText ? b.splashTextColor : themeText;
+  const color = hasCustomText ? b.splashTextColor : (hasCustomBackground ? '#FFFFFF' : themeText);
   screen.style.backgroundColor = background;
   screen.style.color = color;
   screen.style.backgroundImage = splashUrl ? `linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("${splashUrl.replace(/["\\]/g, '')}")` : 'none';
