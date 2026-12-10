@@ -1114,7 +1114,7 @@ async function getSiteBranding({ includeStorage = false } = {}){
   while(heroImages.length&&!heroImages[heroImages.length-1].url)heroImages.pop();
   const splashScreenFileId=clean(value.splashScreenFileId,2048),splashVersion=clean(value.splashScreenVersion,80)||data?.updated_at||'1';
   const splashScreenUrl=splashScreenFileId?'/api/site/splash?v='+encodeURIComponent(splashVersion):'';
-  return {siteLogoUrl,faviconUrl,siteTitle:clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,pwaShortName:clean(value.pwaShortName,24)||clean(value.siteTitle,24)||DEFAULT_SITE_BRANDING.siteTitle,splashTitle:clean(value.splashTitle,80)||clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,splashSubtitle:clean(value.splashSubtitle,160)||clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,splashBackgroundColor:/^#[0-9a-f]{6}$/i.test(value.splashBackgroundColor||'')?value.splashBackgroundColor:'#171A21',splashTextColor:/^#[0-9a-f]{6}$/i.test(value.splashTextColor||'')?value.splashTextColor:'#FFFFFF',pwaThemeColor:/^#[0-9a-f]{6}$/i.test(value.pwaThemeColor||'')?value.pwaThemeColor:'#1B2838',splashScreenUrl,...(includeStorage?{splashScreenFileId}:{}),heroBadge:clean(value.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(value.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(value.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,heroImages,sidePosters:Object.fromEntries(['top','middle','tall'].map(slot=>{
+  return {siteLogoUrl,faviconUrl,siteTitle:clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,pwaShortName:clean(value.pwaShortName,24)||clean(value.siteTitle,24)||DEFAULT_SITE_BRANDING.siteTitle,splashTitle:clean(value.splashTitle,80)||clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,splashSubtitle:clean(value.splashSubtitle,160)||clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,splashBackgroundColor:/^#[0-9a-f]{6}$/i.test(value.splashBackgroundColor||'')?value.splashBackgroundColor:'#171A21',splashTextColor:/^#[0-9a-f]{6}$/i.test(value.splashTextColor||'')?value.splashTextColor:'#FFFFFF',pwaThemeColor:/^#[0-9a-f]{6}$/i.test(value.pwaThemeColor||'')?value.pwaThemeColor:'#1B2838',splashScreenUrl,...(includeStorage?{faviconFileId,faviconVersion,splashScreenFileId}:{}),heroBadge:clean(value.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(value.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(value.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,heroImages,sidePosters:Object.fromEntries(['top','middle','tall'].map(slot=>{
     const item=value.sidePosters?.[slot];if(!item||typeof item!=='object')return [slot,null];
     const fileId=clean(item.fileId||item.file_id,2048);
     return [slot,{url:fileId?mediaProxyUrl(fileId):normalizeMediaUrl(clean(item.url,2000)),...(includeStorage?{fileId}: {}),link:clean(item.link,2000),enabled:item.enabled!==false,alt:clean(item.alt,120)}];
@@ -1357,12 +1357,44 @@ app.get('/api/site/favicon', async (_req,res)=>{
 app.get('/api/site/splash', async (_req,res)=>{
   try{if(!supabase)return fail(res,503,'Splash image is unavailable.');const {data,error}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(error)throw error;const value=data?.value||{};const fileId=clean(value.splashScreenFileId,2048);if(!fileId)return res.status(404).end();return await streamTelegramFile(fileId,res,clean(value.splashScreenMimeType,80)||'image/png','inline',_req.query?.v?'public, max-age=31536000, immutable':'public, max-age=300, stale-while-revalidate=3600')}catch(error){console.error('Splash image proxy failed:',error.message);return fail(res,502,'Could not load splash image.')}
 });
+async function sendPwaIcon(size, res) {
+  const branding = await getSiteBranding({ includeStorage: true });
+  const background = branding.splashBackgroundColor || '#171A21';
+  const fallbackSvg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M96 144h320v48H96zm0 88h320v48H96zm0 88h192v48H96z" fill="#66C0F4"/><circle cx="368" cy="344" r="56" fill="#BEEE11"/></svg>');
+  let source = fallbackSvg;
+  if (branding.faviconFileId) {
+    try {
+      const downloaded = await downloadTelegramFile(branding.faviconFileId);
+      source = downloaded.buffer;
+    } catch (error) {
+      console.warn('Could not load custom PWA icon; using the default icon:', error.message);
+    }
+  }
+  const icon = await sharp(source, { limitInputPixels: 40_000_000 })
+    .resize(Math.round(size * 0.78), Math.round(size * 0.78), { fit: 'contain' })
+    .png()
+    .toBuffer();
+  const png = await sharp({
+    create: { width: size, height: size, channels: 4, background }
+  }).composite([{ input: icon, gravity: 'center' }]).png().toBuffer();
+  res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  res.type('image/png').send(png);
+}
+app.get('/api/app-icon-192.png', async (_req, res) => {
+  try { return await sendPwaIcon(192, res); }
+  catch (error) { console.error('PWA 192px icon generation failed:', error.message); return fail(res, 500, 'Could not generate PWA icon.'); }
+});
+app.get('/api/app-icon-512.png', async (_req, res) => {
+  try { return await sendPwaIcon(512, res); }
+  catch (error) { console.error('PWA 512px icon generation failed:', error.message); return fail(res, 500, 'Could not generate PWA icon.'); }
+});
 app.get('/api/app-manifest.webmanifest', async (_req,res)=>{
-  const branding=await getSiteBranding();
-  const icon=branding.faviconUrl||'/marketplace/icons/phsar-512.svg';
+  const branding=await getSiteBranding({ includeStorage: true });
+  const version=encodeURIComponent(branding.faviconVersion || '1');
   const icons=[
-    {src:icon,sizes:'192x192',purpose:'any'},
-    {src:icon,sizes:'512x512',purpose:'any maskable'},
+    {src:'/api/app-icon-192.png?v='+version,sizes:'192x192',type:'image/png',purpose:'any'},
+    {src:'/api/app-icon-512.png?v='+version,sizes:'512x512',type:'image/png',purpose:'any'},
+    {src:'/api/app-icon-512.png?v='+version,sizes:'512x512',type:'image/png',purpose:'maskable'},
   ];
   res.set('Cache-Control','no-store');
   res.type('application/manifest+json').json({id:'/marketplace/',name:branding.siteTitle,short_name:branding.pwaShortName||branding.siteTitle,description:branding.siteSubtitle,start_url:'/marketplace/index.html',scope:'/marketplace/',display:'standalone',orientation:'any',background_color:branding.splashBackgroundColor,theme_color:branding.pwaThemeColor,icons});
