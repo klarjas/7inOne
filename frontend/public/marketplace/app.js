@@ -3505,7 +3505,11 @@ function applySiteBranding(data = {}) {
 
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
   const themeMeta = document.querySelector('meta[data-pwa-theme-color]');
-  if (themeMeta) themeMeta.content = b.pwaThemeColor || '#1B2838';
+  if (themeMeta) {
+    const selectedTheme = document.documentElement.dataset.theme;
+    const hasCustomPwaThemeColor = /^#[0-9a-f]{6}$/i.test(b.pwaThemeColor || '') && b.pwaThemeColor.toLowerCase() !== '#1b2838';
+    themeMeta.content = hasCustomPwaThemeColor ? b.pwaThemeColor : (selectedTheme === 'colorful' ? '#F5F7FF' : '#1B2838');
+  }
 
   syncHomeHeroImagesFromProducts();
   renderHomeSidePosters();
