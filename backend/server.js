@@ -1310,7 +1310,7 @@ app.patch('/api/admin/pos-demo-card', authenticate, requireAdmin, async (req, re
     }, { onConflict: 'key' });
     if (error) throw error;
     res.set('Cache-Control', 'no-store');
-    return res.json({ data: { ...DEFAULT_KHMERPOS_DEMO_CARD, ...value, image_url: clean(value.image_url, 2048) } });
+    return res.json({ data: await readKhmerPosDemoCard() });
   } catch (error) {
     console.error('Could not save KhmerPOS demo card settings:', error.message);
     return fail(res, 500, 'Could not save demo card settings.');
