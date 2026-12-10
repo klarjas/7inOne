@@ -3484,7 +3484,7 @@ function applySiteBranding(data = {}) {
   if ($('footerSiteSubtitle')) $('footerSiteSubtitle').textContent = subtitle;
 
   // Remember the brand so the next visit paints it at once (see index.html).
-  try { localStorage.setItem('7inone:brand', JSON.stringify({ title, subtitle, logo: b.siteLogoUrl || '', favicon: b.faviconUrl || '', splashScreenUrl: b.splashScreenUrl || '', splashTitle: b.splashTitle || '', splashSubtitle: b.splashSubtitle || '', splashBackgroundColor: b.splashBackgroundColor || '#171A21', splashTextColor: b.splashTextColor || '#FFFFFF' })); } catch {}
+  try { localStorage.setItem('7inone:brand', JSON.stringify({ title, subtitle, logo: b.siteLogoUrl || '', favicon: b.faviconUrl || '', splashScreenUrl: b.splashScreenUrl || '', splashTitle: b.splashTitle || '', splashSubtitle: b.splashSubtitle || '', splashBackgroundColor: b.splashBackgroundColor && b.splashBackgroundColor.toLowerCase() !== '#171a21' ? b.splashBackgroundColor : '', splashTextColor: b.splashTextColor && b.splashTextColor.toLowerCase() !== '#ffffff' ? b.splashTextColor : '' })); } catch {}
   const mark = $('siteLogoMark');
   const shown = mark?.querySelector('img');
   if (mark && b.siteLogoUrl && shown && shown.src === new URL(b.siteLogoUrl, location.href).href) {
@@ -3534,8 +3534,13 @@ async function renderAppSplashScreen() {
   await Promise.all([preloadImage(splashUrl), preloadImage(logoUrl)]);
   if (renderVersion !== window.__7inoneSplashRenderVersion) return;
 
-  const background = /^#[0-9a-f]{6}$/i.test(b.splashBackgroundColor || '') ? b.splashBackgroundColor : '#171A21';
-  const color = /^#[0-9a-f]{6}$/i.test(b.splashTextColor || '') ? b.splashTextColor : '#FFFFFF';
+  const themeStyles = getComputedStyle(document.documentElement);
+  const themePage = themeStyles.getPropertyValue('--theme-page').trim() || '#F5F8FF';
+  const themeText = themeStyles.getPropertyValue('--theme-text').trim() || '#2C3852';
+  const hasCustomBackground = /^#[0-9a-f]{6}$/i.test(b.splashBackgroundColor || '') && b.splashBackgroundColor.toLowerCase() !== '#171a21';
+  const hasCustomText = /^#[0-9a-f]{6}$/i.test(b.splashTextColor || '') && b.splashTextColor.toLowerCase() !== '#ffffff';
+  const background = hasCustomBackground ? b.splashBackgroundColor : themePage;
+  const color = hasCustomText ? b.splashTextColor : themeText;
   screen.style.backgroundColor = background;
   screen.style.color = color;
   screen.style.backgroundImage = splashUrl ? `linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("${splashUrl.replace(/["\\]/g, '')}")` : 'none';
