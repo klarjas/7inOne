@@ -188,7 +188,7 @@ export function renderProducts(container) {
             ${store.state.products.map(p => `
               <tr>
                 <td class="tabular">${p.sku}</td>
-                <td><strong>${p.nameKh}</strong></td>
+                <td><span class="product-table-thumb">${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="">` : '—'}</span><strong>${p.nameKh}</strong></td>
                 <td class="tabular">$${p.price.toFixed(2)}</td>
                 <td><span class="badge ${p.stock <= p.minStock ? 'badge-warning' : 'badge-success'}">${p.stock}</span></td>
                 <td>
@@ -207,6 +207,17 @@ export function renderProducts(container) {
     openDrawer({
       title: prod ? `Edit ${prod.nameKh}` : 'Add New Product',
       bodyHtml: `
+        <div class="form-group"><label class="form-label">Product Image</label>
+          <div class="product-image-editor">
+            <div id="p-image-preview" class="product-image-preview">${prod?.imageDataUrl ? `<img src="${prod.imageDataUrl}" alt="">` : '<span>រូបទំនិញ</span>'}</div>
+            <div class="product-image-actions">
+              <label class="btn btn-outline btn-sm" for="p-image-file">Choose Image</label>
+              <button type="button" class="btn btn-ghost-danger btn-sm" id="p-image-remove" ${prod?.imageDataUrl ? '' : 'disabled'}>Remove</button>
+              <input id="p-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <small>JPG, PNG, WEBP · Max 3MB · Demo preview only</small>
+            </div>
+          </div>
+        </div>
         <div class="form-group"><label class="form-label">Name *</label><input id="p-name" class="form-input" value="${prod ? prod.nameKh : ''}" /></div>
         <div class="form-group"><label class="form-label">SKU</label><input id="p-sku" class="form-input" value="${prod ? prod.sku : 'CF-' + Math.floor(100 + Math.random() * 899)}" /></div>
         <div class="form-group"><label class="form-label">Category</label>
@@ -222,6 +233,31 @@ export function renderProducts(container) {
       `,
       footerHtml: `<button class="btn btn-outline" id="p-cancel">Cancel</button><button class="btn btn-primary" id="p-save">Save Product</button>`,
       onMount: (body, footer) => {
+        let imageDataUrl = prod?.imageDataUrl || '';
+        const imageInput = body.querySelector('#p-image-file');
+        const imagePreview = body.querySelector('#p-image-preview');
+        const removeImage = body.querySelector('#p-image-remove');
+        const renderImagePreview = () => {
+          imagePreview.innerHTML = imageDataUrl ? `<img src="${imageDataUrl}" alt="">` : '<span>រូបទំនិញ</span>';
+          removeImage.disabled = !imageDataUrl;
+        };
+        imageInput.onchange = () => {
+          const file = imageInput.files?.[0];
+          if (!file) return;
+          const err = body.querySelector('#p-err');
+          err.style.display = 'none';
+          if (!/^image\\/(jpeg|png|webp)$/i.test(file.type) || file.size > 3 * 1024 * 1024) {
+            err.textContent = 'Choose a JPG, PNG or WEBP image up to 3MB.';
+            err.style.display = 'block';
+            imageInput.value = '';
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = () => { imageDataUrl = String(reader.result || ''); renderImagePreview(); };
+          reader.onerror = () => { err.textContent = 'Could not read this image.'; err.style.display = 'block'; };
+          reader.readAsDataURL(file);
+        };
+        removeImage.onclick = () => { imageDataUrl = ''; imageInput.value = ''; renderImagePreview(); };
         footer.querySelector('#p-cancel').onclick = closeDrawer;
         footer.querySelector('#p-save').onclick = () => {
           const res = store.saveProduct({
@@ -231,7 +267,8 @@ export function renderProducts(container) {
             categoryId: body.querySelector('#p-cat').value,
             price: parseFloat(body.querySelector('#p-price').value),
             stock: parseInt(body.querySelector('#p-stock').value, 10) || 0,
-            minStock: 8
+            minStock: 8,
+            imageDataUrl
           });
           if (!res.ok) {
             const err = body.querySelector('#p-err');
