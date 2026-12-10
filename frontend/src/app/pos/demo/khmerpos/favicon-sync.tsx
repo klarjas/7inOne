@@ -27,11 +27,12 @@ export default function SiteFaviconSync() {
         link.rel = 'icon';
         document.head.appendChild(link);
       }
-      link.removeAttribute('type');
-      link.href = '/api/site/favicon?v=' + Date.now();
-      link.onerror = () => {
-        link.type = 'image/svg+xml';
-        link.href = DEFAULT_FAVICON;
+      const faviconLink = link;
+      faviconLink.removeAttribute('type');
+      faviconLink.href = '/api/site/favicon?v=' + Date.now();
+      faviconLink.onerror = () => {
+        faviconLink.type = 'image/svg+xml';
+        faviconLink.href = DEFAULT_FAVICON;
       };
 
       try {
