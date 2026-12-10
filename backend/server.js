@@ -1360,8 +1360,12 @@ app.get('/api/site/splash', async (_req,res)=>{
 app.get('/api/app-manifest.webmanifest', async (_req,res)=>{
   const branding=await getSiteBranding();
   const icon=branding.faviconUrl||'/marketplace/icons/phsar-512.svg';
+  const icons=[
+    {src:icon,sizes:'192x192',purpose:'any'},
+    {src:icon,sizes:'512x512',purpose:'any maskable'},
+  ];
   res.set('Cache-Control','no-store');
-  res.type('application/manifest+json').json({id:'/marketplace/',name:branding.siteTitle,short_name:branding.pwaShortName||branding.siteTitle,description:branding.siteSubtitle,start_url:'/marketplace/index.html',scope:'/marketplace/',display:'standalone',orientation:'any',background_color:branding.splashBackgroundColor,theme_color:branding.pwaThemeColor,icons:[{src:icon,sizes:'any',purpose:'any maskable'}]});
+  res.type('application/manifest+json').json({id:'/marketplace/',name:branding.siteTitle,short_name:branding.pwaShortName||branding.siteTitle,description:branding.siteSubtitle,start_url:'/marketplace/index.html',scope:'/marketplace/',display:'standalone',orientation:'any',background_color:branding.splashBackgroundColor,theme_color:branding.pwaThemeColor,icons});
 });
 app.post('/api/admin/favicon', authenticate, requireAdmin, upload.single('file'), async (req,res)=>{
   let uploaded=null;
