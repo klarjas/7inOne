@@ -17051,10 +17051,11 @@ async function boot() {
     }
 
     await Promise.allSettled(tasks);
-    
+    document.documentElement.classList.add('document-refresh-ready');
     document.documentElement.classList.remove('route-restoring');
   } catch (err) {
     console.error('Boot error:', err);
+    document.documentElement.classList.add('document-refresh-ready');
     document.documentElement.classList.remove('route-restoring');
     applyMaintenanceUI();
     toast('មិនអាចភ្ជាប់ប្រព័ន្ធបានទេ៖ ' + err.message, 'error');
