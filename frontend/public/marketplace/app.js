@@ -4095,13 +4095,13 @@ function productCard(p, index) {
         <div class="pos-demo-product-mark">${ic('monitor', 38)}<span>${esc(styleLabel)}</span></div>
       </div>
       <div class="cb">
-        <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-demo" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 12)}</a>` : ''}</h3>
+        <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 12)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>` : ''}</h3>
         <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
         <p class="cd-description">${esc(marketplaceUiText('សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។'))}</p>
         <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
         <div class="pos-demo-product-actions">
-          ${isKhmerPosDemo ? '' : `<a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>`}
-          <a class="pos-demo-product-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 14)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>
+          <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
+          ${isKhmerPosDemo ? '' : `<a class="pos-demo-product-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 14)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>`}
         </div>
       </div>
     </article>`;
