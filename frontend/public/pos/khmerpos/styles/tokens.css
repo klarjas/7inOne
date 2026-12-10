@@ -86,3 +86,33 @@
   --z-modal: 60;
   --z-toast: 80;
 }
+
+/* Colorful theme: blue + black identity, with red product prices. */
+html[data-theme="colorful"] {
+  --color-primary: #1678C8;
+  --color-primary-hover: #0E63AD;
+  --color-primary-soft: rgba(22, 120, 200, 0.10);
+  --color-primary-border: rgba(22, 120, 200, 0.28);
+  --color-primary-ink: #FFFFFF;
+  --color-bg-canvas: #EEF4FA;
+  --color-bg-header: #FFFFFF;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-elevated: #E5EEF7;
+  --color-bg-input: #F7FAFD;
+  --color-text-primary: #142235;
+  --color-text-secondary: #344B63;
+  --color-text-muted: #71849A;
+  --color-border: #D9E3ED;
+  --color-border-strong: #C5D4E3;
+  --color-success: #16845B;
+  --color-success-bg: rgba(22, 132, 91, 0.10);
+  --color-warning: #B7791F;
+  --color-warning-bg: rgba(183, 121, 31, 0.10);
+  --color-danger: #D94343;
+  --color-danger-bg: rgba(217, 67, 67, 0.10);
+  --color-info: #1678C8;
+  --color-info-bg: rgba(22, 120, 200, 0.10);
+  --shadow-sm: 0 2px 8px rgba(20, 34, 53, 0.06);
+  --shadow-md: 0 10px 28px rgba(20, 34, 53, 0.12);
+  --shadow-drawer: -12px 0 36px rgba(20, 34, 53, 0.16);
+}

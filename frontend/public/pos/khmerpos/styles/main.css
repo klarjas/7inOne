@@ -380,13 +380,17 @@ button {
 
 .prod-card-top {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
 }
 
+.prod-badge { align-self: flex-start; }
+
 .prod-icon-box {
-  width: 64px;
-  height: 64px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: var(--color-bg-elevated);
@@ -402,8 +406,9 @@ button {
 }
 .product-table-thumb {
   display: inline-grid;
-  width: 36px;
+  width: 48px;
   height: 36px;
+  aspect-ratio: 4 / 3;
   margin-right: 10px;
   vertical-align: middle;
   place-items: center;
@@ -424,9 +429,10 @@ button {
 }
 .product-image-preview {
   display: grid;
-  width: 88px;
+  width: 118px;
   height: 88px;
-  flex: 0 0 88px;
+  flex: 0 0 118px;
+  aspect-ratio: 4 / 3;
   place-items: center;
   overflow: hidden;
   border: 1px dashed var(--color-border-strong);
@@ -804,4 +810,22 @@ button {
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
   .module-page { padding: var(--space-4) var(--space-3); }
+}
+
+/* KhmerPOS product media and payment summary */
+.header-actions { display: flex; align-items: center; gap: var(--space-2); }
+html[data-theme="colorful"] .prod-title,
+html[data-theme="colorful"] .page-title { color: var(--color-primary); }
+html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
+.payment-items { display: flex; flex-direction: column; gap: 8px; }
+.payment-item { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+.payment-item-image { width: 76px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); background: var(--color-bg-elevated); }
+.payment-item-name { font-size: 13px; font-weight: 700; color: var(--color-text-primary); }
+.payment-item-meta { margin-top: 3px; font-size: 11px; color: var(--color-text-muted); }
+.payment-item-total { font-size: 13px; font-weight: 700; color: var(--color-primary); white-space: nowrap; }
+@media (max-width: 420px) {
+  .header-actions { gap: 5px; }
+  .header-actions > .btn { padding: 5px 7px; font-size: 10px; }
+  .payment-item { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; }
+  .payment-item-image { width: 64px; }
 }
