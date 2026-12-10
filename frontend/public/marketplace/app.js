@@ -161,6 +161,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Could not save demo card settings.": { km: "មិនអាចរក្សាទុកព័ត៌មានកាត Demo បានទេ។", 'zh-CN': "无法保存 Demo 卡片设置。", en: "Could not save demo card settings." },
   "Could not update demo card image.": { km: "មិនអាចប្តូររូបភាពកាត Demo បានទេ។", 'zh-CN': "无法更新 Demo 卡片图片。", en: "Could not update demo card image." },
   "Could not load demo card settings.": { km: "មិនអាចទាញយកព័ត៌មានកាត Demo បានទេ។", 'zh-CN': "无法加载 Demo 卡片设置。", en: "Could not load demo card settings." },
+  "Demo card settings are unavailable.": { km: "ព័ត៌មានកាត Demo មិនអាចប្រើបានទេ។", 'zh-CN': "Demo 卡片设置暂不可用。", en: "Demo card settings are unavailable." },
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类别", en: "All categories" },
   // «ស្តុក» page
   "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存…", en: "Saving…" },
