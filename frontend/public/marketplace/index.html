@@ -26,13 +26,19 @@
   <meta name="description" content="7inOne — ផ្សារទិញលក់ពិតប្រាកដនៅកម្ពុជា ដំណើរការដោយគណនី និងទិន្នន័យ Supabase។" />
   <link rel="icon" data-site-favicon type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B74B8'/%3E%3Ctext x='32' y='47' font-family='Arial,sans-serif' font-size='44' font-weight='700' text-anchor='middle' fill='%23fff'%3E7%3C/text%3E%3C/svg%3E" data-site-favicon="true" />
   <script>
-    // Brand from the last visit: show the real favicon and title at once (no blink while the config loads).
+    // Paint cached public branding before the first frame; preload the splash artwork to avoid a late image swap.
     (function () {
       try {
         var b = JSON.parse(localStorage.getItem('7inone:brand') || 'null');
         if (!b) return;
+        window.__7inoneCachedBrand = b;
         if (b.favicon) { var l = document.querySelector('link[data-site-favicon]'); l.removeAttribute('type'); l.href = b.favicon; }
         if (b.title) document.title = b.title + (b.subtitle ? ' · ' + b.subtitle : '');
+        if (b.splashScreenUrl) {
+          var preload = document.createElement('link');
+          preload.rel = 'preload'; preload.as = 'image'; preload.href = b.splashScreenUrl;
+          document.head.appendChild(preload);
+        }
       } catch (e) {}
     })();
   </script>
@@ -47,14 +53,14 @@
   <link rel="stylesheet" href="./theme.css" />
   <link rel="stylesheet" href="./category-page.css" />
   <style>
-    #appSplashScreen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:28px;background:#171A21;color:#fff;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+    #appSplashScreen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;box-sizing:border-box;padding:28px;background:#171A21;color:#fff;opacity:1;visibility:visible;transform:translate3d(0,0,0);backface-visibility:hidden;contain:paint;will-change:opacity;transition:opacity .38s cubic-bezier(.22,.61,.36,1),visibility 0s linear .38s}
     #appSplashScreen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
-    #appSplashScreen .splash-content{display:flex;max-width:88vw;flex-direction:column;align-items:center;text-align:center;gap:14px}
-    #appSplashScreen .splash-art{width:min(48vw,220px);height:min(48vw,220px);object-fit:contain;border-radius:26px}
-    #appSplashScreen .splash-brand-mark{width:92px;height:92px;display:grid;place-items:center;border-radius:24px;background:#2A475E;font-size:42px;font-weight:800}
-    #appSplashScreen .splash-title{font-size:clamp(22px,5vw,32px);font-weight:800;line-height:1.25}
-    #appSplashScreen .splash-subtitle{font-size:14px;opacity:.78;line-height:1.6}
-    @media(prefers-reduced-motion:reduce){#appSplashScreen{transition:none}}
+    #appSplashScreen .splash-content{display:flex;width:min(88vw,420px);max-width:88vw;flex-direction:column;align-items:center;text-align:center;gap:14px}
+    #appSplashScreen .splash-brand-mark{width:92px;height:92px;flex:0 0 92px;display:grid;place-items:center;overflow:hidden;border-radius:24px;background:#2A475E;font-size:42px;font-weight:800}
+    #appSplashScreen .splash-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
+    #appSplashScreen .splash-title{max-width:100%;font-size:clamp(22px,5vw,32px);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+    #appSplashScreen .splash-subtitle{max-width:100%;font-size:14px;line-height:1.6;opacity:.82;overflow-wrap:anywhere}
+    @media(prefers-reduced-motion:reduce){#appSplashScreen{transition:none;transform:none;will-change:auto}}
   </style>
 
   <!-- Instant Route Restoration (Prevents Flash of Wrong Page) -->
@@ -122,7 +128,26 @@
       <div id="appSplashSubtitle" class="splash-subtitle">ផ្សារទិញលក់កម្ពុជា</div>
     </div>
   </div>
-  <script>window.setTimeout(function(){document.getElementById("appSplashScreen")?.classList.add("is-hidden")},9000);</script>
+  <script>
+    (function () {
+      var b = window.__7inoneCachedBrand || {};
+      var screen = document.getElementById('appSplashScreen');
+      var logo = document.getElementById('appSplashLogo');
+      var title = document.getElementById('appSplashTitle');
+      var subtitle = document.getElementById('appSplashSubtitle');
+      var safeUrl = function (value) { return String(value || '').replace(/["\\]/g, ''); };
+      if (b.splashBackgroundColor) screen.style.backgroundColor = b.splashBackgroundColor;
+      if (b.splashTextColor) screen.style.color = b.splashTextColor;
+      if (b.splashScreenUrl) screen.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("' + safeUrl(b.splashScreenUrl) + '")';
+      if (title) title.textContent = b.splashTitle || b.title || 'Phsar';
+      if (subtitle) subtitle.textContent = b.splashSubtitle || b.subtitle || '';
+      if (logo) {
+        if (b.logo) { var img = document.createElement('img'); img.src = b.logo; img.alt = ''; logo.replaceChildren(img); }
+        else if (b.title) logo.textContent = Array.from(b.title)[0] || 'P';
+      }
+      window.setTimeout(function () { screen && screen.classList.add('is-hidden'); }, 12000);
+    })();
+  </script>
   <!-- ========================================================================
        HEADER & GLOBAL SEARCH
        ======================================================================== -->
