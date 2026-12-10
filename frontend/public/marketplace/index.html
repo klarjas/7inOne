@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1B2838" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1B2838" data-pwa-theme-color />
+  <link rel="manifest" href="/api/app-manifest.webmanifest" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -46,6 +46,16 @@
   <link rel="stylesheet" href="./mobile-responsive.css" />
   <link rel="stylesheet" href="./theme.css" />
   <link rel="stylesheet" href="./category-page.css" />
+  <style>
+    #appSplashScreen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:28px;background:#171A21;color:#fff;opacity:1;visibility:visible;transition:opacity .28s ease,visibility .28s ease}
+    #appSplashScreen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+    #appSplashScreen .splash-content{display:flex;max-width:88vw;flex-direction:column;align-items:center;text-align:center;gap:14px}
+    #appSplashScreen .splash-art{width:min(48vw,220px);height:min(48vw,220px);object-fit:contain;border-radius:26px}
+    #appSplashScreen .splash-brand-mark{width:92px;height:92px;display:grid;place-items:center;border-radius:24px;background:#2A475E;font-size:42px;font-weight:800}
+    #appSplashScreen .splash-title{font-size:clamp(22px,5vw,32px);font-weight:800;line-height:1.25}
+    #appSplashScreen .splash-subtitle{font-size:14px;opacity:.78;line-height:1.6}
+    @media(prefers-reduced-motion:reduce){#appSplashScreen{transition:none}}
+  </style>
 
   <!-- Instant Route Restoration (Prevents Flash of Wrong Page) -->
   <script>
@@ -105,6 +115,14 @@
 </head>
 
 <body class="font-khmer">
+  <div id="appSplashScreen" role="status" aria-live="polite">
+    <div class="splash-content">
+      <div id="appSplashLogo" class="splash-brand-mark">P</div>
+      <div id="appSplashTitle" class="splash-title">Phsar</div>
+      <div id="appSplashSubtitle" class="splash-subtitle">ផ្សារទិញលក់កម្ពុជា</div>
+    </div>
+  </div>
+  <script>window.setTimeout(function(){document.getElementById("appSplashScreen")?.classList.add("is-hidden")},9000);</script>
   <!-- ========================================================================
        HEADER & GLOBAL SEARCH
        ======================================================================== -->
@@ -970,6 +988,28 @@
                         <label class="mb-3 block"><span class="label">Browser Favicon</span><input id="brandingFaviconUpload" class="field bg-white" type="file" accept="image/jpeg,image/png,image/webp" /></label>
                         <label class="mb-3 block"><span class="label">ឈ្មោះ Brand</span><input id="brandTitleInput" class="field bg-white" maxlength="80" value="7inOne" /></label>
                         <label class="block"><span class="label">អក្សរតូចក្រោមរូបសញ្ញា</span><input id="brandSubtitleInput" class="field bg-white" maxlength="120" value="ផ្សារទិញលក់កម្ពុជា" /></label>
+                        <div class="mt-5 border-t border-slate-200 pt-4">
+                          <h3 class="mb-3 text-sm font-bold">PWA App Name &amp; Icon</h3>
+                          <label class="mb-3 block"><span class="label">ឈ្មោះខ្លីក្រោម App Icon (Short Name)</span><input id="pwaShortNameInput" class="field bg-white" maxlength="24" placeholder="Phsar" /></label>
+                          <p class="text-[10px] leading-5 text-slate-500">App Icon ប្រើ Browser Favicon ខាងលើ។ ឈ្មោះ និង Icon ថ្មីនឹងអនុវត្តលើការដំឡើង App ថ្មី/ពេល Chrome ធ្វើបច្ចុប្បន្នភាព Manifest។</p>
+                        </div>
+                      </section>
+                      <section class="rounded-2xl bg-slate-50 p-4" id="pwaSplashSettings">
+                        <h3 class="mb-3 text-sm font-bold">Splash Screen (រូបពេញពេលបើក App)</h3>
+                        <div id="splashAdminPreview" class="mb-4 flex min-h-[230px] flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl p-5 text-center" style="background:#171A21;color:#FFFFFF">
+                          <div id="splashAdminPreviewLogo" class="grid h-16 w-16 place-items-center rounded-2xl bg-slate-700 text-2xl font-bold">P</div>
+                          <b id="splashAdminPreviewTitle">Phsar</b>
+                          <span id="splashAdminPreviewSubtitle" class="text-xs opacity-80">ផ្សារទិញលក់កម្ពុជា</span>
+                        </div>
+                        <label class="mb-3 block"><span class="label">រូប Splash Screen (JPG / PNG / WEBP · អតិបរមា 20MB)</span><input id="brandingSplashUpload" class="field bg-white" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                        <label class="mb-3 block"><span class="label">ចំណងជើង Splash Screen</span><input id="splashTitleInput" class="field bg-white" maxlength="80" placeholder="Phsar" /></label>
+                        <label class="mb-3 block"><span class="label">អត្ថបទក្រោមចំណងជើង</span><input id="splashSubtitleInput" class="field bg-white" maxlength="160" placeholder="ផ្សារទិញលក់កម្ពុជា" /></label>
+                        <div class="grid grid-cols-2 gap-3">
+                          <label class="block"><span class="label">ពណ៌ផ្ទៃ Splash</span><input id="splashBackgroundColorInput" class="field h-11 bg-white" type="color" value="#171A21" /></label>
+                          <label class="block"><span class="label">ពណ៌អក្សរ</span><input id="splashTextColorInput" class="field h-11 bg-white" type="color" value="#FFFFFF" /></label>
+                          <label class="col-span-2 block"><span class="label">Theme Color របស់ App</span><input id="pwaThemeColorInput" class="field h-11 bg-white" type="color" value="#1B2838" /></label>
+                        </div>
+                        <label class="mt-3 flex items-center gap-2 text-[10px]"><input id="clearSplashImage" type="checkbox" /> លុបរូប Splash ចាស់ ហើយប្រើ Logo ជំនួស</label>
                       </section>
           
                       <section class="rounded-2xl bg-slate-50 p-4">

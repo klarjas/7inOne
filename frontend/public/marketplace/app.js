@@ -3504,10 +3504,30 @@ function applySiteBranding(data = {}) {
   }
 
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
+  const themeMeta = document.querySelector('meta[data-pwa-theme-color]');
+  if (themeMeta) themeMeta.content = b.pwaThemeColor || '#1B2838';
+  renderAppSplashScreen();
 
   syncHomeHeroImagesFromProducts();
   renderHomeSidePosters();
   renderBrandingPreviews();
+}
+
+function renderAppSplashScreen() {
+  const b = state.siteBranding || {};
+  const screen = $('appSplashScreen');
+  if (!screen) return;
+  const background = /^#[0-9a-f]{6}$/i.test(b.splashBackgroundColor || '') ? b.splashBackgroundColor : '#171A21';
+  const color = /^#[0-9a-f]{6}$/i.test(b.splashTextColor || '') ? b.splashTextColor : '#FFFFFF';
+  screen.style.backgroundColor = background;
+  screen.style.color = color;
+  screen.style.backgroundImage = b.splashScreenUrl ? `linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("${String(b.splashScreenUrl).replace(/["\\]/g, '')}")` : 'none';
+  screen.style.backgroundSize = 'cover';
+  screen.style.backgroundPosition = 'center';
+  if ($('appSplashTitle')) $('appSplashTitle').textContent = b.splashTitle || b.siteTitle || 'Phsar';
+  if ($('appSplashSubtitle')) $('appSplashSubtitle').textContent = b.splashSubtitle || b.siteSubtitle || '';
+  const logo = $('appSplashLogo');
+  if (logo) logo.innerHTML = b.siteLogoUrl ? `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full rounded-2xl object-contain">` : esc(Array.from(b.siteTitle || 'P')[0]);
 }
 
 // Admin «Brand & Hero»: previews show what is saved now, or the new file picked (before saving).
@@ -3515,6 +3535,7 @@ function renderBrandingPreviews() {
   const b = state.siteBranding || {};
   const pick = id => { const f = $(id)?.files?.[0]; return f ? URL.createObjectURL(f) : ''; };
   const logoBox = $('brandLogoPreview'), favBox = $('brandFaviconPreview'), heroBox = $('heroBannerPreviews');
+  const splashPreview = $('splashAdminPreview');
   const logo = pick('brandingLogoUpload') || b.siteLogoUrl || '';
   const fav = pick('brandingFaviconUpload') || b.faviconUrl || '';
   if (logoBox) logoBox.innerHTML = logo ? `<img src="${esc(logo)}" alt="">` : `<span>${esc(Array.from($('brandTitleInput')?.value || b.siteTitle || '7')[0])}</span>`;
@@ -3524,6 +3545,23 @@ function renderBrandingPreviews() {
   if ($('brandHeroPreviewBadge')) $('brandHeroPreviewBadge').textContent = $('heroBadgeInput')?.value || b.heroBadge || '';
   if ($('brandHeroPreviewTitle')) $('brandHeroPreviewTitle').textContent = $('heroTitleInput')?.value || b.heroTitle || '';
   if ($('brandHeroPreviewSubtitle')) $('brandHeroPreviewSubtitle').textContent = $('heroSubtitleInput')?.value || b.heroSubtitle || '';
+  const splashTitle = $('splashTitleInput')?.value || b.splashTitle || $('brandTitleInput')?.value || b.siteTitle || 'Phsar';
+  const splashSubtitle = $('splashSubtitleInput')?.value || b.splashSubtitle || $('brandSubtitleInput')?.value || b.siteSubtitle || '';
+  const splashFile = $('brandingSplashUpload')?.files?.[0];
+  const splashImage = splashFile ? URL.createObjectURL(splashFile) : ($('clearSplashImage')?.checked ? '' : (b.splashScreenUrl || ''));
+  const splashBg = $('splashBackgroundColorInput')?.value || b.splashBackgroundColor || '#171A21';
+  const splashText = $('splashTextColorInput')?.value || b.splashTextColor || '#FFFFFF';
+  if (splashPreview) {
+    splashPreview.style.backgroundColor = splashBg;
+    splashPreview.style.color = splashText;
+    splashPreview.style.backgroundImage = splashImage ? `linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)),url("${splashImage}")` : 'none';
+    splashPreview.style.backgroundSize = 'cover';
+    splashPreview.style.backgroundPosition = 'center';
+  }
+  if ($('splashAdminPreviewTitle')) $('splashAdminPreviewTitle').textContent = splashTitle;
+  if ($('splashAdminPreviewSubtitle')) $('splashAdminPreviewSubtitle').textContent = splashSubtitle;
+  const pickedLogo = pick('brandingLogoUpload') || b.siteLogoUrl || '';
+  if ($('splashAdminPreviewLogo')) $('splashAdminPreviewLogo').innerHTML = pickedLogo ? `<img src="${esc(pickedLogo)}" alt="" class="h-full w-full rounded-2xl object-contain">` : esc(Array.from($('brandTitleInput')?.value || b.siteTitle || 'P')[0]);
   if (heroBox) {
     const picked = Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).map(f => URL.createObjectURL(f));
     const saved = $('clearHeroImages')?.checked ? [] : (Array.isArray(b.heroImages) ? b.heroImages : []).map(i => i?.url).filter(Boolean);
@@ -3532,12 +3570,12 @@ function renderBrandingPreviews() {
   }
 }
 document.addEventListener('change', event => {
-  if (!event.target.matches?.('#brandingLogoUpload, #brandingFaviconUpload, #brandingHeroUpload, #clearHeroImages')) return;
+  if (!event.target.matches?.('#brandingLogoUpload, #brandingFaviconUpload, #brandingHeroUpload, #clearHeroImages, #brandingSplashUpload, #clearSplashImage, #splashBackgroundColorInput, #splashTextColorInput, #pwaThemeColorInput')) return;
   renderBrandingPreviews();
-  uxFlash(event.target.id === 'brandingHeroUpload' || event.target.id === 'clearHeroImages' ? '#heroBannerPreviews' : event.target.id === 'brandingLogoUpload' ? '#brandLogoPreview' : '#brandFaviconPreview');
+  uxFlash(event.target.id === 'brandingHeroUpload' || event.target.id === 'clearHeroImages' ? '#heroBannerPreviews' : event.target.id === 'brandingLogoUpload' ? '#brandLogoPreview' : event.target.id === 'brandingSplashUpload' || event.target.id === 'clearSplashImage' ? '#splashAdminPreview' : event.target.id === 'brandingFaviconUpload' ? '#brandFaviconPreview' : '#pwaSplashSettings');
 });
 document.addEventListener('input', event => {
-  if (event.target.matches?.('#brandTitleInput, #brandSubtitleInput, #heroBadgeInput, #heroTitleInput, #heroSubtitleInput')) renderBrandingPreviews();
+  if (event.target.matches?.('#brandTitleInput, #brandSubtitleInput, #heroBadgeInput, #heroTitleInput, #heroSubtitleInput, #pwaShortNameInput, #splashTitleInput, #splashSubtitleInput')) renderBrandingPreviews();
 });
 
 function renderHomeSidePosters() {
@@ -12135,6 +12173,12 @@ async function renderAdmin() {
   $('heroBadgeInput').value = b.heroBadge || '';
   $('heroTitleInput').value = b.heroTitle || '';
   $('heroSubtitleInput').value = b.heroSubtitle || '';
+  if ($('pwaShortNameInput')) $('pwaShortNameInput').value = b.pwaShortName || b.siteTitle || '';
+  if ($('splashTitleInput')) $('splashTitleInput').value = b.splashTitle || b.siteTitle || '';
+  if ($('splashSubtitleInput')) $('splashSubtitleInput').value = b.splashSubtitle || b.siteSubtitle || '';
+  if ($('splashBackgroundColorInput')) $('splashBackgroundColorInput').value = b.splashBackgroundColor || '#171A21';
+  if ($('splashTextColorInput')) $('splashTextColorInput').value = b.splashTextColor || '#FFFFFF';
+  if ($('pwaThemeColorInput')) $('pwaThemeColorInput').value = b.pwaThemeColor || '#1B2838';
   renderBrandingPreviews();
   $('maintenanceToggle').checked = state.maintenanceMode;
   $('maintenanceMessageInput').value = state.maintenanceMessage;
@@ -15536,7 +15580,7 @@ function bindEvents() {
   });
   $('resetBuyerSafetyTips')?.addEventListener('click', () => void saveBuyerSafetyTips([], 'បានប្រើអត្ថបទដើមវិញ។'));
   $('saveMaintenanceSettings')?.addEventListener('click', async () => { try { const payload = { maintenanceMode: Boolean($('maintenanceToggle')?.checked), maintenanceMessage: $('maintenanceMessageInput')?.value || '' }; const res = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify(payload) }); state.maintenanceMode = payload.maintenanceMode; state.maintenanceMessage = payload.maintenanceMessage; applyMaintenanceUI(); if ($('maintenanceStatusHint')) $('maintenanceStatusHint').textContent = state.maintenanceMode ? 'ស្ថានភាពបច្ចុប្បន្ន៖ការថែទាំ' : 'ស្ថានភាពបច្ចុប្បន្ន៖ កំពុងដំណើរការ'; toast(res.message || 'បានរក្សាទុកការកំណត់ការថែទាំ។'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុកការកំណត់ការថែទាំបានទេ។', 'error'); } });
-  $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); ['brandingLogoUpload', 'brandingFaviconUpload', 'brandingHeroUpload'].forEach(id => { if ($(id)) $(id).value = ''; }); if ($('clearHeroImages')) $('clearHeroImages').checked = false; applySiteBranding(res.data || {}); uxFlash('#siteBrandingPanel'); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និងបដាជោគជ័យ'; toast('បានរក្សាទុក Brand ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
+  $('saveBrandingBtn')?.addEventListener('click', async () => { const form = new FormData(); form.append('siteTitle', $('brandTitleInput')?.value || ''); form.append('siteSubtitle', $('brandSubtitleInput')?.value || ''); form.append('pwaShortName', $('pwaShortNameInput')?.value || ''); form.append('splashTitle', $('splashTitleInput')?.value || ''); form.append('splashSubtitle', $('splashSubtitleInput')?.value || ''); form.append('splashBackgroundColor', $('splashBackgroundColorInput')?.value || '#171A21'); form.append('splashTextColor', $('splashTextColorInput')?.value || '#FFFFFF'); form.append('pwaThemeColor', $('pwaThemeColorInput')?.value || '#1B2838'); form.append('clearSplashImage', String(Boolean($('clearSplashImage')?.checked))); form.append('heroBadge', $('heroBadgeInput')?.value || ''); form.append('heroTitle', $('heroTitleInput')?.value || ''); form.append('heroSubtitle', $('heroSubtitleInput')?.value || ''); form.append('clearHeroImages', String(Boolean($('clearHeroImages')?.checked))); const logo = $('brandingLogoUpload')?.files?.[0], favicon = $('brandingFaviconUpload')?.files?.[0], splashScreen = $('brandingSplashUpload')?.files?.[0]; if (logo) form.append('logo', logo); if (favicon) form.append('favicon', favicon); if (splashScreen) form.append('splashScreen', splashScreen); Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).forEach((f) => form.append('heroImages', f)); try { const res = await api('/api/admin/branding', { method: 'PATCH', body: form }); ['brandingLogoUpload', 'brandingFaviconUpload', 'brandingHeroUpload', 'brandingSplashUpload'].forEach(id => { if ($(id)) $(id).value = ''; }); if ($('clearHeroImages')) $('clearHeroImages').checked = false; if ($('clearSplashImage')) $('clearSplashImage').checked = false; applySiteBranding(res.data || {}); uxFlash('#siteBrandingPanel'); if ($('brandingStatus')) $('brandingStatus').textContent = 'បានរក្សាទុក Brand និងបដាជោគជ័យ'; toast('បានរក្សាទុក Brand និង PWA Splash Screen ជោគជ័យ!'); } catch (err) { toast(err.message || 'មិនអាចរក្សាទុក Brand បានទេ។', 'error'); } });
   $('telegramDiagnosticsBtn')?.addEventListener('click', async () => {
     const target = $('telegramDiagnosticsResult');
     const button = $('telegramDiagnosticsBtn');
@@ -16894,6 +16938,7 @@ async function boot() {
       console.error('Could not load marketplace config:', configError);
       toast('មិនអាចទាញការកំណត់ប្រព័ន្ធបានទេ៖ ' + configError.message, 'warning');
     }
+    $('appSplashScreen')?.classList.add('is-hidden');
 
     if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase?.createClient) {
       state.supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
