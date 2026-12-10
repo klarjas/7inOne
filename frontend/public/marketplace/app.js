@@ -3484,7 +3484,7 @@ function applySiteBranding(data = {}) {
   if ($('footerSiteSubtitle')) $('footerSiteSubtitle').textContent = subtitle;
 
   // Remember the brand so the next visit paints it at once (see index.html).
-  try { localStorage.setItem('7inone:brand', JSON.stringify({ title, subtitle, logo: b.siteLogoUrl || '', favicon: b.faviconUrl || '' })); } catch {}
+  try { localStorage.setItem('7inone:brand', JSON.stringify({ title, subtitle, logo: b.siteLogoUrl || '', favicon: b.faviconUrl || '', splashScreenUrl: b.splashScreenUrl || '', splashTitle: b.splashTitle || '', splashSubtitle: b.splashSubtitle || '', splashBackgroundColor: b.splashBackgroundColor || '#171A21', splashTextColor: b.splashTextColor || '#FFFFFF' })); } catch {}
   const mark = $('siteLogoMark');
   const shown = mark?.querySelector('img');
   if (mark && b.siteLogoUrl && shown && shown.src === new URL(b.siteLogoUrl, location.href).href) {
@@ -3506,28 +3506,55 @@ function applySiteBranding(data = {}) {
   if (b.faviconUrl) applyFavicon(b.faviconUrl);
   const themeMeta = document.querySelector('meta[data-pwa-theme-color]');
   if (themeMeta) themeMeta.content = b.pwaThemeColor || '#1B2838';
-  renderAppSplashScreen();
 
   syncHomeHeroImagesFromProducts();
   renderHomeSidePosters();
   renderBrandingPreviews();
 }
 
-function renderAppSplashScreen() {
+async function renderAppSplashScreen() {
   const b = state.siteBranding || {};
   const screen = $('appSplashScreen');
   if (!screen) return;
+  const splashUrl = String(b.splashScreenUrl || '');
+  const logoUrl = String(b.siteLogoUrl || '');
+  const preloadImage = url => new Promise(resolve => {
+    if (!url) return resolve();
+    const image = new Image();
+    let settled = false;
+    const finish = () => { if (settled) return; settled = true; resolve(); };
+    image.onload = finish;
+    image.onerror = finish;
+    image.src = url;
+    if (typeof image.decode === 'function') image.decode().then(finish, finish);
+    window.setTimeout(finish, 3500);
+  });
+  const renderVersion = (window.__7inoneSplashRenderVersion || 0) + 1;
+  window.__7inoneSplashRenderVersion = renderVersion;
+  await Promise.all([preloadImage(splashUrl), preloadImage(logoUrl)]);
+  if (renderVersion !== window.__7inoneSplashRenderVersion) return;
+
   const background = /^#[0-9a-f]{6}$/i.test(b.splashBackgroundColor || '') ? b.splashBackgroundColor : '#171A21';
   const color = /^#[0-9a-f]{6}$/i.test(b.splashTextColor || '') ? b.splashTextColor : '#FFFFFF';
   screen.style.backgroundColor = background;
   screen.style.color = color;
-  screen.style.backgroundImage = b.splashScreenUrl ? `linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("${String(b.splashScreenUrl).replace(/["\\]/g, '')}")` : 'none';
+  screen.style.backgroundImage = splashUrl ? `linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("${splashUrl.replace(/["\\]/g, '')}")` : 'none';
   screen.style.backgroundSize = 'cover';
   screen.style.backgroundPosition = 'center';
   if ($('appSplashTitle')) $('appSplashTitle').textContent = b.splashTitle || b.siteTitle || 'Phsar';
   if ($('appSplashSubtitle')) $('appSplashSubtitle').textContent = b.splashSubtitle || b.siteSubtitle || '';
   const logo = $('appSplashLogo');
-  if (logo) logo.innerHTML = b.siteLogoUrl ? `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full rounded-2xl object-contain">` : esc(Array.from(b.siteTitle || 'P')[0]);
+  if (logo) {
+    logo.replaceChildren();
+    if (logoUrl) {
+      const image = document.createElement('img');
+      image.src = logoUrl;
+      image.alt = '';
+      logo.appendChild(image);
+    } else {
+      logo.textContent = Array.from(b.siteTitle || 'P')[0] || 'P';
+    }
+  }
 }
 
 // Admin «Brand & Hero»: previews show what is saved now, or the new file picked (before saving).
@@ -16932,6 +16959,7 @@ async function boot() {
       state.maintenanceMessage = String(cfg.maintenanceMessage || DEFAULT_MAINTENANCE_MSG);
       state.telegramBotUsername = String(cfg.telegramBotUsername || '').replace(/^@/, '').trim();
       applySiteBranding(cfg);
+      await renderAppSplashScreen();
       renderHomeTaxonomyTiles();
       mountTelegramLoginWidget();
     } catch (configError) {
