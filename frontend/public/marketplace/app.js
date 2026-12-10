@@ -157,6 +157,9 @@ function composeProductDescription(short, full) {
 }
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ត្រឡប់ទៅខាងលើ": { 'zh-CN': "返回顶部", en: "Back to top" },
+  "ដំឡើងកម្មវិធី": { km: "ដំឡើងកម្មវិធី", 'zh-CN': "安装应用", en: "Install app" },
+  "សូមចុច Share រួចជ្រើស Add to Home Screen ដើម្បីដំឡើងកម្មវិធី។": { km: "សូមចុច Share រួចជ្រើស Add to Home Screen ដើម្បីដំឡើងកម្មវិធី។", 'zh-CN': "点击分享按钮，然后选择“添加到主屏幕”以安装应用。", en: "Tap Share, then choose Add to Home Screen to install the app." },
+  "សូមបើកម៉ឺនុយ Browser (⋮) ហើយជ្រើស Install app ឬ Add to Home Screen។": { km: "សូមបើកម៉ឺនុយ Browser (⋮) ហើយជ្រើស Install app ឬ Add to Home Screen។", 'zh-CN': "打开浏览器菜单 (⋮)，然后选择“安装应用”或“添加到主屏幕”。", en: "Open the browser menu (⋮), then choose Install app or Add to Home Screen." },
   "Invalid demo card settings.": { km: "ព័ត៌មានកាត Demo មិនត្រឹមត្រូវទេ។", 'zh-CN': "Demo 卡片设置无效。", en: "Invalid demo card settings." },
   "Could not save demo card settings.": { km: "មិនអាចរក្សាទុកព័ត៌មានកាត Demo បានទេ។", 'zh-CN': "无法保存 Demo 卡片设置。", en: "Could not save demo card settings." },
   "Could not update demo card image.": { km: "មិនអាចប្តូររូបភាពកាត Demo បានទេ។", 'zh-CN': "无法更新 Demo 卡片图片。", en: "Could not update demo card image." },
