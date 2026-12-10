@@ -15717,8 +15717,8 @@ html[data-theme] .pos-demo-product-buy:hover {
 }
 
 
-/* Keep the KhmerPOS demo action attached to its product title in System Sale. */
-html[data-theme] .pos-demo-product-title-demo {
+/* Keep the KhmerPOS purchase action attached to its product title in System Sale. */
+html[data-theme] .pos-demo-product-title-buy {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -15730,10 +15730,10 @@ html[data-theme] .pos-demo-product-title-demo {
   white-space: nowrap;
   vertical-align: middle;
 }
-html[data-theme] .pos-demo-product-title-demo:hover {
+html[data-theme] .pos-demo-product-title-buy:hover {
   color: var(--theme-heading);
 }
-html[data-theme] .pos-demo-product-title-demo:focus-visible {
+html[data-theme] .pos-demo-product-title-buy:focus-visible {
   outline: 2px solid var(--theme-accent);
   outline-offset: 3px;
   border-radius: 3px;
