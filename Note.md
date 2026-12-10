@@ -21,7 +21,7 @@
 4. Wait for the owner's explicit approval (e.g. **អនុញ្ញាត**) before editing code, changing backend/database behavior, deleting files, redesigning, or making other consequential changes.
 5. Work on a dedicated branch and keep changes narrow.
 6. Test the relevant behavior and responsive layouts; report any test that could not be run.
-7. Open a PR and provide review evidence, including required screenshots for UI changes.
+7. Open a PR and provide concise review evidence for the changed behavior and tests.
 8. Wait for the owner's explicit **Merge** instruction. Never merge without it.
 9. The owner handles deployment/publication unless explicitly authorized otherwise.
 
@@ -79,19 +79,16 @@
 - Never set page-wide `html{scroll-behavior:smooth}`; use JS smooth scrolling only for specific requested actions (e.g. back-to-top).
 - Back/Forward must restore the exact previous page position immediately: `showView()` saves each view's scroll (`viewScroll`, `history.scrollRestoration = 'manual'`) and restores it in the same frame; add `.is-restored` to avoid fade-in. Do not scroll to top or replay animations on history navigation.
 - Entrance animations must not replay every time a hidden view becomes visible. Play fade-ins once only (e.g. `img-shown`, `home-revealed`, product cards `cd-shown`) or not at all when returning.
-- Test history stability: open a page, scroll to the bottom, open an item, press Back, and capture about 10 consecutive screenshots; every frame should remain stable.
+- Test history stability: open a page, scroll to the bottom, open an item, press Back, and verify that the previous scroll position remains stable without blinking or jumping.
 - Returning to a page still in memory (e.g. product → Back → same category) should show the existing view again; do not reopen it, reset filters, reload, or re-render.
 - Do not rebuild a list with `innerHTML` when its data has not changed; preserve loaded `<img>` nodes (see `homeSetHtml`) so photos do not reload or blink.
 - Background saves (view counts, «បានមើល», presence, autosave) use `{ silent: true }`. Navigation-only taps (cards, links, logo, menus) never show ✓ / spinner (`UX_NAV`).
 
-## 6. Phone, PC, themes, and screenshots
+## 6. Phone, PC, and themes
 
 - Build every change for phones as well as PC. Phone UI should feel like a real mobile app (e.g. swipe rows with scroll-snap, bottom bars, large touch targets, `:active` feedback instead of hover).
 - Phone and PC layouts are intentionally different; do not merely shrink the desktop layout. Keep content order consistent while designing for each screen.
-- Every UI PR must include screenshots for PC and phone (e.g. 390×844), in both light/colorful and dark themes.
-- Before the first Khmer screenshot in a session, install screenshot fonts from the repository:
-  `mkdir -p ~/.local/share/fonts && cp docs/fonts/*/*.ttf ~/.local/share/fonts/ && fc-cache -f`
-  These fonts are for screenshots only; the site does not load them.
+- Verify responsive behavior and both `colorful` and `dark` themes with browser-based tests where applicable.
 
 ## 7. Frontend, backend, CSS, and translations
 
@@ -124,7 +121,6 @@
 - Run `npm run check` where applicable.
 - For frontend browser testing, serve `frontend/public` with `python3 -m http.server 8765` and use Playwright, mocking `/api/**`.
 - Put test images in `frontend/public/_gtest/` and remove them before committing.
-- For UI PRs, provide the required PC/phone and light/dark screenshots. Use Khmer screenshot fonts as described above.
 - Before PR, test English and Simplified Chinese translations on affected screens.
 - State test results and limitations honestly.
 
