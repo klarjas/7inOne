@@ -1112,7 +1112,9 @@ async function getSiteBranding({ includeStorage = false } = {}){
     return {url:(fileId?mediaProxyUrl(fileId):normalizeMediaUrl(clean(image?.url||image?.imageUrl,2000)))||'',...(includeStorage?{fileId}: {})};
   });
   while(heroImages.length&&!heroImages[heroImages.length-1].url)heroImages.pop();
-  return {siteLogoUrl,faviconUrl,siteTitle:clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,heroBadge:clean(value.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(value.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(value.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,heroImages,sidePosters:Object.fromEntries(['top','middle','tall'].map(slot=>{
+  const splashScreenFileId=clean(value.splashScreenFileId,2048),splashVersion=clean(value.splashScreenVersion,80)||data?.updated_at||'1';
+  const splashScreenUrl=splashScreenFileId?'/api/site/splash?v='+encodeURIComponent(splashVersion):'';
+  return {siteLogoUrl,faviconUrl,siteTitle:clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,pwaShortName:clean(value.pwaShortName,24)||clean(value.siteTitle,24)||DEFAULT_SITE_BRANDING.siteTitle,splashTitle:clean(value.splashTitle,80)||clean(value.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,splashSubtitle:clean(value.splashSubtitle,160)||clean(value.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,splashBackgroundColor:/^#[0-9a-f]{6}$/i.test(value.splashBackgroundColor||'')?value.splashBackgroundColor:'#171A21',splashTextColor:/^#[0-9a-f]{6}$/i.test(value.splashTextColor||'')?value.splashTextColor:'#FFFFFF',pwaThemeColor:/^#[0-9a-f]{6}$/i.test(value.pwaThemeColor||'')?value.pwaThemeColor:'#1B2838',splashScreenUrl,...(includeStorage?{splashScreenFileId}:{}),heroBadge:clean(value.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(value.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(value.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,heroImages,sidePosters:Object.fromEntries(['top','middle','tall'].map(slot=>{
     const item=value.sidePosters?.[slot];if(!item||typeof item!=='object')return [slot,null];
     const fileId=clean(item.fileId||item.file_id,2048);
     return [slot,{url:fileId?mediaProxyUrl(fileId):normalizeMediaUrl(clean(item.url,2000)),...(includeStorage?{fileId}: {}),link:clean(item.link,2000),enabled:item.enabled!==false,alt:clean(item.alt,120)}];
@@ -1352,6 +1354,15 @@ app.get('/api/site/logo', async (_req,res)=>{
 app.get('/api/site/favicon', async (_req,res)=>{
   try{if(!supabase)return fail(res,503,'Website favicon is unavailable.');const {data,error}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(error)throw error;const value=data?.value||{};const fileId=clean(value.faviconFileId,2048)||(value.faviconFileId&&value.faviconFileId===value.siteLogoFileId?clean(value.siteLogoFileId,2048):'');if(!fileId)return res.status(404).end();return await streamTelegramFile(fileId,res,clean(value.faviconMimeType,80)||(value.faviconFileId&&value.faviconFileId===value.siteLogoFileId?clean(value.siteLogoMimeType,80):'')||'image/png','inline',_req.query?.v?'public, max-age=31536000, immutable':'public, max-age=300, stale-while-revalidate=3600')}catch(error){console.error('Website favicon proxy failed:',error.message);return fail(res,502,'Could not load website favicon.')}
 });
+app.get('/api/site/splash', async (_req,res)=>{
+  try{if(!supabase)return fail(res,503,'Splash image is unavailable.');const {data,error}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(error)throw error;const value=data?.value||{};const fileId=clean(value.splashScreenFileId,2048);if(!fileId)return res.status(404).end();return await streamTelegramFile(fileId,res,clean(value.splashScreenMimeType,80)||'image/png','inline',_req.query?.v?'public, max-age=31536000, immutable':'public, max-age=300, stale-while-revalidate=3600')}catch(error){console.error('Splash image proxy failed:',error.message);return fail(res,502,'Could not load splash image.')}
+});
+app.get('/api/app-manifest.webmanifest', async (_req,res)=>{
+  const branding=await getSiteBranding();
+  const icon=branding.faviconUrl||'/marketplace/icons/phsar-512.svg';
+  res.set('Cache-Control','no-store');
+  res.type('application/manifest+json').json({id:'/marketplace/',name:branding.siteTitle,short_name:branding.pwaShortName||branding.siteTitle,description:branding.siteSubtitle,start_url:'/marketplace/index.html',scope:'/marketplace/',display:'standalone',orientation:'any',background_color:branding.splashBackgroundColor,theme_color:branding.pwaThemeColor,icons:[{src:icon,sizes:'any',purpose:'any maskable'}]});
+});
 app.post('/api/admin/favicon', authenticate, requireAdmin, upload.single('file'), async (req,res)=>{
   let uploaded=null;
   try{
@@ -1417,19 +1428,21 @@ app.delete('/api/admin/hero-image/:slot', authenticate, requireAdmin, async (req
     return fail(res, 500, 'Could not remove banner image.');
   }
 });
-app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{name:'logo',maxCount:1},{name:'favicon',maxCount:1},{name:'heroImages',maxCount:3},{name:'posterTop',maxCount:1},{name:'posterMiddle',maxCount:1},{name:'posterTall',maxCount:1}]), async (req,res)=>{
-  const files=req.files||{},logo=files.logo?.[0]||null,favicon=files.favicon?.[0]||null,bannerFiles=files.heroImages||[];
+app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{name:'logo',maxCount:1},{name:'favicon',maxCount:1},{name:'splashScreen',maxCount:1},{name:'heroImages',maxCount:3},{name:'posterTop',maxCount:1},{name:'posterMiddle',maxCount:1},{name:'posterTall',maxCount:1}]), async (req,res)=>{
+  const files=req.files||{},logo=files.logo?.[0]||null,favicon=files.favicon?.[0]||null,splashScreen=files.splashScreen?.[0]||null,bannerFiles=files.heroImages||[];
   const posterFiles={top:files.posterTop?.[0]||null,middle:files.posterMiddle?.[0]||null,tall:files.posterTall?.[0]||null};
   const logoError=logo?imageUploadError(logo, 20 * 1024 * 1024):null;if(logoError)return fail(res,400,'Logo: '+logoError);
   const faviconError=favicon?imageUploadError(favicon, 20 * 1024 * 1024):null;if(faviconError)return fail(res,400,'Favicon: '+faviconError);
+  const splashError=splashScreen?imageUploadError(splashScreen,20*1024*1024):null;if(splashError)return fail(res,400,'Splash Screen: '+splashError);
   const bannerError=bannerFiles.map(file=>imageUploadError(file, 20 * 1024 * 1024)).find(Boolean);if(bannerError)return fail(res,400,'Banner: '+bannerError);
   const posterError=Object.values(posterFiles).map(file=>file?imageUploadError(file, 20 * 1024 * 1024):null).find(Boolean);if(posterError)return fail(res,400,'Poster: '+posterError);
   const clearHeroImages=String(req.body.clearHeroImages||'')==='true',newlyUploaded=[];
   try{
     const {data:priorRow,error:readError}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(readError)throw readError;
-    const prior=priorRow?.value||{},priorLogoId=clean(prior.siteLogoFileId,2048)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconFileId,2048):''),priorFaviconId=clean(prior.faviconFileId,2048)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoFileId,2048):'');
+    const prior=priorRow?.value||{},priorLogoId=clean(prior.siteLogoFileId,2048)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconFileId,2048):''),priorFaviconId=clean(prior.faviconFileId,2048)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoFileId,2048):''),priorSplashId=clean(prior.splashScreenFileId,2048);
     const newLogo=logo?await uploadToTelegram(logo):null;if(newLogo)newlyUploaded.push(newLogo);
     const newFavicon=favicon?await uploadToTelegram(favicon):null;if(newFavicon)newlyUploaded.push(newFavicon);
+    const newSplash=splashScreen?await uploadToTelegram(splashScreen):null;if(newSplash)newlyUploaded.push(newSplash);
     const newHero=[];for(const file of bannerFiles){const image=await uploadToTelegram(file);newlyUploaded.push(image);newHero.push({fileId:image.fileId,messageId:image.messageId,mimeType:image.mimeType,url:mediaProxyUrl(image.fileId)})}
     const priorPosters=prior.sidePosters&&typeof prior.sidePosters==='object'?prior.sidePosters:{},newSidePosters={};
     for(const slot of ['top','middle','tall']){
@@ -1443,17 +1456,20 @@ app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{nam
     }
     const logoVersion=newLogo?randomUUID():clean(prior.siteLogoVersion,80)||clean(prior.faviconVersion,80)||randomUUID();
     const faviconVersion=newFavicon?randomUUID():clean(prior.faviconVersion,80)||clean(prior.siteLogoVersion,80)||randomUUID();
+    const splashVersion=newSplash?randomUUID():clean(prior.splashScreenVersion,80)||randomUUID();
+    const splashFileId=newSplash?.fileId||priorSplashId||null;
     const logoFileId=newLogo?.fileId||priorLogoId||null,faviconFileId=newFavicon?.fileId||priorFaviconId||null;
     const value={...prior,
       siteLogoUrl:logoFileId?'/api/site/logo?v='+encodeURIComponent(logoVersion):clean(prior.siteLogoUrl,2000),
       siteLogoFileId:logoFileId,siteLogoMessageId:newLogo?.messageId||clean(prior.siteLogoMessageId,40)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconMessageId,40):'')||null,siteLogoMimeType:newLogo?.mimeType||clean(prior.siteLogoMimeType,80)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconMimeType,80):'')||null,siteLogoVersion:logoVersion,
       faviconUrl:faviconFileId?'/api/site/favicon?v='+encodeURIComponent(faviconVersion):clean(prior.faviconUrl,2000),
       faviconFileId:faviconFileId,faviconMessageId:newFavicon?.messageId||clean(prior.faviconMessageId,40)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoMessageId,40):'')||null,faviconMimeType:newFavicon?.mimeType||clean(prior.faviconMimeType,80)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoMimeType,80):'')||null,faviconVersion:faviconVersion,
-      siteTitle:clean(req.body.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(req.body.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,heroBadge:clean(req.body.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(req.body.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(req.body.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,
+      splashScreenFileId:splashFileId,splashScreenMessageId:newSplash?.messageId||clean(prior.splashScreenMessageId,40)||null,splashScreenMimeType:newSplash?.mimeType||clean(prior.splashScreenMimeType,80)||null,splashScreenVersion:splashVersion,
+      siteTitle:clean(req.body.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(req.body.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,pwaShortName:clean(req.body.pwaShortName,24)||clean(req.body.siteTitle,24)||DEFAULT_SITE_BRANDING.siteTitle,splashTitle:clean(req.body.splashTitle,80)||clean(req.body.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,splashSubtitle:clean(req.body.splashSubtitle,160)||clean(req.body.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,splashBackgroundColor:/^#[0-9a-f]{6}$/i.test(req.body.splashBackgroundColor||'')?req.body.splashBackgroundColor:'#171A21',splashTextColor:/^#[0-9a-f]{6}$/i.test(req.body.splashTextColor||'')?req.body.splashTextColor:'#FFFFFF',pwaThemeColor:/^#[0-9a-f]{6}$/i.test(req.body.pwaThemeColor||'')?req.body.pwaThemeColor:'#1B2838',heroBadge:clean(req.body.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(req.body.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(req.body.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,
       heroImages:newHero.length?newHero:(clearHeroImages?[]:(Array.isArray(prior.heroImages)?prior.heroImages.slice(0,3):[])),sidePosters:newSidePosters};
     const {error:saveError}=await supabase.from('site_settings').upsert({key:'site_branding',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(saveError)throw saveError;
-    const retainedIds=new Set([logoFileId,faviconFileId].filter(Boolean)),oldIds=new Set([priorLogoId,priorFaviconId].filter(Boolean));
-    for(const oldId of oldIds)if(!retainedIds.has(oldId)){const oldMessage=oldId===priorLogoId?clean(prior.siteLogoMessageId,40):clean(prior.faviconMessageId,40);if(oldMessage)await deleteTelegramMessage(oldMessage)}
+    const retainedIds=new Set([logoFileId,faviconFileId,splashFileId].filter(Boolean)),oldIds=new Set([priorLogoId,priorFaviconId,priorSplashId].filter(Boolean));
+    for(const oldId of oldIds)if(!retainedIds.has(oldId)){const oldMessage=oldId===priorLogoId?clean(prior.siteLogoMessageId,40):oldId===priorFaviconId?clean(prior.faviconMessageId,40):clean(prior.splashScreenMessageId,40);if(oldMessage)await deleteTelegramMessage(oldMessage)}
     if(newHero.length||clearHeroImages)for(const oldImage of (Array.isArray(prior.heroImages)?prior.heroImages:[])){const oldMessage=clean(oldImage?.messageId,40);if(oldMessage)await deleteTelegramMessage(oldMessage)}
     for(const slot of ['top','middle','tall']){
       const old=priorPosters[slot],next=newSidePosters[slot];
