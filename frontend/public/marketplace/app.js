@@ -4293,7 +4293,12 @@ function openSystemSaleCardEditor(product) {
           const imageIndex = existing.findIndex(image => String(image.id) === String(nextImage.id));
           if (imageIndex >= 0) existing[imageIndex] = nextImage;
           else existing.push(nextImage);
-          product.product_images = existing;\n          if (product.demoProduct) product.image_url = nextImage.image_url;
+          product.product_images = existing;
+          if (product.demoProduct) {
+            product.image_url = nextImage.image_url;
+            khmerPosDemoCardSettings = { ...(khmerPosDemoCardSettings || {}), image_url: nextImage.image_url };
+            khmerPosDemoCardSettingsPromise = Promise.resolve(khmerPosDemoCardSettings);
+          }
           const preview = overlay.querySelector('#systemSaleCardImagePreview');
           if (nextImage.image_url && preview) {
             if (preview.tagName === 'IMG') preview.src = nextImage.image_url;
@@ -4307,10 +4312,14 @@ function openSystemSaleCardEditor(product) {
         }
       }
 
-      const updated = await api('/api/admin/system-sale/products/' + encodeURIComponent(product.id), {
-        method: 'PATCH', body: JSON.stringify(patch)
-      });
+      const updated = product.demoProduct
+        ? await api('/api/admin/pos-demo-card', { method: 'PATCH', body: JSON.stringify({ title, description: summary, price }) })
+        : await api('/api/admin/system-sale/products/' + encodeURIComponent(product.id), { method: 'PATCH', body: JSON.stringify(patch) });
       Object.assign(product, updated.data || patch);
+      if (product.demoProduct) {
+        khmerPosDemoCardSettings = { ...(khmerPosDemoCardSettings || {}), ...(updated.data || { title, description: summary, price }) };
+        khmerPosDemoCardSettingsPromise = Promise.resolve(khmerPosDemoCardSettings);
+      }
       const productIndex = state.products.findIndex(item => String(item.id) === String(product.id));
       if (productIndex >= 0) state.products[productIndex] = { ...state.products[productIndex], ...product };
       closeSystemSaleCardEditor();
