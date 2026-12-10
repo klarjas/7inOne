@@ -47,7 +47,7 @@ export function renderPosTerminal(container) {
               return `
                 <button class="product-card" data-prod-id="${p.id}">
                   <div class="prod-card-top">
-                    <div class="prod-icon-box">${getIconSvg(p.icon)}</div>
+                    <div class="prod-icon-box">${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="">` : getIconSvg(p.icon)}</div>
                     ${p.badge ? `<span class="prod-badge">${p.badge}</span>` : ''}
                   </div>
                   <div>
