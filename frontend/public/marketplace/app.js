@@ -4125,7 +4125,7 @@ function productCard(p, index) {
         <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 12)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>` : ''}</h3>
         <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
         <p class="cd-description">${esc(description)}</p>
-        ${isKhmerPosDemo ? `<p class="cd-description">${esc(money(p.price ?? 0))}</p>` : ''}
+        ${isKhmerPosDemo ? `<p class="pos-demo-product-price">${esc(money(p.price ?? 0))}</p>` : ''}
         <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
         <div class="pos-demo-product-actions">
           <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
