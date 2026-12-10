@@ -31,7 +31,8 @@
       if (choice && choice.outcome === 'accepted') button.hidden = true;
       return;
     }
-    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
+      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
     const message = isIOS
       ? 'សូមចុច Share រួចជ្រើស Add to Home Screen ដើម្បីដំឡើងកម្មវិធី។'
       : 'សូមបើកម៉ឺនុយ Browser (⋮) ហើយជ្រើស Install app ឬ Add to Home Screen។';
