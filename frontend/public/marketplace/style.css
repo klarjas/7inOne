@@ -15757,3 +15757,15 @@ html[data-theme] .pos-demo-product-card .pos-demo-product-price {
   font-weight: 600;
   line-height: 1.4;
 }
+
+
+/* Transparent brand artwork: preserve the uploaded logo's own canvas. */
+html[data-theme] body .site-logo-mark {
+  background: transparent;
+  border-radius: 0;
+}
+html[data-theme] body .site-logo-mark > img {
+  object-fit: contain;
+  background: transparent;
+  border-radius: 0;
+}
