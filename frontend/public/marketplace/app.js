@@ -3070,7 +3070,7 @@ async function apiUploadRequest(path, formData, onProgress, allowRefresh = true)
   return response.payload;
 }
 
-const isAdmin = () => Boolean(state.me?.isAdmin);
+const isAdmin = () => state.me?.isAdmin === true || state.me?.profile?.role === 'admin';
 const isSellerAccount = () => Boolean(state.me?.vendor && state.me.vendor.status !== 'blocked');
 // An account that opened a shop is shown as the shop (name, logo, cover), not as a person.
 // Admins are an admin account, not a shop account (their shop is in «ផ្ទាំងគ្រប់គ្រងហាង»).
@@ -3105,7 +3105,7 @@ async function loadIdentity(sessionSnapshot = state.session, revision = state.au
   state.me = res.data;
   // Cards may already be on screen when an Admin signs in; refresh the System Sale grid
   // so its Admin-only edit controls appear as soon as the verified profile is available.
-  if (state.activeCategory === 'systems' && document.querySelector('.view.active')?.id === 'view-category' && $('productGrid')) {
+  if (document.querySelector('.view.active')?.id === 'view-category' && $('productGrid')) {
     renderProducts();
   }
   return res.data;
@@ -4083,7 +4083,8 @@ function discountPercent(original, price) {
 function productCard(p, index) {
   if (p.demoProduct) {
     const industryLabels = { cafe: 'POS ហាងកាហ្វេ', mart: 'POS ម៉ាត', club: 'POS ក្លឹប', khmerpos: 'KhmerPOS' };
-    const title = marketplaceUiText(industryLabels[p.demoIndustry] || 'ប្រព័ន្ធ POS');
+    const isKhmerPosDemo = p.demoStyle === 'khmerpos';
+    const title = isKhmerPosDemo ? 'KhmerPOS Demo v1.0' : marketplaceUiText(industryLabels[p.demoIndustry] || 'ប្រព័ន្ធ POS');
     const styleLabel = marketplaceUiText(p.demoStyle === 'khmerpos' ? 'v1.0' : (p.demoStyle === 'b' ? 'POS B' : 'POS A'));
     const demoHref = p.demoStyle === 'khmerpos'
       ? '/pos/demo/khmerpos/'
@@ -4094,12 +4095,12 @@ function productCard(p, index) {
         <div class="pos-demo-product-mark">${ic('monitor', 38)}<span>${esc(styleLabel)}</span></div>
       </div>
       <div class="cb">
-        <h3>${esc(title)}</h3>
+        <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-demo" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 12)}</a>` : ''}</h3>
         <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
         <p class="cd-description">${esc(marketplaceUiText('សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។'))}</p>
         <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
         <div class="pos-demo-product-actions">
-          <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
+          ${isKhmerPosDemo ? '' : `<a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>`}
           <a class="pos-demo-product-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 14)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>
         </div>
       </div>
@@ -4115,7 +4116,7 @@ function productCard(p, index) {
   const cardSpecs = productCardSpecs(p);
   const description = productCardShortCaption(p) || cardSpecs.map(([label, value]) => `${label}: ${value}`).join('\n');
   const cardPrice = p.display_price ?? p.price;
-  const canEditSystemSaleCard = isAdmin() && state.activeCategory === 'systems' &&
+  const canEditSystemSaleCard = isAdmin() &&
     document.querySelector('.view.active')?.id === 'view-category' &&
     String(p.category || '').trim().toLowerCase() === 'systems';
 
@@ -4167,8 +4168,7 @@ function closeSystemSaleCardEditor() {
   syncBodyScrollLock();
 }
 function openSystemSaleCardEditor(product) {
-  if (!isAdmin() || state.activeCategory !== 'systems' ||
-      document.querySelector('.view.active')?.id !== 'view-category' ||
+  if (!isAdmin() || document.querySelector('.view.active')?.id !== 'view-category' ||
       !product || product.demoProduct || String(product.category || '').trim().toLowerCase() !== 'systems') {
     toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error');
     return;
