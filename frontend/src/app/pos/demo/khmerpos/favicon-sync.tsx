@@ -27,8 +27,12 @@ export default function SiteFaviconSync() {
         link.rel = 'icon';
         document.head.appendChild(link);
       }
-      link.type = 'image/svg+xml';
-      link.href = DEFAULT_FAVICON;
+      link.removeAttribute('type');
+      link.href = '/api/site/favicon?v=' + Date.now();
+      link.onerror = () => {
+        link.type = 'image/svg+xml';
+        link.href = DEFAULT_FAVICON;
+      };
 
       try {
         const response = await fetch('/api/site/pos-demo-card', { cache: 'no-store' });
