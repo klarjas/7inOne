@@ -138,8 +138,10 @@
       var title = document.getElementById('appSplashTitle');
       var subtitle = document.getElementById('appSplashSubtitle');
       var safeUrl = function (value) { return String(value || '').replace(/["\\]/g, ''); };
-      if (b.splashBackgroundColor) screen.style.backgroundColor = b.splashBackgroundColor;
-      if (b.splashTextColor) screen.style.color = b.splashTextColor;
+      var hasCustomSplashBackground = b.splashBackgroundColor && b.splashBackgroundColor.toLowerCase() !== '#171a21';
+      if (hasCustomSplashBackground) screen.style.backgroundColor = b.splashBackgroundColor;
+      if (b.splashTextColor && b.splashTextColor.toLowerCase() !== '#ffffff') screen.style.color = b.splashTextColor;
+      else if (hasCustomSplashBackground) screen.style.color = '#FFFFFF';
       if (b.splashScreenUrl) screen.style.backgroundImage = 'linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("' + safeUrl(b.splashScreenUrl) + '")';
       if (title) title.textContent = b.splashTitle || b.title || 'Phsar';
       if (subtitle) subtitle.textContent = b.splashSubtitle || b.subtitle || '';
