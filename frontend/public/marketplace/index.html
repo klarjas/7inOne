@@ -19,6 +19,8 @@
         var fallbackPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = fallbackPrefersDark ? 'dark' : 'colorful';
       }
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = document.documentElement.dataset.theme === 'colorful' ? '#F5F7FF' : '#1B2838';
     })();
   </script>
 
