@@ -4574,7 +4574,7 @@ function renderProducts() {
     return true;
   });
   const posDemoQuery = String(state.searchTerm || '').trim().toLocaleLowerCase();
-  const posDemoMatchesSearch = !posDemoQuery || ['pos', 'ប្រព័ន្ធ pos', 'pos 系统', 'cafe pos', 'mart pos', 'club pos', 'pos a', 'pos b']
+  const posDemoMatchesSearch = !posDemoQuery || ['pos', 'ប្រព័ន្ធ pos', 'pos 系统', 'khmerpos', 'khmer pos', 'khmerpos demo']
     .some(term => term.includes(posDemoQuery) || posDemoQuery.includes(term));
   const hasActiveProductFilters = state.activeCondition !== 'all' ||
     Boolean(state.activeLocation || state.activeLocationDistrict || state.specPriceMin !== '' || state.specPriceMax !== '') ||
@@ -4582,26 +4582,6 @@ function renderProducts() {
   if (!state.jobsPage && state.activeCategory === 'systems' &&
       (state.activeSubcategory === 'all' || state.activeSubcategory === 'ប្រព័ន្ធ POS') &&
       !hasActiveProductFilters && posDemoMatchesSearch) {
-    const demoTypes = [
-      { industry: 'cafe', type: 'POS ហាងកាហ្វេ' },
-      { industry: 'mart', type: 'POS ម៉ាត' },
-      { industry: 'club', type: 'POS ក្លឹប' }
-    ];
-    demoTypes.forEach(({ industry, type }) => ['a', 'b'].forEach(style => {
-      list.push({
-        id: '__phsar_pos_demo__' + industry + '-' + style,
-        listing_type: 'product',
-        demoProduct: true,
-        demoIndustry: industry,
-        demoStyle: style,
-        title: type + ' · POS ' + style.toUpperCase(),
-        category: 'systems',
-        subcategory: 'ប្រព័ន្ធ POS',
-        detail_type: type,
-        description: 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
-        created_at: '2026-12-09T00:00:00.000Z'
-      });
-    }));
     list.push({
       id: '__phsar_pos_demo__khmerpos-v1',
       listing_type: 'product',
