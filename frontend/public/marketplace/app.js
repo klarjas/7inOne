@@ -4094,7 +4094,6 @@ function loadKhmerPosDemoCardSettings() {
   if (khmerPosDemoCardSettingsPromise) return khmerPosDemoCardSettingsPromise;
   khmerPosDemoCardSettingsPromise = api('/api/site/pos-demo-card').then(result => {
     khmerPosDemoCardSettings = result.data || {};
-    const demo = state.products.find(item => item.demoProduct && item.demoStyle === 'khmerpos');
     if (state.activeCategory === 'systems') renderProducts();
     return khmerPosDemoCardSettings;
   }).catch(() => {
