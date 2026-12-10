@@ -1260,6 +1260,92 @@ app.patch('/api/admin/image-watermark', authenticate, requireAdmin, async (req, 
   return res.json({ data: settings });
 });
 
+// Public KhmerPOS demo card settings; writes are restricted to Admin and stored in the existing site_settings table.
+const DEFAULT_KHMERPOS_DEMO_CARD = Object.freeze({
+  title: 'KhmerPOS Demo v1.0',
+  description: 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
+  price: 0,
+  image_url: ''
+});
+async function readKhmerPosDemoCard() {
+  const { data, error } = await supabase.from('site_settings').select('value')
+    .eq('key', 'khmerpos_demo_card').maybeSingle();
+  if (error) throw error;
+  const raw = data?.value && typeof data.value === 'object' ? data.value : {};
+  return {
+    ...DEFAULT_KHMERPOS_DEMO_CARD,
+    title: clean(raw.title, 160) || DEFAULT_KHMERPOS_DEMO_CARD.title,
+    description: clean(raw.description, 5000) || DEFAULT_KHMERPOS_DEMO_CARD.description,
+    price: Number.isFinite(Number(raw.price)) && Number(raw.price) >= 0 ? Number(raw.price) : 0,
+    image_url: clean(raw.image_url, 2048)
+  };
+}
+app.get('/api/site/pos-demo-card', async (_req, res) => {
+  try {
+    if (!supabase) return fail(res, 503, 'Demo card settings are unavailable.');
+    const data = await readKhmerPosDemoCard();
+    res.set('Cache-Control', 'no-store');
+    return res.json({ data });
+  } catch (error) {
+    console.error('Could not load KhmerPOS demo card settings:', error.message);
+    return fail(res, 500, 'Could not load demo card settings.');
+  }
+});
+app.patch('/api/admin/pos-demo-card', authenticate, requireAdmin, async (req, res) => {
+  const body = req.body || {};
+  const title = clean(body.title, 160);
+  const description = clean(body.description, 5000);
+  const price = Number(body.price);
+  if (title.length < 2 || !Number.isFinite(price) || price < 0 || typeof body.description !== 'string') {
+    return fail(res, 400, 'Invalid demo card settings.');
+  }
+  try {
+    const { data: current, error: lookupError } = await supabase.from('site_settings')
+      .select('value').eq('key', 'khmerpos_demo_card').maybeSingle();
+    if (lookupError) throw lookupError;
+    const previous = current?.value && typeof current.value === 'object' ? current.value : {};
+    const value = { ...previous, title, description, price };
+    const { error } = await supabase.from('site_settings').upsert({
+      key: 'khmerpos_demo_card', value, updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+    if (error) throw error;
+    res.set('Cache-Control', 'no-store');
+    return res.json({ data: { ...DEFAULT_KHMERPOS_DEMO_CARD, ...value, image_url: clean(value.image_url, 2048) } });
+  } catch (error) {
+    console.error('Could not save KhmerPOS demo card settings:', error.message);
+    return fail(res, 500, 'Could not save demo card settings.');
+  }
+});
+app.post('/api/admin/pos-demo-card/cover-image', authenticate, requireAdmin, upload.single('image'), async (req, res) => {
+  const invalid = imageUploadError(req.file, 20 * 1024 * 1024);
+  if (invalid) return fail(res, 400, invalid);
+  let uploaded;
+  try {
+    const { data: current, error: lookupError } = await supabase.from('site_settings')
+      .select('value').eq('key', 'khmerpos_demo_card').maybeSingle();
+    if (lookupError) throw lookupError;
+    const previous = current?.value && typeof current.value === 'object' ? current.value : {};
+    uploaded = await uploadToTelegram(req.file, 20 * 1024 * 1024);
+    const value = {
+      ...DEFAULT_KHMERPOS_DEMO_CARD, ...previous,
+      image_file_id: uploaded.fileId,
+      image_telegram_message_id: uploaded.messageId,
+      image_url: mediaProxyUrl(uploaded.fileId)
+    };
+    const { error } = await supabase.from('site_settings').upsert({
+      key: 'khmerpos_demo_card', value, updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+    if (error) throw error;
+    if (previous.image_telegram_message_id) await deleteTelegramMessage(previous.image_telegram_message_id);
+    res.set('Cache-Control', 'no-store');
+    return res.status(200).json({ data: { id: '__khmerpos_demo_cover__', image_url: value.image_url } });
+  } catch (error) {
+    if (uploaded?.messageId) await deleteTelegramMessage(uploaded.messageId);
+    console.error('Could not update KhmerPOS demo card image:', error.message);
+    return fail(res, 502, 'Could not update demo card image.');
+  }
+});
+
 app.get('/api/site/logo', async (_req,res)=>{
   try{if(!supabase)return fail(res,503,'Website logo is unavailable.');const {data,error}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(error)throw error;const value=data?.value||{};const fileId=clean(value.siteLogoFileId,2048)||(value.siteLogoFileId&&value.siteLogoFileId===value.faviconFileId?clean(value.faviconFileId,2048):'');if(!fileId)return res.status(404).end();return await streamTelegramFile(fileId,res,clean(value.siteLogoMimeType,80)||(value.siteLogoFileId&&value.siteLogoFileId===value.faviconFileId?clean(value.faviconMimeType,80):'')||'image/png','inline',_req.query?.v?'public, max-age=31536000, immutable':'public, max-age=300, stale-while-revalidate=3600')}catch(error){console.error('Website logo proxy failed:',error.message);return fail(res,502,'Could not load website logo.')}
 });
