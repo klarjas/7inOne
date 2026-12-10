@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react';
 import SiteFaviconSync from './favicon-sync';
 
 export const metadata = {
-  title: 'KhmerPOS Demo v1.0 | Phsar',
-  description: 'KhmerPOS isolated interactive demo with sample data.',
+  title: 'Coffee POS-001 | Phsar',
+  description: 'Interactive POS demo with sample data.',
   icons: { icon: '/marketplace/icons/phsar-512.svg' },
 };
 
@@ -20,7 +20,7 @@ export default function KhmerPosDemoPage() {
     <main style={{ width: '100%', minHeight: '100dvh', overflow: 'hidden' }}>
       <SiteFaviconSync />
       <iframe
-        title="KhmerPOS Demo v1.0"
+        title="Coffee POS-001"
         src="/pos/khmerpos/index.html"
         style={frameStyle}
         allow="clipboard-read; clipboard-write"
