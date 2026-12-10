@@ -4114,7 +4114,7 @@ function productCard(p, index) {
       ? '/pos/demo/khmerpos/'
       : '/pos/demo/?industry=' + encodeURIComponent(p.demoIndustry || 'cafe') + '&style=' + encodeURIComponent(p.demoStyle || 'a');
     const demoImage = isKhmerPosDemo ? (p.image_url || p.product_images?.[0]?.image_url || '') : '';
-    const canEditDemoCard = isKhmerPosDemo && isAdmin() && state.activeCategory === 'systems';
+    const canEditDemoCard = isKhmerPosDemo && isAdmin();
     return `
     <article class="cd pos-demo-product-card" style="animation-delay:${Math.min(index, 12) * 30}ms">
       <div class="ph im pos-demo-product-art" ${demoImage ? '' : 'aria-hidden="true"'}>
@@ -4199,7 +4199,7 @@ function closeSystemSaleCardEditor() {
   syncBodyScrollLock();
 }
 function openSystemSaleCardEditor(product) {
-  if (!isAdmin() || state.activeCategory !== 'systems' || !product) {
+  if (!isAdmin() || (!product?.demoProduct && state.activeCategory !== 'systems') || !product) {
     toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error');
     return;
   }
