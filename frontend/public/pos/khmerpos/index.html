@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KhmerPOS — Cafe, Mart &amp; Currency Exchange</title>
+  <title>POS Demo | Phsar</title>
+  <link rel="icon" href="/api/site/favicon?v=initial" />
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/main.css" />
 </head>
@@ -11,10 +12,10 @@
   <!-- Top Header Bar -->
   <header class="top-header">
     <div class="header-brand">
-      <div class="header-logo">KP</div>
+      <div class="header-logo" id="header-logo"><span id="header-logo-fallback" hidden>KP</span><img id="header-logo-image" alt="" hidden /></div>
       <div>
         <div class="header-title-row">
-          <span class="header-name">KhmerPOS</span>
+          <span class="header-name" hidden></span>
           <span class="demo-pill">Demo v1.0</span>
         </div>
         <div class="header-sub">សាកល្បងសម្រួលគ្រប់អេក្រង់: ទូរស័ព្ទ · Tablet · កុំព្យូទ័រ</div>
@@ -23,6 +24,7 @@
 
     <div class="header-actions">
       <button id="btn-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-label="ប្ដូរ Theme">☀ Colorful</button>
+      <a class="btn btn-outline btn-sm btn-buy-now" href="/marketplace/index.html#category/systems" aria-label="ទិញ POS ឥឡូវនេះ"><span>BuyNow</span></a>
       <div class="header-fx-box">
       <span class="header-fx-label">អត្រាប្តូរប្រាក់:</span>
       <strong>$1 =</strong>

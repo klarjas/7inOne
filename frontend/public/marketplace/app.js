@@ -4210,9 +4210,11 @@ function productCard(p, index) {
         ${state.activeCategory === 'systems' ? `
           <h3 class="system-sale-compact-title">${esc(title)}</h3>
           <div class="system-sale-compact-actions">
-            <a class="system-sale-compact-button" href="${esc(demoHref)}">Demo</a>
             <p class="system-sale-compact-price">${esc(money(p.price ?? 0))}</p>
-            <a class="system-sale-compact-button" href="/marketplace/index.html#category/systems">BuyNow</a>
+            <div class="system-sale-compact-buttons">
+              <a class="system-sale-compact-button" href="${esc(demoHref)}">Demo</a>
+              <a class="system-sale-compact-button" href="/marketplace/index.html#category/systems">BuyNow</a>
+            </div>
           </div>
         ` : `
           <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 12)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>` : ''}</h3>

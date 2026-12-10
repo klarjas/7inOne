@@ -247,7 +247,7 @@ html #view-category #categoryViewMount #productGrid.is-system-sale-category .sys
 }
 
 
-/* Approved compact System Sale demo cards: image, title, then centered price between actions. */
+/* Compact System Sale cards: price first, Demo and BuyNow grouped on the right. */
 html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact > .cb {
   display: grid;
   grid-template-rows: auto auto;
@@ -267,19 +267,27 @@ html #view-category #categoryViewMount #productGrid.is-system-sale-category .sys
   text-overflow: ellipsis;
 }
 html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact-actions {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  display: flex;
   align-items: center;
-  column-gap: 8px;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
 }
 html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact-price {
+  flex: 0 0 auto;
   margin: 0;
   color: #DC2626;
   font-size: 13px;
   font-weight: 700;
-  text-align: center;
+  text-align: left;
   white-space: nowrap;
+}
+html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact-buttons {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
 }
 html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact-button {
   display: inline-flex;
@@ -315,7 +323,10 @@ html #view-category #categoryViewMount #productGrid.is-system-sale-category .sys
     font-size: 12px;
   }
   html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact-actions {
-    column-gap: 5px;
+    gap: 5px;
+  }
+  html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact-buttons {
+    gap: 4px;
   }
   html #view-category #categoryViewMount #productGrid.is-system-sale-category .system-sale-compact-button {
     min-height: 25px;

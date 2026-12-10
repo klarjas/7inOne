@@ -49,16 +49,41 @@ function renderApp() {
 
 async function loadDemoCardBranding() {
   const nameElement = document.querySelector('.header-name');
+  const logoImage = document.getElementById('header-logo-image');
+  const logoFallback = document.getElementById('header-logo-fallback');
+  const favicon = document.querySelector('link[rel~="icon"]');
+
+  if (favicon) {
+    favicon.href = '/api/site/favicon?v=' + Date.now();
+    favicon.onerror = () => { favicon.href = '/marketplace/icons/phsar-512.svg'; };
+  }
+
+  if (logoImage) {
+    logoImage.addEventListener('load', () => {
+      logoImage.hidden = false;
+      if (logoFallback) logoFallback.hidden = true;
+    }, { once: true });
+    logoImage.addEventListener('error', () => {
+      logoImage.hidden = true;
+      if (logoFallback) logoFallback.hidden = false;
+    }, { once: true });
+    logoImage.src = '/api/site/logo?v=' + Date.now();
+  }
+
   if (!nameElement) return;
   try {
     const response = await fetch('/api/site/pos-demo-card', { cache: 'no-store' });
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('Brand title request failed');
     const result = await response.json();
     const title = String(result?.data?.title || '').trim();
-    if (!title) return;
+    if (!title) throw new Error('Brand title is empty');
     nameElement.textContent = title;
-    document.title = title;
+    nameElement.hidden = false;
+    document.title = title + ' | Phsar';
   } catch (error) {
+    nameElement.textContent = 'POS Demo';
+    nameElement.hidden = false;
+    document.title = 'POS Demo | Phsar';
     console.warn('Could not load POS demo card title:', error.message);
   }
 }
