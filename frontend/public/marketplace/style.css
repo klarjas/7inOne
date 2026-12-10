@@ -15738,3 +15738,11 @@ html[data-theme] .pos-demo-product-title-buy:focus-visible {
   outline-offset: 3px;
   border-radius: 3px;
 }
+
+
+/* Keep the Admin edit control visible over both the light POS placeholder and product photos. */
+html body #view-category .cd .system-sale-card-edit {
+  border-color: rgba(255,255,255,.7);
+  background: rgba(15,23,42,.82);
+  color: #fff;
+}
