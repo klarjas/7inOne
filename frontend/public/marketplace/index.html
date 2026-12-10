@@ -53,10 +53,10 @@
   <link rel="stylesheet" href="./theme.css" />
   <link rel="stylesheet" href="./category-page.css" />
   <style>
-    #appSplashScreen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;box-sizing:border-box;padding:28px;background:#171A21;color:#fff;opacity:1;visibility:visible;transform:translate3d(0,0,0);backface-visibility:hidden;contain:paint;will-change:opacity;transition:opacity .38s cubic-bezier(.22,.61,.36,1),visibility 0s linear .38s}
+    #appSplashScreen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;box-sizing:border-box;padding:28px;background:var(--theme-page,#F5F8FF);color:var(--theme-text,#2C3852);opacity:1;visibility:visible;transform:translate3d(0,0,0);backface-visibility:hidden;contain:paint;will-change:opacity;transition:opacity .38s cubic-bezier(.22,.61,.36,1),visibility 0s linear .38s}
     #appSplashScreen.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
     #appSplashScreen .splash-content{display:flex;width:min(88vw,420px);max-width:88vw;flex-direction:column;align-items:center;text-align:center;gap:14px}
-    #appSplashScreen .splash-brand-mark{width:92px;height:92px;flex:0 0 92px;display:grid;place-items:center;overflow:hidden;border-radius:24px;background:#2A475E;font-size:42px;font-weight:800}
+    #appSplashScreen .splash-brand-mark{width:92px;height:92px;flex:0 0 92px;display:grid;place-items:center;overflow:hidden;border-radius:0;background:transparent;font-size:42px;color:var(--theme-accent,#2563EB);font-weight:800}
     #appSplashScreen .splash-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
     #appSplashScreen .splash-title{max-width:100%;font-size:clamp(22px,5vw,32px);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
     #appSplashScreen .splash-subtitle{max-width:100%;font-size:14px;line-height:1.6;opacity:.82;overflow-wrap:anywhere}
@@ -154,7 +154,7 @@
   <header class="hd glass sticky top-0 z-50">
     <div class="shell flex flex-wrap items-center gap-3">
       <button class="site-brand-lockup flex shrink-0 items-center gap-3 text-left" data-view="home" aria-label="ទំព័រដើម 7inOne">
-        <span class="site-logo-mark brand-gradient grid place-items-center text-white" id="siteLogoMark">
+        <span class="site-logo-mark grid place-items-center" id="siteLogoMark">
           <span id="logoIcon"></span>
         </span>
         <span class="min-w-0 leading-tight">
