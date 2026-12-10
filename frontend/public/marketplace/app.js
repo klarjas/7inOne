@@ -4201,21 +4201,30 @@ function productCard(p, index) {
     const demoImage = isKhmerPosDemo ? (p.image_url || p.product_images?.[0]?.image_url || '') : '';
     const canEditDemoCard = isKhmerPosDemo && isAdmin();
     return `
-    <article class="cd pos-demo-product-card${state.activeCategory === 'systems' ? ' system-sale-category-card' : ''}" style="animation-delay:${Math.min(index, 12) * 30}ms">
+    <article class="cd pos-demo-product-card${state.activeCategory === 'systems' ? ' system-sale-category-card system-sale-compact' : ''}" style="animation-delay:${Math.min(index, 12) * 30}ms">
       <div class="ph im pos-demo-product-art" ${demoImage ? '' : 'aria-hidden="true"'}>
         ${demoImage ? `<img src="${esc(demoImage)}" alt="${esc(title)}" loading="lazy" decoding="async" class="cd-main">` : `<div class="pos-demo-product-mark">${ic('monitor', 38)}<span>${esc(styleLabel)}</span></div>`}
         ${canEditDemoCard ? `<button type="button" class="system-sale-card-edit" data-demo-card-edit data-id="${esc(p.id)}" title="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}" aria-label="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}">${ic('pencil', 14)}</button>` : ''}
       </div>
       <div class="cb">
-        <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 12)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>` : ''}</h3>
-        <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
-        <p class="cd-description">${esc(description)}</p>
-        ${isKhmerPosDemo ? `<p class="pos-demo-product-price">${esc(money(p.price ?? 0))}</p>` : ''}
-        <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
-        <div class="pos-demo-product-actions">
-          <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
-          ${isKhmerPosDemo ? '' : `<a class="pos-demo-product-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 14)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>`}
-        </div>
+        ${state.activeCategory === 'systems' ? `
+          <h3 class="system-sale-compact-title">${esc(title)}</h3>
+          <div class="system-sale-compact-actions">
+            <a class="system-sale-compact-button" href="${esc(demoHref)}">Demo</a>
+            <p class="system-sale-compact-price">${esc(money(p.price ?? 0))}</p>
+            <a class="system-sale-compact-button" href="/marketplace/index.html#category/systems">BuyNow</a>
+          </div>
+        ` : `
+          <h3>${esc(title)}${isKhmerPosDemo ? ` <a class="pos-demo-product-title-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 12)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>` : ''}</h3>
+          <p class="cd-spec-line">${esc(marketplaceUiText('សាកល្បងផ្ទាល់'))}</p>
+          <p class="cd-description">${esc(description)}</p>
+          ${isKhmerPosDemo ? `<p class="pos-demo-product-price">${esc(money(p.price ?? 0))}</p>` : ''}
+          <p class="cd-description pos-demo-product-note">${ic('shield-check', 13)}<span>${esc(marketplaceUiText('មិនប៉ះពាល់ទិន្នន័យហាងពិត'))}</span></p>
+          <div class="pos-demo-product-actions">
+            <a class="pos-demo-product-link" href="${esc(demoHref)}">${esc(marketplaceUiText('បើក Demo'))} ${ic('arrowUpRight', 14)}</a>
+            ${isKhmerPosDemo ? '' : `<a class="pos-demo-product-buy" href="/marketplace/index.html#category/systems">${ic('shopping-bag', 14)} ${esc(marketplaceUiText('ទិញឥឡូវនេះ'))}</a>`}
+          </div>
+        `}
       </div>
     </article>`;
   }
