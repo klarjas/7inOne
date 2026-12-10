@@ -890,7 +890,8 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
 }
 .btn-buy-now:hover,
 .btn-buy-now:focus-visible { color: var(--color-primary); }
-.btn-buy-now::after { animation-delay: .55s !important; }
+.btn-buy-now:hover::after,
+.btn-buy-now:focus-visible::after { animation-delay: .55s; }
 @keyframes buy-now-smoke {
   0% { opacity: 0; transform: translate3d(0, 8px, 0) scale(.55); }
   22% { opacity: .16; }
