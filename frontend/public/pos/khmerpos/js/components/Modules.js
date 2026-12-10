@@ -246,7 +246,7 @@ export function renderProducts(container) {
           if (!file) return;
           const err = body.querySelector('#p-err');
           err.style.display = 'none';
-          if (!/^image\\/(jpeg|png|webp)$/i.test(file.type) || file.size > 3 * 1024 * 1024) {
+          if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 3 * 1024 * 1024) {
             err.textContent = 'Choose a JPG, PNG or WEBP image up to 3MB.';
             err.style.display = 'block';
             imageInput.value = '';
