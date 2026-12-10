@@ -48,6 +48,23 @@ function renderApp() {
 }
 
 function init() {
+  const themeButton = document.getElementById('btn-theme-toggle');
+  const applyTheme = (theme) => {
+    const nextTheme = theme === 'colorful' ? 'colorful' : 'dark';
+    document.documentElement.dataset.theme = nextTheme;
+    if (themeButton) themeButton.textContent = nextTheme === 'colorful' ? '◐ Dark' : '☀ Colorful';
+  };
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('khmerpos-theme') || 'dark'; } catch {}
+  applyTheme(savedTheme);
+  if (themeButton) {
+    themeButton.onclick = () => {
+      const nextTheme = document.documentElement.dataset.theme === 'colorful' ? 'dark' : 'colorful';
+      applyTheme(nextTheme);
+      try { localStorage.setItem('khmerpos-theme', nextTheme); } catch {}
+    };
+  }
+
   document.querySelectorAll('[data-route]').forEach(btn => {
     btn.onclick = () => store.setRoute(btn.dataset.route);
   });
