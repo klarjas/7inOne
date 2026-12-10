@@ -157,6 +157,10 @@ function composeProductDescription(short, full) {
 }
 const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ត្រឡប់ទៅខាងលើ": { 'zh-CN': "返回顶部", en: "Back to top" },
+  "Invalid demo card settings.": { km: "ព័ត៌មានកាត Demo មិនត្រឹមត្រូវទេ។", 'zh-CN': "Demo 卡片设置无效。", en: "Invalid demo card settings." },
+  "Could not save demo card settings.": { km: "មិនអាចរក្សាទុកព័ត៌មានកាត Demo បានទេ។", 'zh-CN': "无法保存 Demo 卡片设置。", en: "Could not save demo card settings." },
+  "Could not update demo card image.": { km: "មិនអាចប្តូររូបភាពកាត Demo បានទេ។", 'zh-CN': "无法更新 Demo 卡片图片。", en: "Could not update demo card image." },
+  "Could not load demo card settings.": { km: "មិនអាចទាញយកព័ត៌មានកាត Demo បានទេ។", 'zh-CN': "无法加载 Demo 卡片设置。", en: "Could not load demo card settings." },
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类别", en: "All categories" },
   // «ស្តុក» page
   "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存…", en: "Saving…" },
@@ -4090,11 +4094,7 @@ function loadKhmerPosDemoCardSettings() {
   khmerPosDemoCardSettingsPromise = api('/api/site/pos-demo-card').then(result => {
     khmerPosDemoCardSettings = result.data || {};
     const demo = state.products.find(item => item.demoProduct && item.demoStyle === 'khmerpos');
-    if (demo) {
-      Object.assign(demo, khmerPosDemoCardSettings);
-      demo.product_images = demo.image_url ? [{ id: '__khmerpos_demo_cover__', image_url: demo.image_url, sort_order: 0 }] : [];
-      if (state.activeCategory === 'systems') renderProducts();
-    }
+    if (state.activeCategory === 'systems') renderProducts();
     return khmerPosDemoCardSettings;
   }).catch(() => {
     khmerPosDemoCardSettingsPromise = null;
@@ -4341,7 +4341,17 @@ document.addEventListener('click', event => {
   event.preventDefault();
   event.stopPropagation();
   if (!isAdmin()) { toast(marketplaceUiText('សម្រាប់ Admin ប៉ុណ្ណោះ។'), 'error'); return; }
-  const product = state.products.find(item => String(item.id) === String(editButton.dataset.id));
+  const product = state.products.find(item => String(item.id) === String(editButton.dataset.id)) ||
+    (editButton.dataset.id === '__phsar_pos_demo__khmerpos-v1' ? {
+      id: '__phsar_pos_demo__khmerpos-v1',
+      demoProduct: true,
+      demoStyle: 'khmerpos',
+      title: khmerPosDemoCardSettings?.title || 'KhmerPOS Demo v1.0',
+      description: khmerPosDemoCardSettings?.description || 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
+      price: khmerPosDemoCardSettings?.price ?? 0,
+      image_url: khmerPosDemoCardSettings?.image_url || '',
+      product_images: khmerPosDemoCardSettings?.image_url ? [{ id: '__khmerpos_demo_cover__', image_url: khmerPosDemoCardSettings.image_url }] : []
+    } : null);
   openSystemSaleCardEditor(product);
 });
 
@@ -4643,7 +4653,11 @@ function renderProducts() {
       subcategory: 'ប្រព័ន្ធ POS',
       detail_type: 'KhmerPOS',
       description: 'សាកល្បងប្រព័ន្ធ POS ដោយប្រើទិន្នន័យគំរូ។',
-      created_at: '2026-12-10T00:00:00.000Z'
+      created_at: '2026-12-10T00:00:00.000Z',
+      ...(khmerPosDemoCardSettings || {}),
+      product_images: khmerPosDemoCardSettings?.image_url
+        ? [{ id: '__khmerpos_demo_cover__', image_url: khmerPosDemoCardSettings.image_url, sort_order: 0 }]
+        : []
     });
   }
   const getSortPrice = (item) => {
