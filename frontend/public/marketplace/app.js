@@ -4201,7 +4201,7 @@ function productCard(p, index) {
     const demoImage = isKhmerPosDemo ? (p.image_url || p.product_images?.[0]?.image_url || '') : '';
     const canEditDemoCard = isKhmerPosDemo && isAdmin();
     return `
-    <article class="cd pos-demo-product-card" style="animation-delay:${Math.min(index, 12) * 30}ms">
+    <article class="cd pos-demo-product-card${state.activeCategory === 'systems' ? ' system-sale-category-card' : ''}" style="animation-delay:${Math.min(index, 12) * 30}ms">
       <div class="ph im pos-demo-product-art" ${demoImage ? '' : 'aria-hidden="true"'}>
         ${demoImage ? `<img src="${esc(demoImage)}" alt="${esc(title)}" loading="lazy" decoding="async" class="cd-main">` : `<div class="pos-demo-product-mark">${ic('monitor', 38)}<span>${esc(styleLabel)}</span></div>`}
         ${canEditDemoCard ? `<button type="button" class="system-sale-card-edit" data-demo-card-edit data-id="${esc(p.id)}" title="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}" aria-label="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}">${ic('pencil', 14)}</button>` : ''}
@@ -4239,7 +4239,7 @@ function productCard(p, index) {
   const location = normalizeKhLocation(p.location, normalizeKhLocation(p.vendors?.store_location));
   const specLine = cardSpecs.slice(0, 3).map(([, value]) => String(value).trim()).filter(Boolean).join(' · ');
   return `
-  <article class="cd" ${canEditSystemSaleCard ? `data-system-sale-card="${esc(p.id)}"` : ''} style="animation-delay:${Math.min(index, 12) * 30}ms">
+  <article class="cd${state.activeCategory === 'systems' ? ' system-sale-category-card' : ''}" ${canEditSystemSaleCard ? `data-system-sale-card="${esc(p.id)}"` : ''} style="animation-delay:${Math.min(index, 12) * 30}ms">
     <div class="ph im">
       <button class="absolute inset-0 z-[1] h-full w-full" type="button" data-action="view" data-id="${esc(p.id)}" aria-label="មើល ${esc(p.title)}"></button>
       ${canEditSystemSaleCard ? `<button type="button" class="system-sale-card-edit" data-system-sale-edit data-id="${esc(p.id)}" title="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}" aria-label="${esc(marketplaceUiText('កែប្រែព័ត៌មានកាត'))}">${ic('pencil', 14)}</button>` : ''}
@@ -4786,6 +4786,7 @@ function renderProducts() {
   const moreButton = $('categoryShowMore');
   if (moreButton) moreButton.hidden = true;
   $('productGrid').classList.toggle('is-list', inCategoryView && state.categoryGridMode === 'list' && !state.jobsPage);
+  $('productGrid').classList.toggle('is-system-sale-category', Boolean(inCategoryView && state.activeCategory === 'systems'));
   $('productGrid').classList.toggle('is-job-list', Boolean(state.jobsPage && inCategoryView));
   $('productGrid').classList.toggle('job-card-grid', Boolean(state.jobsPage && inCategoryView));
   // Jobs category page: soft cards (title, poster, 2-line summary, salary + place).
