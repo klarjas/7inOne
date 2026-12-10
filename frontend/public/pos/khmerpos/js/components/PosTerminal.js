@@ -90,7 +90,7 @@ export function renderPosTerminal(container) {
                   : `<div class="cart-item-image cart-item-image-placeholder" aria-hidden="true">${getIconSvg('coffee')}</div>`}
                 <div class="cart-item-info" style="min-width:0;">
                   <div style="font-size:13px;font-weight:700;">${item.name}</div>
-                  <div class="tabular" style="font-size:11.5px;color:var(--color-primary);">${(item.price * item.qty).toFixed(2)}</div>
+                  <div class="tabular" style="font-size:11.5px;color:var(--color-primary);">$${(item.price * item.qty).toFixed(2)}</div>
                 </div>
                 <div class="qty-box">
                   <button data-qty-idx="${idx}" data-delta="-1">-</button>
