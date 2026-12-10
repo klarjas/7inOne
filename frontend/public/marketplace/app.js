@@ -3535,7 +3535,7 @@ function renderBrandingPreviews() {
   const b = state.siteBranding || {};
   const pick = id => { const f = $(id)?.files?.[0]; return f ? URL.createObjectURL(f) : ''; };
   const logoBox = $('brandLogoPreview'), favBox = $('brandFaviconPreview'), heroBox = $('heroBannerPreviews');
-  const splashPreview = $('splashAdminPreview'), splashPreviewImage = $('splashAdminPreviewImage');
+  const splashPreview = $('splashAdminPreview');
   const logo = pick('brandingLogoUpload') || b.siteLogoUrl || '';
   const fav = pick('brandingFaviconUpload') || b.faviconUrl || '';
   if (logoBox) logoBox.innerHTML = logo ? `<img src="${esc(logo)}" alt="">` : `<span>${esc(Array.from($('brandTitleInput')?.value || b.siteTitle || '7')[0])}</span>`;
@@ -3548,7 +3548,7 @@ function renderBrandingPreviews() {
   const splashTitle = $('splashTitleInput')?.value || b.splashTitle || $('brandTitleInput')?.value || b.siteTitle || 'Phsar';
   const splashSubtitle = $('splashSubtitleInput')?.value || b.splashSubtitle || $('brandSubtitleInput')?.value || b.siteSubtitle || '';
   const splashFile = $('brandingSplashUpload')?.files?.[0];
-  const splashImage = splashFile ? URL.createObjectURL(splashFile) : (b.splashScreenUrl || '');
+  const splashImage = splashFile ? URL.createObjectURL(splashFile) : ($('clearSplashImage')?.checked ? '' : (b.splashScreenUrl || ''));
   const splashBg = $('splashBackgroundColorInput')?.value || b.splashBackgroundColor || '#171A21';
   const splashText = $('splashTextColorInput')?.value || b.splashTextColor || '#FFFFFF';
   if (splashPreview) {
@@ -3560,8 +3560,8 @@ function renderBrandingPreviews() {
   }
   if ($('splashAdminPreviewTitle')) $('splashAdminPreviewTitle').textContent = splashTitle;
   if ($('splashAdminPreviewSubtitle')) $('splashAdminPreviewSubtitle').textContent = splashSubtitle;
-  if ($('splashAdminPreviewLogo')) $('splashAdminPreviewLogo').innerHTML = b.siteLogoUrl ? `<img src="${esc(b.siteLogoUrl)}" alt="" class="h-full w-full rounded-2xl object-contain">` : esc(Array.from($('brandTitleInput')?.value || b.siteTitle || 'P')[0]);
-  if (splashPreviewImage) splashPreviewImage.classList.add('hidden');
+  const pickedLogo = pick('brandingLogoUpload') || b.siteLogoUrl || '';
+  if ($('splashAdminPreviewLogo')) $('splashAdminPreviewLogo').innerHTML = pickedLogo ? `<img src="${esc(pickedLogo)}" alt="" class="h-full w-full rounded-2xl object-contain">` : esc(Array.from($('brandTitleInput')?.value || b.siteTitle || 'P')[0]);
   if (heroBox) {
     const picked = Array.from($('brandingHeroUpload')?.files || []).slice(0, 3).map(f => URL.createObjectURL(f));
     const saved = $('clearHeroImages')?.checked ? [] : (Array.isArray(b.heroImages) ? b.heroImages : []).map(i => i?.url).filter(Boolean);
