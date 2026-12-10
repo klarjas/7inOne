@@ -4176,6 +4176,14 @@ function loadKhmerPosDemoCardSettings() {
   });
   return khmerPosDemoCardSettingsPromise;
 }
+// Open POS demo links in a separate tab on desktop, while keeping mobile navigation in the same tab.
+document.addEventListener('click', event => {
+  const link = event.target?.closest?.('a.pos-demo-product-link');
+  if (!link) return;
+  link.target = window.matchMedia('(min-width: 1024px)').matches ? '_blank' : '_self';
+  link.rel = 'noopener noreferrer';
+}, true);
+
 function productCard(p, index) {
   if (p.demoProduct) {
     const industryLabels = { cafe: 'POS ហាងកាហ្វេ', mart: 'POS ម៉ាត', club: 'POS ក្លឹប', khmerpos: 'KhmerPOS' };
