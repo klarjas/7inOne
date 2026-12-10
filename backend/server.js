@@ -1436,7 +1436,7 @@ app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{nam
   const splashError=splashScreen?imageUploadError(splashScreen,20*1024*1024):null;if(splashError)return fail(res,400,'Splash Screen: '+splashError);
   const bannerError=bannerFiles.map(file=>imageUploadError(file, 20 * 1024 * 1024)).find(Boolean);if(bannerError)return fail(res,400,'Banner: '+bannerError);
   const posterError=Object.values(posterFiles).map(file=>file?imageUploadError(file, 20 * 1024 * 1024):null).find(Boolean);if(posterError)return fail(res,400,'Poster: '+posterError);
-  const clearHeroImages=String(req.body.clearHeroImages||'')==='true',newlyUploaded=[];
+  const clearHeroImages=String(req.body.clearHeroImages||'')==='true',clearSplashImage=String(req.body.clearSplashImage||'')==='true',newlyUploaded=[];
   try{
     const {data:priorRow,error:readError}=await supabase.from('site_settings').select('value').eq('key','site_branding').maybeSingle();if(readError)throw readError;
     const prior=priorRow?.value||{},priorLogoId=clean(prior.siteLogoFileId,2048)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconFileId,2048):''),priorFaviconId=clean(prior.faviconFileId,2048)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoFileId,2048):''),priorSplashId=clean(prior.splashScreenFileId,2048);
@@ -1457,14 +1457,14 @@ app.patch('/api/admin/branding', authenticate, requireAdmin, upload.fields([{nam
     const logoVersion=newLogo?randomUUID():clean(prior.siteLogoVersion,80)||clean(prior.faviconVersion,80)||randomUUID();
     const faviconVersion=newFavicon?randomUUID():clean(prior.faviconVersion,80)||clean(prior.siteLogoVersion,80)||randomUUID();
     const splashVersion=newSplash?randomUUID():clean(prior.splashScreenVersion,80)||randomUUID();
-    const splashFileId=newSplash?.fileId||priorSplashId||null;
+    const splashFileId=clearSplashImage?null:(newSplash?.fileId||priorSplashId||null);
     const logoFileId=newLogo?.fileId||priorLogoId||null,faviconFileId=newFavicon?.fileId||priorFaviconId||null;
     const value={...prior,
       siteLogoUrl:logoFileId?'/api/site/logo?v='+encodeURIComponent(logoVersion):clean(prior.siteLogoUrl,2000),
       siteLogoFileId:logoFileId,siteLogoMessageId:newLogo?.messageId||clean(prior.siteLogoMessageId,40)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconMessageId,40):'')||null,siteLogoMimeType:newLogo?.mimeType||clean(prior.siteLogoMimeType,80)||(prior.siteLogoFileId&&prior.siteLogoFileId===prior.faviconFileId?clean(prior.faviconMimeType,80):'')||null,siteLogoVersion:logoVersion,
       faviconUrl:faviconFileId?'/api/site/favicon?v='+encodeURIComponent(faviconVersion):clean(prior.faviconUrl,2000),
       faviconFileId:faviconFileId,faviconMessageId:newFavicon?.messageId||clean(prior.faviconMessageId,40)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoMessageId,40):'')||null,faviconMimeType:newFavicon?.mimeType||clean(prior.faviconMimeType,80)||(prior.faviconFileId&&prior.faviconFileId===prior.siteLogoFileId?clean(prior.siteLogoMimeType,80):'')||null,faviconVersion:faviconVersion,
-      splashScreenFileId:splashFileId,splashScreenMessageId:newSplash?.messageId||clean(prior.splashScreenMessageId,40)||null,splashScreenMimeType:newSplash?.mimeType||clean(prior.splashScreenMimeType,80)||null,splashScreenVersion:splashVersion,
+      splashScreenFileId:splashFileId,splashScreenMessageId:clearSplashImage?null:(newSplash?.messageId||clean(prior.splashScreenMessageId,40)||null),splashScreenMimeType:clearSplashImage?null:(newSplash?.mimeType||clean(prior.splashScreenMimeType,80)||null),splashScreenVersion:splashVersion,
       siteTitle:clean(req.body.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,siteSubtitle:clean(req.body.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,pwaShortName:clean(req.body.pwaShortName,24)||clean(req.body.siteTitle,24)||DEFAULT_SITE_BRANDING.siteTitle,splashTitle:clean(req.body.splashTitle,80)||clean(req.body.siteTitle,80)||DEFAULT_SITE_BRANDING.siteTitle,splashSubtitle:clean(req.body.splashSubtitle,160)||clean(req.body.siteSubtitle,120)||DEFAULT_SITE_BRANDING.siteSubtitle,splashBackgroundColor:/^#[0-9a-f]{6}$/i.test(req.body.splashBackgroundColor||'')?req.body.splashBackgroundColor:'#171A21',splashTextColor:/^#[0-9a-f]{6}$/i.test(req.body.splashTextColor||'')?req.body.splashTextColor:'#FFFFFF',pwaThemeColor:/^#[0-9a-f]{6}$/i.test(req.body.pwaThemeColor||'')?req.body.pwaThemeColor:'#1B2838',heroBadge:clean(req.body.heroBadge,100)||DEFAULT_SITE_BRANDING.heroBadge,heroTitle:clean(req.body.heroTitle,160)||DEFAULT_SITE_BRANDING.heroTitle,heroSubtitle:clean(req.body.heroSubtitle,600)||DEFAULT_SITE_BRANDING.heroSubtitle,
       heroImages:newHero.length?newHero:(clearHeroImages?[]:(Array.isArray(prior.heroImages)?prior.heroImages.slice(0,3):[])),sidePosters:newSidePosters};
     const {error:saveError}=await supabase.from('site_settings').upsert({key:'site_branding',value,updated_at:new Date().toISOString()},{onConflict:'key'});if(saveError)throw saveError;
