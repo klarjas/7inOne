@@ -4,7 +4,7 @@ import SiteFaviconSync from './favicon-sync';
 export const metadata = {
   title: 'KhmerPOS Demo v1.0 | Phsar',
   description: 'KhmerPOS isolated interactive demo with sample data.',
-  icons: { icon: 'data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B74B8'/%3E%3Ctext x='32' y='47' font-family='Arial,sans-serif' font-size='44' font-weight='700' text-anchor='middle' fill='%23fff'%3E7%3C/text%3E%3C/svg%3E' },
+  icons: { icon: '/marketplace/icons/phsar-512.svg' },
 };
 
 const frameStyle: CSSProperties = {
