@@ -57,7 +57,7 @@ async function loadDemoCardBranding() {
     const title = String(result?.data?.title || '').trim();
     if (!title) return;
     nameElement.textContent = title;
-    document.title = title + ' — POS Demo';
+    document.title = title;
   } catch (error) {
     console.warn('Could not load POS demo card title:', error.message);
   }
