@@ -233,9 +233,9 @@ export function openPaymentDrawer() {
                 : `<div class="payment-item-image" style="display:grid;place-items:center;">${getIconSvg('coffee')}</div>`}
               <div>
                 <div class="payment-item-name">${item.name}</div>
-                <div class="payment-item-meta">${item.qty} × ${item.price.toFixed(2)}</div>
+                <div class="payment-item-meta">${item.qty} × $${item.price.toFixed(2)}</div>
               </div>
-              <div class="payment-item-total">${(item.qty * item.price).toFixed(2)}</div>
+              <div class="payment-item-total">$${(item.qty * item.price).toFixed(2)}</div>
             </div>
           `).join('')}
         </div>
