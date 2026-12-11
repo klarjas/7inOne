@@ -48,13 +48,13 @@ const labels={
  zh:{title:'收银系统',terminal:'收银台',sales:'销售记录',reports:'报表',search:'搜索或扫描条码',all:'全部',cart:'购物车',empty:'购物车为空',subtotal:'小计',discount:'折扣',tax:'税率 %',total:'应付总额',cash:'现金',qr:'二维码支付',received:'实收现金',change:'找零',checkout:'完成销售',clear:'清空',location:'库存位置',currency:'货币',exchange:'1 美元 = 瑞尔',pending:'待确认',paid:'已支付',verify:'确认二维码支付',print:'打印收据',loading:'加载中...',login:'请登录商店账户以使用 POS。',noProducts:'暂无库存商品。',success:'销售已保存。',failed:'无法完成销售。',count:'订单数',revenue:'收入',best:'畅销商品',demo:'演示模式',buyNow:'立即购买',demoNote:'独立演示数据，不会影响真实库存或销售。',receipt:'收据',status:'状态',date:'日期',action:'操作',noSales:'暂无销售记录。',cashShort:'实收现金不足。',stock:'库存',close:'关闭'}
 } satisfies Record<Locale,Record<string,string>>;
 
-export default function PosTerminal({demo=false}:{demo?:boolean}){
+export default function PosTerminal({demo=false,demoSlug}:{demo?:boolean;demoSlug?:string}){
  const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
  const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a'),[demoIndustry,setDemoIndustry]=useState<'cafe'|'mart'|'club'>('cafe');
  useEffect(()=>{if(demo){const params=new URLSearchParams(window.location.search);const industry=params.get('industry');const selected: 'cafe'|'mart'|'club'=industry==='mart'||industry==='club'?industry:'cafe';setDemoIndustry(selected);setDemoStyle(params.get('style')==='b'?'b':'a');setProducts(demoProductsByIndustry[selected]);}},[demo]);
 
  const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all'),[subcategory,setSubcategory]=useState('all');
- const [posSettings,setPosSettings]=useState<any>(()=>demo?({
+ const [posSettings,setPosSettings]=useState<any>(()=>demo&&demoSlug==='coffee-pos-001'?({
   shop:{name:'Phsar Fresh & Café',tagline:'BKK1 Flagship • Phnom Penh',logo:'/pos/settings/assets/logo/phsar-logo-default.svg'},
   displayStyle:'image-custom',
   categories:[
@@ -70,17 +70,17 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
  const [demoSettingsReady,setDemoSettingsReady]=useState(false);
  useEffect(()=>{
-  if(!demo)return;
+  if(!demo||demoSlug!=='coffee-pos-001')return;
   try{
-   const saved=localStorage.getItem('phsar-pos-demo-settings:coffee-pos-001');
+   const saved=localStorage.getItem('phsar-pos-demo-settings:'+demoSlug);
    if(saved){const parsed=JSON.parse(saved);if(parsed?.shop&&Array.isArray(parsed.categories)&&['dropdown','image-custom','list'].includes(parsed.displayStyle))setPosSettings(parsed);}
   }catch{}
   setDemoSettingsReady(true);
- },[demo]);
+ },[demo,demoSlug]);
  useEffect(()=>{
-  if(!demo||!demoSettingsReady||!posSettings)return;
-  try{localStorage.setItem('phsar-pos-demo-settings:coffee-pos-001',JSON.stringify(posSettings));}catch{}
- },[demo,demoSettingsReady,posSettings]);
+  if(!demo||demoSlug!=='coffee-pos-001'||!demoSettingsReady||!posSettings)return;
+  try{localStorage.setItem('phsar-pos-demo-settings:'+demoSlug,JSON.stringify(posSettings));}catch{}
+ },[demo,demoSlug,demoSettingsReady,posSettings]);
 
  const [cash,setCash]=useState(''),[discount,setDiscount]=useState('0'),[tax,setTax]=useState('0'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!demo);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[lastSale,setLastSale]=useState<any>(null),[shopName,setShopName]=useState(demo?`${platformConfig.brandName} POS Demo`:'POS');
@@ -138,7 +138,7 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  return <main className={styles.shell + (demo && demoStyle==='b' ? ' '+styles.styleB : '')}>
   <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>{posSettings?.shop?.logo?<img src={posSettings.shop.logo} alt=""/>:'P'}</span><span><b>{displayShopName}</b><small>{posSettings?.shop?.tagline||t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo} · POS {demoStyle.toUpperCase()}</span>}{!demo&&<a href="/pos/settings/">POS Settings</a>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
   {demo&&<div className={styles.demoNote}>{t.demoNote}</div>}
-  <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button>{demo&&<button className={tab==='settings'?styles.active:''} onClick={()=>setTab('settings')}>Settings</button>}</nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
+  <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button>{demo&&demoSlug==='coffee-pos-001'&&<button className={tab==='settings'?styles.active:''} onClick={()=>setTab('settings')}>Settings</button>}</nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
   {error&&<div className={styles.error} role="alert">{error}</div>}{notice&&<div className={styles.notice} role="status">{notice}</div>}
   {loading?<div className={styles.loading}>{t.loading}</div>:null}
   {tab==='terminal'&&<section className={styles.workspace}><div className={styles.catalog}>
@@ -178,7 +178,7 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
     <button className={styles.checkout} disabled={!cart.length||busy||!locationId} onClick={checkout}>{busy?'…':t.checkout}</button>
    </div>
   </aside></section>}
-  {tab==='settings'&&demo&&<section className={styles.demoSettings}>
+  {tab==='settings'&&demo&&demoSlug==='coffee-pos-001'&&<section className={styles.demoSettings}>
    <section className={styles.demoSettingsCard}>
     <header><div><h2>Shop Identity</h2><p>Displayed on the POS register and receipts.</p></div></header>
     <div className={styles.demoShopFields}>
