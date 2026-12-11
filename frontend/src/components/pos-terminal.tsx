@@ -52,6 +52,19 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
  const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a'),[demoIndustry,setDemoIndustry]=useState<'cafe'|'mart'|'club'>('cafe');
  useEffect(()=>{if(demo){const params=new URLSearchParams(window.location.search);const industry=params.get('industry');const selected: 'cafe'|'mart'|'club'=industry==='mart'||industry==='club'?industry:'cafe';setDemoIndustry(selected);setDemoStyle(params.get('style')==='b'?'b':'a');setProducts(demoProductsByIndustry[selected]);}},[demo]);
+ useEffect(()=>{
+  if(!demo)return;
+  try{
+   const saved=localStorage.getItem('phsar-pos-demo-settings:coffee-pos-001');
+   if(saved){const parsed=JSON.parse(saved);if(parsed?.shop&&Array.isArray(parsed.categories)&&['dropdown','image-custom','list'].includes(parsed.displayStyle))setPosSettings(parsed);}
+  }catch{}
+  setDemoSettingsReady(true);
+ },[demo]);
+ useEffect(()=>{
+  if(!demo||!demoSettingsReady||!posSettings)return;
+  try{localStorage.setItem('phsar-pos-demo-settings:coffee-pos-001',JSON.stringify(posSettings));}catch{}
+ },[demo,demoSettingsReady,posSettings]);
+
  const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all'),[subcategory,setSubcategory]=useState('all');
  const [posSettings,setPosSettings]=useState<any>(()=>demo?({
   shop:{name:'Phsar Fresh & Café',tagline:'BKK1 Flagship • Phnom Penh',logo:'/pos/settings/assets/logo/phsar-logo-default.svg'},
@@ -65,8 +78,9 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
    {id:'cat-desserts',name:'Pastries & Sweets',image:'/pos/settings/assets/categories/desserts.svg',subcategories:[{id:'sub-cakes',name:'Slice Cakes'},{id:'sub-pudding',name:'Custard & Pudding'}]}
   ]
 }):null);
- const [tab,setTab]=useState<'terminal'|'sales'|'reports'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
+ const [tab,setTab]=useState<'terminal'|'sales'|'reports'|'settings'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
  const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
+ const [demoSettingsReady,setDemoSettingsReady]=useState(false);
  const [cash,setCash]=useState(''),[discount,setDiscount]=useState('0'),[tax,setTax]=useState('0'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!demo);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[lastSale,setLastSale]=useState<any>(null),[shopName,setShopName]=useState(demo?`${platformConfig.brandName} POS Demo`:'POS');
  const t=labels[locale],fx=currency==='KHR'?(Number(exchange)||4100):1;
@@ -123,7 +137,7 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  return <main className={styles.shell + (demo && demoStyle==='b' ? ' '+styles.styleB : '')}>
   <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>{!demo&&posSettings?.shop?.logo?<img src={posSettings.shop.logo} alt=""/>:'P'}</span><span><b>{displayShopName}</b><small>{posSettings?.shop?.tagline||t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo} · POS {demoStyle.toUpperCase()}</span>}{!demo&&<a href="/pos/settings/">POS Settings</a>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
   {demo&&<div className={styles.demoNote}>{t.demoNote}</div>}
-  <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button></nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
+  <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button>{demo&&<button className={tab==='settings'?styles.active:''} onClick={()=>setTab('settings')}>Settings</button>}</nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
   {error&&<div className={styles.error} role="alert">{error}</div>}{notice&&<div className={styles.notice} role="status">{notice}</div>}
   {loading?<div className={styles.loading}>{t.loading}</div>:null}
   {tab==='terminal'&&<section className={styles.workspace}><div className={styles.catalog}>
@@ -163,6 +177,42 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
     <button className={styles.checkout} disabled={!cart.length||busy||!locationId} onClick={checkout}>{busy?'…':t.checkout}</button>
    </div>
   </aside></section>}
+  {tab==='settings'&&demo&&<section className={styles.demoSettings}>
+   <section className={styles.demoSettingsCard}>
+    <header><div><h2>Shop Identity</h2><p>Displayed on the POS register and receipts.</p></div></header>
+    <div className={styles.demoShopFields}>
+     <label>Shop name<input value={posSettings?.shop?.name||''} onChange={e=>setPosSettings((v:any)=>({...v,shop:{...v.shop,name:e.target.value}}))}/></label>
+     <label>Branch / tagline<input value={posSettings?.shop?.tagline||''} onChange={e=>setPosSettings((v:any)=>({...v,shop:{...v.shop,tagline:e.target.value}}))}/></label>
+    </div>
+   </section>
+   <section className={styles.demoSettingsCard}>
+    <header><div><h2>Category Display Style</h2><p>Choose how cashiers browse categories on the register.</p></div></header>
+    <div className={styles.demoStyleOptions}>
+     {([{id:'dropdown',name:'Dropdown',desc:'Compact selector'},{id:'image-custom',name:'Image Custom',desc:'Visual image tiles'},{id:'list',name:'List',desc:'Scannable category rows'}] as const).map(x=><button type="button" key={x.id} className={posSettings?.displayStyle===x.id?styles.demoStyleActive:''} onClick={()=>setPosSettings((v:any)=>({...v,displayStyle:x.id}))}><b>{x.name}</b><small>{x.desc}</small></button>)}
+    </div>
+   </section>
+   <section className={styles.demoSettingsCard}>
+    <header><div><h2>Categories &amp; Subcategories ({posSettings?.categories?.length||0})</h2><p>Changes are saved in this demo only.</p></div><button type="button" onClick={()=>setPosSettings((v:any)=>({...v,categories:[...v.categories,{id:'cat-'+Date.now(),name:'New Category',image:'/pos/settings/assets/categories/beverages.svg',subcategories:[]}]}))}>+ Add Category</button></header>
+    <div className={styles.demoCategoryRows}>
+     {(posSettings?.categories||[]).map((cat:any,index:number)=><div className={styles.demoCategoryRow} key={cat.id}>
+      <span className={styles.demoCategorySwatch}><img src={cat.image} alt=""/></span>
+      <label>Category name<input value={cat.name} onChange={e=>setPosSettings((v:any)=>({...v,categories:v.categories.map((item:any)=>item.id===cat.id?{...item,name:e.target.value}:item)}))}/></label>
+      <label>Subcategories<input value={(cat.subcategories||[]).map((x:any)=>x.name).join(', ')} onChange={e=>setPosSettings((v:any)=>({...v,categories:v.categories.map((item:any)=>item.id===cat.id?{...item,subcategories:e.target.value.split(',').map((name:string,i:number)=>({id:item.subcategories?.[i]?.id||'sub-'+Date.now()+'-'+i,name:name.trim()})).filter((x:any)=>x.name)}:item)}))}/></label>
+      <button type="button" aria-label={'Delete '+cat.name} onClick={()=>setPosSettings((v:any)=>({...v,categories:v.categories.filter((item:any)=>item.id!==cat.id)}))}>Remove</button>
+     </div>)}
+    </div>
+   </section>
+   <section className={styles.demoSettingsCard}>
+    <header><div><h2>Live POS Preview</h2><p>Preview uses the selected category style and sample products.</p></div></header>
+    <div className={styles.demoLivePreview}>
+     <div className={styles.demoLiveShop}><b>{posSettings?.shop?.name}</b><small>{posSettings?.shop?.tagline}</small></div>
+     <div className={styles.demoLiveCategories}>
+      {(posSettings?.categories||[]).map((cat:any)=><button type="button" key={cat.id} onClick={()=>{setCategory(cat.name);setSubcategory('all');setTab('terminal');}}><img src={cat.image} alt=""/><span>{cat.name}</span></button>)}
+     </div>
+     <div className={styles.demoLiveProducts}>{products.slice(0,4).map(p=><div key={p.id}><small>{p.category}</small><b>{p.name}</b><span>{money(Number(p.sell_price)||0,'USD')}</span></div>)}</div>
+    </div>
+   </section>
+  </section>}
   {tab==='sales'&&<section className={styles.panel}><h2>{t.sales}</h2>{sales.length===0?<p>{t.noSales}</p>:<div className={styles.tableWrap}><table><thead><tr><th>{t.receipt}</th><th>{t.date}</th><th>{t.total}</th><th>{t.status}</th><th>{t.action}</th></tr></thead><tbody>{sales.map(s=><tr key={s.id}><td>{s.sale_no}</td><td>{new Date(s.created_at).toLocaleString()}</td><td>{money(Number(s.total),s.currency)}</td><td>{s.payment_status==='paid'?t.paid:t.pending}</td><td>{s.payment_method==='qr'&&s.payment_status==='pending'?<button onClick={()=>verify(s)}>{t.verify}</button>:'—'}</td></tr>)}</tbody></table></div>}</section>}
   {tab==='reports'&&<section className={styles.panel}><h2>{t.reports}</h2>{report?<><div className={styles.stats}><div><small>{t.count}</small><b>{report.count}</b></div>{Object.entries(report.totals||{}).map(([c,v])=><div key={c}><small>{t.revenue} · {c}</small><b>{money(Number(v),c)}</b></div>)}</div><h3>{t.best}</h3>{(report.best_sellers||[]).map((p:any)=><div className={styles.bestRow} key={p.name}><span>{p.name}</span><b>{p.quantity}</b></div>)}</>:<p>{t.loading}</p>}</section>}
   {lastSale&&<div className={styles.overlay}><section className={styles.receipt}><header><b>{displayShopName}</b><span>{t.receipt}</span><small>{lastSale.sale_no}</small><small>{new Date(lastSale.created_at).toLocaleString()}</small></header>{lastSale.lines.map((x:any,i:number)=><div className={styles.receiptLine} key={i}><span>{x.name} × {x.quantity}</span><b>{money(x.price*x.quantity,lastSale.currency)}</b></div>)}<div className={styles.total}><span>{t.total}</span><b>{money(lastSale.total,lastSale.currency)}</b></div><p>{lastSale.payment_status==='paid'?t.paid:t.pending}</p><div className={styles.receiptActions}><button onClick={()=>window.print()}>{t.print}</button><button onClick={()=>setLastSale(null)}>{t.close}</button></div></section></div>}
