@@ -73,3 +73,45 @@ html[data-theme="dark"] .receipt header,html[data-theme="dark"] .receiptLine{bor
 .categoryImageGrid .categoryImage{width:38px;height:38px;border-radius:8px}
 .categoryList{flex-direction:column;align-items:stretch;overflow:visible}
 .categoryList button{display:flex;justify-content:space-between;text-align:left;border-radius:8px}
+
+
+.demoSettings{max-width:1440px;margin:0 auto;display:grid;gap:16px}
+.demoSettingsCard{background:#fff;border:1px solid #e8edf2;border-radius:12px;overflow:hidden}
+.demoSettingsCard>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #edf0f3}
+.demoSettingsCard h2{margin:0;font-size:16px;font-weight:650;color:#202a38}
+.demoSettingsCard p{margin:4px 0 0;font-size:12px;color:#788596}
+.demoSettingsCard>header>button,.demoCategoryRow>button{border:1px solid #dfe5eb;border-radius:9px;background:#fff;color:#344254;padding:8px 12px;font-size:12px;cursor:pointer}
+.demoShopFields{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px}
+.demoShopFields label,.demoCategoryRow label{display:grid;gap:6px;font-size:11px;color:#748194}
+.demoShopFields input,.demoCategoryRow input{width:100%;min-width:0;border:1px solid #dfe5eb;border-radius:8px;padding:9px 10px;background:#fff;color:#273548;font:inherit;font-size:12px}
+.demoStyleOptions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 18px}
+.demoStyleOptions button{min-height:84px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:13px;border:1px solid #e1e7ed;border-radius:10px;background:#fff;color:#344254;text-align:left;cursor:pointer}
+.demoStyleOptions button b{font-size:13px}.demoStyleOptions button small{font-size:11px;color:#7d8998}
+.demoStyleOptions button.demoStyleActive{border:1.5px solid #147d73;background:#effbf8;color:#116e66}
+.demoCategoryRows{display:grid;padding:8px 18px 16px}
+.demoCategoryRow{display:grid;grid-template-columns:44px minmax(150px,.8fr) minmax(220px,1.4fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #edf0f3}
+.demoCategoryRow:last-child{border-bottom:0}
+.demoCategorySwatch{width:42px;height:42px;border-radius:9px;overflow:hidden;background:#f2f5f8}
+.demoCategorySwatch img{width:100%;height:100%;object-fit:cover}
+.demoLivePreview{padding:16px 18px;display:grid;gap:14px}
+.demoLiveShop{display:grid;gap:3px}.demoLiveShop b{font-size:14px;color:#202a38}.demoLiveShop small{font-size:11px;color:#788596}
+.demoLiveCategories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.demoLiveCategories button{display:grid;gap:6px;text-align:left;padding:8px;border:1px solid #e1e7ed;border-radius:9px;background:#fff;color:#344254;font-size:11px;cursor:pointer}
+.demoLiveCategories img{width:100%;height:42px;object-fit:cover;border-radius:6px}
+.demoLiveProducts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.demoLiveProducts>div{display:grid;gap:4px;padding:10px;border:1px solid #e7ebef;border-radius:9px}
+.demoLiveProducts small{font-size:10px;color:#147d73}.demoLiveProducts b{font-size:12px;color:#202a38}.demoLiveProducts span{font-size:11px;color:#d94343}
+:global(html[data-theme="dark"]) .demoSettingsCard{background:#16202d;border-color:#2a3a4b}
+:global(html[data-theme="dark"]) .demoSettingsCard h2,:global(html[data-theme="dark"]) .demoLiveShop b,:global(html[data-theme="dark"]) .demoLiveProducts b{color:#dce5ee}
+:global(html[data-theme="dark"]) .demoSettingsCard p,:global(html[data-theme="dark"]) .demoShopFields label,:global(html[data-theme="dark"]) .demoCategoryRow label,:global(html[data-theme="dark"]) .demoLiveShop small{color:#94a5b8}
+:global(html[data-theme="dark"]) .demoShopFields input,:global(html[data-theme="dark"]) .demoCategoryRow input,:global(html[data-theme="dark"]) .demoStyleOptions button,:global(html[data-theme="dark"]) .demoCategoryRow>button,:global(html[data-theme="dark"]) .demoSettingsCard>header>button,:global(html[data-theme="dark"]) .demoLiveCategories button{background:#101822;border-color:#304256;color:#c8d5e3}
+:global(html[data-theme="dark"]) .demoStyleOptions button.demoStyleActive{background:#1b3447;border-color:#4b8bb2;color:#8ecdf1}
+:global(html[data-theme="dark"]) .demoLiveProducts>div{border-color:#304256;background:#101822}
+@media(max-width:760px){
+ .demoSettings{width:calc(100% - 28px)}
+ .demoShopFields{grid-template-columns:1fr}
+ .demoCategoryRow{grid-template-columns:40px minmax(0,1fr) auto}
+ .demoCategoryRow label:nth-of-type(2){grid-column:2/4}
+ .demoStyleOptions{grid-template-columns:1fr}
+}
+@media(max-width:420px){.demoLiveCategories{grid-template-columns:repeat(2,minmax(0,1fr))}.demoLiveProducts{grid-template-columns:1fr}.demoSettingsCard>header{align-items:flex-start}}
