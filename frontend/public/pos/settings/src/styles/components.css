@@ -495,8 +495,8 @@
 }
 
 .pos-preview__banner {
-  background-color: var(--color-text, #0f172a);
-  color: var(--color-surface-muted, #f8fafc);
+  background-color: var(--theme-header, #0f172a);
+  color: var(--theme-heading, #f8fafc);
   padding: 8px 14px;
   font-size: var(--text-xs);
   font-weight: 600;
@@ -951,8 +951,8 @@
 
 .toast {
   pointer-events: auto;
-  background-color: var(--color-text, #0f172a);
-  color: var(--color-surface-muted, #f8fafc);
+  background-color: var(--theme-header, #0f172a);
+  color: var(--theme-heading, #f8fafc);
   padding: 10px 16px;
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-md);
