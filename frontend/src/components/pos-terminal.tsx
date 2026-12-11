@@ -52,18 +52,6 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
  const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a'),[demoIndustry,setDemoIndustry]=useState<'cafe'|'mart'|'club'>('cafe');
  useEffect(()=>{if(demo){const params=new URLSearchParams(window.location.search);const industry=params.get('industry');const selected: 'cafe'|'mart'|'club'=industry==='mart'||industry==='club'?industry:'cafe';setDemoIndustry(selected);setDemoStyle(params.get('style')==='b'?'b':'a');setProducts(demoProductsByIndustry[selected]);}},[demo]);
- useEffect(()=>{
-  if(!demo)return;
-  try{
-   const saved=localStorage.getItem('phsar-pos-demo-settings:coffee-pos-001');
-   if(saved){const parsed=JSON.parse(saved);if(parsed?.shop&&Array.isArray(parsed.categories)&&['dropdown','image-custom','list'].includes(parsed.displayStyle))setPosSettings(parsed);}
-  }catch{}
-  setDemoSettingsReady(true);
- },[demo]);
- useEffect(()=>{
-  if(!demo||!demoSettingsReady||!posSettings)return;
-  try{localStorage.setItem('phsar-pos-demo-settings:coffee-pos-001',JSON.stringify(posSettings));}catch{}
- },[demo,demoSettingsReady,posSettings]);
 
  const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all'),[subcategory,setSubcategory]=useState('all');
  const [posSettings,setPosSettings]=useState<any>(()=>demo?({
@@ -81,6 +69,19 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [tab,setTab]=useState<'terminal'|'sales'|'reports'|'settings'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
  const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
  const [demoSettingsReady,setDemoSettingsReady]=useState(false);
+ useEffect(()=>{
+  if(!demo)return;
+  try{
+   const saved=localStorage.getItem('phsar-pos-demo-settings:coffee-pos-001');
+   if(saved){const parsed=JSON.parse(saved);if(parsed?.shop&&Array.isArray(parsed.categories)&&['dropdown','image-custom','list'].includes(parsed.displayStyle))setPosSettings(parsed);}
+  }catch{}
+  setDemoSettingsReady(true);
+ },[demo]);
+ useEffect(()=>{
+  if(!demo||!demoSettingsReady||!posSettings)return;
+  try{localStorage.setItem('phsar-pos-demo-settings:coffee-pos-001',JSON.stringify(posSettings));}catch{}
+ },[demo,demoSettingsReady,posSettings]);
+
  const [cash,setCash]=useState(''),[discount,setDiscount]=useState('0'),[tax,setTax]=useState('0'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!demo);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[lastSale,setLastSale]=useState<any>(null),[shopName,setShopName]=useState(demo?`${platformConfig.brandName} POS Demo`:'POS');
  const t=labels[locale],fx=currency==='KHR'?(Number(exchange)||4100):1;
