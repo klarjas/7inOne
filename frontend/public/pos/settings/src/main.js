@@ -1,3 +1,41 @@
+// Keep the embedded settings and POS preview in the same selected theme as Phsar.
+function syncParentTheme() {
+  try {
+    if (window.parent === window) return;
+    const parentRoot = window.parent.document.documentElement;
+    const parentStyles = window.parent.getComputedStyle(parentRoot);
+    const themeNames = [
+      "--theme-page", "--theme-header", "--theme-surface", "--theme-surface-raised",
+      "--theme-surface-soft", "--theme-text", "--theme-heading", "--theme-muted",
+      "--theme-border", "--theme-accent", "--theme-accent-strong", "--theme-accent-soft",
+      "--theme-success", "--theme-warning", "--theme-danger", "--theme-shadow",
+    ];
+    const root = document.documentElement;
+    themeNames.forEach((name) => {
+      const value = parentStyles.getPropertyValue(name).trim();
+      if (value) root.style.setProperty(name, value);
+    });
+    const theme = parentRoot.dataset.theme === "dark" ? "dark" : "colorful";
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === "dark" ? "dark" : "light";
+  } catch (error) {
+    // Standalone previews retain their local fallback theme if the parent is unavailable.
+  }
+}
+
+syncParentTheme();
+try {
+  if (window.parent !== window) {
+    const parentRoot = window.parent.document.documentElement;
+    new MutationObserver(syncParentTheme).observe(parentRoot, {
+      attributes: true,
+      attributeFilter: ["data-theme", "class", "style"],
+    });
+  }
+} catch (error) {
+  // Cross-origin parents are intentionally ignored.
+}
+
 import { store } from "./state/store.js";
 import { icons } from "./components/icons.js";
 import { ToastManager } from "./components/Toast.js";
