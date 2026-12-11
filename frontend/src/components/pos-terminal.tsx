@@ -22,11 +22,16 @@ const demoProducts:Product[]=[
 ];
 const demoProductsByIndustry:Record<'cafe'|'mart'|'club',Product[]> = {
  cafe:[
-  {id:'c1',name:'អាមេរិកាណូ',sku:'CF-001',category:'កាហ្វេ',sell_price:2,levels:[{location_id:'demo',on_hand:30,unavailable:0}]},
-  {id:'c2',name:'ឡាតេ',sku:'CF-002',category:'កាហ្វេ',sell_price:2.5,levels:[{location_id:'demo',on_hand:25,unavailable:0}]},
-  {id:'c3',name:'តែទឹកដោះគោ',sku:'TE-001',category:'ភេសជ្ជៈ',sell_price:2,levels:[{location_id:'demo',on_hand:20,unavailable:0}]},
-  {id:'c4',name:'នំខេក',sku:'FD-001',category:'អាហារ',sell_price:2.75,levels:[{location_id:'demo',on_hand:12,unavailable:0}]},
-  {id:'c5',name:'Croissant',sku:'FD-002',category:'អាហារ',sell_price:1.8,levels:[{location_id:'demo',on_hand:16,unavailable:0}]}
+  {id:'c1',name:'តែឡេមុនទឹកកក',sku:'CF-001',category:'Beverages',subcategory:'Iced Tea',sell_price:2.25,levels:[{location_id:'demo',on_hand:30,unavailable:0}]},
+  {id:'c2',name:'ស្មូទីស្វាយ Passion',sku:'CF-002',category:'Beverages',subcategory:'Smoothies',sell_price:3.5,levels:[{location_id:'demo',on_hand:25,unavailable:0}]},
+  {id:'c3',name:'កាហ្វេ Espresso',sku:'CF-003',category:'Specialty Coffee',subcategory:'Espresso',sell_price:2.1,levels:[{location_id:'demo',on_hand:20,unavailable:0}]},
+  {id:'c4',name:'Iced Latte',sku:'CF-004',category:'Specialty Coffee',subcategory:'Iced Latte',sell_price:2.8,levels:[{location_id:'demo',on_hand:18,unavailable:0}]},
+  {id:'c5',name:'Croissant ប័រ',sku:'FD-001',category:'Fresh Bakery',subcategory:'Croissants',sell_price:2.4,levels:[{location_id:'demo',on_hand:12,unavailable:0}]},
+  {id:'c6',name:'នំប៉័ង Sourdough',sku:'FD-002',category:'Fresh Bakery',subcategory:'Sourdough',sell_price:4.5,levels:[{location_id:'demo',on_hand:16,unavailable:0}]},
+  {id:'c7',name:'ដំឡូងបំពង',sku:'SN-001',category:'Snacks & Pantry',subcategory:'Chips & Crackers',sell_price:1.8,levels:[{location_id:'demo',on_hand:32,unavailable:0}]},
+  {id:'c8',name:'គ្រាប់ស្វាយចន្ទី',sku:'SN-002',category:'Snacks & Pantry',subcategory:'Roasted Nuts',sell_price:4.9,levels:[{location_id:'demo',on_hand:20,unavailable:0}]},
+  {id:'c9',name:'ផ្លែស្វាយស្រស់',sku:'PR-001',category:'Fresh Produce',subcategory:'Seasonal Fruits',sell_price:3.2,levels:[{location_id:'demo',on_hand:15,unavailable:0}]},
+  {id:'c10',name:'នំស្រទាប់ស្លឹកតើយ',sku:'DS-001',category:'Pastries & Sweets',subcategory:'Slice Cakes',sell_price:3.6,levels:[{location_id:'demo',on_hand:10,unavailable:0}]}
  ],
  mart:demoProducts,
  club:[
@@ -48,14 +53,25 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a'),[demoIndustry,setDemoIndustry]=useState<'cafe'|'mart'|'club'>('cafe');
  useEffect(()=>{if(demo){const params=new URLSearchParams(window.location.search);const industry=params.get('industry');const selected: 'cafe'|'mart'|'club'=industry==='mart'||industry==='club'?industry:'cafe';setDemoIndustry(selected);setDemoStyle(params.get('style')==='b'?'b':'a');setProducts(demoProductsByIndustry[selected]);}},[demo]);
  const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all'),[subcategory,setSubcategory]=useState('all');
- const [posSettings,setPosSettings]=useState<any>(null);
+ const [posSettings,setPosSettings]=useState<any>(()=>demo?({
+  shop:{name:'Phsar Fresh & Café',tagline:'BKK1 Flagship • Phnom Penh',logo:'/pos/settings/assets/logo/phsar-logo-default.svg'},
+  displayStyle:'image-custom',
+  categories:[
+   {id:'cat-beverages',name:'Beverages',image:'/pos/settings/assets/categories/beverages.svg',subcategories:[{id:'sub-iced-tea',name:'Iced Tea'},{id:'sub-smoothies',name:'Smoothies'},{id:'sub-soft-drinks',name:'Soft Drinks'}]},
+   {id:'cat-coffee',name:'Specialty Coffee',image:'/pos/settings/assets/categories/coffee-beans.svg',subcategories:[{id:'sub-espresso',name:'Espresso'},{id:'sub-iced-latte',name:'Iced Latte'},{id:'sub-pour-over',name:'Pour Over'}]},
+   {id:'cat-bakery',name:'Fresh Bakery',image:'/pos/settings/assets/categories/bakery.svg',subcategories:[{id:'sub-croissants',name:'Croissants'},{id:'sub-sourdough',name:'Sourdough'},{id:'sub-buns',name:'Savory Buns'}]},
+   {id:'cat-snacks',name:'Snacks & Pantry',image:'/pos/settings/assets/categories/snacks.svg',subcategories:[{id:'sub-chips',name:'Chips & Crackers'},{id:'sub-nuts',name:'Roasted Nuts'}]},
+   {id:'cat-produce',name:'Fresh Produce',image:'/pos/settings/assets/categories/produce.svg',subcategories:[{id:'sub-fruits',name:'Seasonal Fruits'},{id:'sub-greens',name:'Leafy Greens'}]},
+   {id:'cat-desserts',name:'Pastries & Sweets',image:'/pos/settings/assets/categories/desserts.svg',subcategories:[{id:'sub-cakes',name:'Slice Cakes'},{id:'sub-pudding',name:'Custard & Pudding'}]}
+  ]
+}):null);
  const [tab,setTab]=useState<'terminal'|'sales'|'reports'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
  const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
  const [cash,setCash]=useState(''),[discount,setDiscount]=useState('0'),[tax,setTax]=useState('0'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!demo);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[lastSale,setLastSale]=useState<any>(null),[shopName,setShopName]=useState(demo?`${platformConfig.brandName} POS Demo`:'POS');
  const t=labels[locale],fx=currency==='KHR'?(Number(exchange)||4100):1;
  const industryName=demoIndustry==='cafe'?(locale==='en'?'Cafe':locale==='zh'?'咖啡店':'ហាងកាហ្វេ'):demoIndustry==='mart'?(locale==='en'?'Mart':locale==='zh'?'超市':'ម៉ាត'):(locale==='en'?'Club':locale==='zh'?'俱乐部':'ក្លឹប');
- const displayShopName=demo?(`${platformConfig.brandName} ${industryName} POS Demo`):shopName;
+ const displayShopName=demo?(posSettings?.shop?.name||`${platformConfig.brandName} ${industryName} POS Demo`):shopName;
  const money=(n:number,c: string=currency)=>new Intl.NumberFormat(locale==='km'?'km-KH':locale==='zh'?'zh-CN':'en-US',{minimumFractionDigits:c==='KHR'?0:2,maximumFractionDigits:c==='KHR'?0:2}).format(n)+' '+c;
  const available=(p:Product)=>{const l=p.levels?.find(x=>x.location_id===locationId);return l?Math.max(0,l.on_hand-l.unavailable):0;};
  const posCategories=posSettings?.categories||[];
