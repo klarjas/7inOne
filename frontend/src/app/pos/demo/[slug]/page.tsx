@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function PosDemoSlugPage() {
-  return <PosTerminal demo />;
+  return <PosTerminal demo demoSlug="coffee-pos-001" />;
 }
