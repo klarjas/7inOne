@@ -5,7 +5,7 @@ import { getSupabaseBrowserClient } from '../lib/supabase';
 import { platformConfig } from '../lib/platform-config';
 import styles from './pos-terminal.module.css';
 
-type Product={id:string;name:string;sku?:string|null;barcode?:string|null;category?:string|null;sell_price:number|null;image_url?:string|null;levels?:{location_id:string;on_hand:number;unavailable:number}[]};
+type Product={id:string;name:string;sku?:string|null;barcode?:string|null;category?:string|null;subcategory?:string|null;sell_price:number|null;image_url?:string|null;levels?:{location_id:string;on_hand:number;unavailable:number}[]};
 type Location={id:string;name:string};
 type Line={product:Product;quantity:number};
 type Sale={id:string;sale_no:string;total:number;currency:string;payment_method:string;payment_status:string;created_at:string;pos_sale_lines?:{item_name:string;quantity:number;unit_price:number;line_total:number}[]};
@@ -47,7 +47,8 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
  const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a'),[demoIndustry,setDemoIndustry]=useState<'cafe'|'mart'|'club'>('cafe');
  useEffect(()=>{if(demo){const params=new URLSearchParams(window.location.search);const industry=params.get('industry');const selected: 'cafe'|'mart'|'club'=industry==='mart'||industry==='club'?industry:'cafe';setDemoIndustry(selected);setDemoStyle(params.get('style')==='b'?'b':'a');setProducts(demoProductsByIndustry[selected]);}},[demo]);
- const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all');
+ const [locationId,setLocationId]=useState(demo?'demo':''),[cart,setCart]=useState<Line[]>([]),[search,setSearch]=useState(''),[category,setCategory]=useState('all'),[subcategory,setSubcategory]=useState('all');
+ const [posSettings,setPosSettings]=useState<any>(null);
  const [tab,setTab]=useState<'terminal'|'sales'|'reports'>('terminal'),[sales,setSales]=useState<Sale[]>([]),[report,setReport]=useState<any>(null);
  const [payment,setPayment]=useState<'cash'|'qr'>('cash'),[currency,setCurrency]=useState<'USD'|'KHR'>('USD'),[exchange,setExchange]=useState('4100');
  const [cash,setCash]=useState(''),[discount,setDiscount]=useState('0'),[tax,setTax]=useState('0'),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!demo);
@@ -57,8 +58,11 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
  const displayShopName=demo?(`${platformConfig.brandName} ${industryName} POS Demo`):shopName;
  const money=(n:number,c: string=currency)=>new Intl.NumberFormat(locale==='km'?'km-KH':locale==='zh'?'zh-CN':'en-US',{minimumFractionDigits:c==='KHR'?0:2,maximumFractionDigits:c==='KHR'?0:2}).format(n)+' '+c;
  const available=(p:Product)=>{const l=p.levels?.find(x=>x.location_id===locationId);return l?Math.max(0,l.on_hand-l.unavailable):0;};
- const categories=useMemo(()=>['all',...Array.from(new Set(products.map(p=>p.category).filter(Boolean) as string[]))],[products]);
- const filtered=useMemo(()=>products.filter(p=>(category==='all'||p.category===category)&&[p.name,p.sku,p.barcode].some(v=>(v||'').toLowerCase().includes(search.toLowerCase()))),[products,category,search]);
+ const posCategories=posSettings?.categories||[];
+ const categories=useMemo(()=>['all',...Array.from(new Set((posCategories.length?posCategories.map((c:any)=>c.name):products.map(p=>p.category)).filter(Boolean) as string[]))],[products,posSettings]);
+ const activePosCategory=posCategories.find((c:any)=>c.name===category);
+ const subcategoryOptions=activePosCategory?.subcategories||[];
+ const filtered=useMemo(()=>products.filter(p=>(category==='all'||p.category===category)&&(subcategory==='all'||p.subcategory===subcategory)&&[p.name,p.sku,p.barcode].some(v=>(v||'').toLowerCase().includes(search.toLowerCase()))),[products,category,subcategory,search]);
  const subtotal=cart.reduce((n,x)=>n+(Number(x.product.sell_price)||0)*x.quantity,0)*fx;
  const off=Math.min(Math.max(0,Number(discount)||0),subtotal),taxAmount=(subtotal-off)*Math.min(30,Math.max(0,Number(tax)||0))/100,total=subtotal-off+taxAmount;
  const cashAmount=Number(cash)||0,change=Math.max(0,cashAmount-total);
@@ -67,6 +71,7 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
   try{const c=getSupabaseBrowserClient(),{data:{session}}=await c.auth.getSession();if(!session){setError(t.login);return;}
    const r=await fetch('/api/pos/bootstrap',{headers:{Authorization:'Bearer '+session.access_token}}),j=await r.json();if(!r.ok)throw new Error(j.error||t.failed);
    setProducts(j.data.products||[]);setLocations(j.data.locations||[]);setLocationId(v=>v||j.data.locations?.[0]?.id||'');setShopName(j.data.shop?.name||'POS');
+   try{const sr=await fetch('/api/pos/settings',{headers:{Authorization:'Bearer '+session.access_token}}),sj=await sr.json();if(sr.ok){setPosSettings(sj.data);setShopName(sj.data.shop?.name||j.data.shop?.name||'POS');}}catch{}
   }catch(e){setError(e instanceof Error?e.message:t.failed);}finally{setLoading(false);}
  },[demo,t.login,t.failed]);
  useEffect(()=>{refresh();},[refresh]);
@@ -100,14 +105,35 @@ export default function PosTerminal({demo=false}:{demo?:boolean}){
   const r=await fetch('/api/pos/sales/'+s.id+'/verify-qr',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({})}),j=await r.json();if(!r.ok)throw new Error(j.error);await loadSales();
  }catch(e){setError(e instanceof Error?e.message:t.failed);}};
  return <main className={styles.shell + (demo && demoStyle==='b' ? ' '+styles.styleB : '')}>
-  <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>P</span><span><b>{displayShopName}</b><small>{t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo} · POS {demoStyle.toUpperCase()}</span>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
+  <header className={styles.header}><a className={styles.brand} href="/pos/"><span className={styles.mark}>{!demo&&posSettings?.shop?.logo?<img src={posSettings.shop.logo} alt=""/>:'P'}</span><span><b>{displayShopName}</b><small>{posSettings?.shop?.tagline||t.title}</small></span></a><div className={styles.headerActions}>{demo&&<span className={styles.demoTag}>{t.demo} · POS {demoStyle.toUpperCase()}</span>}{!demo&&<a href="/pos/settings/">POS Settings</a>}<select aria-label="Language" value={locale} onChange={e=>setLocale(e.target.value as Locale)}><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh">中文</option></select><a href="/marketplace/">Marketplace ↗</a></div></header>
   {demo&&<div className={styles.demoNote}>{t.demoNote}</div>}
   <div className={styles.toolbar}><nav className={styles.tabs}><button className={tab==='terminal'?styles.active:''} onClick={()=>setTab('terminal')}>{t.terminal}</button><button className={tab==='sales'?styles.active:''} onClick={()=>setTab('sales')}>{t.sales}</button><button className={tab==='reports'?styles.active:''} onClick={()=>setTab('reports')}>{t.reports}</button></nav><label className={styles.location}>{t.location}<select value={locationId} onChange={e=>setLocationId(e.target.value)}>{locations.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label></div>
   {error&&<div className={styles.error} role="alert">{error}</div>}{notice&&<div className={styles.notice} role="status">{notice}</div>}
   {loading?<div className={styles.loading}>{t.loading}</div>:null}
   {tab==='terminal'&&<section className={styles.workspace}><div className={styles.catalog}>
    <div className={styles.search}><input value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={scan} placeholder={t.search}/><span>⌕</span></div>
-   <div className={styles.categories}>{categories.map(c=><button key={c} className={category===c?styles.chosen:''} onClick={()=>setCategory(c)}>{c==='all'?t.all:c}</button>)}</div>
+   <div className={styles.categories + (posSettings?.displayStyle==='list'?' '+styles.categoryList:posSettings?.displayStyle==='image-custom'?' '+styles.categoryImageGrid:'')}>
+    {posSettings?.displayStyle==='dropdown' ? (
+     <select aria-label="Category" value={category} onChange={e=>{setCategory(e.target.value);setSubcategory('all');}}>
+      {categories.map(c=><option key={c} value={c}>{c==='all'?t.all:c}</option>)}
+     </select>
+    ) : posSettings?.displayStyle==='image-custom'&&posCategories.length ? (
+     <>
+      <button className={category==='all'?styles.chosen:''} onClick={()=>{setCategory('all');setSubcategory('all');}}>{t.all}</button>
+      {posCategories.map((c:any)=><button key={c.id} className={category===c.name?styles.chosen:styles.categoryImageButton} onClick={()=>{setCategory(c.name);setSubcategory('all');}}>
+       {c.image&&<img src={c.image} alt="" className={styles.categoryImage}/>}<span>{c.name}</span>
+      </button>)}
+     </>
+    ) : (
+     categories.map(c=><button key={c} className={category===c?styles.chosen:''} onClick={()=>{setCategory(c);setSubcategory('all');}}>{c==='all'?t.all:c}</button>)
+    )}
+   </div>
+   {subcategoryOptions.length>0&&(
+    <div className={styles.subcategories}>
+     <button className={subcategory==='all'?styles.subcategoryChosen:''} onClick={()=>setSubcategory('all')}>{t.all}</button>
+     {subcategoryOptions.map((sub:any)=><button key={sub.id} className={subcategory===sub.name?styles.subcategoryChosen:''} onClick={()=>setSubcategory(sub.name)}>{sub.name}</button>)}
+    </div>
+   )}
    {!loading&&products.length===0?<p className={styles.emptyPage}>{t.noProducts}</p>:<div className={styles.productGrid}>{filtered.map(p=><button key={p.id} className={styles.product} disabled={available(p)<=0} onClick={()=>add(p)}>
     <span className={styles.productImage}>{p.image_url?<img src={p.image_url} alt=""/>:p.name.slice(0,1)}</span><b>{p.name}</b><small>{p.sku||p.category||''}</small><strong>{money((Number(p.sell_price)||0)*fx)}</strong><small>{t.stock}: {available(p)}</small>
    </button>)}</div>}

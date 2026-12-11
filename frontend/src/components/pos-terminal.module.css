@@ -57,3 +57,19 @@ html[data-theme="dark"] .receipt header,html[data-theme="dark"] .receiptLine{bor
 .styleB .productGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.styleB .productGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.styleB .productGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.categoryImageButton{display:inline-flex;align-items:center;gap:7px;padding:6px 10px}
+.categoryImage{width:30px;height:30px;object-fit:cover;border-radius:6px}
+.subcategories{display:flex;gap:7px;flex-wrap:wrap;padding:0 0 12px}
+.subcategories button{border:1px solid #e2e7ed;background:transparent;color:#6c7888;border-radius:16px;padding:6px 11px;font-size:11px;cursor:pointer}
+.subcategories .subcategoryChosen{border-color:#8bbbd8;color:#367fa9;background:#f0f8fc}
+.categories select{border:1px solid #e2e7ed;border-radius:9px;background:#fff;color:#344254;padding:9px 12px;font-size:12px;min-width:180px}
+.mark img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
+:global(html[data-theme="dark"]) .subcategories button,:global(html[data-theme="dark"]) .categories select{background:#101822;color:#c8d5e3;border-color:#304256}
+:global(html[data-theme="dark"]) .subcategories .subcategoryChosen{background:#1b3447;border-color:#4b8bb2;color:#8ecdf1}
+
+.categoryImageGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));overflow:visible;align-items:stretch}
+.categoryImageGrid button{white-space:normal;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:10px;min-height:78px;padding:8px}
+.categoryImageGrid .categoryImage{width:38px;height:38px;border-radius:8px}
+.categoryList{flex-direction:column;align-items:stretch;overflow:visible}
+.categoryList button{display:flex;justify-content:space-between;text-align:left;border-radius:8px}
