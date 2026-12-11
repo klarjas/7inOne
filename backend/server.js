@@ -2296,7 +2296,7 @@ const orderBot = registerOrderBotRoutes(app, { supabase, authenticate });
 registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS, mediaProxyUrl });
 registerModerationRoutes(app, { supabase, authenticate, requireAdmin, mediaProxyUrl, deleteTelegramMessage, notifyUser: orderBot.notifyUser });
 registerInventoryRoutes(app, { supabase, authenticate, upload, uploadToTelegram, imageUploadError, deleteTelegramMessage, mediaProxyUrl, clean, fail });
-registerPosRoutes(app, { supabase, authenticate, clean, fail });
+registerPosRoutes(app, { supabase, authenticate, upload, uploadToTelegram, imageUploadError, deleteTelegramMessage, mediaProxyUrl, clean, fail });
 const POSTING_BLOCKED_MESSAGE = 'គណនីរបស់អ្នកត្រូវបានបិទមិនឲ្យផុស ព្រោះបំពានច្បាប់ការផុស។ សូមទាក់ទង Admin។';
 app.post('/api/jobs', authenticate, upload.fields([{name:'images',maxCount:10},{name:'image',maxCount:1}]), async (req, res) => {
   if (await postingBlocked(supabase, req.user.id)) return fail(res, 403, POSTING_BLOCKED_MESSAGE);

@@ -1,15 +1,15 @@
 // POS API. The database RPC is the only path that changes inventory during checkout.
-export function registerPosRoutes(app,{supabase,authenticate,clean,fail}) {
+export function registerPosRoutes(app,{supabase,authenticate,clean,fail,upload,uploadToTelegram,imageUploadError,deleteTelegramMessage,mediaProxyUrl}) {
  const resolveShop=async(req,res,next)=>{
   try{
    const requested=clean(req.get('x-shop-id'),60);
-   const {data:own}=await supabase.from('vendors').select('id,user_id,status,store_name').eq('user_id',req.user.id).maybeSingle();
+   const {data:own}=await supabase.from('vendors').select('id,user_id,status,store_name,store_location,description,store_logo_file_id,store_logo_message_id').eq('user_id',req.user.id).maybeSingle();
    if(!requested||requested===own?.id){
     if(!own)return fail(res,403,'Open a shop to use POS.');
     if(own.status!=='approved')return fail(res,403,'Verify your shop before using POS.');
     req.vendor=own;req.shopRole='owner';req.perms=new Set(['stock_view','stock_edit','cost_view','team']);return next();
    }
-   const {data:m}=await supabase.from('shop_members').select('id,role,permissions,locations,vendors(id,user_id,status,store_name)')
+   const {data:m}=await supabase.from('shop_members').select('id,role,permissions,locations,vendors(id,user_id,status,store_name,store_location,description,store_logo_file_id,store_logo_message_id)')
     .eq('vendor_id',requested).eq('user_id',req.user.id).eq('status','active').maybeSingle();
    if(!m||m.vendors?.status!=='approved')return fail(res,403,'You do not have access to this shop.');
    req.vendor=m.vendors;req.shopRole=m.role;req.perms=new Set(m.permissions||[]);
@@ -36,7 +36,7 @@ export function registerPosRoutes(app,{supabase,authenticate,clean,fail}) {
  app.get('/api/pos/bootstrap',...guard,need('stock_view'),async(req,res)=>{
   try{
    const locs=await locations(req);if(!locs.length)return fail(res,403,'No stock location is assigned to your account.');
-   const {data,error}=await supabase.from('inventory_items').select('id,name,sku,barcode,category,sell_price,cost_price,image_url,inventory_levels(location_id,on_hand,unavailable)')
+   const {data,error}=await supabase.from('inventory_items').select('id,name,sku,barcode,category,subcategory,sell_price,cost_price,image_url,inventory_levels(location_id,on_hand,unavailable)')
     .eq('vendor_id',req.vendor.id).eq('archived',false).order('name').limit(5000);
    if(error)throw error;
    const products=(data||[]).map(({inventory_levels:levels,...item})=>({...item,cost_price:req.perms.has('cost_view')?item.cost_price:null,
@@ -95,5 +95,156 @@ export function registerPosRoutes(app,{supabase,authenticate,clean,fail}) {
    for(const sale of rows){totals[sale.currency]=(totals[sale.currency]||0)+Number(sale.total||0);for(const line of sale.pos_sale_lines||[]){best[line.item_name]=(best[line.item_name]||0)+Number(line.quantity||0);if(hasCost&&line.unit_cost!=null)grossProfit+=Number(line.line_total)-Number(line.unit_cost)*Number(line.quantity);}}
    return res.json({data:{count:rows.length,totals,gross_profit:hasCost?grossProfit:null,best_sellers:Object.entries(best).map(([name,quantity])=>({name,quantity})).sort((a,b)=>b.quantity-a.quantity).slice(0,10)}});
   }catch(e){console.error('POS reports failed:',e.message);return fail(res,500,'Could not load sales report.');}
+ });
+
+ // POS settings are scoped to the verified shop resolved above. Only the owner or a team
+ // member with the team permission can change shared settings.
+ const canManageSettings=req=>req.shopRole==='owner'||req.perms.has('team');
+ const settingsGuard=[...guard,need('stock_view')];
+ const presetImage='/pos/settings/assets/categories/beverages.svg';
+ const readSettings=async vendorId=>{
+  const {data,error}=await supabase.from('pos_settings').select('shop_subtitle,display_style,logo_preset,categories').eq('vendor_id',vendorId).maybeSingle();
+  if(error)throw error;
+  return data||{shop_subtitle:'',display_style:'image-custom',logo_preset:null,categories:[]};
+ };
+ const shapeCategories=(categories=[])=>categories.map(cat=>({
+  id:cat.id,name:cat.name,image:cat.image_file_id&&mediaProxyUrl?mediaProxyUrl(cat.image_file_id):(cat.image_preset||presetImage),
+  image_file_id:cat.image_file_id||null,
+  subcategories:Array.isArray(cat.subcategories)?cat.subcategories:[]
+ }));
+ const seedCategories=async vendorId=>{
+  const {data,error}=await supabase.from('inventory_items').select('category').eq('vendor_id',vendorId).eq('archived',false).not('category','is',null).limit(5000);
+  if(error)throw error;
+  const names=[...new Set((data||[]).map(x=>String(x.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  return names.map((name,index)=>({id:'legacy-'+index,name,image:presetImage,subcategories:[]}));
+ };
+ const validCategories=(input,old=[])=>{
+  if(!Array.isArray(input)||input.length>100) return null;
+  const ids=new Set(),names=new Set();
+  const result=[];
+  for(const raw of input){
+   const id=clean(raw?.id,64),name=clean(raw?.name,60);
+   if(!id||!name||ids.has(id)||names.has(name.toLocaleLowerCase())||!Array.isArray(raw?.subcategories)||raw.subcategories.length>100)return null;
+   ids.add(id);names.add(name.toLocaleLowerCase());
+   const previous=old.find(x=>x.id===id);
+   const imagePreset=typeof raw.image==='string'&&/^\/pos\/settings\/assets\/categories\/[a-z0-9-]+\.svg$/i.test(raw.image)?raw.image:(previous?.image_preset||presetImage);
+   const subs=[],subIds=new Set(),subNames=new Set();
+   for(const sub of raw.subcategories){
+    const subId=clean(sub?.id,64),subName=clean(sub?.name,60);
+    if(!subId||!subName||subIds.has(subId)||subNames.has(subName.toLocaleLowerCase()))return null;
+    subIds.add(subId);subNames.add(subName.toLocaleLowerCase());
+    subs.push({id:subId,name:subName});
+   }
+   result.push({id,name,image_preset:imagePreset,image_file_id:raw.clear_image?null:(previous?.image_file_id||null),image_message_id:raw.clear_image?null:(previous?.image_message_id||null),subcategories:subs});
+  }
+  return result;
+ };
+ app.get('/api/pos/settings',...settingsGuard,async(req,res)=>{
+  try{
+   const settings=await readSettings(req.vendor.id);
+   const categories=settings.categories?.length?settings.categories:await seedCategories(req.vendor.id);
+   return res.set('Cache-Control','no-store').json({data:{
+    shop:{id:req.vendor.id,name:req.vendor.store_name,tagline:settings.shop_subtitle||'',store_location:req.vendor.store_location||'',description:req.vendor.description||'',logo:settings.logo_preset||(req.vendor.store_logo_file_id&&mediaProxyUrl?mediaProxyUrl(req.vendor.store_logo_file_id):null),logo_preset:settings.logo_preset||null,role:req.shopRole},
+    displayStyle:settings.display_style||'image-custom',categories:shapeCategories(categories),permissions:[...req.perms],can_manage_settings:canManageSettings(req)
+   }});
+  }catch(e){console.error('POS settings load failed:',e.message);return fail(res,500,'Could not load POS settings.');}
+ });
+ app.patch('/api/pos/settings',...settingsGuard,async(req,res)=>{
+  if(!canManageSettings(req))return fail(res,403,'Only the shop owner or an authorized manager can change POS settings.');
+  try{
+   const old=await readSettings(req.vendor.id),oldCategories=old.categories?.length?old.categories:await seedCategories(req.vendor.id);
+   const subtitle=clean(req.body?.shop_subtitle,64);
+   const shopName=req.body?.store_name===undefined?req.vendor.store_name:clean(req.body.store_name,80);
+   const shopLocation=req.body?.store_location===undefined?req.vendor.store_location:clean(req.body.store_location,160);
+   const description=req.body?.description===undefined?req.vendor.description:clean(req.body.description,500);
+   if(shopName.length<2)return fail(res,400,'Shop name must contain at least 2 characters.');
+   const displayStyle=['dropdown','image-custom','list'].includes(req.body?.display_style)?req.body.display_style:null;
+   if(req.body?.display_style!==undefined&&!displayStyle)return fail(res,400,'Choose a valid category display style.');
+   const logoPreset=req.body?.logo_preset===null?null:(typeof req.body?.logo_preset==='string'&&/^\/pos\/settings\/assets\/logo\/[a-z0-9-]+\.svg$/i.test(req.body.logo_preset)?req.body.logo_preset:old.logo_preset||null);
+   const categories=req.body?.categories===undefined?oldCategories:validCategories(req.body.categories,oldCategories);
+   if(!categories)return fail(res,400,'Category or subcategory details are invalid.');
+   const nextById=new Map(categories.map(x=>[x.id,x]));
+   // Keep inventory labels in sync when an existing category or subcategory is renamed.
+   for(const before of oldCategories){
+    const after=nextById.get(before.id);
+    if(!after){
+     const {count,error}=await supabase.from('inventory_items').select('id',{count:'exact',head:true}).eq('vendor_id',req.vendor.id).eq('category',before.name).eq('archived',false);
+     if(error)throw error;if(count)return fail(res,409,'Move the products out of this category before deleting it.');
+     continue;
+    }
+    if(before.name!==after.name){
+     const {error}=await supabase.from('inventory_items').update({category:after.name,updated_at:new Date().toISOString()}).eq('vendor_id',req.vendor.id).eq('category',before.name).eq('archived',false);
+     if(error)throw error;
+    }
+    for(const sub of before.subcategories||[]){
+     const next=after.subcategories.find(x=>x.id===sub.id);
+     if(!next){
+      const {count,error}=await supabase.from('inventory_items').select('id',{count:'exact',head:true}).eq('vendor_id',req.vendor.id).eq('category',after.name).eq('subcategory',sub.name).eq('archived',false);
+      if(error)throw error;if(count)return fail(res,409,'Move the products out of this subcategory before deleting it.');
+     }else if(next.name!==sub.name){
+      const {error}=await supabase.from('inventory_items').update({subcategory:next.name,updated_at:new Date().toISOString()}).eq('vendor_id',req.vendor.id).eq('category',after.name).eq('subcategory',sub.name).eq('archived',false);
+      if(error)throw error;
+     }
+    }
+   }
+   const payload={vendor_id:req.vendor.id,shop_subtitle:subtitle,display_style:displayStyle||old.display_style||'image-custom',logo_preset:logoPreset,categories,updated_at:new Date().toISOString()};
+   const {error}=await supabase.from('pos_settings').upsert(payload,{onConflict:'vendor_id'});
+   if(error)throw error;
+   const {error:shopError}=await supabase.from('vendors').update({store_name:shopName,store_location:shopLocation,description}).eq('id',req.vendor.id);
+   if(shopError)throw shopError;
+   if(shopName!==req.vendor.store_name){
+    const {error:historyError}=await supabase.from('vendor_shop_name_history').insert({vendor_id:req.vendor.id,previous_store_name:req.vendor.store_name,new_store_name:shopName,changed_by_user_id:req.user.id});
+    if(historyError){await supabase.from('vendors').update({store_name:req.vendor.store_name}).eq('id',req.vendor.id);throw historyError;}
+   }
+   for(const before of oldCategories){
+    const after=nextById.get(before.id);
+    if(before.image_message_id&&(!after||after.image_message_id!==before.image_message_id)&&deleteTelegramMessage){
+     await deleteTelegramMessage(before.image_message_id).catch(error=>console.warn('Old POS category image cleanup failed:',error.message));
+    }
+   }
+   return res.json({data:{shop:{name:shopName,store_location:shopLocation,description},shop_subtitle:subtitle,display_style:payload.display_style,logo_preset:logoPreset,categories:shapeCategories(categories)}});
+  }catch(e){console.error('POS settings save failed:',e.message);return fail(res,500,'Could not save POS settings.');}
+ });
+ app.post('/api/pos/settings/categories/:categoryId/image',...settingsGuard,upload.single('image'),async(req,res)=>{
+  if(!canManageSettings(req))return fail(res,403,'Only the shop owner or an authorized manager can change POS settings.');
+  const file=req.file;if(!file)return fail(res,400,'Choose an image to upload.');
+  const invalid=imageUploadError?.(file);if(invalid)return fail(res,400,invalid);
+  let uploaded;
+  try{
+   const settings=await readSettings(req.vendor.id),categories=settings.categories?.length?settings.categories:await seedCategories(req.vendor.id);
+   const category=categories.find(x=>x.id===clean(req.params.categoryId,64));if(!category)return fail(res,404,'Category not found.');
+   const oldMessageId=category.image_message_id;
+   uploaded=await uploadToTelegram(file);
+   category.image_file_id=uploaded.fileId;category.image_message_id=uploaded.messageId;
+   const {error}=await supabase.from('pos_settings').upsert({vendor_id:req.vendor.id,shop_subtitle:settings.shop_subtitle||'',display_style:settings.display_style||'image-custom',logo_preset:settings.logo_preset||null,categories,updated_at:new Date().toISOString()},{onConflict:'vendor_id'});
+   if(error)throw error;
+   if(oldMessageId&&deleteTelegramMessage)await deleteTelegramMessage(oldMessageId);
+   return res.json({data:{image:mediaProxyUrl?mediaProxyUrl(uploaded.fileId):null}});
+  }catch(e){
+   if(uploaded?.messageId&&deleteTelegramMessage)await deleteTelegramMessage(uploaded.messageId);
+   console.error('POS category image upload failed:',e.message);return fail(res,500,'Could not upload the category image.');
+  }
+ });
+ app.post('/api/pos/settings/logo',...settingsGuard,upload.single('logo'),async(req,res)=>{
+  if(!canManageSettings(req))return fail(res,403,'Only the shop owner or an authorized manager can change POS settings.');
+  const file=req.file;if(!file)return fail(res,400,'Choose a logo image to upload.');
+  const invalid=imageUploadError?.(file);if(invalid)return fail(res,400,invalid);
+  let uploaded,updatedVendor=false;
+  let settings;
+  try{
+   settings=await readSettings(req.vendor.id);
+   uploaded=await uploadToTelegram(file);
+   const {error}=await supabase.from('vendors').update({store_logo_file_id:uploaded.fileId,store_logo_message_id:uploaded.messageId}).eq('id',req.vendor.id);
+   if(error)throw error;
+   updatedVendor=true;
+   const {error:settingsError}=await supabase.from('pos_settings').upsert({vendor_id:req.vendor.id,shop_subtitle:settings.shop_subtitle||'',display_style:settings.display_style||'image-custom',logo_preset:null,categories:settings.categories||[],updated_at:new Date().toISOString()},{onConflict:'vendor_id'});
+   if(settingsError)throw settingsError;
+   if(req.vendor.store_logo_message_id&&deleteTelegramMessage)await deleteTelegramMessage(req.vendor.store_logo_message_id);
+   return res.json({data:{logo:mediaProxyUrl?mediaProxyUrl(uploaded.fileId):null}});
+  }catch(e){
+   if(updatedVendor)await supabase.from('vendors').update({store_logo_file_id:req.vendor.store_logo_file_id||null,store_logo_message_id:req.vendor.store_logo_message_id||null}).eq('id',req.vendor.id);
+   if(uploaded?.messageId&&deleteTelegramMessage)await deleteTelegramMessage(uploaded.messageId);
+   console.error('POS logo upload failed:',e.message);return fail(res,500,'Could not upload the shop logo.');
+  }
  });
 }

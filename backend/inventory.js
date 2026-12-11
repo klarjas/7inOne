@@ -8,7 +8,7 @@ import { randomBytes } from 'node:crypto';
 const MAX_LOCATIONS = 10;
 const MAX_ITEMS = 5000;
 const REASONS = new Set(['in', 'out', 'adjust', 'import', 'sale', 'return_in', 'return_out', 'damage', 'loss', 'expiry']);
-const ITEM_FIELDS = 'id,name,sku,barcode,category,cost_price,sell_price,low_stock_at,supplier,note,image_url,product_id,created_at,updated_at';
+const ITEM_FIELDS = 'id,name,sku,barcode,category,subcategory,cost_price,sell_price,low_stock_at,supplier,note,image_url,product_id,created_at,updated_at';
 export const SHOP_PERMISSIONS = ['stock_view', 'stock_edit', 'product_edit', 'product_delete', 'cost_view', 'locations', 'team'];
 const MEMBER_ROLES = new Set(['manager', 'stock', 'seller', 'custom']);
 const MAX_MEMBERS = 20;
@@ -91,6 +91,8 @@ export function registerInventoryRoutes(app, { supabase, authenticate, upload, u
       sku: clean(body.sku, 64) || null,
       barcode: clean(body.barcode, 64).replace(/\s+/g, '') || null,
       category: clean(body.category, 60) || null,
+      subcategory: body.subcategory === undefined ? undefined : (clean(body.subcategory, 60) || null),
+      subcategory: clean(body.subcategory, 60) || null,
       supplier: clean(body.supplier, 120) || null,
       note: clean(body.note, 1000) || null,
       cost_price: money(body.cost_price),
