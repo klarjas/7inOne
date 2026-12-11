@@ -20,7 +20,7 @@
 
 .btn--primary {
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--theme-on-accent, #ffffff);
 }
 
 .btn--primary:hover {
@@ -50,11 +50,11 @@
 .btn--danger {
   background-color: var(--color-danger-soft);
   color: var(--color-danger);
-  border-color: #fecaca;
+  border-color: var(--color-danger-border, #fecaca);
 }
 
 .btn--danger:hover {
-  background-color: #fee2e2;
+  background-color: var(--color-danger-soft, #fee2e2);
 }
 
 .btn--sm {
@@ -89,7 +89,7 @@
 
 .icon-btn--danger:hover:not(:disabled) {
   background-color: var(--color-danger-soft);
-  border-color: #fecaca;
+  border-color: var(--color-danger-border, #fecaca);
   color: var(--color-danger);
 }
 
@@ -289,7 +289,7 @@
 .mini-bar {
   height: 8px;
   border-radius: 4px;
-  background-color: #cbd5e1;
+  background-color: var(--color-border-strong, #cbd5e1);
 }
 
 .mini-bar--accent {
@@ -319,8 +319,8 @@
 
 .mini-img-tile {
   border-radius: 4px;
-  background-color: #e2e8f0;
-  border: 1px solid #cbd5e1;
+  background-color: var(--color-surface-hover, #e2e8f0);
+  border: 1px solid var(--color-border-strong, #cbd5e1);
 }
 
 .mini-img-tile--active {
@@ -495,8 +495,8 @@
 }
 
 .pos-preview__banner {
-  background-color: #0f172a;
-  color: #f8fafc;
+  background-color: var(--color-text, #0f172a);
+  color: var(--color-surface-muted, #f8fafc);
   padding: 8px 14px;
   font-size: var(--text-xs);
   font-weight: 600;
@@ -509,7 +509,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #34d399;
+  color: var(--color-success, #34d399);
 }
 
 .pos-preview__live-dot::before {
@@ -517,7 +517,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #34d399;
+  background-color: var(--color-success, #34d399);
 }
 
 .pos-preview__header {
@@ -670,7 +670,7 @@
 .pos-subcat-pill.is-active {
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--theme-on-accent, #ffffff);
 }
 
 /* Sample POS Products Grid in Preview */
@@ -951,8 +951,8 @@
 
 .toast {
   pointer-events: auto;
-  background-color: #0f172a;
-  color: #f8fafc;
+  background-color: var(--color-text, #0f172a);
+  color: var(--color-surface-muted, #f8fafc);
   padding: 10px 16px;
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-md);
@@ -966,7 +966,7 @@
 .toast__action {
   border: none;
   background: transparent;
-  color: #5eead4;
+  color: var(--color-primary, #5eead4);
   font-weight: 700;
   font-size: var(--text-xs);
   text-transform: uppercase;
