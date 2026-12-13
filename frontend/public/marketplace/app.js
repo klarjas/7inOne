@@ -367,6 +367,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "រក្សាទុក Watermark": { 'zh-CN': "保存水印", en: "Save watermark" },
   "Watermark នឹងបន្ថែមតែពេលអ្នកប្រើទាញយករូបភាពប៉ុណ្ណោះ។ រូបដើមក្នុង Telegram និងរូបលើ Website មិនត្រូវបានកែប្រែទេ។": { 'zh-CN': "水印仅在用户下载图片时添加。Telegram 中的原图和网站显示的图片不会被修改。", en: "Watermarks are added only when users download images. Telegram originals and website images remain unchanged." },
   "ប្រកាសនេះផុតរយៈពេល Renew ហើយ។": { 'zh-CN': "该帖子已超过续期期限。", en: "This post can no longer be renewed." },
+  "ប្រកាសដែលបានបិទ/លក់រួច មិនអាច Renew បានទេ។": { 'zh-CN': "已售出、已出租或已关闭的帖子无法续期。", en: "Sold, rented, or closed listings cannot be renewed." },
   "តម្លៃដើម មុនបញ្ចុះ ត្រូវតែធំជាងតម្លៃលក់។": { 'zh-CN': "原价必须高于售价。", en: "The original price must be higher than the selling price." },
   "មិនអាចរក្សាទុកតម្លៃដើម មុនបញ្ចុះ បានទេ។": { 'zh-CN': "无法保存原价。", en: "Could not save the original price." },
   "តម្លៃដើម មុនបញ្ចុះ ($)": { 'zh-CN': "原价（折扣前）($)", en: "Original price before discount ($)" },
