@@ -318,6 +318,13 @@ Object.assign(EN_TO_KM, {
   'Save Settings': 'រក្សាទុកការកំណត់'
 });
 
+// Keep the English-to-Khmer fallback complete for every POS module label.
+Object.entries(MODULE_MESSAGES).forEach(([english, translations]) => {
+  if (!Object.prototype.hasOwnProperty.call(EN_TO_KM, english)) {
+    EN_TO_KM[english] = translations[0];
+  }
+});
+
 const MESSAGE_PATTERNS = [
   {
     regex: /^(?:Receipt · |វិក្កយបត្រ · |收据 · )(.+)$/,
