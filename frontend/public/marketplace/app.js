@@ -5115,7 +5115,8 @@ async function loadProducts(options = {}) {
       if (hasError) {
         grid.classList.add('hidden');
         emptyHome.classList.remove('hidden');
-      } else if (!state.products.length) {
+      } else if (!state.products.length && !(state.productListTotal > 0)) {
+        // Only when nothing is shown: «ប្រព័ន្ធ» can show the POS demo card with no real listings.
         emptyHome.classList.remove('hidden');
       }
       if (state.productsPendingCacheKey === cacheKey) {
