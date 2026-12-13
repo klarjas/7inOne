@@ -174,6 +174,7 @@ class PosStore {
         nameEn: prod.nameEn,
         imageUrl: prod.imageUrl || '',
         imageDataUrl: prod.imageDataUrl || '',
+        imageKey: prod.imageKey || '',
         price: prod.price,
         qty: 1
       });
@@ -295,15 +296,23 @@ class PosStore {
   }
 
   saveProduct(productData) {
-    if (!productData.nameKh || productData.price <= 0) return { ok: false, error: 'Product name and valid price are required.' };
-    if (productData.id) {
-      const idx = this.state.products.findIndex(p => p.id === productData.id);
-      if (idx !== -1) this.state.products[idx] = { ...this.state.products[idx], ...productData };
+    const nameKh = String(productData.nameKh || '').trim();
+    const price = Number(productData.price);
+    const stock = Number(productData.stock);
+    if (!nameKh || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
+      return { ok: false, error: 'Product name and valid price are required.' };
+    }
+
+    const id = productData.id || 'p-' + Date.now();
+    const idx = this.state.products.findIndex(product => product.id === id);
+    const normalized = { ...productData, id, nameKh, price, stock };
+    if (idx !== -1) {
+      this.state.products[idx] = { ...this.state.products[idx], ...normalized };
     } else {
-      this.state.products.unshift({ ...productData, id: 'p-' + Date.now(), icon: 'coffee', badge: 'ថ្មី' });
+      this.state.products.unshift({ icon: 'coffee', badge: 'ថ្មី', ...normalized });
     }
     this.notify();
-    return { ok: true };
+    return { ok: true, id };
   }
 
   deleteProduct(id) {
@@ -340,8 +349,10 @@ class PosStore {
 
   adjustStock({ productId, type, qty, warehouse }) {
     const prod = this.state.products.find(p => p.id === productId);
-    const num = parseInt(qty, 10);
-    if (!prod || isNaN(num) || num <= 0) return { ok: false, error: 'Valid product and quantity required.' };
+    const num = Number(qty);
+    if (!prod || !Number.isFinite(num) || !Number.isInteger(num) || num <= 0) {
+      return { ok: false, error: 'Valid product and quantity required.' };
+    }
     if (type === 'Stock In') prod.stock += num;
     else if (type === 'Stock Out') prod.stock = Math.max(0, prod.stock - num);
     else prod.stock = num;
@@ -358,8 +369,18 @@ class PosStore {
   }
 
   addExpense(expData) {
-    if (!expData.title || expData.amount <= 0) return { ok: false, error: 'Title and positive amount required.' };
-    this.state.expenses.unshift({ id: 'EXP-' + (22 + this.state.expenses.length), date: new Date().toISOString().slice(0, 10), ...expData });
+    const title = String(expData.title || '').trim();
+    const amount = Number(expData.amount);
+    if (!title || !Number.isFinite(amount) || amount <= 0) {
+      return { ok: false, error: 'Title and positive amount required.' };
+    }
+    this.state.expenses.unshift({
+      id: 'EXP-' + (22 + this.state.expenses.length),
+      date: new Date().toISOString().slice(0, 10),
+      ...expData,
+      title,
+      amount
+    });
     this.notify();
     return { ok: true };
   }

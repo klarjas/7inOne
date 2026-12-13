@@ -2,6 +2,52 @@ import { store } from '../store.js';
 import { openDrawer, closeDrawer, openConfirmModal, showToast } from './Drawer.js';
 import { getDemoMediaUrl, loadDemoMediaUrl } from '../demo-media.js';
 
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function safeImageSrc(value) {
+  const source = String(value || '').trim();
+  if (/^(blob:|https?:\/\/|\/)/i.test(source)) return escapeHtml(source);
+  if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(source)) return escapeHtml(source);
+  return '';
+}
+
+function productImageMarkup(product, className = '') {
+  const alt = escapeHtml(product.nameKh || '');
+  if (product.imageKey) {
+    return `<img class="${className}" data-demo-media-key="${escapeHtml(product.imageKey)}" alt="${alt}" loading="lazy">`;
+  }
+  const source = safeImageSrc(product.imageDataUrl || product.imageUrl);
+  return source
+    ? `<img class="${className}" src="${source}" alt="${alt}" loading="lazy">`
+    : getIconSvg(product.icon);
+}
+
+function itemImageMarkup(item, className) {
+  const alt = escapeHtml(item.name || '');
+  if (item.imageKey) {
+    return `<img class="${className}" data-demo-media-key="${escapeHtml(item.imageKey)}" alt="${alt}" loading="lazy">`;
+  }
+  const source = safeImageSrc(item.imageDataUrl || item.imageUrl);
+  return source
+    ? `<img class="${className}" src="${source}" alt="${alt}" loading="lazy">`
+    : `<div class="${className} cart-item-image-placeholder" aria-hidden="true">${getIconSvg('coffee')}</div>`;
+}
+
+function hydrateDemoMediaImages(root) {
+  root.querySelectorAll('img[data-demo-media-key]').forEach((image) => {
+    const key = image.dataset.demoMediaKey;
+    loadDemoMediaUrl(key).then((url) => {
+      if (url && image.isConnected && image.dataset.demoMediaKey === key) image.src = url;
+    }).catch(() => {
+      if (image.isConnected) image.remove();
+    });
+  });
+}
+
 function getIconSvg(type) {
   if (type === 'coffee') {
     return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></svg>';
@@ -52,14 +98,14 @@ export function renderPosTerminal(container) {
             ${products.map(p => {
               const khrPrice = Math.round(p.price * state.settings.khrRate);
               return `
-                <button class="product-card" data-prod-id="${p.id}">
+                <button class="product-card" data-prod-id="${escapeHtml(p.id)}">
                   <div class="prod-card-top">
-                    <div class="prod-icon-box">${p.imageDataUrl || p.imageUrl ? `<img src="${p.imageDataUrl || p.imageUrl}" alt="${p.nameKh}">` : getIconSvg(p.icon)}</div>
-                    ${p.badge ? `<span class="prod-badge">${p.badge}</span>` : ''}
+                    <div class="prod-icon-box">${productImageMarkup(p)}</div>
+                    ${p.badge ? `<span class="prod-badge">${escapeHtml(p.badge)}</span>` : ''}
                   </div>
                   <div>
-                    <div class="prod-title">${p.nameKh}</div>
-                    <div class="prod-sub">${p.nameEn} · #${p.sku}</div>
+                    <div class="prod-title">${escapeHtml(p.nameKh)}</div>
+                    <div class="prod-sub">${escapeHtml(p.nameEn)} · #${escapeHtml(p.sku)}</div>
                   </div>
                   <div class="prod-price-row">
                     <span class="prod-usd tabular">$${p.price.toFixed(2)}</span>
@@ -92,11 +138,9 @@ export function renderPosTerminal(container) {
           <div class="cart-items">
             ${state.cart.map((item, idx) => `
               <div class="cart-item">
-                ${item.imageDataUrl || item.imageUrl
-                  ? `<img class="cart-item-image" src="${item.imageDataUrl || item.imageUrl}" alt="${item.name}" loading="lazy">`
-                  : `<div class="cart-item-image cart-item-image-placeholder" aria-hidden="true">${getIconSvg('coffee')}</div>`}
+                ${itemImageMarkup(item, 'cart-item-image')}
                 <div class="cart-item-info" style="min-width:0;">
-                  <div style="font-size:13px;font-weight:700;">${item.name}</div>
+                  <div style="font-size:13px;font-weight:700;">${escapeHtml(item.name)}</div>
                   <div class="tabular" style="font-size:11.5px;color:var(--color-primary);">$${(item.price * item.qty).toFixed(2)}</div>
                 </div>
                 <div class="qty-box">
@@ -167,6 +211,8 @@ export function renderPosTerminal(container) {
       </div>
     </div>
   `;
+
+  hydrateDemoMediaImages(container);
 
   // Restore locally saved category thumbnails for this isolated demo.
   state.categories.filter(category => category.imageKey).forEach(category => {
@@ -251,11 +297,9 @@ export function openPaymentDrawer() {
         <div class="payment-items">
           ${store.state.cart.map(item => `
             <div class="payment-item">
-              ${item.imageDataUrl || item.imageUrl
-                ? `<img class="payment-item-image" src="${item.imageDataUrl || item.imageUrl}" alt="${item.name}">`
-                : `<div class="payment-item-image" style="display:grid;place-items:center;">${getIconSvg('coffee')}</div>`}
+              ${itemImageMarkup(item, 'payment-item-image')}
               <div>
-                <div class="payment-item-name">${item.name}</div>
+                <div class="payment-item-name">${escapeHtml(item.name)}</div>
                 <div class="payment-item-meta">${item.qty} × $${item.price.toFixed(2)}</div>
               </div>
               <div class="payment-item-total">$${(item.qty * item.price).toFixed(2)}</div>
@@ -297,6 +341,7 @@ export function openPaymentDrawer() {
       `,
       footerHtml: `<button class="btn btn-outline" id="pay-cancel">បោះបង់</button><button class="btn btn-primary" id="pay-confirm">បញ្ជាក់ &amp; ព្រីន</button>`,
       onMount: (body, footer) => {
+        hydrateDemoMediaImages(body);
         body.querySelectorAll('[data-pm]').forEach(b => { b.onclick = () => { method = b.dataset.pm; renderPay(); }; });
         body.querySelectorAll('[data-pc]').forEach(b => {
           b.onclick = () => {
