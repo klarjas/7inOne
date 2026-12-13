@@ -2574,6 +2574,7 @@ const state = {
   chatInboxUserId: null,
   chatLoadedMessages: [],
   chatPendingMedia: [],
+  chatThreadCache: {},
   chatSearch: '',
   chatDraftProduct: null,
   chatConversation: null
@@ -12410,7 +12411,7 @@ function dismissSellerChatDraftProduct() {
   setTimeout(() => { state.chatDraftProduct = null; renderSellerChatDraftProduct(); }, 230);
 }
 
-// Telegram-style helpers: date chips, list times and coloured initial avatars.
+// Telegram-style helpers: date chips, list times and initial avatars (site theme colours).
 function chatDayKey(value) {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? '' : d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
@@ -12433,14 +12434,11 @@ function chatListTime(value) {
   if (label === 'ម្សិលមិញ') return label;
   return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
 }
-const CHAT_AVATAR_COLORS = [['#ff885e', '#ff516a'], ['#ffcd6a', '#ffa85c'], ['#82b1ff', '#665fff'], ['#a0de7e', '#54cb68'], ['#53edd6', '#28c9b7'], ['#72d5fd', '#2a9ef1'], ['#e0a2f3', '#d669ed']];
 function chatAvatarHtml(name, url, key, extraClass = '') {
   const label = String(name || '').trim();
   if (url) return `<span class="tg-av ${extraClass}"><img src="${esc(url)}" alt="${esc(label)}" loading="lazy"></span>`;
-  const seed = [...String(key || label)].reduce((sum, ch) => sum + ch.codePointAt(0), 0);
-  const [a, b] = CHAT_AVATAR_COLORS[seed % CHAT_AVATAR_COLORS.length];
   const initials = label.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => [...word][0]).join('').toUpperCase();
-  return `<span class="tg-av ${extraClass}" style="background:linear-gradient(${a},${b})" aria-hidden="true">${esc(initials || '?')}</span>`;
+  return `<span class="tg-av ${extraClass}" aria-hidden="true">${esc(initials || '?')}</span>`;
 }
 
 function renderSellerChatMessages(messages, forceScroll = false) {
@@ -12492,7 +12490,9 @@ function renderSellerChatMessages(messages, forceScroll = false) {
     const prev = list[index - 1];
     const gap = Boolean(prev && isOwn(prev) !== own);
     // Only «sent» is known (no read receipts yet), so own messages show a single tick.
-    const tick = own ? '<svg class="tg-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4 4L18 7.5"/></svg>' : '';
+    const tick = !own ? '' : msg._sending
+      ? '<svg class="tg-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 8.5V12l2 1.5"/></svg>'
+      : '<svg class="tg-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4 4L18 7.5"/></svg>';
     const kind = msg.message_type === 'image' && (msg.media_url || msg.local_image_url) ? 'is-image' : msg.message_type === 'product' ? 'is-product' : '';
     return topic + `<div class="tg-msg ${own ? 'own' : 'other'}${last ? ' is-last' : ''}${gap ? ' is-gap' : ''}">${own ? '' : avatar}<div class="tg-bubble ${kind}">${content}<small class="tg-meta">${time}${tick}</small></div></div>`;
   }).join('') || '<p class="tg-hello">មិនទាន់មានសារទេ។ សូមចាប់ផ្ដើមសន្ទនា។</p>';
@@ -12609,13 +12609,13 @@ async function loadUnifiedSellerChatInbox() {
   }
 }
 
-async function loadSellerChatConversation(scrollToBottom = false) {
-  if (!state.chatConversationId || !state.session) return;
-  const ids = chatGroupIds(state.chatConversationId);
-  const results = await Promise.all(ids.map(id => id === String(state.chatConversationId)
+// Fetch every conversation with the same person (one thread per person), oldest message first.
+async function fetchSellerChatThread(conversationId) {
+  const ids = chatGroupIds(conversationId);
+  const results = await Promise.all(ids.map(id => id === String(conversationId)
     ? api('/api/seller-chat/conversations/' + encodeURIComponent(id))
     : api('/api/seller-chat/conversations/' + encodeURIComponent(id)).catch(() => null)));
-  const data = results[ids.indexOf(String(state.chatConversationId))]?.data || {};
+  const data = results[ids.indexOf(String(conversationId))]?.data || {};
   const conv = data.conversation || {};
   // One thread per person: messages of every conversation with them, oldest first; each keeps its own side.
   const messages = results.flatMap(result => {
@@ -12623,9 +12623,19 @@ async function loadSellerChatConversation(scrollToBottom = false) {
     const role = String(c.current_role || 'buyer').toLowerCase();
     return (result.data.messages || []).map(m => ({ ...m, _own: m.sender_role === role, _conv: c }));
   }).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+  return { ids, conv, messages };
+}
+
+// Fingerprint of what is on screen, so polling does not rebuild (and blink) an unchanged thread.
+function sellerChatThreadKey(messages) {
+  return messages.length + '|' + messages.map(m => m.id || m._tmpId || '').slice(-3).join(',') + '|' + (messages[messages.length - 1]?.created_at || '');
+}
+
+function applySellerChatThread(thread, { scrollToBottom = false, fromCache = false } = {}) {
+  const { ids, conv, messages } = thread;
   state.chatGroupConversationIds = ids;
   // Marked read on open: clear the unread counts of the grouped rows here too.
-  state.chatInbox.forEach(row => { if (ids.includes(String(row.id))) row.unread_count = 0; });
+  if (!fromCache) state.chatInbox.forEach(row => { if (ids.includes(String(row.id))) row.unread_count = 0; });
 
   // current_role identifies the viewer; display the opposite participant's identity.
   state.chatConversation = conv;
@@ -12658,10 +12668,46 @@ async function loadSellerChatConversation(scrollToBottom = false) {
   }
 
   state.chatLoadedMessages = messages;
-  const pending = state.chatPendingMedia.filter((m) => (state.chatGroupConversationIds || [state.chatConversationId]).map(String).includes(String(m.conversation_id)));
-  renderSellerChatMessages([...messages, ...pending], scrollToBottom);
-
+  const pending = (state.chatPendingMedia || []).filter((m) => ids.map(String).includes(String(m.conversation_id)));
+  const shown = [...messages, ...pending];
+  const key = sellerChatThreadKey(shown);
+  if (scrollToBottom || key !== state.chatRenderedKey) {
+    state.chatRenderedKey = key;
+    renderSellerChatMessages(shown, scrollToBottom);
+  }
   $('sellerChatModal').classList.add('is-thread');
+  $('sellerChatModal').classList.remove('is-empty');
+}
+
+async function loadSellerChatConversation(scrollToBottom = false) {
+  const conversationId = state.chatConversationId;
+  if (!conversationId || !state.session) return null;
+  const thread = await fetchSellerChatThread(conversationId);
+  // The person may have opened another chat while this one was loading.
+  if (String(state.chatConversationId) !== String(conversationId)) return null;
+  state.chatThreadCache[String(conversationId)] = thread;
+  applySellerChatThread(thread, { scrollToBottom });
+  return thread;
+}
+
+// While a conversation is open and visible, check for new messages every few seconds.
+function startSellerChatPolling() {
+  stopSellerChatPolling();
+  state.chatPollTimer = setInterval(async () => {
+    if (document.hidden || !state.chatConversationId || !$('sellerChatModal')?.classList.contains('open')) return;
+    if (state.chatPollBusy || state.chatSending) return;
+    state.chatPollBusy = true;
+    const before = state.chatRenderedKey;
+    try {
+      await loadSellerChatConversation(false);
+      if (state.chatRenderedKey !== before) void loadUnifiedSellerChatInbox();
+    } catch (error) { /* network blip: try again on the next tick */ }
+    finally { state.chatPollBusy = false; }
+  }, 4000);
+}
+function stopSellerChatPolling() {
+  if (state.chatPollTimer) clearInterval(state.chatPollTimer);
+  state.chatPollTimer = null;
 }
 
 // Shimmer skeleton while a conversation loads: chat bubbles on both sides.
@@ -12673,20 +12719,26 @@ function sellerChatMessagesSkeleton() {
 async function openSellerChat(conversationId, mode, draftProduct = null) {
   state.chatConversationId = conversationId;
   state.chatDraftProduct = draftProduct || null;
+  state.chatRenderedKey = '';
   renderSellerChatInbox();
   renderSellerChatDraftProduct();
   if (mode) state.chatMode = mode;
 
   openModal('sellerChatModal');
-  $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton();
-  // Show the conversation pane right away (with its skeleton) instead of the inbox while it loads.
-  $('sellerChatModal').classList.add('is-thread');
-  $('sellerChatModal').classList.remove('is-empty');
-  try { await loadSellerChatConversation(true); }
-  catch (error) { $('sellerChatMessages').innerHTML = '<p class="py-8 text-center text-xs text-rose-500">មិនអាចផ្ទុកសន្ទនាបានទេ។</p>'; }
-  await loadUnifiedSellerChatInbox();
-  scrollSellerChatToBottom();
+  // Show the conversation right away: the last copy we have (instant), else a skeleton while it loads.
+  const cached = state.chatThreadCache[String(conversationId)];
+  if (cached) applySellerChatThread(cached, { scrollToBottom: true, fromCache: true });
+  else {
+    $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton();
+    $('sellerChatModal').classList.add('is-thread');
+    $('sellerChatModal').classList.remove('is-empty');
+  }
   setTimeout(() => $('sellerChatInput')?.focus(), 80);
+  // Conversation and inbox load at the same time instead of one after the other.
+  void loadUnifiedSellerChatInbox();
+  try { await loadSellerChatConversation(true); }
+  catch (error) { if (!cached) $('sellerChatMessages').innerHTML = '<p class="tg-hello">មិនអាចផ្ទុកសន្ទនាបានទេ។</p>'; }
+  startSellerChatPolling();
 }
 
 async function openSellerChatInbox() {
@@ -12702,6 +12754,8 @@ async function openSellerChatInbox() {
 
 // Back to the chat list: phone slides the conversation away; PC shows the empty «choose a chat» state.
 function resetSellerChatThread() {
+  stopSellerChatPolling();
+  state.chatRenderedKey = '';
   const modal = $('sellerChatModal');
   modal.classList.remove('is-thread');
   modal.classList.add('is-empty');
@@ -12769,13 +12823,14 @@ async function startBuyerSellerChat(productId) {
 }
 
 function minimizeSellerChatPanel() {
+  stopSellerChatPolling();
   closeModal('sellerChatModal');
 }
 
 function toggleSellerChatPanel() {
   const modal = $('sellerChatModal');
   if (modal.classList.contains('open')) { minimizeSellerChatPanel(); return; }
-  if (state.chatConversationId) { openModal('sellerChatModal'); scrollSellerChatToBottom(); return; }
+  // Opening the chat always starts at the list of all chats; a conversation opens when a name is tapped.
   void openSellerChatInbox();
 }
 
@@ -15297,26 +15352,45 @@ function bindEvents() {
     if ((!body && !state.chatDraftProduct) || !state.chatConversationId) return;
 
     const draft = state.chatDraftProduct;
+    const conversationId = state.chatConversationId;
+    // Optimistic send (like Telegram): the message appears at once with a clock, then gets its tick.
+    const tmpId = 'tmp-' + Date.now();
+    const now = new Date().toISOString();
+    const temp = [];
+    if (draft) temp.push({ _tmpId: tmpId + '-p', _sending: true, _own: true, sender_role: state.chatMode, message_type: 'product', product: { id: draft.id, title: draft.title, price: draft.price, image_url: productImage(draft) }, created_at: now });
+    if (body) temp.push({ _tmpId: tmpId, _sending: true, _own: true, sender_role: state.chatMode, message_type: 'text', body, created_at: now });
+    input.value = '';
+    state.chatDraftProduct = null;
+    renderSellerChatDraftProduct();
+    syncSellerChatComposer();
+    state.chatLoadedMessages = [...(state.chatLoadedMessages || []), ...temp];
+    state.chatRenderedKey = '';
+    renderSellerChatMessages(state.chatLoadedMessages, true);
+    state.chatSending = true;
     try {
       if (draft) {
-        await api(`/api/seller-chat/conversations/${encodeURIComponent(state.chatConversationId)}/messages`, {
-          method: 'POST',
+        await api(`/api/seller-chat/conversations/${encodeURIComponent(conversationId)}/messages`, {
+          method: 'POST', silent: true,
           body: JSON.stringify({ product_id: draft.id, message_type: 'product', body: draft.title || '' })
         });
-        state.chatDraftProduct = null;
-        renderSellerChatDraftProduct();
       }
       if (body) {
-        await api(`/api/seller-chat/conversations/${encodeURIComponent(state.chatConversationId)}/messages`, {
-          method: 'POST',
+        await api(`/api/seller-chat/conversations/${encodeURIComponent(conversationId)}/messages`, {
+          method: 'POST', silent: true,
           body: JSON.stringify({ body })
         });
       }
-      input.value = '';
+      await Promise.all([loadSellerChatConversation(true), loadUnifiedSellerChatInbox()]);
+    } catch (err) {
+      // Not sent: take the temporary bubbles away and give the text back so nothing is lost.
+      state.chatLoadedMessages = (state.chatLoadedMessages || []).filter(m => !temp.includes(m));
+      state.chatRenderedKey = '';
+      renderSellerChatMessages(state.chatLoadedMessages, true);
+      if (body && !input.value) input.value = body;
+      if (draft && !state.chatDraftProduct) { state.chatDraftProduct = draft; renderSellerChatDraftProduct(); }
       syncSellerChatComposer();
-      await loadSellerChatConversation(true);
-      await loadUnifiedSellerChatInbox();
-    } catch (err) { toast(err.message, 'error'); }
+      toast(err.message, 'error');
+    } finally { state.chatSending = false; }
   });
 
   // Modals & Lightbox Close
@@ -15932,7 +16006,30 @@ function bindEvents() {
     }
   });
   $('sellerChatChooseImage')?.addEventListener('click', () => $('sellerChatImageInput')?.click());
-  $('sellerChatImageInput')?.addEventListener('change', async () => { const file = $('sellerChatImageInput').files?.[0]; if (!file || !state.chatConversationId) return; const form = new FormData(); form.append('image', file); try { await api('/api/seller-chat/conversations/' + encodeURIComponent(state.chatConversationId) + '/image', { method: 'POST', body: form }); $('sellerChatImageInput').value = ''; await loadSellerChatConversation(true); await loadUnifiedSellerChatInbox(); } catch (err) { toast(err.message || 'មិនអាចផ្ញើរូបភាពបានទេ។', 'error'); } });
+  $('sellerChatImageInput')?.addEventListener('change', async () => {
+    const inputEl = $('sellerChatImageInput');
+    const file = inputEl.files?.[0];
+    const conversationId = state.chatConversationId;
+    if (!file || !conversationId) return;
+    // Show the photo in the thread at once (with a clock) while it uploads.
+    const localUrl = URL.createObjectURL(file);
+    const temp = { _tmpId: 'tmp-img-' + Date.now(), _sending: true, _own: true, sender_role: state.chatMode, message_type: 'image', local_image_url: localUrl, created_at: new Date().toISOString() };
+    state.chatLoadedMessages = [...(state.chatLoadedMessages || []), temp];
+    state.chatRenderedKey = '';
+    renderSellerChatMessages(state.chatLoadedMessages, true);
+    const form = new FormData(); form.append('image', file);
+    state.chatSending = true;
+    try {
+      await api('/api/seller-chat/conversations/' + encodeURIComponent(conversationId) + '/image', { method: 'POST', body: form, silent: true });
+      inputEl.value = '';
+      await Promise.all([loadSellerChatConversation(true), loadUnifiedSellerChatInbox()]);
+    } catch (err) {
+      state.chatLoadedMessages = (state.chatLoadedMessages || []).filter(m => m !== temp);
+      state.chatRenderedKey = '';
+      renderSellerChatMessages(state.chatLoadedMessages, true);
+      toast(err.message || 'មិនអាចផ្ញើរូបភាពបានទេ។', 'error');
+    } finally { state.chatSending = false; setTimeout(() => URL.revokeObjectURL(localUrl), 30000); }
+  });
   $('sellerChatMute')?.addEventListener('click', () => {
     state.chatMuted = !state.chatMuted;
     const b = $('sellerChatMute');
