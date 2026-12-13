@@ -72,7 +72,29 @@ const MESSAGES = {
   'Change': ['Change', '更换'],
   'English': ['English', '英语'],
   'ខ្មែរ': ['Khmer', '高棉语'],
-  '中文简体': ['Simplified Chinese', '简体中文']
+  '中文简体': ['Simplified Chinese', '简体中文'],
+  'អត្រាប្តូរប្រាក់:': ['Exchange Rate:', '汇率：'],
+  'សាកល្បងសម្រួលគ្រប់អេក្រង់: ទូរស័ព្ទ · Tablet · កុំព្យូទ័រ': ['Responsive demo: Phone · Tablet · Desktop', '响应式演示：手机 · 平板 · 电脑'],
+  'អ្នកគិតលុយ: សុខា (Admin)': ['Cashier: Sokha (Admin)', '收银员：Sokha（管理员）'],
+  'ទំនិញ': ['Products', '商品'],
+  'លក់': ['Sales', '销售'],
+  'កំណត់': ['Settings', '设置'],
+  'ផាសិនសូដា': ['Passion Soda', '百香果苏打'],
+  'កាហ្វេទឹកដោះគោទឹកកក': ['Iced Latte', '冰拿铁'],
+  'អាមេរិកាណូទឹកកក': ['Iced Americano', '冰美式'],
+  'តែបៃតងទឹកដោះគោ': ['Matcha Green Tea', '抹茶绿茶'],
+  'នំប៉័ងប៉ាតេពិសេស': ['Khmer Pate Bread', '高棉肉酱面包'],
+  'នំក្រូសង់ប័រ': ['Butter Croissant', '黄油羊角面包'],
+  'មីកំប៉ុង Mama': ['Instant Cup Noodle', 'Mama 方便面'],
+  'ទឹកបរិសុទ្ធ 500ml': ['Pure Water 500ml', '纯净水 500ml'],
+  'ភេសជ្ជៈប៉ូវកម្លាំង Sting': ['Sting Energy 330ml', 'Sting 能量饮料 330ml'],
+  'ទឹកដោះគោឆៅ Meiji': ['Fresh Milk 200ml', '明治鲜奶 200ml'],
+  'ស្ករគ្រាប់ Mint': ['Mint Candy Pack', '薄荷糖'],
+  'ដំឡូងបំពង Lay\'s': ["Lay's Potato Chips", 'Lay’s 薯片'],
+  'ប្តូរប្រាក់ / New FX': ['Exchange / New FX', '兑换 / 新建兑换'],
+  'រកមិនឃើញទំនិញទេ': ['No products found', '未找到商品'],
+  'បានស្កេន': ['Scanned', '已扫描'],
+  'សូមពិនិត្យ VAT និងអត្រា KHR · Check the VAT and KHR rate · 请检查 VAT 和 KHR 汇率': ['Please check the VAT and KHR rate.', '请检查增值税和瑞尔汇率。']
 };
 
 let language = 'km';
