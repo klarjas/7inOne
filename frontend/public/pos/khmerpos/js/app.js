@@ -102,7 +102,8 @@ async function loadDemoCardBranding() {
   }
 }
 
-function init() {\n  initPosLanguage();
+function init() {
+  initPosLanguage();
   const themeButton = document.getElementById('btn-theme-toggle');
   const applyTheme = (theme) => {
     const nextTheme = theme === 'colorful' ? 'colorful' : 'dark';
