@@ -2576,6 +2576,9 @@ const state = {
   chatLoadedMessages: [],
   chatPendingMedia: [],
   chatThreadCache: {},
+  chatOutbox: [],
+  chatLoadSeq: 0,
+  chatAppliedSeq: 0,
   chatSearch: '',
   chatDraftProduct: null,
   chatConversation: null
@@ -12691,8 +12694,7 @@ function applySellerChatThread(thread, { scrollToBottom = false, fromCache = fal
   }
 
   state.chatLoadedMessages = messages;
-  const pending = (state.chatPendingMedia || []).filter((m) => ids.map(String).includes(String(m.conversation_id)));
-  const shown = [...messages, ...pending];
+  const shown = sellerChatShownMessages(ids, messages);
   const key = sellerChatThreadKey(shown);
   if (scrollToBottom || key !== state.chatRenderedKey) {
     state.chatRenderedKey = key;
@@ -12702,12 +12704,29 @@ function applySellerChatThread(thread, { scrollToBottom = false, fromCache = fal
   $('sellerChatModal').classList.remove('is-empty');
 }
 
+// Server messages + messages still being sent (outbox). Sending bubbles always stay on screen,
+// so a background check that returns an older list can never make a just-sent message vanish.
+function sellerChatShownMessages(ids, messages) {
+  const inThread = m => ids.map(String).includes(String(m.conversation_id));
+  return [...messages, ...(state.chatPendingMedia || []).filter(inThread), ...(state.chatOutbox || []).filter(inThread)];
+}
+function rerenderSellerChatThread(scrollToBottom = true) {
+  const ids = state.chatGroupConversationIds || [String(state.chatConversationId)];
+  const shown = sellerChatShownMessages(ids, state.chatLoadedMessages || []);
+  state.chatRenderedKey = sellerChatThreadKey(shown);
+  renderSellerChatMessages(shown, scrollToBottom);
+}
+
 async function loadSellerChatConversation(scrollToBottom = false) {
   const conversationId = state.chatConversationId;
   if (!conversationId || !state.session) return null;
+  const seq = ++state.chatLoadSeq;
   const thread = await fetchSellerChatThread(conversationId);
   // The person may have opened another chat while this one was loading.
   if (String(state.chatConversationId) !== String(conversationId)) return null;
+  // A newer load already put a fresher list on screen: drop this older answer.
+  if (seq < state.chatAppliedSeq) return null;
+  state.chatAppliedSeq = seq;
   state.chatThreadCache[String(conversationId)] = thread;
   applySellerChatThread(thread, { scrollToBottom });
   return thread;
@@ -15386,16 +15405,16 @@ function bindEvents() {
     const tmpId = 'tmp-' + Date.now();
     const now = new Date().toISOString();
     const temp = [];
-    if (draft) temp.push({ _tmpId: tmpId + '-p', _sending: true, _own: true, sender_role: state.chatMode, message_type: 'product', product: { id: draft.id, title: draft.title, price: draft.price, image_url: productImage(draft) }, created_at: now });
-    if (body) temp.push({ _tmpId: tmpId, _sending: true, _own: true, sender_role: state.chatMode, message_type: 'text', body, created_at: now });
+    if (draft) temp.push({ _tmpId: tmpId + '-p', _sending: true, _own: true, conversation_id: conversationId, sender_role: state.chatMode, message_type: 'product', product: { id: draft.id, title: draft.title, price: draft.price, image_url: productImage(draft) }, created_at: now });
+    if (body) temp.push({ _tmpId: tmpId, _sending: true, _own: true, conversation_id: conversationId, sender_role: state.chatMode, message_type: 'text', body, created_at: now });
     input.value = '';
     state.chatDraftProduct = null;
     renderSellerChatDraftProduct();
     syncSellerChatComposer();
-    state.chatLoadedMessages = [...(state.chatLoadedMessages || []), ...temp];
-    state.chatRenderedKey = '';
-    renderSellerChatMessages(state.chatLoadedMessages, true);
+    state.chatOutbox = [...(state.chatOutbox || []), ...temp];
+    rerenderSellerChatThread(true);
     state.chatSending = true;
+    const leaveOutbox = () => { state.chatOutbox = (state.chatOutbox || []).filter(m => !temp.includes(m)); };
     try {
       if (draft) {
         await api(`/api/seller-chat/conversations/${encodeURIComponent(conversationId)}/messages`, {
@@ -15409,12 +15428,20 @@ function bindEvents() {
           body: JSON.stringify({ body })
         });
       }
-      await Promise.all([loadSellerChatConversation(true), loadUnifiedSellerChatInbox()]);
+      void loadUnifiedSellerChatInbox();
+      // Swap the sending bubbles for the saved ones in one step (no gap on screen).
+      const seq = ++state.chatLoadSeq;
+      const thread = await fetchSellerChatThread(conversationId);
+      leaveOutbox();
+      if (String(state.chatConversationId) === String(conversationId) && seq >= state.chatAppliedSeq) {
+        state.chatAppliedSeq = seq;
+        state.chatThreadCache[String(conversationId)] = thread;
+        applySellerChatThread(thread, { scrollToBottom: true });
+      } else if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
     } catch (err) {
-      // Not sent: take the temporary bubbles away and give the text back so nothing is lost.
-      state.chatLoadedMessages = (state.chatLoadedMessages || []).filter(m => !temp.includes(m));
-      state.chatRenderedKey = '';
-      renderSellerChatMessages(state.chatLoadedMessages, true);
+      // Not sent: take the sending bubbles away and give the text back so nothing is lost.
+      leaveOutbox();
+      if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
       if (body && !input.value) input.value = body;
       if (draft && !state.chatDraftProduct) { state.chatDraftProduct = draft; renderSellerChatDraftProduct(); }
       syncSellerChatComposer();
@@ -16042,20 +16069,27 @@ function bindEvents() {
     if (!file || !conversationId) return;
     // Show the photo in the thread at once (with a clock) while it uploads.
     const localUrl = URL.createObjectURL(file);
-    const temp = { _tmpId: 'tmp-img-' + Date.now(), _sending: true, _own: true, sender_role: state.chatMode, message_type: 'image', local_image_url: localUrl, created_at: new Date().toISOString() };
-    state.chatLoadedMessages = [...(state.chatLoadedMessages || []), temp];
-    state.chatRenderedKey = '';
-    renderSellerChatMessages(state.chatLoadedMessages, true);
+    const temp = { _tmpId: 'tmp-img-' + Date.now(), _sending: true, _own: true, conversation_id: conversationId, sender_role: state.chatMode, message_type: 'image', local_image_url: localUrl, created_at: new Date().toISOString() };
+    state.chatOutbox = [...(state.chatOutbox || []), temp];
+    rerenderSellerChatThread(true);
     const form = new FormData(); form.append('image', file);
     state.chatSending = true;
+    const leaveOutbox = () => { state.chatOutbox = (state.chatOutbox || []).filter(m => m !== temp); };
     try {
       await api('/api/seller-chat/conversations/' + encodeURIComponent(conversationId) + '/image', { method: 'POST', body: form, silent: true });
       inputEl.value = '';
-      await Promise.all([loadSellerChatConversation(true), loadUnifiedSellerChatInbox()]);
+      void loadUnifiedSellerChatInbox();
+      const seq = ++state.chatLoadSeq;
+      const thread = await fetchSellerChatThread(conversationId);
+      leaveOutbox();
+      if (String(state.chatConversationId) === String(conversationId) && seq >= state.chatAppliedSeq) {
+        state.chatAppliedSeq = seq;
+        state.chatThreadCache[String(conversationId)] = thread;
+        applySellerChatThread(thread, { scrollToBottom: true });
+      } else if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
     } catch (err) {
-      state.chatLoadedMessages = (state.chatLoadedMessages || []).filter(m => m !== temp);
-      state.chatRenderedKey = '';
-      renderSellerChatMessages(state.chatLoadedMessages, true);
+      leaveOutbox();
+      if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
       toast(err.message || 'មិនអាចផ្ញើរូបភាពបានទេ។', 'error');
     } finally { state.chatSending = false; setTimeout(() => URL.revokeObjectURL(localUrl), 30000); }
   });
