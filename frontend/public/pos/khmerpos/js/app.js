@@ -1,7 +1,7 @@
 import { store } from './store.js';
 import { initPosLanguage } from './i18n.js';
 import { loadDemoMediaUrl } from './demo-media.js';
-import { closeDrawer, closeConfirmModal, showToast } from './components/Drawer.js';
+import { openDrawer, closeDrawer, closeConfirmModal, showToast } from './components/Drawer.js';
 import { renderPosTerminal } from './components/PosTerminal.js';
 import {
   renderDashboard,
@@ -124,6 +124,28 @@ function init() {
   document.querySelectorAll('[data-route]').forEach(btn => {
     btn.onclick = () => store.setRoute(btn.dataset.route);
   });
+
+  const moreButton = document.getElementById('mobile-nav-more');
+  if (moreButton) {
+    moreButton.onclick = () => {
+      moreButton.classList.add('active');
+      const items = [
+        ['dashboard', 'Dashboard'], ['categories', 'Categories'],
+        ['customers', 'Customers'], ['suppliers', 'Suppliers'],
+        ['inventory', 'Inventory'], ['expenses', 'Expenses'],
+        ['reports', 'Reports'], ['settings', 'Settings']
+      ];
+      openDrawer({
+        title: 'More',
+        bodyHtml: '<nav class="mobile-more-list">' + items.map(([route, label]) =>
+          '<button type="button" class="mobile-more-item" data-more-route="' + route + '">' + label + '</button>'
+        ).join('') + '</nav>',
+        onMount: (body) => body.querySelectorAll('[data-more-route]').forEach((item) => {
+          item.onclick = () => { closeDrawer(); moreButton.classList.remove('active'); store.setRoute(item.dataset.moreRoute); };
+        })
+      });
+    };
+  }
 
   const khrInput = document.getElementById('header-khr-input');
   if (khrInput) {

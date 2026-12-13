@@ -275,7 +275,6 @@ export function renderPosTerminal(container) {
 }
 
 export function openPaymentDrawer() {
-  const totals = store.getCartTotals();
   if (!store.state.cart.length) {
     showToast('សូមជ្រើសរើសទំនិញជាមុនសិន');
     return;
@@ -283,77 +282,120 @@ export function openPaymentDrawer() {
 
   let method = 'Cash';
   let currency = 'USD';
-  let received = store.state.cashReceived > 0 ? store.state.cashReceived : Number(totals.grandTotal.toFixed(2));
+  let received = store.state.cashReceived > 0
+    ? store.state.cashReceived
+    : Number(store.getCartTotals().grandTotal.toFixed(2));
 
   const renderPay = () => {
+    const totals = store.getCartTotals();
     const changeUSD = currency === 'USD'
       ? Math.max(0, received - totals.grandTotal)
       : Math.max(0, (received - totals.khrTotal) / store.state.settings.khrRate);
     const changeKHR = Math.round(changeUSD * store.state.settings.khrRate);
 
     openDrawer({
-      title: 'ទូទាត់ & ព្រីនវិក្កយបត្រ',
+      title: `វិក្កយបត្របច្ចុប្បន្ន (${store.state.cart.length})`,
+      variant: 'checkout',
       bodyHtml: `
-        <div class="payment-items">
-          ${store.state.cart.map(item => `
-            <div class="payment-item">
-              ${itemImageMarkup(item, 'payment-item-image')}
-              <div>
-                <div class="payment-item-name">${escapeHtml(item.name)}</div>
-                <div class="payment-item-meta">${item.qty} × $${item.price.toFixed(2)}</div>
+        <div class="checkout-line-items">
+          ${store.state.cart.map((item, index) => `
+            <div class="checkout-line-item">
+              <div class="checkout-line-info">
+                <div class="checkout-line-name">${escapeHtml(item.name)}</div>
+                <div class="checkout-line-meta">$${item.price.toFixed(2)} × ${item.qty} = $${(item.price * item.qty).toFixed(2)}</div>
               </div>
-              <div class="payment-item-total">$${(item.qty * item.price).toFixed(2)}</div>
+              <div class="checkout-qty-control" aria-label="កែចំនួនទំនិញ">
+                <button type="button" data-qty-index="${index}" data-qty-delta="-1" aria-label="បន្ថយចំនួន">−</button>
+                <span>${item.qty}</span>
+                <button type="button" data-qty-index="${index}" data-qty-delta="1" aria-label="បន្ថែមចំនួន">+</button>
+              </div>
             </div>
           `).join('')}
         </div>
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
-          <div>
-            <div style="font-size:12px;color:var(--color-text-muted);">សរុបត្រូវបង់</div>
-            <div class="tabular" style="font-size:13px;color:var(--color-amber);font-weight:700;">${totals.khrTotal.toLocaleString()} ៛</div>
+
+        <div class="checkout-summary">
+          <div class="checkout-summary-row checkout-subtotal">
+            <span>សរុប</span>
+            <strong>$${totals.subtotal.toFixed(2)}</strong>
           </div>
-          <div class="tabular" style="font-size:24px;font-weight:800;color:var(--color-primary);">$${totals.grandTotal.toFixed(2)}</div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">វិធីទូទាត់ (Payment Method)</label>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-            ${['Cash', 'KHQR', 'Card'].map(m => `<button type="button" class="btn ${method === m ? 'btn-primary' : 'btn-outline'}" data-pm="${m}">${m}</button>`).join('')}
+          <div class="checkout-summary-row">
+            <label for="checkout-discount">បញ្ចុះតម្លៃ (%)</label>
+            <input id="checkout-discount" class="form-input tabular" type="number" min="0" max="100" step="1" value="${store.state.discountPercent}" />
+          </div>
+          <div class="checkout-summary-row">
+            <label for="checkout-cash">ប្រាក់ទទួល ($)</label>
+            <div class="checkout-cash-field">
+              <button type="button" id="checkout-fill-total" class="btn btn-outline btn-sm">គ្រប់ចំនួន</button>
+              <input id="checkout-cash" class="form-input tabular" type="number" min="0" step="0.01" value="${received}" />
+            </div>
+          </div>
+          <div class="checkout-summary-row checkout-change">
+            <span>ប្រាក់អាប់</span>
+            <strong id="checkout-change-value">$ ${changeUSD.toFixed(2)} · +${changeKHR.toLocaleString()} ៛</strong>
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label">រូបិយប័ណ្ណទទួល (Tender Currency)</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" class="btn ${currency === 'USD' ? 'btn-primary' : 'btn-outline'}" data-pc="USD">ដុល្លារ ($)</button>
-            <button type="button" class="btn ${currency === 'KHR' ? 'btn-primary' : 'btn-outline'}" data-pc="KHR">រៀល (៛)</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">ប្រាក់ទទួល (${currency})</label>
-          <input id="drawer-cash-inp" class="form-input tabular" type="number" step="0.01" value="${received}" />
+
+        <div class="checkout-payment-method">
+          <label for="checkout-method">វិធីទូទាត់</label>
+          <select id="checkout-method" class="form-input">
+            <option value="Cash" ${method === 'Cash' ? 'selected' : ''}>Cash</option>
+            <option value="KHQR" ${method === 'KHQR' ? 'selected' : ''}>KHQR</option>
+            <option value="Card" ${method === 'Card' ? 'selected' : ''}>Card</option>
+          </select>
+          <select id="checkout-currency" class="form-input" aria-label="រូបិយប័ណ្ណទទួល">
+            <option value="USD" ${currency === 'USD' ? 'selected' : ''}>USD ($)</option>
+            <option value="KHR" ${currency === 'KHR' ? 'selected' : ''}>KHR (៛)</option>
+          </select>
         </div>
         <div id="pay-err" class="form-error" style="display:none;"></div>
-        <div style="background:var(--color-primary-soft);border:1px solid var(--color-primary-border);padding:12px;border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:700;color:var(--color-primary);">ប្រាក់អាប់ (Change)</span>
-          <div style="text-align:right;">
-            <div class="tabular" style="font-size:18px;font-weight:800;color:var(--color-primary);">$${changeUSD.toFixed(2)}</div>
-            <div class="tabular" style="font-size:12px;color:var(--color-amber);font-weight:700;">${changeKHR.toLocaleString()} ៛</div>
-          </div>
-        </div>
       `,
-      footerHtml: `<button class="btn btn-outline" id="pay-cancel">បោះបង់</button><button class="btn btn-primary" id="pay-confirm">បញ្ជាក់ &amp; ព្រីន</button>`,
+      footerHtml: `<button class="btn btn-outline" id="pay-cancel">បោះបង់</button><button class="btn btn-primary" id="pay-confirm">បញ្ជាក់ &amp; ព្រីនវិក្កយបត្រ</button>`,
       onMount: (body, footer) => {
-        hydrateDemoMediaImages(body);
-        body.querySelectorAll('[data-pm]').forEach(b => { b.onclick = () => { method = b.dataset.pm; renderPay(); }; });
-        body.querySelectorAll('[data-pc]').forEach(b => {
-          b.onclick = () => {
-            currency = b.dataset.pc;
-            received = currency === 'USD' ? Number(totals.grandTotal.toFixed(2)) : totals.khrTotal;
+        const updateSummary = () => {
+          const current = store.getCartTotals();
+          const change = currency === 'USD'
+            ? Math.max(0, received - current.grandTotal)
+            : Math.max(0, (received - current.khrTotal) / store.state.settings.khrRate);
+          const changeRiel = Math.round(change * store.state.settings.khrRate);
+          body.querySelector('.checkout-subtotal strong').textContent = '$' + current.subtotal.toFixed(2);
+          body.querySelector('#checkout-change-value').textContent = '$' + change.toFixed(2) + ' · +' + changeRiel.toLocaleString() + ' ៛';
+        };
+
+        body.querySelectorAll('[data-qty-index]').forEach(button => {
+          button.onclick = () => {
+            store.updateCartQty(Number(button.dataset.qtyIndex), Number(button.dataset.qtyDelta));
+            if (!store.state.cart.length) { closeDrawer(); return; }
             renderPay();
           };
         });
-        body.querySelector('#drawer-cash-inp').oninput = (e) => { received = parseFloat(e.target.value) || 0; };
+        body.querySelector('#checkout-discount').oninput = event => {
+          store.setDiscount(event.target.value);
+          updateSummary();
+        };
+        body.querySelector('#checkout-cash').oninput = event => {
+          received = Math.max(0, Number(event.target.value) || 0);
+          store.setCashReceived(received);
+          updateSummary();
+        };
+        body.querySelector('#checkout-fill-total').onclick = () => {
+          const current = store.getCartTotals();
+          received = currency === 'USD' ? Number(current.grandTotal.toFixed(2)) : current.khrTotal;
+          body.querySelector('#checkout-cash').value = received;
+          store.setCashReceived(received);
+          updateSummary();
+        };
+        body.querySelector('#checkout-method').onchange = event => { method = event.target.value; };
+        body.querySelector('#checkout-currency').onchange = event => {
+          currency = event.target.value;
+          const current = store.getCartTotals();
+          received = currency === 'USD' ? Number(current.grandTotal.toFixed(2)) : current.khrTotal;
+          body.querySelector('#checkout-cash').value = received;
+          updateSummary();
+        };
         footer.querySelector('#pay-cancel').onclick = closeDrawer;
         footer.querySelector('#pay-confirm').onclick = () => {
-          const required = currency === 'USD' ? totals.grandTotal : totals.khrTotal;
+          const current = store.getCartTotals();
+          const required = currency === 'USD' ? current.grandTotal : current.khrTotal;
           if (method === 'Cash' && received < required - 0.01) {
             const err = body.querySelector('#pay-err');
             err.textContent = 'ប្រាក់ទទួលមិនគ្រប់ចំនួនត្រូវបង់ទេ!';
@@ -364,11 +406,16 @@ export function openPaymentDrawer() {
           if (res.ok) {
             closeDrawer();
             showToast(`វិក្កយបត្រ ${res.sale.id} ទូទាត់រួចរាល់!`);
+          } else {
+            const err = body.querySelector('#pay-err');
+            err.textContent = res.error || 'មិនអាចទូទាត់បានទេ';
+            err.style.display = 'block';
           }
         };
       }
     });
   };
+
   renderPay();
 }
 

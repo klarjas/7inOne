@@ -635,9 +635,9 @@ function safeImageSrc(value) {
 }
 
 function productThumbMarkup(product) {
-  if (product.imageKey) return `<img data-product-image="${escapeHtml(product.id)}" alt="${escapeHtml(product.nameKh)}">`;
+  if (product.imageKey) return `<img data-product-image="${escapeHtml(product.id)}" alt="${escapeHtml(product.nameKh)}" loading="lazy" decoding="async">`;
   const source = safeImageSrc(product.imageDataUrl || product.imageUrl);
-  return source ? `<img src="${source}" alt="${escapeHtml(product.nameKh)}">` : '—';
+  return source ? `<img src="${source}" alt="${escapeHtml(product.nameKh)}" loading="lazy" decoding="async">` : '—';
 }
 
 function hydrateProductImages(root, products) {
