@@ -593,24 +593,29 @@ export function renderSettings(container) {
       </div>
 
       <div class="card demo-category-image-settings" style="max-width:600px;margin-top:16px;">
-        <div class="page-header"><h3 class="page-title" style="font-size:16px;">Category Images · រូប Category · 分类图片</h3></div>
-        <p class="demo-settings-hint">ប្តូររូបភាព Category ដែលបង្ហាញនៅលើផ្ទាំង POS · Change the category images shown on the POS · 更换 POS 分类图片。</p>
+        <div class="page-header"><h3 class="page-title" style="font-size:16px;">រូបភាពប្រភេទទំនិញ</h3></div>
+        <p class="demo-settings-hint">ប្តូររូបភាពប្រភេទទំនិញដែលបង្ហាញនៅលើផ្ទាំង POS</p>
         <div class="demo-category-image-list">
           ${editableCategories.map(category => `
             <div class="demo-category-image-row" data-category-row="${escapeSettingsHtml(category.id)}">
               <div class="demo-category-image-preview">
                 <img data-category-preview="${escapeSettingsHtml(category.id)}" alt="" hidden>
-                <span data-category-placeholder="${escapeSettingsHtml(category.id)}">IMG</span>
+                <span data-category-placeholder="${escapeSettingsHtml(category.id)}" role="img" aria-label="មិនទាន់មានរូបភាព">▧</span>
               </div>
-              <div class="demo-category-image-name"><strong>${escapeSettingsHtml(category.name)}</strong><small>${escapeSettingsHtml(category.subcategories.join(', ') || 'General')}</small></div>
-              <label class="btn btn-outline btn-sm">Change · ប្តូរ · 更换
-                <input type="file" accept="image/jpeg,image/png,image/webp" data-category-upload="${escapeSettingsHtml(category.id)}" hidden>
-              </label>
-              <button class="btn btn-ghost-danger btn-sm" type="button" data-category-remove="${escapeSettingsHtml(category.id)}" ${category.imageKey ? '' : 'disabled'}>Remove</button>
+              <div class="demo-category-image-name">
+                <strong>${escapeSettingsHtml(category.name)}</strong>
+                <small>${(category.subcategories.length ? category.subcategories : ['ទូទៅ']).map(subcategory => `<span>${escapeSettingsHtml(subcategory)}</span>`).join(', ')}</small>
+              </div>
+              <div class="demo-category-image-actions">
+                <label class="btn btn-outline btn-sm"><span>ប្តូររូប</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" data-category-upload="${escapeSettingsHtml(category.id)}" hidden>
+                </label>
+                <button class="btn btn-ghost-danger btn-sm" type="button" data-category-remove="${escapeSettingsHtml(category.id)}" aria-label="ដករូប" title="ដករូប" ${category.imageKey ? '' : 'disabled'}><span>ដករូប</span></button>
+              </div>
             </div>
           `).join('')}
         </div>
-        <small class="demo-settings-hint">JPG, PNG, WEBP · Max 8MB per image · Up to 10 images / 20MB total. Images stay in this browser's demo.</small>
+        <small class="demo-settings-hint">រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រូបត្រូវបានរក្សាទុកក្នុង Demo Browser នេះ</small>
       </div>
     </div>
   `;
