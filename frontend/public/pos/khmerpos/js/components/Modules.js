@@ -312,7 +312,7 @@ export function renderProducts(container) {
           const name = body.querySelector('#p-name').value.trim();
           const price = Number(body.querySelector('#p-price').value);
           const stockValue = Number(body.querySelector('#p-stock').value);
-          if (!name || !Number.isFinite(price) || price <= 0 || !Number.isFinite(stockValue) || stockValue < 0) {
+          if (!name || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stockValue) || stockValue < 0) {
             showFieldError(body, '#p-err', 'សូមបញ្ចូលឈ្មោះ តម្លៃធំជាងសូន្យ និងចំនួនស្តុកត្រឹមត្រូវ។');
             return;
           }
@@ -330,7 +330,7 @@ export function renderProducts(container) {
               sku: body.querySelector('#p-sku').value.trim(),
               categoryId: body.querySelector('#p-cat').value,
               price,
-              stock: Math.floor(stockValue),
+              stock: stockValue,
               minStock: 8,
               imageKey: removeImageRequested ? '' : imageFile ? productImageKey : imageKey,
               imageDataUrl: imageFile || removeImageRequested ? '' : prod?.imageDataUrl || '',
