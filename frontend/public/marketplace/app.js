@@ -1818,7 +1818,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ផលិតផលដែលបានសួរ": { 'zh-CN': "咨询的商品", en: "Product asked about" },
   "អ្នកប្រើប្រាស់": { 'zh-CN': "用户", en: "User" },
   "រូបភាពក្នុងសារ": { 'zh-CN': "消息中的图片", en: "Image in message" },
-  "មើលរូបភាពធំ": { 'zh-CN': "查看大图", en: "View larger image" }
+  "មើលរូបភាពធំ": { 'zh-CN': "查看大图", en: "View larger image" },
+  "កំពុងផ្ទុកទីតាំង…": { 'zh-CN': "正在加载地点…", en: "Loading locations…" }
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -10288,6 +10289,8 @@ async function loadCambodiaGeo() {
   })().catch(error => { cambodiaGeoPromise = null; throw error; });
   return cambodiaGeoPromise;
 }
+// Start downloading the location list early (post button touched, type chooser open), so forms open ready.
+function prefetchCambodiaGeo() { void loadCambodiaGeo().catch(() => {}); }
 function locationOptionLabel(kh, en) { return kh + (en ? ' · ' + en : ''); }
 async function initCambodiaLocationPicker(root, legacyLocation = '', preset = null) {
   if (!root) return;
@@ -10299,6 +10302,8 @@ async function initCambodiaLocationPicker(root, legacyLocation = '', preset = nu
   const defaultCheckbox = root.querySelector('[data-location-default]');
   if (legacyLocation && locationInput && !locationInput.value) locationInput.value = legacyLocation;
   for (const select of Object.values(selects)) if (select) select.disabled = true;
+  // The list is large: say it is loading (the form is already open and usable meanwhile).
+  if (selects.province && !selects.province.value) selects.province.innerHTML = '<option value="">កំពុងផ្ទុកទីតាំង…</option>';
   try {
     const rows = await loadCambodiaGeo();
     const unique = (items, codeKey, khKey, enKey) => {
@@ -10554,7 +10559,7 @@ function setPostingDraftField(form, key, value, dispatchChange = false) {
   else match.value = String(value ?? '');
   if (dispatchChange) match.dispatchEvent(new Event('change', { bubbles: true }));
 }
-async function restorePostingDraft(form, kind, draft) {
+async function restorePostingDraft(form, kind, draft, { skipLocation = false } = {}) {
   if (!form || !draft) return false;
   const values = new Map(draft.fields.map(item => [item.key, item.value]));
   form.dataset.restoringPostingDraft = 'true';
@@ -10574,14 +10579,7 @@ async function restorePostingDraft(form, kind, draft) {
     for (const item of draft.fields) {
       if (item.key.startsWith('listing-spec:')) setPostingDraftField(form, item.key, item.value);
     }
-    for (const level of ['province','district','commune','village']) {
-      const select = form.querySelector('[data-location-level="' + level + '"]');
-      const savedValue = values.get('location-level:' + level + '#0');
-      if (select && savedValue) {
-        select.value = String(savedValue);
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
+    if (!skipLocation) restorePostingDraftLocationLevels(form, values);
     if (kind === 'product') {
       state.productFormTags = Array.isArray(draft.tags) ? draft.tags.slice(0, PRODUCT_TAG_LIMIT) : [];
       renderProductTagPicker();
@@ -10593,6 +10591,24 @@ async function restorePostingDraft(form, kind, draft) {
     form.dataset.restoringPostingDraft = 'false';
   }
   return true;
+}
+function restorePostingDraftLocationLevels(form, values) {
+  for (const level of ['province','district','commune','village']) {
+    const select = form.querySelector('[data-location-level="' + level + '"]');
+    const savedValue = values.get('location-level:' + level + '#0');
+    if (select && savedValue) {
+      select.value = String(savedValue);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+}
+// Posting forms open at once; the location picker fills in afterwards, then the draft's location is put back.
+async function finishPostingFormLocation(form, draft, legacyLocation = '') {
+  await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'), legacyLocation);
+  if (!draft) return;
+  form.dataset.restoringPostingDraft = 'true';
+  try { restorePostingDraftLocationLevels(form, new Map(draft.fields.map(item => [item.key, item.value]))); }
+  finally { form.dataset.restoringPostingDraft = 'false'; }
 }
 function clearPostingDraft(kind, form) {
   const target = form || $(POSTING_DRAFT_CONFIG[kind]?.formId);
@@ -10669,7 +10685,7 @@ function showPostingDraftRestoreNotice(draft, kind) {
   }
 }
 
-function openListingTypeChooser() { openModal('listingTypeModal'); }
+function openListingTypeChooser() { prefetchCambodiaGeo(); openModal('listingTypeModal'); }
 async function openJobListingForm() {
   const form = $('jobListingForm'), modal = $('jobFormModal');
   const key = postingDraftStorageKey('job', form);
@@ -10679,14 +10695,14 @@ async function openJobListingForm() {
   form.reset();
   fillTaxonomySelect($('jobCategory'), $('jobSubcategory'), $('jobDetailType'), LISTING_TAXONOMY.jobs);
   $('jobSpecificationFields').innerHTML = '';
-  await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'));
   const draft = readPostingDraft('job', form);
   if (draft) {
-    await restorePostingDraft(form, 'job', draft);
+    await restorePostingDraft(form, 'job', draft, { skipLocation: true });
     showPostingDraftRestoreNotice(draft, 'job');
   }
   updatePostingDraftClearButton(form, 'job');
   openModal('jobFormModal');
+  await finishPostingFormLocation(form, draft);
 }
 async function openPropertyListingForm() {
   const form = $('propertyListingForm'), modal = $('propertyFormModal');
@@ -10697,14 +10713,14 @@ async function openPropertyListingForm() {
   form.reset();
   fillTaxonomySelect($('propertyCategory'), $('propertySubcategory'), $('propertyDetailType'), LISTING_TAXONOMY.properties);
   $('propertySpecificationFields').innerHTML = '';
-  await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'));
   const draft = readPostingDraft('property', form);
   if (draft) {
-    await restorePostingDraft(form, 'property', draft);
+    await restorePostingDraft(form, 'property', draft, { skipLocation: true });
     showPostingDraftRestoreNotice(draft, 'property');
   }
   updatePostingDraftClearButton(form, 'property');
   openModal('propertyFormModal');
+  await finishPostingFormLocation(form, draft);
 }
 function collectListingSpecs(form, extraFields) {
   const specs = {};
@@ -10852,10 +10868,9 @@ async function renderProductForm(product = null) {
       if (value != null && typeof value !== 'object') input.value = String(value);
     });
   }
-  await initCambodiaLocationPicker(form.querySelector('[data-location-picker]'), product?.location || '');
   const draft = readPostingDraft('product', form);
   if (draft) {
-    await restorePostingDraft(form, 'product', draft);
+    await restorePostingDraft(form, 'product', draft, { skipLocation: true });
     showPostingDraftRestoreNotice(draft, 'product');
   } else {
     renderProductImageAlbum();
@@ -10864,6 +10879,7 @@ async function renderProductForm(product = null) {
   }
   updatePostingDraftClearButton(form, 'product');
   openModal('productFormModal');
+  await finishPostingFormLocation(form, draft, product?.location || '');
 }
 
 function shortDescriptionLineMaxWidth() {
@@ -14837,6 +14853,12 @@ function bindEvents() {
   $('postAdBtn').addEventListener('click', () => { if (requireLogin()) openListingTypeChooser(); });
   $('mobilePostBtn').addEventListener('click', () => $('postAdBtn').click());
   $('floatingPostBtn')?.addEventListener('click', () => $('postAdBtn').click());
+  // Touching / hovering a post button starts the location download before the form is needed.
+  ['postAdBtn', 'mobilePostBtn', 'floatingPostBtn'].forEach(id => {
+    const button = $(id);
+    if (!button) return;
+    ['pointerenter', 'pointerdown', 'focus'].forEach(type => button.addEventListener(type, () => { if (state.session) prefetchCambodiaGeo(); }, { once: true, passive: true }));
+  });
   document.querySelectorAll('[data-create-kind]').forEach((button) => button.addEventListener('click', () => {
     const kind = button.dataset.createKind;
     closeModal('listingTypeModal');
