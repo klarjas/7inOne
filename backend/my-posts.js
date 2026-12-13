@@ -65,12 +65,12 @@ export function registerMyPostsRoutes(app, {
       status = 'active';
       renewable = false;
     } else if (['job','property','rental','land','house_sale'].includes(type)) {
-      // Jobs and real-estate listings: renew on the same record until 7 days after expiry.
+      // Jobs and real-estate listings can be renewed on the same record at any time,
+      // unless the listing has reached a terminal state such as sold, rented, or closed.
       const expires = Date.parse(row.expires_at || '');
       const eligibleStatus = ['active','archived','expired'].includes(status);
       if (Number.isFinite(expires) && expires <= Date.now() && status === 'active') status = 'expired';
-      renewable = eligibleStatus && !['sold','rented','closed'].includes(row.status)
-        && (Number.isFinite(expires) ? Date.now() - expires < 7 * 86400000 : status === 'active');
+      renewable = eligibleStatus && !['sold','rented','closed'].includes(row.status);
     } else if (row.expires_at && Date.parse(row.expires_at) <= Date.now() && status === 'active') {
       status = 'expired';
       renewable = true;
@@ -208,15 +208,10 @@ export function registerMyPostsRoutes(app, {
       if (action === 'renew') {
         const renewWindowTypes = ['job','property','rental','land','house_sale'];
         if (renewWindowTypes.includes(type)) {
-          const expires = Date.parse(row.expires_at || '');
           const eligibleStatus = ['active','archived','expired'].includes(row.status || 'active');
-          const withinRenewWindow = Number.isFinite(expires)
-            ? Date.now() - expires < 7 * 86400000
-            : (row.status || 'active') === 'active';
           if (['sold','rented','closed'].includes(row.status) || !eligibleStatus) {
             return fail(res,409,'ប្រកាសដែលបានបិទ/លក់រួច មិនអាច Renew បានទេ។');
           }
-          if (!withinRenewWindow) return fail(res,410,'ប្រកាសនេះផុតរយៈពេល Renew ហើយ។');
         }
         const { error:updateError } = await supabase.from(source.table).update({ status:'active', expires_at:new Date(now.getTime()+7*86400000).toISOString(), updated_at:nowIso() }).eq('id',id).eq('user_id',req.user.id);
         if (updateError) throw updateError;
