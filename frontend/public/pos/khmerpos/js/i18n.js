@@ -128,6 +128,14 @@ export function initPosLanguage() {
   if (observer) observer.disconnect();
   observer = new MutationObserver((records) => {
     records.forEach((record) => {
+      if (record.type === 'characterData' && record.target.nodeType === Node.TEXT_NODE) {
+        const original = record.target.nodeValue || '';
+        const trimmed = original.trim();
+        if (trimmed) {
+          const translated = translateText(trimmed);
+          if (translated !== trimmed) record.target.nodeValue = original.replace(trimmed, translated);
+        }
+      }
       record.addedNodes.forEach((node) => {
         if (node.nodeType === Node.TEXT_NODE) {
           const original = node.nodeValue || '';
