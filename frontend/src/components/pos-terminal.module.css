@@ -115,3 +115,19 @@ html[data-theme="dark"] .receipt header,html[data-theme="dark"] .receiptLine{bor
  .demoStyleOptions{grid-template-columns:1fr}
 }
 @media(max-width:420px){.demoLiveCategories{grid-template-columns:repeat(2,minmax(0,1fr))}.demoLiveProducts{grid-template-columns:1fr}.demoSettingsCard>header{align-items:flex-start}}
+
+.demoLogoField{display:grid;align-content:start;gap:7px;font-size:11px;color:#748194}
+.demoLogoRow{display:flex;align-items:center;gap:12px;min-height:52px}
+.demoLogoPreview,.demoLogoFallback{width:52px;height:52px;border-radius:11px;object-fit:cover;background:#f0f4f7;border:1px solid #e1e7ed}
+.demoLogoFallback{display:grid;place-items:center;font-size:22px;font-weight:600;color:#367fa9}
+.demoUploadButton{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #8bbbd8;border-radius:9px;background:transparent;color:#327da7;font-size:11px;font-weight:600;cursor:pointer;overflow:hidden}
+.demoUploadButton input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.demoLogoField>small{font-size:10px;color:#8995a3;line-height:1.5}
+.demoCategorySwatch{position:relative;display:grid;place-items:center;cursor:pointer}
+.demoCategorySwatch img{width:100%;height:100%;object-fit:cover}
+.demoCategorySwatch span{position:absolute;right:2px;bottom:2px;width:18px;height:18px;display:grid;place-items:center;border-radius:6px;background:rgba(20,32,45,.62);color:#fff;font-size:12px}
+.demoCategorySwatch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+:global(html[data-theme="dark"]) .demoLogoField{color:#94a5b8}
+:global(html[data-theme="dark"]) .demoLogoPreview,:global(html[data-theme="dark"]) .demoLogoFallback{background:#101822;border-color:#304256}
+:global(html[data-theme="dark"]) .demoLogoFallback{color:#8ecdf1}
+:global(html[data-theme="dark"]) .demoUploadButton{border-color:#66c0f4;color:#8ecdf1}
