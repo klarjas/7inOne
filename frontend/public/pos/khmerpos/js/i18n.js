@@ -145,6 +145,7 @@ Object.assign(MESSAGES, {
   'ប្រភេទទំនិញបានកែប្រែ': ['Category updated', '分类已更新'],
   'បានបន្ថែមប្រភេទទំនិញ': ['Category added', '分类已添加'],
   'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រូបត្រូវបានរក្សាទុកក្នុង Demo Browser នេះ': ['JPG, PNG or WEBP · Max 8MB per image · 10 images / 20MB total · Stored in this demo browser', 'JPG、PNG 或 WEBP · 单张最大 8MB · 最多 10 张 / 共 20MB · 保存在此演示浏览器'],
+  'អត្រាប្តូរប្រាក់បានរក្សាទុក': ['Exchange rates saved', '汇率已保存'],
   'បានរក្សាទុករូបសញ្ញាហាង': ['Store logo saved', '店铺标志已保存'],
   'បានដករូបសញ្ញាហាង': ['Store logo removed', '店铺标志已移除'],
   'បានរក្សាទុករូបភាពប្រភេទទំនិញ': ['Category image saved', '分类图片已保存'],
