@@ -820,6 +820,14 @@ button {
     color: var(--color-text-muted);
   }
   .mobile-nav-item.active { color: var(--color-primary); }
+  .mobile-nav-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+  }
+  .mobile-nav-item > span { line-height: 1.1; }
+
   .drawer {
     top: auto;
     left: 0;
