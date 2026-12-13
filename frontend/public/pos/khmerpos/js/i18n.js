@@ -383,11 +383,6 @@ function translateText(value) {
   const key = value.trim();
   if (!key) return value;
 
-  for (const pattern of MESSAGE_PATTERNS) {
-    const match = key.match(pattern.regex);
-    if (match) return pattern.translate(...match.slice(1));
-  }
-
   const moduleEntry = Object.entries(MODULE_MESSAGES)
     .find(([source, translations]) => source === key || translations.includes(key));
   if (moduleEntry) {
@@ -397,12 +392,20 @@ function translateText(value) {
 
   const entry = MESSAGES[key]
     || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[1];
-  if (!entry) return value;
-  if (language === 'en') return entry[0];
-  if (language === 'zh-CN') return entry[1];
-  return EN_TO_KM[key]
-    || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[0]
-    || key;
+  if (entry) {
+    if (language === 'en') return entry[0];
+    if (language === 'zh-CN') return entry[1];
+    return EN_TO_KM[key]
+      || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[0]
+      || key;
+  }
+
+  for (const pattern of MESSAGE_PATTERNS) {
+    const match = key.match(pattern.regex);
+    if (match) return pattern.translate(...match.slice(1));
+  }
+
+  return value;
 }
 
 function translateTree(root) {
