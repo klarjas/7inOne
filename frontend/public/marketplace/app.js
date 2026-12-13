@@ -11398,6 +11398,7 @@ function renderSellerPosts() {
       <span class="sd-cell sd-muted">${post.created_at ? esc(fmtDate(post.created_at)) : ''}</span>
       <div class="sd-row-actions">
         <button type="button" class="sd-act" data-sd-post-open="${esc(kind)}" data-id="${esc(post.id)}" title="មើល" aria-label="មើល">${ic('eye', 16)}</button>
+        ${post.renewable && ['job', ...SELLER_PROPERTY_TYPES].includes(post.type) ? `<button type="button" class="sd-act" data-sd-post-renew="${esc(post.type)}" data-id="${esc(post.id)}" title="បន្តសុពលភាពប្រកាស" aria-label="បន្តសុពលភាពប្រកាស">${ic('refresh-cw', 16)}</button>` : ''}
         ${post.editable ? `<button type="button" class="sd-act" data-sd-post-edit="${esc(post.type)}" data-id="${esc(post.id)}" title="កែប្រែ" aria-label="កែប្រែ">${ic('edit', 16)}</button>` : ''}
         <button type="button" class="sd-act is-danger" data-sd-post-delete="${esc(post.type)}" data-id="${esc(post.id)}" title="លុប" aria-label="លុប">${ic('trash', 16)}</button>
       </div>
@@ -15072,6 +15073,16 @@ function bindEvents() {
     if (postEdit) {
       const { sdPostEdit: type, id } = postEdit.dataset;
       openPostEditDrawer((state.sellerPosts || []).find(post => post.type === type && String(post.id) === String(id)));
+      return;
+    }
+    const postRenew = e.target.closest('[data-sd-post-renew]');
+    if (postRenew) {
+      const type = postRenew.dataset.sdPostRenew, id = postRenew.dataset.id;
+      try {
+        await api('/api/my-posts/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ action: 'renew' }) });
+        await renderSeller();
+        toast('បានបន្តសុពលភាពប្រកាសជោគជ័យ។');
+      } catch (error) { toast(error.message || 'មិនអាចធ្វើសកម្មភាពបានទេ។', 'error'); }
       return;
     }
     const postDelete = e.target.closest('[data-sd-post-delete]');
