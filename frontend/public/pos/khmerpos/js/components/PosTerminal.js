@@ -293,6 +293,7 @@ export function openPaymentDrawer() {
 
     openDrawer({
       title: 'ទូទាត់ & ព្រីនវិក្កយបត្រ',
+      variant: 'checkout',
       bodyHtml: `
         <div class="payment-items">
           ${store.state.cart.map(item => `
