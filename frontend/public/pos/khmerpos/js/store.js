@@ -321,13 +321,23 @@ class PosStore {
   }
 
   saveCategory(catData) {
-    if (!catData.name || !catData.name.trim()) return { ok: false, error: 'Category name is required.' };
+    const name = String(catData.name || '').trim();
+    if (!name) return { ok: false, error: 'Category name is required.' };
+    // Names must be unique (case-insensitive); a category may keep its own name when edited.
+    const taken = this.state.categories.some(category => category.id !== catData.id
+      && String(category.name || '').trim().toLocaleLowerCase() === name.toLocaleLowerCase());
+    if (taken) return { ok: false, error: 'This category name already exists.' };
     if (catData.id) {
       const index = this.state.categories.findIndex(category => category.id === catData.id);
       if (index < 0 || catData.id === 'cat-all') return { ok: false, error: 'Category not found.' };
-      this.state.categories[index] = { ...this.state.categories[index], ...catData, name: catData.name.trim() };
+      this.state.categories[index] = { ...this.state.categories[index], ...catData, name };
     } else {
-      this.state.categories.push({ id: 'cat-' + Date.now(), subcategories: [], ...catData, name: catData.name.trim() });
+      // The new id is set last: catData.id is undefined here and must not overwrite it
+      // (that left new categories without an id, so Edit did nothing and they vanished on reload).
+      const { id: _unused, ...fields } = catData;
+      let id = 'cat-' + Date.now();
+      while (this.state.categories.some(category => category.id === id)) id += '-1';
+      this.state.categories.push({ subcategories: [], ...fields, id, name });
     }
     this.notify();
     return { ok: true };

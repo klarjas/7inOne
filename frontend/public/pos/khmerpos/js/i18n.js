@@ -285,6 +285,7 @@ const MODULE_MESSAGES = {
   'Product name and valid price are required.': ['សូមបញ្ចូលឈ្មោះទំនិញ និងតម្លៃត្រឹមត្រូវ។', '请输入商品名称和有效价格。'],
   'Category name is required.': ['សូមបញ្ចូលឈ្មោះប្រភេទទំនិញ។', '请输入分类名称。'],
   'Category not found.': ['រកមិនឃើញប្រភេទទំនិញទេ។', '未找到分类。'],
+  'This category name already exists.': ['ឈ្មោះប្រភេទនេះមានរួចហើយ។', '该分类名称已存在。'],
   'Customer name is required.': ['សូមបញ្ចូលឈ្មោះអតិថិជន។', '请输入客户姓名。'],
   'Supplier name is required.': ['សូមបញ្ចូលឈ្មោះអ្នកផ្គត់ផ្គង់។', '请输入供应商名称。'],
   'Valid product and quantity required.': ['សូមជ្រើសរើសទំនិញ និងបញ្ចូលបរិមាណត្រឹមត្រូវ។', '请选择商品并输入有效数量。'],
