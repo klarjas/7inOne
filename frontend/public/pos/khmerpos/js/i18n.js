@@ -355,6 +355,8 @@ const MESSAGE_PATTERNS = [
 
 let language = 'km';
 let observer;
+let languageFadeTimer = null;
+let queuedLanguage = null;
 
 function translateText(value) {
   const key = value.trim();
@@ -385,18 +387,21 @@ function translateText(value) {
   return value;
 }
 
-function translateTree(root) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach((node) => {
-    const original = node.nodeValue || '';
-    const trimmed = original.trim();
-    if (!trimmed) return;
-    const translated = translateText(trimmed);
-    if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
-  });
+function isFadeTextNode(node) {
+  return node?.parentElement?.classList?.contains('pos-language-fade-text') || false;
+}
 
+function translateTextNode(node) {
+  if (!node || isFadeTextNode(node)) return;
+  const original = node.nodeValue || '';
+  const trimmed = original.trim();
+  if (!trimmed) return;
+  const translated = translateText(trimmed);
+  if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
+}
+
+function translateAttributes(root) {
+  if (!root?.querySelectorAll) return;
   root.querySelectorAll('[placeholder], [title], [aria-label], [alt]').forEach((element) => {
     ['placeholder', 'title', 'aria-label', 'alt'].forEach((attribute) => {
       const value = element.getAttribute(attribute);
@@ -405,14 +410,99 @@ function translateTree(root) {
   });
 }
 
-function applyLanguage(nextLanguage) {
-  language = ['km', 'en', 'zh-CN'].includes(nextLanguage) ? nextLanguage : 'km';
+function collectLanguageTextNodes(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const parent = node.parentElement;
+      if (!parent) return NodeFilter.FILTER_REJECT;
+      if (parent.closest('script, style, noscript, textarea, select, option, input, [contenteditable="true"]')) {
+        return NodeFilter.FILTER_REJECT;
+      }
+      return (node.nodeValue || '').trim()
+        ? NodeFilter.FILTER_ACCEPT
+        : NodeFilter.FILTER_REJECT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  return nodes;
+}
+
+function translateTree(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(translateTextNode);
+  translateAttributes(root);
+}
+
+function applyLanguage(nextLanguage, { animate = false } = {}) {
+  const normalized = ['km', 'en', 'zh-CN'].includes(nextLanguage) ? nextLanguage : 'km';
+  if (normalized === language) return;
+
+  if (languageFadeTimer) {
+    queuedLanguage = normalized;
+    const pendingSelector = document.getElementById('pos-language');
+    if (pendingSelector) pendingSelector.value = normalized;
+    return;
+  }
+
+  language = normalized;
   document.documentElement.lang = language === 'zh-CN' ? 'zh-CN' : language;
   document.documentElement.dataset.posLanguage = language;
   try { localStorage.setItem(STORAGE_KEY, language); } catch {}
-  translateTree(document.body);
+
   const selector = document.getElementById('pos-language');
   if (selector) selector.value = language;
+
+  if (!animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    translateTree(document.body);
+    return;
+  }
+
+  const updates = [];
+  collectLanguageTextNodes(document.body).forEach((node) => {
+    const original = node.nodeValue || '';
+    const trimmed = original.trim();
+    const translated = translateText(trimmed);
+    if (translated === trimmed) return;
+
+    let span = node.parentElement?.classList?.contains('pos-language-fade-text')
+      ? node.parentElement
+      : null;
+    if (!span) {
+      span = document.createElement('span');
+      span.className = 'pos-language-fade-text';
+      node.parentNode.replaceChild(span, node);
+      span.appendChild(node);
+    }
+    span.classList.add('is-fading-out');
+    updates.push({ span, translated, original });
+  });
+  translateAttributes(document.body);
+
+  if (!updates.length) return;
+
+  languageFadeTimer = window.setTimeout(() => {
+    updates.forEach(({ span, translated, original }) => {
+      const leading = original.match(/^\\s*/)?.[0] || '';
+      const trailing = original.match(/\\s*$/)?.[0] || '';
+      span.textContent = leading + translated + trailing;
+    });
+    requestAnimationFrame(() => {
+      updates.forEach(({ span }) => span.classList.remove('is-fading-out'));
+      languageFadeTimer = window.setTimeout(() => {
+        languageFadeTimer = null;
+        if (queuedLanguage && queuedLanguage !== language) {
+          const next = queuedLanguage;
+          queuedLanguage = null;
+          applyLanguage(next, { animate: true });
+        } else {
+          queuedLanguage = null;
+        }
+      }, 230);
+    });
+  }, 230);
 }
 
 export function initPosLanguage() {
@@ -420,31 +510,19 @@ export function initPosLanguage() {
   const selector = document.getElementById('pos-language');
   if (selector) {
     selector.value = language;
-    selector.addEventListener('change', () => applyLanguage(selector.value));
+    selector.addEventListener('change', () => applyLanguage(selector.value, { animate: true }));
   }
-  applyLanguage(language);
+  const initialLanguage = language;
+  language = 'km';
+  applyLanguage(initialLanguage);
+
   if (observer) observer.disconnect();
   observer = new MutationObserver((records) => {
     records.forEach((record) => {
-      if (record.type === 'characterData' && record.target.nodeType === Node.TEXT_NODE) {
-        const original = record.target.nodeValue || '';
-        const trimmed = original.trim();
-        if (trimmed) {
-          const translated = translateText(trimmed);
-          if (translated !== trimmed) record.target.nodeValue = original.replace(trimmed, translated);
-        }
-      }
+      if (record.type === 'characterData') translateTextNode(record.target);
       record.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          const original = node.nodeValue || '';
-          const trimmed = original.trim();
-          if (trimmed) {
-            const translated = translateText(trimmed);
-            if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
-          }
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-          translateTree(node);
-        }
+        if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
+        else if (node.nodeType === Node.ELEMENT_NODE) translateTree(node);
       });
     });
   });

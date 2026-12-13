@@ -1129,3 +1129,19 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
     color: #000000;
   }
 }
+
+
+/* Language switching: fade text only; keep surrounding layout and surfaces stable. */
+.pos-language-fade-text {
+  transition: opacity 230ms ease;
+}
+
+.pos-language-fade-text.is-fading-out {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pos-language-fade-text {
+    transition: none;
+  }
+}
