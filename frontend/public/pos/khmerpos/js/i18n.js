@@ -16,7 +16,6 @@ const MESSAGES = {
   'ភេសជ្ជៈ (Drinks)': ['Drinks', '饮料'],
   'រូបភាពប្រភេទទំនិញ': ['Category images', '分类图片'],
   'ប្តូររូបភាពប្រភេទទំនិញដែលបង្ហាញនៅលើផ្ទាំង POS': ['Change the category images shown in POS', '更换 POS 中显示的分类图片'],
-  'ប្តូររូប': ['Change image', '更换图片'],
   'ដករូប': ['Remove image', '移除图片'],
   'មិនទាន់មានរូបភាព': ['No image yet', '暂无图片'],
   'កាហ្វេ': ['Coffee', '咖啡'],
@@ -144,9 +143,6 @@ const EN_TO_KM = {
 };
 
 Object.assign(MESSAGES, {
-  'រូបទំនិញ': ['Product image', '商品图片'],
-  'រូបសញ្ញាហាង': ['Store logo', '店铺标志'],
-  'លុបរូប': ['Remove image', '移除图片'],
   'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើក្នុង Demo នេះប៉ុណ្ណោះ': ['JPG, PNG or WEBP · Max 8MB per image · Demo browser only', 'JPG、PNG 或 WEBP 图片 · 单张最大 8MB · 仅用于演示浏览器'],
   'បានរក្សាទុករូបសញ្ញាហាង': ['Store logo saved', '店铺标志已保存'],
   'បានដករូបសញ្ញាហាង': ['Store logo removed', '店铺标志已移除'],
@@ -288,6 +284,7 @@ const MODULE_MESSAGES = {
   'ប្តូររូប': ['Change image', '更换图片'],
   'លុបរូប': ['Remove image', '移除图片'],
   'JPG, PNG, WEBP · Max 8MB · Demo browser storage': ['JPG, PNG, WEBP · Max 8MB · Demo browser storage', 'JPG、PNG、WEBP · 每张最大 8MB · 演示浏览器存储'],
+  'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រូបត្រូវបានរក្សាទុកក្នុង Demo Browser នេះ': ['JPG, PNG or WEBP · Max 8MB per image · 10 images / 20MB total · Stored in this demo browser', 'JPG、PNG 或 WEBP · 单张最大 8MB · 最多 10 张 / 共 20MB · 保存在此演示浏览器'],
   'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើក្នុង Demo នេះប៉ុណ្ណោះ': ['JPG, PNG or WEBP · Max 8MB per image · Demo browser only', 'JPG、PNG 或 WEBP · 单张最大 8MB · 仅用于演示浏览器'],
   'Change Image · ប្តូររូប · 更换图片': ['Change image', '更换图片'],
   'JPG, PNG, WEBP · Max 3MB · Demo preview only': ['JPG, PNG, WEBP · Max 3MB · Demo preview only', 'JPG、PNG、WEBP · 最大 3MB · 仅演示预览'],
