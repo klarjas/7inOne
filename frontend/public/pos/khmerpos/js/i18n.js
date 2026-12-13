@@ -414,7 +414,7 @@ function collectLanguageTextNodes(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const parent = node.parentElement;
-      if (!parent || isFadeTextNode(node)) return NodeFilter.FILTER_REJECT;
+      if (!parent) return NodeFilter.FILTER_REJECT;
       if (parent.closest('script, style, noscript, textarea, select, option, input, [contenteditable="true"]')) {
         return NodeFilter.FILTER_REJECT;
       }
@@ -467,10 +467,16 @@ function applyLanguage(nextLanguage, { animate = false } = {}) {
     const translated = translateText(trimmed);
     if (translated === trimmed) return;
 
-    const span = document.createElement('span');
-    span.className = 'pos-language-fade-text is-fading-out';
-    span.textContent = original.replace(trimmed, translated);
-    node.parentNode.replaceChild(span, node);
+    let span = node.parentElement?.classList?.contains('pos-language-fade-text')
+      ? node.parentElement
+      : null;
+    if (!span) {
+      span = document.createElement('span');
+      span.className = 'pos-language-fade-text';
+      node.parentNode.replaceChild(span, node);
+      span.appendChild(node);
+    }
+    span.classList.add('is-fading-out');
     updates.push({ span, translated, original });
   });
   translateAttributes(document.body);
@@ -507,7 +513,7 @@ export function initPosLanguage() {
     selector.addEventListener('change', () => applyLanguage(selector.value, { animate: true }));
   }
   const initialLanguage = language;
-  language = initialLanguage === 'en' || initialLanguage === 'zh-CN' ? 'km' : initialLanguage;
+  language = 'km';
   applyLanguage(initialLanguage);
 
   if (observer) observer.disconnect();
