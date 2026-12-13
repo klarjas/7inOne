@@ -65,6 +65,7 @@ async function saveDemoMedia(key:string,file:File):Promise<void>{
  tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(failure||tx.error||new Error('demo-media-save'));};tx.onabort=()=>{db.close();reject(failure||tx.error||new Error('demo-media-save'));};});
 }
 async function readDemoMedia(key:string):Promise<Blob|null>{const db=await openDemoMediaDb();return new Promise((resolve,reject)=>{const tx=db.transaction(DEMO_MEDIA_STORE,'readonly'),request=tx.objectStore(DEMO_MEDIA_STORE).get(key);request.onsuccess=()=>resolve((request.result as DemoMediaRecord|undefined)?.blob||null);request.onerror=()=>reject(request.error||new Error('demo-media-read'));tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error||new Error('demo-media-read'));};});}
+async function deleteDemoMedia(key:string):Promise<void>{const db=await openDemoMediaDb();return new Promise((resolve,reject)=>{const tx=db.transaction(DEMO_MEDIA_STORE,'readwrite');tx.objectStore(DEMO_MEDIA_STORE).delete(key);tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('demo-media-delete'));};tx.onabort=()=>{db.close();reject(tx.error||new Error('demo-media-delete'));};});}
 export default function PosTerminal({demo=false,demoSlug}:{demo?:boolean;demoSlug?:string}){
  const [locale,setLocale]=useState<Locale>('km'),[products,setProducts]=useState<Product[]>(demo?demoProducts:[]),[locations,setLocations]=useState<Location[]>(demo?[{id:'demo',name:'ហាង Demo'}]:[]);
  const [demoStyle,setDemoStyle]=useState<'a'|'b'>('a'),[demoIndustry,setDemoIndustry]=useState<'cafe'|'mart'|'club'>('cafe');
@@ -90,11 +91,18 @@ export default function PosTerminal({demo=false,demoSlug}:{demo?:boolean;demoSlu
  const [demoMediaUrls,setDemoMediaUrls]=useState<Record<string,string>>({});
  useEffect(()=>{
   if(!demo||demoSlug!=='coffee-pos-001')return;
-  let savedSettings:any=null;
-  try{const saved=localStorage.getItem('phsar-pos-demo-settings:'+demoSlug);if(saved){const parsed=JSON.parse(saved);if(parsed?.shop&&Array.isArray(parsed.categories)&&['dropdown','image-custom','list'].includes(parsed.displayStyle)){savedSettings=parsed;setPosSettings(parsed);}}}catch{}
-  const mediaKeys=[savedSettings?.shop?.logo,...(savedSettings?.categories||[]).map((item:any)=>item.image)].filter((value:any)=>typeof value==='string'&&value.startsWith(DEMO_MEDIA_PREFIX)) as string[];
-  const resolved=await Promise.all(mediaKeys.map(async key=>{try{const blob=await readDemoMedia(key);return blob?[key,URL.createObjectURL(blob)] as const:null;}catch{return null;}}));
-  setDemoMediaUrls(old=>({...old,...Object.fromEntries(resolved.filter(Boolean) as [string,string][])}));setDemoSettingsReady(true);
+  let active=true;
+  const restore=async()=>{
+   let savedSettings:any=null;
+   try{const saved=localStorage.getItem('phsar-pos-demo-settings:'+demoSlug);if(saved){const parsed=JSON.parse(saved);if(parsed?.shop&&Array.isArray(parsed.categories)&&['dropdown','image-custom','list'].includes(parsed.displayStyle)){savedSettings=parsed;setPosSettings(parsed);}}}catch{}
+   const mediaKeys=[savedSettings?.shop?.logo,...(savedSettings?.categories||[]).map((item:any)=>item.image)].filter((value:any)=>typeof value==='string'&&value.startsWith(DEMO_MEDIA_PREFIX)) as string[];
+   const resolved=await Promise.all(mediaKeys.map(async key=>{try{const blob=await readDemoMedia(key);return blob?[key,URL.createObjectURL(blob)] as const:null;}catch{return null;}}));
+   if(!active)return;
+   setDemoMediaUrls(old=>({...old,...Object.fromEntries(resolved.filter(Boolean) as [string,string][])}));
+   setDemoSettingsReady(true);
+  };
+  void restore();
+  return()=>{active=false;};
  },[demo,demoSlug]);
  useEffect(()=>{if(!demo||demoSlug!=='coffee-pos-001'||!demoProductsReady)return;try{localStorage.setItem('phsar-pos-demo-products:'+demoSlug,JSON.stringify(products));}catch{}},[demo,demoSlug,demoProductsReady,products]);
  useEffect(()=>{
@@ -222,7 +230,7 @@ export default function PosTerminal({demo=false,demoSlug}:{demo?:boolean;demoSlu
       <label className={styles.demoCategorySwatch} title={t.changeImage} aria-label={t.changeImage}><img src={demoImageSrc(cat.image)} alt={cat.name}/><span>✎</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void uploadDemoImage(e,'category',cat.id)}/></label>
       <label>{t.categoryName}<input value={cat.name} onChange={e=>{const name=e.target.value;setProducts((items:any[])=>items.map((product:any)=>product.category===cat.name?{...product,category:name}:product));setPosSettings((v:any)=>({...v,categories:v.categories.map((item:any)=>item.id===cat.id?{...item,name}:item)}));}}/></label>
       <label>{t.subcategories}<input value={(cat.subcategories||[]).map((x:any)=>x.name).join(', ')} onChange={e=>{const names=e.target.value.split(',').map((name:string)=>name.trim()),oldSubs=cat.subcategories||[];setProducts((items:any[])=>items.map((product:any)=>{if(product.category!==cat.name)return product;const index=oldSubs.findIndex((sub:any)=>sub.name===product.subcategory);return index>=0&&names[index]?{...product,subcategory:names[index]}:product;}));setPosSettings((v:any)=>({...v,categories:v.categories.map((item:any)=>item.id===cat.id?{...item,subcategories:names.map((name:string,i:number)=>({id:item.subcategories?.[i]?.id||'sub-'+Date.now()+'-'+i,name})).filter((sub:any)=>sub.name)}:item)}));}}/></label>
-      <button type="button" aria-label={t.remove+' '+cat.name} onClick={()=>{setCategory(v=>v===cat.name?'all':v);setSubcategory('all');setProducts((items:any[])=>items.map((product:any)=>product.category===cat.name?{...product,category:'Uncategorized',subcategory:undefined}:product));setPosSettings((v:any)=>({...v,categories:v.categories.filter((item:any)=>item.id!==cat.id)}));}}>{t.remove}</button>
+      <button type="button" aria-label={t.remove+' '+cat.name} onClick={()=>{if(typeof cat.image==='string'&&cat.image.startsWith(DEMO_MEDIA_PREFIX)){const key=cat.image;void deleteDemoMedia(key).then(()=>setDemoMediaUrls(old=>{if(old[key])URL.revokeObjectURL(old[key]);const next={...old};delete next[key];return next;})).catch(()=>{});}setCategory(v=>v===cat.name?'all':v);setSubcategory('all');setProducts((items:any[])=>items.map((product:any)=>product.category===cat.name?{...product,category:'Uncategorized',subcategory:undefined}:product));setPosSettings((v:any)=>({...v,categories:v.categories.filter((item:any)=>item.id!==cat.id)}));}}>{t.remove}</button>
      </div>)}
     </div>
    </section>
