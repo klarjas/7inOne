@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { initPosLanguage } from './i18n.js';
 import { loadDemoMediaUrl } from './demo-media.js';
 import { closeDrawer, closeConfirmModal, showToast } from './components/Drawer.js';
 import { renderPosTerminal } from './components/PosTerminal.js';
@@ -101,7 +102,7 @@ async function loadDemoCardBranding() {
   }
 }
 
-function init() {
+function init() {\n  initPosLanguage();
   const themeButton = document.getElementById('btn-theme-toggle');
   const applyTheme = (theme) => {
     const nextTheme = theme === 'colorful' ? 'colorful' : 'dark';
