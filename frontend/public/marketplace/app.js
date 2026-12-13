@@ -450,6 +450,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បានផុសរូបភាពជោគជ័យ!": { 'zh-CN': "图片发布成功！", en: "Image posted successfully!" },
   "មិនមានលេខសម្គាល់ទំនិញទេ។": { 'zh-CN': "缺少商品 ID。", en: "Product ID is missing." },
   "Google Maps តំណ មិនត្រឹមត្រូវ។": { 'zh-CN': "Google Maps 链接无效。", en: "The Google Maps link is invalid." },
+  "បើកផែនទី": { 'zh-CN': "打开地图", en: "Open map" },
   "បានចម្លង តំណ រួចរាល់!": { 'zh-CN': "链接已复制！", en: "Link copied!" },
   "មិនអាចចម្លង តំណ បានទេ។": { 'zh-CN': "无法复制链接。", en: "Could not copy the link." },
   "បានរក្សាទុកប្រកាស!": { 'zh-CN': "帖子已保存！", en: "Post saved!" },
@@ -6466,7 +6467,8 @@ function renderDetailMapSection(item) {
   const location = [item.location, item.address].filter(Boolean).join(' · ');
   if (!rawUrl) return location ? `<div class="detail-location"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}</div>` : '';
   const embedUrl = extractGoogleMapEmbedUrl(rawUrl, location || 'Cambodia');
-  return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}<div class="detail-map-frame">${embedUrl ? `<iframe src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}<button type="button" class="detail-map-open" data-detail-action="map" data-map-url="${esc(rawUrl)}">បង្ហាញទីតាំងនៅលើផែនទី</button></div></section>`;
+  const fallbackUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location || rawUrl || 'Cambodia');
+  return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}<div class="detail-map-frame${embedUrl ? ' has-map-embed' : ' is-error'}">${embedUrl ? `<iframe data-detail-map src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>` : ''}<a class="detail-map-fallback" href="${esc(fallbackUrl)}" target="_blank" rel="noopener noreferrer"${embedUrl ? ' hidden' : ''}> ${ic('external-link',13)} បើកផែនទី</a></div></section>`;
 }
 // Product-page safety tips: Admin can change them (Admin › ការណែនាំសុវត្ថិភាពអ្នកទិញ); these are the defaults.
 const DEFAULT_BUYER_SAFETY_TIPS = [
@@ -6485,14 +6487,16 @@ function renderProductDetailLocation(item, { productSafety = false } = {}) {
   const location = [item.location, item.address].filter(Boolean).join(' · ');
   if (!location && !rawUrl) return '';
   const embedUrl = extractGoogleMapEmbedUrl(rawUrl, location || 'Cambodia');
+  const fallbackUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location || rawUrl || 'Cambodia');
   return `<section class="detail-location-layout">
     <div class="detail-location-main">
       <div class="detail-location-copy">
         <div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>
         ${locationLinesHtml(normalizeKhLocation(item.location), item.address)}
       </div>
-      <div class="detail-map-frame">
-        ${embedUrl ? `<iframe src="${esc(embedUrl)}" title="ផែនទីទីតាំងផលិតផល" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="background:#16202D"></iframe>` : ''}
+      <div class="detail-map-frame${embedUrl ? ' has-map-embed' : ' is-error'}">
+        ${embedUrl ? `<iframe data-detail-map src="${esc(embedUrl)}" title="ផែនទីទីតាំងផលិតផល" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>` : ''}
+        <a class="detail-map-fallback" href="${esc(fallbackUrl)}" target="_blank" rel="noopener noreferrer"${embedUrl ? ' hidden' : ''}>${ic('external-link',13)} បើកផែនទី</a>
       </div>
     </div>
     <aside class="buyer-safety-card" aria-label="ការណែនាំសុវត្ថិភាពអ្នកទិញ">
@@ -6570,6 +6574,30 @@ function openShareSheet({ url, title }) {
   requestAnimationFrame(() => sheet.classList.add('open'));
 }
 function bindListingDetailActions(root, item) {
+  // Keep a stable map skeleton visible until the embedded map reports that it has loaded.
+  root.querySelectorAll('.detail-map-frame iframe[data-detail-map]').forEach(iframe => {
+    const frame = iframe.closest('.detail-map-frame');
+    if (!frame || iframe.dataset.mapStateBound === 'true') return;
+    iframe.dataset.mapStateBound = 'true';
+    const fallback = frame.querySelector('.detail-map-fallback');
+    let settled = false;
+    const showLoaded = () => {
+      settled = true;
+      clearTimeout(loadTimeout);
+      frame.classList.add('is-loaded');
+      frame.classList.remove('is-error');
+      if (fallback) fallback.hidden = true;
+    };
+    const showError = () => {
+      if (settled) return;
+      settled = true;
+      frame.classList.add('is-error');
+      if (fallback) fallback.hidden = false;
+    };
+    const loadTimeout = setTimeout(showError, 15000);
+    iframe.addEventListener('load', showLoaded, { once: true });
+    iframe.addEventListener('error', showError, { once: true });
+  });
   // Shared job and real-estate galleries should open the same full-screen photo viewer as job albums.
   const listingMainImage = item.listing_type !== 'product'
     ? root.querySelector('.product-listing-main-image')
