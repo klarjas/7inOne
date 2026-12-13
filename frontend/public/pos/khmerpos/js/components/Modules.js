@@ -19,7 +19,7 @@ export function renderDashboard(container) {
     <div class="module-page">
       <div class="page-header">
         <h1 class="page-title">Dashboard</h1>
-        <button class="btn btn-fx" id="dash-fx-btn">ប្តូរប្រាក់ / New FX</button>
+        <button class="btn btn-fx" id="dash-fx-btn">ប្តូរប្រាក់ (FX)</button>
       </div>
 
       <div class="kpi-grid">
