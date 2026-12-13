@@ -202,12 +202,12 @@ export function renderProducts(container) {
             ${store.state.products.map(p => `
               <tr>
                 <td class="tabular">${escapeHtml(p.sku)}</td>
-                <td><span class="product-table-thumb">${p.imageDataUrl || p.imageUrl ? `<img src="${p.imageDataUrl || p.imageUrl}" alt="">` : '—'}</span><strong>${escapeHtml(p.nameKh)}</strong></td>
+                <td><span class="product-table-thumb">${productThumbMarkup(p)}</span><strong>${escapeHtml(p.nameKh)}</strong></td>
                 <td class="tabular">$${p.price.toFixed(2)}</td>
                 <td><span class="badge ${p.stock <= p.minStock ? 'badge-warning' : 'badge-success'}">${p.stock}</span></td>
                 <td>
-                  <button class="btn btn-outline btn-sm" data-edit-prod="${p.id}">Edit</button>
-                  <button class="btn btn-ghost-danger btn-sm" data-del-prod="${p.id}">Delete</button>
+                  <button class="btn btn-outline btn-sm" data-edit-prod="${escapeHtml(p.id)}">Edit</button>
+                  <button class="btn btn-ghost-danger btn-sm" data-del-prod="${escapeHtml(p.id)}">Delete</button>
                 </td>
               </tr>
             `).join('')}
@@ -219,21 +219,21 @@ export function renderProducts(container) {
 
   const openProdDrawer = (prod = null) => {
     openDrawer({
-      title: prod ? `Edit ${prod.nameKh}` : 'Add New Product',
+      title: prod ? `Edit ${escapeHtml(prod.nameKh)}` : 'Add New Product',
       bodyHtml: `
         <div class="form-group"><label class="form-label">Product Image</label>
           <div class="product-image-editor">
-            <div id="p-image-preview" class="product-image-preview">${prod?.imageDataUrl || prod?.imageUrl ? `<img src="${prod.imageDataUrl || prod.imageUrl}" alt="">` : '<span>រូបទំនិញ</span>'}</div>
+            <div id="p-image-preview" class="product-image-preview">${safeImageSrc(prod?.imageDataUrl || prod?.imageUrl) ? `<img src="${safeImageSrc(prod?.imageDataUrl || prod?.imageUrl)}" alt="">` : '<span>រូបទំនិញ</span>'}</div>
             <div class="product-image-actions">
               <label class="btn btn-outline btn-sm" for="p-image-file">Choose Image</label>
-              <button type="button" class="btn btn-ghost-danger btn-sm" id="p-image-remove" ${prod?.imageDataUrl || prod?.imageUrl ? '' : 'disabled'}>Remove</button>
+              <button type="button" class="btn btn-ghost-danger btn-sm" id="p-image-remove" ${prod?.imageKey || prod?.imageDataUrl || prod?.imageUrl ? '' : 'disabled'}>Remove</button>
               <input id="p-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-              <small>JPG, PNG, WEBP · Max 3MB · Demo preview only</small>
+              <small>JPG, PNG, WEBP · Max 8MB · Demo browser storage</small>
             </div>
           </div>
         </div>
-        <div class="form-group"><label class="form-label">Name *</label><input id="p-name" class="form-input" value="${prod ? prod.nameKh : ''}" /></div>
-        <div class="form-group"><label class="form-label">SKU</label><input id="p-sku" class="form-input" value="${prod ? prod.sku : 'CF-' + Math.floor(100 + Math.random() * 899)}" /></div>
+        <div class="form-group"><label class="form-label">Name *</label><input id="p-name" class="form-input" value="${prod ? escapeHtml(prod.nameKh) : ''}" /></div>
+        <div class="form-group"><label class="form-label">SKU</label><input id="p-sku" class="form-input" value="${prod ? escapeHtml(prod.sku) : 'CF-' + Math.floor(100 + Math.random() * 899)}" /></div>
         <div class="form-group"><label class="form-label">Category</label>
           <select id="p-cat" class="form-select">
             ${store.state.categories.filter(c => c.id !== 'cat-all').map(c => `<option value="${escapeHtml(c.id)}" ${prod && prod.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
@@ -247,58 +247,113 @@ export function renderProducts(container) {
       `,
       footerHtml: `<button class="btn btn-outline" id="p-cancel">Cancel</button><button class="btn btn-primary" id="p-save">Save Product</button>`,
       onMount: (body, footer) => {
-        let imageDataUrl = prod?.imageDataUrl || '';
-        let imageUrl = prod?.imageUrl || '';
+        let imageFile = null;
+        let imageUrl = safeImageSrc(prod?.imageDataUrl || prod?.imageUrl);
+        let previewObjectUrl = '';
+        let removeImageRequested = false;
+        const imageKey = prod?.imageKey || '';
         const imageInput = body.querySelector('#p-image-file');
         const imagePreview = body.querySelector('#p-image-preview');
         const removeImage = body.querySelector('#p-image-remove');
+        const error = body.querySelector('#p-err');
         const renderImagePreview = () => {
-          imagePreview.innerHTML = imageDataUrl || imageUrl ? `<img src="${imageDataUrl || imageUrl}" alt="">` : '<span>រូបទំនិញ</span>';
-          removeImage.disabled = !(imageDataUrl || imageUrl);
+          imagePreview.innerHTML = imageUrl ? `<img src="${escapeHtml(imageUrl)}" alt="">` : '<span>រូបទំនិញ</span>';
+          removeImage.disabled = !(imageUrl || imageFile || imageKey);
         };
+
+        if (imageKey) {
+          loadDemoMediaUrl(imageKey).then((url) => {
+            if (url && !imageFile && !removeImageRequested && imagePreview.isConnected) {
+              imageUrl = url;
+              renderImagePreview();
+            }
+          }).catch(() => {});
+        }
+
         imageInput.onchange = () => {
           const file = imageInput.files?.[0];
           if (!file) return;
-          const err = body.querySelector('#p-err');
-          err.style.display = 'none';
-          if (!/^image\/(jpeg|png|webp)$/i.test(file.type) || file.size > 3 * 1024 * 1024) {
-            err.textContent = 'Choose a JPG, PNG or WEBP image up to 3MB.';
-            err.style.display = 'block';
+          error.style.display = 'none';
+          if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+            showFieldError(body, '#p-err', 'សូមប្រើរូបភាព JPG, PNG ឬ WEBP');
             imageInput.value = '';
             return;
           }
-          const reader = new FileReader();
-          reader.onload = () => { imageDataUrl = String(reader.result || ''); renderImagePreview(); };
-          reader.onerror = () => { err.textContent = 'Could not read this image.'; err.style.display = 'block'; };
-          reader.readAsDataURL(file);
-        };
-        removeImage.onclick = () => { imageDataUrl = ''; imageUrl = ''; imageInput.value = ''; renderImagePreview(); };
-        footer.querySelector('#p-cancel').onclick = closeDrawer;
-        footer.querySelector('#p-save').onclick = () => {
-          const res = store.saveProduct({
-            id: prod ? prod.id : null,
-            nameKh: body.querySelector('#p-name').value.trim(), nameEn: body.querySelector('#p-name').value.trim(),
-            sku: body.querySelector('#p-sku').value.trim(),
-            categoryId: body.querySelector('#p-cat').value,
-            price: parseFloat(body.querySelector('#p-price').value),
-            stock: parseInt(body.querySelector('#p-stock').value, 10) || 0,
-            minStock: 8,
-            imageDataUrl,
-            imageUrl: imageDataUrl ? '' : imageUrl
-          });
-          if (!res.ok) {
-            const err = body.querySelector('#p-err');
-            err.textContent = res.error;
-            err.style.display = 'block';
+          if (file.size > 8 * 1024 * 1024) {
+            showFieldError(body, '#p-err', 'រូបភាពមួយមិនត្រូវលើស 8MB');
+            imageInput.value = '';
             return;
           }
+          if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+          imageFile = file;
+          removeImageRequested = false;
+          previewObjectUrl = URL.createObjectURL(file);
+          imageUrl = previewObjectUrl;
+          renderImagePreview();
+          imageInput.value = '';
+        };
+
+        removeImage.onclick = () => {
+          if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = '';
+          imageFile = null;
+          imageUrl = '';
+          removeImageRequested = true;
+          imageInput.value = '';
+          renderImagePreview();
+        };
+
+        footer.querySelector('#p-cancel').onclick = () => {
+          if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
           closeDrawer();
-          showToast('Product saved');
+        };
+
+        footer.querySelector('#p-save').onclick = async () => {
+          const name = body.querySelector('#p-name').value.trim();
+          const price = Number(body.querySelector('#p-price').value);
+          const stockValue = Number(body.querySelector('#p-stock').value);
+          if (!name || !Number.isFinite(price) || price <= 0 || !Number.isFinite(stockValue) || stockValue < 0) {
+            showFieldError(body, '#p-err', 'សូមបញ្ចូលឈ្មោះ តម្លៃធំជាងសូន្យ និងចំនួនស្តុកត្រឹមត្រូវ។');
+            return;
+          }
+
+          const productId = prod?.id || 'p-' + Date.now();
+          const productImageKey = getProductImageKey(productId);
+          try {
+            if (imageFile) await saveDemoMedia(productImageKey, imageFile);
+            if (removeImageRequested && imageKey) await deleteDemoMedia(imageKey);
+
+            const result = store.saveProduct({
+              id: productId,
+              nameKh: name,
+              nameEn: name,
+              sku: body.querySelector('#p-sku').value.trim(),
+              categoryId: body.querySelector('#p-cat').value,
+              price,
+              stock: Math.floor(stockValue),
+              minStock: 8,
+              imageKey: removeImageRequested ? '' : imageFile ? productImageKey : imageKey,
+              imageDataUrl: imageFile || removeImageRequested ? '' : prod?.imageDataUrl || '',
+              imageUrl: imageFile || removeImageRequested ? '' : prod?.imageUrl || ''
+            });
+            if (!result.ok) {
+              showFieldError(body, '#p-err', result.error);
+              if (imageFile && !prod?.imageKey) await deleteDemoMedia(productImageKey).catch(() => {});
+              return;
+            }
+            if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+            closeDrawer();
+            showToast('បានរក្សាទុកទំនិញ');
+          } catch (mediaError) {
+            if (imageFile && !prod?.imageKey) await deleteDemoMedia(productImageKey).catch(() => {});
+            showDemoMediaError(mediaError);
+          }
         };
       }
     });
   };
 
+  hydrateProductImages(container, store.state.products);
   container.querySelector('#btn-add-product').onclick = () => openProdDrawer();
   container.querySelectorAll('[data-edit-prod]').forEach(b => {
     b.onclick = () => openProdDrawer(store.state.products.find(p => p.id === b.dataset.editProd));
@@ -308,7 +363,14 @@ export function renderProducts(container) {
       title: 'Delete Product?',
       message: 'This product will be removed from your catalog.',
       confirmLabel: 'Delete',
-      onConfirm: () => { store.deleteProduct(b.dataset.delProd); showToast('Product deleted'); }
+      onConfirm: async () => {
+        const product = store.state.products.find(item => item.id === b.dataset.delProd);
+        if (product?.imageKey) {
+          try { await deleteDemoMedia(product.imageKey); } catch {}
+        }
+        store.deleteProduct(b.dataset.delProd);
+        showToast('បានលុបទំនិញ');
+      }
     });
   });
 }
