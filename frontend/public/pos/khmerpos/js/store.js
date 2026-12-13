@@ -298,13 +298,14 @@ class PosStore {
   saveProduct(productData) {
     const nameKh = String(productData.nameKh || '').trim();
     const price = Number(productData.price);
-    if (!nameKh || !Number.isFinite(price) || price <= 0) {
+    const stock = Number(productData.stock);
+    if (!nameKh || !Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
       return { ok: false, error: 'Product name and valid price are required.' };
     }
 
     const id = productData.id || 'p-' + Date.now();
     const idx = this.state.products.findIndex(product => product.id === id);
-    const normalized = { ...productData, id, nameKh, price };
+    const normalized = { ...productData, id, nameKh, price, stock };
     if (idx !== -1) {
       this.state.products[idx] = { ...this.state.products[idx], ...normalized };
     } else {
