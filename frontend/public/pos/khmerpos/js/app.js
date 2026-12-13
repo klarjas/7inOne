@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { loadDemoMediaUrl } from './demo-media.js';
 import { closeDrawer, closeConfirmModal, showToast } from './components/Drawer.js';
 import { renderPosTerminal } from './components/PosTerminal.js';
 import {
@@ -45,6 +46,9 @@ function renderApp() {
 
   const fxRateEl = document.getElementById('sidebar-fx-rate');
   if (fxRateEl) fxRateEl.textContent = `1$ = ${store.state.settings.khrRate.toLocaleString()}៛`;
+
+  const storeNameEl = document.getElementById('demo-store-name');
+  if (storeNameEl) storeNameEl.textContent = store.state.settings.storeName || 'POS Demo';
 }
 
 async function loadDemoCardBranding() {
@@ -68,6 +72,15 @@ async function loadDemoCardBranding() {
       if (logoFallback) logoFallback.hidden = false;
     }, { once: true });
     logoImage.src = '/api/site/logo?v=' + Date.now();
+    const savedLogoKey = store.state.settings.logoKey;
+    if (savedLogoKey) {
+      loadDemoMediaUrl(savedLogoKey).then((url) => {
+        if (!url || store.state.settings.logoKey !== savedLogoKey) return;
+        logoImage.src = url;
+        logoImage.hidden = false;
+        if (logoFallback) logoFallback.hidden = true;
+      }).catch(() => {});
+    }
   }
 
   if (!nameElement) return;

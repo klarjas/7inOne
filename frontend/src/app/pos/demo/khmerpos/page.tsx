@@ -1,30 +1,10 @@
-import type { CSSProperties } from 'react';
-import SiteFaviconSync from './favicon-sync';
+import { redirect } from 'next/navigation';
 
 export const metadata = {
   title: 'Coffee POS-001 | Phsar',
-  description: 'Interactive POS demo with sample data.',
-  icons: { icon: '/marketplace/icons/phsar-512.svg' },
-};
-
-const frameStyle: CSSProperties = {
-  display: 'block',
-  width: '100%',
-  height: '100dvh',
-  border: 0,
-  background: '#101820',
+  description: 'Redirect to the canonical legacy POS demo.',
 };
 
 export default function KhmerPosDemoPage() {
-  return (
-    <main style={{ width: '100%', minHeight: '100dvh', overflow: 'hidden' }}>
-      <SiteFaviconSync />
-      <iframe
-        title="Coffee POS-001"
-        src="/pos/khmerpos/index.html"
-        style={frameStyle}
-        allow="clipboard-read; clipboard-write"
-      />
-    </main>
-  );
+  redirect('/pos/demo/coffee-pos-001/');
 }

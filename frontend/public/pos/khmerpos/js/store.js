@@ -11,9 +11,59 @@ import {
   MOCK_SETTINGS
 } from '../data/mockData.js';
 
+const LEGACY_DEMO_STATE_KEY = 'phsar-pos-demo-legacy-v1:coffee-pos-001';
+
+function readSavedDemoState() {
+  let saved = {};
+  try {
+    if (typeof localStorage !== 'undefined') {
+      saved = JSON.parse(localStorage.getItem(LEGACY_DEMO_STATE_KEY) || '{}') || {};
+      const modern = JSON.parse(localStorage.getItem('phsar-pos-demo-settings:coffee-pos-001') || 'null');
+      if (modern && modern.shop) {
+        saved.settings = { ...(saved.settings || {}) };
+        if (typeof modern.shop.name === 'string' && modern.shop.name.trim()) {
+          saved.settings.storeName = modern.shop.name;
+        }
+        if (typeof modern.shop.logo === 'string' && modern.shop.logo.startsWith('phsar-pos-demo-media:')) {
+          saved.settings.logoKey = modern.shop.logo;
+        }
+      }
+    }
+  } catch {}
+  return saved && typeof saved === 'object' ? saved : {};
+}
+
+function initialCategories(savedCategories) {
+  const defaults = MOCK_CATEGORIES.map((category) => ({
+    ...category,
+    subcategories: [...(category.subcategories || [])]
+  }));
+  if (!Array.isArray(savedCategories)) return defaults;
+
+  const valid = savedCategories.filter((category) => category
+    && typeof category.id === 'string'
+    && typeof category.name === 'string'
+    && category.id !== 'cat-all');
+  const byId = new Map(valid.map((category) => [category.id, category]));
+  const merged = defaults.map((category) => {
+    const saved = byId.get(category.id);
+    return saved
+      ? { ...category, ...saved, subcategories: Array.isArray(saved.subcategories) ? saved.subcategories : category.subcategories }
+      : category;
+  });
+  const known = new Set(defaults.map((category) => category.id));
+  valid.forEach((category) => {
+    if (!known.has(category.id)) {
+      merged.push({ ...category, subcategories: Array.isArray(category.subcategories) ? category.subcategories : [] });
+    }
+  });
+  return merged;
+}
+
 class PosStore {
   constructor() {
     this.listeners = [];
+    const savedDemo = readSavedDemoState();
     this.state = {
       activeRoute: 'pos',
       searchQuery: '',
@@ -23,7 +73,7 @@ class PosStore {
       selectedCustomerId: 'cust-walkin',
       cart: [],
       heldOrders: [],
-      categories: [...MOCK_CATEGORIES],
+      categories: initialCategories(savedDemo.categories),
       products: [...MOCK_PRODUCTS],
       customers: [...MOCK_CUSTOMERS],
       suppliers: [...MOCK_SUPPLIERS],
@@ -32,7 +82,7 @@ class PosStore {
       fxHistory: [...MOCK_FX_HISTORY],
       stockHistory: [...MOCK_STOCK_HISTORY],
       expenses: [...MOCK_EXPENSES],
-      settings: { ...MOCK_SETTINGS },
+      settings: { ...MOCK_SETTINGS, ...(savedDemo.settings || {}) },
       warehouseFilter: 'Main Store'
     };
   }
@@ -42,7 +92,19 @@ class PosStore {
     return () => { this.listeners = this.listeners.filter(l => l !== fn); };
   }
 
+  persistDemoSettings() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(LEGACY_DEMO_STATE_KEY, JSON.stringify({
+          settings: this.state.settings,
+          categories: this.state.categories
+        }));
+      }
+    } catch {}
+  }
+
   notify() {
+    this.persistDemoSettings();
     this.listeners.forEach(fn => fn(this.state));
   }
 
@@ -304,6 +366,14 @@ class PosStore {
 
   updateSettings(newSettings) {
     this.state.settings = { ...this.state.settings, ...newSettings };
+    this.notify();
+    return { ok: true };
+  }
+
+  updateCategoryImage(categoryId, imageKey) {
+    const category = this.state.categories.find(item => item.id === categoryId);
+    if (!category) return { ok: false, error: 'Category not found.' };
+    category.imageKey = imageKey || '';
     this.notify();
     return { ok: true };
   }

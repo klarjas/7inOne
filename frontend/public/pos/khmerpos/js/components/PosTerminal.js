@@ -1,5 +1,6 @@
 import { store } from '../store.js';
 import { openDrawer, closeDrawer, openConfirmModal, showToast } from './Drawer.js';
+import { getDemoMediaUrl, loadDemoMediaUrl } from '../demo-media.js';
 
 function getIconSvg(type) {
   if (type === 'coffee') {
@@ -29,11 +30,17 @@ export function renderPosTerminal(container) {
         </div>
 
         <div class="category-pills">
-          ${state.categories.map(cat => `
-            <button class="cat-pill ${state.selectedCategoryId === cat.id ? 'active' : ''}" data-cat="${cat.id}">
-              ${cat.name}
-            </button>
-          `).join('')}
+          ${state.categories.map(cat => {
+            const mediaUrl = cat.imageKey ? getDemoMediaUrl(cat.imageKey) : '';
+            return `
+              <button class="cat-pill ${state.selectedCategoryId === cat.id ? 'active' : ''}" data-cat="${cat.id}">
+                <span class="cat-pill-content">
+                  ${cat.imageKey ? `<img class="cat-pill-image" data-cat-image="${cat.id}" src="${mediaUrl}" alt="" ${mediaUrl ? '' : 'hidden'}>` : ''}
+                  <span>${cat.name}</span>
+                </span>
+              </button>
+            `;
+          }).join('')}
         </div>
 
         ${products.length === 0 ? `
@@ -160,6 +167,19 @@ export function renderPosTerminal(container) {
       </div>
     </div>
   `;
+
+  // Restore locally saved category thumbnails for this isolated demo.
+  state.categories.filter(category => category.imageKey).forEach(category => {
+    loadDemoMediaUrl(category.imageKey).then((url) => {
+      if (!url) return;
+      const image = Array.from(container.querySelectorAll('[data-cat-image]'))
+        .find(item => item.dataset.catImage === category.id);
+      if (image) {
+        image.src = url;
+        image.hidden = false;
+      }
+    }).catch(() => {});
+  });
 
   // Bindings
   const searchInp = document.getElementById('pos-search');
