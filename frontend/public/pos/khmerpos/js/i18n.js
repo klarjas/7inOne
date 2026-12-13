@@ -138,13 +138,13 @@ const EN_TO_KM = {
 };
 
 Object.assign(MESSAGES, {
-  'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើក្នុង Demo នេះប៉ុណ្ណោះ': ['JPG, PNG or WEBP · Max 8MB per image · Demo browser only', 'JPG、PNG 或 WEBP 图片 · 单张最大 8MB · 仅用于演示浏览器'],
+  'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើសម្រាប់ការសាកល្បងនេះប៉ុណ្ណោះ': ['JPG, PNG or WEBP · Max 8MB per image · Demo only', 'JPG、PNG 或 WEBP 图片 · 单张最大 8MB · 仅用于演示'],
   'រូបទំនិញ': ['Product image', '商品图片'],
   'រូបសញ្ញាហាង': ['Store logo', '店铺标志'],
   'លុបរូប': ['Remove image', '移除图片'],
   'ប្រភេទទំនិញបានកែប្រែ': ['Category updated', '分类已更新'],
   'បានបន្ថែមប្រភេទទំនិញ': ['Category added', '分类已添加'],
-  'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រូបត្រូវបានរក្សាទុកក្នុង Demo Browser នេះ': ['JPG, PNG or WEBP · Max 8MB per image · 10 images / 20MB total · Stored in this demo browser', 'JPG、PNG 或 WEBP · 单张最大 8MB · 最多 10 张 / 共 20MB · 保存在此演示浏览器'],
+  'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រក្សាទុកក្នុងកម្មវិធីរុករកនេះ': ['JPG, PNG or WEBP · Max 8MB per image · 10 images / 20MB total · Stored in this browser', 'JPG、PNG 或 WEBP · 单张最大 8MB · 最多 10 张 / 共 20MB · 保存在此浏览器'],
   'អត្រាប្តូរប្រាក់បានរក្សាទុក': ['Exchange rates saved', '汇率已保存'],
   'បានរក្សាទុករូបសញ្ញាហាង': ['Store logo saved', '店铺标志已保存'],
   'បានដករូបសញ្ញាហាង': ['Store logo removed', '店铺标志已移除'],
