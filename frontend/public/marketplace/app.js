@@ -1804,7 +1804,28 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "រក្សាទុក": { 'zh-CN': "保存", en: "Save" },
   "បោះបង់": { 'zh-CN': "取消", en: "Cancel" },
   "កំពុងបង្ហោះរូបភាព...": { 'zh-CN': "正在上传图片…", en: "Uploading image…" },
-
+  // Telegram-style chat (list, drawer, conversation)
+  "ម៉ឺនុយ": { 'zh-CN': "菜单", en: "Menu" },
+  "ស្វែងរកសន្ទនា": { 'zh-CN': "搜索对话", en: "Search chats" },
+  "ប្រភេទឆាត": { 'zh-CN': "聊天类别", en: "Chat folders" },
+  "បើកសំឡេង": { 'zh-CN': "开启声音", en: "Unmute" },
+  "សរសេរសារទៅអ្នកលក់": { 'zh-CN': "给卖家写消息", en: "Write a message to the seller" },
+  "ជ្រើសរើសរូបភាពសម្រាប់ផ្ញើក្នុងសារ": { 'zh-CN': "选择要发送的图片", en: "Choose an image to send" },
+  "ប្ដូររូបរាង": { 'zh-CN': "切换外观", en: "Switch appearance" },
+  "ប្រវត្តិរូប": { 'zh-CN': "个人资料", en: "Profile" },
+  "ផលិតផលបានរក្សាទុក": { 'zh-CN': "已收藏商品", en: "Saved products" },
+  "ឆាតបណ្ណសារ": { 'zh-CN': "已归档聊天", en: "Archived chats" },
+  "មិនទាន់អាន": { 'zh-CN': "未读", en: "Unread" },
+  "ដកចេញ": { 'zh-CN': "取消归档", en: "Unarchive" },
+  "រកមិនឃើញសន្ទនា។": { 'zh-CN': "未找到对话。", en: "No chats found." },
+  "មិនទាន់មានសន្ទនាទេ។": { 'zh-CN': "还没有对话。", en: "No conversations yet." },
+  "ផលិតផលកំពុងសួរ": { 'zh-CN': "正在咨询的商品", en: "Product in question" },
+  "គណនីរបស់ខ្ញុំ": { 'zh-CN': "我的账户", en: "My account" },
+  "មិនទាន់មានសារទេ។ សូមចាប់ផ្ដើមសន្ទនា។": { 'zh-CN': "还没有消息。开始对话吧。", en: "No messages yet. Start the conversation." },
+  "ផលិតផលដែលបានសួរ": { 'zh-CN': "咨询的商品", en: "Product asked about" },
+  "អ្នកប្រើប្រាស់": { 'zh-CN': "用户", en: "User" },
+  "រូបភាពក្នុងសារ": { 'zh-CN': "消息中的图片", en: "Image in message" },
+  "មើលរូបភាពធំ": { 'zh-CN': "查看大图", en: "View larger image" }
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -2560,6 +2581,8 @@ const state = {
   chatInboxUserId: null,
   chatLoadedMessages: [],
   chatPendingMedia: [],
+  chatTab: 'all',
+  chatSearch: '',
   chatDraftProduct: null,
   chatConversation: null
 };
@@ -12395,31 +12418,68 @@ function dismissSellerChatDraftProduct() {
   setTimeout(() => { state.chatDraftProduct = null; renderSellerChatDraftProduct(); }, 230);
 }
 
+// Telegram-style helpers: date chips, list times and coloured initial avatars.
+function chatDayKey(value) {
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '' : d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+}
+function chatDayLabel(value) {
+  const key = chatDayKey(value);
+  if (!key) return '';
+  const today = new Date();
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  if (key === chatDayKey(today)) return 'ថ្ងៃនេះ';
+  if (key === chatDayKey(yesterday)) return 'ម្សិលមិញ';
+  const d = new Date(value);
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+}
+function chatListTime(value) {
+  const d = new Date(value);
+  if (!value || Number.isNaN(d.getTime())) return '';
+  const label = chatDayLabel(value);
+  if (label === 'ថ្ងៃនេះ') return d.toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' });
+  if (label === 'ម្សិលមិញ') return label;
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+}
+const CHAT_AVATAR_COLORS = [['#ff885e', '#ff516a'], ['#ffcd6a', '#ffa85c'], ['#82b1ff', '#665fff'], ['#a0de7e', '#54cb68'], ['#53edd6', '#28c9b7'], ['#72d5fd', '#2a9ef1'], ['#e0a2f3', '#d669ed']];
+function chatAvatarHtml(name, url, key, extraClass = '') {
+  const label = String(name || '').trim();
+  if (url) return `<span class="tg-av ${extraClass}"><img src="${esc(url)}" alt="${esc(label)}" loading="lazy"></span>`;
+  const seed = [...String(key || label)].reduce((sum, ch) => sum + ch.codePointAt(0), 0);
+  const [a, b] = CHAT_AVATAR_COLORS[seed % CHAT_AVATAR_COLORS.length];
+  const initials = label.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => [...word][0]).join('').toUpperCase();
+  return `<span class="tg-av ${extraClass}" style="background:linear-gradient(${a},${b})" aria-hidden="true">${esc(initials || '?')}</span>`;
+}
+
 function renderSellerChatMessages(messages, forceScroll = false) {
   const target = $('sellerChatMessages');
   if (!target) return;
   const wasNearBottom = forceScroll || (target.scrollHeight - target.scrollTop - target.clientHeight < 110);
 
   let lastConv = null;
-  const multi = new Set((messages || []).map(m => m._conv?.id).filter(Boolean)).size > 1;
-  target.innerHTML = (messages || []).map((msg) => {
-    const own = typeof msg._own === 'boolean' ? msg._own : msg.sender_role === state.chatMode;
+  let lastDay = '';
+  const list = messages || [];
+  const multi = new Set(list.map(m => m._conv?.id).filter(Boolean)).size > 1;
+  const isOwn = msg => (typeof msg._own === 'boolean' ? msg._own : msg.sender_role === state.chatMode);
+  target.innerHTML = list.map((msg, index) => {
+    const own = isOwn(msg);
     const senderIsShop = msg.sender_role === 'seller';
     const participant = msg._conv || state.chatConversation || {};
     // Several conversations in one thread: a small «អំពី …» line where the topic changes.
     let topic = '';
+    // Telegram-style date chip where the day changes.
+    const day = chatDayLabel(msg.created_at);
+    if (day && day !== lastDay) { topic += `<div class="tg-day"><span>${esc(day)}</span></div>`; lastDay = day; }
     if (multi && msg._conv && msg._conv.id !== lastConv) {
       const label = msg._conv.product?.title || '';
-      if (label) topic = `<div class="seller-chat-topic">${ic('bag', 13)}<span>${esc(label)}</span></div>`;
+      if (label) topic += `<div class="seller-chat-topic tg-topic">${ic('bag', 13)}<span>${esc(label)}</span></div>`;
     }
     if (msg._conv) lastConv = msg._conv.id;
     const senderName = senderIsShop
       ? (participant.vendor?.store_name || 'ហាងអ្នកលក់')
       : (participant.buyer?.display_name || 'អ្នកទិញ');
     const senderAvatar = senderIsShop ? participant.vendor?.store_logo_url : participant.buyer?.avatar_url;
-    const avatar = senderAvatar
-      ? `<img class="seller-chat-message-avatar" src="${esc(senderAvatar)}" alt="${esc(senderName)}">`
-      : `<span class="seller-chat-message-avatar seller-chat-message-avatar-fallback">${ic(senderIsShop ? 'store' : 'user', 15)}</span>`;
+    const avatar = chatAvatarHtml(senderName, senderAvatar, msg.sender_id || senderName, 'tg-av-xs');
     let content = '';
     if (msg.message_type === 'product') {
       const prod = msg.product || null;
@@ -12434,8 +12494,16 @@ function renderSellerChatMessages(messages, forceScroll = false) {
       content = `<p>${esc(msg.body || '').replace(/\n/g, '<br>')}</p>`;
     }
     const time = esc(new Date(msg.created_at).toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' }));
-    return topic + `<div class="seller-chat-message-row ${own ? 'own' : 'other'}">${own ? '' : avatar}<div class="seller-chat-bubble ${own ? 'own' : 'other'}">${content}<small>${time}</small></div>${own ? avatar : ''}</div>`;
-  }).join('') || '<p class="py-8 text-center text-xs text-slate-400">មិនទាន់មានសារទេ។ សូមចាប់ផ្ដើមសន្ទនា។</p>';
+    // Group consecutive messages from the same side: only the last one gets the tail (and avatar on PC).
+    const next = list[index + 1];
+    const last = !next || isOwn(next) !== own || chatDayLabel(next.created_at) !== day || (multi && next._conv?.id !== msg._conv?.id);
+    const prev = list[index - 1];
+    const gap = Boolean(prev && isOwn(prev) !== own);
+    // Only «sent» is known (no read receipts yet), so own messages show a single tick.
+    const tick = own ? '<svg class="tg-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4 4L18 7.5"/></svg>' : '';
+    const kind = msg.message_type === 'image' && (msg.media_url || msg.local_image_url) ? 'is-image' : msg.message_type === 'product' ? 'is-product' : '';
+    return topic + `<div class="tg-msg ${own ? 'own' : 'other'}${last ? ' is-last' : ''}${gap ? ' is-gap' : ''}">${own ? '' : avatar}<div class="tg-bubble ${kind}">${content}<small class="tg-meta">${time}${tick}</small></div></div>`;
+  }).join('') || '<p class="tg-hello">មិនទាន់មានសារទេ។ សូមចាប់ផ្ដើមសន្ទនា។</p>';
 
   if (wasNearBottom) scrollSellerChatToBottom();
 }
@@ -12491,27 +12559,51 @@ function renderSellerChatInbox() {
   const activeKey = state.chatConversationId ? chatOtherUserKey(state.chatInbox.find(row => String(row.id) === String(state.chatConversationId))) : '';
   const rows = people.filter(person => person.archived === showArchived).map(person => ({ ...person.lead, unread_count: person.unread, other_online: person.online, archived: person.archived, _key: person.key, _ids: person.chats.map(chat => chat.id).join(',') }));
   const head = $('sellerChatInboxTitle');
-  if (head) head.textContent = showArchived ? 'បណ្ណសារ' : 'ប្រអប់សារ';
-  const toggle = $('sellerChatArchiveToggle');
-  if (toggle) {
-    toggle.hidden = !archivedCount;
-    toggle.textContent = showArchived ? '← ប្រអប់សារ' : 'បណ្ណសារ (' + archivedCount + ')';
+  if (head) head.textContent = showArchived ? 'ឆាតបណ្ណសារ' : 'ឆាត';
+  $('sellerChatMenuBtn').hidden = showArchived;
+  $('sellerChatArchiveBack').hidden = !showArchived;
+  const drawerCount = $('sellerChatDrawerArchiveCount');
+  if (drawerCount) { drawerCount.hidden = !archivedCount; drawerCount.textContent = String(archivedCount); }
+
+  // Folder tabs (like Telegram folders): who the other person is, or unread only.
+  const tab = state.chatTab || 'all';
+  const otherIsShopOf = chat => String(chat.other_role || '').toLowerCase() === 'seller';
+  const inTab = (chat, key) => key === 'all' || (key === 'unread' ? Number(chat.unread_count) > 0 : key === 'seller' ? otherIsShopOf(chat) : !otherIsShopOf(chat));
+  const tabs = $('sellerChatTabs');
+  if (tabs) {
+    tabs.hidden = showArchived;
+    const active = rows.filter(chat => Number(chat.unread_count) > 0);
+    tabs.innerHTML = [['all', 'ទាំងអស់'], ['seller', 'ហាង'], ['buyer', 'អ្នកទិញ'], ['unread', 'មិនទាន់អាន']].map(([key, label]) => {
+      const count = active.filter(chat => inTab(chat, key)).length;
+      return `<button type="button" role="tab" data-chat-tab="${key}" aria-selected="${tab === key}"><span>${label}</span>${count ? `<i>${count}</i>` : ''}</button>`;
+    }).join('');
   }
-  target.innerHTML = rows.map((chat) => {
+  const query = String(state.chatSearch || '').trim().toLowerCase();
+  const nameOf = chat => otherIsShopOf(chat)
+    ? (chat.vendor?.store_name || 'ហាងអ្នកលក់')
+    : (chat.buyer?.display_name || chat.other_name || 'អ្នកប្រើប្រាស់');
+  // Searching looks through every conversation (archived too), like Telegram.
+  const source = query
+    ? people.map(person => ({ ...person.lead, unread_count: person.unread, other_online: person.online, archived: person.archived, _key: person.key, _ids: person.chats.map(chat => chat.id).join(',') }))
+        .filter(chat => nameOf(chat).toLowerCase().includes(query) || String(chat.last_message_preview || '').toLowerCase().includes(query))
+    : rows.filter(chat => showArchived || inTab(chat, tab));
+  // Telegram-style «Archived chats» row at the top of the main list.
+  const archivedPeople = people.filter(person => person.archived);
+  const archiveRow = !showArchived && !query && tab === 'all' && archivedCount
+    ? `<div class="tg-row-wrap"><button type="button" class="tg-row tg-row-archive" data-chat-open-archive><span class="tg-av" aria-hidden="true">${ic('archive', 24)}</span><span class="tg-row-body"><span class="tg-l1"><b>ឆាតបណ្ណសារ</b></span><span class="tg-l2"><span>${esc(archivedPeople.map(person => nameOf(person.lead)).join(', '))}</span></span></span></button></div>`
+    : '';
+  target.innerHTML = archiveRow + source.map((chat) => {
     // Show the other participant: shop identity to buyers, personal identity to shop owners.
-    const otherIsShop = String(chat.other_role || '').toLowerCase() === 'seller';
-    const displayName = otherIsShop
-      ? (chat.vendor?.store_name || 'ហាងអ្នកលក់')
-      : (chat.buyer?.display_name || chat.other_name || 'អ្នកប្រើប្រាស់');
+    const otherIsShop = otherIsShopOf(chat);
+    const displayName = nameOf(chat);
     const avatarUrl = otherIsShop ? chat.vendor?.store_logo_url : chat.buyer?.avatar_url;
-    const img = avatarUrl
-      ? `<img src="${esc(avatarUrl)}" alt="${esc(displayName)}" class="h-11 w-11 shrink-0 rounded-full object-cover">`
-      : `<span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-400">${ic(otherIsShop ? 'store' : 'user', 20)}</span>`;
-    const online = chat.other_online ? '<i class="chat-online-dot" aria-hidden="true"></i>' : '';
-    const unread = Number(chat.unread_count) > 0 ? `<span class="chat-unread-count">${Number(chat.unread_count)}</span>` : '';
+    const online = chat.other_online ? '<i class="tg-dot" aria-hidden="true"></i>' : '';
+    const unreadCount = Number(chat.unread_count) || 0;
+    const unread = unreadCount > 0 ? `<span class="tg-badge">${unreadCount > 99 ? '99+' : unreadCount}</span>` : '';
     const archiveLabel = chat.archived ? 'យកចេញពីបណ្ណសារ' : 'ដាក់ក្នុងបណ្ណសារ';
-    return `<div class="seller-chat-inbox-row"><button type="button" data-unified-chat="${esc(chat.id)}" class="seller-chat-inbox-item ${Number(chat.unread_count) > 0 ? 'unread' : ''} ${chat._key === activeKey ? 'active' : ''}"><span class="chat-avatar-wrap">${img}${online}</span><span class="min-w-0 flex-1"><b class="block truncate">${esc(displayName)}</b><small class="block truncate">${chat.other_online ? '<span class="chat-online-text">អនឡាញ</span> · ' : ''}${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</small></span>${unread}</button><button type="button" class="chat-archive-btn" data-chat-archive="${esc(chat._ids)}" data-archived="${chat.archived ? '1' : '0'}" aria-label="${archiveLabel}" title="${archiveLabel}">${ic(chat.archived ? 'inbox' : 'archive', 16)}</button></div>`;
-  }).join('') || `<p class="py-8 text-center text-xs text-slate-400">${showArchived ? 'មិនមានសន្ទនាក្នុងបណ្ណសារទេ។' : 'មិនទាន់មានសន្ទនាទេ។'}</p>`;
+    const avatar = chatAvatarHtml(displayName, avatarUrl, chat._key).replace('</span>', online + '</span>');
+    return `<div class="tg-row-wrap"><button type="button" data-unified-chat="${esc(chat.id)}" class="tg-row ${unreadCount > 0 ? 'unread' : ''} ${chat._key === activeKey ? 'active' : ''}">${avatar}<span class="tg-row-body"><span class="tg-l1"><b>${esc(displayName)}</b><time>${esc(chatListTime(chat.last_message_at))}</time></span><span class="tg-l2"><span>${esc(chat.last_message_preview || 'ចុចដើម្បីបើកសន្ទនា')}</span>${unread}</span></span></button><button type="button" class="tg-row-action" data-chat-archive="${esc(chat._ids)}" data-archived="${chat.archived ? '1' : '0'}" aria-label="${archiveLabel}" title="${archiveLabel}">${ic(chat.archived ? 'inbox' : 'archive', 20)}<span>${chat.archived ? 'ដកចេញ' : 'បណ្ណសារ'}</span></button></div>`;
+  }).join('') || `<p class="tg-empty">${query ? 'រកមិនឃើញសន្ទនា។' : showArchived ? 'មិនមានសន្ទនាក្នុងបណ្ណសារទេ។' : 'មិនទាន់មានសន្ទនាទេ។'}</p>`;
 }
 
 async function setSellerChatArchived(idList, archived) {
@@ -12570,30 +12662,32 @@ async function loadSellerChatConversation(scrollToBottom = false) {
     ? (conv.vendor?.store_name || 'ហាងអ្នកលក់')
     : (conv.buyer?.display_name || 'អ្នកទិញ');
   const otherAvatar = otherIsShop ? conv.vendor?.store_logo_url : conv.buyer?.avatar_url;
-  $('sellerChatTitle').textContent = otherName;
-  $('sellerChatSubtitle').textContent = '';
   $('sellerChatHeaderTitle').textContent = otherName;
   const headerStatus = $('sellerChatHeaderStatus');
-  if (headerStatus) { headerStatus.hidden = !conv.other_online; headerStatus.textContent = 'អនឡាញ'; }
-  $('sellerChatHeaderAvatar')?.classList.toggle('is-online', Boolean(conv.other_online));
-  $('sellerChatHeaderSubtitle').classList.add('hidden');
+  if (headerStatus) {
+    // Telegram shows presence under the name; without «last seen» data, show who they are instead.
+    headerStatus.textContent = conv.other_online ? 'អនឡាញ' : (otherIsShop ? 'ហាង' : 'អ្នកទិញ');
+    headerStatus.classList.toggle('is-online', Boolean(conv.other_online));
+  }
   $('sellerChatHeaderIdentity').classList.remove('hidden');
-  $('sellerChatHeaderDefault').classList.add('hidden');
-  $('sellerChatHeaderAvatar').innerHTML = otherAvatar
-    ? `<img src="${esc(otherAvatar)}" alt="${esc(otherName)}" class="h-full w-full rounded-full object-cover">`
-    : `<span class="grid h-full w-full place-items-center text-slate-400">${ic(otherIsShop ? 'store' : 'user', 18)}</span>`;
-  $('sellerChatProductImage').innerHTML = otherAvatar
-    ? `<img src="${esc(otherAvatar)}" alt="${esc(otherName)}" class="h-full w-full object-contain">`
-    : `<span class="grid h-full w-full place-items-center text-slate-400">${ic(otherIsShop ? 'store' : 'user', 18)}</span>`;
+  const otherKey = chatOtherUserKey(state.chatInbox.find(row => String(row.id) === String(conv.id)) || conv);
+  $('sellerChatHeaderAvatar').innerHTML = chatAvatarHtml(otherName, otherAvatar, otherKey);
+  // Pinned bar (like Telegram's pinned message): the product this conversation is about.
+  const pinned = $('sellerChatPinned');
+  if (pinned) {
+    const product = conv.product;
+    pinned.hidden = !product?.id;
+    if (product?.id) {
+      pinned.dataset.chatProductId = product.id;
+      pinned.innerHTML = `${product.image_url ? `<img src="${esc(product.image_url)}" alt="">` : `<span class="tg-pinned-ph">${ic('bag', 18)}</span>`}<span class="tg-pinned-text"><b>ផលិតផលកំពុងសួរ</b><span>${esc(product.title || 'ផលិតផល')} · ${money(product.price)}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 3l5 5-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>`;
+    } else { pinned.innerHTML = ''; delete pinned.dataset.chatProductId; }
+  }
 
   state.chatLoadedMessages = messages;
   const pending = state.chatPendingMedia.filter((m) => (state.chatGroupConversationIds || [state.chatConversationId]).map(String).includes(String(m.conversation_id)));
   renderSellerChatMessages([...messages, ...pending], scrollToBottom);
 
-  $('sellerChatInboxPane').classList.add('mobile-hidden');
-  $('sellerChatBack').classList.remove('hidden');
-  $('sellerChatHeaderBack').classList.remove('hidden');
-  $('sellerChatThread').classList.add('mobile-active');
+  $('sellerChatModal').classList.add('is-thread');
 }
 
 // Shimmer skeleton while a conversation loads: chat bubbles on both sides.
@@ -12612,8 +12706,9 @@ async function openSellerChat(conversationId, mode, draftProduct = null) {
   openModal('sellerChatModal');
   $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton();
   // Show the conversation pane right away (with its skeleton) instead of the inbox while it loads.
-  $('sellerChatInboxPane').classList.add('mobile-hidden');
-  $('sellerChatThread').classList.add('mobile-active');
+  closeSellerChatDrawer();
+  $('sellerChatModal').classList.add('is-thread');
+  $('sellerChatModal').classList.remove('is-empty');
   try { await loadSellerChatConversation(true); }
   catch (error) { $('sellerChatMessages').innerHTML = '<p class="py-8 text-center text-xs text-rose-500">មិនអាចផ្ទុកសន្ទនាបានទេ។</p>'; }
   await loadUnifiedSellerChatInbox();
@@ -12626,17 +12721,71 @@ async function openSellerChatInbox() {
   state.chatConversationId = null;
   state.chatDraftProduct = null;
   renderSellerChatDraftProduct();
-  $('sellerChatInboxPane').classList.remove('mobile-hidden');
-  $('sellerChatThread').classList.remove('mobile-active');
-  $('sellerChatBack').classList.add('hidden');
-  $('sellerChatHeaderBack').classList.add('hidden');
-  $('sellerChatHeaderIdentity').classList.add('hidden');
-  $('sellerChatHeaderDefault').classList.remove('hidden');
-  $('sellerChatHeaderSubtitle').classList.remove('hidden');
-  $('sellerChatTitle').textContent = 'ជ្រើសរើសសន្ទនា';
-  $('sellerChatSubtitle').textContent = 'ព័ត៌មានផលិតផលនឹងបង្ហាញនៅទីនេះ';
+  resetSellerChatThread();
+  renderSellerChatInbox();
+  syncSellerChatDrawerProfile();
   openModal('sellerChatModal');
   await loadUnifiedSellerChatInbox();
+}
+
+// Back to the chat list: phone slides the conversation away; PC shows the empty «choose a chat» state.
+function resetSellerChatThread() {
+  const modal = $('sellerChatModal');
+  modal.classList.remove('is-thread');
+  modal.classList.add('is-empty');
+  $('sellerChatHeaderIdentity').classList.add('hidden');
+  const pinned = $('sellerChatPinned');
+  if (pinned) { pinned.hidden = true; pinned.innerHTML = ''; }
+  $('sellerChatMessages').innerHTML = '<p class="tg-hello">ជ្រើសរើសសន្ទនាមួយ ដើម្បីចាប់ផ្ដើម។</p>';
+}
+
+function syncSellerChatDrawerProfile() {
+  const profile = state.me?.profile || {};
+  const name = profile.display_name || state.session?.user?.email || 'គណនីរបស់ខ្ញុំ';
+  const avatar = $('sellerChatDrawerAvatar');
+  if (avatar) avatar.innerHTML = chatAvatarHtml(name, profile.avatar_url, state.session?.user?.id || name, 'tg-av-l');
+  $('sellerChatDrawerName').textContent = name;
+  const email = state.session?.user?.email || '';
+  $('sellerChatDrawerSub').textContent = profile.phone || (email !== name ? email : '');
+  const shop = document.querySelector('[data-chat-drawer="shop"]');
+  if (shop) shop.hidden = !state.me?.vendor?.id;
+}
+
+function openSellerChatDrawer() {
+  syncSellerChatDrawerProfile();
+  const drawer = $('sellerChatDrawer');
+  drawer.classList.add('open');
+  drawer.removeAttribute('inert');
+  drawer.setAttribute('aria-hidden', 'false');
+  $('sellerChatDrawerScrim').hidden = false;
+  $('sellerChatMenuBtn').setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => $('sellerChatDrawerScrim').classList.add('open'));
+  drawer.querySelector('[data-chat-drawer="profile"]')?.focus({ preventScroll: true });
+}
+
+function closeSellerChatDrawer() {
+  const drawer = $('sellerChatDrawer');
+  if (!drawer?.classList.contains('open')) return;
+  drawer.classList.remove('open');
+  drawer.setAttribute('inert', '');
+  drawer.setAttribute('aria-hidden', 'true');
+  $('sellerChatMenuBtn').setAttribute('aria-expanded', 'false');
+  const scrim = $('sellerChatDrawerScrim');
+  scrim.classList.remove('open');
+  setTimeout(() => { if (!drawer.classList.contains('open')) scrim.hidden = true; }, 260);
+}
+
+function runSellerChatDrawerAction(action) {
+  closeSellerChatDrawer();
+  if (action === 'archive') { state.chatShowArchived = true; state.chatSearch = ''; $('sellerChatSearch').value = ''; renderSellerChatInbox(); return; }
+  if (action === 'refresh') { void loadUnifiedSellerChatInbox(); return; }
+  if (action === 'theme') { $('themeToggleBtn')?.click(); return; }
+  // Navigation items leave the chat: minimise it first, then open the page.
+  minimizeSellerChatPanel();
+  if (action === 'profile') void showView('profile');
+  else if (action === 'shop') void showView('seller');
+  else if (action === 'orders') { state.profileTab = 'history'; void showView('profile').then(() => renderProfileTab()); }
+  else if (action === 'saved') void openSavedDrawer();
 }
 
 async function startListingPosterChat(item) {
@@ -12697,6 +12846,7 @@ async function startBuyerSellerChat(productId) {
 }
 
 function minimizeSellerChatPanel() {
+  closeSellerChatDrawer();
   closeModal('sellerChatModal');
 }
 
@@ -15173,22 +15323,57 @@ function bindEvents() {
   $('supportChatLauncher').addEventListener('click', toggleSellerChatPanel);
   $('sellerChatClose').addEventListener('click', minimizeSellerChatPanel);
   $('sellerChatHeaderBack').addEventListener('click', () => void openSellerChatInbox());
-  $('sellerChatInboxRefresh').addEventListener('click', () => void loadUnifiedSellerChatInbox());
-  $('sellerChatArchiveToggle')?.addEventListener('click', () => { state.chatShowArchived = !state.chatShowArchived; renderSellerChatInbox(); });
   $('sellerChatInboxList').addEventListener('click', (e) => {
+    if (e.target.closest('[data-chat-open-archive]')) { state.chatShowArchived = true; renderSellerChatInbox(); return; }
     const archiveBtn = e.target.closest('[data-chat-archive]');
     if (archiveBtn) { e.stopPropagation(); void setSellerChatArchived(archiveBtn.dataset.chatArchive, archiveBtn.dataset.archived !== '1'); return; }
     const btn = e.target.closest('[data-unified-chat]');
     if (btn) void openSellerChat(btn.dataset.unifiedChat);
   });
-  $('sellerChatBack').addEventListener('click', () => {
-    $('sellerChatInboxPane').classList.remove('mobile-hidden');
-    $('sellerChatThread').classList.remove('mobile-active');
-    state.chatConversationId = null;
-    state.chatDraftProduct = null;
-    renderSellerChatDraftProduct();
+  // Telegram-style list header, folder tabs, search and drawer menu.
+  $('sellerChatTabs')?.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-chat-tab]');
+    if (!tab) return;
+    state.chatTab = tab.dataset.chatTab;
     renderSellerChatInbox();
+    $('sellerChatInboxList').scrollTop = 0;
   });
+  $('sellerChatArchiveBack')?.addEventListener('click', () => { state.chatShowArchived = false; renderSellerChatInbox(); });
+  $('sellerChatSearch')?.addEventListener('input', (e) => { state.chatSearch = e.target.value; renderSellerChatInbox(); });
+  $('sellerChatSearchBtn')?.addEventListener('click', () => { $('sellerChatInboxPane').classList.add('is-searching'); $('sellerChatSearch').focus(); });
+  $('sellerChatSearch')?.addEventListener('blur', () => { if (!state.chatSearch) $('sellerChatInboxPane').classList.remove('is-searching'); });
+  $('sellerChatMenuBtn')?.addEventListener('click', openSellerChatDrawer);
+  $('sellerChatDrawerScrim')?.addEventListener('click', closeSellerChatDrawer);
+  $('sellerChatDrawer')?.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-chat-drawer]');
+    if (item) runSellerChatDrawerAction(item.dataset.chatDrawer);
+  });
+  $('sellerChatPinned')?.addEventListener('click', () => {
+    const id = $('sellerChatPinned').dataset.chatProductId;
+    if (id) void openProduct(id);
+  });
+  // Phone: swipe right from the left edge opens the drawer (list) or goes back (conversation).
+  (() => {
+    const shell = document.querySelector('#sellerChatModal .tg-shell');
+    if (!shell) return;
+    let startX = null, startY = 0;
+    shell.addEventListener('touchstart', (e) => {
+      const rect = shell.getBoundingClientRect();
+      const x = e.touches[0].clientX - rect.left;
+      startX = x < 24 ? x : null; startY = e.touches[0].clientY;
+    }, { passive: true });
+    shell.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const rect = shell.getBoundingClientRect();
+      const dx = e.changedTouches[0].clientX - rect.left - startX;
+      const dy = Math.abs(e.changedTouches[0].clientY - startY);
+      startX = null;
+      if (dx < 70 || dy > 50 || !window.matchMedia('(max-width: 767px)').matches) return;
+      if ($('sellerChatModal').classList.contains('is-thread')) void openSellerChatInbox();
+      else openSellerChatDrawer();
+    }, { passive: true });
+  })();
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('sellerChatDrawer')?.classList.contains('open')) { e.stopPropagation(); closeSellerChatDrawer(); } }, true);
   $('sellerChatProductBanner')?.addEventListener('click', (e) => {
     if (e.target.closest('[data-dismiss-draft-product]')) {
       dismissSellerChatDraftProduct();
