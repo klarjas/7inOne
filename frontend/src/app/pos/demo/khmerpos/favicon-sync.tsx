@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 
-const DEFAULT_FAVICON = '/marketplace/icons/phsar-512.svg';
 const DEMO_BASE_PATH = '/pos/demo/';
 
 function makeSlug(value: string) {
@@ -19,21 +18,8 @@ export default function SiteFaviconSync() {
     let active = true;
 
     const syncBranding = async () => {
-      const icons = document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]');
-      let link = icons[0];
-      icons.forEach((item, index) => { if (index > 0) item.remove(); });
-      if (!link) {
-        link = document.createElement('link');
-        link.rel = 'icon';
-        document.head.appendChild(link);
-      }
-      const faviconLink = link;
-      faviconLink.removeAttribute('type');
-      faviconLink.href = '/api/site/favicon?v=' + Date.now();
-      faviconLink.onerror = () => {
-        faviconLink.type = 'image/svg+xml';
-        faviconLink.href = DEFAULT_FAVICON;
-      };
+      // Favicon is declared statically in the page metadata and legacy HTML.
+      // Do not replace it with a delayed API request after hydration.
 
       try {
         const response = await fetch('/api/site/pos-demo-card', { cache: 'no-store' });
