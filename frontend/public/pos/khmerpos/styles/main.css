@@ -769,6 +769,14 @@ button {
   .drawer { width: min(460px, 85vw); }
 }
 
+/* Laptops (14" screens are about 1280–1439px wide): 4 products per row like desktop; small laptops 3. */
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 /* ==================== MOBILE (< 768px) ==================== */
 @media (max-width: 767px) {
   .header-sub, .header-fx-label { display: none; }
