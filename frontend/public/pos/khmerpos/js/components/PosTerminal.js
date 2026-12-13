@@ -100,7 +100,13 @@ export function renderPosTerminal(container) {
               return `
                 <button class="product-card" data-prod-id="${escapeHtml(p.id)}">
                   <div class="prod-card-top">
-                    <div class="prod-icon-box">${productImageMarkup(p)}</div>
+                    <div class="prod-icon-box">
+                      ${productImageMarkup(p)}
+                      ${(() => {
+                        const selectedQty = state.cart.reduce((total, item) => total + (item.productId === p.id ? item.qty : 0), 0);
+                        return selectedQty > 0 ? `<span class="prod-qty-badge" aria-hidden="true">${selectedQty}</span>` : '';
+                      })()}
+                    </div>
                     ${p.badge ? `<span class="prod-badge">${escapeHtml(p.badge)}</span>` : ''}
                   </div>
                   <div>
