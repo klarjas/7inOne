@@ -698,22 +698,22 @@ export function renderSettings(container) {
       <div class="page-header"><h1 class="page-title">Settings</h1></div>
       <div class="card" style="max-width:600px;display:flex;flex-direction:column;gap:14px;">
         <div class="form-group">
-          <label class="form-label">Store Logo · រូប Logo ហាង · 店铺标志</label>
+          <label class="form-label">រូបសញ្ញាហាង</label>
           <div class="demo-settings-logo-row">
-            <div class="demo-settings-logo-preview"><img id="set-logo-preview" src="/api/site/logo?v=initial" alt="Store logo"></div>
+            <div class="demo-settings-logo-preview"><img id="set-logo-preview" src="/api/site/logo?v=initial" alt="រូបសញ្ញាហាង"></div>
             <div class="demo-settings-logo-actions">
-              <label class="btn btn-outline btn-sm" for="set-logo-file">Change Image · ប្តូររូប · 更换图片</label>
+              <label class="btn btn-outline btn-sm" for="set-logo-file">ប្តូររូប</label>
               <input id="set-logo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-              <button class="btn btn-ghost-danger btn-sm" id="set-logo-remove" type="button">Remove · លុប · 移除</button>
-              <small>JPG, PNG, WEBP · Max 8MB per image · Demo only</small>
+              <button class="btn btn-ghost-danger btn-sm" id="set-logo-remove" type="button">លុបរូប</button>
+              <small>រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើក្នុង Demo នេះប៉ុណ្ណោះ</small>
             </div>
           </div>
         </div>
         <div class="form-group"><label class="form-label">Store Name</label><input id="set-name" class="form-input" value="${escapeHtml(s.storeName)}" /></div>
         <div class="form-group"><label class="form-label">Address</label><input id="set-addr" class="form-input" value="${escapeHtml(s.address)}" /></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div class="form-group"><label class="form-label">VAT Tax Rate (%)</label><input id="set-tax" class="form-input" type="number" min="0" max="30" step="0.01" value="${Number(s.taxRate) || 0}" /></div>
-          <div class="form-group"><label class="form-label">POS KHR Rate ($1 = ៛)</label><input id="set-khr" class="form-input" type="number" min="1" value="${Number(s.khrRate) || 4100}" /></div>
+          <div class="form-group"><label class="form-label">VAT Tax Rate (%)</label><input id="set-tax" class="form-input" type="number" min="0" max="30" step="0.01" value="${escapeHtml(Number(s.taxRate) || 0)}" /></div>
+          <div class="form-group"><label class="form-label">POS KHR Rate ($1 = ៛)</label><input id="set-khr" class="form-input" type="number" min="1" value="${escapeHtml(Number(s.khrRate) || 4100)}" /></div>
         </div>
         <button class="btn btn-primary" id="btn-save-settings" style="align-self:flex-start;">Save Settings</button>
       </div>
@@ -759,8 +759,10 @@ export function renderSettings(container) {
   editableCategories.forEach((category) => {
     if (!category.imageKey) return;
     loadDemoMediaUrl(category.imageKey).then((url) => {
-      const preview = container.querySelector('[data-category-preview="' + category.id + '"]');
-      const placeholder = container.querySelector('[data-category-placeholder="' + category.id + '"]');
+      const preview = Array.from(container.querySelectorAll('[data-category-preview]'))
+        .find(item => item.dataset.categoryPreview === category.id);
+      const placeholder = Array.from(container.querySelectorAll('[data-category-placeholder]'))
+        .find(item => item.dataset.categoryPlaceholder === category.id);
       if (preview && url) {
         preview.src = url;
         preview.hidden = false;
@@ -774,23 +776,42 @@ export function renderSettings(container) {
     const file = input.files && input.files[0];
     input.value = '';
     if (!file) return;
+    const previousSrc = logoPreview?.src || '';
+    const temporaryUrl = URL.createObjectURL(file);
+    if (logoPreview) {
+      logoPreview.src = temporaryUrl;
+      logoPreview.hidden = false;
+    }
     try {
       const key = getShopLogoKey();
       const url = await saveDemoMedia(key, file);
+      if (logoPreview) {
+        logoPreview.src = url;
+        logoPreview.hidden = false;
+      }
+      URL.revokeObjectURL(temporaryUrl);
       store.updateSettings({ logoKey: key });
       applyDemoHeaderLogo(url);
-      showToast('Shop logo saved · បានរក្សាទុក Logo · 店铺标志已保存');
+      showToast('បានរក្សាទុករូបសញ្ញាហាង');
     } catch (error) {
+      URL.revokeObjectURL(temporaryUrl);
+      if (logoPreview && previousSrc) logoPreview.src = previousSrc;
       showDemoMediaError(error);
     }
   };
 
   container.querySelector('#set-logo-remove').onclick = async () => {
     const key = store.state.settings.logoKey || getShopLogoKey();
+    const defaultLogoUrl = '/api/site/logo?v=' + Date.now();
+    if (logoPreview) {
+      logoPreview.hidden = false;
+      logoPreview.onerror = () => { logoPreview.hidden = true; };
+      logoPreview.src = defaultLogoUrl;
+    }
     try { await deleteDemoMedia(key); } catch {}
     store.updateSettings({ logoKey: '' });
     applyDemoHeaderLogo('');
-    showToast('Shop logo removed · បានដក Logo · 店铺标志已移除');
+    showToast('បានដករូបសញ្ញាហាង');
   };
 
   container.querySelectorAll('[data-category-upload]').forEach((input) => {
@@ -804,7 +825,7 @@ export function renderSettings(container) {
         const key = getCategoryImageKey(categoryId);
         await saveDemoMedia(key, file);
         store.updateCategoryImage(categoryId, key);
-        showToast('Category image saved · បានរក្សាទុករូប Category · 分类图片已保存');
+        showToast('បានរក្សាទុករូបភាពប្រភេទទំនិញ');
       } catch (error) {
         showDemoMediaError(error);
       }
@@ -820,7 +841,7 @@ export function renderSettings(container) {
         if (category.imageKey) await deleteDemoMedia(category.imageKey);
       } catch {}
       store.updateCategoryImage(categoryId, '');
-      showToast('Category image removed · បានដករូប Category · 分类图片已移除');
+      showToast('បានដករូបភាពប្រភេទទំនិញ');
     };
   });
 
@@ -828,7 +849,7 @@ export function renderSettings(container) {
     const taxRate = Number(container.querySelector('#set-tax').value);
     const khrRate = Number(container.querySelector('#set-khr').value);
     if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 30 || !Number.isFinite(khrRate) || khrRate <= 0) {
-      showToast('សូមពិនិត្យ VAT និងអត្រា KHR · Check the VAT and KHR rate · 请检查 VAT 和 KHR 汇率');
+      showToast('សូមពិនិត្យ VAT និងអត្រាប្តូរប្រាក់ KHR');
       return;
     }
     store.updateSettings({
@@ -837,6 +858,6 @@ export function renderSettings(container) {
       taxRate,
       khrRate
     });
-    showToast('Settings saved · បានរក្សាទុកការកំណត់ · 设置已保存');
+    showToast('បានរក្សាទុកការកំណត់');
   };
 }
