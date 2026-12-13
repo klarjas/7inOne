@@ -968,7 +968,7 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
 }
 .demo-category-image-row {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
   padding: 8px 0;
