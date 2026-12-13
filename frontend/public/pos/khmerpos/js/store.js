@@ -174,6 +174,7 @@ class PosStore {
         nameEn: prod.nameEn,
         imageUrl: prod.imageUrl || '',
         imageDataUrl: prod.imageDataUrl || '',
+        imageKey: prod.imageKey || '',
         price: prod.price,
         qty: 1
       });
@@ -295,15 +296,22 @@ class PosStore {
   }
 
   saveProduct(productData) {
-    if (!productData.nameKh || productData.price <= 0) return { ok: false, error: 'Product name and valid price are required.' };
-    if (productData.id) {
-      const idx = this.state.products.findIndex(p => p.id === productData.id);
-      if (idx !== -1) this.state.products[idx] = { ...this.state.products[idx], ...productData };
+    const nameKh = String(productData.nameKh || '').trim();
+    const price = Number(productData.price);
+    if (!nameKh || !Number.isFinite(price) || price <= 0) {
+      return { ok: false, error: 'Product name and valid price are required.' };
+    }
+
+    const id = productData.id || 'p-' + Date.now();
+    const idx = this.state.products.findIndex(product => product.id === id);
+    const normalized = { ...productData, id, nameKh, price };
+    if (idx !== -1) {
+      this.state.products[idx] = { ...this.state.products[idx], ...normalized };
     } else {
-      this.state.products.unshift({ ...productData, id: 'p-' + Date.now(), icon: 'coffee', badge: 'ថ្មី' });
+      this.state.products.unshift({ icon: 'coffee', badge: 'ថ្មី', ...normalized });
     }
     this.notify();
-    return { ok: true };
+    return { ok: true, id };
   }
 
   deleteProduct(id) {
