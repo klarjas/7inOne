@@ -79,11 +79,12 @@ let language = 'km';
 let observer;
 
 function translateText(value) {
-  const entry = MESSAGES[value.trim()];
+  const key = value.trim();
+  const entry = MESSAGES[key] || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[1];
   if (!entry) return value;
   if (language === 'en') return entry[0];
   if (language === 'zh-CN') return entry[1];
-  return value;
+  return Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[0] || key;
 }
 
 function translateTree(root) {
@@ -141,5 +142,5 @@ export function initPosLanguage() {
       });
     });
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, characterData: true, subtree: true });
 }
