@@ -3,7 +3,7 @@
  * Enforces Drawer-First UI for all normal workflows; small modal only for critical confirmations.
  */
 
-export function openDrawer({ title, bodyHtml, footerHtml = '', wide = false, onMount = null }) {
+export function openDrawer({ title, bodyHtml, footerHtml = '', wide = false, variant = 'default', onMount = null }) {
   const backdrop = document.getElementById('drawer-backdrop');
   const drawer = document.getElementById('app-drawer');
   const titleEl = document.getElementById('drawer-title');
@@ -16,6 +16,7 @@ export function openDrawer({ title, bodyHtml, footerHtml = '', wide = false, onM
   footerEl.style.display = footerHtml ? 'flex' : 'none';
 
   drawer.classList.toggle('wide', Boolean(wide));
+  drawer.classList.toggle('drawer-checkout', variant === 'checkout');
   backdrop.classList.add('open');
   drawer.classList.add('open');
 
@@ -26,7 +27,7 @@ export function openDrawer({ title, bodyHtml, footerHtml = '', wide = false, onM
 
 export function closeDrawer() {
   document.getElementById('drawer-backdrop').classList.remove('open');
-  document.getElementById('app-drawer').classList.remove('open');
+  document.getElementById('app-drawer').classList.remove('open', 'drawer-checkout', 'wide');
 }
 
 export function openConfirmModal({ title, message, confirmLabel = 'Confirm', onConfirm }) {
