@@ -1,0 +1,145 @@
+const STORAGE_KEY = 'phsar-pos-demo-language:coffee-pos-001';
+
+const MESSAGES = {
+  'ផ្ទាំងគិតលុយ (POS)': ['POS Terminal', 'POS 收银台'],
+  'សេវាប្តូរប្រាក់ (FX)': ['Currency Exchange (FX)', '货币兑换 (FX)'],
+  'របាយការណ៍លក់': ['Sales Reports', '销售报告'],
+  'ទំនិញ & ស្តុក': ['Products & Stock', '商品与库存'],
+  'អតិថិជន & អ្នកផ្គត់ផ្គង់': ['Customers & Suppliers', '客户与供应商'],
+  'ចំណាយ & របាយការណ៍': ['Expenses & Reports', '支出与报告'],
+  'ការកំណត់ (Settings)': ['Settings', '设置'],
+  'សាកល្បងស្កេន Barcode': ['Barcode Scanner Demo', '条码扫描演示'],
+  'ស្កេនទំនិញចៃដន្យ': ['Scan Random Product', '随机扫描商品'],
+  'កំពុងបើកលក់ (Online)': ['Online', '营业中'],
+  'ប្តូរប្រាក់ (FX)': ['Exchange (FX)', '兑换 (FX)'],
+  'ទាំងអស់': ['All', '全部'],
+  'ភេសជ្ជៈ (Drinks)': ['Drinks', '饮料'],
+  'អាហារ & នំ (Food)': ['Food & Bakery', '食品与烘焙'],
+  'គ្រឿងទេស/ទំនិញ (Mart)': ['Mart', '杂货'],
+  'ស្វែងរកឈ្មោះទំនិញ ឬ វាយលេខ Barcode...': ['Search product name or enter barcode...', '搜索商品名称或输入条码...'],
+  'រកមិនឃើញទំនិញទេ': ['No products found', '未找到商品'],
+  'វិក្កយបត្របច្ចុប្បន្ន': ['Current Order', '当前订单'],
+  'សម្អាត': ['Clear', '清空'],
+  'មិនទាន់មានទំនិញក្នុងវិក្កយបត្រ': ['No items in the order yet', '订单中还没有商品'],
+  'ចុចលើទំនិញខាងឆ្វេង ឬស្កេន Barcode': ['Select a product or scan a barcode', '选择商品或扫描条码'],
+  'បញ្ចុះតម្លៃ (Discount %):': ['Discount (%):', '折扣 (%)：'],
+  'សរុបរង (Subtotal):': ['Subtotal:', '小计：'],
+  'សរុបត្រូវបង់ (Total):': ['Total:', '总计：'],
+  'ប្រាក់ទទួល ($):': ['Cash received ($):', '收到现金 ($)：'],
+  'គ្រប់ចំនួន': ['Exact Amount', '刚好'],
+  'ប្រាក់អាប់ (Change):': ['Change:', '找零：'],
+  'គិតលុយ & ព្រីនវិក្កយបត្រ': ['Checkout & Print Receipt', '结账并打印收据'],
+  'គិតលុយ ›': ['Checkout ›', '结账 ›'],
+  'បិទ': ['Close', '关闭'],
+  'បោះបង់': ['Cancel', '取消'],
+  'បញ្ជាក់': ['Confirm', '确认'],
+  'បញ្ជាក់ & ព្រីន': ['Confirm & Print', '确认并打印'],
+  'ទូទាត់ & ព្រីនវិក្កយបត្រ': ['Payment & Receipt', '付款与收据'],
+  'វិធីទូទាត់ (Payment Method)': ['Payment Method', '付款方式'],
+  'រូបិយប័ណ្ណទទួល (Tender Currency)': ['Tender Currency', '收款货币'],
+  'ដុល្លារ ($)': ['US Dollar ($)', '美元 ($)'],
+  'រៀល (៛)': ['Riel (៛)', '瑞尔 (៛)'],
+  'ប្រាក់ទទួលមិនគ្រប់ចំនួនត្រូវបង់ទេ!': ['The amount received is insufficient.', '收到的金额不足。'],
+  'សូមជ្រើសរើសទំនិញជាមុនសិន': ['Please select a product first.', '请先选择商品。'],
+  'អស់ស្តុក!': ['Out of stock!', '库存不足！'],
+  'Categories': ['Categories', '分类'],
+  'Add Category': ['Add Category', '添加分类'],
+  'Category Name *': ['Category Name *', '分类名称 *'],
+  'Save': ['Save', '保存'],
+  'Edit': ['Edit', '编辑'],
+  'Delete': ['Delete', '删除'],
+  'Settings': ['Settings', '设置'],
+  'Store Name': ['Store Name', '店铺名称'],
+  'Address': ['Address', '地址'],
+  'VAT Tax Rate (%)': ['VAT Tax Rate (%)', '增值税率 (%)'],
+  'POS KHR Rate ($1 = ៛)': ['POS KHR Rate ($1 = ៛)', 'POS 瑞尔汇率 ($1 = ៛)'],
+  'Save Settings': ['Save Settings', '保存设置'],
+  'Products': ['Products', '商品'],
+  'Customers': ['Customers', '客户'],
+  'Suppliers': ['Suppliers', '供应商'],
+  'Dashboard': ['Dashboard', '仪表盘'],
+  'Sales History': ['Sales History', '销售记录'],
+  'Inventory & Stock': ['Inventory & Stock', '库存管理'],
+  'Expenses': ['Expenses', '支出'],
+  'Add Product': ['Add Product', '添加商品'],
+  'Product Image': ['Product Image', '商品图片'],
+  'Choose Image': ['Choose Image', '选择图片'],
+  'Remove': ['Remove', '移除'],
+  'Name *': ['Name *', '名称 *'],
+  'Price ($) *': ['Price ($) *', '价格 ($) *'],
+  'Stock': ['Stock', '库存'],
+  'Category': ['Category', '分类'],
+  'Change': ['Change', '更换'],
+  'English': ['English', '英语'],
+  'ខ្មែរ': ['Khmer', '高棉语'],
+  '中文简体': ['Simplified Chinese', '简体中文']
+};
+
+let language = 'km';
+let observer;
+
+function translateText(value) {
+  const entry = MESSAGES[value.trim()];
+  if (!entry) return value;
+  if (language === 'en') return entry[0];
+  if (language === 'zh-CN') return entry[1];
+  return value;
+}
+
+function translateTree(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    const original = node.nodeValue || '';
+    const trimmed = original.trim();
+    if (!trimmed) return;
+    const translated = translateText(trimmed);
+    if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
+  });
+
+  root.querySelectorAll('[placeholder], [title], [aria-label]').forEach((element) => {
+    ['placeholder', 'title', 'aria-label'].forEach((attribute) => {
+      const value = element.getAttribute(attribute);
+      if (value) element.setAttribute(attribute, translateText(value));
+    });
+  });
+}
+
+function applyLanguage(nextLanguage) {
+  language = ['km', 'en', 'zh-CN'].includes(nextLanguage) ? nextLanguage : 'km';
+  document.documentElement.lang = language === 'zh-CN' ? 'zh-CN' : language;
+  document.documentElement.dataset.posLanguage = language;
+  try { localStorage.setItem(STORAGE_KEY, language); } catch {}
+  translateTree(document.body);
+  const selector = document.getElementById('pos-language');
+  if (selector) selector.value = language;
+}
+
+export function initPosLanguage() {
+  try { language = localStorage.getItem(STORAGE_KEY) || 'km'; } catch { language = 'km'; }
+  const selector = document.getElementById('pos-language');
+  if (selector) {
+    selector.value = language;
+    selector.addEventListener('change', () => applyLanguage(selector.value));
+  }
+  applyLanguage(language);
+  if (observer) observer.disconnect();
+  observer = new MutationObserver((records) => {
+    records.forEach((record) => {
+      record.addedNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const original = node.nodeValue || '';
+          const trimmed = original.trim();
+          if (trimmed) {
+            const translated = translateText(trimmed);
+            if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
+          }
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          translateTree(node);
+        }
+      });
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
