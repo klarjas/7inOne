@@ -97,6 +97,44 @@ const MESSAGES = {
   'សូមពិនិត្យ VAT និងអត្រា KHR · Check the VAT and KHR rate · 请检查 VAT 和 KHR 汇率': ['Please check the VAT and KHR rate.', '请检查增值税和瑞尔汇率。']
 };
 
+const EN_TO_KM = {
+  'Dashboard': 'ផ្ទាំងគ្រប់គ្រង',
+  'Sales History': 'ប្រវត្តិការលក់',
+  'Products': 'ទំនិញ',
+  'Categories': 'ប្រភេទទំនិញ',
+  'Customers': 'អតិថិជន',
+  'Suppliers': 'អ្នកផ្គត់ផ្គង់',
+  'Inventory & Stock': 'សារពើភណ្ឌ និងស្តុក',
+  'Expenses': 'ចំណាយ',
+  'Reports': 'របាយការណ៍',
+  'Settings': 'ការកំណត់',
+  'Store Name': 'ឈ្មោះហាង',
+  'Address': 'អាសយដ្ឋាន',
+  'VAT Tax Rate (%)': 'អត្រាពន្ធ VAT (%)',
+  'POS KHR Rate ($1 = ៛)': 'អត្រាប្តូរប្រាក់ POS ($1 = ៛)',
+  'Save Settings': 'រក្សាទុកការកំណត់',
+  'Category Images · រូប Category · 分类图片': 'រូបភាពប្រភេទទំនិញ',
+  'Change Image · ប្តូររូប · 更换图片': 'ប្តូររូបភាព',
+  'Remove · លុប · 移除': 'លុបរូបភាព',
+  'Store Logo · រូប Logo ហាង · 店铺标志': 'រូបសញ្ញាហាង',
+  'Change · ប្តូរ · 更换': 'ប្តូរ',
+  'Category Name *': 'ឈ្មោះប្រភេទទំនិញ *',
+  'Add Category': 'បន្ថែមប្រភេទទំនិញ',
+  'Edit Category': 'កែប្រភេទទំនិញ',
+  'Save': 'រក្សាទុក',
+  'Cancel': 'បោះបង់',
+  'Products & Stock': 'ទំនិញ និងស្តុក',
+  'Customers & Suppliers': 'អតិថិជន និងអ្នកផ្គត់ផ្គង់',
+  'Expenses & Reports': 'ចំណាយ និងរបាយការណ៍',
+  'Online': 'កំពុងដំណើរការ',
+  'Current Order': 'វិក្កយបត្របច្ចុប្បន្ន',
+  'Payment Method': 'វិធីទូទាត់',
+  'Tender Currency': 'រូបិយប័ណ្ណទទួល',
+  'Subtotal:': 'សរុបរង៖',
+  'Total:': 'សរុបត្រូវបង់៖',
+  'Change:': 'ប្រាក់អាប់៖'
+};
+
 let language = 'km';
 let observer;
 
@@ -106,7 +144,7 @@ function translateText(value) {
   if (!entry) return value;
   if (language === 'en') return entry[0];
   if (language === 'zh-CN') return entry[1];
-  return Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[0] || key;
+  return EN_TO_KM[key] || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[0] || key;
 }
 
 function translateTree(root) {
