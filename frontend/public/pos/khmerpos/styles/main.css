@@ -1330,3 +1330,22 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
   }
   .drawer.drawer-checkout .drawer-footer .btn { min-width: 0; min-height: 42px; }
 }
+
+/* Keep the checkout drawer scrollbar discreet when the cart has many items. */
+.drawer.drawer-checkout .drawer-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.drawer.drawer-checkout .drawer-body::-webkit-scrollbar {
+  width: 3px;
+}
+.drawer.drawer-checkout .drawer-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.drawer.drawer-checkout .drawer-body::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--color-border-strong);
+}
+.drawer.drawer-checkout .drawer-body::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
