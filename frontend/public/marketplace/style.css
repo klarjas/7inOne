@@ -5926,7 +5926,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 .detail-location-heading svg { color:var(--theme-accent); }
 .detail-map-section p,.detail-location p { color:var(--theme-accent); margin:7px 0 2px; font-size:13px; }
 .detail-map-section small,.detail-location small { color:var(--theme-muted); font-size:12px; }
-.detail-map-frame { position:relative; height:140px; overflow:hidden; border:1px solid var(--theme-border); border-radius:12px; margin-top:10px; background:var(--theme-surface); isolation:isolate; }
+.detail-map-frame { position:relative; height:220px; min-height:200px; overflow:hidden; border:1px solid var(--theme-border); border-radius:12px; margin-top:10px; background:var(--theme-surface); isolation:isolate; }
 .detail-map-frame.has-map-embed::before { content:""; position:absolute; z-index:0; inset:0; background:linear-gradient(105deg,var(--theme-surface) 20%,var(--theme-accent-soft) 38%,var(--theme-surface) 58%); background-size:220% 100%; animation:detailMapShimmer 1.35s ease-in-out infinite; }
 .detail-map-frame iframe { position:relative; z-index:1; display:block; width:100%; height:100%; border:0; opacity:0; transition:opacity .24s ease; }
 .detail-map-frame.is-loaded iframe { opacity:1; }
@@ -6665,7 +6665,8 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 }
 
 #view-product .product-detail-page:has(.product-primary-actions) .detail-location-layout .detail-map-frame {
-  height: 150px;
+  height: 220px;
+  min-height: 200px;
   margin: 0;
 }
 
@@ -6685,7 +6686,8 @@ html[data-theme="dark"] #authModal .auth-tab.active {
   }
 
   #view-product .product-detail-page:has(.product-primary-actions) .detail-location-layout .detail-map-frame {
-    height: 135px;
+    height: 220px;
+    min-height: 200px;
   }
 
   #view-product .product-detail-page:has(.product-primary-actions) .product-detail-title {
@@ -8065,8 +8067,8 @@ html[data-theme="dark"] #view-admin #siteBrandingPanel .bg-white {
 }
 #view-product .product-detail-page:has(.product-primary-actions) .detail-location-main .detail-map-frame {
   width: 100%;
-  min-height: 150px;
-  height: 150px;
+  min-height: 220px;
+  height: 220px;
   margin: 0;
   overflow: hidden;
   border: 1px solid rgba(102,192,244,.16);
@@ -12051,7 +12053,7 @@ html body .cd .cd-price-save-row > .hv.heart svg{width:19px;height:19px}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .detail-location-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; align-items: start; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--theme-border); }
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .detail-location-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .detail-location-heading { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--theme-heading); font-size: 16px; font-weight: 600; }
-  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .detail-map-frame { position: relative; min-height: 154px; height: 154px; overflow: hidden; border: 1px solid var(--theme-border); border-radius: 10px; background: var(--theme-accent-soft); }
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .detail-map-frame { position: relative; min-height: 220px; height: 220px; overflow: hidden; border: 1px solid var(--theme-border); border-radius: 10px; background: var(--theme-accent-soft); }
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .detail-map-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .buyer-safety-card { margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):not(.is-contact-only) .buyer-safety-card h3 { margin: 0 0 12px; color: var(--theme-heading); font-size: 16px; font-weight: 600; }
@@ -12520,7 +12522,7 @@ html body .k24-detail{display:none}
   html body #view-product .k24-map .buyer-safety-card{display:none}
   html body #view-product .k24-map .detail-location-layout{display:block;margin:0;padding:0;border:0;background:transparent}
   html body #view-product .k24-map .detail-location-main{display:flex;flex-direction:column;gap:10px;padding:0;border:0;background:transparent}
-  html body #view-product .k24-map .detail-map-frame{height:160px;border-radius:10px;overflow:hidden}
+  html body #view-product .k24-map .detail-map-frame{height:220px;min-height:200px;border-radius:10px;overflow:hidden}
   html body #view-product .k24-map .detail-map-frame:empty{display:none}
   html body #view-product .k24-seller{padding:16px}
   html body #view-product .k24-seller-row{display:flex;align-items:center;gap:12px}
