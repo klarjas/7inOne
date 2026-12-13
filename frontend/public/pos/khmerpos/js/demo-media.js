@@ -39,6 +39,10 @@ export function getCategoryImageKey(categoryId) {
   return KEY_PREFIX + 'category-' + String(categoryId);
 }
 
+export function getProductImageKey(productId) {
+  return KEY_PREFIX + 'product-' + String(productId);
+}
+
 export function getDemoMediaUrl(key) {
   return key ? (objectUrls.get(key) || '') : '';
 }
