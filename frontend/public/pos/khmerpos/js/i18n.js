@@ -101,7 +101,6 @@ const MESSAGES = {
   'ស្ករគ្រាប់ Mint': ['Mint Candy Pack', '薄荷糖'],
   'ដំឡូងបំពង Lay\'s': ["Lay's Potato Chips", 'Lay’s 薯片'],
   'ប្តូរប្រាក់ / New FX': ['Exchange / New FX', '兑换 / 新建兑换'],
-  'រកមិនឃើញទំនិញទេ': ['No products found', '未找到商品'],
   'បានស្កេន': ['Scanned', '已扫描'],
   'សូមពិនិត្យ VAT និងអត្រា KHR · Check the VAT and KHR rate · 请检查 VAT 和 KHR 汇率': ['Please check the VAT and KHR rate.', '请检查增值税和瑞尔汇率。']
 };
@@ -144,16 +143,260 @@ const EN_TO_KM = {
   'Change:': 'ប្រាក់អាប់៖'
 };
 
+Object.assign(MESSAGES, {
+  'រូបទំនិញ': ['Product image', '商品图片'],
+  'រូបសញ្ញាហាង': ['Store logo', '店铺标志'],
+  'លុបរូប': ['Remove image', '移除图片'],
+  'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើក្នុង Demo នេះប៉ុណ្ណោះ': ['JPG, PNG or WEBP · Max 8MB per image · Demo browser only', 'JPG、PNG 或 WEBP 图片 · 单张最大 8MB · 仅用于演示浏览器'],
+  'បានរក្សាទុករូបសញ្ញាហាង': ['Store logo saved', '店铺标志已保存'],
+  'បានដករូបសញ្ញាហាង': ['Store logo removed', '店铺标志已移除'],
+  'បានរក្សាទុករូបភាពប្រភេទទំនិញ': ['Category image saved', '分类图片已保存'],
+  'បានដករូបភាពប្រភេទទំនិញ': ['Category image removed', '分类图片已移除'],
+  'សូមពិនិត្យ VAT និងអត្រាប្តូរប្រាក់ KHR': ['Please check the VAT and KHR exchange rate.', '请检查增值税和瑞尔汇率。'],
+  'បានរក្សាទុកការកំណត់': ['Settings saved', '设置已保存'],
+  'សូមបញ្ចូលអត្រាប្តូរប្រាក់ជាលេខធំជាងសូន្យទាំងអស់។': ['Enter a valid positive number for every exchange rate.', '请为每项汇率输入大于零的有效数字。'],
+  'សូមបញ្ចូលឈ្មោះ តម្លៃធំជាងសូន្យ និងចំនួនស្តុកត្រឹមត្រូវ។': ['Enter a name, a price greater than zero, and a valid stock quantity.', '请输入名称、大于零的价格和有效库存数量。'],
+  'សូមប្រើរូបភាព JPG, PNG ឬ WEBP': ['Choose a JPG, PNG or WEBP image.', '请选择 JPG、PNG 或 WEBP 图片。'],
+  'រូបភាពមួយមិនត្រូវលើស 8MB': ['Each image must be 8MB or smaller.', '每张图片不得超过 8MB。'],
+  'រូបភាព Demo សរុបមិនលើស 10 រូប និង 20MB': ['Demo storage is limited to 10 images and 20MB total.', '演示存储最多 10 张图片，总计 20MB。'],
+  'មិនអាចបើកកន្លែងរក្សាទុករូបភាពបានទេ': ['Browser image storage is unavailable.', '浏览器图片存储不可用。'],
+  'មិនអាចរក្សាទុករូបភាពបានទេ': ['Could not save the image.', '无法保存图片。'],
+  'បានរក្សាទុកទំនិញ': ['Product saved', '商品已保存'],
+  'បានលុបទំនិញ': ['Product deleted', '商品已删除'],
+  'បានរក្សាទុកអតិថិជន': ['Customer saved', '客户已保存'],
+  'បានរក្សាទុកអ្នកផ្គត់ផ្គង់': ['Supplier saved', '供应商已保存'],
+  'ស្តុកបានកែប្រែ': ['Stock updated', '库存已更新'],
+  'បានកត់ត្រាចំណាយ': ['Expense recorded', '支出已记录']
+});
+
+const MODULE_MESSAGES = {
+  'Dashboard': ['ផ្ទាំងគ្រប់គ្រង', '仪表盘'],
+  "Today's Revenue": ['ចំណូលថ្ងៃនេះ', '今日收入'],
+  'Total Orders': ['ចំនួនការបញ្ជាទិញសរុប', '订单总数'],
+  'FX Transactions': ['ប្រតិបត្តិការប្តូរប្រាក់', '兑换交易'],
+  'Low Stock Alerts': ['ការជូនដំណឹងស្តុកជិតអស់', '低库存提醒'],
+  'Best-Selling Products': ['ទំនិញលក់ដាច់ជាងគេ', '畅销商品'],
+  'Recent Transactions': ['ប្រតិបត្តិការថ្មីៗ', '近期交易'],
+  'Update Rates': ['កែប្រែអត្រាប្តូរប្រាក់', '更新汇率'],
+  '+ New Exchange': ['+ ប្តូរប្រាក់ថ្មី', '+ 新建兑换'],
+  'USD → KHR (Buy)': ['USD → KHR (ទិញ)', 'USD → KHR（买入）'],
+  'KHR → USD (Sell)': ['KHR → USD (លក់)', 'KHR → USD（卖出）'],
+  'THB → KHR (Buy)': ['THB → KHR (ទិញ)', 'THB → KHR（买入）'],
+  'ID': ['លេខសម្គាល់', '编号'],
+  'Date': ['កាលបរិច្ឆេទ', '日期'],
+  'Pair': ['គូរូបិយប័ណ្ណ', '货币对'],
+  'Customer Gives': ['អតិថិជនប្រគល់', '客户支付'],
+  'Customer Receives': ['អតិថិជនទទួល', '客户收到'],
+  'Rate': ['អត្រា', '汇率'],
+  'Note': ['កំណត់សម្គាល់', '备注'],
+  'Update FX Exchange Rates': ['កែប្រែអត្រាប្តូរប្រាក់ FX', '更新外汇汇率'],
+  'USD Buy (KHR)': ['អត្រាទិញ USD (KHR)', 'USD 买入价（KHR）'],
+  'USD Sell (KHR)': ['អត្រាលក់ USD (KHR)', 'USD 卖出价（KHR）'],
+  'THB Buy (KHR)': ['អត្រាទិញ THB (KHR)', 'THB 买入价（KHR）'],
+  'Cancel': ['បោះបង់', '取消'],
+  'Save Rates': ['រក្សាទុកអត្រា', '保存汇率'],
+  'Sales History': ['ប្រវត្តិការលក់', '销售记录'],
+  'Order': ['ការបញ្ជាទិញ', '订单'],
+  'Customer': ['អតិថិជន', '客户'],
+  'Method': ['វិធីសាស្ត្រ', '方式'],
+  'Total': ['សរុប', '总计'],
+  'Status': ['ស្ថានភាព', '状态'],
+  'Action': ['សកម្មភាព', '操作'],
+  'Receipt': ['វិក្កយបត្រ', '收据'],
+  'Void Order': ['បោះបង់វិក្កយបត្រ', '作废订单'],
+  'This action marks the order as Cancelled.': ['សកម្មភាពនេះនឹងប្តូរស្ថានភាពការបញ្ជាទិញទៅជា «បានបោះបង់»។', '此操作会将订单标记为已取消。'],
+  'Cancel Order': ['បោះបង់ការបញ្ជាទិញ', '取消订单'],
+  'Print': ['បោះពុម្ព', '打印'],
+  'Close': ['បិទ', '关闭'],
+  'Products': ['ទំនិញ', '商品'],
+  '+ Add Product': ['+ បន្ថែមទំនិញ', '+ 添加商品'],
+  'SKU': ['លេខកូដ SKU', 'SKU 编码'],
+  'Product': ['ទំនិញ', '商品'],
+  'Price': ['តម្លៃ', '价格'],
+  'Stock': ['ស្តុក', '库存'],
+  'Edit': ['កែប្រែ', '编辑'],
+  'Delete': ['លុប', '删除'],
+  'Add New Product': ['បន្ថែមទំនិញថ្មី', '添加新商品'],
+  'Product Image': ['រូបភាពទំនិញ', '商品图片'],
+  'Choose Image': ['ជ្រើសរើសរូបភាព', '选择图片'],
+  'Remove': ['ដកចេញ', '移除'],
+  'Name *': ['ឈ្មោះ *', '名称 *'],
+  'Price ($) *': ['តម្លៃ ($) *', '价格 ($) *'],
+  'Category': ['ប្រភេទទំនិញ', '分类'],
+  'Save Product': ['រក្សាទុកទំនិញ', '保存商品'],
+  'Delete Product?': ['លុបទំនិញនេះ?', '删除此商品？'],
+  'This product will be removed from your catalog.': ['ទំនិញនេះនឹងត្រូវបានដកចេញពីបញ្ជីទំនិញ។', '此商品将从商品目录中移除。'],
+  'Categories': ['ប្រភេទទំនិញ', '分类'],
+  'Add Category': ['បន្ថែមប្រភេទទំនិញ', '添加分类'],
+  'Category Name *': ['ឈ្មោះប្រភេទទំនិញ *', '分类名称 *'],
+  'e.g. Smoothies': ['ឧ. ភេសជ្ជៈក្រឡុក', '例如：冰沙'],
+  'Edit Category': ['កែប្រភេទទំនិញ', '编辑分类'],
+  'Customers': ['អតិថិជន', '客户'],
+  '+ Add Customer': ['+ បន្ថែមអតិថិជន', '+ 添加客户'],
+  'Name': ['ឈ្មោះ', '名称'],
+  'Phone': ['លេខទូរស័ព្ទ', '电话'],
+  'Points': ['ពិន្ទុ', '积分'],
+  'Total Spent': ['ចំណាយសរុប', '累计消费'],
+  'Add Customer': ['បន្ថែមអតិថិជន', '添加客户'],
+  'Customer Name *': ['ឈ្មោះអតិថិជន *', '客户姓名 *'],
+  'Suppliers': ['អ្នកផ្គត់ផ្គង់', '供应商'],
+  '+ Add Supplier': ['+ បន្ថែមអ្នកផ្គត់ផ្គង់', '+ 添加供应商'],
+  'Supplier': ['អ្នកផ្គត់ផ្គង់', '供应商'],
+  'Contact': ['ទំនាក់ទំនង', '联系人'],
+  'Add Supplier': ['បន្ថែមអ្នកផ្គត់ផ្គង់', '添加供应商'],
+  'Supplier Name *': ['ឈ្មោះអ្នកផ្គត់ផ្គង់ *', '供应商名称 *'],
+  'Contact Person': ['អ្នកទំនាក់ទំនង', '联系人'],
+  'Inventory & Stock': ['សារពើភណ្ឌ និងស្តុក', '库存管理'],
+  'Stock In / Out / Adjust': ['បញ្ចូល / ដក / កែសម្រួលស្តុក', '入库 / 出库 / 调整库存'],
+  'Type': ['ប្រភេទប្រតិបត្តិការ', '类型'],
+  'Qty': ['បរិមាណ', '数量'],
+  'Warehouse': ['ឃ្លាំង', '仓库'],
+  'Stock Operation': ['ប្រតិបត្តិការស្តុក', '库存操作'],
+  'Operation': ['ប្រតិបត្តិការ', '操作'],
+  'Quantity': ['ចំនួន', '数量'],
+  'Stock In': ['បញ្ចូលស្តុក', '入库'],
+  'Stock Out': ['ដកស្តុក', '出库'],
+  'Adjustment': ['កែសម្រួលស្តុក', '库存调整'],
+  'Apply': ['អនុវត្ត', '应用'],
+  'Expenses': ['ចំណាយ', '支出'],
+  '+ Add Expense': ['+ បន្ថែមចំណាយ', '+ 添加支出'],
+  'Add Expense': ['បន្ថែមចំណាយ', '添加支出'],
+  'Description *': ['ការពិពណ៌នា *', '说明 *'],
+  'Ingredients': ['គ្រឿងផ្សំ', '原料'],
+  'Utilities': ['ទឹក ភ្លើង និងសេវាកម្ម', '水电及公用事业'],
+  'Packaging': ['សម្ភារៈវេចខ្ចប់', '包装材料'],
+  'Rent': ['ថ្លៃជួល', '租金'],
+  'Amount ($) *': ['ចំនួនទឹកប្រាក់ ($) *', '金额 ($) *'],
+  'Reports': ['របាយការណ៍', '报告'],
+  'Gross Sales': ['ការលក់សរុប', '销售总额'],
+  'Total Expenses': ['ចំណាយសរុប', '总支出'],
+  'Net Profit': ['ប្រាក់ចំណេញសុទ្ធ', '净利润'],
+  'Settings': ['ការកំណត់', '设置'],
+  'Store Name': ['ឈ្មោះហាង', '店铺名称'],
+  'Address': ['អាសយដ្ឋាន', '地址'],
+  'VAT Tax Rate (%)': ['អត្រាពន្ធ VAT (%)', '增值税率 (%)'],
+  'POS KHR Rate ($1 = ៛)': ['អត្រាប្តូរប្រាក់ POS ($1 = ៛)', 'POS 瑞尔汇率 ($1 = ៛)'],
+  'Save Settings': ['រក្សាទុកការកំណត់', '保存设置'],
+  'Store logo': ['រូបសញ្ញាហាង', '店铺标志'],
+  'រូបសញ្ញាហាង': ['Store logo', '店铺标志'],
+  'ប្តូររូប': ['Change image', '更换图片'],
+  'លុបរូប': ['Remove image', '移除图片'],
+  'JPG, PNG, WEBP · Max 8MB · Demo browser storage': ['JPG, PNG, WEBP · Max 8MB · Demo browser storage', 'JPG、PNG、WEBP · 每张最大 8MB · 演示浏览器存储'],
+  'រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើក្នុង Demo នេះប៉ុណ្ណោះ': ['JPG, PNG or WEBP · Max 8MB per image · Demo browser only', 'JPG、PNG 或 WEBP · 单张最大 8MB · 仅用于演示浏览器'],
+  'Change Image · ប្តូររូប · 更换图片': ['Change image', '更换图片'],
+  'JPG, PNG, WEBP · Max 3MB · Demo preview only': ['JPG, PNG, WEBP · Max 3MB · Demo preview only', 'JPG、PNG、WEBP · 最大 3MB · 仅演示预览'],
+  'Product name and valid price are required.': ['សូមបញ្ចូលឈ្មោះទំនិញ និងតម្លៃត្រឹមត្រូវ។', '请输入商品名称和有效价格。'],
+  'Category name is required.': ['សូមបញ្ចូលឈ្មោះប្រភេទទំនិញ។', '请输入分类名称。'],
+  'Category not found.': ['រកមិនឃើញប្រភេទទំនិញទេ។', '未找到分类。'],
+  'Customer name is required.': ['សូមបញ្ចូលឈ្មោះអតិថិជន។', '请输入客户姓名。'],
+  'Supplier name is required.': ['សូមបញ្ចូលឈ្មោះអ្នកផ្គត់ផ្គង់។', '请输入供应商名称。'],
+  'Valid product and quantity required.': ['សូមជ្រើសរើសទំនិញ និងបញ្ចូលបរិមាណត្រឹមត្រូវ។', '请选择商品并输入有效数量。'],
+  'Title and positive amount required.': ['សូមបញ្ចូលការពិពណ៌នា និងចំនួនទឹកប្រាក់ធំជាងសូន្យ។', '请输入说明和大于零的金额。'],
+  'demo-media-type': ['សូមប្រើរូបភាព JPG, PNG ឬ WEBP', '请选择 JPG、PNG 或 WEBP 图片'],
+  'demo-media-size': ['រូបភាពមួយមិនត្រូវលើស 8MB', '每张图片不得超过 8MB'],
+  'demo-media-limit': ['រូបភាព Demo សរុបមិនលើស 10 រូប និង 20MB', '演示图片最多 10 张，总计 20MB'],
+  'demo-media-unavailable': ['មិនអាចបើកកន្លែងរក្សាទុករូបភាពបានទេ', '浏览器图片存储不可用'],
+  'រូបទំនិញ': ['Product image', '商品图片'],
+  'បានរក្សាទុករូបសញ្ញាហាង': ['Store logo saved', '店铺标志已保存'],
+  'បានដករូបសញ្ញាហាង': ['Store logo removed', '店铺标志已移除'],
+  'បានរក្សាទុករូបភាពប្រភេទទំនិញ': ['Category image saved', '分类图片已保存'],
+  'បានដករូបភាពប្រភេទទំនិញ': ['Category image removed', '分类图片已移除'],
+  'សូមពិនិត្យ VAT និងអត្រាប្តូរប្រាក់ KHR': ['Please check the VAT and KHR exchange rate.', '请检查增值税和瑞尔汇率。'],
+  'បានរក្សាទុកការកំណត់': ['Settings saved', '设置已保存'],
+  'សូមបញ្ចូលអត្រាប្តូរប្រាក់ជាលេខធំជាងសូន្យទាំងអស់។': ['Enter a valid positive number for every exchange rate.', '请为每项汇率输入大于零的有效数字。'],
+  'សូមបញ្ចូលឈ្មោះ តម្លៃធំជាងសូន្យ និងចំនួនស្តុកត្រឹមត្រូវ។': ['Enter a name, a price greater than zero, and a valid stock quantity.', '请输入名称、大于零的价格和有效库存数量。'],
+  'សូមប្រើរូបភាព JPG, PNG ឬ WEBP': ['Choose a JPG, PNG or WEBP image.', '请选择 JPG、PNG 或 WEBP 图片。'],
+  'រូបភាពមួយមិនត្រូវលើស 8MB': ['Each image must be 8MB or smaller.', '每张图片不得超过 8MB。'],
+  'រូបភាព Demo សរុបមិនលើស 10 រូប និង 20MB': ['Demo storage is limited to 10 images and 20MB total.', '演示存储最多 10 张图片，总计 20MB。'],
+  'មិនអាចរក្សាទុករូបភាពបានទេ': ['Could not save the image.', '无法保存图片。'],
+  'បានរក្សាទុកទំនិញ': ['Product saved', '商品已保存'],
+  'បានលុបទំនិញ': ['Product deleted', '商品已删除'],
+  'បានរក្សាទុកអតិថិជន': ['Customer saved', '客户已保存'],
+  'បានរក្សាទុកអ្នកផ្គត់ផ្គង់': ['Supplier saved', '供应商已保存'],
+  'ស្តុកបានកែប្រែ': ['Stock updated', '库存已更新'],
+  'បានកត់ត្រាចំណាយ': ['Expense recorded', '支出已记录']
+};
+
+Object.assign(EN_TO_KM, {
+  'Add Product': 'បន្ថែមទំនិញ',
+  'Name *': 'ឈ្មោះ *',
+  'Price ($) *': 'តម្លៃ ($) *',
+  'Stock': 'ស្តុក',
+  'Category': 'ប្រភេទទំនិញ',
+  'Edit': 'កែប្រែ',
+  'Delete': 'លុប',
+  'Remove': 'ដកចេញ',
+  'Change': 'ប្តូរ',
+  'Settings': 'ការកំណត់',
+  'Products': 'ទំនិញ',
+  'Customers': 'អតិថិជន',
+  'Suppliers': 'អ្នកផ្គត់ផ្គង់',
+  'Dashboard': 'ផ្ទាំងគ្រប់គ្រង',
+  'Sales History': 'ប្រវត្តិការលក់',
+  'Inventory & Stock': 'សារពើភណ្ឌ និងស្តុក',
+  'Expenses': 'ចំណាយ',
+  'Reports': 'របាយការណ៍',
+  'Store Name': 'ឈ្មោះហាង',
+  'Address': 'អាសយដ្ឋាន',
+  'VAT Tax Rate (%)': 'អត្រាពន្ធ VAT (%)',
+  'POS KHR Rate ($1 = ៛)': 'អត្រាប្តូរប្រាក់ POS ($1 = ៛)',
+  'Save Settings': 'រក្សាទុកការកំណត់'
+});
+
+const MESSAGE_PATTERNS = [
+  {
+    regex: /^(?:Receipt · |វិក្កយបត្រ · |收据 · )(.+)$/,
+    translate: (id) => language === 'en' ? `Receipt · ${id}` : language === 'zh-CN' ? `收据 · ${id}` : `វិក្កយបត្រ · ${id}`
+  },
+  {
+    regex: /^(?:Edit |កែ |编辑 )(.+)$/,
+    translate: (name) => language === 'en' ? `Edit ${name}` : language === 'zh-CN' ? `编辑 ${name}` : `កែ ${name}`
+  },
+  {
+    regex: /^(?:Expenses \(\$|ចំណាយ \(\$|支出 \(\$)([0-9,.]+)\)$/,
+    translate: (amount) => language === 'en' ? `Expenses ($${amount})` : language === 'zh-CN' ? `支出 ($${amount})` : `ចំណាយ ($${amount})`
+  },
+  {
+    regex: /^(?:Cancel Order |បោះបង់ការបញ្ជាទិញ |取消订单 )(.+)[?？]$/,
+    translate: (id) => language === 'en' ? `Cancel Order ${id}?` : language === 'zh-CN' ? `取消订单 ${id}？` : `បោះបង់ការបញ្ជាទិញ ${id}?`
+  },
+  {
+    regex: /^(?:Order |ការបញ្ជាទិញ |订单 )(.+?)(?: cancelled| ត្រូវបានបោះបង់| 已取消)$/,
+    translate: (id) => language === 'en' ? `Order ${id} cancelled` : language === 'zh-CN' ? `订单 ${id} 已取消` : `ការបញ្ជាទិញ ${id} ត្រូវបានបោះបង់`
+  },
+  {
+    regex: /^(?:Total \(|សរុប \(|总计 \()(.+)\)$/,
+    translate: (method) => language === 'en' ? `Total (${method})` : language === 'zh-CN' ? `总计 (${method})` : `សរុប (${method})`
+  }
+];
+
 let language = 'km';
 let observer;
 
 function translateText(value) {
   const key = value.trim();
-  const entry = MESSAGES[key] || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[1];
+  if (!key) return value;
+
+  for (const pattern of MESSAGE_PATTERNS) {
+    const match = key.match(pattern.regex);
+    if (match) return pattern.translate(...match.slice(1));
+  }
+
+  const moduleEntry = Object.entries(MODULE_MESSAGES)
+    .find(([source, translations]) => source === key || translations.includes(key));
+  if (moduleEntry) {
+    if (language === 'en') return moduleEntry[0];
+    return language === 'zh-CN' ? moduleEntry[1][1] : moduleEntry[1][0];
+  }
+
+  const entry = MESSAGES[key]
+    || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[1];
   if (!entry) return value;
   if (language === 'en') return entry[0];
   if (language === 'zh-CN') return entry[1];
-  return EN_TO_KM[key] || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[0] || key;
+  return EN_TO_KM[key]
+    || Object.entries(MESSAGES).find(([, translations]) => translations.includes(key))?.[0]
+    || key;
 }
 
 function translateTree(root) {
@@ -168,8 +411,8 @@ function translateTree(root) {
     if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
   });
 
-  root.querySelectorAll('[placeholder], [title], [aria-label]').forEach((element) => {
-    ['placeholder', 'title', 'aria-label'].forEach((attribute) => {
+  root.querySelectorAll('[placeholder], [title], [aria-label], [alt]').forEach((element) => {
+    ['placeholder', 'title', 'aria-label', 'alt'].forEach((attribute) => {
       const value = element.getAttribute(attribute);
       if (value) element.setAttribute(attribute, translateText(value));
     });
