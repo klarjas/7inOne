@@ -23,10 +23,10 @@ export function renderDashboard(container) {
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Today's Revenue</div><div class="kpi-value tabular">$${revenue.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value tabular">${paidSales.length}</div></div>
-        <div class="kpi-card"><div class="kpi-label">FX Transactions</div><div class="kpi-value tabular">${store.state.fxHistory.length}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Low Stock Alerts</div><div class="kpi-value tabular" style="color:var(--color-warning);">${lowStockCount}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Today's Revenue</div><div class="kpi-value tabular">$${escapeHtml(revenue.toFixed(2))}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Orders</div><div class="kpi-value tabular">${escapeHtml(paidSales.length)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">FX Transactions</div><div class="kpi-value tabular">${escapeHtml(store.state.fxHistory.length)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Low Stock Alerts</div><div class="kpi-value tabular" style="color:var(--color-warning);">${escapeHtml(lowStockCount)}</div></div>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
@@ -35,7 +35,7 @@ export function renderDashboard(container) {
           ${store.state.products.slice(0, 4).map(p => `
             <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--color-border);">
               <span>${escapeHtml(p.nameKh)}</span>
-              <strong class="tabular">$${p.price.toFixed(2)}</strong>
+              <strong class="tabular">$${escapeHtml(p.price.toFixed(2))}</strong>
             </div>
           `).join('')}
         </div>
@@ -45,7 +45,7 @@ export function renderDashboard(container) {
           ${store.state.sales.slice(0, 5).map(s => `
             <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--color-border);">
               <div><strong>${escapeHtml(s.id)}</strong> <span style="font-size:12px;color:var(--color-text-muted);">· ${escapeHtml(s.customerName)}</span></div>
-              <strong class="tabular">$${s.total.toFixed(2)}</strong>
+              <strong class="tabular">$${escapeHtml(s.total.toFixed(2))}</strong>
             </div>
           `).join('')}
         </div>
@@ -60,7 +60,7 @@ export function renderCurrencyExchange(container) {
   container.innerHTML = `
     <div class="module-page">
       <div class="page-header">
-        <h1 class="page-title">សេវាប្តូរប្រាក់ (Currency Exchange)</h1>
+        <h1 class="page-title">សេវាប្តូរប្រាក់ (FX)</h1>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-outline" id="btn-edit-rates">Update Rates</button>
           <button class="btn btn-fx" id="btn-new-fx">+ New Exchange</button>
@@ -68,9 +68,9 @@ export function renderCurrencyExchange(container) {
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">USD → KHR (Buy)</div><div class="kpi-value tabular">៛${fxRates.USD_TO_KHR_BUY.toLocaleString()}</div></div>
-        <div class="kpi-card"><div class="kpi-label">KHR → USD (Sell)</div><div class="kpi-value tabular">៛${fxRates.USD_TO_KHR_SELL.toLocaleString()}</div></div>
-        <div class="kpi-card"><div class="kpi-label">THB → KHR (Buy)</div><div class="kpi-value tabular">៛${fxRates.THB_TO_KHR_BUY}</div></div>
+        <div class="kpi-card"><div class="kpi-label">USD → KHR (Buy)</div><div class="kpi-value tabular">៛${escapeHtml(fxRates.USD_TO_KHR_BUY.toLocaleString())}</div></div>
+        <div class="kpi-card"><div class="kpi-label">KHR → USD (Sell)</div><div class="kpi-value tabular">៛${escapeHtml(fxRates.USD_TO_KHR_SELL.toLocaleString())}</div></div>
+        <div class="kpi-card"><div class="kpi-label">THB → KHR (Buy)</div><div class="kpi-value tabular">៛${escapeHtml(fxRates.THB_TO_KHR_BUY)}</div></div>
       </div>
 
       <div class="card table-wrap">
@@ -139,7 +139,7 @@ export function renderSalesHistory(container) {
                 <td>${escapeHtml(s.date)}</td>
                 <td>${escapeHtml(s.customerName)}</td>
                 <td>${escapeHtml(s.paymentMethod)}</td>
-                <td class="tabular"><strong>$${s.total.toFixed(2)}</strong></td>
+                <td class="tabular"><strong>$${escapeHtml(s.total.toFixed(2))}</strong></td>
                 <td><span class="badge ${s.status === 'Paid' ? 'badge-success' : 'badge-danger'}">${escapeHtml(s.status)}</span></td>
                 <td><button class="btn btn-outline btn-sm" data-view-sale="${escapeHtml(s.id)}">Receipt</button></td>
               </tr>
@@ -160,9 +160,9 @@ export function renderSalesHistory(container) {
             <div style="font-size:12px;color:var(--color-text-muted);">${escapeHtml(store.state.settings.address)}</div>
             <div style="font-size:12px;margin-top:4px;">${escapeHtml(s.date)} · ${escapeHtml(s.customerName)}</div>
           </div>
-          ${s.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${escapeHtml(i.name)} × ${i.qty}</span><span class="tabular">$${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
+          ${s.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${escapeHtml(i.name)} × ${escapeHtml(i.qty)}</span><span class="tabular">$${escapeHtml((i.price * i.qty).toFixed(2))}</span></div>`).join('')}
           <div style="border-top:1px dashed var(--color-border-strong);padding-top:10px;display:flex;justify-content:space-between;font-weight:800;">
-            <span>Total (${escapeHtml(s.paymentMethod)})</span><span class="tabular">$${s.total.toFixed(2)}</span>
+            <span>Total (${escapeHtml(s.paymentMethod)})</span><span class="tabular">$${escapeHtml(s.total.toFixed(2))}</span>
           </div>
         `,
         footerHtml: s.status === 'Paid'
@@ -203,8 +203,8 @@ export function renderProducts(container) {
               <tr>
                 <td class="tabular">${escapeHtml(p.sku)}</td>
                 <td><span class="product-table-thumb">${productThumbMarkup(p)}</span><strong>${escapeHtml(p.nameKh)}</strong></td>
-                <td class="tabular">$${p.price.toFixed(2)}</td>
-                <td><span class="badge ${p.stock <= p.minStock ? 'badge-warning' : 'badge-success'}">${p.stock}</span></td>
+                <td class="tabular">$${escapeHtml(p.price.toFixed(2))}</td>
+                <td><span class="badge ${p.stock <= p.minStock ? 'badge-warning' : 'badge-success'}">${escapeHtml(p.stock)}</span></td>
                 <td>
                   <button class="btn btn-outline btn-sm" data-edit-prod="${escapeHtml(p.id)}">Edit</button>
                   <button class="btn btn-ghost-danger btn-sm" data-del-prod="${escapeHtml(p.id)}">Delete</button>
@@ -240,8 +240,8 @@ export function renderProducts(container) {
           </select>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div class="form-group"><label class="form-label">Price ($) *</label><input id="p-price" class="form-input" type="number" step="0.01" value="${prod ? prod.price : 3.50}" /></div>
-          <div class="form-group"><label class="form-label">Stock</label><input id="p-stock" class="form-input" type="number" value="${prod ? prod.stock : 25}" /></div>
+          <div class="form-group"><label class="form-label">Price ($) *</label><input id="p-price" class="form-input" type="number" step="0.01" value="${escapeHtml(prod ? prod.price : 3.50)}" /></div>
+          <div class="form-group"><label class="form-label">Stock</label><input id="p-stock" class="form-input" type="number" value="${escapeHtml(prod ? prod.stock : 25)}" /></div>
         </div>
         <div id="p-err" class="form-error" style="display:none;"></div>
       `,
@@ -420,7 +420,7 @@ export function renderCategories(container) {
             return;
           }
           closeDrawer();
-          showToast(category ? 'Category updated' : 'Category added');
+          showToast(category ? 'ប្រភេទទំនិញបានកែប្រែ' : 'បានបន្ថែមប្រភេទទំនិញ');
         };
       }
     });
@@ -569,7 +569,7 @@ export function renderExpenses(container) {
   const totalExp = store.state.expenses.reduce((s, e) => s + e.amount, 0);
   container.innerHTML = `
     <div class="module-page">
-      <div class="page-header"><h1 class="page-title">Expenses ($${totalExp.toFixed(2)})</h1><button class="btn btn-primary" id="btn-add-exp">+ Add Expense</button></div>
+      <div class="page-header"><h1 class="page-title">Expenses ($${escapeHtml(totalExp.toFixed(2))})</h1><button class="btn btn-primary" id="btn-add-exp">+ Add Expense</button></div>
       <div class="card table-wrap">
         <table class="data-table">
           <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
@@ -613,9 +613,9 @@ export function renderReports(container) {
     <div class="module-page">
       <div class="page-header"><h1 class="page-title">Reports</h1></div>
       <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Gross Sales</div><div class="kpi-value tabular">$${salesTotal.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-value tabular">$${expTotal.toFixed(2)}</div></div>
-        <div class="kpi-card"><div class="kpi-label">Net Profit</div><div class="kpi-value tabular" style="color:var(--color-success);">$${(salesTotal - expTotal).toFixed(2)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Gross Sales</div><div class="kpi-value tabular">$${escapeHtml(salesTotal.toFixed(2))}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Total Expenses</div><div class="kpi-value tabular">$${escapeHtml(expTotal.toFixed(2))}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Net Profit</div><div class="kpi-value tabular" style="color:var(--color-success);">$${escapeHtml((salesTotal - expTotal).toFixed(2))}</div></div>
       </div>
     </div>
   `;
