@@ -162,7 +162,7 @@ export function renderSalesHistory(container) {
           </div>
           ${s.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${escapeHtml(i.name)} × ${i.qty}</span><span class="tabular">$${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
           <div style="border-top:1px dashed var(--color-border-strong);padding-top:10px;display:flex;justify-content:space-between;font-weight:800;">
-            <span>TOTAL (${escapeHtml(s.paymentMethod)})</span><span class="tabular">$${s.total.toFixed(2)}</span>
+            <span>Total (${escapeHtml(s.paymentMethod)})</span><span class="tabular">$${s.total.toFixed(2)}</span>
           </div>
         `,
         footerHtml: s.status === 'Paid'
@@ -443,7 +443,7 @@ export function renderCustomers(container) {
         <table class="data-table">
           <thead><tr><th>Name</th><th>Phone</th><th>Points</th><th>Total Spent</th></tr></thead>
           <tbody>
-            ${store.state.customers.map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${c.phone}</td><td class="tabular">${c.points}</td><td class="tabular">$${c.totalSpent.toFixed(2)}</td></tr>`).join('')}
+            ${store.state.customers.map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${escapeHtml(c.phone)}</td><td class="tabular">${escapeHtml(c.points)}</td><td class="tabular">$${escapeHtml(c.totalSpent.toFixed(2))}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -455,13 +455,19 @@ export function renderCustomers(container) {
       bodyHtml: `
         <div class="form-group"><label class="form-label">Customer Name *</label><input id="cu-name" class="form-input" /></div>
         <div class="form-group"><label class="form-label">Phone</label><input id="cu-phone" class="form-input" /></div>
+        <div id="cu-error" class="form-error" style="display:none;"></div>
       `,
       footerHtml: `<button class="btn btn-outline" id="cu-cancel">Cancel</button><button class="btn btn-primary" id="cu-save">Save</button>`,
       onMount: (body, footer) => {
         footer.querySelector('#cu-cancel').onclick = closeDrawer;
         footer.querySelector('#cu-save').onclick = () => {
           const res = store.saveCustomer({ name: body.querySelector('#cu-name').value.trim(), phone: body.querySelector('#cu-phone').value.trim() });
-          if (res.ok) { closeDrawer(); showToast('Customer saved'); }
+          if (!res.ok) {
+            showFieldError(body, '#cu-error', res.error);
+            return;
+          }
+          closeDrawer();
+          showToast('បានរក្សាទុកអតិថិជន');
         };
       }
     });
@@ -476,7 +482,7 @@ export function renderSuppliers(container) {
         <table class="data-table">
           <thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>Category</th></tr></thead>
           <tbody>
-            ${store.state.suppliers.map(s => `<tr><td><strong>${s.name}</strong></td><td>${s.contact}</td><td>${s.phone}</td><td>${s.category}</td></tr>`).join('')}
+            ${store.state.suppliers.map(s => `<tr><td><strong>${escapeHtml(s.name)}</strong></td><td>${escapeHtml(s.contact)}</td><td>${escapeHtml(s.phone)}</td><td>${escapeHtml(s.category)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -489,13 +495,19 @@ export function renderSuppliers(container) {
         <div class="form-group"><label class="form-label">Supplier Name *</label><input id="su-name" class="form-input" /></div>
         <div class="form-group"><label class="form-label">Contact Person</label><input id="su-contact" class="form-input" /></div>
         <div class="form-group"><label class="form-label">Phone</label><input id="su-phone" class="form-input" /></div>
+        <div id="su-error" class="form-error" style="display:none;"></div>
       `,
       footerHtml: `<button class="btn btn-outline" id="su-cancel">Cancel</button><button class="btn btn-primary" id="su-save">Save</button>`,
       onMount: (body, footer) => {
         footer.querySelector('#su-cancel').onclick = closeDrawer;
         footer.querySelector('#su-save').onclick = () => {
           const res = store.saveSupplier({ name: body.querySelector('#su-name').value.trim(), contact: body.querySelector('#su-contact').value.trim(), phone: body.querySelector('#su-phone').value.trim(), category: 'General' });
-          if (res.ok) { closeDrawer(); showToast('Supplier saved'); }
+          if (!res.ok) {
+            showFieldError(body, '#su-error', res.error);
+            return;
+          }
+          closeDrawer();
+          showToast('បានរក្សាទុកអ្នកផ្គត់ផ្គង់');
         };
       }
     });
@@ -513,7 +525,7 @@ export function renderInventory(container) {
         <table class="data-table">
           <thead><tr><th>Date</th><th>Product</th><th>Type</th><th>Qty</th><th>Warehouse</th></tr></thead>
           <tbody>
-            ${store.state.stockHistory.map(h => `<tr><td>${h.date}</td><td><strong>${h.product}</strong></td><td><span class="badge badge-info">${h.type}</span></td><td class="tabular">${h.qty}</td><td>${h.warehouse}</td></tr>`).join('')}
+            ${store.state.stockHistory.map(h => `<tr><td>${escapeHtml(h.date)}</td><td><strong>${escapeHtml(h.product)}</strong></td><td><span class="badge badge-info">${escapeHtml(h.type)}</span></td><td class="tabular">${escapeHtml(h.qty)}</td><td>${escapeHtml(h.warehouse)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -524,12 +536,13 @@ export function renderInventory(container) {
       title: 'Stock Operation',
       bodyHtml: `
         <div class="form-group"><label class="form-label">Product</label>
-          <select id="st-prod" class="form-select">${store.state.products.map(p => `<option value="${p.id}">${escapeHtml(p.nameKh)} (Cur: ${p.stock})</option>`).join('')}</select>
+          <select id="st-prod" class="form-select">${store.state.products.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nameKh)} (Cur: ${escapeHtml(p.stock)})</option>`).join('')}</select>
         </div>
         <div class="form-group"><label class="form-label">Operation</label>
           <select id="st-type" class="form-select"><option>Stock In</option><option>Stock Out</option><option>Adjustment</option></select>
         </div>
-        <div class="form-group"><label class="form-label">Quantity</label><input id="st-qty" class="form-input" type="number" value="10" /></div>
+        <div class="form-group"><label class="form-label">Quantity</label><input id="st-qty" class="form-input" type="number" min="1" step="1" value="10" /></div>
+        <div id="st-error" class="form-error" style="display:none;"></div>
       `,
       footerHtml: `<button class="btn btn-outline" id="st-cancel">Cancel</button><button class="btn btn-primary" id="st-save">Apply</button>`,
       onMount: (body, footer) => {
@@ -540,7 +553,12 @@ export function renderInventory(container) {
             type: body.querySelector('#st-type').value,
             qty: body.querySelector('#st-qty').value
           });
-          if (res.ok) { closeDrawer(); showToast('Stock updated'); }
+          if (!res.ok) {
+            showFieldError(body, '#st-error', res.error);
+            return;
+          }
+          closeDrawer();
+          showToast('ស្តុកបានកែប្រែ');
         };
       }
     });
@@ -556,7 +574,7 @@ export function renderExpenses(container) {
         <table class="data-table">
           <thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Description</th><th>Amount</th></tr></thead>
           <tbody>
-            ${store.state.expenses.map(e => `<tr><td><strong>${e.id}</strong></td><td>${e.date}</td><td>${e.category}</td><td>${e.title}</td><td class="tabular">$${e.amount.toFixed(2)}</td></tr>`).join('')}
+            ${store.state.expenses.map(e => `<tr><td><strong>${escapeHtml(e.id)}</strong></td><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.category)}</td><td>${escapeHtml(e.title)}</td><td class="tabular">$${escapeHtml(e.amount.toFixed(2))}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -568,14 +586,20 @@ export function renderExpenses(container) {
       bodyHtml: `
         <div class="form-group"><label class="form-label">Description *</label><input id="ex-title" class="form-input" /></div>
         <div class="form-group"><label class="form-label">Category</label><select id="ex-cat" class="form-select"><option>Ingredients</option><option>Utilities</option><option>Packaging</option><option>Rent</option></select></div>
-        <div class="form-group"><label class="form-label">Amount ($) *</label><input id="ex-amt" class="form-input" type="number" step="0.01" /></div>
+        <div class="form-group"><label class="form-label">Amount ($) *</label><input id="ex-amt" class="form-input" type="number" min="0.01" step="0.01" /></div>
+        <div id="ex-error" class="form-error" style="display:none;"></div>
       `,
       footerHtml: `<button class="btn btn-outline" id="ex-cancel">Cancel</button><button class="btn btn-primary" id="ex-save">Save</button>`,
       onMount: (body, footer) => {
         footer.querySelector('#ex-cancel').onclick = closeDrawer;
         footer.querySelector('#ex-save').onclick = () => {
           const res = store.addExpense({ title: body.querySelector('#ex-title').value.trim(), category: body.querySelector('#ex-cat').value, amount: parseFloat(body.querySelector('#ex-amt').value) });
-          if (res.ok) { closeDrawer(); showToast('Expense recorded'); }
+          if (!res.ok) {
+            showFieldError(body, '#ex-error', res.error);
+            return;
+          }
+          closeDrawer();
+          showToast('បានកត់ត្រាចំណាយ');
         };
       }
     });
