@@ -1,6 +1,13 @@
 import { store } from '../store.js';
 import { openDrawer, closeDrawer, openConfirmModal, showToast } from './Drawer.js';
 import { openFxExchangeDrawer } from './PosTerminal.js';
+import {
+  getShopLogoKey,
+  getCategoryImageKey,
+  loadDemoMediaUrl,
+  saveDemoMedia,
+  deleteDemoMedia
+} from '../demo-media.js';
 
 export function renderDashboard(container) {
   const paidSales = store.state.sales.filter(s => s.status === 'Paid');
@@ -494,29 +501,184 @@ export function renderReports(container) {
   `;
 }
 
+function escapeSettingsHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function showDemoMediaError(error) {
+  const reason = error instanceof Error ? error.message : '';
+  const messages = {
+    'demo-media-type': 'សូមប្រើរូប JPG, PNG ឬ WEBP · Choose JPG, PNG or WEBP · 请使用 JPG、PNG 或 WEBP 图片',
+    'demo-media-size': 'រូបភាពមួយមិនត្រូវលើស 8MB · Maximum 8MB per image · 单张图片最大 8MB',
+    'demo-media-limit': 'រូបភាព Demo សរុបមិនលើស 10 រូប និង 20MB · Demo limit: 10 images / 20MB · 演示图片最多 10 张、共 20MB',
+    'demo-media-unavailable': 'មិនអាចបើកកន្លែងរក្សាទុករូបភាពបានទេ · Browser image storage is unavailable · 浏览器图片存储不可用'
+  };
+  showToast(messages[reason] || 'មិនអាចរក្សាទុករូបភាពបានទេ · Could not save image · 无法保存图片');
+}
+
+function applyDemoHeaderLogo(url) {
+  const image = document.getElementById('header-logo-image');
+  const fallback = document.getElementById('header-logo-fallback');
+  if (!image) return;
+  if (url) {
+    image.src = url;
+    image.hidden = false;
+    if (fallback) fallback.hidden = true;
+  } else {
+    image.src = '/api/site/logo?v=' + Date.now();
+    image.hidden = false;
+    if (fallback) fallback.hidden = true;
+    image.onerror = () => {
+      image.hidden = true;
+      if (fallback) fallback.hidden = false;
+    };
+  }
+}
+
 export function renderSettings(container) {
   const s = store.state.settings;
+  const editableCategories = store.state.categories.filter(category => category.id !== 'cat-all');
   container.innerHTML = `
     <div class="module-page">
       <div class="page-header"><h1 class="page-title">Settings</h1></div>
       <div class="card" style="max-width:600px;display:flex;flex-direction:column;gap:14px;">
-        <div class="form-group"><label class="form-label">Store Name</label><input id="set-name" class="form-input" value="${s.storeName}" /></div>
-        <div class="form-group"><label class="form-label">Address</label><input id="set-addr" class="form-input" value="${s.address}" /></div>
+        <div class="form-group">
+          <label class="form-label">Store Logo · រូប Logo ហាង · 店铺标志</label>
+          <div class="demo-settings-logo-row">
+            <div class="demo-settings-logo-preview"><img id="set-logo-preview" src="/api/site/logo?v=initial" alt="Store logo"></div>
+            <div class="demo-settings-logo-actions">
+              <label class="btn btn-outline btn-sm" for="set-logo-file">Change Image · ប្តូររូប · 更换图片</label>
+              <input id="set-logo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <button class="btn btn-ghost-danger btn-sm" id="set-logo-remove" type="button">Remove · លុប · 移除</button>
+              <small>JPG, PNG, WEBP · Max 8MB per image · Demo only</small>
+            </div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Store Name</label><input id="set-name" class="form-input" value="${escapeSettingsHtml(s.storeName)}" /></div>
+        <div class="form-group"><label class="form-label">Address</label><input id="set-addr" class="form-input" value="${escapeSettingsHtml(s.address)}" /></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div class="form-group"><label class="form-label">VAT Tax Rate (%)</label><input id="set-tax" class="form-input" type="number" value="${s.taxRate}" /></div>
-          <div class="form-group"><label class="form-label">POS KHR Rate ($1 = ៛)</label><input id="set-khr" class="form-input" type="number" value="${s.khrRate}" /></div>
+          <div class="form-group"><label class="form-label">VAT Tax Rate (%)</label><input id="set-tax" class="form-input" type="number" min="0" max="30" step="0.01" value="${Number(s.taxRate) || 0}" /></div>
+          <div class="form-group"><label class="form-label">POS KHR Rate ($1 = ៛)</label><input id="set-khr" class="form-input" type="number" min="1" value="${Number(s.khrRate) || 4100}" /></div>
         </div>
         <button class="btn btn-primary" id="btn-save-settings" style="align-self:flex-start;">Save Settings</button>
       </div>
+
+      <div class="card demo-category-image-settings" style="max-width:600px;margin-top:16px;">
+        <div class="page-header"><h3 class="page-title" style="font-size:16px;">Category Images · រូប Category · 分类图片</h3></div>
+        <p class="demo-settings-hint">ប្តូររូបភាព Category ដែលបង្ហាញនៅលើផ្ទាំង POS · Change the category images shown on the POS · 更换 POS 分类图片。</p>
+        <div class="demo-category-image-list">
+          ${editableCategories.map(category => `
+            <div class="demo-category-image-row" data-category-row="${escapeSettingsHtml(category.id)}">
+              <div class="demo-category-image-preview">
+                <img data-category-preview="${escapeSettingsHtml(category.id)}" alt="" hidden>
+                <span data-category-placeholder="${escapeSettingsHtml(category.id)}">IMG</span>
+              </div>
+              <div class="demo-category-image-name"><strong>${escapeSettingsHtml(category.name)}</strong><small>${escapeSettingsHtml(category.subcategories.join(', ') || 'General')}</small></div>
+              <label class="btn btn-outline btn-sm">Change · ប្តូរ · 更换
+                <input type="file" accept="image/jpeg,image/png,image/webp" data-category-upload="${escapeSettingsHtml(category.id)}" hidden>
+              </label>
+              <button class="btn btn-ghost-danger btn-sm" type="button" data-category-remove="${escapeSettingsHtml(category.id)}" ${category.imageKey ? '' : 'disabled'}>Remove</button>
+            </div>
+          `).join('')}
+        </div>
+        <small class="demo-settings-hint">JPG, PNG, WEBP · Max 8MB per image · Up to 10 images / 20MB total. Images stay in this browser's demo.</small>
+      </div>
     </div>
   `;
+
+  const logoPreview = container.querySelector('#set-logo-preview');
+  const logoKey = s.logoKey || '';
+  if (logoKey) {
+    loadDemoMediaUrl(logoKey).then((url) => {
+      if (logoPreview && url) logoPreview.src = url;
+    }).catch(() => {});
+  }
+  logoPreview.onerror = () => { logoPreview.hidden = true; };
+  logoPreview.onload = () => { logoPreview.hidden = false; };
+
+  editableCategories.forEach((category) => {
+    if (!category.imageKey) return;
+    loadDemoMediaUrl(category.imageKey).then((url) => {
+      const preview = container.querySelector('[data-category-preview="' + category.id + '"]');
+      const placeholder = container.querySelector('[data-category-placeholder="' + category.id + '"]');
+      if (preview && url) {
+        preview.src = url;
+        preview.hidden = false;
+        if (placeholder) placeholder.hidden = true;
+      }
+    }).catch(() => {});
+  });
+
+  container.querySelector('#set-logo-file').onchange = async (event) => {
+    const input = event.currentTarget;
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    try {
+      const key = getShopLogoKey();
+      const url = await saveDemoMedia(key, file);
+      store.updateSettings({ logoKey: key });
+      applyDemoHeaderLogo(url);
+      showToast('Shop logo saved · បានរក្សាទុក Logo · 店铺标志已保存');
+    } catch (error) {
+      showDemoMediaError(error);
+    }
+  };
+
+  container.querySelector('#set-logo-remove').onclick = async () => {
+    const key = store.state.settings.logoKey || getShopLogoKey();
+    try { await deleteDemoMedia(key); } catch {}
+    store.updateSettings({ logoKey: '' });
+    applyDemoHeaderLogo('');
+    showToast('Shop logo removed · បានដក Logo · 店铺标志已移除');
+  };
+
+  container.querySelectorAll('[data-category-upload]').forEach((input) => {
+    input.onchange = async (event) => {
+      const field = event.currentTarget;
+      const file = field.files && field.files[0];
+      const categoryId = field.dataset.categoryUpload;
+      field.value = '';
+      if (!file || !categoryId) return;
+      try {
+        const key = getCategoryImageKey(categoryId);
+        await saveDemoMedia(key, file);
+        store.updateCategoryImage(categoryId, key);
+        showToast('Category image saved · បានរក្សាទុករូប Category · 分类图片已保存');
+      } catch (error) {
+        showDemoMediaError(error);
+      }
+    };
+  });
+
+  container.querySelectorAll('[data-category-remove]').forEach((button) => {
+    button.onclick = async () => {
+      const categoryId = button.dataset.categoryRemove;
+      const category = store.state.categories.find(item => item.id === categoryId);
+      if (!category) return;
+      try {
+        if (category.imageKey) await deleteDemoMedia(category.imageKey);
+      } catch {}
+      store.updateCategoryImage(categoryId, '');
+      showToast('Category image removed · បានដករូប Category · 分类图片已移除');
+    };
+  });
+
   container.querySelector('#btn-save-settings').onclick = () => {
+    const taxRate = Number(container.querySelector('#set-tax').value);
+    const khrRate = Number(container.querySelector('#set-khr').value);
+    if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 30 || !Number.isFinite(khrRate) || khrRate <= 0) {
+      showToast('សូមពិនិត្យ VAT និងអត្រា KHR · Check the VAT and KHR rate · 请检查 VAT 和 KHR 汇率');
+      return;
+    }
     store.updateSettings({
-      storeName: container.querySelector('#set-name').value.trim(),
+      storeName: container.querySelector('#set-name').value.trim() || 'POS Demo',
       address: container.querySelector('#set-addr').value.trim(),
-      taxRate: Number(container.querySelector('#set-tax').value),
-      khrRate: Number(container.querySelector('#set-khr').value)
+      taxRate,
+      khrRate
     });
-    showToast('Settings saved');
+    showToast('Settings saved · បានរក្សាទុកការកំណត់ · 设置已保存');
   };
 }
