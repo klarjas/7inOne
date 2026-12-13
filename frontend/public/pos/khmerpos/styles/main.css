@@ -1149,6 +1149,9 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
 
 /* Mobile POS reference layout: swipeable categories and compact app navigation. */
 @media (max-width: 767px) {
+  .btn-buy-now, #btn-theme-toggle { display: none; }
+  .header-fx-box { gap: 4px; padding: 3px 5px; font-size: 10px; }
+  .header-fx-input { width: 46px; padding: 2px 3px; }
   .category-pills {
     flex-wrap: nowrap;
     overflow-x: auto;
