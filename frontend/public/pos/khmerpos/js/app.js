@@ -59,8 +59,8 @@ async function loadDemoCardBranding() {
   const favicon = document.querySelector('link[rel~="icon"]');
 
   if (favicon) {
-    favicon.href = '/api/site/favicon?v=' + Date.now();
-    favicon.onerror = () => { favicon.href = '/marketplace/icons/phsar-512.svg'; };
+    favicon.href = '/marketplace/icons/phsar-192.svg?v=2';
+    favicon.type = 'image/svg+xml';
   }
 
   if (logoImage) {
