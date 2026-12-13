@@ -28,6 +28,7 @@ export function openDrawer({ title, bodyHtml, footerHtml = '', wide = false, var
 export function closeDrawer() {
   document.getElementById('drawer-backdrop').classList.remove('open');
   document.getElementById('app-drawer').classList.remove('open', 'drawer-checkout', 'wide');
+  document.getElementById('mobile-nav-more')?.classList.remove('active');
 }
 
 export function openConfirmModal({ title, message, confirmLabel = 'Confirm', onConfirm }) {
