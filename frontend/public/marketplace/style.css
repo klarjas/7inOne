@@ -9603,11 +9603,9 @@ html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item small{co
 html body #sellerChatModal .seller-chat-header-icon,
 html body #sellerChatModal .seller-chat-header-actions .seller-chat-header-icon,
 html body #sellerChatModal #sellerChatBack,
-html body #sellerChatModal #sellerChatInboxRefresh,
 html body #sellerChatModal .seller-chat-attach{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--theme-muted,#64748b)!important}
 html body #sellerChatModal .seller-chat-header-icon:hover,
 html body #sellerChatModal #sellerChatBack:hover,
-html body #sellerChatModal #sellerChatInboxRefresh:hover,
 html body #sellerChatModal .seller-chat-attach:hover{color:var(--theme-heading)!important}
 /* send: one icon, light tint */
 html body #sellerChatForm button[type=submit]::after,
@@ -15784,9 +15782,9 @@ html body #view-product .detail-map-frame > iframe[data-detail-map] {
 }
 
 /* ==========================================================================
-   Buyer / seller chat — Telegram-style layout (chat list + ☰ drawer + conversation)
-   Phone: Telegram Android (full screen, list → conversation slides in).
-   PC: Telegram Desktop (two columns in one window).
+   Buyer / seller chat — Telegram style in a side drawer (not a centred popup)
+   PC: drawer slides in from the right, full height, chat list + conversation side by side.
+   Phone: full-screen drawer, list → conversation slides in (Telegram Android).
    All rules are scoped to #sellerChatModal.tg-chat; colours come from --tg-* tokens below.
    ========================================================================== */
 html body #sellerChatModal.tg-chat{
@@ -15796,7 +15794,7 @@ html body #sellerChatModal.tg-chat{
   --tg-shadow:0 1px 2px rgba(16,35,47,.15);--tg-pat:.14;
   --tg-wall:radial-gradient(circle at 15% 20%,#d5d88d,transparent 45%),radial-gradient(circle at 85% 30%,#6ba587,transparent 50%),radial-gradient(circle at 25% 85%,#88b884,transparent 50%),#dbddbb;
   --tg-ease:cubic-bezier(.2,.8,.2,1);
-  align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4);pointer-events:none;
+  align-items:stretch;justify-content:flex-end;padding:0;background:rgba(0,0,0,.35);pointer-events:none;
   font-family:Roboto,"Kantumruy Pro","Noto Sans Khmer",system-ui,sans-serif;
 }
 html[data-theme="dark"] body #sellerChatModal.tg-chat{
@@ -15808,10 +15806,12 @@ html[data-theme="dark"] body #sellerChatModal.tg-chat{
 html body #sellerChatModal.tg-chat.open{pointer-events:auto}
 html body #sellerChatModal.tg-chat .tg-shell{
   position:relative;display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
-  width:min(1120px,100%);height:min(820px,100%);max-width:none;max-height:none;margin:0;padding:0;
-  overflow:hidden;border:0;border-radius:12px;background:var(--tg-panel);color:var(--tg-ink);
-  box-shadow:0 18px 60px rgba(0,0,0,.3);pointer-events:auto;
+  width:min(920px,100vw);height:100dvh;max-width:none;max-height:none;margin:0;padding:0;
+  overflow:hidden;border:0;border-radius:0;background:var(--tg-panel);color:var(--tg-ink);
+  box-shadow:-8px 0 40px rgba(0,0,0,.25);pointer-events:auto;opacity:1;
+  transform:translateX(100%);transition:transform .3s var(--tg-ease);
 }
+html body #sellerChatModal.tg-chat.open .tg-shell{transform:none}
 html body #sellerChatModal.tg-chat :where(.tg-shell *){box-sizing:border-box;min-width:0}
 html body #sellerChatModal.tg-chat :where(.tg-shell button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;box-shadow:none}
 html body #sellerChatModal.tg-chat :where(.tg-shell svg){display:block}
@@ -15821,7 +15821,6 @@ html body #sellerChatModal.tg-chat .tg-ico[hidden]{display:none}
 html body #sellerChatModal.tg-chat .tg-ico:active{background:rgba(127,127,127,.18)}
 html body #sellerChatModal.tg-chat .tg-ico:focus-visible,
 html body #sellerChatModal.tg-chat .tg-row:focus-visible,
-html body #sellerChatModal.tg-chat .tg-drawer-list button:focus-visible{outline:2px solid var(--tg-accent);outline-offset:-2px}
 
 /* Avatars: photo, or Telegram's coloured circle with initials */
 html body #sellerChatModal.tg-chat .tg-av{position:relative;display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:50%;color:#fff;font-size:19px;font-weight:500;line-height:1;background:#a5adb5}
@@ -15834,20 +15833,10 @@ html body #sellerChatModal.tg-chat .tg-dot{position:absolute;right:1px;bottom:1p
 /* ---------- Chat list ---------- */
 html body #sellerChatModal.tg-chat .tg-list{position:relative;display:flex;flex-direction:column;width:auto;padding:0;overflow:hidden;background:var(--tg-panel);color:var(--tg-ink);border-right:1px solid var(--tg-div)}
 html body #sellerChatModal.tg-chat .tg-list-head{display:flex;align-items:center;gap:4px;height:56px;flex:none;padding:0 6px;color:var(--tg-muted)}
-html body #sellerChatModal.tg-chat .tg-list-title{display:none;flex:1;padding-left:10px;font-size:19px;font-weight:500}
 html body #sellerChatModal.tg-chat .tg-search{display:flex;flex:1;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:20px;background:var(--tg-hover);color:var(--tg-muted);cursor:text}
 html body #sellerChatModal.tg-chat .tg-search svg{width:20px;height:20px;flex:none}
 html body #sellerChatModal.tg-chat .tg-search input{flex:1;width:100%;height:100%;padding:0;border:0;outline:0;background:none;color:var(--tg-ink);font:inherit;font-size:16px;box-shadow:none}
 html body #sellerChatModal.tg-chat .tg-search input::-webkit-search-cancel-button{display:none}
-html body #sellerChatModal.tg-chat .tg-search-btn{display:none}
-html body #sellerChatModal.tg-chat .tg-tabs{display:flex;gap:2px;flex:none;overflow-x:auto;padding:0 8px;scrollbar-width:none;border-bottom:1px solid var(--tg-div);color:var(--tg-muted)}
-html body #sellerChatModal.tg-chat .tg-tabs[hidden]{display:none}
-html body #sellerChatModal.tg-chat .tg-tabs::-webkit-scrollbar{display:none}
-html body #sellerChatModal.tg-chat .tg-tabs button{position:relative;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;white-space:nowrap;font-size:14px;font-weight:500}
-html body #sellerChatModal.tg-chat .tg-tabs button[aria-selected="true"]{color:var(--tg-accent)}
-html body #sellerChatModal.tg-chat .tg-tabs button[aria-selected="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:currentColor}
-html body #sellerChatModal.tg-chat .tg-tabs i{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--tg-badge);color:#fff;font-size:12px;font-style:normal}
-html body #sellerChatModal.tg-chat .tg-tabs button[aria-selected="false"] i{background:var(--tg-muted)}
 html body #sellerChatModal.tg-chat .tg-rows{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px 16px}
 html body #sellerChatModal.tg-chat .tg-empty{padding:40px 16px;text-align:center;color:var(--tg-muted);font-size:14px}
 
@@ -15963,35 +15952,11 @@ html body #sellerChatModal.tg-chat #sellerChatProductBanner{position:relative;z-
 html body #sellerChatModal.tg-chat.is-empty .tg-thread-head,
 html body #sellerChatModal.tg-chat.is-empty .tg-compose{visibility:hidden}
 
-/* ---------- Drawer (☰) ---------- */
-html body #sellerChatModal.tg-chat .tg-scrim{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.45);opacity:0;transition:opacity .25s}
-html body #sellerChatModal.tg-chat .tg-scrim[hidden]{display:none}
-html body #sellerChatModal.tg-chat .tg-scrim.open{opacity:1}
-html body #sellerChatModal.tg-chat .tg-drawer{position:absolute;top:0;bottom:0;left:0;z-index:21;display:flex;flex-direction:column;width:min(300px,82%);background:var(--tg-panel);color:var(--tg-ink);box-shadow:2px 0 18px rgba(0,0,0,.2);transform:translateX(-104%);transition:transform .28s var(--tg-ease);visibility:hidden}
-html body #sellerChatModal.tg-chat .tg-drawer.open{transform:none;visibility:visible}
-html body #sellerChatModal.tg-chat .tg-drawer-head{position:relative;padding:20px 16px 14px;border-bottom:1px solid var(--tg-div)}
-html body #sellerChatModal.tg-chat .tg-drawer-av{margin-bottom:14px}
-html body #sellerChatModal.tg-chat .tg-drawer-head b{display:block;font-size:16px;font-weight:500}
-html body #sellerChatModal.tg-chat .tg-drawer-head small{display:block;margin-top:2px;font-size:14px;opacity:.75}
-html body #sellerChatModal.tg-chat .tg-drawer-theme{position:absolute;top:12px;right:8px}
-html body #sellerChatModal.tg-chat .tg-drawer-list{flex:1;overflow-y:auto;padding:6px 0}
-html body #sellerChatModal.tg-chat .tg-drawer-list button{display:flex;align-items:center;gap:24px;width:100%;height:48px;padding:0 20px;font-size:15px;font-weight:500;text-align:left}
-html body #sellerChatModal.tg-chat .tg-drawer-list button[hidden]{display:none}
-html body #sellerChatModal.tg-chat .tg-drawer-list button:active{background:var(--tg-hover)}
-html body #sellerChatModal.tg-chat .tg-drawer-list button svg{width:24px;height:24px;flex:none;color:var(--tg-muted)}
-html body #sellerChatModal.tg-chat .tg-drawer-list button span{flex:1}
-html body #sellerChatModal.tg-chat .tg-drawer-list i{display:grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--tg-muted);color:#fff;font-size:12px;font-style:normal}
-html body #sellerChatModal.tg-chat .tg-drawer-list i[hidden]{display:none}
-html body #sellerChatModal.tg-chat .tg-drawer-list hr{margin:6px 0;border:0;border-top:1px solid var(--tg-div)}
-@media (hover:hover){
-  html body #sellerChatModal.tg-chat .tg-drawer-list button:hover{color:var(--tg-accent)}
-  html body #sellerChatModal.tg-chat .tg-drawer-list button:hover svg{color:var(--tg-accent)}
-}
 
 /* ---------- Phone: Telegram Android ---------- */
 @media (max-width:767px){
   html body #sellerChatModal.tg-chat{padding:0;background:none}
-  html body #sellerChatModal.tg-chat .tg-shell{display:block;width:100vw;height:100dvh;border-radius:0;box-shadow:none}
+  html body #sellerChatModal.tg-chat .tg-shell{display:block;width:100vw;box-shadow:none}
   html body #sellerChatModal.tg-chat .tg-list,
   html body #sellerChatModal.tg-chat .tg-thread{position:absolute;inset:0;border:0}
   html body #sellerChatModal.tg-chat .tg-list{transition:transform .28s var(--tg-ease)}
@@ -15999,19 +15964,9 @@ html body #sellerChatModal.tg-chat .tg-drawer-list hr{margin:6px 0;border:0;bord
   html body #sellerChatModal.tg-chat.is-thread .tg-thread{transform:none;visibility:visible;transition:transform .28s var(--tg-ease),visibility 0s;box-shadow:-6px 0 20px rgba(0,0,0,.15)}
   html body #sellerChatModal.tg-chat.is-thread .tg-list{transform:translateX(-22%)}
   html body #sellerChatModal.tg-chat .tg-list-head{padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top));background:var(--tg-bar);color:var(--tg-bar-ink)}
-  html body #sellerChatModal.tg-chat .tg-list-title{display:block}
-  html body #sellerChatModal.tg-chat .tg-search{display:none}
-  html body #sellerChatModal.tg-chat .tg-search-btn{display:grid}
-  html body #sellerChatModal.tg-chat .tg-list.is-searching .tg-search{display:flex;background:rgba(255,255,255,.16);color:inherit}
-  html body #sellerChatModal.tg-chat .tg-list.is-searching .tg-search input{color:inherit}
-  html body #sellerChatModal.tg-chat .tg-list.is-searching .tg-list-title,
-  html body #sellerChatModal.tg-chat .tg-list.is-searching .tg-search-btn{display:none}
-  html body #sellerChatModal.tg-chat .tg-tabs{background:var(--tg-bar);color:rgba(255,255,255,.7);border:0}
-  html body #sellerChatModal.tg-chat .tg-tabs button[aria-selected="true"]{color:#fff}
-  html body #sellerChatModal.tg-chat .tg-tabs i,
-  html body #sellerChatModal.tg-chat .tg-tabs button[aria-selected="false"] i{background:rgba(255,255,255,.25)}
-  html[data-theme="dark"] body #sellerChatModal.tg-chat .tg-tabs{color:var(--tg-muted);border-bottom:1px solid var(--tg-div)}
-  html[data-theme="dark"] body #sellerChatModal.tg-chat .tg-tabs button[aria-selected="true"]{color:var(--tg-link)}
+  html body #sellerChatModal.tg-chat .tg-search{background:rgba(255,255,255,.16);color:inherit}
+  html body #sellerChatModal.tg-chat .tg-search input{color:inherit}
+  html body #sellerChatModal.tg-chat .tg-search input::placeholder{color:inherit;opacity:.75}
   html body #sellerChatModal.tg-chat .tg-rows{padding:2px 0 calc(16px + env(safe-area-inset-bottom))}
   html body #sellerChatModal.tg-chat .tg-row-wrap{border-radius:0}
   html body #sellerChatModal.tg-chat .tg-row{gap:12px;padding:7px 12px;border-radius:0}
@@ -16027,11 +15982,9 @@ html body #sellerChatModal.tg-chat .tg-drawer-list hr{margin:6px 0;border:0;bord
   html body #sellerChatModal.tg-chat .tg-msg>.tg-av{display:none}
   html body #sellerChatModal.tg-chat .tg-compose{padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
   html body #sellerChatModal.tg-chat #sellerChatProductBanner{margin:0 8px 4px}
-  html body #sellerChatModal.tg-chat .tg-drawer-head{background:var(--tg-bar);color:var(--tg-bar-ink);border:0;padding-top:calc(20px + env(safe-area-inset-top))}
 }
 @media (prefers-reduced-motion:reduce){
-  html body #sellerChatModal.tg-chat .tg-drawer,
-  html body #sellerChatModal.tg-chat .tg-scrim,
+  html body #sellerChatModal.tg-chat .tg-shell,
   html body #sellerChatModal.tg-chat .tg-list,
   html body #sellerChatModal.tg-chat .tg-thread{transition:none}
 }

@@ -1804,23 +1804,16 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "រក្សាទុក": { 'zh-CN': "保存", en: "Save" },
   "បោះបង់": { 'zh-CN': "取消", en: "Cancel" },
   "កំពុងបង្ហោះរូបភាព...": { 'zh-CN': "正在上传图片…", en: "Uploading image…" },
-  // Telegram-style chat (list, drawer, conversation)
-  "ម៉ឺនុយ": { 'zh-CN': "菜单", en: "Menu" },
+  // Telegram-style chat (list + conversation)
   "ស្វែងរកសន្ទនា": { 'zh-CN': "搜索对话", en: "Search chats" },
-  "ប្រភេទឆាត": { 'zh-CN': "聊天类别", en: "Chat folders" },
   "បើកសំឡេង": { 'zh-CN': "开启声音", en: "Unmute" },
   "សរសេរសារទៅអ្នកលក់": { 'zh-CN': "给卖家写消息", en: "Write a message to the seller" },
   "ជ្រើសរើសរូបភាពសម្រាប់ផ្ញើក្នុងសារ": { 'zh-CN': "选择要发送的图片", en: "Choose an image to send" },
-  "ប្ដូររូបរាង": { 'zh-CN': "切换外观", en: "Switch appearance" },
-  "ប្រវត្តិរូប": { 'zh-CN': "个人资料", en: "Profile" },
-  "ផលិតផលបានរក្សាទុក": { 'zh-CN': "已收藏商品", en: "Saved products" },
   "ឆាតបណ្ណសារ": { 'zh-CN': "已归档聊天", en: "Archived chats" },
-  "មិនទាន់អាន": { 'zh-CN': "未读", en: "Unread" },
   "ដកចេញ": { 'zh-CN': "取消归档", en: "Unarchive" },
   "រកមិនឃើញសន្ទនា។": { 'zh-CN': "未找到对话。", en: "No chats found." },
   "មិនទាន់មានសន្ទនាទេ។": { 'zh-CN': "还没有对话。", en: "No conversations yet." },
   "ផលិតផលកំពុងសួរ": { 'zh-CN': "正在咨询的商品", en: "Product in question" },
-  "គណនីរបស់ខ្ញុំ": { 'zh-CN': "我的账户", en: "My account" },
   "មិនទាន់មានសារទេ។ សូមចាប់ផ្ដើមសន្ទនា។": { 'zh-CN': "还没有消息。开始对话吧。", en: "No messages yet. Start the conversation." },
   "ផលិតផលដែលបានសួរ": { 'zh-CN': "咨询的商品", en: "Product asked about" },
   "អ្នកប្រើប្រាស់": { 'zh-CN': "用户", en: "User" },
@@ -2581,7 +2574,6 @@ const state = {
   chatInboxUserId: null,
   chatLoadedMessages: [],
   chatPendingMedia: [],
-  chatTab: 'all',
   chatSearch: '',
   chatDraftProduct: null,
   chatConversation: null
@@ -12558,26 +12550,8 @@ function renderSellerChatInbox() {
   if (!archivedCount) state.chatShowArchived = false;
   const activeKey = state.chatConversationId ? chatOtherUserKey(state.chatInbox.find(row => String(row.id) === String(state.chatConversationId))) : '';
   const rows = people.filter(person => person.archived === showArchived).map(person => ({ ...person.lead, unread_count: person.unread, other_online: person.online, archived: person.archived, _key: person.key, _ids: person.chats.map(chat => chat.id).join(',') }));
-  const head = $('sellerChatInboxTitle');
-  if (head) head.textContent = showArchived ? 'ឆាតបណ្ណសារ' : 'ឆាត';
-  $('sellerChatMenuBtn').hidden = showArchived;
   $('sellerChatArchiveBack').hidden = !showArchived;
-  const drawerCount = $('sellerChatDrawerArchiveCount');
-  if (drawerCount) { drawerCount.hidden = !archivedCount; drawerCount.textContent = String(archivedCount); }
-
-  // Folder tabs (like Telegram folders): who the other person is, or unread only.
-  const tab = state.chatTab || 'all';
   const otherIsShopOf = chat => String(chat.other_role || '').toLowerCase() === 'seller';
-  const inTab = (chat, key) => key === 'all' || (key === 'unread' ? Number(chat.unread_count) > 0 : key === 'seller' ? otherIsShopOf(chat) : !otherIsShopOf(chat));
-  const tabs = $('sellerChatTabs');
-  if (tabs) {
-    tabs.hidden = showArchived;
-    const active = rows.filter(chat => Number(chat.unread_count) > 0);
-    tabs.innerHTML = [['all', 'ទាំងអស់'], ['seller', 'ហាង'], ['buyer', 'អ្នកទិញ'], ['unread', 'មិនទាន់អាន']].map(([key, label]) => {
-      const count = active.filter(chat => inTab(chat, key)).length;
-      return `<button type="button" role="tab" data-chat-tab="${key}" aria-selected="${tab === key}"><span>${label}</span>${count ? `<i>${count}</i>` : ''}</button>`;
-    }).join('');
-  }
   const query = String(state.chatSearch || '').trim().toLowerCase();
   const nameOf = chat => otherIsShopOf(chat)
     ? (chat.vendor?.store_name || 'ហាងអ្នកលក់')
@@ -12586,10 +12560,10 @@ function renderSellerChatInbox() {
   const source = query
     ? people.map(person => ({ ...person.lead, unread_count: person.unread, other_online: person.online, archived: person.archived, _key: person.key, _ids: person.chats.map(chat => chat.id).join(',') }))
         .filter(chat => nameOf(chat).toLowerCase().includes(query) || String(chat.last_message_preview || '').toLowerCase().includes(query))
-    : rows.filter(chat => showArchived || inTab(chat, tab));
+    : rows;
   // Telegram-style «Archived chats» row at the top of the main list.
   const archivedPeople = people.filter(person => person.archived);
-  const archiveRow = !showArchived && !query && tab === 'all' && archivedCount
+  const archiveRow = !showArchived && !query && archivedCount
     ? `<div class="tg-row-wrap"><button type="button" class="tg-row tg-row-archive" data-chat-open-archive><span class="tg-av" aria-hidden="true">${ic('archive', 24)}</span><span class="tg-row-body"><span class="tg-l1"><b>ឆាតបណ្ណសារ</b></span><span class="tg-l2"><span>${esc(archivedPeople.map(person => nameOf(person.lead)).join(', '))}</span></span></span></button></div>`
     : '';
   target.innerHTML = archiveRow + source.map((chat) => {
@@ -12706,7 +12680,6 @@ async function openSellerChat(conversationId, mode, draftProduct = null) {
   openModal('sellerChatModal');
   $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton();
   // Show the conversation pane right away (with its skeleton) instead of the inbox while it loads.
-  closeSellerChatDrawer();
   $('sellerChatModal').classList.add('is-thread');
   $('sellerChatModal').classList.remove('is-empty');
   try { await loadSellerChatConversation(true); }
@@ -12723,7 +12696,6 @@ async function openSellerChatInbox() {
   renderSellerChatDraftProduct();
   resetSellerChatThread();
   renderSellerChatInbox();
-  syncSellerChatDrawerProfile();
   openModal('sellerChatModal');
   await loadUnifiedSellerChatInbox();
 }
@@ -12737,55 +12709,6 @@ function resetSellerChatThread() {
   const pinned = $('sellerChatPinned');
   if (pinned) { pinned.hidden = true; pinned.innerHTML = ''; }
   $('sellerChatMessages').innerHTML = '<p class="tg-hello">ជ្រើសរើសសន្ទនាមួយ ដើម្បីចាប់ផ្ដើម។</p>';
-}
-
-function syncSellerChatDrawerProfile() {
-  const profile = state.me?.profile || {};
-  const name = profile.display_name || state.session?.user?.email || 'គណនីរបស់ខ្ញុំ';
-  const avatar = $('sellerChatDrawerAvatar');
-  if (avatar) avatar.innerHTML = chatAvatarHtml(name, profile.avatar_url, state.session?.user?.id || name, 'tg-av-l');
-  $('sellerChatDrawerName').textContent = name;
-  const email = state.session?.user?.email || '';
-  $('sellerChatDrawerSub').textContent = profile.phone || (email !== name ? email : '');
-  const shop = document.querySelector('[data-chat-drawer="shop"]');
-  if (shop) shop.hidden = !state.me?.vendor?.id;
-}
-
-function openSellerChatDrawer() {
-  syncSellerChatDrawerProfile();
-  const drawer = $('sellerChatDrawer');
-  drawer.classList.add('open');
-  drawer.removeAttribute('inert');
-  drawer.setAttribute('aria-hidden', 'false');
-  $('sellerChatDrawerScrim').hidden = false;
-  $('sellerChatMenuBtn').setAttribute('aria-expanded', 'true');
-  requestAnimationFrame(() => $('sellerChatDrawerScrim').classList.add('open'));
-  drawer.querySelector('[data-chat-drawer="profile"]')?.focus({ preventScroll: true });
-}
-
-function closeSellerChatDrawer() {
-  const drawer = $('sellerChatDrawer');
-  if (!drawer?.classList.contains('open')) return;
-  drawer.classList.remove('open');
-  drawer.setAttribute('inert', '');
-  drawer.setAttribute('aria-hidden', 'true');
-  $('sellerChatMenuBtn').setAttribute('aria-expanded', 'false');
-  const scrim = $('sellerChatDrawerScrim');
-  scrim.classList.remove('open');
-  setTimeout(() => { if (!drawer.classList.contains('open')) scrim.hidden = true; }, 260);
-}
-
-function runSellerChatDrawerAction(action) {
-  closeSellerChatDrawer();
-  if (action === 'archive') { state.chatShowArchived = true; state.chatSearch = ''; $('sellerChatSearch').value = ''; renderSellerChatInbox(); return; }
-  if (action === 'refresh') { void loadUnifiedSellerChatInbox(); return; }
-  if (action === 'theme') { $('themeToggleBtn')?.click(); return; }
-  // Navigation items leave the chat: minimise it first, then open the page.
-  minimizeSellerChatPanel();
-  if (action === 'profile') void showView('profile');
-  else if (action === 'shop') void showView('seller');
-  else if (action === 'orders') { state.profileTab = 'history'; void showView('profile').then(() => renderProfileTab()); }
-  else if (action === 'saved') void openSavedDrawer();
 }
 
 async function startListingPosterChat(item) {
@@ -12846,7 +12769,6 @@ async function startBuyerSellerChat(productId) {
 }
 
 function minimizeSellerChatPanel() {
-  closeSellerChatDrawer();
   closeModal('sellerChatModal');
 }
 
@@ -15330,29 +15252,15 @@ function bindEvents() {
     const btn = e.target.closest('[data-unified-chat]');
     if (btn) void openSellerChat(btn.dataset.unifiedChat);
   });
-  // Telegram-style list header, folder tabs, search and drawer menu.
-  $('sellerChatTabs')?.addEventListener('click', (e) => {
-    const tab = e.target.closest('[data-chat-tab]');
-    if (!tab) return;
-    state.chatTab = tab.dataset.chatTab;
-    renderSellerChatInbox();
-    $('sellerChatInboxList').scrollTop = 0;
-  });
+  // Telegram-style list header: archive back, search, refresh.
   $('sellerChatArchiveBack')?.addEventListener('click', () => { state.chatShowArchived = false; renderSellerChatInbox(); });
   $('sellerChatSearch')?.addEventListener('input', (e) => { state.chatSearch = e.target.value; renderSellerChatInbox(); });
-  $('sellerChatSearchBtn')?.addEventListener('click', () => { $('sellerChatInboxPane').classList.add('is-searching'); $('sellerChatSearch').focus(); });
-  $('sellerChatSearch')?.addEventListener('blur', () => { if (!state.chatSearch) $('sellerChatInboxPane').classList.remove('is-searching'); });
-  $('sellerChatMenuBtn')?.addEventListener('click', openSellerChatDrawer);
-  $('sellerChatDrawerScrim')?.addEventListener('click', closeSellerChatDrawer);
-  $('sellerChatDrawer')?.addEventListener('click', (e) => {
-    const item = e.target.closest('[data-chat-drawer]');
-    if (item) runSellerChatDrawerAction(item.dataset.chatDrawer);
-  });
+  $('sellerChatInboxRefresh')?.addEventListener('click', () => void loadUnifiedSellerChatInbox());
   $('sellerChatPinned')?.addEventListener('click', () => {
     const id = $('sellerChatPinned').dataset.chatProductId;
     if (id) void openProduct(id);
   });
-  // Phone: swipe right from the left edge opens the drawer (list) or goes back (conversation).
+  // Phone: swipe right from the left edge of a conversation goes back to the chat list.
   (() => {
     const shell = document.querySelector('#sellerChatModal .tg-shell');
     if (!shell) return;
@@ -15370,10 +15278,8 @@ function bindEvents() {
       startX = null;
       if (dx < 70 || dy > 50 || !window.matchMedia('(max-width: 767px)').matches) return;
       if ($('sellerChatModal').classList.contains('is-thread')) void openSellerChatInbox();
-      else openSellerChatDrawer();
     }, { passive: true });
   })();
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('sellerChatDrawer')?.classList.contains('open')) { e.stopPropagation(); closeSellerChatDrawer(); } }, true);
   $('sellerChatProductBanner')?.addEventListener('click', (e) => {
     if (e.target.closest('[data-dismiss-draft-product]')) {
       dismissSellerChatDraftProduct();
