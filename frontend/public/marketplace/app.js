@@ -3607,12 +3607,18 @@ function renderBrandingPreviews() {
   const splashSubtitle = $('splashSubtitleInput')?.value || b.splashSubtitle || $('brandSubtitleInput')?.value || b.siteSubtitle || '';
   const splashFile = $('brandingSplashUpload')?.files?.[0];
   const splashImage = splashFile ? URL.createObjectURL(splashFile) : ($('clearSplashImage')?.checked ? '' : (b.splashScreenUrl || ''));
-  const splashBg = $('splashBackgroundColorInput')?.value || b.splashBackgroundColor || '#171A21';
-  const splashText = $('splashTextColorInput')?.value || b.splashTextColor || '#FFFFFF';
+  const splashBgInput = $('splashBackgroundColorInput')?.value || b.splashBackgroundColor || '#171A21';
+  const splashTextInput = $('splashTextColorInput')?.value || b.splashTextColor || '#FFFFFF';
+  // Same rule as the real splash (renderAppSplashScreen): the default colours mean «follow the site theme».
+  const previewTheme = getComputedStyle(document.documentElement);
+  const customBg = /^#[0-9a-f]{6}$/i.test(splashBgInput) && splashBgInput.toLowerCase() !== '#171a21';
+  const customText = /^#[0-9a-f]{6}$/i.test(splashTextInput) && splashTextInput.toLowerCase() !== '#ffffff';
+  const splashBg = customBg ? splashBgInput : (previewTheme.getPropertyValue('--theme-page').trim() || '#F5F8FF');
+  const splashText = customText ? splashTextInput : (customBg ? '#FFFFFF' : (previewTheme.getPropertyValue('--theme-text').trim() || '#2C3852'));
   if (splashPreview) {
     splashPreview.style.backgroundColor = splashBg;
     splashPreview.style.color = splashText;
-    splashPreview.style.backgroundImage = splashImage ? `linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)),url("${splashImage}")` : 'none';
+    splashPreview.style.backgroundImage = splashImage ? `linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)),url("${splashImage}")` : 'none';
     splashPreview.style.backgroundSize = 'cover';
     splashPreview.style.backgroundPosition = 'center';
   }
@@ -17243,7 +17249,9 @@ async function boot() {
       state.maintenanceMessage = String(cfg.maintenanceMessage || DEFAULT_MAINTENANCE_MSG);
       state.telegramBotUsername = String(cfg.telegramBotUsername || '').replace(/^@/, '').trim();
       applySiteBranding(cfg);
-      await renderAppSplashScreen();
+      // Not awaited: waiting for the splash/logo images only kept the splash up longer,
+      // since it is hidden right below. The images still load (warm cache for next visit).
+      void renderAppSplashScreen();
       renderHomeTaxonomyTiles();
       mountTelegramLoginWidget();
     } catch (configError) {
