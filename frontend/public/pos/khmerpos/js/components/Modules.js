@@ -153,7 +153,7 @@ export function renderSalesHistory(container) {
     btn.onclick = () => {
       const s = store.state.sales.find(x => x.id === btn.dataset.viewSale);
       openDrawer({
-        title: `Receipt · ${escapeHtml(s.id)}`,
+        title: `Receipt · ${s.id}`,
         bodyHtml: `
           <div style="text-align:center;border-bottom:1px dashed var(--color-border-strong);padding-bottom:12px;">
             <strong>${escapeHtml(store.state.settings.storeName)}</strong>
@@ -173,10 +173,10 @@ export function renderSalesHistory(container) {
           if (voidBtn) {
             voidBtn.onclick = () => {
               openConfirmModal({
-                title: `Cancel Order ${escapeHtml(s.id)}?`,
+                title: `Cancel Order ${s.id}?`,
                 message: 'This action marks the order as Cancelled.',
                 confirmLabel: 'Cancel Order',
-                onConfirm: () => { store.cancelSale(s.id); closeDrawer(); showToast(`Order ${escapeHtml(s.id)} cancelled`); }
+                onConfirm: () => { store.cancelSale(s.id); closeDrawer(); showToast(`Order ${s.id} cancelled`); }
               });
             };
           }
@@ -219,7 +219,7 @@ export function renderProducts(container) {
 
   const openProdDrawer = (prod = null) => {
     openDrawer({
-      title: prod ? `Edit ${escapeHtml(prod.nameKh)}` : 'Add New Product',
+      title: prod ? `Edit ${prod.nameKh}` : 'Add New Product',
       bodyHtml: `
         <div class="form-group"><label class="form-label">Product Image</label>
           <div class="product-image-editor">
