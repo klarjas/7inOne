@@ -4,6 +4,7 @@ import { openFxExchangeDrawer } from './PosTerminal.js';
 import {
   getShopLogoKey,
   getCategoryImageKey,
+  getProductImageKey,
   loadDemoMediaUrl,
   saveDemoMedia,
   deleteDemoMedia
@@ -33,7 +34,7 @@ export function renderDashboard(container) {
           <h3 style="margin-bottom:12px;">Best-Selling Products</h3>
           ${store.state.products.slice(0, 4).map(p => `
             <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--color-border);">
-              <span>${p.nameKh}</span>
+              <span>${escapeHtml(p.nameKh)}</span>
               <strong class="tabular">$${p.price.toFixed(2)}</strong>
             </div>
           `).join('')}
@@ -43,7 +44,7 @@ export function renderDashboard(container) {
           <h3 style="margin-bottom:12px;">Recent Transactions</h3>
           ${store.state.sales.slice(0, 5).map(s => `
             <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--color-border);">
-              <div><strong>${s.id}</strong> <span style="font-size:12px;color:var(--color-text-muted);">· ${s.customerName}</span></div>
+              <div><strong>${escapeHtml(s.id)}</strong> <span style="font-size:12px;color:var(--color-text-muted);">· ${escapeHtml(s.customerName)}</span></div>
               <strong class="tabular">$${s.total.toFixed(2)}</strong>
             </div>
           `).join('')}
@@ -78,13 +79,13 @@ export function renderCurrencyExchange(container) {
           <tbody>
             ${fxHistory.map(fx => `
               <tr>
-                <td><strong>${fx.id}</strong></td>
-                <td>${fx.date}</td>
-                <td><span class="badge badge-info">${fx.pair}</span></td>
-                <td class="tabular">${fx.giveAmount.toLocaleString()} ${fx.giveCurrency}</td>
-                <td class="tabular"><strong>${fx.receiveAmount.toLocaleString()} ${fx.receiveCurrency}</strong></td>
-                <td class="tabular">${fx.rate}</td>
-                <td>${fx.note}</td>
+                <td><strong>${escapeHtml(fx.id)}</strong></td>
+                <td>${escapeHtml(fx.date)}</td>
+                <td><span class="badge badge-info">${escapeHtml(fx.pair)}</span></td>
+                <td class="tabular">${escapeHtml(fx.giveAmount.toLocaleString())} ${escapeHtml(fx.giveCurrency)}</td>
+                <td class="tabular"><strong>${escapeHtml(fx.receiveAmount.toLocaleString())} ${escapeHtml(fx.receiveCurrency)}</strong></td>
+                <td class="tabular">${escapeHtml(fx.rate)}</td>
+                <td>${escapeHtml(fx.note)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -97,21 +98,27 @@ export function renderCurrencyExchange(container) {
     openDrawer({
       title: 'Update FX Exchange Rates',
       bodyHtml: `
-        <div class="form-group"><label class="form-label">USD Buy (KHR)</label><input id="r-buy" class="form-input" type="number" value="${fxRates.USD_TO_KHR_BUY}" /></div>
-        <div class="form-group"><label class="form-label">USD Sell (KHR)</label><input id="r-sell" class="form-input" type="number" value="${fxRates.USD_TO_KHR_SELL}" /></div>
-        <div class="form-group"><label class="form-label">THB Buy (KHR)</label><input id="r-thb" class="form-input" type="number" value="${fxRates.THB_TO_KHR_BUY}" /></div>
+        <div class="form-group"><label class="form-label">USD Buy (KHR)</label><input id="r-buy" class="form-input" type="number" value="${escapeHtml(fxRates.USD_TO_KHR_BUY)}" /></div>
+        <div class="form-group"><label class="form-label">USD Sell (KHR)</label><input id="r-sell" class="form-input" type="number" value="${escapeHtml(fxRates.USD_TO_KHR_SELL)}" /></div>
+        <div class="form-group"><label class="form-label">THB Buy (KHR)</label><input id="r-thb" class="form-input" type="number" value="${escapeHtml(fxRates.THB_TO_KHR_BUY)}" /></div>
+        <div id="r-error" class="form-error" style="display:none;"></div>
       `,
       footerHtml: `<button class="btn btn-outline" id="r-cancel">Cancel</button><button class="btn btn-fx" id="r-save">Save Rates</button>`,
       onMount: (body, footer) => {
         footer.querySelector('#r-cancel').onclick = closeDrawer;
         footer.querySelector('#r-save').onclick = () => {
-          store.updateFxRates({
+          const nextRates = {
             USD_TO_KHR_BUY: Number(body.querySelector('#r-buy').value),
             USD_TO_KHR_SELL: Number(body.querySelector('#r-sell').value),
             THB_TO_KHR_BUY: Number(body.querySelector('#r-thb').value)
-          });
+          };
+          if (Object.values(nextRates).some(value => !Number.isFinite(value) || value <= 0)) {
+            showFieldError(body, '#r-error', 'សូមបញ្ចូលអត្រាប្តូរប្រាក់ជាលេខធំជាងសូន្យទាំងអស់។');
+            return;
+          }
+          store.updateFxRates(nextRates);
           closeDrawer();
-          showToast('FX rates updated');
+          showToast('អត្រាប្តូរប្រាក់បានរក្សាទុក');
         };
       }
     });
@@ -128,13 +135,13 @@ export function renderSalesHistory(container) {
           <tbody>
             ${store.state.sales.map(s => `
               <tr>
-                <td><strong>${s.id}</strong></td>
-                <td>${s.date}</td>
-                <td>${s.customerName}</td>
-                <td>${s.paymentMethod}</td>
+                <td><strong>${escapeHtml(s.id)}</strong></td>
+                <td>${escapeHtml(s.date)}</td>
+                <td>${escapeHtml(s.customerName)}</td>
+                <td>${escapeHtml(s.paymentMethod)}</td>
                 <td class="tabular"><strong>$${s.total.toFixed(2)}</strong></td>
-                <td><span class="badge ${s.status === 'Paid' ? 'badge-success' : 'badge-danger'}">${s.status}</span></td>
-                <td><button class="btn btn-outline btn-sm" data-view-sale="${s.id}">Receipt</button></td>
+                <td><span class="badge ${s.status === 'Paid' ? 'badge-success' : 'badge-danger'}">${escapeHtml(s.status)}</span></td>
+                <td><button class="btn btn-outline btn-sm" data-view-sale="${escapeHtml(s.id)}">Receipt</button></td>
               </tr>
             `).join('')}
           </tbody>
@@ -146,16 +153,16 @@ export function renderSalesHistory(container) {
     btn.onclick = () => {
       const s = store.state.sales.find(x => x.id === btn.dataset.viewSale);
       openDrawer({
-        title: `Receipt · ${s.id}`,
+        title: `Receipt · ${escapeHtml(s.id)}`,
         bodyHtml: `
           <div style="text-align:center;border-bottom:1px dashed var(--color-border-strong);padding-bottom:12px;">
-            <strong>${store.state.settings.storeName}</strong>
-            <div style="font-size:12px;color:var(--color-text-muted);">${store.state.settings.address}</div>
-            <div style="font-size:12px;margin-top:4px;">${s.date} · ${s.customerName}</div>
+            <strong>${escapeHtml(store.state.settings.storeName)}</strong>
+            <div style="font-size:12px;color:var(--color-text-muted);">${escapeHtml(store.state.settings.address)}</div>
+            <div style="font-size:12px;margin-top:4px;">${escapeHtml(s.date)} · ${escapeHtml(s.customerName)}</div>
           </div>
-          ${s.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${i.name} × ${i.qty}</span><span class="tabular">$${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
+          ${s.items.map(i => `<div style="display:flex;justify-content:space-between;font-size:13px;"><span>${escapeHtml(i.name)} × ${i.qty}</span><span class="tabular">$${(i.price * i.qty).toFixed(2)}</span></div>`).join('')}
           <div style="border-top:1px dashed var(--color-border-strong);padding-top:10px;display:flex;justify-content:space-between;font-weight:800;">
-            <span>TOTAL (${s.paymentMethod})</span><span class="tabular">$${s.total.toFixed(2)}</span>
+            <span>TOTAL (${escapeHtml(s.paymentMethod)})</span><span class="tabular">$${s.total.toFixed(2)}</span>
           </div>
         `,
         footerHtml: s.status === 'Paid'
@@ -166,10 +173,10 @@ export function renderSalesHistory(container) {
           if (voidBtn) {
             voidBtn.onclick = () => {
               openConfirmModal({
-                title: `Cancel Order ${s.id}?`,
+                title: `Cancel Order ${escapeHtml(s.id)}?`,
                 message: 'This action marks the order as Cancelled.',
                 confirmLabel: 'Cancel Order',
-                onConfirm: () => { store.cancelSale(s.id); closeDrawer(); showToast(`Order ${s.id} cancelled`); }
+                onConfirm: () => { store.cancelSale(s.id); closeDrawer(); showToast(`Order ${escapeHtml(s.id)} cancelled`); }
               });
             };
           }
@@ -194,8 +201,8 @@ export function renderProducts(container) {
           <tbody>
             ${store.state.products.map(p => `
               <tr>
-                <td class="tabular">${p.sku}</td>
-                <td><span class="product-table-thumb">${p.imageDataUrl || p.imageUrl ? `<img src="${p.imageDataUrl || p.imageUrl}" alt="">` : '—'}</span><strong>${p.nameKh}</strong></td>
+                <td class="tabular">${escapeHtml(p.sku)}</td>
+                <td><span class="product-table-thumb">${p.imageDataUrl || p.imageUrl ? `<img src="${p.imageDataUrl || p.imageUrl}" alt="">` : '—'}</span><strong>${escapeHtml(p.nameKh)}</strong></td>
                 <td class="tabular">$${p.price.toFixed(2)}</td>
                 <td><span class="badge ${p.stock <= p.minStock ? 'badge-warning' : 'badge-success'}">${p.stock}</span></td>
                 <td>
@@ -229,7 +236,7 @@ export function renderProducts(container) {
         <div class="form-group"><label class="form-label">SKU</label><input id="p-sku" class="form-input" value="${prod ? prod.sku : 'CF-' + Math.floor(100 + Math.random() * 899)}" /></div>
         <div class="form-group"><label class="form-label">Category</label>
           <select id="p-cat" class="form-select">
-            ${store.state.categories.filter(c => c.id !== 'cat-all').map(c => `<option value="${c.id}" ${prod && prod.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+            ${store.state.categories.filter(c => c.id !== 'cat-all').map(c => `<option value="${escapeHtml(c.id)}" ${prod && prod.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
           </select>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
@@ -317,9 +324,9 @@ export function renderCategories(container) {
       <div class="kpi-grid">
         ${categories.map(category => `
           <div class="kpi-card">
-            <strong>${escapeSettingsHtml(category.name)}</strong>
-            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">${escapeSettingsHtml(category.subcategories.join(', ') || 'General')}</div>
-            <button class="btn btn-outline btn-sm" type="button" data-edit-category="${escapeSettingsHtml(category.id)}" style="margin-top:10px;">Edit</button>
+            <strong>${escapeHtml(category.name)}</strong>
+            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">${escapeHtml(category.subcategories.join(', ') || 'General')}</div>
+            <button class="btn btn-outline btn-sm" type="button" data-edit-category="${escapeHtml(category.id)}" style="margin-top:10px;">Edit</button>
           </div>
         `).join('')}
       </div>
@@ -332,7 +339,7 @@ export function renderCategories(container) {
       bodyHtml: `
         <div class="form-group">
           <label class="form-label">Category Name *</label>
-          <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeSettingsHtml(category.name) : ''}" />
+          <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeHtml(category.name) : ''}" />
         </div>
         <div id="c-error" class="form-error" style="display:none;"></div>
       `,
@@ -374,7 +381,7 @@ export function renderCustomers(container) {
         <table class="data-table">
           <thead><tr><th>Name</th><th>Phone</th><th>Points</th><th>Total Spent</th></tr></thead>
           <tbody>
-            ${store.state.customers.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.phone}</td><td class="tabular">${c.points}</td><td class="tabular">$${c.totalSpent.toFixed(2)}</td></tr>`).join('')}
+            ${store.state.customers.map(c => `<tr><td><strong>${escapeHtml(c.name)}</strong></td><td>${c.phone}</td><td class="tabular">${c.points}</td><td class="tabular">$${c.totalSpent.toFixed(2)}</td></tr>`).join('')}
           </tbody>
         </table>
       </div>
@@ -455,7 +462,7 @@ export function renderInventory(container) {
       title: 'Stock Operation',
       bodyHtml: `
         <div class="form-group"><label class="form-label">Product</label>
-          <select id="st-prod" class="form-select">${store.state.products.map(p => `<option value="${p.id}">${p.nameKh} (Cur: ${p.stock})</option>`).join('')}</select>
+          <select id="st-prod" class="form-select">${store.state.products.map(p => `<option value="${p.id}">${escapeHtml(p.nameKh)} (Cur: ${p.stock})</option>`).join('')}</select>
         </div>
         <div class="form-group"><label class="form-label">Operation</label>
           <select id="st-type" class="form-select"><option>Stock In</option><option>Stock Out</option><option>Adjustment</option></select>
@@ -528,21 +535,54 @@ export function renderReports(container) {
   `;
 }
 
-function escapeSettingsHtml(value) {
+function escapeHtml(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 }
 
+function safeImageSrc(value) {
+  const source = String(value || '').trim();
+  if (/^(blob:|https?:\/\/|\/)/i.test(source)) return escapeHtml(source);
+  if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(source)) return escapeHtml(source);
+  return '';
+}
+
+function productThumbMarkup(product) {
+  if (product.imageKey) return `<img data-product-image="${escapeHtml(product.id)}" alt="${escapeHtml(product.nameKh)}">`;
+  const source = safeImageSrc(product.imageDataUrl || product.imageUrl);
+  return source ? `<img src="${source}" alt="${escapeHtml(product.nameKh)}">` : '—';
+}
+
+function hydrateProductImages(root, products) {
+  root.querySelectorAll('[data-product-image]').forEach((image) => {
+    const product = products.find(item => String(item.id) === image.dataset.productImage);
+    if (!product || !product.imageKey) return;
+    loadDemoMediaUrl(product.imageKey).then((url) => {
+      if (url && image.isConnected) image.src = url;
+      else if (image.isConnected) image.closest('.product-table-thumb')?.replaceChildren(document.createTextNode('—'));
+    }).catch(() => {
+      if (image.isConnected) image.closest('.product-table-thumb')?.replaceChildren(document.createTextNode('—'));
+    });
+  });
+}
+
+function showFieldError(body, selector, message) {
+  const error = body.querySelector(selector);
+  if (!error) return;
+  error.textContent = message;
+  error.style.display = 'block';
+}
+
 function showDemoMediaError(error) {
   const reason = error instanceof Error ? error.message : '';
   const messages = {
-    'demo-media-type': 'សូមប្រើរូប JPG, PNG ឬ WEBP · Choose JPG, PNG or WEBP · 请使用 JPG、PNG 或 WEBP 图片',
-    'demo-media-size': 'រូបភាពមួយមិនត្រូវលើស 8MB · Maximum 8MB per image · 单张图片最大 8MB',
-    'demo-media-limit': 'រូបភាព Demo សរុបមិនលើស 10 រូប និង 20MB · Demo limit: 10 images / 20MB · 演示图片最多 10 张、共 20MB',
-    'demo-media-unavailable': 'មិនអាចបើកកន្លែងរក្សាទុករូបភាពបានទេ · Browser image storage is unavailable · 浏览器图片存储不可用'
+    'demo-media-type': 'សូមប្រើរូបភាព JPG, PNG ឬ WEBP',
+    'demo-media-size': 'រូបភាពមួយមិនត្រូវលើស 8MB',
+    'demo-media-limit': 'រូបភាព Demo សរុបមិនលើស 10 រូប និង 20MB',
+    'demo-media-unavailable': 'មិនអាចបើកកន្លែងរក្សាទុករូបភាពបានទេ'
   };
-  showToast(messages[reason] || 'មិនអាចរក្សាទុករូបភាពបានទេ · Could not save image · 无法保存图片');
+  showToast(messages[reason] || 'មិនអាចរក្សាទុករូបភាពបានទេ');
 }
 
 function applyDemoHeaderLogo(url) {
@@ -583,8 +623,8 @@ export function renderSettings(container) {
             </div>
           </div>
         </div>
-        <div class="form-group"><label class="form-label">Store Name</label><input id="set-name" class="form-input" value="${escapeSettingsHtml(s.storeName)}" /></div>
-        <div class="form-group"><label class="form-label">Address</label><input id="set-addr" class="form-input" value="${escapeSettingsHtml(s.address)}" /></div>
+        <div class="form-group"><label class="form-label">Store Name</label><input id="set-name" class="form-input" value="${escapeHtml(s.storeName)}" /></div>
+        <div class="form-group"><label class="form-label">Address</label><input id="set-addr" class="form-input" value="${escapeHtml(s.address)}" /></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div class="form-group"><label class="form-label">VAT Tax Rate (%)</label><input id="set-tax" class="form-input" type="number" min="0" max="30" step="0.01" value="${Number(s.taxRate) || 0}" /></div>
           <div class="form-group"><label class="form-label">POS KHR Rate ($1 = ៛)</label><input id="set-khr" class="form-input" type="number" min="1" value="${Number(s.khrRate) || 4100}" /></div>
@@ -597,20 +637,20 @@ export function renderSettings(container) {
         <p class="demo-settings-hint">ប្តូររូបភាពប្រភេទទំនិញដែលបង្ហាញនៅលើផ្ទាំង POS</p>
         <div class="demo-category-image-list">
           ${editableCategories.map(category => `
-            <div class="demo-category-image-row" data-category-row="${escapeSettingsHtml(category.id)}">
+            <div class="demo-category-image-row" data-category-row="${escapeHtml(category.id)}">
               <div class="demo-category-image-preview">
-                <img data-category-preview="${escapeSettingsHtml(category.id)}" alt="" hidden>
-                <span data-category-placeholder="${escapeSettingsHtml(category.id)}" role="img" aria-label="មិនទាន់មានរូបភាព">▧</span>
+                <img data-category-preview="${escapeHtml(category.id)}" alt="" hidden>
+                <span data-category-placeholder="${escapeHtml(category.id)}" role="img" aria-label="មិនទាន់មានរូបភាព">▧</span>
               </div>
               <div class="demo-category-image-name">
-                <strong>${escapeSettingsHtml(category.name)}</strong>
-                <small>${(category.subcategories.length ? category.subcategories : ['ទូទៅ']).map(subcategory => `<span>${escapeSettingsHtml(subcategory)}</span>`).join(', ')}</small>
+                <strong>${escapeHtml(category.name)}</strong>
+                <small>${(category.subcategories.length ? category.subcategories : ['ទូទៅ']).map(subcategory => `<span>${escapeHtml(subcategory)}</span>`).join(', ')}</small>
               </div>
               <div class="demo-category-image-actions">
                 <label class="btn btn-outline btn-sm"><span>ប្តូររូប</span>
-                  <input type="file" accept="image/jpeg,image/png,image/webp" data-category-upload="${escapeSettingsHtml(category.id)}" hidden>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" data-category-upload="${escapeHtml(category.id)}" hidden>
                 </label>
-                <button class="btn btn-ghost-danger btn-sm" type="button" data-category-remove="${escapeSettingsHtml(category.id)}" aria-label="ដករូប" title="ដករូប" ${category.imageKey ? '' : 'disabled'}><span>ដករូប</span></button>
+                <button class="btn btn-ghost-danger btn-sm" type="button" data-category-remove="${escapeHtml(category.id)}" aria-label="ដករូប" title="ដករូប" ${category.imageKey ? '' : 'disabled'}><span>ដករូប</span></button>
               </div>
             </div>
           `).join('')}
