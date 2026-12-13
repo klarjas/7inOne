@@ -705,7 +705,7 @@ export function renderSettings(container) {
               <label class="btn btn-outline btn-sm" for="set-logo-file">ប្តូររូប</label>
               <input id="set-logo-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
               <button class="btn btn-ghost-danger btn-sm" id="set-logo-remove" type="button">លុបរូប</button>
-              <small>រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើក្នុង Demo នេះប៉ុណ្ណោះ</small>
+              <small>រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · ប្រើសម្រាប់ការសាកល្បងនេះប៉ុណ្ណោះ</small>
             </div>
           </div>
         </div>
@@ -741,7 +741,7 @@ export function renderSettings(container) {
             </div>
           `).join('')}
         </div>
-        <small class="demo-settings-hint">រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រូបត្រូវបានរក្សាទុកក្នុង Demo Browser នេះ</small>
+        <small class="demo-settings-hint">រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រក្សាទុកក្នុងកម្មវិធីរុករកនេះ</small>
       </div>
     </div>
   `;
