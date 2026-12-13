@@ -307,6 +307,7 @@ export function renderProducts(container) {
 }
 
 export function renderCategories(container) {
+  const categories = store.state.categories.filter(category => category.id !== 'cat-all');
   container.innerHTML = `
     <div class="module-page">
       <div class="page-header">
@@ -314,29 +315,55 @@ export function renderCategories(container) {
         <button class="btn btn-primary" id="btn-add-cat">+ Add Category</button>
       </div>
       <div class="kpi-grid">
-        ${store.state.categories.filter(c => c.id !== 'cat-all').map(c => `
+        ${categories.map(category => `
           <div class="kpi-card">
-            <strong>${c.name}</strong>
-            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">${c.subcategories.join(', ') || 'General'}</div>
+            <strong>${escapeSettingsHtml(category.name)}</strong>
+            <div style="font-size:12px;color:var(--color-text-muted);margin-top:4px;">${escapeSettingsHtml(category.subcategories.join(', ') || 'General')}</div>
+            <button class="btn btn-outline btn-sm" type="button" data-edit-category="${escapeSettingsHtml(category.id)}" style="margin-top:10px;">Edit</button>
           </div>
         `).join('')}
       </div>
     </div>
   `;
-  container.querySelector('#btn-add-cat').onclick = () => {
+
+  const openCategoryDrawer = (category = null) => {
     openDrawer({
-      title: 'Add Category',
-      bodyHtml: `<div class="form-group"><label class="form-label">Category Name *</label><input id="c-name" class="form-input" placeholder="e.g. Smoothies" /></div>`,
+      title: category ? 'Edit Category' : 'Add Category',
+      bodyHtml: `
+        <div class="form-group">
+          <label class="form-label">Category Name *</label>
+          <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeSettingsHtml(category.name) : ''}" />
+        </div>
+        <div id="c-error" class="form-error" style="display:none;"></div>
+      `,
       footerHtml: `<button class="btn btn-outline" id="c-cancel">Cancel</button><button class="btn btn-primary" id="c-save">Save</button>`,
       onMount: (body, footer) => {
         footer.querySelector('#c-cancel').onclick = closeDrawer;
         footer.querySelector('#c-save').onclick = () => {
-          const res = store.saveCategory({ name: body.querySelector('#c-name').value.trim() });
-          if (res.ok) { closeDrawer(); showToast('Category added'); }
+          const result = store.saveCategory({
+            id: category?.id,
+            name: body.querySelector('#c-name').value.trim()
+          });
+          if (!result.ok) {
+            const error = body.querySelector('#c-error');
+            error.textContent = result.error;
+            error.style.display = 'block';
+            return;
+          }
+          closeDrawer();
+          showToast(category ? 'Category updated' : 'Category added');
         };
       }
     });
   };
+
+  container.querySelector('#btn-add-cat').onclick = () => openCategoryDrawer();
+  container.querySelectorAll('[data-edit-category]').forEach(button => {
+    button.onclick = () => {
+      const category = store.state.categories.find(item => item.id === button.dataset.editCategory);
+      if (category) openCategoryDrawer(category);
+    };
+  });
 }
 
 export function renderCustomers(container) {

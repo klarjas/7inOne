@@ -5,9 +5,9 @@ export const metadata = {
   title: 'Coffee POS-001 | Phsar',
   description: 'Legacy Coffee POS demo with isolated sample data.',
   icons: {
-    icon: '/marketplace/icons/phsar-512.svg',
-    shortcut: '/marketplace/icons/phsar-512.svg',
-    apple: '/marketplace/icons/phsar-512.svg',
+    icon: '/marketplace/icons/phsar-512.svg?v=2',
+    shortcut: '/marketplace/icons/phsar-512.svg?v=2',
+    apple: '/marketplace/icons/phsar-512.svg?v=2',
   },
 };
 

@@ -312,8 +312,14 @@ class PosStore {
   }
 
   saveCategory(catData) {
-    if (!catData.name) return { ok: false, error: 'Category name is required.' };
-    this.state.categories.push({ id: 'cat-' + Date.now(), subcategories: [], ...catData });
+    if (!catData.name || !catData.name.trim()) return { ok: false, error: 'Category name is required.' };
+    if (catData.id) {
+      const index = this.state.categories.findIndex(category => category.id === catData.id);
+      if (index < 0 || catData.id === 'cat-all') return { ok: false, error: 'Category not found.' };
+      this.state.categories[index] = { ...this.state.categories[index], ...catData, name: catData.name.trim() };
+    } else {
+      this.state.categories.push({ id: 'cat-' + Date.now(), subcategories: [], ...catData, name: catData.name.trim() });
+    }
     this.notify();
     return { ok: true };
   }

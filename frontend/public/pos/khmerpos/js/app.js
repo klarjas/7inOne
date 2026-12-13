@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { initPosLanguage } from './i18n.js';
 import { loadDemoMediaUrl } from './demo-media.js';
 import { closeDrawer, closeConfirmModal, showToast } from './components/Drawer.js';
 import { renderPosTerminal } from './components/PosTerminal.js';
@@ -58,8 +59,8 @@ async function loadDemoCardBranding() {
   const favicon = document.querySelector('link[rel~="icon"]');
 
   if (favicon) {
-    favicon.href = '/api/site/favicon?v=' + Date.now();
-    favicon.onerror = () => { favicon.href = '/marketplace/icons/phsar-512.svg'; };
+    favicon.href = '/marketplace/icons/phsar-192.svg?v=2';
+    favicon.type = 'image/svg+xml';
   }
 
   if (logoImage) {
@@ -101,7 +102,7 @@ async function loadDemoCardBranding() {
   }
 }
 
-function init() {
+function init() {\n  initPosLanguage();
   const themeButton = document.getElementById('btn-theme-toggle');
   const applyTheme = (theme) => {
     const nextTheme = theme === 'colorful' ? 'colorful' : 'dark';
