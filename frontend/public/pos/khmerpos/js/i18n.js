@@ -105,6 +105,7 @@ const MESSAGES = {
 };
 
 const EN_TO_KM = {
+  'More': 'ច្រើនទៀត',
   'Dashboard': 'ផ្ទាំងគ្រប់គ្រង',
   'Sales History': 'ប្រវត្តិការលក់',
   'Products': 'ទំនិញ',
