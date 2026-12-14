@@ -1003,6 +1003,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ព័ត៌មានផលិតផលនឹងបង្ហាញនៅទីនេះ": { 'zh-CN': "商品信息将在此显示", en: "Product information will appear here" },
   "ជ្រើសរើសសន្ទនាមួយ ដើម្បីចាប់ផ្ដើម។": { 'zh-CN': "选择一个对话以开始。", en: "Select a conversation to start." },
   "ផ្ញើរូបភាព": { 'zh-CN': "发送图片", en: "Send image" },
+  "ផ្ញើ": { 'zh-CN': "发送", en: "Send" },
+  "សូមផ្ញើរូប JPG, PNG ឬ WEBP ត្រឹមត្រូវ។": { 'zh-CN': "请发送有效的 JPG、PNG 或 WEBP 图片。", en: "Please send a valid JPG, PNG or WEBP image." },
+  "រូបភាពមិនអាចលើស 8MB បានទេ។": { 'zh-CN': "图片不能超过 8MB。", en: "The image cannot be larger than 8MB." },
   "សរសេរសារ…": { 'zh-CN': "输入消息...", en: "Write a message..." },
   "ផ្ញើសារ": { 'zh-CN': "发送消息", en: "Send message" },
   "មើលវីដេអូ YouTube": { 'zh-CN': "观看 YouTube 视频", en: "Watch YouTube video" },
@@ -2876,7 +2879,7 @@ window.addEventListener('popstate', event => {
 function syncBodyScrollLock() {
   const shouldLock = Boolean(document.querySelector(
     '.modal.open, #view-category.active.filter-drawer-open, .admin-aurora-modal, .aurora-edit-overlay, ' +
-    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .pv-viewer'
+    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .chat-photo-sheet, .pv-viewer'
   ));
   document.body.classList.toggle('overflow-hidden', shouldLock);
 }
@@ -12542,7 +12545,7 @@ function renderSellerChatMessages(messages, forceScroll = false) {
         : `<span class="seller-chat-product-placeholder">${ic('bag', 24)}</span>`;
       content = `<article class="seller-chat-product-card" ${prod?.id ? `data-chat-product-id="${esc(prod.id)}"` : ''}>${img}<div class="seller-chat-product-info"><small>ផលិតផលដែលបានសួរ</small><b>${esc(prod?.title || msg.body || 'ផលិតផល')}</b>${prod ? `<strong>${money(prod.price)}</strong>` : '<span class="seller-chat-product-unavailable">ព័ត៌មានផលិតផលមិនទាន់មាន</span>'}</div></article>`;
     } else if (msg.message_type === 'image' && (msg.media_url || msg.local_image_url)) {
-      const src = msg.local_image_url || msg.media_url;
+      const src = msg.local_image_url || state.chatLocalImages?.[String(msg.id)] || msg.media_url;
       content = `<img class="seller-chat-image" src="${esc(src)}" alt="រូបភាពក្នុងសារ" loading="lazy" role="button" tabindex="0" aria-label="មើលរូបភាពធំ">`;
     } else {
       content = `<p>${esc(msg.body || '').replace(/\n/g, '<br>')}</p>`;
@@ -12913,6 +12916,81 @@ function openProductFromChat(productId) {
   if (!productId) return;
   if (window.matchMedia('(max-width: 767px)').matches && $('sellerChatModal')?.classList.contains('open')) minimizeSellerChatPanel();
   void openProduct(productId);
+}
+
+// Preview sheet for a picked chat photo: big photo, «បោះបង់» and «ផ្ញើ» (like Telegram).
+function openSellerChatImageSendSheet(file) {
+  document.querySelector('.chat-photo-sheet')?.remove();
+  const conversationId = state.chatConversationId;
+  const localUrl = URL.createObjectURL(file);
+  const sheet = document.createElement('div');
+  sheet.className = 'chat-photo-sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', 'ផ្ញើរូបភាព');
+  sheet.innerHTML = '<div class="chat-photo-sheet-panel"><header><button type="button" class="chat-photo-sheet-cancel">បោះបង់</button><b>ផ្ញើរូបភាព</b><span></span></header>'
+    + '<div class="chat-photo-sheet-img"><img alt=""></div>'
+    + '<footer><button type="button" class="chat-photo-sheet-send" aria-label="ផ្ញើ" title="ផ្ញើ"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6V10l12.6 2-12.6 2z"/></svg></button></footer></div>';
+  sheet.querySelector('img').src = localUrl;
+  let releaseBack = () => {};
+  let sent = false;
+  const close = () => {
+    releaseBack(); sheet.remove(); syncBodyScrollLock();
+    if (!sent) URL.revokeObjectURL(localUrl);
+  };
+  sheet.addEventListener('click', (event) => {
+    if (event.target === sheet || event.target.closest('.chat-photo-sheet-cancel')) { close(); return; }
+    if (event.target.closest('.chat-photo-sheet-send')) {
+      sent = true;
+      close();
+      void sendSellerChatImage(file, localUrl, conversationId);
+    }
+  });
+  document.body.appendChild(sheet);
+  syncBodyScrollLock();
+  releaseBack = overlayBackGuard(close);
+  sheet.querySelector('.chat-photo-sheet-send')?.focus();
+}
+
+// Upload a chat photo. It shows at once (with a clock) and keeps the local copy on screen
+// until the stored photo has loaded, so it never disappears for a moment.
+async function sendSellerChatImage(file, localUrl, conversationId) {
+  if (!file || !conversationId) return;
+  const temp = { _tmpId: 'tmp-img-' + Date.now(), _sending: true, _own: true, conversation_id: conversationId, sender_role: state.chatMode, message_type: 'image', local_image_url: localUrl, created_at: new Date().toISOString() };
+  state.chatOutbox = [...(state.chatOutbox || []), temp];
+  rerenderSellerChatThread(true);
+  const form = new FormData(); form.append('image', file);
+  state.chatSending = true;
+  const leaveOutbox = () => { state.chatOutbox = (state.chatOutbox || []).filter(m => m !== temp); };
+  try {
+    const res = await api('/api/seller-chat/conversations/' + encodeURIComponent(conversationId) + '/image', { method: 'POST', body: form, silent: true });
+    const saved = res?.data?.message;
+    if (saved?.id) {
+      state.chatLocalImages = state.chatLocalImages || {};
+      state.chatLocalImages[String(saved.id)] = localUrl;
+    }
+    void loadUnifiedSellerChatInbox();
+    const seq = ++state.chatLoadSeq;
+    const thread = await fetchSellerChatThread(conversationId);
+    leaveOutbox();
+    if (String(state.chatConversationId) === String(conversationId) && seq >= state.chatAppliedSeq) {
+      state.chatAppliedSeq = seq;
+      state.chatThreadCache[String(conversationId)] = thread;
+      applySellerChatThread(thread, { scrollToBottom: true });
+    } else if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
+    // Once the stored photo is in the browser cache, later redraws use it and the local copy is freed.
+    const stored = (thread?.messages || []).find(m => String(m.id) === String(saved?.id))?.media_url || saved?.media_url;
+    if (stored && saved?.id) {
+      const probe = new Image();
+      probe.onload = () => { delete state.chatLocalImages[String(saved.id)]; URL.revokeObjectURL(localUrl); };
+      probe.src = stored;
+    }
+  } catch (err) {
+    leaveOutbox();
+    URL.revokeObjectURL(localUrl);
+    if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
+    toast(err.message || 'មិនអាចផ្ញើរូបភាពបានទេ។', 'error');
+  } finally { state.chatSending = false; }
 }
 
 function toggleSellerChatPanel() {
@@ -16112,36 +16190,15 @@ function bindEvents() {
     }
   });
   $('sellerChatChooseImage')?.addEventListener('click', () => $('sellerChatImageInput')?.click());
-  $('sellerChatImageInput')?.addEventListener('change', async () => {
+  // Telegram-style: picking a photo opens a preview sheet (Cancel / Send); the photo never sits in the text box.
+  $('sellerChatImageInput')?.addEventListener('change', () => {
     const inputEl = $('sellerChatImageInput');
     const file = inputEl.files?.[0];
-    const conversationId = state.chatConversationId;
-    if (!file || !conversationId) return;
-    // Show the photo in the thread at once (with a clock) while it uploads.
-    const localUrl = URL.createObjectURL(file);
-    const temp = { _tmpId: 'tmp-img-' + Date.now(), _sending: true, _own: true, conversation_id: conversationId, sender_role: state.chatMode, message_type: 'image', local_image_url: localUrl, created_at: new Date().toISOString() };
-    state.chatOutbox = [...(state.chatOutbox || []), temp];
-    rerenderSellerChatThread(true);
-    const form = new FormData(); form.append('image', file);
-    state.chatSending = true;
-    const leaveOutbox = () => { state.chatOutbox = (state.chatOutbox || []).filter(m => m !== temp); };
-    try {
-      await api('/api/seller-chat/conversations/' + encodeURIComponent(conversationId) + '/image', { method: 'POST', body: form, silent: true });
-      inputEl.value = '';
-      void loadUnifiedSellerChatInbox();
-      const seq = ++state.chatLoadSeq;
-      const thread = await fetchSellerChatThread(conversationId);
-      leaveOutbox();
-      if (String(state.chatConversationId) === String(conversationId) && seq >= state.chatAppliedSeq) {
-        state.chatAppliedSeq = seq;
-        state.chatThreadCache[String(conversationId)] = thread;
-        applySellerChatThread(thread, { scrollToBottom: true });
-      } else if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
-    } catch (err) {
-      leaveOutbox();
-      if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
-      toast(err.message || 'មិនអាចផ្ញើរូបភាពបានទេ។', 'error');
-    } finally { state.chatSending = false; setTimeout(() => URL.revokeObjectURL(localUrl), 30000); }
+    inputEl.value = '';  // the same photo can be picked again right away
+    if (!file || !state.chatConversationId) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { toast('សូមផ្ញើរូប JPG, PNG ឬ WEBP ត្រឹមត្រូវ។', 'error'); return; }
+    if (file.size > 8 * 1024 * 1024) { toast('រូបភាពមិនអាចលើស 8MB បានទេ។', 'error'); return; }
+    openSellerChatImageSendSheet(file);
   });
   $('sellerChatMute')?.addEventListener('click', () => {
     state.chatMuted = !state.chatMuted;

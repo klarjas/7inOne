@@ -16000,3 +16000,21 @@ html body #view-category.filter-drawer-seen{animation:none;will-change:auto}
 @media (max-width:640px) and (prefers-reduced-motion:reduce){
   html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{animation:none}
 }
+
+/* ===== Chat: Telegram-style photo send sheet (pick photo → preview → Cancel / Send) ===== */
+.chat-photo-sheet{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6)}
+.chat-photo-sheet-panel{display:flex;flex-direction:column;width:min(440px,100%);max-height:min(640px,92dvh);overflow:hidden;border-radius:20px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 24px 60px rgba(15,23,42,.3);animation:cartIn .2s ease-out both}
+.chat-photo-sheet-panel header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--theme-border)}
+.chat-photo-sheet-panel header b{color:var(--theme-heading);font-size:15px;font-weight:600}
+.chat-photo-sheet-cancel{justify-self:start;padding:6px 4px;border:0;background:none;color:var(--theme-accent);font:inherit;font-size:14px;font-weight:500}
+.chat-photo-sheet-img{display:grid;flex:1;min-height:0;place-items:center;padding:12px;background:color-mix(in srgb,var(--theme-text) 4%,var(--theme-surface))}
+.chat-photo-sheet-img img{display:block;max-width:100%;max-height:min(460px,64dvh);border-radius:12px;object-fit:contain}
+.chat-photo-sheet-panel footer{display:flex;justify-content:flex-end;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.chat-photo-sheet-send{display:grid;width:48px;height:48px;place-items:center;border:1px solid var(--theme-accent);border-radius:50%;background:transparent;color:var(--theme-accent)}
+.chat-photo-sheet-send svg{width:22px;height:22px}
+.chat-photo-sheet-send:active,.chat-photo-sheet-cancel:active{background:var(--theme-accent-soft)}
+@media(max-width:640px){
+  .chat-photo-sheet{align-items:flex-end;padding:0}
+  .chat-photo-sheet-panel{width:100%;max-height:92dvh;border-radius:20px 20px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.chat-photo-sheet-panel{animation:none}}
