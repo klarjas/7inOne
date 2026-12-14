@@ -1051,6 +1051,7 @@
             <!-- «ស្តុក»: private inventory, free for verified shops (rendered by renderInventory) -->
                         <section class="seller-tab-panel sd-panel" id="sellerTabShop" data-seller-panel="shop" hidden>
               <div id="sellerShopProfileForm" class="sd-shopinfo">
+                <div class="sd-si-hero">
                 <label class="sd-si-cover" title="ប្តូររូបគម្រប">
                   <div class="seller-shop-cover-preview" id="sellerShopCoverPreview"><span>រូបគម្របហាង</span></div>
                   <span class="sd-si-glass"><span data-seller-icon="camera"></span><span>ប្តូររូបគម្រប</span></span>
@@ -1064,7 +1065,13 @@
                   </label>
                   <div class="sd-si-stats" id="sellerShopStats"></div>
                 </div>
+                <div class="sd-si-kpis" id="sellerShopKpis"></div>
+                </div>
                 <div class="sd-si-fields" id="sellerShopFields"></div>
+                <div class="sd-si-acts">
+                  <button type="button" class="sd-si-act" data-sd-view-shop><span data-seller-icon="store"></span><span>មើលហាង</span></button>
+                  <button type="button" class="sd-si-act" data-sd-share-shop><span data-seller-icon="share"></span><span>ចែករំលែកហាង</span></button>
+                </div>
                 <input id="sellerShopName" type="hidden" /><input id="sellerShopLocation" type="hidden" /><textarea id="sellerShopDescription" hidden></textarea>
               </div>
             </section>
