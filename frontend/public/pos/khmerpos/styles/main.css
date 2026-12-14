@@ -1432,3 +1432,43 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
 .demo-category-drawer-image { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .demo-category-image-preview.demo-category-drawer-preview { width: 72px; height: 72px; border-radius: var(--radius-md); }
 .demo-category-drawer-preview [id="c-image-placeholder"] { font-size: 28px; }
+
+/* POS demo desktop: no top bar; BuyNow, theme and the KHR rate sit in the sidebar. */
+.sidebar-desktop-actions { display: none; }
+.sidebar-fx-edit { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; color: var(--color-primary); white-space: nowrap; }
+.sidebar-fx-edit strong { color: var(--color-text-primary); font-weight: 600; }
+.sidebar-fx-edit input {
+  width: 5ch; padding: 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0;
+  background: transparent; color: var(--color-primary); font: inherit; font-weight: 600; text-align: right;
+  appearance: textfield; -moz-appearance: textfield;
+}
+.sidebar-fx-edit input:focus { outline: none; border-bottom-color: var(--color-primary); }
+@media (min-width: 1440px) {
+  :root { --header-height: 0px; }
+  .top-header { display: none; }
+  .sidebar-desktop-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  /* Keep the sidebar (with the KHR rate at its foot) in view while the products scroll. */
+  .sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; align-self: start; overflow-y: auto; }
+  .sidebar-desktop-actions .btn { width: 100%; justify-content: center; }
+}
+
+/* Number fields (cash received, discount, rates): no browser spin arrows. */
+.mini-input, .sidebar-fx-edit input { appearance: textfield; -moz-appearance: textfield; }
+.mini-input::-webkit-outer-spin-button, .mini-input::-webkit-inner-spin-button,
+.sidebar-fx-edit input::-webkit-outer-spin-button, .sidebar-fx-edit input::-webkit-inner-spin-button { margin: 0; -webkit-appearance: none; }
+.mini-input {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+}
+.mini-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.mini-input.active-green { border-color: var(--color-primary-border); }
+
+/* Cart list: thin, quiet scrollbar without arrow buttons. */
+.cart-items { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; padding-right: 4px; }
+.cart-items::-webkit-scrollbar { width: 6px; }
+.cart-items::-webkit-scrollbar-track { background: transparent; }
+.cart-items::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--color-border-strong); }
+.cart-items::-webkit-scrollbar-button { display: none; height: 0; }

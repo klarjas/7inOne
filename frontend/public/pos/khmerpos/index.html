@@ -24,8 +24,7 @@
     </div>
 
     <div class="header-actions">
-      <select id="pos-language" class="btn btn-outline btn-sm" aria-label="Language" title="Language"><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh-CN">中文简体</option></select>
-      <button id="btn-theme-toggle" class="btn btn-outline btn-sm" type="button" aria-label="ប្ដូរ Theme">☀ Colorful</button>
+      <button id="btn-theme-toggle" class="btn btn-outline btn-sm" type="button" data-theme-toggle aria-label="ប្ដូរ Theme">☀ Colorful</button>
       <a class="btn btn-outline btn-sm btn-buy-now" href="/marketplace/index.html#category/systems" aria-label="ទិញ POS ឥឡូវនេះ"><span>BuyNow</span></a>
       <div class="header-fx-box">
       <span class="header-fx-label">អត្រាប្តូរប្រាក់:</span>
@@ -82,12 +81,18 @@
           <div style="font-size:11px;color:var(--color-text-muted);">ចុចប៊ូតុងខាងក្រោមដើម្បីតេស្តការបាញ់ Barcode</div>
           <button id="btn-sim-barcode" class="btn btn-outline btn-sm">ស្កេនទំនិញចៃដន្យ</button>
         </div>
+
+        <!-- Desktop: the top bar is hidden, so its actions live here. -->
+        <div class="sidebar-desktop-actions">
+          <a class="btn btn-outline btn-sm btn-buy-now" href="/marketplace/index.html#category/systems" aria-label="ទិញ POS ឥឡូវនេះ"><span>BuyNow</span></a>
+          <button class="btn btn-outline btn-sm" type="button" data-theme-toggle aria-label="ប្ដូរ Theme">☀ Colorful</button>
+        </div>
       </div>
 
       <div class="sidebar-footer-card">
         <div style="display:flex;justify-content:space-between;">
           <span style="color:var(--color-text-muted);">អត្រាប្តូរប្រាក់:</span>
-          <strong id="sidebar-fx-rate" class="tabular" style="color:var(--color-primary);">1$ = 4,100៛</strong>
+          <span class="sidebar-fx-edit"><strong>$1 =</strong><input id="sidebar-khr-input" class="tabular" type="number" min="1" value="4100" aria-label="អត្រាប្តូរប្រាក់" /><span>៛</span></span>
         </div>
         <div style="display:flex;justify-content:space-between;">
           <span style="color:var(--color-text-muted);">ម៉ាស៊ីនព្រីន:</span>

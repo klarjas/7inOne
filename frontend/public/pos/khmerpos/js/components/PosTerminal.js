@@ -72,7 +72,6 @@ export function renderPosTerminal(container) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
             <input id="pos-search" type="text" value="${state.searchQuery}" placeholder="ស្វែងរកឈ្មោះទំនិញ ឬ វាយលេខ Barcode..." />
           </div>
-          <button id="btn-open-fx" class="btn btn-outline" style="border-color:var(--color-primary-border);color:var(--color-primary);">ប្តូរប្រាក់ (FX)</button>
         </div>
 
         <div class="category-pills">
@@ -212,7 +211,6 @@ export function renderPosTerminal(container) {
         <div class="tabular" style="font-size:17px;font-weight:800;color:var(--color-primary);">$${totals.grandTotal.toFixed(2)}</div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button id="btn-mobile-fx" class="btn btn-outline btn-sm">FX</button>
         <button id="btn-mobile-pay" class="btn btn-primary btn-sm">គិតលុយ ›</button>
       </div>
     </div>
@@ -275,8 +273,6 @@ export function renderPosTerminal(container) {
   };
 
   document.getElementById('btn-pay-now').onclick = () => openPaymentDrawer();
-  document.getElementById('btn-open-fx').onclick = () => openFxExchangeDrawer();
-  document.getElementById('btn-mobile-fx').onclick = () => openFxExchangeDrawer();
   document.getElementById('btn-mobile-pay').onclick = () => openPaymentDrawer();
 }
 
