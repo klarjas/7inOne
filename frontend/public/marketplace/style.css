@@ -15982,8 +15982,8 @@ html body .category-filter-backdrop{display:none}
 /* The view's finished entrance animation (transform) would trap the fixed drawer under the bottom bar. */
 html body #view-category.filter-drawer-seen{animation:none;will-change:auto}
 @media (max-width:640px){
-  html body #view-category.filter-drawer-open .category-filter-backdrop{display:block;position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.45)}
-  html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;z-index:1201;width:min(380px,88vw);height:100dvh;max-height:100dvh;margin:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;border-left:1px solid var(--theme-border);border-radius:0;background:var(--theme-surface);box-shadow:-16px 0 40px rgba(15,23,42,.18);animation:cartIn .22s ease-out both}
+  html body #view-category.filter-drawer-open .category-filter-backdrop{display:block;position:fixed;inset:0;z-index:1150;background:rgba(15,23,42,.45)}
+  html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;z-index:1151;width:min(380px,88vw);height:100dvh;max-height:100dvh;margin:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;border-left:1px solid var(--theme-border);border-radius:0;background:var(--theme-surface);box-shadow:-16px 0 40px rgba(15,23,42,.18);animation:cartIn .22s ease-out both}
   html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > :not(.filter-drawer-head):not(.filter-drawer-foot){flex:none;margin-inline:16px}
   /* Drawer order: header, «ស្ថានភាព» first, other filters, footer (desktop sidebar order unchanged). */
   html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > *{order:2}

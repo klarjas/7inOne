@@ -12912,6 +12912,14 @@ function minimizeSellerChatPanel() {
 
 // Product card / pinned product in a chat: on phone the chat covers the whole screen,
 // so close it first (same as the close button) and show the product like on PC.
+// True when the category page already shows exactly this category / sub-category with no extra list filter.
+function isCurrentCategorySelection(category, sub = 'all') {
+  return document.querySelector('.view.active')?.id === 'view-category' && !state.jobsPage
+    && String(category) === String(state.activeCategory)
+    && String(sub || 'all') === String(state.activeSubcategory || 'all')
+    && !state.categoryUnsortedOnly && (state.activeDetailType || 'all') === 'all';
+}
+
 function openProductFromChat(productId) {
   if (!productId) return;
   if (window.matchMedia('(max-width: 767px)').matches && $('sellerChatModal')?.classList.contains('open')) minimizeSellerChatPanel();
@@ -14740,12 +14748,15 @@ function bindEvents() {
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
     const category=subCategory.dataset.category || state.activeCategory;
+    // Tapping the category that is already shown changes nothing: keep the page still (no redraw / jump).
+    if (isCurrentCategorySelection(category, subCategory.dataset.categorySub || 'all')) return;
     openCategoryPage(category,subCategory.dataset.categorySub||'all');
     return;
   }
   const b = e.target.closest('[data-category]');
   if (b) {
      const activeView=document.querySelector('.view.active')?.id;
+     if(activeView==='view-category' && b.dataset.category!=='all' && isCurrentCategorySelection(b.dataset.category, 'all')) return;
      if(activeView==='view-category' && b.dataset.category!=='all') openCategoryPage(b.dataset.category);
      else if(activeView==='view-category' && b.dataset.category==='all') leaveCategoryPage();
      else if(activeView==='view-home' && b.closest('#categoryStrip') && b.dataset.category!=='all') openCategoryPage(b.dataset.category);
