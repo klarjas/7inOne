@@ -3300,7 +3300,7 @@ function showView(name, options = {}) {
   // Remember where each page was scrolled, so Back can put it back exactly (see below).
   const leaving = document.querySelector('.view.active');
   if (leaving && previousView !== name) viewScroll[leaving.id] = window.scrollY;
-  if (leaving?.id === 'view-category' && previousView !== name) closeCategoryFilterDrawer();
+  if (leaving?.id === 'view-category' && previousView !== name) closeCategoryFilterDrawer({ immediate: true });
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   const entering = $('view-' + name);
   // Back / Forward: no fade-in and no frame at the top — the page is simply there again, where it was.
@@ -5242,24 +5242,39 @@ function renderCategoryDrawer() {
 }
 // Phone «តម្រង»: the filter sidebar slides in as a side drawer (same look as the cart panel).
 let categoryFilterDrawerRelease = null;
+// Drawer motion: one duration for open and close; the drawer stays mounted until its exit animation ends.
+const DRAWER_MOTION_MS = 260;
+const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+let categoryFilterDrawerTimer = 0;
 function openCategoryFilterDrawer() {
   const view = $('view-category'); if (!view) return;
+  // Re-opened while it was still sliding out: cancel the close instead of starting a second motion.
+  if (view.classList.contains('filter-drawer-closing')) {
+    clearTimeout(categoryFilterDrawerTimer);
+    view.classList.remove('filter-drawer-closing');
+  } else if (view.classList.contains('filter-drawer-open')) return;
   // filter-drawer-seen stays on: it turns off the finished entrance animation so the drawer can sit above the bottom bar.
   view.classList.add('category-filters-open', 'filter-drawer-open', 'filter-drawer-seen');
   $('categoryFilterToggle')?.setAttribute('aria-expanded', 'true');
   syncBodyScrollLock();
-  categoryFilterDrawerRelease = overlayBackGuard(closeCategoryFilterDrawer);  // phone Back closes it
+  if (!categoryFilterDrawerRelease) categoryFilterDrawerRelease = overlayBackGuard(closeCategoryFilterDrawer);  // phone Back closes it
 }
-function closeCategoryFilterDrawer() {
+function closeCategoryFilterDrawer({ immediate = false } = {}) {
   const view = $('view-category');
   if (!view?.classList.contains('filter-drawer-open')) return;
-  view.classList.remove('category-filters-open', 'filter-drawer-open');
   $('categoryFilterToggle')?.setAttribute('aria-expanded', 'false');
-  syncBodyScrollLock();
   const release = categoryFilterDrawerRelease; categoryFilterDrawerRelease = null; release?.();
+  const finish = () => {
+    clearTimeout(categoryFilterDrawerTimer);
+    view.classList.remove('category-filters-open', 'filter-drawer-open', 'filter-drawer-closing');
+    syncBodyScrollLock();
+  };
+  if (immediate || prefersReducedMotion() || view.classList.contains('filter-drawer-closing')) { if (immediate || prefersReducedMotion()) finish(); return; }
+  view.classList.add('filter-drawer-closing');   // slide out + backdrop fade, then unmount
+  categoryFilterDrawerTimer = setTimeout(finish, DRAWER_MOTION_MS);
 }
 // Leaving the page (link, search, bottom bar) must never leave the drawer open or the page scroll locked.
-window.addEventListener('hashchange', () => closeCategoryFilterDrawer());
+window.addEventListener('hashchange', () => closeCategoryFilterDrawer({ immediate: true }));
 let categoryDrawerRelease = null;
 function openCategoryDrawer() {
   renderCategoryDrawer();
@@ -12942,9 +12957,15 @@ function openSellerChatImageSendSheet(file) {
   sheet.querySelector('img').src = localUrl;
   let releaseBack = () => {};
   let sent = false;
+  let closing = false;
   const close = () => {
-    releaseBack(); sheet.remove(); syncBodyScrollLock();
-    if (!sent) URL.revokeObjectURL(localUrl);
+    if (closing) return;
+    closing = true;
+    releaseBack();
+    const done = () => { sheet.remove(); syncBodyScrollLock(); if (!sent) URL.revokeObjectURL(localUrl); };
+    if (prefersReducedMotion()) { done(); return; }
+    sheet.classList.remove('is-open');           // backdrop fades and the panel slides out together
+    setTimeout(done, DRAWER_MOTION_MS);
   };
   sheet.addEventListener('click', (event) => {
     if (event.target === sheet || event.target.closest('.chat-photo-sheet-cancel')) { close(); return; }
@@ -12956,8 +12977,10 @@ function openSellerChatImageSendSheet(file) {
   });
   document.body.appendChild(sheet);
   syncBodyScrollLock();
+  void sheet.offsetWidth;                         // start from the closed state, then animate in
+  sheet.classList.add('is-open');
   releaseBack = overlayBackGuard(close);
-  sheet.querySelector('.chat-photo-sheet-send')?.focus();
+  sheet.querySelector('.chat-photo-sheet-send')?.focus({ preventScroll: true });
 }
 
 // Upload a chat photo. It shows at once (with a clock) and keeps the local copy on screen
