@@ -262,7 +262,7 @@ Search these IDs in index.html, then find their references in app.js.
 | Category results | marketplaceCategoryPage, view-category, categoryViewMount, categoryPageBreadcrumb, categoryResultsTitle, marketplaceTaxonomySidebar, marketplaceSubcategoryFilters, categoryResultsBar, productGrid, productLoadMore, productGridSentinel |
 | Product detail | view-product, productDetail |
 | Storefront | view-store, storefrontContent |
-| Profile/account | view-profile, profileTabContent, profileForm, telegramSecurityModal |
+| Profile/account | view-profile (`.acc2` home: `.acc2-band`, `.acc2-sheet`, `.acc2-cols`, `#accOrderTrack`, `#accOrderBot`, `#accFeed`; `.acc-panel` section page), profileTabContent, profileForm, telegramSecurityModal |
 | Seller | view-seller, sellerDashboardContent, sellerTabProducts, sellerTabJobs, sellerTabProperty, sellerTabOrders, sellerTabOffers, sellerTabShop |
 | Stock | view-stock, stockApp |
 | Admin | view-admin, adminPageTitle, adminVendorApplicationsPanel, adminSupplierProductsPanel, adminSmartGalleryPanel, adminModSearch |
@@ -359,6 +359,17 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | `backend/library.js` — `registerLibraryRoutes()`, `docxToChapters()`, `buildChunks()` | `/api/library/books`, `/api/library/books/:id/:lang/chunks/:n`, `/api/admin/library/*`; Word → chapters (mammoth) → gzip chunks in the Telegram storage channel; registered in `backend/server.js` |
 | `supabase/migrations/20261214100000_library_books.sql` | `library_books` (incl. `category`) and `library_book_versions` |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, SwiftShader WebGL): PC 1280×800, phone 390×844; Colorful / Dark; float / save / read at table / reader / list / back; EN / 中文 switch |
+
+### Account home («គណនី», app style) — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/index.html` — `#view-profile .acc2` (`.acc2-band` with `#accBellBtn`, help `[data-open-rules]`, settings; `.acc2-who` with `#profileAvatar`, `#profileHeadingName`, `#profileEditBtn`; `.acc2-sheet` shortcuts + `#profileApplyTop` strip; `.acc2-cols` «ការបញ្ជាទិញរបស់ខ្ញុំ» / «សេវាកម្មរបស់ខ្ញុំ»; `.acc-panel` with `#profileTabContent`; `.acc2-feed-wrap` `#accFeed`) | App-style account home (blue band, white sheet, order status row, services, «សម្រាប់អ្នក» feed). Section pages still open in `.acc-panel` via `[data-profile-tab]` (`#view-profile.is-section-open` hides the home) |
+| `frontend/public/marketplace/app.js` — `renderAccountOverview()`, `renderAccountFeed()`, `ACCOUNT_ORDER_GROUPS`, `ACCOUNT_ORDER_FILTER_LABELS`, `orderGroupOf()` | Called from `renderProfileTab()` (overview): order badges `[data-order-count]`, latest active order row `#accOrderTrack`, `renderOrderBotCard()` into `#accOrderBot`, feed from `home.new_from_follows` + loaded listings with `productCard()` (`state.accountFeed`) |
+| `app.js` — delegated click handler «ការបញ្ជាទិញរបស់ខ្ញុំ» (before the address-form submit handler) | `[data-order-filter]` → `state.orderFilter` + history tab with `.acc2-filter` chips; `#accBellBtn` → `#mobileNotifBtn` (≤1023px) or `#notificationBtn`; `#accFeed` card view/save/store. `selectProfileTab` and header «ការបញ្ជាទិញ» reset the filter. Chat unread also updates `#accChatBadge` in the inbox renderer |
+| `frontend/public/marketplace/style.css` — block «Account home (app style)» at the end; `#view-profile.is-section-open .acc-back` (global); legacy `#profileApplyTop` pill narrowed to `.acc-identity-actions` | Band gradient `--acc2-band` (Colorful / Dark), glass buttons, sheet overlap, 5-column grids, feed 5/3/2 columns, phone ≤640px full width. No `!important`; band text uses ID selectors because a legacy `:is(... #listingTitle)` heading rule has ID weight |
+| Translations | `MARKETPLACE_UI_MESSAGES` block «account home (app style)» in app.js (en / zh-CN) |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): phone 390, PC 1366; Colorful / Dark; buyer and shop account; status → filtered history → back; bell; feed card → product → back keeps scroll; EN / 中文 switch |
 
 ## 13.5 Next.js routes and shared React components
 

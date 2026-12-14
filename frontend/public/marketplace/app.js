@@ -19,6 +19,7 @@ const ICON_PATHS = {
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><path d="M12 17h.01"/>',
   bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
   chev: '<path d="m7 10 5 5 5-5"/>',
   x: '<path d="m18 6-12 12M6 6l12 12"/>',
@@ -1855,6 +1856,18 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បុគ្គលិក · ចុចដើម្បីសួរ": { en: "Staff · click to ask", 'zh-CN': "工作人员 · 点击询问" },
   "សួស្តី! ខ្ញុំអាចជួយរកសៀវភៅបាន — វាយឈ្មោះសៀវភៅនៅប្រអប់ស្វែងរក ខ្ញុំនឹងនាំទៅ។": { en: "Hello! I can help you find a book — type its name in the search box and I will take you there.", 'zh-CN': "您好！我可以帮您找书——在搜索框输入书名，我带您过去。" },
   "ប្រភេទ (ស្លាកលើធ្នើ)": { en: "Category (shelf sign)", 'zh-CN': "分类（书架标牌）" },
+  // account home (app style)
+  "ការជូនដំណឹង": { en: "Notifications", 'zh-CN': "通知" },
+  "ហាងតាមដាន": { en: "Following", 'zh-CN': "关注的店铺" },
+  "ការបញ្ជាទិញរបស់ខ្ញុំ": { en: "My orders", 'zh-CN': "我的订单" },
+  "ត្រូវវាយតម្លៃ": { en: "To review", 'zh-CN': "待评价" },
+  "សេវាកម្មរបស់ខ្ញុំ": { en: "My services", 'zh-CN': "我的服务" },
+  "គ្រប់គ្រងហាង": { en: "Manage shop", 'zh-CN': "管理店铺" },
+  "សម្រាប់អ្នក": { en: "For you", 'zh-CN': "为你推荐" },
+  "ស្ថានភាពការបញ្ជាទិញ": { en: "Order status", 'zh-CN': "订单状态" },
+  "ប្ដូររូបប្រវត្តិរូប": { en: "Change profile photo", 'zh-CN': "更换头像" },
+  "រូបប្រវត្តិរូប": { en: "Profile photo", 'zh-CN': "头像" },
+  "ត្រឡប់ក្រោយ": { en: "Back", 'zh-CN': "返回" },
   "ប្រលោមលោក": { en: "Novels", 'zh-CN': "小说" },
   "រឿងខ្លី": { en: "Short stories", 'zh-CN': "短篇故事" },
   "ប្រវត្តិសាស្ត្រ": { en: "History", 'zh-CN': "历史" },
@@ -8732,7 +8745,7 @@ async function renderProfile() {
 
   const cover = $('view-profile').querySelector('.cover');
   setProfileCover(cover, shop ? (shop.store_cover_url || '') : (p.cover_url || ''));
-  $('profileApplyTop').textContent = isAdmin() ? 'ផ្ទាំងអ្នកគ្រប់គ្រង' : shop ? 'គ្រប់គ្រងហាង' : state.me.vendor ? 'មើលស្ថានភាពហាង' : 'បើកហាងលក់នៅ 7inOne';
+  $('profileApplyLabel').textContent = isAdmin() ? 'ផ្ទាំងអ្នកគ្រប់គ្រង' : shop ? 'គ្រប់គ្រងហាង' : state.me.vendor ? 'មើលស្ថានភាពហាង' : 'បើកហាងលក់នៅ 7inOne';
   // Posts and the shop live in «ផ្ទាំងគ្រប់គ្រងហាង» for anyone who has a shop.
   document.querySelectorAll('#view-profile [data-no-shop]').forEach(node => { node.hidden = Boolean(state.me.vendor); });
   document.querySelectorAll('#view-profile [data-shop-only]').forEach(node => { node.hidden = !state.me.vendor; });
@@ -8833,27 +8846,43 @@ function buyerAgainRowHtml(o) {
   const first = items[0] || {};
   return `<div class="acc-again"><span class="acc-again-imgs">${items.slice(0, 2).map(i => buyerItemThumb(i, ' is-sm')).join('')}</span><span class="acc-rv-main"><b>${esc(first.products?.title || 'ទំនិញ')}${items.length > 1 ? ' +' + (items.length - 1) : ''}</b><small>បានបញ្ចប់ ${esc(fmtDate(o.updated_at || o.created_at))} · ${money(o.total)}</small></span><button type="button" class="acc-btn-quiet2" data-acc-again="${esc(o.id)}">${ic('cart', 15)}<span>ទិញម្តងទៀត</span></button></div>`;
 }
+// Order groups on the account home («ការបញ្ជាទិញរបស់ខ្ញុំ») and the filter in «ការបញ្ជាទិញ».
+const ACCOUNT_ORDER_GROUPS = { pending: ['pending'], preparing: ['paid', 'processing'], shipped: ['shipped'], cancelled: ['cancelled'] };
+const ACCOUNT_ORDER_FILTER_LABELS = { all: 'ទាំងអស់', pending: 'រង់ចាំ', preparing: 'កំពុងរៀបចំ', shipped: 'កំពុងដឹក', cancelled: 'បានលុបចោល' };
+const orderGroupOf = status => Object.keys(ACCOUNT_ORDER_GROUPS).find(k => ACCOUNT_ORDER_GROUPS[k].includes(status)) || 'all';
 async function renderAccountOverview() {
   const [{ orders }, home] = await Promise.all([state.accountSnapshot || loadAccountSnapshot(), loadAccountHome()]);
   const list = orders || [];
-  const active = list.filter(o => ['pending', 'paid', 'processing', 'shipped'].includes(o.status)).slice(0, 4);
-  const todo = buyerReviewTodo(list, home);
-  const again = list.filter(o => o.status === 'completed').slice(0, 3);
-  const fresh = home?.new_from_follows || [];
-  syncReviewBadge(todo.length);
-  $('profileActivityCount').textContent = '';
-  const section = (title, count, body, link = '') => `<div class="acc-block"><div class="acc-block-head"><h4>${title}${count ? ` <small>${count}</small>` : ''}</h4>${link}</div>${body}</div>`;
-  const jump = (tab, label) => `<button type="button" class="acc-link" data-profile-jump="${tab}">${esc(label)} ${ic('arrow', 13)}</button>`;
-  $('profileTabContent').innerHTML = `
-    <div class="acc-overview acc-home">
-      ${active.length ? section('🚚 កំពុងដំណើរការ', active.length, active.map(buyerTrackHtml).join(''), jump('history', 'ការបញ្ជាទិញទាំងអស់')) : ''}
-      ${todo.length || again.length ? `<div class="acc-two">
-        ${todo.length ? section('⭐ ត្រូវវាយតម្លៃ', todo.length, todo.slice(0, 3).map(buyerReviewRowHtml).join(''), todo.length > 3 ? jump('reviews', 'មើលទាំងអស់') : '') : ''}
-        ${again.length ? section('🔁 ទិញម្តងទៀត', '', again.map(buyerAgainRowHtml).join('')) : ''}
-      </div>` : ''}
-      ${fresh.length ? section('🆕 ថ្មីពីហាងដែលខ្ញុំតាមដាន', '', `<div class="acc-fresh">${fresh.map(p => productCard(p)).join('')}</div>`, jump('follows', 'ហាងទាំងអស់')) : ''}
-      ${!active.length && !todo.length && !again.length && !fresh.length ? section('ការបញ្ជាទិញថ្មីៗ', '', list.length ? list.slice(0, 4).map(accountOrderRow).join('') : '<div class="acc-empty"><b>មិនទាន់មានការបញ្ជាទិញទេ</b><p>ទំនិញដែលអ្នកទិញនឹងបង្ហាញនៅទីនេះ។</p><button type="button" class="acc-btn" data-acc-shop>ស្វែងរកទំនិញ</button></div>') : ''}
-    </div>`;
+  syncReviewBadge(buyerReviewTodo(list, home).length);
+  Object.keys(ACCOUNT_ORDER_GROUPS).forEach(key => {
+    const badge = document.querySelector(`#view-profile [data-order-count="${key}"]`); if (!badge) return;
+    const n = list.filter(o => ACCOUNT_ORDER_GROUPS[key].includes(o.status)).length;
+    // finished/cancelled orders are history, not a to-do: no red count for them
+    badge.textContent = n > 99 ? '99+' : String(n || ''); badge.hidden = !n || key === 'cancelled';
+  });
+  // the newest order still on its way, one line under the status icons
+  const active = list.find(o => ['pending', 'paid', 'processing', 'shipped'].includes(o.status));
+  const track = $('accOrderTrack');
+  if (track) {
+    const first = active?.order_items?.[0] || {};
+    const html = active ? `<button type="button" class="acc2-track" data-order-filter="${orderGroupOf(active.status)}">${buyerItemThumb(first)}<span class="acc2-track-text"><b>${esc(first.products?.title || 'ទំនិញ')}${active.order_items.length > 1 ? ' +' + (active.order_items.length - 1) : ''}</b><small>${esc([first.vendors?.store_name, money(active.total), '#' + String(active.id).slice(0, 8).toUpperCase()].filter(Boolean).join(' · '))}</small></span><span class="acc2-track-st">${esc(BUYER_STEPS[buyerStepIndex(active.status)][1])}${ic('chevronRight', 14)}</span></button>` : '';
+    if (track.dataset.html !== html) { track.innerHTML = html; track.dataset.html = html; }
+  }
+  void renderOrderBotCard();
+  void renderAccountFeed(home);
+}
+// «សម្រាប់អ្នក»: new items from followed shops first, then the newest products (standard product cards).
+async function renderAccountFeed(home) {
+  const root = $('accFeed'); if (!root) return;
+  if (!state.accountFeed) {
+    let rows = [];
+    try { rows = (await api('/api/marketplace/listings?limit=20&type=product', { silent: true })).data || []; } catch {}
+    const seen = new Set();
+    state.accountFeed = [...(home?.new_from_follows || []), ...rows].filter(p => p && p.id && !seen.has(p.id) && seen.add(p.id)).slice(0, 20);
+  }
+  const html = state.accountFeed.map(p => productCard(p)).join('');
+  root.closest('.acc2-feed-wrap').hidden = !html;
+  if (root.dataset.html !== html) { root.innerHTML = html; root.dataset.html = html; }
 }
 function syncReviewBadge(n) {
   const badge = $('accReviewBadge'); if (!badge) return;
@@ -8962,6 +8991,34 @@ document.addEventListener('click', async event => {
   if (del) {
     if (!(await appDialog({ mode: 'confirm', title: 'លុបអាសយដ្ឋាន', message: 'តើអ្នកចង់លុបអាសយដ្ឋាននេះមែនទេ?', confirmLabel: 'លុប' }))) return;
     try { await api('/api/me/addresses/' + del.dataset.accAddrDelete, { method: 'DELETE' }); await uxRemove(del.closest('.acc-addr')); toast('បានលុបអាសយដ្ឋាន'); void renderAccountAddressesTab(); } catch (error) { toast(error.message, 'error'); }
+  }
+});
+// «ការបញ្ជាទិញរបស់ខ្ញុំ»: a status opens «ការបញ្ជាទិញ» filtered to it; the bell opens the notices.
+document.addEventListener('click', event => {
+  const t = event.target;
+  const filter = t.closest?.('#view-profile [data-order-filter]');
+  if (filter) {
+    if (!requireLogin()) return;
+    state.orderFilter = filter.dataset.orderFilter;
+    state.profileTab = 'history';
+    void renderProfileTab();
+    if (!filter.closest('.acc2-filter') && window.matchMedia('(max-width: 860px)').matches) window.scrollTo({ top: 0 });
+    return;
+  }
+  if (t.closest?.('#accBellBtn')) {
+    event.stopPropagation();
+    const btn = window.matchMedia('(max-width: 1023px)').matches ? $('mobileNotifBtn') : $('notificationBtn');
+    btn?.click();
+    return;
+  }
+  // «សម្រាប់អ្នក» feed cards: same actions as the home grid.
+  if (t.closest?.('#accFeed')) {
+    const save = t.closest('[data-action="save"]');
+    if (save) { event.preventDefault(); event.stopPropagation(); Promise.resolve(saveAction(save.dataset.id, save)); return; }
+    const store = t.closest('[data-action="store"]');
+    if (store) { event.preventDefault(); event.stopPropagation(); void openStorefront(store.dataset.vendorId); return; }
+    const view = t.closest('[data-action="view"]');
+    if (view) void openProduct(view.dataset.id, { sourceElement: view });
   }
 });
 document.addEventListener('submit', async event => {
@@ -9084,12 +9141,14 @@ async function renderProfileTab() {
         ? `<div class="acc-saved-grid">${saved.map(savedEntryCard).join('')}</div>`
         : '<div class="py-10 text-center text-xs text-slate-400">អ្នកមិនទាន់រក្សាទុកទំនិញណាមួយទេ។</div>';
     } else if (state.profileTab === 'history') {
-      const [orders, offers] = await Promise.all([loadOrders(), loadOffers()]);
+      const [allOrders, offers] = await Promise.all([loadOrders(), loadOffers()]);
+      const filter = ACCOUNT_ORDER_GROUPS[state.orderFilter] ? state.orderFilter : 'all';
+      const orders = filter === 'all' ? allOrders : allOrders.filter(o => ACCOUNT_ORDER_GROUPS[filter].includes(o.status));
       $('profileActivityCount').textContent = `${orders.length} ការបញ្ជាទិញ · ${offers.length} សំណើ`;
+      const chips = `<div class="acc-seg acc2-filter" role="group" aria-label="ស្ថានភាពការបញ្ជាទិញ">${Object.keys(ACCOUNT_ORDER_FILTER_LABELS).map(k => `<button type="button" data-order-filter="${k}" aria-pressed="${k === filter}">${esc(ACCOUNT_ORDER_FILTER_LABELS[k])}</button>`).join('')}</div>`;
       const orderHtml = orders.map(accountOrderRow).join('');
       const offerHtml = offers.map((o) => `<div class="rounded-2xl border border-slate-100 p-3"><div class="flex justify-between"><b class="text-xs">${esc(o.products?.title || 'ទំនិញ')}</b><span class="text-[10px] font-bold text-amber-600">${esc(o.status)}</span></div><p class="mt-1 text-[10px] text-slate-500">ស្នើ ${money(o.offer_price)} · ${fmtDate(o.created_at)}</p></div>`).join('');
-      $('profileTabContent').innerHTML = `<div class="acc-tg" id="accOrderBot" hidden></div><div class="space-y-3"><h4 class="text-xs font-bold">ប្រវត្តិការបញ្ជាទិញ</h4>${orderHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានការបញ្ជាទិញ។</p>'}<h4 class="pt-2 text-xs font-bold">ប្រវត្តិសំណើតថ្លៃ</h4>${offerHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានសំណើតម្លៃ។</p>'}</div>`;
-      void renderOrderBotCard();
+      $('profileTabContent').innerHTML = `${chips}<div class="space-y-3"><h4 class="text-xs font-bold">ប្រវត្តិការបញ្ជាទិញ</h4>${orderHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានការបញ្ជាទិញ។</p>'}<h4 class="pt-2 text-xs font-bold">ប្រវត្តិសំណើតថ្លៃ</h4>${offerHtml || '<p class="text-[10px] text-slate-400">មិនទាន់មានសំណើតម្លៃ។</p>'}</div>`;
     } else if (state.profileTab === 'reviews') {
       await renderAccountReviewsTab();
     } else if (state.profileTab === 'addresses') {
@@ -12867,6 +12926,8 @@ function renderSellerChatInbox() {
   const badge = $('sellerChatUnreadBadge');
   badge.textContent = total > 99 ? '99+' : String(total);
   badge.classList.toggle('hidden', !total);
+  const accChat = $('accChatBadge');
+  if (accChat) { accChat.textContent = total > 99 ? '99+' : String(total || ''); accChat.hidden = !total; }
 
   // Archived chats stay out of the inbox until a new message arrives (server decides `archived`).
   const people = chatPeople(state.chatInbox);
@@ -15929,7 +15990,7 @@ function bindEvents() {
     else if (action === 'cart') openCart();
     else if (action === 'viewed') void openViewedDrawer();
     else if (action === 'saved') void openSavedDrawer();
-    else if (action === 'orders') { if (!requireLogin()) return; state.profileTab = 'history'; void showView('profile').then(() => renderProfileTab()); }
+    else if (action === 'orders') { if (!requireLogin()) return; state.profileTab = 'history'; state.orderFilter = 'all'; void showView('profile').then(() => renderProfileTab()); }
   }));
   const moveProductGallery = (direction) => { const images = (state.currentProduct?.product_images || []).filter((item) => item?.image_url); if (!images.length) return; state.productGalleryIndex = (state.productGalleryIndex + direction + images.length) % images.length; updateProductLightbox(); };
   $('productLightboxPrev')?.addEventListener('click', () => moveProductGallery(-1));
@@ -16028,7 +16089,7 @@ function bindEvents() {
     catch (err) { toast(err.message || 'មិនអាចដាក់ពាក្យបានទេ។', 'error'); }
   });
 
-  const selectProfileTab = (tab) => { if (!['overview', 'saved', 'history', 'my-posts', 'seller', 'reviews', 'addresses', 'follows'].includes(tab) || !requireLogin()) return; state.profileTab = tab; document.querySelectorAll('[data-profile-tab]').forEach((b) => { const active = b.dataset.profileTab === tab; b.classList.toggle('is-active', active); b.classList.toggle('active', active); }); void renderProfileTab(); };
+  const selectProfileTab = (tab) => { if (!['overview', 'saved', 'history', 'my-posts', 'seller', 'reviews', 'addresses', 'follows'].includes(tab) || !requireLogin()) return; state.profileTab = tab; state.orderFilter = 'all'; document.querySelectorAll('[data-profile-tab]').forEach((b) => { const active = b.dataset.profileTab === tab; b.classList.toggle('is-active', active); b.classList.toggle('active', active); }); void renderProfileTab(); };
   document.querySelectorAll('[data-profile-tab]').forEach((b) => b.addEventListener('click', () => { selectProfileTab(b.dataset.profileTab); if (window.matchMedia('(max-width: 860px)').matches) window.scrollTo({ top: 0 }); }));
   document.querySelectorAll('[data-profile-jump]').forEach((b) => b.addEventListener('click', () => selectProfileTab(b.dataset.profileJump)));
   $('profileApplyTop')?.addEventListener('click', () => isAdmin() ? showView('admin') : state.me?.vendor ? showView('seller') : openSellerModal());
