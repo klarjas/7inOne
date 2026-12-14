@@ -41,9 +41,12 @@
     <aside class="sidebar">
       <div>
         <div class="store-status-card">
+          <div class="store-status-logo" id="store-status-logo" hidden><img id="store-status-logo-image" alt="" /></div>
+          <div class="store-status-text">
           <div class="status-online"><span class="status-dot"></span>កំពុងបើកលក់ (Online)</div>
           <div id="demo-store-name" style="font-size:13px;font-weight:700;">ម៉ាត &amp; កាហ្វេ ភ្នំពេញ</div>
           <div style="font-size:11.5px;color:var(--color-text-muted);margin-top:2px;">អ្នកគិតលុយ: សុខា (Admin)</div>
+          </div>
         </div>
 
         <nav class="nav-list">
@@ -53,12 +56,6 @@
               <span class="nav-label">ផ្ទាំងគិតលុយ (POS)</span>
             </span>
           </button>
-          <button class="nav-btn" data-route="fx">
-            <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              <span class="nav-label">សេវាប្តូរប្រាក់ (FX)</span>
-            </span>
-          </button>
           <button class="nav-btn" data-route="sales">
             <span class="nav-btn-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
@@ -66,28 +63,10 @@
             </span>
             <span id="sidebar-sales-badge" class="nav-badge tabular">2</span>
           </button>
-          <button class="nav-btn" data-route="dashboard">
-            <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              <span class="nav-label">Dashboard</span>
-            </span>
-          </button>
           <button class="nav-btn" data-route="products">
             <span class="nav-btn-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
               <span class="nav-label">ទំនិញ &amp; ស្តុក</span>
-            </span>
-          </button>
-          <button class="nav-btn" data-route="customers">
-            <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-              <span class="nav-label">អតិថិជន &amp; អ្នកផ្គត់ផ្គង់</span>
-            </span>
-          </button>
-          <button class="nav-btn" data-route="expenses">
-            <span class="nav-btn-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-              <span class="nav-label">ចំណាយ &amp; របាយការណ៍</span>
             </span>
           </button>
           <button class="nav-btn" data-route="settings">
@@ -123,10 +102,18 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-bottom-nav">
-    <button class="mobile-nav-item active" data-route="pos">POS</button>
-    <button class="mobile-nav-item" data-route="fx">FX</button>
-    <button class="mobile-nav-item" data-route="sales">លក់</button>
-    <button class="mobile-nav-item" data-route="products">ទំនិញ</button>
+    <button class="mobile-nav-item active" data-route="pos">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span>POS</span>
+    </button>
+    <button class="mobile-nav-item" data-route="sales">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>លក់</span>
+    </button>
+    <button class="mobile-nav-item" data-route="products">
+      <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7.5 4.27 9 5.15M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+      <span>ទំនិញ</span>
+    </button>
     <button class="mobile-nav-item" id="mobile-nav-more" type="button" aria-label="More">
       <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <circle cx="12" cy="5" r="1.8" />

@@ -1,3 +1,4 @@
+import { bindPosLanguageSelect } from '../i18n.js';
 import { store } from '../store.js';
 import { openDrawer, closeDrawer, openConfirmModal, showToast } from './Drawer.js';
 import { openFxExchangeDrawer } from './PosTerminal.js';
@@ -375,6 +376,37 @@ export function renderProducts(container) {
   });
 }
 
+function openCategoryDrawer(category = null) {
+  openDrawer({
+    title: category ? 'Edit Category' : 'Add Category',
+    bodyHtml: `
+      <div class="form-group">
+        <label class="form-label">Category Name *</label>
+        <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeHtml(category.name) : ''}" />
+      </div>
+      <div id="c-error" class="form-error" style="display:none;"></div>
+    `,
+    footerHtml: `<button class="btn btn-outline" id="c-cancel">Cancel</button><button class="btn btn-primary" id="c-save">Save</button>`,
+    onMount: (body, footer) => {
+      footer.querySelector('#c-cancel').onclick = closeDrawer;
+      footer.querySelector('#c-save').onclick = () => {
+        const result = store.saveCategory({
+          id: category?.id,
+          name: body.querySelector('#c-name').value.trim()
+        });
+        if (!result.ok) {
+          const error = body.querySelector('#c-error');
+          error.textContent = result.error;
+          error.style.display = 'block';
+          return;
+        }
+        closeDrawer();
+        showToast(category ? 'ប្រភេទទំនិញបានកែប្រែ' : 'បានបន្ថែមប្រភេទទំនិញ');
+      };
+    }
+  });
+}
+
 export function renderCategories(container) {
   const categories = store.state.categories.filter(category => category.id !== 'cat-all');
   container.innerHTML = `
@@ -394,37 +426,6 @@ export function renderCategories(container) {
       </div>
     </div>
   `;
-
-  const openCategoryDrawer = (category = null) => {
-    openDrawer({
-      title: category ? 'Edit Category' : 'Add Category',
-      bodyHtml: `
-        <div class="form-group">
-          <label class="form-label">Category Name *</label>
-          <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeHtml(category.name) : ''}" />
-        </div>
-        <div id="c-error" class="form-error" style="display:none;"></div>
-      `,
-      footerHtml: `<button class="btn btn-outline" id="c-cancel">Cancel</button><button class="btn btn-primary" id="c-save">Save</button>`,
-      onMount: (body, footer) => {
-        footer.querySelector('#c-cancel').onclick = closeDrawer;
-        footer.querySelector('#c-save').onclick = () => {
-          const result = store.saveCategory({
-            id: category?.id,
-            name: body.querySelector('#c-name').value.trim()
-          });
-          if (!result.ok) {
-            const error = body.querySelector('#c-error');
-            error.textContent = result.error;
-            error.style.display = 'block';
-            return;
-          }
-          closeDrawer();
-          showToast(category ? 'ប្រភេទទំនិញបានកែប្រែ' : 'បានបន្ថែមប្រភេទទំនិញ');
-        };
-      }
-    });
-  };
 
   container.querySelector('#btn-add-cat').onclick = () => openCategoryDrawer();
   container.querySelectorAll('[data-edit-category]').forEach(button => {
@@ -698,6 +699,10 @@ export function renderSettings(container) {
       <div class="page-header"><h1 class="page-title">Settings</h1></div>
       <div class="card" style="max-width:600px;display:flex;flex-direction:column;gap:14px;">
         <div class="form-group">
+          <label class="form-label">ភាសា</label>
+          <select class="form-input" data-pos-language aria-label="ភាសា"><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh-CN">中文简体</option></select>
+        </div>
+        <div class="form-group">
           <label class="form-label">រូបសញ្ញាហាង</label>
           <div class="demo-settings-logo-row">
             <div class="demo-settings-logo-preview"><img id="set-logo-preview" src="/api/site/logo?v=initial" alt="រូបសញ្ញាហាង"></div>
@@ -719,7 +724,10 @@ export function renderSettings(container) {
       </div>
 
       <div class="card demo-category-image-settings" style="max-width:600px;margin-top:16px;">
-        <div class="page-header"><h3 class="page-title" style="font-size:16px;">រូបភាពប្រភេទទំនិញ</h3></div>
+        <div class="page-header">
+          <h3 class="page-title" style="font-size:16px;">រូបភាពប្រភេទទំនិញ</h3>
+          <button class="btn btn-outline btn-sm" type="button" id="btn-settings-add-cat">+ បន្ថែមប្រភេទទំនិញ</button>
+        </div>
         <p class="demo-settings-hint">ប្តូររូបភាពប្រភេទទំនិញដែលបង្ហាញនៅលើផ្ទាំង POS</p>
         <div class="demo-category-image-list">
           ${editableCategories.map(category => `
@@ -745,6 +753,8 @@ export function renderSettings(container) {
       </div>
     </div>
   `;
+
+  bindPosLanguageSelect(container.querySelector('[data-pos-language]'));
 
   const logoPreview = container.querySelector('#set-logo-preview');
   const logoKey = s.logoKey || '';
@@ -844,6 +854,8 @@ export function renderSettings(container) {
       showToast('បានដករូបភាពប្រភេទទំនិញ');
     };
   });
+
+  container.querySelector('#btn-settings-add-cat').onclick = () => openCategoryDrawer();
 
   container.querySelector('#btn-save-settings').onclick = () => {
     const taxRate = Number(container.querySelector('#set-tax').value);

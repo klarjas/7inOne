@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import { initPosLanguage } from './i18n.js';
+import { initPosLanguage, bindPosLanguageSelect } from './i18n.js';
 import { loadDemoMediaUrl } from './demo-media.js';
 import { openDrawer, closeDrawer, closeConfirmModal, showToast } from './components/Drawer.js';
 import { renderPosTerminal } from './components/PosTerminal.js';
@@ -48,8 +48,27 @@ function renderApp() {
   const fxRateEl = document.getElementById('sidebar-fx-rate');
   if (fxRateEl) fxRateEl.textContent = `1$ = ${store.state.settings.khrRate.toLocaleString()}៛`;
 
+  syncStoreCardLogo();
+
   const storeNameEl = document.getElementById('demo-store-name');
   if (storeNameEl) storeNameEl.textContent = store.state.settings.storeName || 'POS Demo';
+}
+
+// The sidebar store card shows the same logo as the header (header brand is hidden on desktop).
+function syncStoreCardLogo() {
+  const source = document.getElementById('header-logo-image');
+  const wrap = document.getElementById('store-status-logo');
+  const target = document.getElementById('store-status-logo-image');
+  if (!source || !wrap || !target) return;
+  const visible = !source.hidden && Boolean(source.getAttribute('src'));
+  wrap.hidden = !visible;
+  if (visible && target.src !== source.src) target.src = source.src;
+}
+
+function watchHeaderLogo() {
+  const source = document.getElementById('header-logo-image');
+  if (!source) return;
+  new MutationObserver(syncStoreCardLogo).observe(source, { attributes: true, attributeFilter: ['src', 'hidden'] });
 }
 
 async function loadDemoCardBranding() {
@@ -130,19 +149,21 @@ function init() {
     moreButton.onclick = () => {
       moreButton.classList.add('active');
       const items = [
-        ['dashboard', 'Dashboard'], ['categories', 'Categories'],
-        ['customers', 'Customers'], ['suppliers', 'Suppliers'],
-        ['inventory', 'Inventory'], ['expenses', 'Expenses'],
-        ['reports', 'Reports'], ['settings', 'Settings']
+        ['categories', 'Categories'], ['inventory', 'Inventory'],
+        ['settings', 'Settings']
       ];
       openDrawer({
         title: 'More',
-        bodyHtml: '<nav class="mobile-more-list">' + items.map(([route, label]) =>
+        bodyHtml: '<label class="mobile-more-language"><span>ភាសា</span><select class="form-input" data-pos-language aria-label="ភាសា"><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh-CN">中文简体</option></select></label>'
+          + '<nav class="mobile-more-list">' + items.map(([route, label]) =>
           '<button type="button" class="mobile-more-item" data-more-route="' + route + '">' + label + '</button>'
         ).join('') + '</nav>',
-        onMount: (body) => body.querySelectorAll('[data-more-route]').forEach((item) => {
-          item.onclick = () => { closeDrawer(); moreButton.classList.remove('active'); store.setRoute(item.dataset.moreRoute); };
-        })
+        onMount: (body) => {
+          bindPosLanguageSelect(body.querySelector('[data-pos-language]'));
+          body.querySelectorAll('[data-more-route]').forEach((item) => {
+            item.onclick = () => { closeDrawer(); moreButton.classList.remove('active'); store.setRoute(item.dataset.moreRoute); };
+          });
+        }
       });
     };
   }
@@ -182,6 +203,7 @@ function init() {
     }
   });
 
+  watchHeaderLogo();
   void loadDemoCardBranding();
   store.subscribe(renderApp);
   renderApp();
