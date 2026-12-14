@@ -4640,6 +4640,8 @@ function updateMarketplaceSubcategoryCounts() {
     const inferred = item.listing_type === 'real_estate' ? String(item.real_estate_type || item.category || '') : inferMarketplaceSubcategory(item);
     if (inferred) counts.set(key + '::' + inferred, (counts.get(key + '::' + inferred) || 0) + 1);
   });
+  // Keep the virtual POS demo in sync with the visible systems/POS category counts.
+  counts.set('systems::ប្រព័ន្ធ POS', (counts.get('systems::ប្រព័ន្ធ POS') || 0) + 1);
   const chipRoot = $('categorySubFilter');
   renderCategoryTypeTree(chipRoot);
   if (chipRoot) {
@@ -4650,7 +4652,8 @@ function updateMarketplaceSubcategoryCounts() {
       last?.insertAdjacentHTML('afterend', '<button type="button" class="store-filter-link category-sub-link' + (state.categoryUnsortedOnly ? ' active' : '') + '" data-category-unsorted aria-pressed="' + Boolean(state.categoryUnsortedOnly) + '"><span>ផ្សេងៗ</span><small class="chip-count">' + unsorted + '</small></button>');
     }
     chipRoot.querySelectorAll('[data-category-sub]').forEach(link => { if (state.categoryUnsortedOnly) link.classList.remove('active'); });
-    const inCategory = state.products.filter(item => item.listing_type !== 'job' && listingCategoryKey(item) === state.activeCategory).length;
+    const inCategory = state.products.filter(item => item.listing_type !== 'job' && listingCategoryKey(item) === state.activeCategory).length +
+      (state.activeCategory === 'systems' ? 1 : 0);
     chipRoot.querySelectorAll('[data-chip-count]').forEach(badge => {
       const value = badge.dataset.chipCount;
       const count = value === 'all' ? inCategory : (counts.get(state.activeCategory + '::' + value) || 0);
@@ -4687,11 +4690,12 @@ function renderMarketplaceSubcategoryFilters() {
   }
   const populated = options.map(item => ({
     ...item,
-    count: state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory && inferMarketplaceSubcategory(product) === item.value).length
+    count: state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory && inferMarketplaceSubcategory(product) === item.value).length +
+      (state.activeCategory === 'systems' && item.value === 'ប្រព័ន្ធ POS' ? 1 : 0)
   })).filter(item => item.count > 0);
   root.hidden = false;
   root.innerHTML = '<span class="marketplace-subcategory-label">ផ្នែករង</span>' +
-    [{value:'all',label:'ទាំងអស់',count:state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory).length}, ...populated].map(item =>
+    [{value:'all',label:'ទាំងអស់',count:state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory).length + (state.activeCategory === 'systems' ? 1 : 0)}, ...populated].map(item =>
       '<button type="button" class="store-filter-link' + (state.activeSubcategory === item.value ? ' active' : '') + '" data-marketplace-subcategory="' + esc(item.value) + '">' + esc(item.label) + ' <span class="category-subcategory-count">' + Number(item.count || 0).toLocaleString('km-KH') + '</span></button>'
     ).join('');
 }
@@ -4705,7 +4709,8 @@ function renderCategoryActiveFilters(resultCount) {
   if (description && inCategory) {
     const base = description.dataset.base || '';
     // Header shows the size of the whole category; the toolbar shows the filtered result count.
-    const categoryTotal = state.products.filter(item => item.category === state.activeCategory || (state.activeCategory === 'property' && item.listing_type === 'real_estate')).length || Number(resultCount || 0);
+    const categoryTotal = state.products.filter(item => item.category === state.activeCategory || (state.activeCategory === 'property' && item.listing_type === 'real_estate')).length +
+      (state.activeCategory === 'systems' ? 1 : 0);
     const countText = categoryTotal.toLocaleString('km-KH') + (state.activeCategory === 'property' ? ' ប្រកាស' : ' ផលិតផល');
     description.textContent = base ? base + ' · ' + countText : countText;
   }
@@ -4866,8 +4871,8 @@ function renderProducts() {
   }
   updateProductGridFooter();
   const categoryCount=$('categoryResultCount');
-  const realResultCount = list.filter(item => !item.demoProduct).length;
-  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=realResultCount.toLocaleString('km-KH')+(state.jobsPage?' ការងារ':state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
+  const visibleResultCount = list.length;
+  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=visibleResultCount.toLocaleString('km-KH')+(state.jobsPage?' ការងារ':state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
   if (state.jobsPage && inCategoryView) {
     renderJobsSidebar();
     if (!document.activeElement?.matches?.('[data-jobs-salary]')) renderJobsFilters();
@@ -9685,6 +9690,8 @@ async function loadMarketplaceSidebarCategoryCounts() {
       Object.entries(response?.data || {}).forEach(([category, count]) => {
         if (Object.prototype.hasOwnProperty.call(counts, category)) counts[category] = Number(count) || 0;
       });
+      // The built-in POS demo is a visible Marketplace system listing, although it is not stored in products.
+      counts.systems += 1;
       document.querySelectorAll('[data-category-count]').forEach(node => {
         node.textContent = Number(counts[node.dataset.categoryCount] || 0).toLocaleString('km-KH');
       });
