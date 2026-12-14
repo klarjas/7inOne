@@ -2094,6 +2094,7 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ផែនទីទីតាំងផលិតផល": { en: "Product location map", 'zh-CN': "商品位置地图" },
   "ការណែនាំសុវត្ថិភាពអ្នកទិញ": { en: "Buyer safety tips", 'zh-CN': "买家安全提示" },
   "ហាងបានផ្ទៀងផ្ទាត់ មានសុវត្ថិភាពនិងធានាត្រឹមត្រូវ": { en: "This shop is verified; its identity and details have been checked.", 'zh-CN': "该店铺已通过验证，身份及资料已核实。" },
+  "ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់": { en: "Ask for more photos or details if anything is unclear.", 'zh-CN': "如有不清楚之处，请索取更多图片或信息。" },
   "មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់": { en: "We are not responsible for accounts that have not been verified.", 'zh-CN': "对于未经验证的账户，我们不承担责任。" },
   "បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ": { en: "If a verified shop does not deliver the product, report it to the admin for review.", 'zh-CN': "如果已验证店铺未发货，请向管理员举报以便处理。" },
   "សកម្មភាពប្រកាស": { en: "Post actions", 'zh-CN': "帖子操作" },
@@ -7560,13 +7561,13 @@ function renderProductDetail(options = {}) {
           ${renderProductDetailLocation(p, { productSafety: true })}
           ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(p.id)}</div>` : detailBottomActions({...p,listing_type:'product'}, { save: false })}
         </article>
+
+        <div class="product-trust-reviews-grid">
+          ${renderProductReviewsSection(v, reviewFormHtml)}
+        </div>
       </div>
     </section>
 
-    <div class="product-trust-reviews-grid">
-      ${renderProductReviewsSection(v, reviewFormHtml)}
-
-    </div>
 
     ${related.length ? `<section class="product-related-section"><h2>ទំនិញស្រដៀងគ្នា</h2><div class="product-related-grid">${related.map(productCard).join('')}</div></section>` : ''}
 
