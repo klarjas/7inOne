@@ -15982,8 +15982,10 @@ html body .category-filter-backdrop{display:none}
 /* The view's finished entrance animation (transform) would trap the fixed drawer under the bottom bar. */
 html body #view-category.filter-drawer-seen{animation:none;will-change:auto}
 @media (max-width:640px){
-  html body #view-category.filter-drawer-open .category-filter-backdrop{display:block;position:fixed;inset:0;z-index:1150;background:rgba(15,23,42,.45)}
-  html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;z-index:1151;width:min(380px,88vw);height:100dvh;max-height:100dvh;margin:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;border-left:1px solid var(--theme-border);border-radius:0;background:var(--theme-surface);box-shadow:-16px 0 40px rgba(15,23,42,.18);animation:cartIn .22s ease-out both}
+  html body #view-category.filter-drawer-open .category-filter-backdrop{display:block;position:fixed;inset:0;z-index:1150;background:rgba(15,23,42,.45);animation:drawerBackdropIn .26s cubic-bezier(.32,.72,0,1) both}
+  html body #view-category.filter-drawer-open.filter-drawer-closing .category-filter-backdrop{animation:drawerBackdropOut .26s cubic-bezier(.32,.72,0,1) both;pointer-events:none}
+  html body #view-category.filter-drawer-open.filter-drawer-closing #categoryViewMount aside.amazon-filter-sidebar{animation:filterDrawerOut .26s cubic-bezier(.32,.72,0,1) both;pointer-events:none}
+  html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;z-index:1151;width:min(380px,88vw);height:100dvh;max-height:100dvh;margin:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;border-left:1px solid var(--theme-border);border-radius:0;background:var(--theme-surface);box-shadow:-16px 0 40px rgba(15,23,42,.18);animation:filterDrawerIn .26s cubic-bezier(.32,.72,0,1) both}
   html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > :not(.filter-drawer-head):not(.filter-drawer-foot){flex:none;margin-inline:16px}
   /* Drawer order: header, «ស្ថានភាព» first, other filters, footer (desktop sidebar order unchanged). */
   html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > *{order:2}
@@ -15998,12 +16000,15 @@ html body #view-category.filter-drawer-seen{animation:none;will-change:auto}
   html body #view-category .filter-drawer-done:active{background:var(--theme-accent-soft)}
 }
 @media (max-width:640px) and (prefers-reduced-motion:reduce){
-  html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{animation:none}
+  html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar,
+  html body #view-category.filter-drawer-open .category-filter-backdrop{animation:none}
 }
 
 /* ===== Chat: Telegram-style photo send sheet (pick photo → preview → Cancel / Send) ===== */
-.chat-photo-sheet{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6)}
-.chat-photo-sheet-panel{display:flex;flex-direction:column;width:min(440px,100%);max-height:min(640px,92dvh);overflow:hidden;border-radius:20px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 24px 60px rgba(15,23,42,.3);animation:cartIn .2s ease-out both}
+.chat-photo-sheet{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6);opacity:0;transition:opacity .26s cubic-bezier(.32,.72,0,1)}
+.chat-photo-sheet.is-open{opacity:1}
+.chat-photo-sheet-panel{display:flex;flex-direction:column;width:min(440px,100%);max-height:min(640px,92dvh);overflow:hidden;border-radius:20px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 24px 60px rgba(15,23,42,.3);transform:translateY(16px);transition:transform .26s cubic-bezier(.32,.72,0,1)}
+.chat-photo-sheet.is-open .chat-photo-sheet-panel{transform:none}
 .chat-photo-sheet-panel header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--theme-border)}
 .chat-photo-sheet-panel header b{color:var(--theme-heading);font-size:15px;font-weight:600}
 .chat-photo-sheet-cancel{justify-self:start;padding:6px 4px;border:0;background:none;color:var(--theme-accent);font:inherit;font-size:14px;font-weight:500}
@@ -16015,6 +16020,12 @@ html body #view-category.filter-drawer-seen{animation:none;will-change:auto}
 .chat-photo-sheet-send:active,.chat-photo-sheet-cancel:active{background:var(--theme-accent-soft)}
 @media(max-width:640px){
   .chat-photo-sheet{align-items:flex-end;padding:0}
-  .chat-photo-sheet-panel{width:100%;max-height:92dvh;border-radius:20px 20px 0 0}
+  .chat-photo-sheet-panel{width:100%;max-height:92dvh;border-radius:20px 20px 0 0;transform:translateY(100%)}
 }
-@media(prefers-reduced-motion:reduce){.chat-photo-sheet-panel{animation:none}}
+@media(prefers-reduced-motion:reduce){.chat-photo-sheet,.chat-photo-sheet-panel{transition:none}}
+
+/* Drawer motion: enter/exit from the right edge with a synchronized backdrop fade (transform/opacity only). */
+@keyframes filterDrawerIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes filterDrawerOut{from{transform:none}to{transform:translateX(100%)}}
+@keyframes drawerBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes drawerBackdropOut{from{opacity:1}to{opacity:0}}
