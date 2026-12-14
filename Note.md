@@ -174,7 +174,7 @@
 |---|---|---|
 | Marketplace home, search, category, product, cart, checkout, account, seller/admin | frontend/public/marketplace/index.html and app.js | style.css, theme.css, category-page.css, mobile-responsive.css, i18n.js, backend/server.js |
 | Category results / category filters | index.html IDs marketplaceCategoryPage, view-category, categoryViewMount | app.js functions renderCategoryPage, openCategoryPage, leaveCategoryPage, renderProducts, loadProducts; category-page.css |
-| Exam / any Marketplace category content | Same Marketplace Category Page entry points; find the category key/slug and taxonomy data in app.js | Do not create a separate Next.js route unless architecture is intentionally changed and approved |
+| Any Marketplace category page | Same Marketplace Category Page entry points; find the category key/slug and taxonomy data in app.js | Do not create a separate Next.js route unless architecture is intentionally changed and approved |
 | Product cards / product detail | app.js functions productCard, renderProducts and product-detail helpers | index.html view mounts, style.css, product APIs in backend/server.js |
 | Marketplace language | i18n.js and app.js translation catalogs | scripts/check-i18n.mjs and scripts/scan-marketplace-translations.mjs |
 | Marketplace theme | theme.css | theme controls in index.html/app.js; layout styles in style.css |
@@ -233,7 +233,7 @@ Marketplace is a static HTML/CSS/JavaScript application served from the Next.js 
 | pwa-install.js | PWA installation behavior |
 | manifest.webmanifest | Static Marketplace web app manifest |
 | icons/phsar-192.svg, icons/phsar-512.svg | Phsar PWA/app icon assets |
-| frontend/public/marketplace.html | Public alias/entry document; inspect current content before changing routing |
+| frontend/public/marketplace.html | Redirect document that forwards to /marketplace/index.html |
 
 ### Actual Marketplace HTML anchors
 
@@ -266,7 +266,7 @@ Search exact function names in frontend/public/marketplace/app.js.
 | Jobs | openJobsPage, renderJobsSidebar, renderJobsFilters, jobMatchesFilters, jobCardHtml, jobListRowHtml |
 | UX feedback | uxBusy, uxDone, uxFlash, uxRemove, uxIn, toast |
 | POS system-sale card | loadKhmerPosDemoCardSettings, openSystemSaleCardEditor, closeSystemSaleCardEditor, marketplaceCard |
-| Account/profile | Account and profile sections in app.js; search renderAccount and profile form/action handlers |
+| Account/profile | Account and profile sections in app.js; search the current section headings, profile form IDs and event handlers; do not assume a single renderAccount function exists |
 | Seller/shop | Seller section in app.js; shop settings, product/order tabs, renewals and seller action handlers |
 | Admin | Admin section in app.js; vendor/product moderation, supplier products, gallery and platform settings |
 | Inventory | Stock section in app.js; renderInventory and stock action handlers |
@@ -376,7 +376,7 @@ The route registry in js/app.js includes pos, fx, dashboard, sales, products, ca
 | assets/categories/*.svg | Preset category illustrations |
 | assets/logo/*.svg | Preset shop logos |
 
-Current display styles: dropdown, image-custom and list. The Next.js host is frontend/src/components/pos-settings-frame.tsx; server persistence/access checks are in backend/pos.js; additional notes are in docs/pos-settings.md.
+Current display styles: dropdown, image-custom and list. The Next.js host is frontend/src/components/pos-settings-frame.tsx; server persistence/access checks are in backend/pos.js; additional notes are in docs/pos-settings.md. **Route cross-check:** the current Next.js route tree exposes the authenticated terminal at /pos/terminal/. The older docs/pos-system.md still describes /pos/ as the terminal route; treat the current App Router file and platform-config.ts as the route implementation, and update the older doc only in a separately scoped documentation change.
 
 ## 13.8 Product Studio and Website Builder
 
