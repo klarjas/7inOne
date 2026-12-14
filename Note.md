@@ -75,6 +75,17 @@
   - Cart badge pops automatically when the count grows.
 - Keep animations short and subtle, use colour/tint only, and respect `prefers-reduced-motion`.
 
+### Drawer and overlay motion
+- A Drawer must enter and exit naturally from its intended screen edge; it must not pop abruptly, bounce, jerk, jitter, or feel forced.
+- Prefer animating `transform` and `opacity`; avoid animating layout-affecting properties (such as `left`, `top`, `width`, or margins) when they cause reflow or visible position jumps.
+- Keep the Drawer and its backdrop transition synchronized. Fade the backdrop opacity smoothly in step with the Drawer opening and closing.
+- Keep the Drawer dimensions and position stable throughout the transition. Prevent duplicate event handlers, repeated state toggles, overlapping transitions, or competing CSS rules from interrupting or restarting the motion.
+- On close, allow the exit transition to finish before hiding or removing the Drawer from the rendered UI, where the component architecture permits.
+- Use a consistent, restrained duration and easing curve for opening and closing. Do not add exaggerated bounce or overshoot.
+- Respect `prefers-reduced-motion` by reducing or removing non-essential movement.
+- Verify opening and closing on both PC and phone, in both `colorful` and `dark` themes. Check that the backdrop stays synchronized and that the page content, Drawer position, and scroll position do not jump.
+- When fixing motion, diagnose and correct the underlying state, lifecycle, event, or CSS conflict. Preserve the approved Drawer design, placement, dimensions, content, and existing functionality; change motion behavior only unless the owner separately approves more.
+
 ### No blinking, jumping, or scroll resets
 - Never set page-wide `html{scroll-behavior:smooth}`; use JS smooth scrolling only for specific requested actions (e.g. back-to-top).
 - Back/Forward must restore the exact previous page position immediately: `showView()` saves each view's scroll (`viewScroll`, `history.scrollRestoration = 'manual'`) and restores it in the same frame; add `.is-restored` to avoid fade-in. Do not scroll to top or replay animations on history navigation.
