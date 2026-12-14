@@ -649,6 +649,17 @@ Do not change a similarly named file until the actual route and call chain prove
 
 ## 13.15 Navigation index maintenance rules
 
+### Function and feature location records
+
+- Whenever a new feature, module, component, API handler, shared/reusable function, or important entry point is created, add its verified location to this navigation index in the **same PR** as the implementation.
+- Record the exact repository-relative file path and the actual exported symbol, component name, function name, route, or handler name. A file path without the symbol/entry point is not sufficient when the file contains multiple functions.
+- For each record, briefly state: (1) purpose/responsibility, (2) where it is called or how users reach it, and (3) important related files or dependencies. For features spanning layers, include the UI, styles, translations, API/backend, database migration/RPC, and relevant tests where applicable.
+- Document new shared/reusable functions and functions that serve as feature entry points or important business logic. Small private helper functions used only inside one file may be grouped under that file's responsibility instead of creating a separate index row for every trivial helper.
+- Verify paths and symbol names against the implementation on the target branch before documenting them. Never guess a path, describe planned code as implemented, or list a file/symbol that does not exist.
+- When a function or feature is renamed, moved, split, or removed, update its record in the same PR. Remove obsolete locations only after confirming the old path/symbol is no longer active; identify intentionally retained legacy code as legacy.
+- Keep records concise and navigational; put detailed design/behavior documentation in the appropriate feature document when needed, and link to it from this index.
+- Suggested record format: `| `path/to/file` — `functionName()` | Purpose; caller/route; important related files and tests |`.
+
 - Update this index in the same PR whenever a change adds, removes, renames or materially relocates a route, module, API family, migration, workflow or important entry point.
 - Keep the quick lookup and detailed file map consistent.
 - For every new feature, document its user-facing route/view, UI entry file, main symbols/components, CSS, translations, API/backend module, database migration/RPC and tests.
