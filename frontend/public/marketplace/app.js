@@ -2875,7 +2875,7 @@ window.addEventListener('popstate', event => {
 
 function syncBodyScrollLock() {
   const shouldLock = Boolean(document.querySelector(
-    '.modal.open, #view-category.filter-drawer-open, .admin-aurora-modal, .aurora-edit-overlay, ' +
+    '.modal.open, #view-category.active.filter-drawer-open, .admin-aurora-modal, .aurora-edit-overlay, ' +
     'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .pv-viewer'
   ));
   document.body.classList.toggle('overflow-hidden', shouldLock);
@@ -3297,6 +3297,7 @@ function showView(name, options = {}) {
   // Remember where each page was scrolled, so Back can put it back exactly (see below).
   const leaving = document.querySelector('.view.active');
   if (leaving && previousView !== name) viewScroll[leaving.id] = window.scrollY;
+  if (leaving?.id === 'view-category' && previousView !== name) closeCategoryFilterDrawer();
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   const entering = $('view-' + name);
   // Back / Forward: no fade-in and no frame at the top — the page is simply there again, where it was.
@@ -5254,6 +5255,8 @@ function closeCategoryFilterDrawer() {
   syncBodyScrollLock();
   const release = categoryFilterDrawerRelease; categoryFilterDrawerRelease = null; release?.();
 }
+// Leaving the page (link, search, bottom bar) must never leave the drawer open or the page scroll locked.
+window.addEventListener('hashchange', () => closeCategoryFilterDrawer());
 let categoryDrawerRelease = null;
 function openCategoryDrawer() {
   renderCategoryDrawer();
