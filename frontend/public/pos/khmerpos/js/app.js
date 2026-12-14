@@ -45,8 +45,10 @@ function renderApp() {
   const salesBadge = document.getElementById('sidebar-sales-badge');
   if (salesBadge) salesBadge.textContent = store.state.sales.length;
 
-  const fxRateEl = document.getElementById('sidebar-fx-rate');
-  if (fxRateEl) fxRateEl.textContent = `1$ = ${store.state.settings.khrRate.toLocaleString()}៛`;
+  ['header-khr-input', 'sidebar-khr-input'].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input && document.activeElement !== input) input.value = store.state.settings.khrRate;
+  });
 
   syncStoreCardLogo();
 
@@ -123,22 +125,22 @@ async function loadDemoCardBranding() {
 
 function init() {
   initPosLanguage();
-  const themeButton = document.getElementById('btn-theme-toggle');
+  const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const applyTheme = (theme) => {
     const nextTheme = theme === 'colorful' ? 'colorful' : 'dark';
     document.documentElement.dataset.theme = nextTheme;
-    if (themeButton) themeButton.textContent = nextTheme === 'colorful' ? '◐ Dark' : '☀ Colorful';
+    themeButtons.forEach((button) => { button.textContent = nextTheme === 'colorful' ? '◐ Dark' : '☀ Colorful'; });
   };
   let savedTheme = 'dark';
   try { savedTheme = localStorage.getItem('khmerpos-theme') || 'dark'; } catch {}
   applyTheme(savedTheme);
-  if (themeButton) {
-    themeButton.onclick = () => {
+  themeButtons.forEach((button) => {
+    button.onclick = () => {
       const nextTheme = document.documentElement.dataset.theme === 'colorful' ? 'dark' : 'colorful';
       applyTheme(nextTheme);
       try { localStorage.setItem('khmerpos-theme', nextTheme); } catch {}
     };
-  }
+  });
 
   document.querySelectorAll('[data-route]').forEach(btn => {
     btn.onclick = () => store.setRoute(btn.dataset.route);
@@ -168,13 +170,15 @@ function init() {
     };
   }
 
-  const khrInput = document.getElementById('header-khr-input');
-  if (khrInput) {
+  // Header (tablet/phone) and sidebar (desktop) both edit the same KHR rate.
+  ['header-khr-input', 'sidebar-khr-input'].forEach((id) => {
+    const khrInput = document.getElementById(id);
+    if (!khrInput) return;
     khrInput.onchange = (e) => {
       store.setKhrRate(e.target.value);
       showToast(`អត្រាប្តូរប្រាក់ $1 = ${store.state.settings.khrRate.toLocaleString()} ៛`);
     };
-  }
+  });
 
   const simBtn = document.getElementById('btn-sim-barcode');
   if (simBtn) {
