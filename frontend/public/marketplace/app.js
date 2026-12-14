@@ -5202,12 +5202,26 @@ function mainCategoryChipsHtml(active) {
   const pick = active === 'jobs' ? { label: 'ការងារ', key: 'jobs', icon: ic('briefcase', 18) } : { label: MARKETPLACE_TAXONOMY[active]?.label_km || MARKETPLACE_TAXONOMY[active]?.title || '', key: active, icon: MARKETPLACE_TAXONOMY[active]?.icon || '' };
   const pickImage = state.siteBranding?.categoryImages?.[pick.key];
   const pickBtn = '<button type="button" class="cat-pick" data-cat-drawer aria-haspopup="dialog"><span class="cat-pick-img">' + (pickImage ? '<img src="' + esc(pickImage) + '" alt="">' : pick.icon) + '</span><b>' + esc(pick.label) + '</b><span class="cat-pick-all">' + ic('grid', 18) + '</span></button>';
+  // Show the photo the admin set for each category (same as home tiles); the icon is the fallback.
+  const images = state.siteBranding?.categoryImages || {};
+  const chipVisual = (id, icon) => images[id]
+    ? '<span class="category-subcategory-icon has-image"><img src="' + esc(images[id]) + '" alt="" loading="lazy"></span>'
+    : (icon ? '<span class="category-subcategory-icon">' + icon + '</span>' : '');
   return pickBtn + order.map(id => {
-    if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category-jobs aria-pressed="' + on + '"><span class="category-subcategory-icon">' + ic('briefcase', 17) + '</span><span>ការងារ</span></button>'; }
+    if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.jobs ? ' has-image' : '') + '" data-category-jobs aria-pressed="' + on + '">' + chipVisual('jobs', ic('briefcase', 17)) + '<span>ការងារ</span></button>'; }
     const m = MARKETPLACE_TAXONOMY[id]; if (!m) return '';
     const on = id === active;
-    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + (m.icon ? '<span class="category-subcategory-icon">' + m.icon + '</span>' : '') + '<span>' + esc(m.label_km || m.title) + '</span></button>';
+    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(m.label_km || m.title) + '</span></button>';
   }).join('');
+}
+// Re-draw the main category chips only when category photos change (config load / admin edit).
+function refreshMainCategoryChips() {
+  const tiles = $('categorySubcategoryTiles');
+  if (!tiles || tiles.hidden || !tiles.querySelector('.category-main-tile')) return;
+  const active = tiles.querySelector('[data-category-jobs].active') ? 'jobs' : state.activeCategory;
+  if (!active) return;
+  const html = mainCategoryChipsHtml(active);
+  if (tiles.innerHTML !== html) tiles.innerHTML = html;
 }
 function renderCategoryDrawer() {
   const grid = $('categoryDrawerGrid'); if (!grid) return;
@@ -9683,6 +9697,7 @@ async function uploadCategoryImage(category, file) {
     const res = await api('/api/admin/category-image', { method: 'POST', body: form });
     state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
     renderHomeTaxonomyTiles();
+    refreshMainCategoryChips();
     toast('បានប្តូររូបប្រភេទ');
   } catch (error) { toast(error.message || 'មិនអាចប្តូររូបបានទេ។', 'error'); }
 }
@@ -9691,6 +9706,7 @@ async function removeCategoryImage(category) {
     const res = await api('/api/admin/category-image/' + encodeURIComponent(category), { method: 'DELETE' });
     state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
     renderHomeTaxonomyTiles();
+    refreshMainCategoryChips();
     toast('បានដករូបចេញ');
   } catch (error) { toast(error.message || 'មិនអាចដករូបបានទេ។', 'error'); }
 }
@@ -17287,6 +17303,7 @@ async function boot() {
       // since it is hidden right below. The images still load (warm cache for next visit).
       void renderAppSplashScreen();
       renderHomeTaxonomyTiles();
+      refreshMainCategoryChips();
       mountTelegramLoginWidget();
     } catch (configError) {
       console.error('Could not load marketplace config:', configError);
