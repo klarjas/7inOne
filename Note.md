@@ -382,6 +382,15 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | `frontend/public/marketplace/style.css` — block ««គ្រប់គ្រងហាង» → «ហាង» (phone)» at the end | ≤760px card layout, tap rows, outline action buttons, hides the site footer on `#view-seller` (`body:has(#view-seller.active) > footer`); ≥761px only hides the phone-only parts. No `!important` |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): phone 390, PC 1366; Colorful / Dark; row edit + cancel, PC name ✏️; unverified shop «ការប្រកាស» tab; EN / 中文 switch |
 
+### Phone home (≤640px): blocks without boxes, hiding header row — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `syncHomeHeader(instant)` + scroll listener (just before «ត្រឡប់ទៅខាងលើ») | Home on phone: scrolling past 60px adds `is-compact` to `body > header.hd` (logo `.site-brand-lockup` and `.hd-actions` language/theme fade out; header slides up by `--hd-hide` so only the search box stays); removed only at ≤2px (top). Called by the scroll listener and by `showView()` (instant, so Back restores without animation); off on other views and above 640px |
+| `frontend/public/marketplace/index.html` — `body > header.hd .hd-actions` | Class on the right-side header group (language, theme, …) used by the compact header |
+| `frontend/public/marketplace/style.css` — block «Phone home: blocks without boxes…» at the end | ≤640px: 8px sides (`.home-top-sections`, `.home-layout-shell`); categories, deals, jobs and property without background/border, one thin line between them; swipe rows (`#homeJobsList`, `#homeDeals`, `#homePropertyList`) run to the right edge; compact-header transform/opacity (reduced motion: no transition). Old `!important` paddings/margins for `.home-categories-card`, `.home-jobs-panel`, `#homeJobsList` removed at source (tablet/PC computed styles verified unchanged) |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): phone 390 Colorful / Dark (scroll 30 → 400 → 30 → 3 → 0, product → Back keeps compact at the same position, no sideways scroll), tablet 800 and PC 1366 computed styles identical to `main`; EN / 中文 |
+
 ## 13.5 Next.js routes and shared React components
 
 **App Router:** frontend/src/app/
