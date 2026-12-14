@@ -1427,3 +1427,8 @@ html[data-theme="colorful"] .prod-usd { color: var(--color-danger); }
   .top-header .header-fx-box { height: 30px; padding: 0 10px; gap: 4px; font-size: 12px; }
   .top-header .header-fx-input { width: 4.6ch; font-size: 13px; }
 }
+
+/* POS demo: category Edit drawer image row. */
+.demo-category-drawer-image { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.demo-category-image-preview.demo-category-drawer-preview { width: 72px; height: 72px; border-radius: var(--radius-md); }
+.demo-category-drawer-preview [id="c-image-placeholder"] { font-size: 28px; }

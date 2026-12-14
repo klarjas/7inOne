@@ -19,6 +19,7 @@ const MESSAGES = {
   'ប្តូររូបភាពប្រភេទទំនិញដែលបង្ហាញនៅលើផ្ទាំង POS': ['Change the category images shown in POS', '更换 POS 中显示的分类图片'],
   'ដករូប': ['Remove image', '移除图片'],
   'ប្តូររូប': ['Change image', '更换图片'],
+  'រូបភាព': ['Image', '图片'],
   'មិនទាន់មានរូបភាព': ['No image yet', '暂无图片'],
   'កាហ្វេ': ['Coffee', '咖啡'],
   'ម៉ាចា': ['Matcha', '抹茶'],
