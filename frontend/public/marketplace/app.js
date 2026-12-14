@@ -12907,6 +12907,14 @@ function minimizeSellerChatPanel() {
   closeModal('sellerChatModal');
 }
 
+// Product card / pinned product in a chat: on phone the chat covers the whole screen,
+// so close it first (same as the close button) and show the product like on PC.
+function openProductFromChat(productId) {
+  if (!productId) return;
+  if (window.matchMedia('(max-width: 767px)').matches && $('sellerChatModal')?.classList.contains('open')) minimizeSellerChatPanel();
+  void openProduct(productId);
+}
+
 function toggleSellerChatPanel() {
   const modal = $('sellerChatModal');
   if (modal.classList.contains('open')) { minimizeSellerChatPanel(); return; }
@@ -15403,8 +15411,7 @@ function bindEvents() {
   $('sellerChatSearch')?.addEventListener('input', (e) => { state.chatSearch = e.target.value; renderSellerChatInbox(); });
   $('sellerChatInboxRefresh')?.addEventListener('click', () => void loadUnifiedSellerChatInbox());
   $('sellerChatPinned')?.addEventListener('click', () => {
-    const id = $('sellerChatPinned').dataset.chatProductId;
-    if (id) void openProduct(id);
+    openProductFromChat($('sellerChatPinned').dataset.chatProductId);
   });
   // Phone: swipe right from the left edge of a conversation goes back to the chat list.
   (() => {
@@ -16067,7 +16074,7 @@ function bindEvents() {
   // Open chat images in an in-page lightbox; never navigate to a new tab.
   $('sellerChatMessages')?.addEventListener('click', (e) => {
     const productCard = e.target.closest('.seller-chat-product-card[data-chat-product-id]');
-    if (productCard) { e.preventDefault(); void openProduct(productCard.dataset.chatProductId); return; }
+    if (productCard) { e.preventDefault(); openProductFromChat(productCard.dataset.chatProductId); return; }
     const image = e.target.closest('.seller-chat-image');
     if (!image) return;
     e.preventDefault();
@@ -16097,7 +16104,7 @@ function bindEvents() {
   });
   $('sellerChatMessages')?.addEventListener('keydown', (e) => {
     const productCard = e.target.closest('.seller-chat-product-card[data-chat-product-id]');
-    if (productCard && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); void openProduct(productCard.dataset.chatProductId); return; }
+    if (productCard && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openProductFromChat(productCard.dataset.chatProductId); return; }
     const image = e.target.closest('.seller-chat-image');
     if (image && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
