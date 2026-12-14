@@ -337,3 +337,8 @@ html #view-category #categoryViewMount #productGrid.is-system-sale-category .sys
     font-size: 11px;
   }
 }
+
+/* Main category chips: admin photo instead of the line icon (same photo as home tiles / phone drawer). */
+html[data-theme] #view-category .category-subcategory-tile.has-image{padding-left:5px}
+html[data-theme] #view-category .category-subcategory-tile .category-subcategory-icon.has-image{width:28px;height:28px;flex:0 0 28px;overflow:hidden;border-radius:50%;background:var(--theme-surface-raised)}
+html[data-theme] #view-category .category-subcategory-tile .category-subcategory-icon.has-image img{display:block;width:100%;height:100%;object-fit:cover}
