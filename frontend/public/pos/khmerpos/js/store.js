@@ -331,6 +331,8 @@ class PosStore {
       const index = this.state.categories.findIndex(category => category.id === catData.id);
       if (index < 0 || catData.id === 'cat-all') return { ok: false, error: 'Category not found.' };
       this.state.categories[index] = { ...this.state.categories[index], ...catData, name };
+      this.notify();
+      return { ok: true, id: catData.id };
     } else {
       // The new id is set last: catData.id is undefined here and must not overwrite it
       // (that left new categories without an id, so Edit did nothing and they vanished on reload).
@@ -338,9 +340,9 @@ class PosStore {
       let id = 'cat-' + Date.now();
       while (this.state.categories.some(category => category.id === id)) id += '-1';
       this.state.categories.push({ subcategories: [], ...fields, id, name });
+      this.notify();
+      return { ok: true, id };
     }
-    this.notify();
-    return { ok: true };
   }
 
   saveCustomer(custData) {

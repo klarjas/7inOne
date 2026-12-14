@@ -377,9 +377,31 @@ export function renderProducts(container) {
 }
 
 function openCategoryDrawer(category = null) {
+  // Image changes are staged here and only saved when the owner presses Save.
+  let stagedFile = null;
+  let removeImage = false;
+  let previewUrl = '';
+  const releasePreview = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; };
+
   openDrawer({
     title: category ? 'Edit Category' : 'Add Category',
     bodyHtml: `
+      <div class="form-group">
+        <label class="form-label">រូបភាព</label>
+        <div class="demo-category-drawer-image">
+          <div class="demo-category-image-preview demo-category-drawer-preview">
+            <img id="c-image-preview" alt="" hidden>
+            <span id="c-image-placeholder" role="img" aria-label="មិនទាន់មានរូបភាព">▧</span>
+          </div>
+          <div class="demo-settings-logo-actions">
+            <label class="btn btn-outline btn-sm"><span>ប្តូររូប</span>
+              <input id="c-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <button class="btn btn-ghost-danger btn-sm" type="button" id="c-image-remove"><span>ដករូប</span></button>
+          </div>
+        </div>
+        <small class="demo-settings-hint">រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រក្សាទុកក្នុងកម្មវិធីរុករកនេះ</small>
+      </div>
       <div class="form-group">
         <label class="form-label">Category Name *</label>
         <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeHtml(category.name) : ''}" />
@@ -388,8 +410,42 @@ function openCategoryDrawer(category = null) {
     `,
     footerHtml: `<button class="btn btn-outline" id="c-cancel">Cancel</button><button class="btn btn-primary" id="c-save">Save</button>`,
     onMount: (body, footer) => {
-      footer.querySelector('#c-cancel').onclick = closeDrawer;
-      footer.querySelector('#c-save').onclick = () => {
+      const preview = body.querySelector('#c-image-preview');
+      const placeholder = body.querySelector('#c-image-placeholder');
+      const removeButton = body.querySelector('#c-image-remove');
+      const showImage = (url) => {
+        preview.hidden = !url;
+        placeholder.hidden = Boolean(url);
+        if (url) preview.src = url; else preview.removeAttribute('src');
+        removeButton.disabled = !url;
+      };
+      showImage('');
+      if (category?.imageKey) {
+        loadDemoMediaUrl(category.imageKey).then((url) => {
+          if (url && !stagedFile && !removeImage) showImage(url);
+        }).catch(() => {});
+      }
+
+      body.querySelector('#c-image-file').onchange = (event) => {
+        const input = event.currentTarget;
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        releasePreview();
+        stagedFile = file;
+        removeImage = false;
+        previewUrl = URL.createObjectURL(file);
+        showImage(previewUrl);
+      };
+      removeButton.onclick = () => {
+        releasePreview();
+        stagedFile = null;
+        removeImage = true;
+        showImage('');
+      };
+
+      footer.querySelector('#c-cancel').onclick = () => { releasePreview(); closeDrawer(); };
+      footer.querySelector('#c-save').onclick = async () => {
         const result = store.saveCategory({
           id: category?.id,
           name: body.querySelector('#c-name').value.trim()
@@ -400,6 +456,22 @@ function openCategoryDrawer(category = null) {
           error.style.display = 'block';
           return;
         }
+        const categoryId = result.id;
+        try {
+          if (stagedFile) {
+            const key = getCategoryImageKey(categoryId);
+            await saveDemoMedia(key, stagedFile);
+            store.updateCategoryImage(categoryId, key);
+          } else if (removeImage && category?.imageKey) {
+            try { await deleteDemoMedia(category.imageKey); } catch {}
+            store.updateCategoryImage(categoryId, '');
+          }
+        } catch (error) {
+          // The name is already saved; keep the drawer open so the owner can pick another image.
+          showDemoMediaError(error);
+          return;
+        }
+        releasePreview();
         closeDrawer();
         showToast(category ? 'ប្រភេទទំនិញបានកែប្រែ' : 'បានបន្ថែមប្រភេទទំនិញ');
       };
@@ -741,9 +813,7 @@ export function renderSettings(container) {
                 <small>${(category.subcategories.length ? category.subcategories : ['ទូទៅ']).map(subcategory => `<span>${escapeHtml(subcategory)}</span>`).join(', ')}</small>
               </div>
               <div class="demo-category-image-actions">
-                <label class="btn btn-outline btn-sm"><span>ប្តូររូប</span>
-                  <input type="file" accept="image/jpeg,image/png,image/webp" data-category-upload="${escapeHtml(category.id)}" hidden>
-                </label>
+                <button class="btn btn-outline btn-sm" type="button" data-category-edit="${escapeHtml(category.id)}"><span>Edit</span></button>
                 <button class="btn btn-ghost-danger btn-sm" type="button" data-category-remove="${escapeHtml(category.id)}" aria-label="ដករូប" title="ដករូប" ${category.imageKey ? '' : 'disabled'}><span>ដករូប</span></button>
               </div>
             </div>
@@ -824,21 +894,10 @@ export function renderSettings(container) {
     showToast('បានដករូបសញ្ញាហាង');
   };
 
-  container.querySelectorAll('[data-category-upload]').forEach((input) => {
-    input.onchange = async (event) => {
-      const field = event.currentTarget;
-      const file = field.files && field.files[0];
-      const categoryId = field.dataset.categoryUpload;
-      field.value = '';
-      if (!file || !categoryId) return;
-      try {
-        const key = getCategoryImageKey(categoryId);
-        await saveDemoMedia(key, file);
-        store.updateCategoryImage(categoryId, key);
-        showToast('បានរក្សាទុករូបភាពប្រភេទទំនិញ');
-      } catch (error) {
-        showDemoMediaError(error);
-      }
+  container.querySelectorAll('[data-category-edit]').forEach((button) => {
+    button.onclick = () => {
+      const category = store.state.categories.find(item => item.id === button.dataset.categoryEdit);
+      if (category) openCategoryDrawer(category);
     };
   });
 
