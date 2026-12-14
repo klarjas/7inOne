@@ -9018,7 +9018,7 @@ input[type="checkbox"]:not(.maintenance-switch):not(.inp-cbx) {
   min-height: 18px;
   margin: 0;
   border: 1.5px solid var(--theme-muted, #8995A5);
-  border-radius: 50%;
+  border-radius: 5px;  /* square: round marks look like single-choice radios */
   background-color: transparent;
   color: #fff;
   vertical-align: middle;
