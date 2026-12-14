@@ -15,8 +15,11 @@ const MESSAGES = {
   'ទាំងអស់': ['All', '全部'],
   'ភេសជ្ជៈ (Drinks)': ['Drinks', '饮料'],
   'រូបភាពប្រភេទទំនិញ': ['Category images', '分类图片'],
+  '+ បន្ថែមប្រភេទទំនិញ': ['+ Add category', '+ 添加分类'],
   'ប្តូររូបភាពប្រភេទទំនិញដែលបង្ហាញនៅលើផ្ទាំង POS': ['Change the category images shown in POS', '更换 POS 中显示的分类图片'],
   'ដករូប': ['Remove image', '移除图片'],
+  'ប្តូររូប': ['Change image', '更换图片'],
+  'រូបភាព': ['Image', '图片'],
   'មិនទាន់មានរូបភាព': ['No image yet', '暂无图片'],
   'កាហ្វេ': ['Coffee', '咖啡'],
   'ម៉ាចា': ['Matcha', '抹茶'],
@@ -80,6 +83,7 @@ const MESSAGES = {
   'Change': ['Change', '更换'],
   'English': ['English', '英语'],
   'ខ្មែរ': ['Khmer', '高棉语'],
+  'ភាសា': ['Language', '语言'],
   '中文简体': ['Simplified Chinese', '简体中文'],
   'អត្រាប្តូរប្រាក់:': ['Exchange Rate:', '汇率：'],
   'សាកល្បងសម្រួលគ្រប់អេក្រង់: ទូរស័ព្ទ · Tablet · កុំព្យូទ័រ': ['Responsive demo: Phone · Tablet · Desktop', '响应式演示：手机 · 平板 · 电脑'],
@@ -445,8 +449,7 @@ function applyLanguage(nextLanguage, { animate = false } = {}) {
 
   if (languageFadeTimer) {
     queuedLanguage = normalized;
-    const pendingSelector = document.getElementById('pos-language');
-    if (pendingSelector) pendingSelector.value = normalized;
+    syncLanguageSelects(normalized);
     return;
   }
 
@@ -455,8 +458,7 @@ function applyLanguage(nextLanguage, { animate = false } = {}) {
   document.documentElement.dataset.posLanguage = language;
   try { localStorage.setItem(STORAGE_KEY, language); } catch {}
 
-  const selector = document.getElementById('pos-language');
-  if (selector) selector.value = language;
+  syncLanguageSelects(language);
 
   if (!animate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     translateTree(document.body);
@@ -506,6 +508,17 @@ function applyLanguage(nextLanguage, { animate = false } = {}) {
       }, 230);
     });
   }, 230);
+}
+
+// Every language picker (header, Settings, mobile "More") shows the same current language.
+function syncLanguageSelects(value) {
+  document.querySelectorAll('#pos-language, [data-pos-language]').forEach((select) => { select.value = value; });
+}
+
+export function bindPosLanguageSelect(select) {
+  if (!select) return;
+  select.value = language;
+  select.addEventListener('change', () => applyLanguage(select.value, { animate: true }));
 }
 
 export function initPosLanguage() {

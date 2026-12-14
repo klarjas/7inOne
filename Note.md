@@ -75,6 +75,17 @@
   - Cart badge pops automatically when the count grows.
 - Keep animations short and subtle, use colour/tint only, and respect `prefers-reduced-motion`.
 
+### Drawer and overlay motion
+- A Drawer must enter and exit naturally from its intended screen edge; it must not pop abruptly, bounce, jerk, jitter, or feel forced.
+- Prefer animating `transform` and `opacity`; avoid animating layout-affecting properties (such as `left`, `top`, `width`, or margins) when they cause reflow or visible position jumps.
+- Keep the Drawer and its backdrop transition synchronized. Fade the backdrop opacity smoothly in step with the Drawer opening and closing.
+- Keep the Drawer dimensions and position stable throughout the transition. Prevent duplicate event handlers, repeated state toggles, overlapping transitions, or competing CSS rules from interrupting or restarting the motion.
+- On close, allow the exit transition to finish before hiding or removing the Drawer from the rendered UI, where the component architecture permits.
+- Use a consistent, restrained duration and easing curve for opening and closing. Do not add exaggerated bounce or overshoot.
+- Respect `prefers-reduced-motion` by reducing or removing non-essential movement.
+- Verify opening and closing on both PC and phone, in both `colorful` and `dark` themes. Check that the backdrop stays synchronized and that the page content, Drawer position, and scroll position do not jump.
+- When fixing motion, diagnose and correct the underlying state, lifecycle, event, or CSS conflict. Preserve the approved Drawer design, placement, dimensions, content, and existing functionality; change motion behavior only unless the owner separately approves more.
+
 ### No blinking, jumping, or scroll resets
 - Never set page-wide `html{scroll-behavior:smooth}`; use JS smooth scrolling only for specific requested actions (e.g. back-to-top).
 - Back/Forward must restore the exact previous page position immediately: `showView()` saves each view's scroll (`viewScroll`, `history.scrollRestoration = 'manual'`) and restores it in the same frame; add `.is-restored` to avoid fade-in. Do not scroll to top or replay animations on history navigation.
@@ -100,14 +111,20 @@
 - `style.css` contains many legacy rules. Add new rules as a block at the **end** of `style.css` with enough specificity (e.g. `html body #view-product …`) instead of scattering new rules through the file. Inspect the cascade first and avoid duplicate/conflicting patches. If an old rule wins, prefer fixing or narrowing that old rule at its source (e.g. make it apply only in the state where it is needed), or use a properly scoped/more specific selector or a property the old rule does not touch.
 - **Never use `!important`** in new CSS, changed CSS, or inline styles. Existing `!important` rules may be narrowed or removed when the touched code requires it. Do not use `!important` to override another rule.
 
-### Translation (always)
-- Supported languages: Khmer (`km`), English (`en`), Simplified Chinese (`zh-CN`).
-- Write UI text in Khmer and provide every new user-facing string in English and Chinese too.
-- Add each exact text to `MARKETPLACE_UI_MESSAGES` in `app.js`, using the shape `"ខ្មែរ": { 'zh-CN': "中文", en: "English" }`. This includes visible text, `aria-label`, `title`, `placeholder`, toasts, and server error messages shown to users.
-- Every entry must include both `en` and `'zh-CN'`, including entries keyed by an English server message (e.g. `"Item not found.": { km: "…", 'zh-CN': "…", en: "Item not found." }`). One missing translation can make the language switcher refuse English/Chinese for everyone.
-- Numeric/dynamic text (e.g. «នៅសល់ 5», «3 ការវាយតម្លៃ») needs a regex entry in `MARKETPLACE_MESSAGE_PATTERNS`.
-- `npm run check` runs `scripts/check-i18n.mjs` to validate completeness.
-- Before opening a PR, switch the language selector to English and Chinese and check new screens; no Khmer should remain except user-generated content (names, comments, titles).
+### Translation (always — completeness is mandatory)
+- Supported languages: Khmer (`km`), English (`en`), Simplified Chinese (`zh-CN`). Treat these three locales as one required set; a feature is not translation-complete if even one locale is missing a required key.
+- Write new UI/source text in Khmer and provide a meaningful, reviewed translation for every user-facing string in English and Simplified Chinese. Do not leave the Khmer source text copied into the English or Chinese value as a placeholder.
+- The Marketplace currently has two translation registries that must not be confused:
+  - `frontend/public/marketplace/i18n.js`: `marketplaceCatalogs` and `marketplaceKeys` power `SiteI18n` and the language-switch completeness gate. When adding a `data-i18n` / `data-i18n-attr` key or another required Marketplace key, add the exact key to the required-key list and provide a non-empty value for it in **all three** catalogs: `km`, `en`, and `zh-CN`.
+  - `frontend/public/marketplace/app.js`: add each exact user-facing message to `MARKETPLACE_UI_MESSAGES`, using the existing shape `"ខ្មែរ": { 'zh-CN': "中文", en: "English" }`. This includes visible text, `aria-label`, `title`, `placeholder`, toasts, and server error messages shown to users.
+- For `MARKETPLACE_UI_MESSAGES`, every entry must include non-empty `en` and `'zh-CN'` values, including entries keyed by an English server message (e.g. `"Item not found.": { km: "…", 'zh-CN': "…", en: "Item not found." }`). Preserve the exact source key, including punctuation, spacing and Unicode; do not create near-duplicate keys for the same message.
+- Whenever a new `SiteI18n` required key is added, update all three catalogs in the same change. Whenever a message is added to `MARKETPLACE_UI_MESSAGES`, provide both translations in the same change. Do not postpone translations to a later PR or assume a fallback will make the catalog complete.
+- Dynamic text must preserve the same placeholder names in every locale. Numeric/dynamic messages (e.g. «នៅសល់ 5», «3 ការវាយតម្លៃ») need the appropriate regex entry in `MARKETPLACE_MESSAGE_PATTERNS`; translate the surrounding text while preserving the runtime values.
+- **Mandatory pre-PR verification:** run `npm run check` and `npm run translation:scan`. Inspect the scanner report, not only its process exit code: each supported catalog must show `ready: true` and an empty `missing` list; runtime messages must have zero missing English/Chinese values; HTML translation references must have zero missing references. Review any untranslated-text candidates manually.
+- `npm run check` runs `scripts/check-i18n.mjs` for `MARKETPLACE_UI_MESSAGES`; it does not by itself prove that every `SiteI18n` locale catalog contains every required key. The translation scanner reports catalog readiness, but its current strict failure condition does not include catalog readiness. Therefore, explicitly inspect the `km`, `en`, and `zh-CN` catalog statuses and missing-key lists until the checker is enhanced and verified to fail on incomplete catalogs.
+- Before opening a PR, switch the language selector to English and Simplified Chinese on every affected screen and verify the rendered UI. No Khmer UI text should remain except intentional user-generated content (names, comments, titles). Test the actual language switch; do not infer success merely because the selector is visible or the default Khmer view works.
+- If a catalog is incomplete or language switching is blocked, do not hide the warning, weaken the required-key gate, silently fall back to Khmer, or claim the task is complete. Find every missing key, add the correct translations to the correct registry/catalogs, rerun the checks, and verify all three locales before requesting review or Merge.
+- When reporting translation work, state which locales were checked, the catalog readiness/missing-key result, the scripts run, and whether the language switch was tested in the browser.
 
 ## 8. Database and SQL handoff
 
@@ -156,3 +173,569 @@
 - When the owner shares an image link from GitHub, first try to inspect and display the actual image directly using connected GitHub tools (for example, fetch the image file from its repository path and render the returned image bytes). Do not ask the owner to upload the image before trying the GitHub route. If direct access fails, explain the specific access limitation and only then ask for an alternative such as a direct upload. Never claim to have seen an image until its actual image content has been retrieved and inspected.
 - If the owner asks to inspect, inspect first; do not silently start modifying files.
 - When a UI change is requested, distinguish clearly between a working prototype/preview and code integrated into the repository.
+
+
+---
+
+# 13. Developer codebase navigation — verified repository map
+
+> **Purpose:** Repository-wide navigation index. Use it to locate a feature before editing. It covers the whole 7inOne / Phsar repository, not only Marketplace Category pages.
+>
+> **Verified snapshot:** default branch main, commit fd6de63ea01082a3cbab05c73f4ed69484f80260, checked 2026-12-14. The recursive Git tree contained 211 tracked files and 61 SQL migration files at this snapshot. Counts and paths will change; refresh this map from the target branch before relying on it.
+>
+> **Accuracy rule:** Paths and entry points below were checked against the repository tree and source files. Descriptions identify the observed responsibility or entry-point role; they do not promise that a file contains every part of a feature. Before changing a feature, follow its call chain and inspect the current implementation, API route, SQL/RPC and styles together. Never infer a missing feature from a filename.
+
+## 13.1 Quick feature lookup
+
+| Work requested | First place to inspect | Related implementation |
+|---|---|---|
+| Marketplace home, search, category, product, cart, checkout, account, seller/admin | frontend/public/marketplace/index.html and app.js | style.css, theme.css, category-page.css, mobile-responsive.css, i18n.js, backend/server.js |
+| Category results / category filters | index.html IDs marketplaceCategoryPage, view-category, categoryViewMount | app.js functions renderCategoryPage, openCategoryPage, leaveCategoryPage, renderProducts, loadProducts; category-page.css |
+| Any Marketplace category page | Same Marketplace Category Page entry points; find the category key/slug and taxonomy data in app.js | Do not create a separate Next.js route unless architecture is intentionally changed and approved |
+| Product cards / product detail | app.js functions productCard, renderProducts and product-detail helpers | index.html view mounts, style.css, product APIs in backend/server.js |
+| Marketplace language | i18n.js and app.js translation catalogs | scripts/check-i18n.mjs and scripts/scan-marketplace-translations.mjs |
+| Marketplace theme | theme.css | theme controls in index.html/app.js; layout styles in style.css |
+| Marketplace phone layout | mobile-responsive.css | matching desktop rules in style.css and structure in index.html |
+| Buyer account / profile / addresses / follows | Marketplace account/profile sections in app.js | backend/account-home.js, backend/server.js and SQL migrations |
+| Seller dashboard / products / orders / shop | Marketplace seller sections in app.js and seller IDs in index.html | backend/server.js, my-posts.js, inventory.js, seller-chat.js |
+| Admin / moderation / platform settings | Marketplace admin sections in app.js and admin IDs in index.html | backend/server.js, moderation.js, product-studio.js |
+| POS demo | frontend/src/app/pos/demo/[slug]/page.tsx | iframe target frontend/public/pos/khmerpos/index.html and its demo modules |
+| Live POS terminal | frontend/src/app/pos/terminal/page.tsx | frontend/src/components/pos-terminal.tsx, pos-terminal.module.css, backend/pos.js and inventory SQL |
+| POS shop settings | frontend/src/app/pos/settings/page.tsx | pos-settings-frame.tsx, frontend/public/pos/settings/, backend/pos.js |
+| Product Studio | frontend/src/app/product-studio/page.tsx | product-studio-panel.tsx, product-studio.module.css, backend/product-studio.js and GitHub Actions workflow |
+| Website product page / demo scaffold | frontend/src/app/website/page.tsx and website/demo/page.tsx | product-landing.tsx, product-landing.module.css, platform-config.ts |
+| Shared stock management | Marketplace stock view and POS terminal | backend/inventory.js, backend/pos.js and inventory migrations |
+| Buyer/seller chat | Marketplace chat UI in app.js | backend/seller-chat.js |
+| Support chat | Marketplace support chat UI in app.js | backend/support-chat.js |
+| Telegram order notifications | Marketplace account/order UI | backend/order-bot.js |
+| Database changes | Exact feature migration first | supabase/migrations/, schema.sql and owning backend module |
+| Android wrapper / APK | capacitor.config.json and capacitor-web/ | .github/workflows/build-android-apk.yml |
+
+## 13.2 Top-level repository map
+
+| Path | Responsibility |
+|---|---|
+| .github/workflows/ | CI, Product Studio ZIP validation and Android APK automation |
+| backend/ | Express API, auth/authorization, Supabase, Telegram media and feature route modules |
+| capacitor-web/ | Minimal Capacitor web shell and offline fallback |
+| docs/ | Architecture, POS system/settings notes, image source notes and screenshot fonts |
+| frontend/ | Next.js routes/components plus static Marketplace, POS demo and POS settings apps |
+| scripts/ | Translation checks/scans, Marketplace CSS build, UI screenshots and Windows sync/update helpers |
+| supabase/ | Schema snapshots, standalone SQL scripts and ordered migrations |
+| package.json | Root npm workspaces and primary build/check scripts |
+| package-lock.json | Locked npm dependency graph; do not edit by hand |
+| tailwind.config.js | Root Tailwind configuration |
+| capacitor.config.json | Capacitor application configuration |
+| README.md | Project overview, stack, setup and feature summary |
+| Note.md | Canonical project rules and this code navigation guide |
+| CLAUDE.md, CHATGPT_NOTES.md | Short entry-point pointers to Note.md; do not create a second source of project rules |
+| CHECK-SYSTEM.bat, ONE-CLICK-SETUP.bat, ONE-CLICK-SETUP-NOTE.txt, SETUP-PC.bat, START-LOCAL.bat, START-AUTO-SYNC.bat | Windows setup, local start, system check and sync helper entry points; inspect each script before running/changing it |
+
+## 13.3 Frontend — Marketplace
+
+**Main directory:** frontend/public/marketplace/
+
+Marketplace is a static HTML/CSS/JavaScript application served from the Next.js public directory. Its main pages are views inside one SPA; do not assume every view has its own frontend/src/app route.
+
+| File | Responsibility |
+|---|---|
+| index.html | Main document shell: header/navigation, home/category/product/store/profile/seller/stock/admin view containers, menus, dialogs, form fields and asset loading order |
+| app.js | Main Marketplace behavior and feature orchestration. Very large file; search the function names in Section 13.4 and inspect nearby callers |
+| i18n.js | Khmer, Simplified Chinese and English locale foundation, catalog registration/completeness and language application |
+| style.css | Main Marketplace component/layout styles and legacy CSS rules; inspect cascade before editing |
+| theme.css | Shared theme tokens and Dark / Colorful theme values |
+| category-page.css | Category results layout, filters, sort controls and results bar |
+| mobile-responsive.css | Small-screen presentation layer |
+| tailwind.css | Generated/compiled utility CSS asset; inspect build script before editing generated output |
+| pwa-install.js | PWA installation behavior |
+| manifest.webmanifest | Static Marketplace web app manifest |
+| icons/phsar-192.svg, icons/phsar-512.svg | Phsar PWA/app icon assets |
+| frontend/public/marketplace.html | Redirect document that forwards to /marketplace/index.html |
+
+### Actual Marketplace HTML anchors
+
+Search these IDs in index.html, then find their references in app.js.
+
+| View | IDs / anchors |
+|---|---|
+| Home | view-home, homeTopCarousel, homeDeals, homeCategoriesTitle, homeJobsRail, homePropertyList |
+| Category results | marketplaceCategoryPage, view-category, categoryViewMount, categoryPageBreadcrumb, categoryResultsTitle, marketplaceTaxonomySidebar, marketplaceSubcategoryFilters, categoryResultsBar, productGrid, productLoadMore, productGridSentinel |
+| Product detail | view-product, productDetail |
+| Storefront | view-store, storefrontContent |
+| Profile/account | view-profile, profileTabContent, profileForm, telegramSecurityModal |
+| Seller | view-seller, sellerDashboardContent, sellerTabProducts, sellerTabJobs, sellerTabProperty, sellerTabOrders, sellerTabOffers, sellerTabShop |
+| Stock | view-stock, stockApp |
+| Admin | view-admin, adminPageTitle, adminVendorApplicationsPanel, adminSupplierProductsPanel, adminSmartGalleryPanel, adminModSearch |
+| Shared navigation | searchForm, siteLanguageControl, themeToggleBtn, notificationMenu, profileMenu |
+
+## 13.4 Marketplace JavaScript — main function map
+
+Search exact function names in frontend/public/marketplace/app.js.
+
+| Feature | Main symbols |
+|---|---|
+| API/session | api, apiRequest, apiUploadWithProgress, apiUploadRequest, loadIdentity, refreshSession, requireLogin |
+| Navigation/scroll | showView, overlayBackGuard, syncBodyScrollLock |
+| Branding/startup | applySiteBranding, applyFavicon, renderAppSplashScreen, syncHeader, applyMaintenanceUI |
+| Products/cards | productCard, renderProducts, loadProducts, productImage, productDetailContentParts, renderProductDescriptionHtml |
+| Category taxonomy/filters | normalizeTaxonomyText, inferMarketplaceSubcategory, renderCategoryTypeTree, renderMarketplaceSubcategoryFilters, renderCategoryActiveFilters, renderCategorySpecFilters, updateMarketplaceSubcategoryCounts, removeCategoryFilter |
+| Category page | renderCategoryPage, openCategoryPage, leaveCategoryPage, updateMarketplaceCategoryHeading, renderCategoryDrawer, openCategoryDrawer, closeCategoryDrawer, renderCategoryNotFound |
+| Jobs | openJobsPage, renderJobsSidebar, renderJobsFilters, jobMatchesFilters, jobCardHtml, jobListRowHtml |
+| UX feedback | uxBusy, uxDone, uxFlash, uxRemove, uxIn, toast |
+| POS system-sale card | loadKhmerPosDemoCardSettings, openSystemSaleCardEditor, closeSystemSaleCardEditor, marketplaceCard |
+| Account/profile | Account and profile sections in app.js; search the current section headings, profile form IDs and event handlers; do not assume a single renderAccount function exists |
+| Seller/shop | Seller section in app.js; shop settings, product/order tabs, renewals and seller action handlers |
+| Admin | Admin section in app.js; vendor/product moderation, supplier products, gallery and platform settings |
+| Inventory | Stock section in app.js; renderInventory and stock action handlers |
+
+For cart/checkout, search the current app.js for cart state, cart view and checkout event handlers before editing; do not rely on a guessed symbol name.
+
+### Posting forms (ផលិតផល / ការងារ / អចលនទ្រព្យ) — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `openListingTypeChooser()` | Opens «តើអ្នកចង់បង្ហោះអ្វី?» (`#listingTypeModal`); called by `#postAdBtn` / `#mobilePostBtn` / `#floatingPostBtn` / bottom-bar «ប្រកាស» (`data-action="post-ad"`); choices `[data-create-kind]` open the forms below |
+| `frontend/public/marketplace/app.js` — `renderProductForm()`, `openJobListingForm()`, `openPropertyListingForm()` | Open `#productFormModal` / `#jobFormModal` / `#propertyFormModal`, restore drafts (`restorePostingDraft()`), start the location picker; markup in `index.html` |
+| `frontend/public/marketplace/app.js` — `submitNewListing()` | Job/property submit (`#jobListingForm`, `#propertyListingForm`) → `POST /api/jobs` / `POST /api/real-estate` (`backend/server.js`); requires location to district (`district_code`) |
+| `frontend/public/marketplace/app.js` — `initCambodiaLocationPicker()` | Fills the hidden province/district/commune/village selects from `loadCambodiaGeo()` (`GET /api/locations/cambodia`), writes `location` + `*_code` inputs and `[data-location-summary]`; used by all posting forms and the post edit form (`[data-location-picker="edit"]`) |
+| `frontend/public/marketplace/app.js` — `enhanceLocationPicker()` | Replaces the four visible selects with one `.loc-pick-btn` (selects stay hidden and are still what is saved); called at the start of `initCambodiaLocationPicker()`; styles `.loc-pick-btn` in `style.css` |
+| `frontend/public/marketplace/app.js` — `openLocationStepSheet()` | Step list `.loc-sheet` (province → district → commune → village, search, back, «បញ្ចប់ត្រឹមនេះ»); sets each hidden select and fires `change`; phone Back via `overlayBackGuard()`; scroll lock via `syncBodyScrollLock()`; styles `.loc-sheet*` in `style.css` |
+| `frontend/public/marketplace/app.js` — `openFilledPostMore()` | Opens optional groups `<details class="post-more">` that already hold a value; called from `openModal()` and `restorePostingDraft()`; groups and styles in `index.html` / `style.css` (`.post-more`) |
+| `frontend/public/marketplace/app.js` — `DRAWER_MOTION_MS`, `prefersReducedMotion()` | Shared drawer/sheet motion duration (260 ms) and reduced-motion check (Note.md §5); used by `openCategoryFilterDrawer()` / `closeCategoryFilterDrawer()`, `openSellerChatImageSendSheet()` and `openLocationStepSheet()` |
+| `frontend/public/marketplace/style.css` — block «Posting forms» at the end; `theme.css` colorful `.field` rule | Phone full-screen forms (≤640px), sticky header/submit bar, lighter fields, chooser bottom sheet; the old colorful `#jobFormModal/#propertyFormModal .field` rule was removed from `theme.css` so the new field style applies |
+| Translations | `MARKETPLACE_UI_MESSAGES` in `app.js`: «ជ្រើសរើសទីតាំង», «ស្រុក/ខណ្ឌ», «រកមិនឃើញ», «លក្ខខណ្ឌ និងអត្ថប្រយោជន៍», «ទំនាក់ទំនង និងតំណ», «វីដេអូ និងផែនទី», «Google Maps តំណ», «YouTube Video តំណ» |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, geo rows): location path → codes, draft restore, job submit payload, EN/中文 switch, Colorful/Dark, phone/PC |
+
+### Category Page — exact location
+
+1. Structure/mounts: frontend/public/marketplace/index.html — search marketplaceCategoryPage, view-category and categoryViewMount.
+2. Main behavior: frontend/public/marketplace/app.js — renderCategoryPage() and openCategoryPage(). Related functions: leaveCategoryPage(), renderProducts(), loadProducts() and taxonomy/filter renderers.
+3. Category styling: frontend/public/marketplace/category-page.css.
+4. Theme variables: frontend/public/marketplace/theme.css.
+5. Phone layout: frontend/public/marketplace/mobile-responsive.css.
+6. Language: app.js message catalogs and i18n.js.
+7. Data/API: category and listing endpoints in backend/server.js plus the relevant Supabase tables/migrations.
+8. There is no dedicated Next.js route folder for each Marketplace category in the current tree. Category results are rendered by the Marketplace SPA.
+
+### Category page and chat — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `mainCategoryChipsHtml()` | Main category chips on the category page (`#categorySubcategoryTiles`); shows the admin photo from `state.siteBranding.categoryImages[id]` (same photos as home tiles via `renderHomeTaxonomyTiles()`), icon when none; called by `renderCategoryPage()` and the jobs page; styles `.category-subcategory-icon.has-image` in `category-page.css`; admin upload `POST /api/admin/category-image` in `backend/server.js` |
+| `frontend/public/marketplace/app.js` — `refreshMainCategoryChips()` | Redraws the main category chips only when their HTML changed; called after config load in `boot()` and after `uploadCategoryImage()` / `removeCategoryImage()` |
+| `frontend/public/marketplace/app.js` — `isCurrentCategorySelection()` | True when the category page already shows that category + sub-category with no extra list filter; the category click handler returns early so tapping the current category does not redraw or jump |
+| `frontend/public/marketplace/app.js` — `openCategoryFilterDrawer()`, `closeCategoryFilterDrawer()` | Phone (≤640px) «តម្រង»: the existing filter sidebar (`aside.amazon-filter-sidebar`) opens as a right side drawer; opened by `#categoryFilterToggle`; closed by `[data-close-category-filters]` (× / backdrop / «មើលលទ្ធផល»), phone Back (`overlayBackGuard()`), `hashchange` and `showView()` when leaving the category view; classes `filter-drawer-open` / `filter-drawer-closing` / `filter-drawer-seen` on `#view-category`; scroll lock in `syncBodyScrollLock()`; markup (head, backdrop, footer) in `index.html`; styles at the end of `style.css`; motion uses `DRAWER_MOTION_MS` / `prefersReducedMotion()` |
+| `frontend/public/marketplace/app.js` — `openSellerChat()` | Opens a buyer–seller conversation in `#sellerChatModal` (cached thread at once, then `loadUnifiedSellerChatInbox()` / thread load); focuses `#sellerChatInput` only on mouse/keyboard devices (`(hover: hover) and (pointer: fine)`) — on phone/tablet the keyboard opens only when the person taps the box; called from the chat list rows (`[data-unified-chat]` in `#sellerChatInboxList`), `startBuyerSellerChat()` (product), `startStoreChat()` (shop) and `startListingPosterChat()` (job/property poster) |
+| `frontend/public/marketplace/app.js` — `holdSellerChatWidth()` | PC: when `#sellerChatModal` opens from closed, adds `tg-no-resize` for two frames so the panel slides in at its final width (no grow/shrink); the width still animates when switching list ↔ conversation while open; called by `openSellerChat()` and `openSellerChatInbox()`; CSS `.tg-chat.tg-no-resize .tg-shell` in `style.css` |
+| `frontend/public/marketplace/app.js` — `showSellerChatHeaderFromInbox()` | While an uncached conversation loads, fills the header name/photo/role from the chat list row (`state.chatInbox`) so only the messages are a skeleton; called by `openSellerChat()` |
+| `frontend/public/marketplace/app.js` — `chatInboxSkeleton()`, `rememberChatInboxCount()` | Chat list skeleton built with the real row classes (`.tg-row-wrap` / `.tg-av` / `.tg-l1` / `.tg-l2`) and as many rows as the last loaded list (`localStorage` key `phsar.chatInboxCount`, 1–8, default 3); used by `renderSellerChatInbox()`; count saved by `loadUnifiedSellerChatInbox()` |
+| `frontend/public/marketplace/app.js` — `sellerChatMessagesSkeleton()`, `rememberChatThreadShape()` | Message skeleton with the same sides and kinds (text / long / image / product) as the last 8 real messages of that conversation (`localStorage` key `phsar.chatSkShape:<conversationId>`; only side + kind, never message text); shape saved by `applySellerChatThread()` on a fresh load; styles `.chat-sk-*` in `style.css` |
+| `frontend/public/marketplace/index.html` — chat list header | No refresh button: the list reloads by itself on open (`openSellerChatInbox()`), after sending, on new messages (`startSellerChatPolling()`), and about every 20 s while open (`sendSitePresence()`) |
+| `frontend/public/marketplace/app.js` — `openProductFromChat()` | Product card / pinned product in buyer–seller chat; on phone (≤767px) closes the full-screen chat with `minimizeSellerChatPanel()` before `openProduct()`; called from `#sellerChatMessages` click/keydown and `#sellerChatPinned` |
+| `frontend/public/marketplace/app.js` — `openSellerChatImageSendSheet()` | Telegram-style preview sheet (`.chat-photo-sheet`: «បោះបង់» / send) after a photo is picked in `#sellerChatImageInput`; checks JPG/PNG/WEBP and 8 MB; phone Back via `overlayBackGuard()`; styles `.chat-photo-sheet*` in `style.css` |
+| `frontend/public/marketplace/app.js` — `sendSellerChatImage()` | Uploads the photo (`POST /api/seller-chat/conversations/:id/image` in `backend/seller-chat.js`), shows it at once from `state.chatOutbox`, keeps the local copy in `state.chatLocalImages[messageId]` until the stored Telegram-proxy photo loads (no empty flash); called by `openSellerChatImageSendSheet()` |
+| Tests for the rows above | `npm run check`, `npm run translation:scan`; Playwright with mocked `/api/**` (phone 390px / PC 1400px, Colorful / Dark): drawer open/close frames and Back, same-category tap, chat card on phone vs PC, photo sheet and no-blink timeline |
+
+### Product detail page — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `renderProductDetail()` | Product detail markup in `#productDetail` (`#view-product`); opened by `openProduct()` / `showView('product')`. PC: `.product-hero-grid` = gallery (original size) + `.product-detail-info` panel that holds title/price, seller, spec, description, location/safety **and reviews** (`.product-trust-reviews-grid` → `renderProductReviewsSection()`); below the hero only «ទំនិញស្រដៀងគ្នា». Phone (≤640px) uses the `k24DetailHtml()` layout and does not show the hero |
+| `frontend/public/marketplace/style.css` — block «Product detail PC: app-style info panel» at the end | ≥1024px: the info panel is as tall as the gallery (`contain:size`), scrolls on its own (`overscroll-behavior:contain`), list rows with thin dividers, buy bar `.product-primary-actions` pinned at the panel bottom (`.product-heading-block{display:contents}` + `order`), reviews in one column; hides `#floatingPostBtn` on this view. No `!important` |
+| `PRODUCT_SHEET_SECTIONS.reviews` in `app.js` | Still `.product-trust-reviews-grid` (class unchanged after moving it into the panel), so the 641–760px «ការវាយតម្លៃពីអ្នកទិញ» sheet keeps working |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1440 / 1280, 900, phone 390; Colorful / Dark; panel scroll to reviews; EN / 中文 switch |
+
+### Library («បណ្ណាល័យ», #library) — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/index.html` — `#view-books` (`#lib`, `#libWorld`, `#libList`, `#libPick`), `#bookReader`, `#bookDrawer` | Library page (3D room + HUD + list/saved overlay + glass book panel), the real-book reader and the Admin post/edit drawer |
+| `frontend/public/marketplace/app.js` — `openBooksPage()`, `libraryPause()` | Route `#library` (old `#category/books` redirects); reached from Home tile `[data-home-books]`, category chip `[data-category-books]` and the category drawer; `showView('books')`; `hashchange` and boot route handling |
+| `app.js` — `LIB3D` (`enter`, `refresh`, `floatBook`, `readAtTable`, `leaveTable`, `walkTo`, `syncRibbons`) | three.js room built from `library.list`: lobby, checkout counter + staff, reading tables, shelves by category (signs), visitors; W S A D / scroll / drag controls; loads `vendor/three/three.min.js` on demand |
+| `app.js` — `renderBooksGrid()`, `libOpenPick()`, `libClosePick()`, `libToggleSave()`, `BOOK_CATEGORIES` | List of covers («បញ្ជី» / «បានទុក»), resume button, glass panel (Read / Save / Edit / Close); saved books in localStorage `phsar:books:saved` |
+| `app.js` — `loadLibraryBooks()`, `openBook()`, `closeBook()`, `bookOpenAt()`, `fetchBookChunk()` | Book list API and the page-flip reader (lazy chapter chunks, themes, 1/2 pages, copy block, progress `phsar:books:progress`); page-flip from `vendor/page-flip/` |
+| `app.js` — `openBookDrawer()`, `saveBookDraft()`, `deleteBookDraft()` | Admin shops only: cover, author, category, one Word file per language (km/en/zh) |
+| `frontend/public/marketplace/style.css` — blocks ««បណ្ណាល័យ» library (#library)» and «Library page: the 3D room…» at the end | Covers, reader, drawer, 3D page HUD, list and glass panel |
+| `backend/library.js` — `registerLibraryRoutes()`, `docxToChapters()`, `buildChunks()` | `/api/library/books`, `/api/library/books/:id/:lang/chunks/:n`, `/api/admin/library/*`; Word → chapters (mammoth) → gzip chunks in the Telegram storage channel; registered in `backend/server.js` |
+| `supabase/migrations/20261214100000_library_books.sql` | `library_books` (incl. `category`) and `library_book_versions` |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, SwiftShader WebGL): PC 1280×800, phone 390×844; Colorful / Dark; float / save / read at table / reader / list / back; EN / 中文 switch |
+
+## 13.5 Next.js routes and shared React components
+
+**App Router:** frontend/src/app/
+
+| File | Route / purpose |
+|---|---|
+| page.tsx | / — redirects to /marketplace/index.html |
+| layout.tsx | Root HTML/body layout and default metadata |
+| globals.css | Global Next.js styles |
+| dashboard/page.tsx | /dashboard/ — authenticated buyer/vendor/admin dashboard; embeds Product Studio for Admin |
+| pos/demo/page.tsx | /pos/demo/ — redirects to canonical demo slug |
+| pos/demo/[slug]/page.tsx | /pos/demo/:slug/ — demo wrapper; currently iframes /pos/khmerpos/index.html |
+| pos/demo/khmerpos/page.tsx | Legacy POS demo route implementation; inspect before changing legacy URL behavior |
+| pos/demo/khmerpos/favicon-sync.tsx | Demo favicon synchronization |
+| pos/terminal/page.tsx | /pos/terminal/ — React POS terminal route |
+| pos/settings/page.tsx | /pos/settings/ — POS settings route wrapper |
+| product-studio/page.tsx | /product-studio/ — standalone Product Studio |
+| product-studio/embed/page.tsx | Embedded Product Studio |
+| product-studio/product-studio.module.css | Product Studio styles |
+| website/page.tsx | /website/ — Website Builder product landing page |
+| website/demo/page.tsx | /website/demo/ — Website Builder preparation/demo page |
+
+**Shared components:** frontend/src/components/
+
+| File | Responsibility |
+|---|---|
+| pos-terminal.tsx | React POS terminal: authenticated shop session, inventory products, cart/sale UI and POS API workflows |
+| pos-terminal.module.css | POS terminal styles |
+| pos-settings-frame.tsx | Auth/session gate and iframe bridge for static POS settings; sends access token through same-origin postMessage |
+| product-landing.tsx | Shared product landing/demo presentation used by Website Builder |
+| product-landing.module.css | Product landing/demo styles |
+| product-studio-panel.tsx | Product Studio upload/list/status/demo/version/rollback UI |
+
+**Shared libraries:** frontend/src/lib/
+
+| File | Responsibility |
+|---|---|
+| platform-config.ts | Brand name/tagline and product route registry; relative paths keep domain changes centralized |
+| site-locale.ts | Next.js locale preference and dashboard translation helpers |
+| supabase.ts | Singleton Supabase browser client using public URL/anon-key environment variables |
+
+**Frontend config:** frontend/package.json, next.config.mjs, postcss.config.mjs, tsconfig.json, next-env.d.ts and .env.example.
+
+## 13.6 POS demo — legacy standalone application
+
+**Directory:** frontend/public/pos/khmerpos/
+
+The current /pos/demo/:slug/ Next.js route wraps this static application in an iframe. It is an isolated browser demo, not the authenticated live POS terminal.
+
+| File | Responsibility |
+|---|---|
+| index.html | Demo shell, navigation, panels, drawer/modal mounts and asset loading |
+| README_HANDOFF.md | POS demo handoff/design notes |
+| data/mockData.js | Demo categories, products, customers, suppliers, sales, FX rates/history, stock history, expenses and settings |
+| js/app.js | Demo bootstrap and route-to-renderer registry |
+| js/store.js | Demo state store, initialization and browser-local demo persistence |
+| js/i18n.js | Demo language translation/application |
+| js/demo-media.js | Demo media URL loading and local demo media persistence helpers |
+| js/components/Drawer.js | Drawer, confirmation modal and toast controls |
+| js/components/PosTerminal.js | Demo register/cart/payment and currency-exchange drawer |
+| js/components/Modules.js | Demo Dashboard, FX, sales history, products, categories, customers, suppliers, inventory, expenses, reports and settings |
+| styles/tokens.css | Demo design tokens |
+| styles/main.css | Demo layout/component styles |
+
+The route registry in js/app.js includes pos, fx, dashboard, sales, products, categories, customers, suppliers, inventory, expenses, reports and settings. Keep mock data separate from real shop inventory, sales, customers and payments.
+
+**Navigation note:** the sidebar and phone bottom bar / «More» list no longer show FX, Dashboard, Customers & Suppliers and Expenses & Reports (owner decision). Their routes and renderers are kept in `js/app.js` / `js/components/Modules.js` as retained legacy entries; they are not reachable from the demo menus.
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/pos/khmerpos/js/components/Modules.js` — `openCategoryDrawer()` | Add/Edit category drawer (image preview, change/remove image, name); image is staged and saved on Save via `saveDemoMedia()` / `deleteDemoMedia()` (`js/demo-media.js`) and `store.updateCategoryImage()`; called from Settings (`#btn-settings-add-cat`, `[data-category-edit]`) and the Categories page (`#btn-add-cat`, `[data-edit-category]`) |
+| `frontend/public/pos/khmerpos/js/store.js` — `saveCategory()` | Creates/updates a demo category; returns `{ ok, id }` so a new category can get its image |
+| `frontend/public/pos/khmerpos/js/i18n.js` — `bindPosLanguageSelect()` | Binds any extra language picker (Settings, phone «More») to the demo language; all pickers stay in sync (`syncLanguageSelects()`); called from `js/app.js` (More drawer) and `renderSettings()` in `Modules.js` |
+| `frontend/public/pos/khmerpos/js/app.js` — `syncStoreCardLogo()`, `watchHeaderLogo()` | Desktop (≥1440px) hides the top bar; the sidebar store card shows the same logo as `#header-logo-image`; `watchHeaderLogo()` is started in `init()`, `syncStoreCardLogo()` runs in `renderApp()`; styles `.store-status-logo` / `.sidebar-desktop-actions` in `styles/main.css` |
+| `frontend/public/pos/khmerpos/index.html` + `js/app.js` — `[data-theme-toggle]`, `#sidebar-khr-input` | Desktop sidebar BuyNow / theme toggle and editable KHR rate (same `store.setKhrRate()` as `#header-khr-input`) |
+| Tests for the rows above | `npm run check`; Playwright 1600 / 1100 / 390px, Dark / Colorful: category add/edit with image, language switch from More and Settings, sidebar rate and theme |
+
+## 13.7 POS settings — static app embedded in Next.js
+
+**Directory:** frontend/public/pos/settings/
+
+| File/folder | Responsibility |
+|---|---|
+| index.html | Settings app shell and asset loading |
+| src/main.js | Bootstrap, parent theme sync, responsive/mobile mode, action handlers and render |
+| src/state/store.js | Settings state, subscriptions, persistence queue and iframe message bridge |
+| src/data/seed.js | Default shop/category/display-style data and preset assets |
+| src/components/ShopIdentityCard.js | Shop identity card |
+| src/components/ShopEditDrawer.js | Shop name/tagline/logo edit drawer |
+| src/components/CategoryManager.js | Category list, reorder and management UI |
+| src/components/CategoryEditDrawer.js | Category name/image/subcategory edit drawer |
+| src/components/DisplayStyleSelector.js | Category display style selector |
+| src/components/PosLivePreview.js | Live POS register preview |
+| src/components/Drawer.js | Shared settings drawer |
+| src/components/Toast.js | Settings toast/feedback UI |
+| src/components/icons.js | SVG icon definitions |
+| src/styles/tokens.css | Settings design tokens |
+| src/styles/base.css | Base typography/reset |
+| src/styles/layout.css | Main settings and responsive layout |
+| src/styles/components.css | Settings component styles |
+| assets/categories/*.svg | Preset category illustrations |
+| assets/logo/*.svg | Preset shop logos |
+
+Current display styles: dropdown, image-custom and list. The Next.js host is frontend/src/components/pos-settings-frame.tsx; server persistence/access checks are in backend/pos.js; additional notes are in docs/pos-settings.md. **Route cross-check:** the current Next.js route tree exposes the authenticated terminal at /pos/terminal/. The older docs/pos-system.md still describes /pos/ as the terminal route; treat the current App Router file and platform-config.ts as the route implementation, and update the older doc only in a separately scoped documentation change.
+
+## 13.8 Product Studio and Website Builder
+
+### Product Studio
+
+| Path | Responsibility |
+|---|---|
+| frontend/src/app/product-studio/page.tsx | Standalone Product Studio route |
+| frontend/src/app/product-studio/embed/page.tsx | Embedded Product Studio route |
+| frontend/src/app/product-studio/product-studio.module.css | Product Studio styles |
+| frontend/src/components/product-studio-panel.tsx | Upload, classification, status, validation runs, demo/version and rollback UI |
+| backend/product-studio.js | Authenticated Product Studio list/upload/rollback API and GitHub integration |
+| .github/workflows/product-studio-validate.yml | Repository-dispatch ZIP validation; must not execute imported code |
+| frontend/src/app/dashboard/page.tsx | Admin dashboard tab embeds Product Studio |
+
+Product Studio is shared across product types, not POS-only. Follow Section 10 for ZIP safety, original UI preservation, isolated versions/demos and approval rules.
+
+### Website Builder
+
+| Path | Responsibility |
+|---|---|
+| frontend/src/app/website/page.tsx | Website Builder landing route |
+| frontend/src/app/website/demo/page.tsx | Website Builder demo/preparation route |
+| frontend/src/components/product-landing.tsx | Shared landing/demo component |
+| frontend/src/components/product-landing.module.css | Landing/demo styles |
+| frontend/src/lib/platform-config.ts | Website product name, description and route values |
+
+**Current limitation at verified snapshot:** Website Builder is a product landing/preparation scaffold. Its demo copy says interactive testing is not enabled yet. Do not describe it as a completed website editor unless later implementation is inspected and verified.
+
+## 13.9 Backend — Express server and feature modules
+
+**Main entry:** backend/server.js
+
+server.js is the Express + Next.js integration point. It initializes middleware, shared Supabase/auth helpers, Telegram/media helpers, core Marketplace APIs and registers feature modules. At the verified snapshot it had 5,179 lines and 125 direct app.get/post/put/patch/delete route declarations. Search the current route declaration rather than duplicating a route in another module.
+
+| File | Responsibility |
+|---|---|
+| server.js | Server bootstrap, shared middleware, auth/admin/vendor helpers, Telegram media upload/proxy, core Marketplace APIs, Next.js integration and module registration |
+| account-home.js | Buyer account home, saved delivery addresses and followed shops; /api/me/addresses, /api/me/follows, /api/me/account-home |
+| inventory.js | Private shop stock locations/items/levels/movements/history/transfers/team/invites; /api/inventory/* |
+| moderation.js | Admin moderation search/reports/delete/unblock and user notices; /api/admin/moderation/* and /api/me/notices* |
+| my-posts.js | Owner-scoped list/update/delete across supported post types; /api/my-posts |
+| order-bot.js | Separate Telegram order-notification bot linking/preferences/webhook; /api/me/order-bot* and /api/order-bot/webhook |
+| pos.js | Authenticated POS bootstrap/checkout/sales/payment verification/cancellation/reports/settings; /api/pos/* |
+| product-studio.js | Product Studio list/upload/rollback API; /api/admin/product-studio* |
+| seller-chat.js | Buyer/seller conversations, preferences, archive and text/voice/image/location messages; /api/seller-chat/* |
+| shopping-assistant.js | Rate-limited assistant chat endpoint; /api/assistant/chat; model endpoint/config is environment-driven |
+| support-chat.js | User/Admin support conversations, messages and archives; /api/chat* and /api/admin/chats* |
+
+### POS endpoints — backend/pos.js
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/pos/bootstrap | Authenticated shop/POS bootstrap |
+| POST | /api/pos/checkout | Transactional sale creation; database RPC is the stock-changing path |
+| GET | /api/pos/sales | Shop-scoped sales history |
+| POST | /api/pos/sales/:id/verify-qr | Verify pending QR payment |
+| POST | /api/pos/sales/:id/cancel-pending | Cancel pending QR sale |
+| GET | /api/pos/reports | Sales reports |
+| GET | /api/pos/settings | Read shop POS settings |
+| PATCH | /api/pos/settings | Save shop POS settings |
+| POST | /api/pos/settings/categories/:categoryId/image | Upload category image |
+| POST | /api/pos/settings/logo | Upload shop logo |
+
+### Other feature API families
+
+| Module | Endpoint family |
+|---|---|
+| Inventory | /api/inventory/* — locations, items, movements, levels, history, transfers, lookup, team and invitations |
+| Seller chat | /api/seller-chat/* — inbox, conversations, preferences, messages, voice, image and location |
+| Support chat | /api/chat* and /api/admin/chats* — support messages, archives and Admin conversations |
+| Product Studio | /api/admin/product-studio, /api/admin/product-studio/upload, /api/admin/product-studio/:id/rollback |
+| Moderation | /api/admin/moderation/* and /api/me/notices* |
+| Owner posts | /api/my-posts and /api/my-posts/:type/:id |
+| Buyer account | /api/me/addresses*, /api/me/follows and /api/me/account-home |
+| Order bot | /api/me/order-bot* and /api/order-bot/webhook |
+| Shopping assistant | /api/assistant/chat |
+| Library | /api/library/books*, /api/admin/library/* (backend/library.js) |
+
+Core Marketplace APIs (products, categories, listings, vendors, orders, offers, reviews, saved items, branding/config, Telegram account/login/media and Admin management) remain in backend/server.js. Exact route inventory changes over time; search the current declaration and inspect its middleware, handler and database objects.
+
+Backend workspace files also include backend/package.json and backend/.env.example. The latter is a variable-name template only. Never copy real secrets into docs or commits.
+
+## 13.10 Supabase database and migration index
+
+**Directory:** supabase/
+
+| Path | Responsibility |
+|---|---|
+| schema.sql | Schema snapshot/reference; verify freshness before treating it as migration source of truth |
+| migrations/ | Ordered incremental database changes; inspect exact SQL and dependencies before database work |
+| p2p_marketplace_migration.sql | Standalone P2P marketplace SQL |
+| site_branding_migration.sql | Standalone site branding SQL |
+| support_chat_archives.sql | Support chat archive SQL |
+| telegram_account_security.sql | Telegram account security SQL |
+| telegram_login_widget.sql | Telegram login widget SQL |
+
+### Migration index at verified snapshot — 61 files
+
+Filenames are navigation clues, not substitutes for reading SQL. Check dependencies and production state before proposing or applying any migration.
+
+**Seller/buyer chat and seller lifecycle**
+- 20261116080000_seller_buyer_chat_and_marketplace_realtime.sql
+- 20261116085530_index_seller_message_sender.sql
+- 20261116094240_seller_store_chat_product_cards.sql
+- 20261116094337_seller_chat_optional_product_pointer.sql
+- 20261116094552_seller_chat_backfill_current_product_card.sql
+- 20261116110000_seller_voice_chat_preferences.sql
+- 20261116143000_seller_chat_image_location.sql
+- 20261116190000_product_renewal_lifecycle.sql
+- 20261117130000_optional_seller_verification.sql
+- 20261117130500_seller_shop_profile_fields.sql
+- 20261117131500_marketplace_security_fixes.sql
+- 20261117190000_vendor_media_links.sql
+
+**Listings, community, taxonomy and location**
+- 202611190001_listing_image_gallery.sql
+- 20261119120000_community_photo_feed.sql
+- 20261119133000_community_photo_stories.sql
+- 20261119160000_unified_marketplace_listings.sql
+- 20261119180000_detailed_marketplace_categories.sql
+- 20261119190000_cambodia_village_locations.sql
+- 20261119200000_profile_default_location.sql
+- 20261119210000_listing_poster_chat.sql
+- 20261119235900_unified_listing_save_reports.sql
+- 20261120010000_universal_my_posts_lifecycle.sql
+- 20261120120000_vendor_media_multiple_posts.sql
+- 20261120130000_youtube_shorts_links.sql
+- 20261120143000_vendor_youtube_shorts_caption.sql
+- 20261120150000_shorts_product_showcase.sql
+- 20261120_add_listing_youtube_video_url.sql
+
+**Products, suppliers, gifts and assistant**
+- 20261121090000_product_variants.sql
+- 20261121100000_supplier_product_sources.sql
+- 20261121100500_supplier_variant_sources.sql
+- 20261121130000_checkout_product_variants.sql
+- 20261121220000_add_public_shop_ids.sql
+- 20261122100000_smart_product_gallery_candidates.sql
+- 20261123000000_create_supplier_registry.sql
+- 20261123050000_drop_unused_social_feed_tables.sql
+- 20261123100000_drop_retired_social_stories.sql
+- 20261123140638_product_gift_images.sql
+- 20261123140858_lock_product_gift_images_to_service_role.sql
+- 20261123175500_assistant_knowledge_system.sql
+- 20261124010000_ananta_training_jobs.sql
+- 20261124020000_ananta_telegram_sessions.sql
+- 20261124030000_remove_ananta_bot.sql
+
+**Stock, orders, account, moderation and POS**
+- 20261130120000_restore_variant_stock_on_cancel.sql
+- 20261201090000_stock_is_availability_flag.sql
+- 20261201100000_optional_stock_quantity.sql
+- 20261201120000_seller_review_images.sql
+- 20261201130000_seller_chat_archive.sql
+- 20261201140000_product_tags.sql
+- 20261201150000_product_original_price.sql
+- 20261202100000_recently_viewed.sql
+- 20261202180000_job_view_count.sql
+- 20261207100000_shop_follows.sql
+- 20261207120000_order_bot.sql
+- 20261207140000_buyer_addresses.sql
+- 20261207160000_moderation.sql
+- 20261208100000_seller_verification_docs_and_latin_shop_ids.sql
+- 20261208120000_shop_inventory.sql
+- 20261208140000_shop_team.sql
+- 20261209100000_inventory_ledger_transfers.sql
+- 20261209120000_pos_sales.sql
+- 20261211100000_pos_settings.sql
+- 20261214100000_library_books.sql
+
+**Database rule:** Migrations are not applied automatically. Follow Section 8 of this Note. Never modify schema/migrations without explicit authorization for that specific database change.
+
+## 13.11 Scripts, automation and workflows
+
+### Root scripts
+
+| Path | Purpose / entry point |
+|---|---|
+| scripts/check-i18n.mjs | Validates Marketplace translation catalog completeness; included in npm run check |
+| scripts/scan-marketplace-translations.mjs | Scans Marketplace source for translation strings; npm run translation:scan |
+| scripts/build-marketplace-css.mjs | Builds/generated Marketplace CSS as part of prebuild |
+| scripts/ui-screenshots.mjs | Playwright UI screenshot capture used by CI |
+| scripts/AUTO-SYNC.ps1 | Windows auto-sync helper |
+| scripts/LIVE-GITHUB-UPDATE.ps1 | Windows live GitHub update helper |
+| scripts/ONE-WINDOW-CONTROLLER.ps1 | Windows one-window controller helper |
+| scripts/UPDATE-FROM-GITHUB.ps1 | Windows update-from-GitHub helper |
+
+Inspect PowerShell scripts before execution; they may change local files or Git state.
+
+### GitHub Actions
+
+| Workflow | Trigger / purpose |
+|---|---|
+| .github/workflows/ci.yml | Push/PR CI: npm install, npm run check, Next.js build, browser install and PC/mobile Light/Dark screenshots |
+| .github/workflows/product-studio-validate.yml | Repository-dispatch ZIP validation; validates archive safety and metadata without executing imported code |
+| .github/workflows/build-android-apk.yml | Manual or relevant-main-path Android debug APK build using Capacitor |
+
+### Capacitor wrapper
+
+| Path | Responsibility |
+|---|---|
+| capacitor.config.json | Capacitor app ID/name/web directory configuration |
+| capacitor-web/index.html | Minimal app launch shell |
+| capacitor-web/offline.html | Offline/connection error page |
+| .github/workflows/build-android-apk.yml | Generates/syncs Android project and builds debug APK |
+
+## 13.12 Docs and static assets
+
+| Path | Responsibility |
+|---|---|
+| docs/platform-product-architecture.md | Marketplace/POS/Website product boundaries, route strategy and scaffold limitations |
+| docs/pos-system.md | Live POS routes, API, migration dependencies and checkout rules |
+| docs/pos-settings.md | POS settings iframe, persistence, API and display styles |
+| docs/gift-image-sources.md | Sources and usage notes for generic product gift fallback images |
+| docs/fonts/README.md | Screenshot-only font installation notes |
+| docs/fonts/Kantumruy_Pro/ | Kantumruy Pro font files and OFL license |
+| docs/fonts/Metal/ | Metal font and OFL license |
+| docs/fonts/Suwannaphum/ | Suwannaphum font files and OFL license |
+
+The fonts under docs/fonts/ are documented as screenshot/test assets, not website runtime fonts.
+
+## 13.13 Commands and checks
+
+Run from repository root unless stated otherwise.
+
+| Command | What it does |
+|---|---|
+| npm install | Installs root npm workspaces |
+| npm run check | JavaScript syntax checks for backend and selected static POS/Marketplace files, then translation completeness validation |
+| npm run build | Runs frontend Next.js production build; root prebuild runs Marketplace CSS build first |
+| npm run translation:scan | Runs Marketplace translation scanner |
+| npm run dev --workspace frontend | Starts Next.js frontend development server |
+| npm run dev --workspace backend | Starts Express backend in watch mode |
+| npm start | Starts backend/server.js |
+| python3 -m http.server 8765 --directory frontend/public | Serves public static assets for browser testing, per project test guidance |
+
+Exact command behavior is defined by the current root/workspace package.json files. Never report a check as passed unless it was actually run and its result inspected.
+
+## 13.14 Safe feature-change trace
+
+Before changing a feature, trace all relevant layers:
+
+1. Entry point: URL, HTML view ID, React route or user action.
+2. UI: component/function that renders the view and handles the interaction.
+3. Styles: owning CSS/module file, theme variables and mobile overrides.
+4. Language: all user-visible strings and translation catalog entries.
+5. API: exact endpoint and registration location; identify auth, role and shop-scope middleware.
+6. Backend: handler/module, validation, Telegram/media helper or business logic.
+7. Database: table, RLS policy, RPC and migration dependencies.
+8. Tests: existing syntax/i18n/build/browser tests and relevant regression checks.
+9. Impact review: shared components, other routes, both themes, phone/PC and legacy demo behavior.
+
+Do not change a similarly named file until the actual route and call chain prove it owns the behavior. A feature may span several files and layers.
+
+## 13.15 Navigation index maintenance rules
+
+### Function and feature location records
+
+- Whenever a new feature, module, component, API handler, shared/reusable function, or important entry point is created, add its verified location to this navigation index in the **same PR** as the implementation.
+- Record the exact repository-relative file path and the actual exported symbol, component name, function name, route, or handler name. A file path without the symbol/entry point is not sufficient when the file contains multiple functions.
+- For each record, briefly state: (1) purpose/responsibility, (2) where it is called or how users reach it, and (3) important related files or dependencies. For features spanning layers, include the UI, styles, translations, API/backend, database migration/RPC, and relevant tests where applicable.
+- Document new shared/reusable functions and functions that serve as feature entry points or important business logic. Small private helper functions used only inside one file may be grouped under that file's responsibility instead of creating a separate index row for every trivial helper.
+- Verify paths and symbol names against the implementation on the target branch before documenting them. Never guess a path, describe planned code as implemented, or list a file/symbol that does not exist.
+- When a function or feature is renamed, moved, split, or removed, update its record in the same PR. Remove obsolete locations only after confirming the old path/symbol is no longer active; identify intentionally retained legacy code as legacy.
+- Keep records concise and navigational; put detailed design/behavior documentation in the appropriate feature document when needed, and link to it from this index.
+- Suggested record format: `| `path/to/file` — `functionName()` | Purpose; caller/route; important related files and tests |`.
+
+- Update this index in the same PR whenever a change adds, removes, renames or materially relocates a route, module, API family, migration, workflow or important entry point.
+- Keep the quick lookup and detailed file map consistent.
+- For every new feature, document its user-facing route/view, UI entry file, main symbols/components, CSS, translations, API/backend module, database migration/RPC and tests.
+- When a file has multiple responsibilities, describe only the relevant responsibility and point to the symbols/sections that prove it.
+- Remove stale paths only after confirming they no longer exist on the target branch; distinguish legacy routes/assets from active routes.
+- Refresh the repository tree and relevant source files from the target branch before changing this map. Do not rely on this snapshot's file counts or cached paths.
+- Keep this index navigational. Detailed implementation rules and owner approvals remain in Sections 1–12 above.

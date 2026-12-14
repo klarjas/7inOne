@@ -1,3 +1,4 @@
+import { bindPosLanguageSelect } from '../i18n.js';
 import { store } from '../store.js';
 import { openDrawer, closeDrawer, openConfirmModal, showToast } from './Drawer.js';
 import { openFxExchangeDrawer } from './PosTerminal.js';
@@ -375,6 +376,109 @@ export function renderProducts(container) {
   });
 }
 
+function openCategoryDrawer(category = null) {
+  // Image changes are staged here and only saved when the owner presses Save.
+  let stagedFile = null;
+  let removeImage = false;
+  let previewUrl = '';
+  const releasePreview = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; };
+
+  openDrawer({
+    title: category ? 'Edit Category' : 'Add Category',
+    bodyHtml: `
+      <div class="form-group">
+        <label class="form-label">រូបភាព</label>
+        <div class="demo-category-drawer-image">
+          <div class="demo-category-image-preview demo-category-drawer-preview">
+            <img id="c-image-preview" alt="" hidden>
+            <span id="c-image-placeholder" role="img" aria-label="មិនទាន់មានរូបភាព">▧</span>
+          </div>
+          <div class="demo-settings-logo-actions">
+            <label class="btn btn-outline btn-sm"><span>ប្តូររូប</span>
+              <input id="c-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <button class="btn btn-ghost-danger btn-sm" type="button" id="c-image-remove"><span>ដករូប</span></button>
+          </div>
+        </div>
+        <small class="demo-settings-hint">រូប JPG, PNG ឬ WEBP មួយមិនលើស 8MB · សរុបមិនលើស 10 រូប / 20MB · រក្សាទុកក្នុងកម្មវិធីរុករកនេះ</small>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category Name *</label>
+        <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeHtml(category.name) : ''}" />
+      </div>
+      <div id="c-error" class="form-error" style="display:none;"></div>
+    `,
+    footerHtml: `<button class="btn btn-outline" id="c-cancel">Cancel</button><button class="btn btn-primary" id="c-save">Save</button>`,
+    onMount: (body, footer) => {
+      const preview = body.querySelector('#c-image-preview');
+      const placeholder = body.querySelector('#c-image-placeholder');
+      const removeButton = body.querySelector('#c-image-remove');
+      const showImage = (url) => {
+        preview.hidden = !url;
+        placeholder.hidden = Boolean(url);
+        if (url) preview.src = url; else preview.removeAttribute('src');
+        removeButton.disabled = !url;
+      };
+      showImage('');
+      if (category?.imageKey) {
+        loadDemoMediaUrl(category.imageKey).then((url) => {
+          if (url && !stagedFile && !removeImage) showImage(url);
+        }).catch(() => {});
+      }
+
+      body.querySelector('#c-image-file').onchange = (event) => {
+        const input = event.currentTarget;
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        releasePreview();
+        stagedFile = file;
+        removeImage = false;
+        previewUrl = URL.createObjectURL(file);
+        showImage(previewUrl);
+      };
+      removeButton.onclick = () => {
+        releasePreview();
+        stagedFile = null;
+        removeImage = true;
+        showImage('');
+      };
+
+      footer.querySelector('#c-cancel').onclick = () => { releasePreview(); closeDrawer(); };
+      footer.querySelector('#c-save').onclick = async () => {
+        const result = store.saveCategory({
+          id: category?.id,
+          name: body.querySelector('#c-name').value.trim()
+        });
+        if (!result.ok) {
+          const error = body.querySelector('#c-error');
+          error.textContent = result.error;
+          error.style.display = 'block';
+          return;
+        }
+        const categoryId = result.id;
+        try {
+          if (stagedFile) {
+            const key = getCategoryImageKey(categoryId);
+            await saveDemoMedia(key, stagedFile);
+            store.updateCategoryImage(categoryId, key);
+          } else if (removeImage && category?.imageKey) {
+            try { await deleteDemoMedia(category.imageKey); } catch {}
+            store.updateCategoryImage(categoryId, '');
+          }
+        } catch (error) {
+          // The name is already saved; keep the drawer open so the owner can pick another image.
+          showDemoMediaError(error);
+          return;
+        }
+        releasePreview();
+        closeDrawer();
+        showToast(category ? 'ប្រភេទទំនិញបានកែប្រែ' : 'បានបន្ថែមប្រភេទទំនិញ');
+      };
+    }
+  });
+}
+
 export function renderCategories(container) {
   const categories = store.state.categories.filter(category => category.id !== 'cat-all');
   container.innerHTML = `
@@ -394,37 +498,6 @@ export function renderCategories(container) {
       </div>
     </div>
   `;
-
-  const openCategoryDrawer = (category = null) => {
-    openDrawer({
-      title: category ? 'Edit Category' : 'Add Category',
-      bodyHtml: `
-        <div class="form-group">
-          <label class="form-label">Category Name *</label>
-          <input id="c-name" class="form-input" placeholder="e.g. Smoothies" value="${category ? escapeHtml(category.name) : ''}" />
-        </div>
-        <div id="c-error" class="form-error" style="display:none;"></div>
-      `,
-      footerHtml: `<button class="btn btn-outline" id="c-cancel">Cancel</button><button class="btn btn-primary" id="c-save">Save</button>`,
-      onMount: (body, footer) => {
-        footer.querySelector('#c-cancel').onclick = closeDrawer;
-        footer.querySelector('#c-save').onclick = () => {
-          const result = store.saveCategory({
-            id: category?.id,
-            name: body.querySelector('#c-name').value.trim()
-          });
-          if (!result.ok) {
-            const error = body.querySelector('#c-error');
-            error.textContent = result.error;
-            error.style.display = 'block';
-            return;
-          }
-          closeDrawer();
-          showToast(category ? 'ប្រភេទទំនិញបានកែប្រែ' : 'បានបន្ថែមប្រភេទទំនិញ');
-        };
-      }
-    });
-  };
 
   container.querySelector('#btn-add-cat').onclick = () => openCategoryDrawer();
   container.querySelectorAll('[data-edit-category]').forEach(button => {
@@ -698,6 +771,10 @@ export function renderSettings(container) {
       <div class="page-header"><h1 class="page-title">Settings</h1></div>
       <div class="card" style="max-width:600px;display:flex;flex-direction:column;gap:14px;">
         <div class="form-group">
+          <label class="form-label">ភាសា</label>
+          <select class="form-input" data-pos-language aria-label="ភាសា"><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh-CN">中文简体</option></select>
+        </div>
+        <div class="form-group">
           <label class="form-label">រូបសញ្ញាហាង</label>
           <div class="demo-settings-logo-row">
             <div class="demo-settings-logo-preview"><img id="set-logo-preview" src="/api/site/logo?v=initial" alt="រូបសញ្ញាហាង"></div>
@@ -719,7 +796,10 @@ export function renderSettings(container) {
       </div>
 
       <div class="card demo-category-image-settings" style="max-width:600px;margin-top:16px;">
-        <div class="page-header"><h3 class="page-title" style="font-size:16px;">រូបភាពប្រភេទទំនិញ</h3></div>
+        <div class="page-header">
+          <h3 class="page-title" style="font-size:16px;">រូបភាពប្រភេទទំនិញ</h3>
+          <button class="btn btn-outline btn-sm" type="button" id="btn-settings-add-cat">+ បន្ថែមប្រភេទទំនិញ</button>
+        </div>
         <p class="demo-settings-hint">ប្តូររូបភាពប្រភេទទំនិញដែលបង្ហាញនៅលើផ្ទាំង POS</p>
         <div class="demo-category-image-list">
           ${editableCategories.map(category => `
@@ -733,9 +813,7 @@ export function renderSettings(container) {
                 <small>${(category.subcategories.length ? category.subcategories : ['ទូទៅ']).map(subcategory => `<span>${escapeHtml(subcategory)}</span>`).join(', ')}</small>
               </div>
               <div class="demo-category-image-actions">
-                <label class="btn btn-outline btn-sm"><span>ប្តូររូប</span>
-                  <input type="file" accept="image/jpeg,image/png,image/webp" data-category-upload="${escapeHtml(category.id)}" hidden>
-                </label>
+                <button class="btn btn-outline btn-sm" type="button" data-category-edit="${escapeHtml(category.id)}"><span>Edit</span></button>
                 <button class="btn btn-ghost-danger btn-sm" type="button" data-category-remove="${escapeHtml(category.id)}" aria-label="ដករូប" title="ដករូប" ${category.imageKey ? '' : 'disabled'}><span>ដករូប</span></button>
               </div>
             </div>
@@ -745,6 +823,8 @@ export function renderSettings(container) {
       </div>
     </div>
   `;
+
+  bindPosLanguageSelect(container.querySelector('[data-pos-language]'));
 
   const logoPreview = container.querySelector('#set-logo-preview');
   const logoKey = s.logoKey || '';
@@ -814,21 +894,10 @@ export function renderSettings(container) {
     showToast('បានដករូបសញ្ញាហាង');
   };
 
-  container.querySelectorAll('[data-category-upload]').forEach((input) => {
-    input.onchange = async (event) => {
-      const field = event.currentTarget;
-      const file = field.files && field.files[0];
-      const categoryId = field.dataset.categoryUpload;
-      field.value = '';
-      if (!file || !categoryId) return;
-      try {
-        const key = getCategoryImageKey(categoryId);
-        await saveDemoMedia(key, file);
-        store.updateCategoryImage(categoryId, key);
-        showToast('បានរក្សាទុករូបភាពប្រភេទទំនិញ');
-      } catch (error) {
-        showDemoMediaError(error);
-      }
+  container.querySelectorAll('[data-category-edit]').forEach((button) => {
+    button.onclick = () => {
+      const category = store.state.categories.find(item => item.id === button.dataset.categoryEdit);
+      if (category) openCategoryDrawer(category);
     };
   });
 
@@ -844,6 +913,8 @@ export function renderSettings(container) {
       showToast('បានដករូបភាពប្រភេទទំនិញ');
     };
   });
+
+  container.querySelector('#btn-settings-add-cat').onclick = () => openCategoryDrawer();
 
   container.querySelector('#btn-save-settings').onclick = () => {
     const taxRate = Number(container.querySelector('#set-tax').value);

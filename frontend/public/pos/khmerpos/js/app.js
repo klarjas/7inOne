@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import { initPosLanguage } from './i18n.js';
+import { initPosLanguage, bindPosLanguageSelect } from './i18n.js';
 import { loadDemoMediaUrl } from './demo-media.js';
 import { openDrawer, closeDrawer, closeConfirmModal, showToast } from './components/Drawer.js';
 import { renderPosTerminal } from './components/PosTerminal.js';
@@ -45,11 +45,32 @@ function renderApp() {
   const salesBadge = document.getElementById('sidebar-sales-badge');
   if (salesBadge) salesBadge.textContent = store.state.sales.length;
 
-  const fxRateEl = document.getElementById('sidebar-fx-rate');
-  if (fxRateEl) fxRateEl.textContent = `1$ = ${store.state.settings.khrRate.toLocaleString()}៛`;
+  ['header-khr-input', 'sidebar-khr-input'].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input && document.activeElement !== input) input.value = store.state.settings.khrRate;
+  });
+
+  syncStoreCardLogo();
 
   const storeNameEl = document.getElementById('demo-store-name');
   if (storeNameEl) storeNameEl.textContent = store.state.settings.storeName || 'POS Demo';
+}
+
+// The sidebar store card shows the same logo as the header (header brand is hidden on desktop).
+function syncStoreCardLogo() {
+  const source = document.getElementById('header-logo-image');
+  const wrap = document.getElementById('store-status-logo');
+  const target = document.getElementById('store-status-logo-image');
+  if (!source || !wrap || !target) return;
+  const visible = !source.hidden && Boolean(source.getAttribute('src'));
+  wrap.hidden = !visible;
+  if (visible && target.src !== source.src) target.src = source.src;
+}
+
+function watchHeaderLogo() {
+  const source = document.getElementById('header-logo-image');
+  if (!source) return;
+  new MutationObserver(syncStoreCardLogo).observe(source, { attributes: true, attributeFilter: ['src', 'hidden'] });
 }
 
 async function loadDemoCardBranding() {
@@ -104,22 +125,22 @@ async function loadDemoCardBranding() {
 
 function init() {
   initPosLanguage();
-  const themeButton = document.getElementById('btn-theme-toggle');
+  const themeButtons = document.querySelectorAll('[data-theme-toggle]');
   const applyTheme = (theme) => {
     const nextTheme = theme === 'colorful' ? 'colorful' : 'dark';
     document.documentElement.dataset.theme = nextTheme;
-    if (themeButton) themeButton.textContent = nextTheme === 'colorful' ? '◐ Dark' : '☀ Colorful';
+    themeButtons.forEach((button) => { button.textContent = nextTheme === 'colorful' ? '◐ Dark' : '☀ Colorful'; });
   };
   let savedTheme = 'dark';
   try { savedTheme = localStorage.getItem('khmerpos-theme') || 'dark'; } catch {}
   applyTheme(savedTheme);
-  if (themeButton) {
-    themeButton.onclick = () => {
+  themeButtons.forEach((button) => {
+    button.onclick = () => {
       const nextTheme = document.documentElement.dataset.theme === 'colorful' ? 'dark' : 'colorful';
       applyTheme(nextTheme);
       try { localStorage.setItem('khmerpos-theme', nextTheme); } catch {}
     };
-  }
+  });
 
   document.querySelectorAll('[data-route]').forEach(btn => {
     btn.onclick = () => store.setRoute(btn.dataset.route);
@@ -130,30 +151,34 @@ function init() {
     moreButton.onclick = () => {
       moreButton.classList.add('active');
       const items = [
-        ['dashboard', 'Dashboard'], ['categories', 'Categories'],
-        ['customers', 'Customers'], ['suppliers', 'Suppliers'],
-        ['inventory', 'Inventory'], ['expenses', 'Expenses'],
-        ['reports', 'Reports'], ['settings', 'Settings']
+        ['categories', 'Categories'], ['inventory', 'Inventory'],
+        ['settings', 'Settings']
       ];
       openDrawer({
         title: 'More',
-        bodyHtml: '<nav class="mobile-more-list">' + items.map(([route, label]) =>
+        bodyHtml: '<label class="mobile-more-language"><span>ភាសា</span><select class="form-input" data-pos-language aria-label="ភាសា"><option value="km">ខ្មែរ</option><option value="en">English</option><option value="zh-CN">中文简体</option></select></label>'
+          + '<nav class="mobile-more-list">' + items.map(([route, label]) =>
           '<button type="button" class="mobile-more-item" data-more-route="' + route + '">' + label + '</button>'
         ).join('') + '</nav>',
-        onMount: (body) => body.querySelectorAll('[data-more-route]').forEach((item) => {
-          item.onclick = () => { closeDrawer(); moreButton.classList.remove('active'); store.setRoute(item.dataset.moreRoute); };
-        })
+        onMount: (body) => {
+          bindPosLanguageSelect(body.querySelector('[data-pos-language]'));
+          body.querySelectorAll('[data-more-route]').forEach((item) => {
+            item.onclick = () => { closeDrawer(); moreButton.classList.remove('active'); store.setRoute(item.dataset.moreRoute); };
+          });
+        }
       });
     };
   }
 
-  const khrInput = document.getElementById('header-khr-input');
-  if (khrInput) {
+  // Header (tablet/phone) and sidebar (desktop) both edit the same KHR rate.
+  ['header-khr-input', 'sidebar-khr-input'].forEach((id) => {
+    const khrInput = document.getElementById(id);
+    if (!khrInput) return;
     khrInput.onchange = (e) => {
       store.setKhrRate(e.target.value);
       showToast(`អត្រាប្តូរប្រាក់ $1 = ${store.state.settings.khrRate.toLocaleString()} ៛`);
     };
-  }
+  });
 
   const simBtn = document.getElementById('btn-sim-barcode');
   if (simBtn) {
@@ -182,6 +207,7 @@ function init() {
     }
   });
 
+  watchHeaderLogo();
   void loadDemoCardBranding();
   store.subscribe(renderApp);
   renderApp();

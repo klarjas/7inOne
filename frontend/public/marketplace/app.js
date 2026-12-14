@@ -1004,6 +1004,17 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ព័ត៌មានផលិតផលនឹងបង្ហាញនៅទីនេះ": { 'zh-CN': "商品信息将在此显示", en: "Product information will appear here" },
   "ជ្រើសរើសសន្ទនាមួយ ដើម្បីចាប់ផ្ដើម។": { 'zh-CN': "选择一个对话以开始。", en: "Select a conversation to start." },
   "ផ្ញើរូបភាព": { 'zh-CN': "发送图片", en: "Send image" },
+  "ផ្ញើ": { 'zh-CN': "发送", en: "Send" },
+  "ជ្រើសរើសទីតាំង": { 'zh-CN': "选择地点", en: "Choose location" },
+  "ស្រុក/ខណ្ឌ": { 'zh-CN': "县/区", en: "District" },
+  "រកមិនឃើញ": { 'zh-CN': "未找到", en: "Not found" },
+  "លក្ខខណ្ឌ និងអត្ថប្រយោជន៍": { 'zh-CN': "要求与福利", en: "Requirements & benefits" },
+  "ទំនាក់ទំនង និងតំណ": { 'zh-CN': "联系方式与链接", en: "Contact & links" },
+  "វីដេអូ និងផែនទី": { 'zh-CN': "视频与地图", en: "Video & map" },
+  "Google Maps តំណ": { 'zh-CN': "Google 地图链接", en: "Google Maps link" },
+  "YouTube Video តំណ": { 'zh-CN': "YouTube 视频链接", en: "YouTube video link" },
+  "សូមផ្ញើរូប JPG, PNG ឬ WEBP ត្រឹមត្រូវ។": { 'zh-CN': "请发送有效的 JPG、PNG 或 WEBP 图片。", en: "Please send a valid JPG, PNG or WEBP image." },
+  "រូបភាពមិនអាចលើស 8MB បានទេ។": { 'zh-CN': "图片不能超过 8MB。", en: "The image cannot be larger than 8MB." },
   "សរសេរសារ…": { 'zh-CN': "输入消息...", en: "Write a message..." },
   "ផ្ញើសារ": { 'zh-CN': "发送消息", en: "Send message" },
   "មើលវីដេអូ YouTube": { 'zh-CN': "观看 YouTube 视频", en: "Watch YouTube video" },
@@ -1758,6 +1769,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អានច្បាប់ការប្រើប្រាស់": { 'zh-CN': "阅读使用规则", en: "Read the Terms of Use" },
   "ឈប់តាមដាន": { 'zh-CN': "取消关注", en: "Unfollow" },
   "តម្រង": { 'zh-CN': "筛选", en: "Filters" },
+  "មើលលទ្ធផល": { 'zh-CN': "查看结果", en: "Show results" },
   "ប្រភេទការផុស": { 'zh-CN': "帖子类型", en: "Post type" },
   "មិនមានការផុសដែលត្រូវនឹងការស្វែងរកទេ": { 'zh-CN': "没有符合搜索的帖子", en: "No posts match your search" },
   "កំពុងតាមដាន": { 'zh-CN': "已关注", en: "Following" },
@@ -2175,6 +2187,7 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ផែនទីទីតាំងផលិតផល": { en: "Product location map", 'zh-CN': "商品位置地图" },
   "ការណែនាំសុវត្ថិភាពអ្នកទិញ": { en: "Buyer safety tips", 'zh-CN': "买家安全提示" },
   "ហាងបានផ្ទៀងផ្ទាត់ មានសុវត្ថិភាពនិងធានាត្រឹមត្រូវ": { en: "This shop is verified; its identity and details have been checked.", 'zh-CN': "该店铺已通过验证，身份及资料已核实。" },
+  "ស្នើសុំរូបភាព ឬព័ត៌មានបន្ថែម ប្រសិនបើមិនច្បាស់": { en: "Ask for more photos or details if anything is unclear.", 'zh-CN': "如有不清楚之处，请索取更多图片或信息。" },
   "មិនទទួលខុសត្រូវទៅលើគណនីដែលមិនមានផ្ទៀងផ្ទាត់": { en: "We are not responsible for accounts that have not been verified.", 'zh-CN': "对于未经验证的账户，我们不承担责任。" },
   "បើហាងបានផ្ទៀងផ្ទាត់មិនផ្ញើផលិតផលឱ្យ អាចរាយការណ៍មក Admin ដើម្បីធ្វើការលើករណីនេះ": { en: "If a verified shop does not deliver the product, report it to the admin for review.", 'zh-CN': "如果已验证店铺未发货，请向管理员举报以便处理。" },
   "សកម្មភាពប្រកាស": { en: "Post actions", 'zh-CN': "帖子操作" },
@@ -2977,16 +2990,24 @@ window.addEventListener('popstate', event => {
 
 function syncBodyScrollLock() {
   const shouldLock = Boolean(document.querySelector(
-    '.modal.open, .admin-aurora-modal, .aurora-edit-overlay, ' +
-    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .pv-viewer'
+    '.modal.open, #view-category.active.filter-drawer-open, .admin-aurora-modal, .aurora-edit-overlay, ' +
+    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .chat-photo-sheet, .loc-sheet, .pv-viewer'
   ));
   document.body.classList.toggle('overflow-hidden', shouldLock);
 }
 
+// Optional groups in posting forms open by themselves when they already hold a value (draft, edit).
+function openFilledPostMore(root) {
+  root?.querySelectorAll?.('.post-more').forEach(group => {
+    if ([...group.querySelectorAll('input:not([type="hidden"]),textarea')].some(input => String(input.value || '').trim())) group.open = true;
+  });
+}
 function openModal(id) {
   closeDropdowns();
   const modal = $(id);
   if (!modal) return;
+  openFilledPostMore(modal);
+  setTimeout(() => openFilledPostMore(modal), 0);
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   syncBodyScrollLock();
@@ -3400,6 +3421,7 @@ function showView(name, options = {}) {
   // Remember where each page was scrolled, so Back can put it back exactly (see below).
   const leaving = document.querySelector('.view.active');
   if (leaving && previousView !== name) viewScroll[leaving.id] = window.scrollY;
+  if (leaving?.id === 'view-category' && previousView !== name) closeCategoryFilterDrawer({ immediate: true });
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   const entering = $('view-' + name);
   // Back / Forward: no fade-in and no frame at the top — the page is simply there again, where it was.
@@ -4723,6 +4745,8 @@ function updateMarketplaceSubcategoryCounts() {
     const inferred = item.listing_type === 'real_estate' ? String(item.real_estate_type || item.category || '') : inferMarketplaceSubcategory(item);
     if (inferred) counts.set(key + '::' + inferred, (counts.get(key + '::' + inferred) || 0) + 1);
   });
+  // Keep the virtual POS demo in sync with the visible systems/POS category counts.
+  counts.set('systems::ប្រព័ន្ធ POS', (counts.get('systems::ប្រព័ន្ធ POS') || 0) + 1);
   const chipRoot = $('categorySubFilter');
   renderCategoryTypeTree(chipRoot);
   if (chipRoot) {
@@ -4733,7 +4757,8 @@ function updateMarketplaceSubcategoryCounts() {
       last?.insertAdjacentHTML('afterend', '<button type="button" class="store-filter-link category-sub-link' + (state.categoryUnsortedOnly ? ' active' : '') + '" data-category-unsorted aria-pressed="' + Boolean(state.categoryUnsortedOnly) + '"><span>ផ្សេងៗ</span><small class="chip-count">' + unsorted + '</small></button>');
     }
     chipRoot.querySelectorAll('[data-category-sub]').forEach(link => { if (state.categoryUnsortedOnly) link.classList.remove('active'); });
-    const inCategory = state.products.filter(item => item.listing_type !== 'job' && listingCategoryKey(item) === state.activeCategory).length;
+    const inCategory = state.products.filter(item => item.listing_type !== 'job' && listingCategoryKey(item) === state.activeCategory).length +
+      (state.activeCategory === 'systems' ? 1 : 0);
     chipRoot.querySelectorAll('[data-chip-count]').forEach(badge => {
       const value = badge.dataset.chipCount;
       const count = value === 'all' ? inCategory : (counts.get(state.activeCategory + '::' + value) || 0);
@@ -4770,11 +4795,12 @@ function renderMarketplaceSubcategoryFilters() {
   }
   const populated = options.map(item => ({
     ...item,
-    count: state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory && inferMarketplaceSubcategory(product) === item.value).length
+    count: state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory && inferMarketplaceSubcategory(product) === item.value).length +
+      (state.activeCategory === 'systems' && item.value === 'ប្រព័ន្ធ POS' ? 1 : 0)
   })).filter(item => item.count > 0);
   root.hidden = false;
   root.innerHTML = '<span class="marketplace-subcategory-label">ផ្នែករង</span>' +
-    [{value:'all',label:'ទាំងអស់',count:state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory).length}, ...populated].map(item =>
+    [{value:'all',label:'ទាំងអស់',count:state.products.filter(product => product.listing_type === 'product' && product.category === state.activeCategory).length + (state.activeCategory === 'systems' ? 1 : 0)}, ...populated].map(item =>
       '<button type="button" class="store-filter-link' + (state.activeSubcategory === item.value ? ' active' : '') + '" data-marketplace-subcategory="' + esc(item.value) + '">' + esc(item.label) + ' <span class="category-subcategory-count">' + Number(item.count || 0).toLocaleString('km-KH') + '</span></button>'
     ).join('');
 }
@@ -4788,7 +4814,8 @@ function renderCategoryActiveFilters(resultCount) {
   if (description && inCategory) {
     const base = description.dataset.base || '';
     // Header shows the size of the whole category; the toolbar shows the filtered result count.
-    const categoryTotal = state.products.filter(item => item.category === state.activeCategory || (state.activeCategory === 'property' && item.listing_type === 'real_estate')).length || Number(resultCount || 0);
+    const categoryTotal = state.products.filter(item => item.category === state.activeCategory || (state.activeCategory === 'property' && item.listing_type === 'real_estate')).length +
+      (state.activeCategory === 'systems' ? 1 : 0);
     const countText = categoryTotal.toLocaleString('km-KH') + (state.activeCategory === 'property' ? ' ប្រកាស' : ' ផលិតផល');
     description.textContent = base ? base + ' · ' + countText : countText;
   }
@@ -4949,8 +4976,8 @@ function renderProducts() {
   }
   updateProductGridFooter();
   const categoryCount=$('categoryResultCount');
-  const realResultCount = list.filter(item => !item.demoProduct).length;
-  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=realResultCount.toLocaleString('km-KH')+(state.jobsPage?' ការងារ':state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
+  const visibleResultCount = list.length;
+  if(categoryCount && document.querySelector('.view.active')?.id==='view-category') categoryCount.textContent=visibleResultCount.toLocaleString('km-KH')+(state.jobsPage?' ការងារ':state.activeCategory==='property'?' ប្រកាស':' ផលិតផល');
   if (state.jobsPage && inCategoryView) {
     renderJobsSidebar();
     if (!document.activeElement?.matches?.('[data-jobs-salary]')) renderJobsFilters();
@@ -5306,13 +5333,27 @@ function mainCategoryChipsHtml(active) {
   const pick = active === 'jobs' ? { label: 'ការងារ', key: 'jobs', icon: ic('briefcase', 18) } : active === 'books' ? { label: 'សៀវភៅ', key: 'books', icon: ic('book', 18) } : { label: MARKETPLACE_TAXONOMY[active]?.label_km || MARKETPLACE_TAXONOMY[active]?.title || '', key: active, icon: MARKETPLACE_TAXONOMY[active]?.icon || '' };
   const pickImage = state.siteBranding?.categoryImages?.[pick.key];
   const pickBtn = '<button type="button" class="cat-pick" data-cat-drawer aria-haspopup="dialog"><span class="cat-pick-img">' + (pickImage ? '<img src="' + esc(pickImage) + '" alt="">' : pick.icon) + '</span><b>' + esc(pick.label) + '</b><span class="cat-pick-all">' + ic('grid', 18) + '</span></button>';
+  // Show the photo the admin set for each category (same as home tiles); the icon is the fallback.
+  const images = state.siteBranding?.categoryImages || {};
+  const chipVisual = (id, icon) => images[id]
+    ? '<span class="category-subcategory-icon has-image"><img src="' + esc(images[id]) + '" alt="" loading="lazy"></span>'
+    : (icon ? '<span class="category-subcategory-icon">' + icon + '</span>' : '');
   return pickBtn + order.map(id => {
-    if (id === 'books') { const on = active === 'books'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category-books aria-pressed="' + on + '"><span class="category-subcategory-icon">' + ic('book', 17) + '</span><span>សៀវភៅ</span></button>'; }
-    if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category-jobs aria-pressed="' + on + '"><span class="category-subcategory-icon">' + ic('briefcase', 17) + '</span><span>ការងារ</span></button>'; }
+    if (id === 'books') { const on = active === 'books'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.books ? ' has-image' : '') + '" data-category-books aria-pressed="' + on + '">' + chipVisual('books', ic('book', 17)) + '<span>សៀវភៅ</span></button>'; }
+    if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.jobs ? ' has-image' : '') + '" data-category-jobs aria-pressed="' + on + '">' + chipVisual('jobs', ic('briefcase', 17)) + '<span>ការងារ</span></button>'; }
     const m = MARKETPLACE_TAXONOMY[id]; if (!m) return '';
     const on = id === active;
-    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + (m.icon ? '<span class="category-subcategory-icon">' + m.icon + '</span>' : '') + '<span>' + esc(m.label_km || m.title) + '</span></button>';
+    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(m.label_km || m.title) + '</span></button>';
   }).join('');
+}
+// Re-draw the main category chips only when category photos change (config load / admin edit).
+function refreshMainCategoryChips() {
+  const tiles = $('categorySubcategoryTiles');
+  if (!tiles || tiles.hidden || !tiles.querySelector('.category-main-tile')) return;
+  const active = tiles.querySelector('[data-category-jobs].active') ? 'jobs' : state.activeCategory;
+  if (!active) return;
+  const html = mainCategoryChipsHtml(active);
+  if (tiles.innerHTML !== html) tiles.innerHTML = html;
 }
 function renderCategoryDrawer() {
   const grid = $('categoryDrawerGrid'); if (!grid) return;
@@ -5326,6 +5367,41 @@ function renderCategoryDrawer() {
     return '<button type="button" class="cat-drawer-cell' + (id === active ? ' is-active' : '') + '" data-cat-drawer-go="' + esc(id) + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="cat-drawer-img">' + visual + '</span><span class="cat-drawer-name">' + esc(meta.label_km || meta.title || id) + '</span></button>';
   }).join('');
 }
+// Phone «តម្រង»: the filter sidebar slides in as a side drawer (same look as the cart panel).
+let categoryFilterDrawerRelease = null;
+// Drawer motion: one duration for open and close; the drawer stays mounted until its exit animation ends.
+const DRAWER_MOTION_MS = 260;
+const prefersReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+let categoryFilterDrawerTimer = 0;
+function openCategoryFilterDrawer() {
+  const view = $('view-category'); if (!view) return;
+  // Re-opened while it was still sliding out: cancel the close instead of starting a second motion.
+  if (view.classList.contains('filter-drawer-closing')) {
+    clearTimeout(categoryFilterDrawerTimer);
+    view.classList.remove('filter-drawer-closing');
+  } else if (view.classList.contains('filter-drawer-open')) return;
+  // filter-drawer-seen stays on: it turns off the finished entrance animation so the drawer can sit above the bottom bar.
+  view.classList.add('category-filters-open', 'filter-drawer-open', 'filter-drawer-seen');
+  $('categoryFilterToggle')?.setAttribute('aria-expanded', 'true');
+  syncBodyScrollLock();
+  if (!categoryFilterDrawerRelease) categoryFilterDrawerRelease = overlayBackGuard(closeCategoryFilterDrawer);  // phone Back closes it
+}
+function closeCategoryFilterDrawer({ immediate = false } = {}) {
+  const view = $('view-category');
+  if (!view?.classList.contains('filter-drawer-open')) return;
+  $('categoryFilterToggle')?.setAttribute('aria-expanded', 'false');
+  const release = categoryFilterDrawerRelease; categoryFilterDrawerRelease = null; release?.();
+  const finish = () => {
+    clearTimeout(categoryFilterDrawerTimer);
+    view.classList.remove('category-filters-open', 'filter-drawer-open', 'filter-drawer-closing');
+    syncBodyScrollLock();
+  };
+  if (immediate || prefersReducedMotion() || view.classList.contains('filter-drawer-closing')) { if (immediate || prefersReducedMotion()) finish(); return; }
+  view.classList.add('filter-drawer-closing');   // slide out + backdrop fade, then unmount
+  categoryFilterDrawerTimer = setTimeout(finish, DRAWER_MOTION_MS);
+}
+// Leaving the page (link, search, bottom bar) must never leave the drawer open or the page scroll locked.
+window.addEventListener('hashchange', () => closeCategoryFilterDrawer({ immediate: true }));
 let categoryDrawerRelease = null;
 function openCategoryDrawer() {
   renderCategoryDrawer();
@@ -7591,13 +7667,13 @@ function renderProductDetail(options = {}) {
           ${renderProductDetailLocation(p, { productSafety: true })}
           ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(p.id)}</div>` : detailBottomActions({...p,listing_type:'product'}, { save: false })}
         </article>
+
+        <div class="product-trust-reviews-grid">
+          ${renderProductReviewsSection(v, reviewFormHtml)}
+        </div>
       </div>
     </section>
 
-    <div class="product-trust-reviews-grid">
-      ${renderProductReviewsSection(v, reviewFormHtml)}
-
-    </div>
 
     ${related.length ? `<section class="product-related-section"><h2>ទំនិញស្រដៀងគ្នា</h2><div class="product-related-grid">${related.map(productCard).join('')}</div></section>` : ''}
 
@@ -9721,6 +9797,8 @@ async function loadMarketplaceSidebarCategoryCounts() {
       Object.entries(response?.data || {}).forEach(([category, count]) => {
         if (Object.prototype.hasOwnProperty.call(counts, category)) counts[category] = Number(count) || 0;
       });
+      // The built-in POS demo is a visible Marketplace system listing, although it is not stored in products.
+      counts.systems += 1;
       document.querySelectorAll('[data-category-count]').forEach(node => {
         node.textContent = Number(counts[node.dataset.categoryCount] || 0).toLocaleString('km-KH');
       });
@@ -9790,6 +9868,7 @@ async function uploadCategoryImage(category, file) {
     const res = await api('/api/admin/category-image', { method: 'POST', body: form });
     state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
     renderHomeTaxonomyTiles();
+    refreshMainCategoryChips();
     toast('បានប្តូររូបប្រភេទ');
   } catch (error) { toast(error.message || 'មិនអាចប្តូររូបបានទេ។', 'error'); }
 }
@@ -9798,6 +9877,7 @@ async function removeCategoryImage(category) {
     const res = await api('/api/admin/category-image/' + encodeURIComponent(category), { method: 'DELETE' });
     state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
     renderHomeTaxonomyTiles();
+    refreshMainCategoryChips();
     toast('បានដករូបចេញ');
   } catch (error) { toast(error.message || 'មិនអាចដករូបបានទេ។', 'error'); }
 }
@@ -10409,8 +10489,100 @@ async function loadCambodiaGeo() {
 // Start downloading the location list early (post button touched, type chooser open), so forms open ready.
 function prefetchCambodiaGeo() { void loadCambodiaGeo().catch(() => {}); }
 function locationOptionLabel(kh, en) { return kh + (en ? ' · ' + en : ''); }
+// One «ទីតាំង» button instead of four selects: tapping it opens a step list
+// (រាជធានី/ខេត្ត → ស្រុក/ខណ្ឌ → ឃុំ/សង្កាត់ → ភូមិ) with search. The original selects stay in the
+// form (hidden) and are still what is saved: each pick sets the select and fires its change event.
+const LOCATION_STEP_TITLES = { province: 'រាជធានី/ខេត្ត', district: 'ស្រុក/ខណ្ឌ', commune: 'ឃុំ/សង្កាត់', village: 'ភូមិ' };
+function enhanceLocationPicker(root) {
+  if (!root || root.dataset.locationEnhanced === 'true') return;
+  const grid = root.querySelector('[data-location-level="province"]')?.closest('.grid');
+  if (!grid) return;
+  root.dataset.locationEnhanced = 'true';
+  root.classList.add('is-loc-enhanced');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'loc-pick-btn';
+  button.innerHTML = ic('pin', 18) + '<span class="loc-pick-text"></span>' + ic('chevronRight', 18);
+  grid.before(button);
+  const text = button.querySelector('.loc-pick-text');
+  const value = () => (root.querySelector('[data-location-value]') || root.querySelector('#productLocation'))?.value || '';
+  const refresh = () => {
+    const v = value();
+    text.textContent = v || 'ជ្រើសរើសទីតាំង';
+    button.classList.toggle('is-empty', !v);
+  };
+  refresh();
+  root.querySelectorAll('[data-location-level]').forEach(select => select.addEventListener('change', () => setTimeout(refresh, 0)));
+  const summary = root.querySelector('[data-location-summary]');
+  if (summary) new MutationObserver(refresh).observe(summary, { childList: true, characterData: true, subtree: true });
+  root._refreshLocationButton = refresh;
+  button.addEventListener('click', () => openLocationStepSheet(root));
+}
+function openLocationStepSheet(root) {
+  const levels = ['province', 'district', 'commune', 'village'];
+  const select = level => root.querySelector('[data-location-level="' + level + '"]');
+  if (!select('province') || select('province').disabled) { toast('កំពុងផ្ទុកទីតាំង…', 'info'); return; }
+  document.querySelector('.loc-sheet')?.remove();
+  const sheet = document.createElement('div');
+  sheet.className = 'loc-sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.innerHTML = '<div class="loc-sheet-panel"><header><button type="button" class="loc-back" aria-label="ត្រឡប់ក្រោយ" title="ត្រឡប់ក្រោយ">' + ic('chevronLeft', 20) + '</button><b class="loc-title"></b><button type="button" class="loc-close" aria-label="បិទ" title="បិទ">' + ic('x', 18) + '</button></header>'
+    + '<div class="loc-path"></div><label class="loc-search">' + ic('search', 16) + '<input type="search" placeholder="ស្វែងរក" aria-label="ស្វែងរក" autocomplete="off"></label>'
+    + '<div class="loc-list" role="listbox"></div></div>';
+  document.body.append(sheet);
+  const title = sheet.querySelector('.loc-title'), list = sheet.querySelector('.loc-list'), search = sheet.querySelector('input'), path = sheet.querySelector('.loc-path');
+  // Start at the first level that still needs a choice (district is the last required one).
+  let step = select('district')?.value ? (select('commune')?.value ? 'village' : 'commune') : (select('province').value ? 'district' : 'province');
+  let releaseBack = () => {}, closing = false;
+  const close = () => {
+    if (closing) return; closing = true; releaseBack();
+    const done = () => { sheet.remove(); syncBodyScrollLock(); root._refreshLocationButton?.(); root.querySelector('.loc-pick-btn')?.focus({ preventScroll: true }); };
+    if (prefersReducedMotion()) { done(); return; }
+    sheet.classList.remove('is-open'); setTimeout(done, DRAWER_MOTION_MS);
+  };
+  const render = () => {
+    const sel = select(step);
+    title.textContent = LOCATION_STEP_TITLES[step];
+    sheet.querySelector('.loc-back').hidden = step === 'province';
+    const picked = levels.slice(0, levels.indexOf(step)).map(l => select(l)?.selectedOptions[0]?.textContent?.trim()).filter(Boolean);
+    path.textContent = picked.join(' · ');
+    path.hidden = !picked.length;
+    const q = search.value.trim().toLowerCase();
+    const optional = step === 'commune' || step === 'village';
+    const options = [...(sel?.options || [])].filter(o => o.value && (!q || o.textContent.toLowerCase().includes(q)));
+    list.innerHTML = (optional && !q ? '<button type="button" class="loc-row is-stop" data-loc-stop>' + ic('check', 16) + '<span>បញ្ចប់ត្រឹមនេះ</span></button>' : '')
+      + options.map(o => '<button type="button" class="loc-row' + (o.value === sel.value ? ' is-selected' : '') + '" role="option" aria-selected="' + (o.value === sel.value) + '" data-loc-value="' + esc(o.value) + '"><span>' + esc(o.textContent.trim()) + '</span>' + ic('chevronRight', 16) + '</button>').join('')
+      + (!options.length && q ? '<p class="loc-empty">រកមិនឃើញ</p>' : '');
+    list.scrollTop = 0;
+  };
+  sheet.addEventListener('click', event => {
+    if (event.target === sheet || event.target.closest('.loc-close')) { close(); return; }
+    if (event.target.closest('.loc-back')) { step = levels[Math.max(0, levels.indexOf(step) - 1)]; search.value = ''; render(); return; }
+    if (event.target.closest('[data-loc-stop]')) {
+      const sel = select(step);
+      if (sel && sel.value) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      close(); return;
+    }
+    const row = event.target.closest('[data-loc-value]');
+    if (!row) return;
+    const sel = select(step);
+    if (sel.value !== row.dataset.locValue) { sel.value = row.dataset.locValue; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    const next = levels[levels.indexOf(step) + 1];
+    const nextSel = next && select(next);
+    if (!nextSel || nextSel.disabled || nextSel.options.length <= 1) { close(); return; }
+    step = next; search.value = ''; render();
+  });
+  search.addEventListener('input', render);
+  render();
+  syncBodyScrollLock();
+  void sheet.offsetWidth;
+  sheet.classList.add('is-open');
+  releaseBack = overlayBackGuard(close);
+}
 async function initCambodiaLocationPicker(root, legacyLocation = '', preset = null) {
   if (!root) return;
+  enhanceLocationPicker(root);
   const levels = ['province','district','commune','village'];
   const selects = Object.fromEntries(levels.map(level => [level, root.querySelector('[data-location-level="' + level + '"]')]));
   const locationInput = root.querySelector('[data-location-value]') || root.querySelector('#productLocation');
@@ -10707,6 +10879,7 @@ async function restorePostingDraft(form, kind, draft, { skipLocation = false } =
   } finally {
     form.dataset.restoringPostingDraft = 'false';
   }
+  openFilledPostMore(form);
   return true;
 }
 function restorePostingDraftLocationLevels(form, values) {
@@ -12611,7 +12784,7 @@ function renderSellerChatMessages(messages, forceScroll = false) {
         : `<span class="seller-chat-product-placeholder">${ic('bag', 24)}</span>`;
       content = `<article class="seller-chat-product-card" ${prod?.id ? `data-chat-product-id="${esc(prod.id)}"` : ''}>${img}<div class="seller-chat-product-info"><small>ផលិតផលដែលបានសួរ</small><b>${esc(prod?.title || msg.body || 'ផលិតផល')}</b>${prod ? `<strong>${money(prod.price)}</strong>` : '<span class="seller-chat-product-unavailable">ព័ត៌មានផលិតផលមិនទាន់មាន</span>'}</div></article>`;
     } else if (msg.message_type === 'image' && (msg.media_url || msg.local_image_url)) {
-      const src = msg.local_image_url || msg.media_url;
+      const src = msg.local_image_url || state.chatLocalImages?.[String(msg.id)] || msg.media_url;
       content = `<img class="seller-chat-image" src="${esc(src)}" alt="រូបភាពក្នុងសារ" loading="lazy" role="button" tabindex="0" aria-label="មើលរូបភាពធំ">`;
     } else {
       content = `<p>${esc(msg.body || '').replace(/\n/g, '<br>')}</p>`;
@@ -12633,8 +12806,27 @@ function renderSellerChatMessages(messages, forceScroll = false) {
   if (wasNearBottom) scrollSellerChatToBottom();
 }
 
-const SELLER_CHAT_INBOX_SKELETON = '<div class="chat-sk-inbox" role="status" aria-label="កំពុងផ្ទុកសារ">' +
-  [[58, 82], [44, 70], [66, 52], [50, 76]].map(([a, b]) => `<div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:${a}%"></span><span class="skeleton" style="width:${b}%"></span></span></div>`).join('') + '</div>';
+// Skeletons use the same row/bubble classes as the real chat, and as many rows / the same bubble
+// sides and kinds as the person had last time (kept on this device), so loading looks like the real list.
+const CHAT_SK_COUNT_KEY = 'phsar.chatInboxCount';
+const CHAT_SK_SHAPE_KEY = 'phsar.chatSkShape:';
+function chatInboxSkeleton() {
+  let count = 3;
+  try { const saved = Number(localStorage.getItem(CHAT_SK_COUNT_KEY)); if (saved > 0) count = Math.min(8, saved); } catch {}
+  const widths = [[46, 72], [38, 58], [52, 80], [42, 64], [56, 70], [34, 76], [48, 60], [40, 68]];
+  return '<div class="chat-sk-inbox is-real-shape" role="status" aria-label="កំពុងផ្ទុកសារ">' + widths.slice(0, count).map(([n, t]) =>
+    `<div class="tg-row-wrap"><span class="tg-row"><span class="tg-av skeleton"></span><span class="tg-row-body"><span class="tg-l1"><span class="skeleton chat-sk-name" style="width:${n}%"></span><span class="skeleton chat-sk-time"></span></span><span class="tg-l2"><span class="skeleton chat-sk-text" style="width:${t}%"></span></span></span></span></div>`).join('') + '</div>';
+}
+function rememberChatInboxCount() {
+  const count = $('sellerChatInboxList')?.querySelectorAll('[data-unified-chat]').length || 0;
+  try { localStorage.setItem(CHAT_SK_COUNT_KEY, String(count || 1)); } catch {}
+}
+function rememberChatThreadShape(conversationId, messages) {
+  if (!conversationId || !Array.isArray(messages)) return;
+  const isOwn = msg => (typeof msg._own === 'boolean' ? msg._own : msg.sender_role === state.chatMode);
+  const shape = messages.slice(-8).map(msg => [isOwn(msg) ? 'out' : 'in', ['image', 'product'].includes(msg.message_type) ? msg.message_type : (String(msg.body || '').length > 60 ? 'long' : 'text')]);
+  try { localStorage.setItem(CHAT_SK_SHAPE_KEY + conversationId, JSON.stringify(shape)); } catch {}
+}
 // One row per person (like Messenger): every conversation with the same other person — about any
 // product or post, in either direction — is grouped, and opening it shows them as one thread.
 function chatOtherUserKey(chat) {
@@ -12670,7 +12862,7 @@ function renderSellerChatInbox() {
   const target = $('sellerChatInboxList');
   if (!target) return;
   // Until the first inbox load finishes, show a skeleton rather than «no conversations yet».
-  if (!state.chatInboxLoaded && !state.chatInbox.length) { target.innerHTML = SELLER_CHAT_INBOX_SKELETON; return; }
+  if (!state.chatInboxLoaded && !state.chatInbox.length) { target.innerHTML = chatInboxSkeleton(); return; }
   const total = state.chatInbox.reduce((sum, row) => sum + Number(row.unread_count || 0), 0);
   const badge = $('sellerChatUnreadBadge');
   badge.textContent = total > 99 ? '99+' : String(total);
@@ -12736,6 +12928,7 @@ async function loadUnifiedSellerChatInbox() {
     state.chatInbox = res.data || [];
     state.chatInboxLoaded = true;
     renderSellerChatInbox();
+    rememberChatInboxCount();
   } catch (err) {
     console.warn('Chat inbox load failed:', err.message);
     if (!state.chatInboxLoaded) { state.chatInboxLoaded = true; renderSellerChatInbox(); }
@@ -12775,6 +12968,7 @@ function applySellerChatThread(thread, { scrollToBottom = false, fromCache = fal
   const currentRole = String(conv.current_role || state.chatMode || 'buyer').toLowerCase();
   state.chatMode = currentRole === 'seller' ? 'seller' : 'buyer';
   const otherIsShop = state.chatMode === 'buyer';
+  if (!fromCache) rememberChatThreadShape(String(state.chatConversationId || conv.id), messages);
   const otherName = otherIsShop
     ? (conv.vendor?.store_name || 'ហាងអ្នកលក់')
     : (conv.buyer?.display_name || 'អ្នកទិញ');
@@ -12860,10 +13054,35 @@ function stopSellerChatPolling() {
 }
 
 // Shimmer skeleton while a conversation loads: chat bubbles on both sides.
-function sellerChatMessagesSkeleton() {
-  const bubbles = [['in', 62], ['in', 40], ['out', 54], ['in', 70], ['out', 36], ['out', 58]];
-  return '<div class="chat-sk-thread" role="status" aria-label="កំពុងផ្ទុកសន្ទនា">' +
-    bubbles.map(([side, w]) => `<span class="skeleton chat-sk-bubble is-${side}" style="width:${w}%"></span>`).join('') + '</div>';
+function sellerChatMessagesSkeleton(conversationId) {
+  let shape = null;
+  try { shape = JSON.parse(localStorage.getItem(CHAT_SK_SHAPE_KEY + conversationId) || 'null'); } catch {}
+  if (!Array.isArray(shape) || !shape.length) shape = [['in', 'text'], ['out', 'text'], ['in', 'long'], ['out', 'text']];
+  const width = { text: 44, long: 70 };
+  return '<div class="chat-sk-thread" role="status" aria-label="កំពុងផ្ទុកសន្ទនា">' + shape.map(([side, kind], i) =>
+    `<span class="skeleton chat-sk-bubble is-${side === 'out' ? 'out' : 'in'} is-${kind}"${width[kind] ? ` style="width:${width[kind] + (i % 3) * 6}%"` : ''}></span>`).join('') + '</div>';
+}
+// PC: the chat panel slides in at its final width. Only a change while it is already open
+// (list → conversation) animates the width; opening from closed no longer shrinks/grows the panel.
+function holdSellerChatWidth() {
+  const modal = $('sellerChatModal');
+  if (!modal || modal.classList.contains('open')) return;
+  modal.classList.add('tg-no-resize');
+  requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.remove('tg-no-resize')));
+}
+// While a conversation loads for the first time, its header already shows the real name and photo
+// from the chat list row (only the messages are a skeleton).
+function showSellerChatHeaderFromInbox(conversationId) {
+  const row = (state.chatInbox || []).find(item => String(item.id) === String(conversationId));
+  if (!row) return;
+  const otherIsShop = String(row.current_role || state.chatMode || 'buyer') !== 'seller';
+  const name = otherIsShop ? (row.vendor?.store_name || 'ហាងអ្នកលក់') : (row.buyer?.display_name || 'អ្នកទិញ');
+  const avatar = otherIsShop ? row.vendor?.store_logo_url : row.buyer?.avatar_url;
+  $('sellerChatHeaderTitle').textContent = name;
+  const status = $('sellerChatHeaderStatus');
+  if (status) { status.textContent = otherIsShop ? 'ហាង' : 'អ្នកទិញ'; status.classList.remove('is-online'); }
+  $('sellerChatHeaderAvatar').innerHTML = chatAvatarHtml(name, avatar, chatOtherUserKey(row));
+  $('sellerChatHeaderIdentity').classList.remove('hidden');
 }
 async function openSellerChat(conversationId, mode, draftProduct = null) {
   state.chatConversationId = conversationId;
@@ -12873,16 +13092,20 @@ async function openSellerChat(conversationId, mode, draftProduct = null) {
   renderSellerChatDraftProduct();
   if (mode) state.chatMode = mode;
 
+  holdSellerChatWidth();
   openModal('sellerChatModal');
   // Show the conversation right away: the last copy we have (instant), else a skeleton while it loads.
   const cached = state.chatThreadCache[String(conversationId)];
   if (cached) applySellerChatThread(cached, { scrollToBottom: true, fromCache: true });
   else {
-    $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton();
+    showSellerChatHeaderFromInbox(conversationId);
+    $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton(conversationId);
     $('sellerChatModal').classList.add('is-thread');
     $('sellerChatModal').classList.remove('is-empty');
   }
-  setTimeout(() => $('sellerChatInput')?.focus(), 80);
+  // PC (mouse/keyboard): ready to type. Phone/tablet (touch): no auto-focus, so the keyboard
+  // only opens when the person taps the message box (like Telegram).
+  if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) setTimeout(() => $('sellerChatInput')?.focus(), 80);
   // Conversation and inbox load at the same time instead of one after the other.
   void loadUnifiedSellerChatInbox();
   try { await loadSellerChatConversation(true); }
@@ -12895,6 +13118,7 @@ async function openSellerChatInbox() {
   state.chatConversationId = null;
   state.chatDraftProduct = null;
   renderSellerChatDraftProduct();
+  holdSellerChatWidth();
   resetSellerChatThread();
   renderSellerChatInbox();
   openModal('sellerChatModal');
@@ -12974,6 +13198,105 @@ async function startBuyerSellerChat(productId) {
 function minimizeSellerChatPanel() {
   stopSellerChatPolling();
   closeModal('sellerChatModal');
+}
+
+// Product card / pinned product in a chat: on phone the chat covers the whole screen,
+// so close it first (same as the close button) and show the product like on PC.
+// True when the category page already shows exactly this category / sub-category with no extra list filter.
+function isCurrentCategorySelection(category, sub = 'all') {
+  return document.querySelector('.view.active')?.id === 'view-category' && !state.jobsPage
+    && String(category) === String(state.activeCategory)
+    && String(sub || 'all') === String(state.activeSubcategory || 'all')
+    && !state.categoryUnsortedOnly && (state.activeDetailType || 'all') === 'all';
+}
+
+function openProductFromChat(productId) {
+  if (!productId) return;
+  if (window.matchMedia('(max-width: 767px)').matches && $('sellerChatModal')?.classList.contains('open')) minimizeSellerChatPanel();
+  void openProduct(productId);
+}
+
+// Preview sheet for a picked chat photo: big photo, «បោះបង់» and «ផ្ញើ» (like Telegram).
+function openSellerChatImageSendSheet(file) {
+  document.querySelector('.chat-photo-sheet')?.remove();
+  const conversationId = state.chatConversationId;
+  const localUrl = URL.createObjectURL(file);
+  const sheet = document.createElement('div');
+  sheet.className = 'chat-photo-sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', 'ផ្ញើរូបភាព');
+  sheet.innerHTML = '<div class="chat-photo-sheet-panel"><header><button type="button" class="chat-photo-sheet-cancel">បោះបង់</button><b>ផ្ញើរូបភាព</b><span></span></header>'
+    + '<div class="chat-photo-sheet-img"><img alt=""></div>'
+    + '<footer><button type="button" class="chat-photo-sheet-send" aria-label="ផ្ញើ" title="ផ្ញើ"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6V10l12.6 2-12.6 2z"/></svg></button></footer></div>';
+  sheet.querySelector('img').src = localUrl;
+  let releaseBack = () => {};
+  let sent = false;
+  let closing = false;
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    releaseBack();
+    const done = () => { sheet.remove(); syncBodyScrollLock(); if (!sent) URL.revokeObjectURL(localUrl); };
+    if (prefersReducedMotion()) { done(); return; }
+    sheet.classList.remove('is-open');           // backdrop fades and the panel slides out together
+    setTimeout(done, DRAWER_MOTION_MS);
+  };
+  sheet.addEventListener('click', (event) => {
+    if (event.target === sheet || event.target.closest('.chat-photo-sheet-cancel')) { close(); return; }
+    if (event.target.closest('.chat-photo-sheet-send')) {
+      sent = true;
+      close();
+      void sendSellerChatImage(file, localUrl, conversationId);
+    }
+  });
+  document.body.appendChild(sheet);
+  syncBodyScrollLock();
+  void sheet.offsetWidth;                         // start from the closed state, then animate in
+  sheet.classList.add('is-open');
+  releaseBack = overlayBackGuard(close);
+  sheet.querySelector('.chat-photo-sheet-send')?.focus({ preventScroll: true });
+}
+
+// Upload a chat photo. It shows at once (with a clock) and keeps the local copy on screen
+// until the stored photo has loaded, so it never disappears for a moment.
+async function sendSellerChatImage(file, localUrl, conversationId) {
+  if (!file || !conversationId) return;
+  const temp = { _tmpId: 'tmp-img-' + Date.now(), _sending: true, _own: true, conversation_id: conversationId, sender_role: state.chatMode, message_type: 'image', local_image_url: localUrl, created_at: new Date().toISOString() };
+  state.chatOutbox = [...(state.chatOutbox || []), temp];
+  rerenderSellerChatThread(true);
+  const form = new FormData(); form.append('image', file);
+  state.chatSending = true;
+  const leaveOutbox = () => { state.chatOutbox = (state.chatOutbox || []).filter(m => m !== temp); };
+  try {
+    const res = await api('/api/seller-chat/conversations/' + encodeURIComponent(conversationId) + '/image', { method: 'POST', body: form, silent: true });
+    const saved = res?.data?.message;
+    if (saved?.id) {
+      state.chatLocalImages = state.chatLocalImages || {};
+      state.chatLocalImages[String(saved.id)] = localUrl;
+    }
+    void loadUnifiedSellerChatInbox();
+    const seq = ++state.chatLoadSeq;
+    const thread = await fetchSellerChatThread(conversationId);
+    leaveOutbox();
+    if (String(state.chatConversationId) === String(conversationId) && seq >= state.chatAppliedSeq) {
+      state.chatAppliedSeq = seq;
+      state.chatThreadCache[String(conversationId)] = thread;
+      applySellerChatThread(thread, { scrollToBottom: true });
+    } else if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
+    // Once the stored photo is in the browser cache, later redraws use it and the local copy is freed.
+    const stored = (thread?.messages || []).find(m => String(m.id) === String(saved?.id))?.media_url || saved?.media_url;
+    if (stored && saved?.id) {
+      const probe = new Image();
+      probe.onload = () => { delete state.chatLocalImages[String(saved.id)]; URL.revokeObjectURL(localUrl); };
+      probe.src = stored;
+    }
+  } catch (err) {
+    leaveOutbox();
+    URL.revokeObjectURL(localUrl);
+    if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
+    toast(err.message || 'មិនអាចផ្ញើរូបភាពបានទេ។', 'error');
+  } finally { state.chatSending = false; }
 }
 
 function toggleSellerChatPanel() {
@@ -14724,12 +15047,15 @@ function bindEvents() {
   const subCategory = e.target.closest('[data-category-sub]');
   if (subCategory) {
     const category=subCategory.dataset.category || state.activeCategory;
+    // Tapping the category that is already shown changes nothing: keep the page still (no redraw / jump).
+    if (isCurrentCategorySelection(category, subCategory.dataset.categorySub || 'all')) return;
     openCategoryPage(category,subCategory.dataset.categorySub||'all');
     return;
   }
   const b = e.target.closest('[data-category]');
   if (b) {
      const activeView=document.querySelector('.view.active')?.id;
+     if(activeView==='view-category' && b.dataset.category!=='all' && isCurrentCategorySelection(b.dataset.category, 'all')) return;
      if(activeView==='view-category' && b.dataset.category!=='all') openCategoryPage(b.dataset.category);
      else if(activeView==='view-category' && b.dataset.category==='all') leaveCategoryPage();
      else if(activeView==='view-home' && b.closest('#categoryStrip') && b.dataset.category!=='all') openCategoryPage(b.dataset.category);
@@ -14805,8 +15131,13 @@ function bindEvents() {
     if (button) removeCategoryFilter(button);
   });
   $('categoryFilterToggle')?.addEventListener('click', (event) => {
-    const open = $('view-category').classList.toggle('category-filters-open');
+    const view = $('view-category');
+    if (window.matchMedia('(max-width:640px)').matches) { openCategoryFilterDrawer(); return; }
+    const open = view.classList.toggle('category-filters-open');
     event.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (event) => {
+    if (event.target.closest?.('[data-close-category-filters]')) closeCategoryFilterDrawer();
   });
   $('specificationFilters')?.addEventListener('input', event => {
     const priceRange = event.target.closest('[data-price-range]');
@@ -15470,10 +15801,9 @@ function bindEvents() {
   // Telegram-style list header: archive back, search, refresh.
   $('sellerChatArchiveBack')?.addEventListener('click', () => { state.chatShowArchived = false; renderSellerChatInbox(); });
   $('sellerChatSearch')?.addEventListener('input', (e) => { state.chatSearch = e.target.value; renderSellerChatInbox(); });
-  $('sellerChatInboxRefresh')?.addEventListener('click', () => void loadUnifiedSellerChatInbox());
+  // No refresh button: the list reloads by itself (on open, after sending, on new messages, and every ~20 s while open).
   $('sellerChatPinned')?.addEventListener('click', () => {
-    const id = $('sellerChatPinned').dataset.chatProductId;
-    if (id) void openProduct(id);
+    openProductFromChat($('sellerChatPinned').dataset.chatProductId);
   });
   // Phone: swipe right from the left edge of a conversation goes back to the chat list.
   (() => {
@@ -16136,7 +16466,7 @@ function bindEvents() {
   // Open chat images in an in-page lightbox; never navigate to a new tab.
   $('sellerChatMessages')?.addEventListener('click', (e) => {
     const productCard = e.target.closest('.seller-chat-product-card[data-chat-product-id]');
-    if (productCard) { e.preventDefault(); void openProduct(productCard.dataset.chatProductId); return; }
+    if (productCard) { e.preventDefault(); openProductFromChat(productCard.dataset.chatProductId); return; }
     const image = e.target.closest('.seller-chat-image');
     if (!image) return;
     e.preventDefault();
@@ -16166,7 +16496,7 @@ function bindEvents() {
   });
   $('sellerChatMessages')?.addEventListener('keydown', (e) => {
     const productCard = e.target.closest('.seller-chat-product-card[data-chat-product-id]');
-    if (productCard && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); void openProduct(productCard.dataset.chatProductId); return; }
+    if (productCard && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openProductFromChat(productCard.dataset.chatProductId); return; }
     const image = e.target.closest('.seller-chat-image');
     if (image && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
@@ -16174,36 +16504,15 @@ function bindEvents() {
     }
   });
   $('sellerChatChooseImage')?.addEventListener('click', () => $('sellerChatImageInput')?.click());
-  $('sellerChatImageInput')?.addEventListener('change', async () => {
+  // Telegram-style: picking a photo opens a preview sheet (Cancel / Send); the photo never sits in the text box.
+  $('sellerChatImageInput')?.addEventListener('change', () => {
     const inputEl = $('sellerChatImageInput');
     const file = inputEl.files?.[0];
-    const conversationId = state.chatConversationId;
-    if (!file || !conversationId) return;
-    // Show the photo in the thread at once (with a clock) while it uploads.
-    const localUrl = URL.createObjectURL(file);
-    const temp = { _tmpId: 'tmp-img-' + Date.now(), _sending: true, _own: true, conversation_id: conversationId, sender_role: state.chatMode, message_type: 'image', local_image_url: localUrl, created_at: new Date().toISOString() };
-    state.chatOutbox = [...(state.chatOutbox || []), temp];
-    rerenderSellerChatThread(true);
-    const form = new FormData(); form.append('image', file);
-    state.chatSending = true;
-    const leaveOutbox = () => { state.chatOutbox = (state.chatOutbox || []).filter(m => m !== temp); };
-    try {
-      await api('/api/seller-chat/conversations/' + encodeURIComponent(conversationId) + '/image', { method: 'POST', body: form, silent: true });
-      inputEl.value = '';
-      void loadUnifiedSellerChatInbox();
-      const seq = ++state.chatLoadSeq;
-      const thread = await fetchSellerChatThread(conversationId);
-      leaveOutbox();
-      if (String(state.chatConversationId) === String(conversationId) && seq >= state.chatAppliedSeq) {
-        state.chatAppliedSeq = seq;
-        state.chatThreadCache[String(conversationId)] = thread;
-        applySellerChatThread(thread, { scrollToBottom: true });
-      } else if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
-    } catch (err) {
-      leaveOutbox();
-      if (String(state.chatConversationId) === String(conversationId)) rerenderSellerChatThread(true);
-      toast(err.message || 'មិនអាចផ្ញើរូបភាពបានទេ។', 'error');
-    } finally { state.chatSending = false; setTimeout(() => URL.revokeObjectURL(localUrl), 30000); }
+    inputEl.value = '';  // the same photo can be picked again right away
+    if (!file || !state.chatConversationId) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { toast('សូមផ្ញើរូប JPG, PNG ឬ WEBP ត្រឹមត្រូវ។', 'error'); return; }
+    if (file.size > 8 * 1024 * 1024) { toast('រូបភាពមិនអាចលើស 8MB បានទេ។', 'error'); return; }
+    openSellerChatImageSendSheet(file);
   });
   $('sellerChatMute')?.addEventListener('click', () => {
     state.chatMuted = !state.chatMuted;
@@ -18779,6 +19088,7 @@ async function boot() {
       // since it is hidden right below. The images still load (warm cache for next visit).
       void renderAppSplashScreen();
       renderHomeTaxonomyTiles();
+      refreshMainCategoryChips();
       mountTelegramLoginWidget();
     } catch (configError) {
       console.error('Could not load marketplace config:', configError);

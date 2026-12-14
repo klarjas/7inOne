@@ -456,7 +456,10 @@
       <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="ទីតាំងទំព័រ"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><h1 id="categoryResultsTitle" class="sr-only"></h1><div id="categorySubcategoryTiles" class="category-subcategory-chips" aria-label="ប្រភេទរង"></div><div id="categoryNotFound" class="category-not-found" hidden role="status"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
+        <!-- Phone: «តម្រង» opens this sidebar as a side drawer (backdrop + header are phone-only). -->
+        <div class="category-filter-backdrop" data-close-category-filters aria-hidden="true"></div>
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
+          <header class="filter-drawer-head"><h2>តម្រង</h2><button type="button" class="cart-close" data-close-category-filters aria-label="បិទ" title="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
           <section class="store-filter-group marketplace-type-filter">
             <h3 data-i18n="ប្រភេទប្រកាស">ប្រភេទប្រកាស</h3>
             <button class="store-filter-link active" type="button" data-listing-type="all" data-i18n="ទាំងអស់">ទាំងអស់</button>
@@ -510,7 +513,7 @@
           </section>
           <button type="button" id="clearCategoryFilters" class="store-filter-link">សម្អាតតម្រងទាំងអស់</button>
           <section class="store-filter-group category-sub-filter" id="categorySubFilter" aria-label="ប្រភេទរង"></section>
-          <section class="store-filter-group">
+          <section class="store-filter-group condition-filter-group">
             <h3>ស្ថានភាព</h3>
             <div class="condition-segment">
             <label class="store-filter-radio"><input type="radio" name="conditionFilter" value="all" data-condition-filter checked /> ទាំងអស់</label>
@@ -528,6 +531,7 @@
             <button class="store-filter-link" type="button" data-sort-value="high">តម្លៃខ្ពស់ទៅទាប</button>
             <button class="store-filter-link active" type="button" data-sort-value="newest" aria-pressed="true">បង្ហោះថ្មីៗ</button>
           </section>
+          <footer class="filter-drawer-foot"><button type="button" class="filter-drawer-done" data-close-category-filters>មើលលទ្ធផល</button></footer>
         </aside>
 
         <!-- Center Content -->
@@ -1494,11 +1498,7 @@
             <input type="hidden" id="productVillageCode">
             <label class="location-default-option"><input type="checkbox" data-location-default><span>កំណត់ទីតាំងនេះជាលំនាំដើម</span></label>
             <small class="block text-[10px] text-slate-400" data-location-summary>ប្រភព៖ DataEF / MLMUPC · Cambodia Geographical List 2025 · មិនត្រូវការលេខផ្ទះ/ផ្លូវ</small>
-          
-            <label class="block mt-2"><span class="label">Google Maps តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
           </div>
-          <label class="sm:col-span-2"><span class="label">YouTube Video តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" id="productYoutubeVideoUrl" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><small class="text-[10px] text-slate-500">ភ្ជាប់វីដេអូ ១ ក្នុងវិចិត្រសាលរូបភាព · គាំទ្រ YouTube Video និង Shorts</small></label>
-          <div id="productYoutubePreview" class="product-youtube-preview hidden sm:col-span-2" aria-live="polite"></div>
           <label><span class="label">ស្ថានភាព</span>
             <select class="field" id="productCondition">
               <option>ប្រើរួចស្អាត</option><option>ថ្មី ១០០%</option><option>ល្អដូចថ្មី</option>
@@ -1523,6 +1523,11 @@
             <span class="label">ការពិពណ៌នាលម្អិត</span>
             <textarea class="field min-h-[110px]" id="productDescription" rows="5" maxlength="2000" placeholder="សរសេរព័ត៌មានលម្អិតពេញលេញអំពីទំនិញ..."></textarea>
           </label>
+          <details class="post-more sm:col-span-2"><summary>វីដេអូ និងផែនទី <small>មិនចាំបាច់</small></summary><div class="post-more-body grid gap-3 sm:grid-cols-2">
+          <label class="sm:col-span-2"><span class="label">YouTube Video តំណ</span><input class="field" id="productYoutubeVideoUrl" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><small class="text-[10px] text-slate-500">ភ្ជាប់វីដេអូ ១ ក្នុងវិចិត្រសាលរូបភាព · គាំទ្រ YouTube Video និង Shorts</small></label>
+          <div id="productYoutubePreview" class="product-youtube-preview hidden sm:col-span-2" aria-live="polite"></div>
+          <label class="sm:col-span-2"><span class="label">Google Maps តំណ</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
+          </div></details>
         </div>
         <div>
           <span class="label">រូបភាពទំនិញ (អតិបរមា ១០ រូប)</span>
@@ -1594,17 +1599,21 @@
           <label><span class="label">ប្រាក់ខែអតិបរមា (USD)</span><input class="field" name="salary_max" type="number" min="0" step="0.01" placeholder="0"></label>
           <label><span class="label">របៀបបង្ហាញប្រាក់ខែ</span><select class="field" name="salary_period"><option value="monthly">ប្រចាំខែ</option><option value="daily">ប្រចាំថ្ងៃ</option><option value="hourly">ប្រចាំម៉ោង</option><option value="negotiable">ចរចា</option></select></label>
           <label><span class="label">ចំនួនត្រូវជ្រើសរើស</span><input class="field" name="vacancies" type="number" min="1" max="999" value="1"></label>
+          
+          <label class="sm:col-span-2"><span class="label">ព័ត៌មានលម្អិត និងតួនាទីការងារ *</span><textarea class="field min-h-[110px]" name="description" maxlength="5000" rows="5" placeholder="ពិពណ៌នាអំពីតួនាទី ភារកិច្ច និងលក្ខខណ្ឌ..." required></textarea></label>
+          <details class="post-more sm:col-span-2"><summary>លក្ខខណ្ឌ និងអត្ថប្រយោជន៍ <small>មិនចាំបាច់</small></summary><div class="post-more-body grid gap-3 sm:grid-cols-2">
           <label><span class="label">បទពិសោធន៍</span><input class="field" name="experience" placeholder="ឧ. 1-2 ឆ្នាំ / មិនទាមទារ"></label>
           <label><span class="label">កម្រិតសិក្សា</span><input class="field" name="education" placeholder="ឧ. បរិញ្ញាបត្រ / មិនកំណត់"></label>
           <label class="sm:col-span-2"><span class="label">ជំនាញដែលត្រូវការ (បំបែកដោយសញ្ញាក្បៀស)</span><input class="field" name="skills_text" placeholder="ឧ. Computer, Excel, Communication"></label>
           <label class="sm:col-span-2"><span class="label">អត្ថប្រយោជន៍ (បំបែកដោយសញ្ញាក្បៀស)</span><input class="field" name="benefits_text" placeholder="ឧ. ប្រាក់ខែបន្ថែម, ធានារ៉ាប់រង"></label>
+          </div></details>
+          <details class="post-more sm:col-span-2"><summary>ទំនាក់ទំនង និងតំណ <small>មិនចាំបាច់</small></summary><div class="post-more-body grid gap-3 sm:grid-cols-2">
             <div class="listing-contact-fields grid gap-3 sm:grid-cols-2 sm:col-span-2">
-              <label class="block"><span class="label">លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="tel" name="contact_phone" maxlength="40" inputmode="tel" placeholder="012 345 678"></label>
-              <label class="block"><span class="label">Telegram (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="text" name="contact_telegram" maxlength="64" placeholder="@username"></label>
+              <label class="block"><span class="label">លេខទូរស័ព្ទ</span><input class="field" type="tel" name="contact_phone" maxlength="40" inputmode="tel" placeholder="012 345 678"></label>
+              <label class="block"><span class="label">Telegram</span><input class="field" type="text" name="contact_telegram" maxlength="64" placeholder="@username"></label>
             </div>
-          
-            <label class="sm:col-span-2"><span class="label">Google Maps តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
-          <label class="sm:col-span-2"><span class="label">ព័ត៌មានលម្អិត និងតួនាទីការងារ *</span><textarea class="field min-h-[110px]" name="description" maxlength="5000" rows="5" placeholder="ពិពណ៌នាអំពីតួនាទី ភារកិច្ច និងលក្ខខណ្ឌ..." required></textarea></label>
+            <label class="sm:col-span-2"><span class="label">Google Maps តំណ</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
+          </div></details>
           <div class="sm:col-span-2 listing-image-album" data-listing-image-album="job" data-listing-image-max="1">
             <span class="label">រូបភាព ១ (មិនបាច់ដាក់ក៏បាន · JPG/PNG/WEBP · 20MB)</span>
             <label class="product-album-picker" data-listing-image-picker>
@@ -1656,13 +1665,15 @@
             <small class="block text-[10px] text-slate-400" data-location-summary>ប្រភព៖ DataEF / MLMUPC · Cambodia Geographical List 2025 · បង្ហាញត្រឹមភូមិ</small>
           
           </div>
-            <div class="listing-contact-fields grid gap-3 sm:grid-cols-2 sm:col-span-2">
-              <label class="block"><span class="label">លេខទូរស័ព្ទ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="tel" name="contact_phone" maxlength="40" inputmode="tel" placeholder="012 345 678"></label>
-              <label class="block"><span class="label">Telegram (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="text" name="contact_telegram" maxlength="64" placeholder="@username"></label>
-            </div>
-            <label class="sm:col-span-2"><span class="label">Google Maps តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
-          <label class="sm:col-span-2"><span class="label">YouTube Video តំណ (មិនបាច់បំពេញក៏បាន)</span><input class="field" name="youtube_video_url" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><small class="text-[10px] text-slate-500">ភ្ជាប់វីដេអូណែនាំអចលនទ្រព្យ (16:9)</small></label>
           <label class="sm:col-span-2"><span class="label">ការពិពណ៌នាលម្អិត *</span><textarea class="field min-h-[110px]" name="description" maxlength="5000" rows="5" placeholder="ពិពណ៌នាព័ត៌មានលម្អិត..." required></textarea></label>
+          <details class="post-more sm:col-span-2"><summary>ទំនាក់ទំនង និងតំណ <small>មិនចាំបាច់</small></summary><div class="post-more-body grid gap-3 sm:grid-cols-2">
+            <div class="listing-contact-fields grid gap-3 sm:grid-cols-2 sm:col-span-2">
+              <label class="block"><span class="label">លេខទូរស័ព្ទ</span><input class="field" type="tel" name="contact_phone" maxlength="40" inputmode="tel" placeholder="012 345 678"></label>
+              <label class="block"><span class="label">Telegram</span><input class="field" type="text" name="contact_telegram" maxlength="64" placeholder="@username"></label>
+            </div>
+            <label class="sm:col-span-2"><span class="label">Google Maps តំណ</span><input class="field" type="url" name="google_map_url" maxlength="1000" placeholder="https://maps.app.goo.gl/... ឬ https://www.google.com/maps/..."></label>
+          <label class="sm:col-span-2"><span class="label">YouTube Video តំណ</span><input class="field" name="youtube_video_url" type="url" maxlength="1000" placeholder="https://www.youtube.com/watch?v=VIDEO_ID"><small class="text-[10px] text-slate-500">ភ្ជាប់វីដេអូណែនាំអចលនទ្រព្យ (16:9)</small></label>
+          </div></details>
           <div class="sm:col-span-2 listing-image-album" data-listing-image-album="property">
             <span class="label">រូបភាពអចលនទ្រព្យ (JPG/PNG/WEBP · អតិបរមា ១០ រូប · 20MB/រូប)</span>
             <label class="product-album-picker" data-listing-image-picker>
@@ -1711,7 +1722,6 @@
         <header class="tg-list-head">
           <button id="sellerChatArchiveBack" type="button" class="tg-ico" aria-label="ត្រឡប់ទៅប្រអប់សារ" title="ត្រឡប់ទៅប្រអប់សារ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <label class="tg-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="sellerChatSearch" type="search" placeholder="ស្វែងរក" aria-label="ស្វែងរកសន្ទនា" autocomplete="off"></label>
-          <button id="sellerChatInboxRefresh" type="button" class="tg-ico" aria-label="ធ្វើបច្ចុប្បន្នភាព" title="ធ្វើបច្ចុប្បន្នភាព"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
           <button id="sellerChatClose" type="button" class="tg-ico" aria-label="បង្រួមឆាត" title="បង្រួមឆាត"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </header>
         <div id="sellerChatInboxList" class="tg-rows"><div class="chat-sk-inbox" role="status" aria-label="កំពុងផ្ទុកសារ"><div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:58%"></span><span class="skeleton" style="width:82%"></span></span></div><div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:44%"></span><span class="skeleton" style="width:70%"></span></span></div><div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:66%"></span><span class="skeleton" style="width:52%"></span></span></div><div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:50%"></span><span class="skeleton" style="width:76%"></span></span></div></div></div>
