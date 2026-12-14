@@ -371,6 +371,17 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | Translations | `MARKETPLACE_UI_MESSAGES` block «account home (app style)» in app.js (en / zh-CN) |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): phone 390, PC 1366; Colorful / Dark; buyer and shop account; status → filtered history → back; bell; feed card → product → back keeps scroll; EN / 中文 switch |
 
+### Shop dashboard «ហាង» tab (phone app style) — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/index.html` — `#sellerTabShop` (`.sd-si-hero` wraps cover, logo, `#sellerShopStats`, `#sellerShopKpis`; `#sellerShopFields`; `.sd-si-acts` with `[data-sd-view-shop]` / `[data-sd-share-shop]`) | «គ្រប់គ្រងហាង» → «ហាង»: one shop card (cover, logo, name, ★ rating, three numbers), «ព័ត៌មានហាង» rows, «មើលហាង» / «ចែករំលែកហាង» |
+| `frontend/public/marketplace/app.js` — `renderSellerHead()` (phone `#sellerHeadShop`) | Phone header is the page title «គ្រប់គ្រងហាង» + verify link (unverified) + share + add (`[data-sd-add]`); the shop is no longer repeated above the tabs. PC sidebar `#sellerSideShop` unchanged |
+| `app.js` — `renderSellerShopFields()`, `SHOP_FIELDS`, `state.sellerShopKpi` (set in `renderSeller()` from `/api/vendor/overview`) | Renders name/meta (`.sd-si-statline` on PC, `.sd-si-rate` on phone), KPI tiles and one row per field with `[data-si-edit]` (whole row opens the editor; ✏️ stays on PC; the name row shows on PC only while editing). Keyboard Enter/Space on a row; save via `saveSellerShopProfile()` → `PATCH /api/vendor/profile` (unchanged) |
+| `app.js` — seller dashboard click handler (`#sellerShareShop, [data-sd-share-shop]`, `#sellerViewShop, [data-sd-view-shop]`) | Share sheet / open own storefront |
+| `frontend/public/marketplace/style.css` — block ««គ្រប់គ្រងហាង» → «ហាង» (phone)» at the end | ≤760px card layout, tap rows, outline action buttons, hides the site footer on `#view-seller` (`body:has(#view-seller.active) > footer`); ≥761px only hides the phone-only parts. No `!important` |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): phone 390, PC 1366; Colorful / Dark; row edit + cancel, PC name ✏️; unverified shop «ការប្រកាស» tab; EN / 中文 switch |
+
 ## 13.5 Next.js routes and shared React components
 
 **App Router:** frontend/src/app/

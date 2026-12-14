@@ -11321,6 +11321,7 @@ async function renderSeller() {
     $('kpiRating').textContent = kpi.averageRating ? Number(kpi.averageRating).toFixed(1) : '—';
     $('kpiSales').textContent = count(kpi.completedSales);
     if ($('kpiFollowers')) $('kpiFollowers').textContent = count(kpi.followers);
+    state.sellerShopKpi = { listings: count(kpi.activeListings ?? ownProducts.filter(p => p.status === 'active').length), views: count(kpi.totalViews ?? ownProducts.reduce((sum, p) => sum + Number(p.view_count || 0), 0)), followers: count(kpi.followers), rating: kpi.averageRating ? Number(kpi.averageRating).toFixed(1) : '' };
     state.sellerShopStatsText = [count(kpi.activeListings ?? ownProducts.filter(p => p.status === 'active').length) + ' កំពុងលក់', count(kpi.totalViews ?? ownProducts.reduce((sum, p) => sum + Number(p.view_count || 0), 0)) + ' អ្នកមើល', count(kpi.followers) + ' អ្នកតាមដាន'].join(' · ');
 
     state.sellerProductCache = productsRes.data || [];
@@ -11738,8 +11739,9 @@ function renderSellerHead(vendor) {
   const badge = verified ? verifiedStoreBadge('') : '';
   const side = $('sellerSideShop');
   if (side) side.innerHTML = `<span class="sd-logo">${logo}</span><div class="sd-shop-copy"><b>${esc(name)}</b><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) : esc(place)} ${badge}</span></div>`;
+  // Phone: a page title only — the shop itself (logo, name, numbers) is shown once, in «ហាង».
   const head = $('sellerHeadShop');
-  if (head) head.innerHTML = `<span class="sd-logo">${logo}</span><div class="sd-shop-copy"><b>${esc(name)} ${badge}</b><span>${vendor.public_shop_id ? '@' + esc(vendor.public_shop_id) + ' · ' : ''}★ <span data-sd-mirror="kpiRating">—</span> · <span data-sd-mirror="kpiFollowers">0</span> អ្នកតាមដាន</span></div>${verified ? '' : sellerVerifyLinkHtml(vendor)}<button type="button" class="sd-btn sd-btn-main sd-btn-icon" data-sd-add aria-label="បន្ថែមផលិតផល" title="បន្ថែមផលិតផល">${ic('plus', 18)}</button>`;
+  if (head) head.innerHTML = `<h1 class="sd-ptitle">គ្រប់គ្រងហាង</h1>${verified ? '' : sellerVerifyLinkHtml(vendor)}<button type="button" class="sd-btn-icon sd-phead-btn" data-sd-share-shop aria-label="ចែករំលែកហាង" title="ចែករំលែកហាង">${ic('share', 18)}</button><button type="button" class="sd-btn sd-btn-main sd-btn-icon" data-sd-add aria-label="បន្ថែមផលិតផល" title="បន្ថែមផលិតផល">${ic('plus', 18)}</button>`;
   document.querySelectorAll('[data-sd-mirror]').forEach(node => { node.textContent = $(node.dataset.sdMirror)?.textContent || node.textContent; });
 }
 // «ទិដ្ឋភាពទូទៅ»: what needs doing now, then the products people look at most.
@@ -12048,13 +12050,26 @@ function renderSellerShopFields() {
   const pen = key => `<button type="button" class="sd-si-pen" data-si-edit="${key}" aria-label="កែ" title="កែ">${ic('edit', 15)}</button>`;
   const name = SHOP_FIELDS[0];
   const head = $('sellerShopStats');
-  if (head) head.innerHTML = `${editing === 'store_name' ? shopFieldEditor(name, value(name)) : `<h2 class="sd-si-name"><span>${esc(value(name))}</span>${v.status === 'approved' ? verifiedStoreBadge('') : ''}${pen('store_name')}</h2>`}
-    <p class="sd-si-meta">${v.public_shop_id ? '@' + esc(v.public_shop_id) + ' · ' : ''}${esc(state.sellerShopStatsText || '')}</p>`;
+  const kpi = state.sellerShopKpi || {};
+  const rating = kpi.rating ? `★ ${esc(kpi.rating)}` : 'មិនទាន់មានការវាយតម្លៃ';
+  if (head) head.innerHTML = `<h2 class="sd-si-name"><span>${esc(value(name))}</span>${v.status === 'approved' ? verifiedStoreBadge('') : ''}${pen('store_name')}</h2>
+    <p class="sd-si-meta">${v.public_shop_id ? '@' + esc(v.public_shop_id) + ' · ' : ''}<span class="sd-si-statline">${esc(state.sellerShopStatsText || '')}</span><span class="sd-si-rate">${rating}</span></p>`;
+  const kpis = $('sellerShopKpis');
+  if (kpis) kpis.innerHTML = [['listings', 'កំពុងលក់'], ['views', 'អ្នកមើល'], ['followers', 'អ្នកតាមដាន']]
+    .map(([key, label]) => `<div><b>${esc(kpi[key] || '0')}</b><span>${label}</span></div>`).join('');
   const box = $('sellerShopFields'); if (!box) return;
-  box.innerHTML = SHOP_FIELDS.slice(1).map(f => `<div class="sd-si-row${editing === f.key ? ' is-editing' : ''}">
+  const icons = { store_name: 'store', store_location: 'pin', description: 'file' };
+  // Each row opens its own editor (whole row on phone, ✏️ on PC); the name row shows on PC only while editing.
+  box.innerHTML = `<h3 class="sd-si-title">ព័ត៌មានហាង</h3>` + SHOP_FIELDS.map(f => {
+    const isName = f.key === 'store_name';
+    if (editing === f.key) return `<div class="sd-si-row is-editing${isName ? ' is-name' : ''}"><span class="sd-si-label">${esc(f.label)}</span>${shopFieldEditor(f, value(f))}</div>`;
+    return `<div class="sd-si-row${isName ? ' is-name' : ''}" data-si-edit="${f.key}" role="button" tabindex="0" aria-label="${esc(f.label)}">
+      <span class="sd-si-ico">${ic(icons[f.key], 17)}</span>
       <span class="sd-si-label">${esc(f.label)}</span>
-      ${editing === f.key ? shopFieldEditor(f, value(f)) : `<span class="sd-si-val${value(f) ? '' : ' is-empty'}${f.multi ? ' is-multi' : ''}">${value(f) ? esc(value(f)) : 'មិនទាន់មាន'}${pen(f.key)}</span>`}
-    </div>`).join('');
+      <span class="sd-si-val${value(f) ? '' : ' is-empty'}${f.multi ? ' is-multi' : ''}">${value(f) ? esc(value(f)) : 'មិនទាន់មាន'}${pen(f.key)}</span>
+      <span class="sd-si-chev">${ic('chevron-right', 16)}</span>
+    </div>`;
+  }).join('');
   const field = document.querySelector('#sellerTabShop [data-si-input]');
   if (field) { field.focus(); field.setSelectionRange?.(field.value.length, field.value.length); }
 }
@@ -12076,7 +12091,7 @@ async function saveSellerShopProfile(patch = {}, files = {}) {
     state.sellerShopEditing = '';
     await refreshSession(); await renderSeller();
     photo?.classList.remove('ux-uploading');
-    uxFlash(changed === 'store_name' ? '#sellerTabShop .sd-si-name' : changed === 'logo' ? '#sellerTabShop .sd-si-logo' : changed === 'cover' ? '#sellerTabShop .sd-si-cover' : document.querySelector(`#sellerTabShop [data-si-edit="${changed}"]`)?.closest('.sd-si-row'));
+    uxFlash(changed === 'store_name' ? (window.matchMedia('(max-width: 760px)').matches ? '#sellerTabShop .sd-si-row.is-name' : '#sellerTabShop .sd-si-name') : changed === 'logo' ? '#sellerTabShop .sd-si-logo' : changed === 'cover' ? '#sellerTabShop .sd-si-cover' : document.querySelector(`#sellerTabShop [data-si-edit="${changed}"]`)?.closest('.sd-si-row'));
     toast('បានរក្សាទុកព័ត៌មានហាង។');
     return true;
   } catch (err) { photo?.classList.remove('ux-uploading'); toast(err.message || 'មិនអាចរក្សាទុកព័ត៌មានហាងបានទេ។', 'error'); return false; }
@@ -12089,6 +12104,8 @@ document.addEventListener('click', event => {
   if (save) { const input = document.querySelector('#sellerTabShop [data-si-input]'); save.disabled = true; void saveSellerShopProfile({ [save.dataset.siSave]: input?.value || '' }).finally(() => { save.disabled = false; }); }
 });
 document.addEventListener('keydown', event => {
+  const row = event.target.closest?.('#sellerTabShop .sd-si-row[data-si-edit]');
+  if (row && event.target === row && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); state.sellerShopEditing = row.dataset.siEdit; renderSellerShopFields(); return; }
   const input = event.target.closest?.('#sellerTabShop [data-si-input]'); if (!input) return;
   if (event.key === 'Escape') { state.sellerShopEditing = ''; renderSellerShopFields(); }
   else if (event.key === 'Enter' && input.tagName === 'INPUT') { event.preventDefault(); document.querySelector('#sellerTabShop [data-si-save]')?.click(); }
@@ -15814,8 +15831,8 @@ function bindEvents() {
     const go = e.target.closest('[data-sd-go]');
     if (go) { const [tab, filter] = go.dataset.sdGo.split(':'); switchSellerTab(tab, filter || null); return; }
     if (e.target.closest('[data-sd-verify]')) { openSellerModal(); return; }
-    if (e.target.closest('#sellerShareShop')) { const v = state.me?.vendor; if (v?.id) openShareSheet({ url: location.origin + location.pathname + '#store/' + encodeURIComponent(v.id), title: v.store_name || '7inOne' }); return; }
-    if (e.target.closest('#sellerViewShop')) { const id = state.me?.vendor?.id; if (id) void openStorefront(id); return; }
+    if (e.target.closest('#sellerShareShop, [data-sd-share-shop]')) { const v = state.me?.vendor; if (v?.id) openShareSheet({ url: location.origin + location.pathname + '#store/' + encodeURIComponent(v.id), title: v.store_name || '7inOne' }); return; }
+    if (e.target.closest('#sellerViewShop, [data-sd-view-shop]')) { const id = state.me?.vendor?.id; if (id) void openStorefront(id); return; }
     const tab = e.target.closest('[data-seller-tab]');
     if (tab) { switchSellerTab(tab.dataset.sellerTab); return; }
     const actionBtn = e.target.closest('[data-seller-action]');
