@@ -14229,7 +14229,6 @@ html body .chat-sk-thread{display:flex;flex-direction:column;gap:10px;padding:14
 html body .chat-sk-bubble{display:block;height:34px;max-width:78%;border-radius:16px}
 html body .chat-sk-bubble.is-in{align-self:flex-start;border-bottom-left-radius:5px}
 html body .chat-sk-bubble.is-out{align-self:flex-end;border-bottom-right-radius:5px}
-html body .chat-sk-bubble:nth-child(4){height:52px}
 /* Admin documents: tiles open in-site viewers */
 html body .ad-app-dlg .ad-doc-open{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
 html body .ad-app-dlg .ad-doc-open img{width:100%;height:100%;object-fit:cover;transition:transform .25s ease}
@@ -16107,4 +16106,19 @@ html body .cambodia-location-picker.is-loc-enhanced .location-default-option{mar
   html body #listingTypeModal .listing-type-option:active{background:var(--theme-accent-soft)}
   .loc-sheet{align-items:flex-end;padding:0}
   .loc-sheet-panel{width:100%;height:86dvh;border-radius:0;border-top:1px solid var(--theme-border);transform:translateY(100%)}
+}
+
+/* ===== Chat: skeletons shaped like the real list / thread; no panel resize when opening ===== */
+html body #sellerChatModal.tg-chat .chat-sk-inbox.is-real-shape{display:block;padding:0}
+html body #sellerChatModal.tg-chat .chat-sk-inbox.is-real-shape .tg-row{cursor:default}
+html body #sellerChatModal.tg-chat .chat-sk-inbox.is-real-shape .tg-l1,
+html body #sellerChatModal.tg-chat .chat-sk-inbox.is-real-shape .tg-l2{display:flex;align-items:center;gap:10px;min-height:20px}
+html body .chat-sk-name{display:block;height:12px;border-radius:6px}
+html body .chat-sk-time{display:block;width:38px;height:10px;margin-left:auto;border-radius:5px}
+html body .chat-sk-text{display:block;height:10px;border-radius:5px}
+html body .chat-sk-bubble.is-long{height:54px}
+html body .chat-sk-bubble.is-image{width:min(220px,58%);height:180px;border-radius:12px}
+html body .chat-sk-bubble.is-product{width:min(250px,70%);height:76px;border-radius:14px}
+@media (min-width:768px){
+  html body #sellerChatModal.tg-chat.tg-no-resize .tg-shell{transition:transform .3s var(--tg-ease)}
 }
