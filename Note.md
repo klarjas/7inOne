@@ -317,6 +317,19 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 7. Data/API: category and listing endpoints in backend/server.js plus the relevant Supabase tables/migrations.
 8. There is no dedicated Next.js route folder for each Marketplace category in the current tree. Category results are rendered by the Marketplace SPA.
 
+### Category page and chat — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `mainCategoryChipsHtml()` | Main category chips on the category page (`#categorySubcategoryTiles`); shows the admin photo from `state.siteBranding.categoryImages[id]` (same photos as home tiles via `renderHomeTaxonomyTiles()`), icon when none; called by `renderCategoryPage()` and the jobs page; styles `.category-subcategory-icon.has-image` in `category-page.css`; admin upload `POST /api/admin/category-image` in `backend/server.js` |
+| `frontend/public/marketplace/app.js` — `refreshMainCategoryChips()` | Redraws the main category chips only when their HTML changed; called after config load in `boot()` and after `uploadCategoryImage()` / `removeCategoryImage()` |
+| `frontend/public/marketplace/app.js` — `isCurrentCategorySelection()` | True when the category page already shows that category + sub-category with no extra list filter; the category click handler returns early so tapping the current category does not redraw or jump |
+| `frontend/public/marketplace/app.js` — `openCategoryFilterDrawer()`, `closeCategoryFilterDrawer()` | Phone (≤640px) «តម្រង»: the existing filter sidebar (`aside.amazon-filter-sidebar`) opens as a right side drawer; opened by `#categoryFilterToggle`; closed by `[data-close-category-filters]` (× / backdrop / «មើលលទ្ធផល»), phone Back (`overlayBackGuard()`), `hashchange` and `showView()` when leaving the category view; classes `filter-drawer-open` / `filter-drawer-closing` / `filter-drawer-seen` on `#view-category`; scroll lock in `syncBodyScrollLock()`; markup (head, backdrop, footer) in `index.html`; styles at the end of `style.css`; motion uses `DRAWER_MOTION_MS` / `prefersReducedMotion()` |
+| `frontend/public/marketplace/app.js` — `openProductFromChat()` | Product card / pinned product in buyer–seller chat; on phone (≤767px) closes the full-screen chat with `minimizeSellerChatPanel()` before `openProduct()`; called from `#sellerChatMessages` click/keydown and `#sellerChatPinned` |
+| `frontend/public/marketplace/app.js` — `openSellerChatImageSendSheet()` | Telegram-style preview sheet (`.chat-photo-sheet`: «បោះបង់» / send) after a photo is picked in `#sellerChatImageInput`; checks JPG/PNG/WEBP and 8 MB; phone Back via `overlayBackGuard()`; styles `.chat-photo-sheet*` in `style.css` |
+| `frontend/public/marketplace/app.js` — `sendSellerChatImage()` | Uploads the photo (`POST /api/seller-chat/conversations/:id/image` in `backend/seller-chat.js`), shows it at once from `state.chatOutbox`, keeps the local copy in `state.chatLocalImages[messageId]` until the stored Telegram-proxy photo loads (no empty flash); called by `openSellerChatImageSendSheet()` |
+| Tests for the rows above | `npm run check`, `npm run translation:scan`; Playwright with mocked `/api/**` (phone 390px / PC 1400px, Colorful / Dark): drawer open/close frames and Back, same-category tap, chat card on phone vs PC, photo sheet and no-blink timeline |
+
 ## 13.5 Next.js routes and shared React components
 
 **App Router:** frontend/src/app/
@@ -382,6 +395,17 @@ The current /pos/demo/:slug/ Next.js route wraps this static application in an i
 | styles/main.css | Demo layout/component styles |
 
 The route registry in js/app.js includes pos, fx, dashboard, sales, products, categories, customers, suppliers, inventory, expenses, reports and settings. Keep mock data separate from real shop inventory, sales, customers and payments.
+
+**Navigation note:** the sidebar and phone bottom bar / «More» list no longer show FX, Dashboard, Customers & Suppliers and Expenses & Reports (owner decision). Their routes and renderers are kept in `js/app.js` / `js/components/Modules.js` as retained legacy entries; they are not reachable from the demo menus.
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/pos/khmerpos/js/components/Modules.js` — `openCategoryDrawer()` | Add/Edit category drawer (image preview, change/remove image, name); image is staged and saved on Save via `saveDemoMedia()` / `deleteDemoMedia()` (`js/demo-media.js`) and `store.updateCategoryImage()`; called from Settings (`#btn-settings-add-cat`, `[data-category-edit]`) and the Categories page (`#btn-add-cat`, `[data-edit-category]`) |
+| `frontend/public/pos/khmerpos/js/store.js` — `saveCategory()` | Creates/updates a demo category; returns `{ ok, id }` so a new category can get its image |
+| `frontend/public/pos/khmerpos/js/i18n.js` — `bindPosLanguageSelect()` | Binds any extra language picker (Settings, phone «More») to the demo language; all pickers stay in sync (`syncLanguageSelects()`); called from `js/app.js` (More drawer) and `renderSettings()` in `Modules.js` |
+| `frontend/public/pos/khmerpos/js/app.js` — `syncStoreCardLogo()`, `watchHeaderLogo()` | Desktop (≥1440px) hides the top bar; the sidebar store card shows the same logo as `#header-logo-image`; `watchHeaderLogo()` is started in `init()`, `syncStoreCardLogo()` runs in `renderApp()`; styles `.store-status-logo` / `.sidebar-desktop-actions` in `styles/main.css` |
+| `frontend/public/pos/khmerpos/index.html` + `js/app.js` — `[data-theme-toggle]`, `#sidebar-khr-input` | Desktop sidebar BuyNow / theme toggle and editable KHR rate (same `store.setKhrRate()` as `#header-khr-input`) |
+| Tests for the rows above | `npm run check`; Playwright 1600 / 1100 / 390px, Dark / Colorful: category add/edit with image, language switch from More and Settings, sidebar rate and theme |
 
 ## 13.7 POS settings — static app embedded in Next.js
 
