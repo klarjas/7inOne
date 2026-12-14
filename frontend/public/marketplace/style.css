@@ -12550,7 +12550,7 @@ html body .job-card-b .jcb-thumb.is-letter svg{color:var(--theme-accent)}
   html body #view-home .home-hero-grid > .home-categories-card{order:2}
   html body #view-home .home-hero-grid > .home-hero-side{order:3}
   html body #view-home .home-hero-grid > .home-highlights{order:4}
-  html body #view-home .home-categories-card{margin:0!important;padding:14px 4px 6px!important}
+  html body #view-home .home-categories-card{margin:0!important;padding:14px 4px 6px}
   html body #view-home .home-categories-card > h2{display:none!important}
   html body #view-home .home-hero-grid .home-categories-grid.home-categories-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px 4px!important;overflow:visible!important;padding:0!important;scroll-snap-type:none!important}
   html body #view-home .home-hero-grid .home-categories-grid > *{flex:none!important;width:auto!important;min-width:0!important;max-width:none!important}
@@ -12762,7 +12762,7 @@ html body #view-product .m-detail-back{display:none}
   html body #view-home #homeDeals > *{flex:0 0 38%!important;scroll-snap-align:start}
   html body #view-home #homeDeals .home-hl-store{display:none!important}
   /* jobs: the same tile (square photo on top) */
-  html body #view-home #homeJobsList.job-cards{display:flex!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0!important}
+  html body #view-home #homeJobsList.job-cards.job-cards{display:flex!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0}
   html body #view-home #homeJobsList::-webkit-scrollbar{display:none}
   html body #view-home #homeJobsList > *{flex:0 0 38%!important;min-width:0!important;scroll-snap-align:start}
   html body #view-home #homeJobsList .job-card-b.has-thumb{flex-direction:column!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!important}
@@ -12775,9 +12775,9 @@ html body #view-product .m-detail-back{display:none}
   html body #view-home #homeJobsList .job-card-b .jcb-sal2{font-size:14px!important}
 }
 @media (max-width:1023px){
-  html body #view-home .home-hero-grid > .home-jobs-panel{padding:14px!important}
-  html body #view-home #homeJobsList.job-cards{margin:0!important}
-  html body #view-home .home-jobs-panel .home-jobs-head{padding:0 0 10px!important}
+  html body #view-home .home-hero-grid > .home-jobs-panel{padding:14px}
+  html body #view-home #homeJobsList.job-cards{margin:0}
+  html body #view-home .home-jobs-panel .home-jobs-head{padding:0 0 10px}
 }
 html body .my-post-full-edit-form .my-post-edit-subtitle{margin:6px 0 0;color:var(--theme-heading);font-size:13px;font-weight:700}
 
@@ -16546,4 +16546,32 @@ html body #view-seller .sd-si-row[data-si-edit]:focus-visible{outline:2px solid 
   html body #view-seller .sd-si-act:active{background:var(--theme-accent-soft)}
   /* the dashboard is an app screen: no site footer peeking under the bottom menu */
   html body:has(#view-seller.active) > footer{display:none}
+}
+
+/* ===== Phone home: blocks without boxes (like the product list), 8px sides; header hides logo row on scroll ===== */
+@media (max-width:640px){
+  html body #view-home .home-top-sections.home-top-sections{padding-left:8px;padding-right:8px}
+  html body #view-home > .home-layout-shell.amazon-store-body.shell{padding-left:8px;padding-right:8px}
+  html body #view-home .home-hero-grid > :is(.home-categories-card,.home-jobs-panel),
+  html body #view-home .home-highlights .home-hl-block{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+  /* one thin line between blocks (order: categories, deals, jobs, property) */
+  html body #view-home .home-hero-grid > .home-categories-card{padding:12px 0 4px}
+  html body #view-home .home-hero-grid > .home-jobs-panel,
+  html body #view-home .home-highlights .home-hl-block{padding:14px 0 4px;border-top:1px solid var(--theme-border)}
+  html body #view-home .home-hero-grid > .home-jobs-panel .home-jobs-head{padding:0 0 10px}
+  /* swipe rows run to the right edge of the screen */
+  html body #view-home #homeJobsList.job-cards.job-cards,
+  html body #view-home .home-highlights :is(#homeDeals,#homePropertyList){margin-right:-8px;padding-left:0;padding-right:8px;scroll-padding-inline:0}
+}
+@media (max-width:640px){
+  body > header.hd{transition:transform .22s ease}
+  body > header.hd :is(.site-brand-lockup,.hd-actions){transition:opacity .18s ease}
+  body > header.hd.is-compact{transform:translateY(calc(var(--hd-hide, 0px) * -1))}
+  body > header.hd.is-compact :is(.site-brand-lockup,.hd-actions){opacity:0;pointer-events:none}
+  body > header.hd.hd-instant,
+  body > header.hd.hd-instant :is(.site-brand-lockup,.hd-actions){transition:none}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){
+  body > header.hd,
+  body > header.hd :is(.site-brand-lockup,.hd-actions){transition:none}
 }

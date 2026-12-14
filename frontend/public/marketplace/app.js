@@ -3446,6 +3446,7 @@ function showView(name, options = {}) {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
   document.documentElement.dataset.initialView = name;
+  syncHomeHeader(true);
   if (name === 'home' && previousView !== 'home') {
     void Promise.all([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]);
   }
@@ -5438,6 +5439,32 @@ document.addEventListener('click', event => {
   // Navigate through the same category-page handler used by the home category tiles.
   setTimeout(() => { if (id === 'jobs') openJobsPage('all'); else if (id === 'books') openBooksPage(); else openCategoryPage(id); }, 60);
 });
+
+// Phone home: scrolling down hides the logo / language / theme row (only the search box stays);
+// it comes back only at the very top. Hysteresis (hide past 60px, show at ≤2px) stops flicker.
+// The header slides up with a transform, so nothing below it moves.
+function syncHomeHeader(instant = false) {
+  const hd = document.querySelector('body > header.hd'); if (!hd) return;
+  const onHome = $('view-home')?.classList.contains('active') && window.matchMedia('(max-width: 640px)').matches;
+  const y = window.scrollY;
+  let compact = hd.classList.contains('is-compact');
+  if (!onHome) compact = false;
+  else if (y > 60) compact = true;
+  else if (y <= 2) compact = false;
+  if (compact === hd.classList.contains('is-compact')) return;
+  if (compact) {
+    const search = hd.querySelector('.header-search-group');
+    const shift = search ? Math.max(0, search.getBoundingClientRect().top - hd.getBoundingClientRect().top - 8) : 0;
+    hd.style.setProperty('--hd-hide', shift + 'px');
+  }
+  if (instant) { hd.classList.add('hd-instant'); requestAnimationFrame(() => requestAnimationFrame(() => hd.classList.remove('hd-instant'))); }
+  hd.classList.toggle('is-compact', compact);
+}
+(() => {
+  let ticking = false;
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; syncHomeHeader(); }); } }, { passive: true });
+  window.matchMedia('(max-width: 640px)').addEventListener?.('change', () => syncHomeHeader(true));
+})();
 
 // «ត្រឡប់ទៅខាងលើ»: appears after scrolling down a screen or so.
 (() => {
