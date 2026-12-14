@@ -1004,6 +1004,14 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ជ្រើសរើសសន្ទនាមួយ ដើម្បីចាប់ផ្ដើម។": { 'zh-CN': "选择一个对话以开始。", en: "Select a conversation to start." },
   "ផ្ញើរូបភាព": { 'zh-CN': "发送图片", en: "Send image" },
   "ផ្ញើ": { 'zh-CN': "发送", en: "Send" },
+  "ជ្រើសរើសទីតាំង": { 'zh-CN': "选择地点", en: "Choose location" },
+  "ស្រុក/ខណ្ឌ": { 'zh-CN': "县/区", en: "District" },
+  "រកមិនឃើញ": { 'zh-CN': "未找到", en: "Not found" },
+  "លក្ខខណ្ឌ និងអត្ថប្រយោជន៍": { 'zh-CN': "要求与福利", en: "Requirements & benefits" },
+  "ទំនាក់ទំនង និងតំណ": { 'zh-CN': "联系方式与链接", en: "Contact & links" },
+  "វីដេអូ និងផែនទី": { 'zh-CN': "视频与地图", en: "Video & map" },
+  "Google Maps តំណ": { 'zh-CN': "Google 地图链接", en: "Google Maps link" },
+  "YouTube Video តំណ": { 'zh-CN': "YouTube 视频链接", en: "YouTube video link" },
   "សូមផ្ញើរូប JPG, PNG ឬ WEBP ត្រឹមត្រូវ។": { 'zh-CN': "请发送有效的 JPG、PNG 或 WEBP 图片。", en: "Please send a valid JPG, PNG or WEBP image." },
   "រូបភាពមិនអាចលើស 8MB បានទេ។": { 'zh-CN': "图片不能超过 8MB。", en: "The image cannot be larger than 8MB." },
   "សរសេរសារ…": { 'zh-CN': "输入消息...", en: "Write a message..." },
@@ -2879,15 +2887,23 @@ window.addEventListener('popstate', event => {
 function syncBodyScrollLock() {
   const shouldLock = Boolean(document.querySelector(
     '.modal.open, #view-category.active.filter-drawer-open, .admin-aurora-modal, .aurora-edit-overlay, ' +
-    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .chat-photo-sheet, .pv-viewer'
+    'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .chat-photo-sheet, .loc-sheet, .pv-viewer'
   ));
   document.body.classList.toggle('overflow-hidden', shouldLock);
 }
 
+// Optional groups in posting forms open by themselves when they already hold a value (draft, edit).
+function openFilledPostMore(root) {
+  root?.querySelectorAll?.('.post-more').forEach(group => {
+    if ([...group.querySelectorAll('input:not([type="hidden"]),textarea')].some(input => String(input.value || '').trim())) group.open = true;
+  });
+}
 function openModal(id) {
   closeDropdowns();
   const modal = $(id);
   if (!modal) return;
+  openFilledPostMore(modal);
+  setTimeout(() => openFilledPostMore(modal), 0);
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
   syncBodyScrollLock();
@@ -10358,8 +10374,100 @@ async function loadCambodiaGeo() {
 // Start downloading the location list early (post button touched, type chooser open), so forms open ready.
 function prefetchCambodiaGeo() { void loadCambodiaGeo().catch(() => {}); }
 function locationOptionLabel(kh, en) { return kh + (en ? ' · ' + en : ''); }
+// One «ទីតាំង» button instead of four selects: tapping it opens a step list
+// (រាជធានី/ខេត្ត → ស្រុក/ខណ្ឌ → ឃុំ/សង្កាត់ → ភូមិ) with search. The original selects stay in the
+// form (hidden) and are still what is saved: each pick sets the select and fires its change event.
+const LOCATION_STEP_TITLES = { province: 'រាជធានី/ខេត្ត', district: 'ស្រុក/ខណ្ឌ', commune: 'ឃុំ/សង្កាត់', village: 'ភូមិ' };
+function enhanceLocationPicker(root) {
+  if (!root || root.dataset.locationEnhanced === 'true') return;
+  const grid = root.querySelector('[data-location-level="province"]')?.closest('.grid');
+  if (!grid) return;
+  root.dataset.locationEnhanced = 'true';
+  root.classList.add('is-loc-enhanced');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'loc-pick-btn';
+  button.innerHTML = ic('pin', 18) + '<span class="loc-pick-text"></span>' + ic('chevronRight', 18);
+  grid.before(button);
+  const text = button.querySelector('.loc-pick-text');
+  const value = () => (root.querySelector('[data-location-value]') || root.querySelector('#productLocation'))?.value || '';
+  const refresh = () => {
+    const v = value();
+    text.textContent = v || 'ជ្រើសរើសទីតាំង';
+    button.classList.toggle('is-empty', !v);
+  };
+  refresh();
+  root.querySelectorAll('[data-location-level]').forEach(select => select.addEventListener('change', () => setTimeout(refresh, 0)));
+  const summary = root.querySelector('[data-location-summary]');
+  if (summary) new MutationObserver(refresh).observe(summary, { childList: true, characterData: true, subtree: true });
+  root._refreshLocationButton = refresh;
+  button.addEventListener('click', () => openLocationStepSheet(root));
+}
+function openLocationStepSheet(root) {
+  const levels = ['province', 'district', 'commune', 'village'];
+  const select = level => root.querySelector('[data-location-level="' + level + '"]');
+  if (!select('province') || select('province').disabled) { toast('កំពុងផ្ទុកទីតាំង…', 'info'); return; }
+  document.querySelector('.loc-sheet')?.remove();
+  const sheet = document.createElement('div');
+  sheet.className = 'loc-sheet';
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.innerHTML = '<div class="loc-sheet-panel"><header><button type="button" class="loc-back" aria-label="ត្រឡប់ក្រោយ" title="ត្រឡប់ក្រោយ">' + ic('chevronLeft', 20) + '</button><b class="loc-title"></b><button type="button" class="loc-close" aria-label="បិទ" title="បិទ">' + ic('x', 18) + '</button></header>'
+    + '<div class="loc-path"></div><label class="loc-search">' + ic('search', 16) + '<input type="search" placeholder="ស្វែងរក" aria-label="ស្វែងរក" autocomplete="off"></label>'
+    + '<div class="loc-list" role="listbox"></div></div>';
+  document.body.append(sheet);
+  const title = sheet.querySelector('.loc-title'), list = sheet.querySelector('.loc-list'), search = sheet.querySelector('input'), path = sheet.querySelector('.loc-path');
+  // Start at the first level that still needs a choice (district is the last required one).
+  let step = select('district')?.value ? (select('commune')?.value ? 'village' : 'commune') : (select('province').value ? 'district' : 'province');
+  let releaseBack = () => {}, closing = false;
+  const close = () => {
+    if (closing) return; closing = true; releaseBack();
+    const done = () => { sheet.remove(); syncBodyScrollLock(); root._refreshLocationButton?.(); root.querySelector('.loc-pick-btn')?.focus({ preventScroll: true }); };
+    if (prefersReducedMotion()) { done(); return; }
+    sheet.classList.remove('is-open'); setTimeout(done, DRAWER_MOTION_MS);
+  };
+  const render = () => {
+    const sel = select(step);
+    title.textContent = LOCATION_STEP_TITLES[step];
+    sheet.querySelector('.loc-back').hidden = step === 'province';
+    const picked = levels.slice(0, levels.indexOf(step)).map(l => select(l)?.selectedOptions[0]?.textContent?.trim()).filter(Boolean);
+    path.textContent = picked.join(' · ');
+    path.hidden = !picked.length;
+    const q = search.value.trim().toLowerCase();
+    const optional = step === 'commune' || step === 'village';
+    const options = [...(sel?.options || [])].filter(o => o.value && (!q || o.textContent.toLowerCase().includes(q)));
+    list.innerHTML = (optional && !q ? '<button type="button" class="loc-row is-stop" data-loc-stop>' + ic('check', 16) + '<span>បញ្ចប់ត្រឹមនេះ</span></button>' : '')
+      + options.map(o => '<button type="button" class="loc-row' + (o.value === sel.value ? ' is-selected' : '') + '" role="option" aria-selected="' + (o.value === sel.value) + '" data-loc-value="' + esc(o.value) + '"><span>' + esc(o.textContent.trim()) + '</span>' + ic('chevronRight', 16) + '</button>').join('')
+      + (!options.length && q ? '<p class="loc-empty">រកមិនឃើញ</p>' : '');
+    list.scrollTop = 0;
+  };
+  sheet.addEventListener('click', event => {
+    if (event.target === sheet || event.target.closest('.loc-close')) { close(); return; }
+    if (event.target.closest('.loc-back')) { step = levels[Math.max(0, levels.indexOf(step) - 1)]; search.value = ''; render(); return; }
+    if (event.target.closest('[data-loc-stop]')) {
+      const sel = select(step);
+      if (sel && sel.value) { sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+      close(); return;
+    }
+    const row = event.target.closest('[data-loc-value]');
+    if (!row) return;
+    const sel = select(step);
+    if (sel.value !== row.dataset.locValue) { sel.value = row.dataset.locValue; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    const next = levels[levels.indexOf(step) + 1];
+    const nextSel = next && select(next);
+    if (!nextSel || nextSel.disabled || nextSel.options.length <= 1) { close(); return; }
+    step = next; search.value = ''; render();
+  });
+  search.addEventListener('input', render);
+  render();
+  syncBodyScrollLock();
+  void sheet.offsetWidth;
+  sheet.classList.add('is-open');
+  releaseBack = overlayBackGuard(close);
+}
 async function initCambodiaLocationPicker(root, legacyLocation = '', preset = null) {
   if (!root) return;
+  enhanceLocationPicker(root);
   const levels = ['province','district','commune','village'];
   const selects = Object.fromEntries(levels.map(level => [level, root.querySelector('[data-location-level="' + level + '"]')]));
   const locationInput = root.querySelector('[data-location-value]') || root.querySelector('#productLocation');
@@ -10656,6 +10764,7 @@ async function restorePostingDraft(form, kind, draft, { skipLocation = false } =
   } finally {
     form.dataset.restoringPostingDraft = 'false';
   }
+  openFilledPostMore(form);
   return true;
 }
 function restorePostingDraftLocationLevels(form, values) {
