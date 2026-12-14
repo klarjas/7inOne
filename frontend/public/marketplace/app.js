@@ -12940,7 +12940,9 @@ async function openSellerChat(conversationId, mode, draftProduct = null) {
     $('sellerChatModal').classList.add('is-thread');
     $('sellerChatModal').classList.remove('is-empty');
   }
-  setTimeout(() => $('sellerChatInput')?.focus(), 80);
+  // PC (mouse/keyboard): ready to type. Phone/tablet (touch): no auto-focus, so the keyboard
+  // only opens when the person taps the message box (like Telegram).
+  if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) setTimeout(() => $('sellerChatInput')?.focus(), 80);
   // Conversation and inbox load at the same time instead of one after the other.
   void loadUnifiedSellerChatInbox();
   try { await loadSellerChatConversation(true); }
