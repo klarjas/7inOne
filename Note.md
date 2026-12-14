@@ -345,6 +345,21 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | `PRODUCT_SHEET_SECTIONS.reviews` in `app.js` | Still `.product-trust-reviews-grid` (class unchanged after moving it into the panel), so the 641–760px «ការវាយតម្លៃពីអ្នកទិញ» sheet keeps working |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1440 / 1280, 900, phone 390; Colorful / Dark; panel scroll to reviews; EN / 中文 switch |
 
+### Library («បណ្ណាល័យ», #library) — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/index.html` — `#view-books` (`#lib`, `#libWorld`, `#libList`, `#libPick`), `#bookReader`, `#bookDrawer` | Library page (3D room + HUD + list/saved overlay + glass book panel), the real-book reader and the Admin post/edit drawer |
+| `frontend/public/marketplace/app.js` — `openBooksPage()`, `libraryPause()` | Route `#library` (old `#category/books` redirects); reached from Home tile `[data-home-books]`, category chip `[data-category-books]` and the category drawer; `showView('books')`; `hashchange` and boot route handling |
+| `app.js` — `LIB3D` (`enter`, `refresh`, `floatBook`, `readAtTable`, `leaveTable`, `walkTo`, `syncRibbons`) | three.js room built from `library.list`: lobby, checkout counter + staff, reading tables, shelves by category (signs), visitors; W S A D / scroll / drag controls; loads `vendor/three/three.min.js` on demand |
+| `app.js` — `renderBooksGrid()`, `libOpenPick()`, `libClosePick()`, `libToggleSave()`, `BOOK_CATEGORIES` | List of covers («បញ្ជី» / «បានទុក»), resume button, glass panel (Read / Save / Edit / Close); saved books in localStorage `phsar:books:saved` |
+| `app.js` — `loadLibraryBooks()`, `openBook()`, `closeBook()`, `bookOpenAt()`, `fetchBookChunk()` | Book list API and the page-flip reader (lazy chapter chunks, themes, 1/2 pages, copy block, progress `phsar:books:progress`); page-flip from `vendor/page-flip/` |
+| `app.js` — `openBookDrawer()`, `saveBookDraft()`, `deleteBookDraft()` | Admin shops only: cover, author, category, one Word file per language (km/en/zh) |
+| `frontend/public/marketplace/style.css` — blocks ««បណ្ណាល័យ» library (#library)» and «Library page: the 3D room…» at the end | Covers, reader, drawer, 3D page HUD, list and glass panel |
+| `backend/library.js` — `registerLibraryRoutes()`, `docxToChapters()`, `buildChunks()` | `/api/library/books`, `/api/library/books/:id/:lang/chunks/:n`, `/api/admin/library/*`; Word → chapters (mammoth) → gzip chunks in the Telegram storage channel; registered in `backend/server.js` |
+| `supabase/migrations/20261214100000_library_books.sql` | `library_books` (incl. `category`) and `library_book_versions` |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, SwiftShader WebGL): PC 1280×800, phone 390×844; Colorful / Dark; float / save / read at table / reader / list / back; EN / 中文 switch |
+
 ## 13.5 Next.js routes and shared React components
 
 **App Router:** frontend/src/app/
@@ -526,6 +541,7 @@ server.js is the Express + Next.js integration point. It initializes middleware,
 | Buyer account | /api/me/addresses*, /api/me/follows and /api/me/account-home |
 | Order bot | /api/me/order-bot* and /api/order-bot/webhook |
 | Shopping assistant | /api/assistant/chat |
+| Library | /api/library/books*, /api/admin/library/* (backend/library.js) |
 
 Core Marketplace APIs (products, categories, listings, vendors, orders, offers, reviews, saved items, branding/config, Telegram account/login/media and Admin management) remain in backend/server.js. Exact route inventory changes over time; search the current declaration and inspect its middleware, handler and database objects.
 
@@ -617,6 +633,7 @@ Filenames are navigation clues, not substitutes for reading SQL. Check dependenc
 - 20261209100000_inventory_ledger_transfers.sql
 - 20261209120000_pos_sales.sql
 - 20261211100000_pos_settings.sql
+- 20261214100000_library_books.sql
 
 **Database rule:** Migrations are not applied automatically. Follow Section 8 of this Note. Never modify schema/migrations without explicit authorization for that specific database change.
 

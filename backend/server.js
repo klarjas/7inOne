@@ -18,6 +18,7 @@ import { registerAccountHomeRoutes } from './account-home.js';
 import { registerModerationRoutes, postingBlocked } from './moderation.js';
 import { registerInventoryRoutes } from './inventory.js';
 import { registerPosRoutes } from './pos.js';
+import { registerLibraryRoutes } from './library.js';
 import { randomUUID, randomBytes, randomInt, createHash, createHmac, timingSafeEqual, createCipheriv, createDecipheriv } from 'node:crypto';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
@@ -573,6 +574,7 @@ function publicProduct(product) {
   };
 }
 registerSellerChat(app, { supabase, authenticate, requireVendor, upload, telegram, telegramStorageChatId, clean, fail, productPublicMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS, mediaProxyUrl, isUserOnline: userId => isUserOnline(userId) });
+registerLibraryRoutes(app, { supabase, authenticate, requireAdmin, upload, telegram, telegramStorageChatId, assertTelegramStorageConfig, uploadToTelegram, downloadTelegramDocumentBuffer, mediaProxyUrl, clean, fail });
 registerShoppingAssistant(app, { supabase, clean, fail, ratingsFor, publicProduct, productPublicMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS });
 
 async function fetchTelegramWithRetry(url, options, stage, maxAttempts = 3) {
@@ -1121,7 +1123,7 @@ async function getSiteBranding({ includeStorage = false } = {}){
   }).filter(([,item])=>item?.url))};
 }
 // Home category pictures chosen by Admin (stored on Telegram; only file ids are saved).
-const CATEGORY_IMAGE_KEYS = ['computers','computer_accessories','phones','systems','jobs','vehicles','property','fashion','furniture'];
+const CATEGORY_IMAGE_KEYS = ['computers','computer_accessories','phones','systems','jobs','books','vehicles','property','fashion','furniture'];
 async function getCategoryImages({ includeStorage = false } = {}) {
   if (!supabase) return {};
   const { data, error } = await supabase.from('site_settings').select('value').eq('key', 'category_images').maybeSingle();

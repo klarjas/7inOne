@@ -23,6 +23,7 @@ const ICON_PATHS = {
   chev: '<path d="m7 10 5 5 5-5"/>',
   x: '<path d="m18 6-12 12M6 6l12 12"/>',
   heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>',
+  book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
   bookmark: '<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/>',
   pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -1831,7 +1832,99 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អ្នកប្រើប្រាស់": { 'zh-CN': "用户", en: "User" },
   "រូបភាពក្នុងសារ": { 'zh-CN': "消息中的图片", en: "Image in message" },
   "មើលរូបភាពធំ": { 'zh-CN': "查看大图", en: "View larger image" },
-  "កំពុងផ្ទុកទីតាំង…": { 'zh-CN': "正在加载地点…", en: "Loading locations…" }
+  "កំពុងផ្ទុកទីតាំង…": { 'zh-CN': "正在加载地点…", en: "Loading locations…" },
+  // «សៀវភៅ» library
+  "បណ្ណាល័យ": { en: "Library", 'zh-CN': "图书馆" },
+  "បណ្ណាល័យ 3D": { en: "3D library", 'zh-CN': "3D 图书馆" },
+  "ផ្សារ": { en: "Market", 'zh-CN': "市场" },
+  "បញ្ជី": { en: "List", 'zh-CN': "列表" },
+  "ស្វែងរក · ដើរទៅរកសៀវភៅ": { en: "Search · walk to a book", 'zh-CN': "搜索 · 走到书前" },
+  "ទុក": { en: "Save", 'zh-CN': "收藏" },
+  "បានទុក": { en: "Saved", 'zh-CN': "已收藏" },
+  "ដកចេញពីបញ្ជីទុក": { en: "Remove from saved", 'zh-CN': "取消收藏" },
+  "បានទុកសៀវភៅ": { en: "Book saved", 'zh-CN': "已收藏" },
+  "បានដកចេញ": { en: "Removed", 'zh-CN': "已取消收藏" },
+  "មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។": { en: "No saved books yet. Tap «Save» on any book you like — save as many as you want and remove them anytime.", 'zh-CN': "还没有收藏的书。点击喜欢的书上的「收藏」——可以收藏任意多本，也可随时取消。" },
+  "អាន": { en: "Read", 'zh-CN': "阅读" },
+  "ឧបករណ៍នេះមិនគាំទ្រ 3D · បង្ហាញជាបញ្ជី": { en: "3D is not supported on this device · showing a list", 'zh-CN': "此设备不支持 3D · 以列表显示" },
+  "W S ឬ scroll ដើម្បីដើរ · A D ឬអូស mouse ដើម្បីបង្វិលខ្លួន · ចុចលើសៀវភៅ": { en: "W S or scroll to walk · A D or drag the mouse to turn around · click a book", 'zh-CN': "W S 或滚动鼠标行走 · A D 或拖动鼠标转身 · 点击书本" },
+  "អូសឡើង/ចុះ ដើម្បីដើរ · អូសឆ្វេង/ស្តាំ ដើម្បីងាក · ប៉ះលើសៀវភៅ": { en: "Drag up/down to walk · drag left/right to turn · tap a book", 'zh-CN': "上下拖动行走 · 左右拖动转身 · 点按书本" },
+  "ច្រកចូល": { en: "Entrance", 'zh-CN': "入口" },
+  "តុអាន": { en: "Reading tables", 'zh-CN': "阅读桌" },
+  "គិតលុយ · ជំនួយ": { en: "Checkout · Help", 'zh-CN': "结账 · 咨询" },
+  "បុគ្គលិក · ចុចដើម្បីសួរ": { en: "Staff · click to ask", 'zh-CN': "工作人员 · 点击询问" },
+  "សួស្តី! ខ្ញុំអាចជួយរកសៀវភៅបាន — វាយឈ្មោះសៀវភៅនៅប្រអប់ស្វែងរក ខ្ញុំនឹងនាំទៅ។": { en: "Hello! I can help you find a book — type its name in the search box and I will take you there.", 'zh-CN': "您好！我可以帮您找书——在搜索框输入书名，我带您过去。" },
+  "ប្រភេទ (ស្លាកលើធ្នើ)": { en: "Category (shelf sign)", 'zh-CN': "分类（书架标牌）" },
+  "ប្រលោមលោក": { en: "Novels", 'zh-CN': "小说" },
+  "រឿងខ្លី": { en: "Short stories", 'zh-CN': "短篇故事" },
+  "ប្រវត្តិសាស្ត្រ": { en: "History", 'zh-CN': "历史" },
+  "ធុរកិច្ច": { en: "Business", 'zh-CN': "商业" },
+  "បច្ចេកវិទ្យា": { en: "Technology", 'zh-CN': "科技" },
+  "សាសនា និងវប្បធម៌": { en: "Religion & culture", 'zh-CN': "宗教与文化" },
+  "សៀវភៅ": { en: "Books", 'zh-CN': "书籍" },
+  "ស្វែងរកសៀវភៅ": { en: "Search books", 'zh-CN': "搜索书籍" },
+  "ផុសសៀវភៅ": { en: "Post a book", 'zh-CN': "发布书籍" },
+  "អានបន្ត": { en: "Continue reading", 'zh-CN': "继续阅读" },
+  "អានសៀវភៅ": { en: "Read book", 'zh-CN': "阅读书籍" },
+  "ភាសាសៀវភៅ": { en: "Book language", 'zh-CN': "书籍语言" },
+  "ពណ៌ផ្ទៃអាន": { en: "Reading colour", 'zh-CN': "阅读背景色" },
+  "ពណ៌ក្រដាសចាស់": { en: "Sepia (easy on the eyes)", 'zh-CN': "护眼米黄" },
+  "ក្រដាសស": { en: "White paper", 'zh-CN': "白纸" },
+  "បៃតងការពារភ្នែក": { en: "Eye-care green", 'zh-CN': "护眼绿" },
+  "យប់": { en: "Night", 'zh-CN': "夜间" },
+  "របៀបបង្ហាញ": { en: "Page view", 'zh-CN': "显示方式" },
+  "១ សន្លឹក": { en: "1 page", 'zh-CN': "单页" },
+  "២ សន្លឹក": { en: "2 pages", 'zh-CN': "双页" },
+  "បន្ថយអក្សរ": { en: "Smaller text", 'zh-CN': "缩小文字" },
+  "ពង្រីកអក្សរ": { en: "Larger text", 'zh-CN': "放大文字" },
+  "មាតិកា": { en: "Contents", 'zh-CN': "目录" },
+  "កំពុងផ្ទុក…": { en: "Loading…", 'zh-CN': "正在加载…" },
+  "ទំព័រមុន": { en: "Previous page", 'zh-CN': "上一页" },
+  "ទំព័របន្ទាប់": { en: "Next page", 'zh-CN': "下一页" },
+  "ទីតាំងក្នុងសៀវភៅ": { en: "Position in the book", 'zh-CN': "书中位置" },
+  "ផុសសៀវភៅថ្មី": { en: "Post a new book", 'zh-CN': "发布新书" },
+  "ជំហានដំបូង៖ មានតែហាងរបស់ Admin ទេដែលអាចផុសសៀវភៅ": { en: "First step: only Admin shops can post books", 'zh-CN': "第一阶段：仅管理员店铺可发布书籍" },
+  "ក្របសៀវភៅ": { en: "Cover", 'zh-CN': "封面" },
+  "ជ្រើសរូបក្រប": { en: "Choose cover", 'zh-CN': "选择封面" },
+  "ប្រើពណ៌ស្វ័យប្រវត្តិ": { en: "Use automatic colour", 'zh-CN': "使用自动颜色" },
+  "JPG / PNG / WEBP · អាចកែពេលក្រោយបាន": { en: "JPG / PNG / WEBP · can be changed later", 'zh-CN': "JPG / PNG / WEBP · 之后可修改" },
+  "អ្នកនិពន្ធ": { en: "Author", 'zh-CN': "作者" },
+  "ឯកសារ Word តាមភាសា": { en: "Word files by language", 'zh-CN': "按语言上传 Word 文件" },
+  "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ឯកសារ .docx មួយក្នុងប្លុកនីមួយៗ (Heading = ជំពូក · អតិបរមា 20MB)។": { en: "One book can have 1 to 3 languages. Put one .docx file in each block (Headings = chapters · max 20MB).", 'zh-CN': "一本书可有 1 至 3 种语言。每个区块放一个 .docx 文件（标题 = 章节 · 最大 20MB）。" },
+  "លុបសៀវភៅ": { en: "Delete book", 'zh-CN': "删除书籍" },
+  "កែសៀវភៅ": { en: "Edit book", 'zh-CN': "编辑书籍" },
+  "មិនទាន់មានសៀវភៅទេ": { en: "No books yet", 'zh-CN': "暂无书籍" },
+  "រកមិនឃើញសៀវភៅ": { en: "No books found", 'zh-CN': "未找到书籍" },
+  "ថ្មី · មិនទាន់ផុស": { en: "New · not posted yet", 'zh-CN': "新文件 · 尚未发布" },
+  "មានរួច ✓": { en: "Added ✓", 'zh-CN': "已添加 ✓" },
+  "មិនទាន់មាន": { en: "Not added", 'zh-CN': "未添加" },
+  "ដកភាសានេះ": { en: "Remove this language", 'zh-CN': "移除此语言" },
+  "ប្ដូរឯកសារ": { en: "Replace file", 'zh-CN': "更换文件" },
+  "ចុច ឬទម្លាក់ឯកសារ .docx": { en: "Click or drop a .docx file", 'zh-CN': "点击或拖放 .docx 文件" },
+  "ខ្ញុំបានពិនិត្យ ត្រឹមត្រូវ": { en: "I checked, it is correct", 'zh-CN': "我已确认无误" },
+  "ចំណងជើង (ភាសានេះ)": { en: "Title (this language)", 'zh-CN': "书名（此语言）" },
+  "សូមជ្រើសឯកសារ .docx (មិនលើស 20MB)": { en: "Please choose a .docx file (max 20MB)", 'zh-CN': "请选择 .docx 文件（最大 20MB）" },
+  "កំពុងអានឯកសារ…": { en: "Reading the file…", 'zh-CN': "正在读取文件…" },
+  "កំពុងបង្កើតសៀវភៅ…": { en: "Creating the book…", 'zh-CN': "正在创建书籍…" },
+  "កំពុងរក្សាទុក…": { en: "Saving…", 'zh-CN': "正在保存…" },
+  "បានផុសសៀវភៅ": { en: "Book posted", 'zh-CN': "书籍已发布" },
+  "លុបសៀវភៅនេះ? អ្នកអាននឹងមើលមិនឃើញវាទៀតទេ។": { en: "Delete this book? Readers will no longer see it.", 'zh-CN': "删除这本书？读者将无法再看到它。" },
+  "បានលុបសៀវភៅ": { en: "Book deleted", 'zh-CN': "书籍已删除" },
+  "មិនអនុញ្ញាតឲ្យចម្លង ឬទាញយកអត្ថបទទេ": { en: "Copying or downloading the text is not allowed", 'zh-CN': "不允许复制或下载文字" },
+  "បង្ហាញការកំណត់": { en: "Show controls", 'zh-CN': "显示控制" },
+  "ចប់": { en: "The end", 'zh-CN': "完" },
+  "មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។": { en: "Could not load the book list.", 'zh-CN': "无法加载书籍列表。" },
+  "មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។": { en: "Could not load the book pages. Please try again.", 'zh-CN': "无法加载书页，请重试。" },
+  "មានតែហាងរបស់ Admin ទេដែលអាចផុសសៀវភៅ។": { en: "Only Admin shops can post books.", 'zh-CN': "仅管理员店铺可发布书籍。" },
+  "មិនអាចបង្កើតសៀវភៅបានទេ។": { en: "Could not create the book.", 'zh-CN': "无法创建书籍。" },
+  "សូមជ្រើសឯកសារ Word (.docx)។": { en: "Please choose a Word file (.docx).", 'zh-CN': "请选择 Word 文件（.docx）。" },
+  "ឯកសារធំពេក (អតិបរមា 20MB)។": { en: "The file is too large (max 20MB).", 'zh-CN': "文件过大（最大 20MB）。" },
+  "សូមជ្រើសឯកសារ Word (.docx) ប៉ុណ្ណោះ។": { en: "Please choose a Word (.docx) file only.", 'zh-CN': "请仅选择 Word（.docx）文件。" },
+  "មិនអាចអានឯកសារ Word នេះបានទេ។": { en: "Could not read this Word file.", 'zh-CN': "无法读取此 Word 文件。" },
+  "ឯកសារនេះគ្មានអត្ថបទទេ។": { en: "This file has no text.", 'zh-CN': "此文件没有文字。" },
+  "សៀវភៅវែងពេក។": { en: "The book is too long.", 'zh-CN': "书籍过长。" },
+  "សូមបញ្ចូលចំណងជើង។": { en: "Please enter a title.", 'zh-CN': "请输入标题。" },
+  "Book not found.": { km: "រកមិនឃើញសៀវភៅនេះទេ។", 'zh-CN': "未找到这本书。", en: "Book not found." },
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -2340,6 +2433,16 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  // «សៀវភៅ» library
+  [/^បានទុក (\d+)$/, (m, l) => l === 'en' ? `Saved ${m[1]}` : `已收藏 ${m[1]}`],
+  [/^អានបន្ត · (\d+)%$/, (m, l) => l === 'en' ? `Continue · ${m[1]}%` : `继续 · ${m[1]}%`],
+  [/^([\d,]+) ក្បាល$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'book' : 'books'}` : `${m[1]} 本`],
+  [/^បានអាន (\d+)%$/, (m, l) => l === 'en' ? `${m[1]}% read` : `已读 ${m[1]}%`],
+  [/^ជំពូក (\d+)\/(\d+) · (\d+)%$/, (m, l) => l === 'en' ? `Chapter ${m[1]}/${m[2]} · ${m[3]}%` : `第 ${m[1]}/${m[2]} 章 · ${m[3]}%`],
+  [/^✓ រកឃើញ (\d+) ជំពូក · ប្រហែល ([\d,]+) ពាក្យ$/, (m, l) => l === 'en' ? `✓ Found ${m[1]} chapters · about ${m[2]} words` : `✓ 找到 ${m[1]} 章 · 约 ${m[2]} 字词`],
+  [/^⚠ អត្ថបទហាក់ដូចជា «(.+)» មិនមែន «(.+)» ទេ។$/, (m, l) => { const n = x => (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[x] || x; return l === 'en' ? `⚠ The text looks like “${n(m[1])}”, not “${n(m[2])}”.` : `⚠ 文本看起来是“${n(m[1])}”，不是“${n(m[2])}”。`; }],
+  [/^កំពុងផុស (.+)…$/, (m, l) => { const n = (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[m[1]] || m[1]; return l === 'en' ? `Posting ${n}…` : `正在发布${n}…`; }],
+  [/^មិនអាចផុសឯកសារនេះបានទេ៖ (.+)$/, (m, l) => (l === 'en' ? 'Could not post this file: ' : '无法发布此文件：') + m[1]],
   [/^([\d,]+) មុខទំនិញ$/, (m, l) => l === 'en' ? m[1] + ' items' : m[1] + ' 件商品'],
   [/^(\d+) ការងារ$/, (m, l) => l === 'en' ? m[1] + ' jobs' : m[1] + ' 个工作'],
   [/^(\d+) ការផុស$/, (m, l) => l === 'en' ? m[1] + ' posts' : m[1] + ' 个帖子'],
@@ -3292,7 +3395,8 @@ function showView(name, options = {}) {
     // Also restore the Home layout when returning from a product/detail route.
     restoreCategoryLayoutToHome();
   }
-  const allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category', 'stock'];
+  const allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category', 'stock', 'books'];
+  if (name !== 'books') libraryPause();
   if (!allowed.includes(name)) name = 'home';
 
   if (!options.optimistic) {
@@ -3332,7 +3436,7 @@ function showView(name, options = {}) {
   if (name === 'home' && previousView !== 'home') {
     void Promise.all([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]);
   }
-  const routeHash = name === 'category'
+  const routeHash = name === 'books' ? 'library' : name === 'category'
     ? (state.jobsPage ? jobsRoute() : categoryRoute(state.activeCategory, state.activeSubcategory))
     : name === 'product'
     ? (state.currentProduct?.listing_type && ['job', 'real_estate'].includes(state.currentProduct.listing_type)
@@ -5224,9 +5328,9 @@ function renderCategoryNotFound(category, subcategory='') {
 }
 // Top row of main categories (shared by category pages and the jobs page).
 function mainCategoryChipsHtml(active) {
-  const order = ['computers', 'computer_accessories', 'phones', 'systems', 'jobs', 'vehicles', 'property', 'fashion', 'furniture'];
+  const order = ['computers', 'computer_accessories', 'phones', 'systems', 'jobs', 'books', 'vehicles', 'property', 'fashion', 'furniture'];
   // Phone: one button with the current category opens every category as photos (side panel like the cart).
-  const pick = active === 'jobs' ? { label: 'ការងារ', key: 'jobs', icon: ic('briefcase', 18) } : { label: MARKETPLACE_TAXONOMY[active]?.label_km || MARKETPLACE_TAXONOMY[active]?.title || '', key: active, icon: MARKETPLACE_TAXONOMY[active]?.icon || '' };
+  const pick = active === 'jobs' ? { label: 'ការងារ', key: 'jobs', icon: ic('briefcase', 18) } : active === 'books' ? { label: 'សៀវភៅ', key: 'books', icon: ic('book', 18) } : { label: MARKETPLACE_TAXONOMY[active]?.label_km || MARKETPLACE_TAXONOMY[active]?.title || '', key: active, icon: MARKETPLACE_TAXONOMY[active]?.icon || '' };
   const pickImage = state.siteBranding?.categoryImages?.[pick.key];
   const pickBtn = '<button type="button" class="cat-pick" data-cat-drawer aria-haspopup="dialog"><span class="cat-pick-img">' + (pickImage ? '<img src="' + esc(pickImage) + '" alt="">' : pick.icon) + '</span><b>' + esc(pick.label) + '</b><span class="cat-pick-all">' + ic('grid', 18) + '</span></button>';
   // Show the photo the admin set for each category (same as home tiles); the icon is the fallback.
@@ -5235,6 +5339,7 @@ function mainCategoryChipsHtml(active) {
     ? '<span class="category-subcategory-icon has-image"><img src="' + esc(images[id]) + '" alt="" loading="lazy"></span>'
     : (icon ? '<span class="category-subcategory-icon">' + icon + '</span>' : '');
   return pickBtn + order.map(id => {
+    if (id === 'books') { const on = active === 'books'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.books ? ' has-image' : '') + '" data-category-books aria-pressed="' + on + '">' + chipVisual('books', ic('book', 17)) + '<span>សៀវភៅ</span></button>'; }
     if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.jobs ? ' has-image' : '') + '" data-category-jobs aria-pressed="' + on + '">' + chipVisual('jobs', ic('briefcase', 17)) + '<span>ការងារ</span></button>'; }
     const m = MARKETPLACE_TAXONOMY[id]; if (!m) return '';
     const on = id === active;
@@ -5253,10 +5358,10 @@ function refreshMainCategoryChips() {
 function renderCategoryDrawer() {
   const grid = $('categoryDrawerGrid'); if (!grid) return;
   const images = state.siteBranding?.categoryImages || {};
-  const active = state.jobsPage ? 'jobs' : state.activeCategory;
-  const order = ['computers', 'computer_accessories', 'phones', 'systems', 'jobs', 'vehicles', 'property', 'fashion', 'furniture'];
+  const active = document.querySelector('#view-books.active') ? 'books' : state.jobsPage ? 'jobs' : state.activeCategory;
+  const order = ['computers', 'computer_accessories', 'phones', 'systems', 'jobs', 'books', 'vehicles', 'property', 'fashion', 'furniture'];
   grid.innerHTML = order.map(id => {
-    const meta = id === 'jobs' ? { label_km: 'ការងារ', icon: ic('briefcase', 24) } : MARKETPLACE_TAXONOMY[id];
+    const meta = id === 'jobs' ? { label_km: 'ការងារ', icon: ic('briefcase', 24) } : id === 'books' ? { label_km: 'សៀវភៅ', icon: ic('book', 24) } : MARKETPLACE_TAXONOMY[id];
     if (!meta) return '';
     const visual = images[id] ? '<img src="' + esc(images[id]) + '" alt="" loading="lazy">' : (meta.icon || '▦');
     return '<button type="button" class="cat-drawer-cell' + (id === active ? ' is-active' : '') + '" data-cat-drawer-go="' + esc(id) + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="cat-drawer-img">' + visual + '</span><span class="cat-drawer-name">' + esc(meta.label_km || meta.title || id) + '</span></button>';
@@ -5318,7 +5423,7 @@ document.addEventListener('click', event => {
   const id = go.dataset.catDrawerGo;
   closeCategoryDrawer();
   // Navigate through the same category-page handler used by the home category tiles.
-  setTimeout(() => { if (id === 'jobs') openJobsPage('all'); else openCategoryPage(id); }, 60);
+  setTimeout(() => { if (id === 'jobs') openJobsPage('all'); else if (id === 'books') openBooksPage(); else openCategoryPage(id); }, 60);
 });
 
 // «ត្រឡប់ទៅខាងលើ»: appears after scrolling down a screen or so.
@@ -5536,6 +5641,7 @@ function renderCategoryPage(category) {
 }
 function openCategoryPage(category, subcategory='all', options={}) {
  if(category==='jobs') return openJobsPage(subcategory, options);
+ if(category==='books') return openBooksPage(options);
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
  state.jobsPage=null; $('view-category')?.classList.remove('is-jobs-page'); const crumbReset=$('categoryPageBreadcrumb'); if(crumbReset) delete crumbReset.dataset.jobsCrumb;
@@ -9715,10 +9821,11 @@ function renderHomeTaxonomyTiles() {
   const adminTools = key => '<span class="home-category-admin"><button type="button" data-category-image-edit="' + key + '" aria-label="ប្តូររូប" title="ប្តូររូប">' + ic('camera', 13) + '</button>' + (images[key] ? '<button type="button" data-category-image-remove="' + key + '" aria-label="ដករូបចេញ" title="ដករូបចេញ">' + ic('x', 13) + '</button>' : '') + '</span>';
   const cell = (key, attrs, icon, label) => '<div class="home-category-wrap' + (images[key] ? ' has-image' : '') + '"><button type="button" class="home-category-cell" ' + attrs + '><span class="home-category-image">' + visual(key, icon) + '</span><span class="home-category-name">' + esc(label) + '</span></button>' + adminTools(key) + '</div>';
   const jobsCell = cell('jobs', 'data-home-jobs', ic('briefcase', 24), 'ការងារ');
+  const booksCell = cell('books', 'data-home-books', ic('book', 24), 'សៀវភៅ');
   root.innerHTML = Object.entries(MARKETPLACE_TAXONOMY).map(([category, meta]) =>
     cell(category, 'data-home-category data-category="' + esc(category) + '"', meta.icon || '▦', meta.label_km || meta.title) +
     (category === 'phones' ? jobsCell : '')
-  ).join('');
+  ).join('') + booksCell;
 }
 // Admin: change / remove the banner that is showing now (one slot at a time).
 function activeHeroSlot() {
@@ -14907,6 +15014,7 @@ function bindEvents() {
   const homeBack = e.target.closest('[data-category-home]');
   if (homeBack) { leaveCategoryPage(); return; }
   if (e.target.closest('[data-category-jobs], [data-home-jobs], [data-jobs-crumb]')) { openJobsPage('all'); return; }
+  if (e.target.closest('[data-category-books], [data-home-books]')) { openBooksPage(); return; }
   const jobsCat = e.target.closest('[data-jobs-category]');
   if (jobsCat) { openJobsPage(jobsCat.dataset.jobsCategory, { keepFilters: true }); return; }
   const jobsEmp = e.target.closest('[data-jobs-employment]');
@@ -15145,6 +15253,10 @@ function bindEvents() {
         routeName === productDetailTransition.sourceViewName &&
         beginProductDetailBack(routeName, true)) return;
     if (routeName === 'systems') { history.replaceState(null, '', '#category/systems'); openCategoryPage('systems', 'all', { fromHistory: true, preserveScroll: true }); return; }
+    if (routeName === 'library' || (routeName === 'category' && routeId === 'books')) {
+      if (activeView !== 'books') openBooksPage({ fromHistory: true, preserveScroll: true });
+      return;
+    }
     if (routeName === 'category' && routeId === 'jobs') {
       let jobCat='all'; try { jobCat=routeParts[2]?decodeURIComponent(routeParts[2]):'all'; } catch {}
       if (activeView === 'category' && state.jobsPage && state.jobsPage.category === (LISTING_TAXONOMY.jobs?.[jobCat] ? jobCat : 'all')) return;
@@ -17534,6 +17646,1385 @@ document.addEventListener('submit', event => {
   event.preventDefault(); void submitInventoryForm(form);
 });
 
+/* --------------------------------------------------------------------------
+   «សៀវភៅ» Library — books posted by Admin shops (e.g. AURORA · A001), read like a real book.
+   Text lives in the Telegram channel as small chunks (a few chapters each); the reader downloads
+   only the chapters being read. Page turning: StPageFlip (MIT, vendor/page-flip), loaded on demand.
+   -------------------------------------------------------------------------- */
+const BOOK_LANGS = ['km', 'en', 'zh'];
+const BOOK_LANG_SHORT = { km: 'ខ្មែរ', en: 'EN', zh: '中文' };
+const BOOK_LANG_NAME = { km: 'ខ្មែរ', en: 'English', zh: '中文' };
+const BOOK_COLORS = [['#0f766e', '#115e59'], ['#1e3a8a', '#1d4ed8'], ['#9a3412', '#c2410c'], ['#3730a3', '#4f46e5'], ['#831843', '#be185d'], ['#365314', '#4d7c0f'], ['#7c2d12', '#b45309'], ['#134e4a', '#0e7490'], ['#4c1d95', '#7c3aed'], ['#1f2937', '#4b5563'], ['#7f1d1d', '#b91c1c'], ['#164e63', '#0369a1']];
+const BOOK_THEMES = ['sepia', 'paper', 'green', 'night'];
+const library = { list: [], loaded: false, loading: null, q: '', shops: null };
+const bookStore = {
+  get(key, fallback) { try { const v = localStorage.getItem('phsar:books:' + key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem('phsar:books:' + key, JSON.stringify(value)); } catch {} }
+};
+const bookSiteLang = () => { const l = window.SiteI18n?.locale || 'km'; return l === 'zh-CN' ? 'zh' : (l === 'en' ? 'en' : 'km'); };
+const bookLangs = book => (book?.versions || []).map(v => v.lang).filter(l => BOOK_LANGS.includes(l));
+const bookVersion = (book, lang) => (book?.versions || []).find(v => v.lang === lang) || null;
+// Which language to show: one picked inside this book, else the site language, else the book's first language.
+function bookPickLang(book) {
+  const langs = bookLangs(book);
+  const chosen = bookStore.get('chosen', {})[book.id];
+  if (chosen && langs.includes(chosen)) return chosen;
+  const site = bookSiteLang();
+  return langs.includes(site) ? site : langs[0];
+}
+const bookTitle = book => (bookVersion(book, bookPickLang(book)) || book.versions?.[0] || {}).title || '—';
+const bookProgress = () => bookStore.get('progress', {});
+const bookColors = book => BOOK_COLORS[(Number(book?.color_index) || 0) % BOOK_COLORS.length];
+
+function bookCoverHtml(book, { extra = '', title, big = false } = {}) {
+  const [c1, c2] = bookColors(book);
+  const langs = bookLangs(book).map(l => BOOK_LANG_SHORT[l]).join(' · ');
+  const name = title ?? bookTitle(book);
+  if (book.cover_url) {
+    return '<div class="book-cover has-img' + (big ? ' is-big' : '') + '"><img src="' + esc(book.cover_url) + '" alt="" loading="lazy" decoding="async" draggable="false">' + (langs ? '<i data-user-content>' + esc(langs) + '</i>' : '') + extra + '</div>';
+  }
+  return '<div class="book-cover' + (big ? ' is-big' : '') + '" style="background:linear-gradient(160deg,' + c1 + ',' + c2 + ')">' + (langs ? '<i data-user-content>' + esc(langs) + '</i>' : '') + '<b data-user-content>' + esc(name) + '</b><small data-user-content>' + esc(book.author || '') + '</small>' + extra + '</div>';
+}
+
+async function loadLibraryBooks(force = false) {
+  if (library.loading && !force) return library.loading;
+  library.loading = (async () => {
+    const admin = isAdmin();
+    const res = await api(admin ? '/api/admin/library/books' : '/api/library/books', { silent: true });
+    library.list = Array.isArray(res?.data) ? res.data : [];
+    library.loaded = true;
+    library.admin = admin;
+  })().catch(error => { library.loaded = true; library.error = error.message; throw error; })
+    .finally(() => { library.loading = null; });
+  return library.loading;
+}
+
+// «បណ្ណាល័យ» page (#library): walk through a 3D library (lobby with a checkout counter and reading tables, then an
+// aisle of shelves by category). Click a book: it floats to you with a glass panel; «អាន» sits you at a table and
+// opens the same real-book reader. A plain list is always one tap away (and is used when 3D is not available).
+const BOOK_CATEGORIES = { novel: 'ប្រលោមលោក', story: 'រឿងខ្លី', kids: 'កុមារ', education: 'អប់រំ', history: 'ប្រវត្តិសាស្ត្រ', business: 'ធុរកិច្ច', technology: 'បច្ចេកវិទ្យា', culture: 'សាសនា និងវប្បធម៌', other: 'ផ្សេងៗ' };
+const bookCategoryLabel = key => marketplaceUiText(BOOK_CATEGORIES[key] || BOOK_CATEGORIES.other);
+const bookSavedIds = () => bookStore.get('saved', []);
+let libTab = 'all', libPickId = null, libPickLang = null;
+
+function openBooksPage(options = {}) {
+  state.jobsPage = null;
+  document.documentElement.classList.add('lib-open');
+  renderBooksPage();
+  void showView('books', { fromHistory: true, preserveScroll: true });
+  if (!options.fromHistory) window.location.hash = 'library';
+  else if (String(window.location.hash || '').replace(/^#/, '') !== 'library') history.replaceState(null, '', '#library');
+  if (!library.loaded || library.admin !== isAdmin() || !options.fromHistory) {
+    loadLibraryBooks(true).then(() => { renderBooksPage(); LIB3D.refresh(); }).catch(() => renderBooksPage());
+  } else LIB3D.refresh();
+  void LIB3D.enter();
+}
+function libraryPause() {
+  document.documentElement.classList.remove('lib-open');
+  LIB3D.state.on = false; LIB3D.state.keys = {};
+  libClosePick();
+}
+function renderBooksPage() {
+  const post = $('booksPostBtn'); if (post) post.hidden = !isAdmin();
+  renderBooksGrid();
+}
+function libMatches(b) {
+  const q = library.q.trim().toLowerCase();
+  return !q || ((b.versions || []).map(v => v.title).join(' ') + ' ' + (b.author || '') + ' ' + (b.shop?.store_name || '')).toLowerCase().includes(q);
+}
+function libToggleSave(id) {
+  const saved = bookSavedIds(), i = saved.indexOf(id);
+  if (i < 0) saved.unshift(id); else saved.splice(i, 1);
+  bookStore.set('saved', saved);
+  toast(i < 0 ? 'បានទុកសៀវភៅ' : 'បានដកចេញ');
+  renderBooksGrid();
+}
+// The plain list (button «បញ្ជី» / «បានទុក»), the «continue reading» button and the saved count.
+function renderBooksGrid() {
+  const grid = $('booksGrid'); if (!grid) return;
+  const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin();
+  const savedText = 'បានទុក ' + saved.filter(id => library.list.some(b => b.id === id)).length;
+  if ($('libSavedLabel')) $('libSavedLabel').textContent = savedText;
+  if ($('libSavedTab')) $('libSavedTab').textContent = savedText;
+  document.querySelectorAll('#libTabs [data-lv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lv === libTab)));
+  const list = library.list.filter(b => libMatches(b) && (libTab !== 'saved' || saved.includes(b.id)));
+  const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  let html;
+  if (!library.loaded) html = '<p class="books-empty">' + esc('កំពុងផ្ទុក…') + '</p>';
+  else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : libTab === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : (library.q ? 'រកមិនឃើញសៀវភៅ' : 'មិនទាន់មានសៀវភៅទេ')) + '</p>';
+  else html = list.map(b => {
+    const p = P[b.id], pct = p ? Math.round(Math.min(1, p.pct || 0) * 100) : 0, sv = saved.includes(b.id);
+    const draft = b.status === 'draft' || !(b.versions || []).length;
+    const label = sv ? 'ដកចេញពីបញ្ជីទុក' : 'ទុក';
+    return '<div class="book-card">' +
+      (admin ? '<button type="button" class="book-edit" data-book-edit="' + esc(b.id) + '" aria-label="កែសៀវភៅ" title="កែសៀវភៅ">' + editIcon + '</button>' : '') +
+      (draft ? '' : '<button type="button" class="book-save" data-book-save="' + esc(b.id) + '" aria-pressed="' + sv + '" aria-label="' + label + '" title="' + label + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="' + (sv ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></button>') +
+      '<button type="button" class="book-open" data-book-pick="' + esc(b.id) + '"' + (draft ? ' disabled' : '') + '>' +
+      bookCoverHtml(b, { extra: pct > 0 ? '<span class="book-cover-progress"><i style="width:' + pct + '%"></i></span>' : '' }) +
+      '<span class="book-card-title" data-user-content>' + esc(bookTitle(b)) + '</span>' +
+      '<span class="book-card-meta">' + (draft ? '<b>ព្រាង</b> · ' : (pct > 0 ? '<b>បានអាន ' + pct + '%</b> · ' : '')) + '<span>' + esc(bookCategoryLabel(b.category)) + '</span></span>' +
+      '</button></div>';
+  }).join('');
+  if (grid.dataset.html !== html) { grid.innerHTML = html; grid.dataset.html = html; }
+  // the last book being read: one tap to continue
+  const going = library.list.filter(b => P[b.id] && P[b.id].pct > 0 && P[b.id].pct < 0.995 && bookVersion(b, P[b.id].lang)).sort((a, c) => P[c.id].at - P[a.id].at)[0];
+  const r = $('libResume');
+  if (r) {
+    r.hidden = !going;
+    if (going) { const p = P[going.id], v = bookVersion(going, p.lang); r.dataset.book = going.id; r.innerHTML = bookCoverHtml(going, { title: v.title }) + '<span><strong data-user-content>' + esc(v.title) + '</strong><small>' + esc(marketplaceUiText('អានបន្ត · ' + Math.round(p.pct * 100) + '%')) + '</small></span>'; }
+  }
+  LIB3D.syncRibbons();
+  if (libPickId && $('libPick')?.classList.contains('on')) libRenderPick();
+}
+function libRenderPick() {
+  const b = library.list.find(x => x.id === libPickId); if (!b) { libClosePick(); return; }
+  const l = bookVersion(b, libPickLang) ? libPickLang : bookPickLang(b), v = bookVersion(b, l);
+  const P = bookProgress()[b.id], pct = P && P.pct < 0.995 ? Math.round(P.pct * 100) : 0, sv = bookSavedIds().includes(b.id);
+  const in3d = Boolean(LIB3D.state.fly && LIB3D.state.fly.mode === 'in');
+  $('libPick').classList.toggle('from3d', in3d);
+  $('libPickCard').innerHTML = (in3d ? '' : bookCoverHtml(b, { title: v.title })) + '<div class="lib-pick-info">' +
+    '<span class="lib-pick-cat">' + esc(bookCategoryLabel(b.category)) + '</span>' +
+    '<h3 data-user-content>' + esc(v.title) + '</h3>' +
+    '<p class="lib-pick-by" data-user-content>' + esc([b.author, b.shop?.store_name].filter(Boolean).join(' · ')) + '</p>' +
+    '<p class="lib-pick-langs"><span>ភាសា</span> <span data-user-content>' + bookLangs(b).map(x => x === l ? '<b>' + BOOK_LANG_NAME[x] + '</b>' : BOOK_LANG_NAME[x]).join(' · ') + '</span></p>' +
+    (pct ? '<span class="book-bar"><i style="width:' + pct + '%"></i></span>' : '') +
+    '<div class="lib-pick-btns"><button type="button" class="books-post" id="libPickRead">' + esc(pct ? marketplaceUiText('អានបន្ត · ' + pct + '%') : 'អាន') + '</button>' +
+    '<button type="button" class="book-ghost" id="libPickSave" aria-pressed="' + sv + '">' + (sv ? '★ ' : '☆ ') + '<span>' + esc(sv ? 'បានទុក' : 'ទុក') + '</span></button>' +
+    (isAdmin() ? '<button type="button" class="book-ghost" id="libPickEdit">កែសៀវភៅ</button>' : '') +
+    '<button type="button" class="book-ghost" id="libPickClose">បិទ</button></div></div>';
+}
+function libOpenPick(id, lang) {
+  libPickId = id; libPickLang = lang; libRenderPick();
+  const pick = $('libPick'); pick.classList.add('on'); pick.setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('libPickRead')?.focus({ preventScroll: true }), 60);
+}
+function libClosePick(keepBook) {
+  const pick = $('libPick'); if (!pick) return;
+  pick.classList.remove('on', 'from3d'); pick.setAttribute('aria-hidden', 'true');
+  if (!keepBook) LIB3D.returnBook();
+  libPickId = null;
+}
+
+const LIB3D = (() => {
+  const W = { ready: false, on: false, raf: 0, still: 0, last: 0, x: 0, tx: 0, z: 6.6, tz: 6.6, yaw: 0, yawBase: 0, tyaw: 0, pitch: 0, tpitch: 0, pitchBase: 0, tpitchLock: 0,
+    zMin: 0, zMax: 6.6, hover: null, fly: null, books: [], dyn: [], sections: [], lastShown: '', seat: null, saved: null, lockLook: false, time: 0, keys: {}, walkers: [], people: [], obstacles: [], lights: [], tables: [], builtFor: '' };
+  const A = 1.15, D = 0.34, U = 2.2, ROWS = 5, ROW_H = 0.42, P0 = 0.08, EYE = 1.62, LW = 3.6, LZ = 7.2;
+  const FONT = '"Kantumruy Pro","Noto Sans Khmer","Noto Sans SC",system-ui,sans-serif';
+  let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let threeScript = null;
+  const loadThree = () => {
+    if (window.THREE?.WebGLRenderer) return Promise.resolve(true);
+    if (!threeScript) threeScript = new Promise(resolve => {
+      const s = document.createElement('script'); s.src = './vendor/three/three.min.js';
+      s.onload = () => resolve(Boolean(window.THREE?.WebGLRenderer)); s.onerror = () => { threeScript = null; resolve(false); };
+      document.head.appendChild(s);
+    });
+    return threeScript;
+  };
+  const T = s => marketplaceUiText(s);
+  const shown = () => library.list.filter(b => b.status !== 'draft' && b.status !== 'hidden' && bookLangs(b).length);
+
+  // ---------- textures drawn on canvases (no image files) ----------
+  function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t; }
+  function woodTex(base, rep = [1, 1], grain = 140) { const t = canvasTex(512, 512, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < grain; i++) { x.strokeStyle = `rgba(${rnd() < .55 ? '40,20,8' : '255,230,190'},${.03 + rnd() * .07})`; x.lineWidth = 1 + rnd() * 2.5; x.beginPath(); const y = rnd() * h; x.moveTo(0, y); for (let k = 0; k <= 8; k++) x.lineTo(k * w / 8, y + Math.sin(k * .9 + rnd()) * 5); x.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); return t; }
+  function floorTex() { const t = canvasTex(1024, 1024, (x, w, h) => { const g = 128; for (let i = 0; i < 8; i++) { x.fillStyle = ['#7a5333', '#6e4a2d', '#83593a', '#704b2e'][i % 4]; x.fillRect(i * g, 0, g, h); for (let k = 0; k < 50; k++) { x.strokeStyle = `rgba(40,20,8,${.04 + rnd() * .07})`; x.beginPath(); const xx = i * g + rnd() * g; x.moveTo(xx, 0); x.bezierCurveTo(xx + rnd() * 8 - 4, h / 3, xx + rnd() * 8 - 4, h * 2 / 3, xx + rnd() * 6 - 3, h); x.stroke(); } x.fillStyle = 'rgba(25,12,4,.55)'; x.fillRect(i * g, 0, 2, h); x.fillRect(i * g, (i * 331) % h, g, 3); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 8); return t; }
+  function rugTex() { return canvasTex(512, 768, (x, w, h) => { x.fillStyle = '#7d2a24'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d9b45f'; x.lineWidth = 10; x.strokeRect(24, 24, w - 48, h - 48); x.strokeStyle = '#2c3e50'; x.lineWidth = 18; x.strokeRect(54, 54, w - 108, h - 108); for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(w / 2, h / 2, 40 + i * 30, 70 + i * 45, 0, 0, Math.PI * 2); x.strokeStyle = i % 2 ? '#d9b45f' : '#3b5a4a'; x.lineWidth = 6; x.stroke(); } }); }
+  function fit(x, text, max, size, weight = 600) { let fs = size; x.font = `${weight} ${fs}px ${FONT}`; while (x.measureText(text).width > max && fs > 16) { fs -= 2; x.font = `${weight} ${fs}px ${FONT}`; } return fs; }
+  function spineTex(title, c1, c2, lang) { return canvasTex(128, 768, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, c2); g.addColorStop(.35, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#d9b45f'; [52, 60, h - 112, h - 104].forEach(y => x.fillRect(8, y, w - 16, 4));
+    x.fillStyle = 'rgba(255,240,210,.9)'; x.font = `600 22px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(lang, w / 2, h - 60);
+    x.save(); x.translate(w / 2, (h - 120) / 2 + 40); x.rotate(Math.PI / 2); fit(x, title, h - 260, 44); let s = title; while (x.measureText(s).width > h - 260 && s.length > 2) s = s.slice(0, -2); if (s !== title) s += '…';
+    x.fillStyle = '#f6e7c1'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 4; x.fillText(s, 0, 0); x.restore(); }); }
+  function coverTex(title, author, c1, c2, img) { const t = canvasTex(320, 480, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, 0, 14, h);
+    x.fillStyle = '#fff'; x.textBaseline = 'top'; fit(x, title, w - 60, 34); let line = '', y = 70; for (const ch of [...title]) { if (x.measureText(line + ch).width > w - 60) { x.fillText(line, 32, y); y += 44; line = ch; } else line += ch; } x.fillText(line, 32, y);
+    x.font = `500 18px ${FONT}`; x.globalAlpha = .85; x.fillText(author || '', 32, h - 50); });
+    if (img) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const c = t.image, x = c.getContext('2d'), s = Math.max(c.width / im.width, c.height / im.height); x.drawImage(im, (c.width - im.width * s) / 2, (c.height - im.height * s) / 2, im.width * s, im.height * s); t.needsUpdate = true; kick(); }; im.src = img; }
+    return t; }
+  function boardTex(main, { w = 1024, h = 256, light = false, sub = '' } = {}) { return canvasTex(w, h, x => { const g = x.createLinearGradient(0, 0, 0, h); if (light) { g.addColorStop(0, '#f6ecd6'); g.addColorStop(1, '#e6d6b4'); } else { g.addColorStop(0, '#6e4a2c'); g.addColorStop(1, '#4a2f1a'); } x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = light ? '#8a6a3a' : '#d9b45f'; x.lineWidth = 6; x.strokeRect(12, 12, w - 24, h - 24);
+    x.fillStyle = light ? '#3b2a14' : '#ecc977'; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, main, w - 80, sub ? h * .38 : h * .45); x.fillText(main, w / 2, sub ? h * .42 : h / 2);
+    if (sub) { x.font = `500 ${Math.round(h * .13)}px ${FONT}`; x.fillStyle = light ? '#6a5230' : '#d9c08a'; x.fillText(sub, w / 2, h * .76); } }); }
+  const own = m => { m.userData.own = true; return m; };
+  const std = o => own(new THREE.MeshStandardMaterial(o));
+  const matCache = {};
+  const pmat = (c, r = .8) => { const k = c + ':' + r; if (!matCache[k]) matCache[k] = new THREE.MeshStandardMaterial({ color: c, roughness: r }); return matCache[k]; };
+
+  // ---------- scene helpers ----------
+  const add = (o, parent) => { (parent || W.scene).add(o); if (!parent) W.dyn.push(o); return o; };
+  const box = (w, h, d, mat, x, y, z, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return add(m, parent); };
+  const cyl = (rt, rb, h, mat, x, y, z, parent, seg = 20) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); return add(m, parent); };
+  const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat)); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); return m; };
+  const ball = (r, mat, parent, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, seg = 20) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * .75)), mat), parent); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; };
+  const tube = (r1, r2, len, mat, parent, y0 = 0, seg = 18) => { const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, seg), mat), parent); m.position.y = y0 - len / 2; return m; };
+  const lathe = (pts, mat, parent, seg = 32) => add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), mat), parent);
+  function clearDyn() {
+    W.dyn.forEach(o => { W.scene.remove(o); o.traverse?.(c => { if (c.geometry) c.geometry.dispose(); if (c.material) [].concat(c.material).forEach(m => { if (m.userData?.own) { m.map?.dispose(); m.dispose(); } }); }); });
+    W.dyn = []; W.books = []; W.lights = []; W.people = []; W.walkers = []; W.fly = null; W.hover = null;
+  }
+  function lamp(x, z, light = true) {
+    const s = add(new THREE.Mesh(new THREE.ConeGeometry(.24, .2, 28, 1, true), W.mats.green)); s.position.set(x, 2.72, z);
+    ball(.06, own(new THREE.MeshBasicMaterial({ color: 0xffe6b0 })), null, x, 2.64, z, 1, 1, 1, 16); cyl(.006, .006, .36, W.mats.brass, x, 2.95, z);
+    if (light && W.lights.length < 6) { const pl = add(new THREE.PointLight(0xffd8a0, 1, 7.5, 2)); pl.position.set(x, 2.45, z); W.lights.push(pl); }
+  }
+  function plant(x, z, s = 1) { cyl(.16 * s, .12 * s, .32 * s, W.mats.pot, x, .16 * s, z); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const l = ball(.09 * s, W.mats.leaf, null, x + Math.cos(a) * .1 * s, (.48 + rnd() * .25) * s, z + Math.sin(a) * .1 * s, .6, 2.2, .35, 10); l.rotation.set(Math.sin(a) * .5, a, Math.cos(a) * .5); } }
+  function chair(x, z, ry) { const g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = ry; box(.44, .05, .44, W.mats.wood, 0, .46, 0, g); [[-.19, -.19], [.19, -.19], [-.19, .19], [.19, .19]].forEach(([a, b]) => box(.04, .46, .04, W.mats.dark, a, .23, b, g)); box(.44, .5, .04, W.mats.wood, 0, .74, .2, g); }
+  function readingTable(x, z) {
+    box(1.5, .05, .85, W.mats.table, x, .76, z); [[-.68, -.36], [.68, -.36], [-.68, .36], [.68, .36]].forEach(([a, b]) => box(.06, .74, .06, W.mats.dark, x + a, .37, z + b));
+    chair(x - .35, z + .62, 0); chair(x + .35, z + .62, 0); chair(x - .35, z - .62, Math.PI);
+    cyl(.07, .08, .03, W.mats.brass, x + .5, .795, z - .2); cyl(.01, .01, .3, W.mats.brass, x + .5, .94, z - .2); box(.34, .06, .12, W.mats.green, x + .5, 1.1, z - .16).rotation.x = .25;
+    if (W.lights.length < 6) { const pl = add(new THREE.PointLight(0xffcf8a, .8, 3.2, 2)); pl.position.set(x + .5, 1.0, z - .1); W.lights.push(pl); }
+    box(.22, .04, .3, pmat(0x7f1d1d, .6), x - .45, .8, z - .15).rotation.y = .3; box(.2, .035, .28, pmat(0x1f3a5f, .6), x - .43, .838, z - .13).rotation.y = .1;
+    return { x, y: .79, z };
+  }
+  // People with real body proportions: they breathe, blink, read, turn pages and walk.
+  function person(x, z, ry, o = {}) {
+    const pose = o.pose || 'stand', skin = pmat(o.skin || 0xc68e63, .62), shirt = pmat(o.shirt || 0x2e6b78), pants = pmat(o.pants || 0x2b2b33, .9), hair = pmat(o.hair || 0x1c130d, .75), shoe = pmat(0x241a14, .5);
+    const g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = ry;
+    const body = add(new THREE.Group(), g); body.position.y = pose === 'sit' ? -.44 : 0;
+    const legs = [-1, 1].map(s => { const hip = add(new THREE.Group(), body); hip.position.set(s * .085, .92, 0);
+      tube(.078, .06, .44, o.skirt ? skin : pants, hip, 0); ball(.06, o.skirt ? skin : pants, hip, 0, -.44, 0);
+      const knee = add(new THREE.Group(), hip); knee.position.y = -.44; tube(.056, .04, .42, o.skirt ? skin : pants, knee, 0); ball(.05, shoe, knee, 0, -.45, .045, 1, .62, 2.1);
+      if (pose === 'sit') { hip.rotation.x = -Math.PI / 2; knee.rotation.x = Math.PI / 2; } return { hip, knee }; });
+    if (o.skirt) { const sk = lathe([[0, 0], [.16, 0], [.215, -.05], [.25, -.4], [0, -.4]], pants, body); sk.position.y = .97; sk.scale.z = .85; if (pose === 'sit') { sk.scale.set(1.05, .45, 1.5); sk.position.set(0, .95, .12); } }
+    const hipsMesh = lathe([[0, -.13], [.125, -.12], [.15, -.04], [.142, .03], [0, .03]], pants, body); hipsMesh.position.y = .92; hipsMesh.scale.z = .74;
+    const torso = lathe([[0, 0], [.135, 0], [.13, .1], [.143, .22], [.16, .33], [.168, .4], [.155, .46], [.11, .51], [0, .52]], shirt, body); torso.position.y = .92; torso.scale.z = .7;
+    if (o.apron) { const ap = lathe([[0, 0], [.15, 0], [.16, .3], [0, .3]], pmat(0x7a4a2a, .85), body, 24); ap.position.set(0, .8, .01); ap.scale.set(1.02, 1, .76); ball(.012, W.mats.brass, body, .09, 1.3, .118, 2.6, 1.2, .4); }
+    lathe([[.055, 0], [.07, 0], [.065, .04], [.05, .04]], shirt, body, 20).position.y = 1.43;
+    const arms = [-1, 1].map(s => { const sh = add(new THREE.Group(), body); sh.position.set(s * .19, 1.36, 0); ball(.06, shirt, sh, 0, 0, 0, 1.1, 1, 1);
+      tube(.05, .042, .29, shirt, sh, 0); const el = add(new THREE.Group(), sh); el.position.y = -.29; ball(.042, o.longSleeves ? shirt : skin, el);
+      tube(.04, .031, .25, o.longSleeves ? shirt : skin, el, 0); const hand = add(new THREE.Group(), el); hand.position.y = -.27;
+      ball(.035, skin, hand, 0, -.03, 0, 1, 1.45, .62); ball(.014, skin, hand, s * -.028, -.012, .02, 1, 1.8, 1);
+      if (pose === 'sit' || o.book) { sh.rotation.x = -.5; sh.rotation.z = s * .1; el.rotation.x = -1.15; el.rotation.z = -s * .15; }
+      else if (o.apron) { sh.rotation.x = -.3; el.rotation.x = -.85; } else sh.rotation.z = s * .06;
+      return { sh, el }; });
+    tube(.042, .046, .11, skin, body, 1.53);
+    const head = add(new THREE.Group(), body); head.position.set(0, 1.6, .005);
+    ball(.098, skin, head, 0, 0, 0, .93, 1.1, 1.02, 32); ball(.074, skin, head, 0, -.06, .022, 1, .78, .92, 24); ball(.016, skin, head, 0, -.014, .098, 1, 1.6, 1.25, 14);
+    [-1, 1].forEach(s => ball(.012, skin, head, s * .091, -.005, 0, 1, 2.4, 1.6, 12));
+    const eyes = add(new THREE.Group(), head); eyes.position.set(0, .018, .08);
+    [-1, 1].forEach(s => { ball(.0135, pmat(0xf3efe8, .3), eyes, s * .034, 0, 0, 1.15, .85, .7, 14); ball(.0075, pmat(0x2b1a10, .25), eyes, s * .034, 0, .0085, 1, 1, .6, 10);
+      const br = add(new THREE.Mesh(new THREE.BoxGeometry(.032, .006, .008), hair), head); br.position.set(s * .034, .044, .086); br.rotation.z = -s * .12; });
+    ball(.022, pmat(0x9a5a4b, .5), head, 0, -.058, .083, 1.1, .3, .5, 14);
+    const hs = o.hairStyle || 'short';
+    const cap = add(new THREE.Mesh(new THREE.SphereGeometry(.104, 32, 20, 0, Math.PI * 2, 0, Math.PI * (hs === 'short' ? .46 : .52)), hair), head); cap.position.set(0, .012, -.008); cap.scale.set(.97, 1, 1.05); cap.rotation.x = -.32;
+    if (hs === 'long') { const back = add(new THREE.Mesh(new THREE.CylinderGeometry(.1, .115, .3, 24, 1, true, Math.PI * .55, Math.PI * .9), hair), head); back.position.set(0, -.1, -.012); }
+    if (hs === 'bun') ball(.045, hair, head, 0, .06, -.1);
+    if (o.glasses) { const gm = pmat(0x1a1a1a, .3); [-1, 1].forEach(s => { const r = add(new THREE.Mesh(new THREE.TorusGeometry(.021, .0025, 8, 20), gm), head); r.position.set(s * .034, .016, .1); }); box(.022, .003, .003, gm, 0, .02, .103, head); }
+    if (o.book) { const bk = add(new THREE.Group(), body); bk.position.set(0, pose === 'sit' ? 1.07 : 1.12, .33); bk.rotation.x = -.85;
+      const cover = pmat([0x7f1d1d, 0x1e3a8a, 0x365314, 0x7c2d12][(rnd() * 4) | 0], .6);
+      [-1, 1].forEach(s => { const p = add(new THREE.Group(), bk); p.rotation.z = -s * .14; box(.14, .012, .2, W.mats.pages, s * .07, 0, 0, p); box(.145, .004, .205, cover, s * .072, -.008, 0, p); });
+      head.rotation.x = .38; }
+    g.userData = { head, torso, legs, arms, body, eyes, blink: 2 + rnd() * 3, page: 6 + rnd() * 6 };
+    W.people.push(g); return g;
+  }
+  function addPeople(cx, cz) {
+    const staff = person(cx + .62, cz - .1, -Math.PI / 2, { apron: true, shirt: 0xf2efe8, skin: 0xb98058, longSleeves: true });
+    staff.userData.staff = true; staff.traverse(c => { c.userData.person = true; });
+    const [t0, t1] = W.tables;
+    person(t0.x - .35, t0.z + .62, Math.PI, { pose: 'sit', book: true, shirt: 0x9b3d34, skin: 0xd09a70, hair: 0x241510, hairStyle: 'long', skirt: true, pants: 0x2f3b52 }).userData.reader = true;
+    person(t1.x - .35, t1.z - .62, 0, { pose: 'sit', book: true, shirt: 0x3d5a80, skin: 0xa8724c, hair: 0x0e0e10, glasses: true, longSleeves: true }).userData.reader = true;
+    const routes = [[[1.5, 1.6], [.55, .5], [.55, -1.3, 1], [.55, -3.2, 1], [.5, -.4], [1.5, 1.6]], [[-1.3, 1.3], [-.55, .4], [-.55, -4.0, -1], [-.55, -2.3, -1], [-.5, .5], [-1.3, 1.3]]];
+    const looks = [{ shirt: 0x6b7d3a, skin: 0xc08a60, hair: 0x2a1a10, pants: 0x3b3326 }, { shirt: 0xc9a227, skin: 0x8d5a3b, hair: 0x120c08, hairStyle: 'bun', skirt: true, pants: 0x4a2f3a }];
+    routes.forEach((route, i) => { route = route.filter(p => p[1] > W.zMin); const p = person(route[0][0], route[0][1], 0, { pose: 'walk', ...looks[i] });
+      Object.assign(p.userData, { walk: { route, i: 1, wait: 0, phase: rnd() * 6, speed: .55 + i * .08 } }); W.walkers.push(p); });
+  }
+  function animatePeople(dt) {
+    W.people.forEach(p => { const u = p.userData;
+      u.torso.scale.y = 1 + Math.sin(W.time * 1.5 + p.id) * .01;
+      u.blink -= dt; if (u.blink < 0) { u.eyes.scale.y = .12; if (u.blink < -.12) { u.eyes.scale.y = 1; u.blink = 2.5 + rnd() * 3.5; } }
+      if (u.staff) { const d = Math.hypot(W.x - p.position.x, W.z - p.position.z); let want = 0; if (d < 6) { want = Math.atan2(W.x - p.position.x, W.z - p.position.z) - p.rotation.y; want = Math.atan2(Math.sin(want), Math.cos(want)); want = Math.max(-.8, Math.min(.8, want)); } u.head.rotation.y += (want - u.head.rotation.y) * (1 - Math.exp(-dt * 3)); }
+      if (u.reader) { u.head.rotation.y = Math.sin(W.time * .3 + p.id) * .12; u.head.rotation.x = .38 + Math.sin(W.time * .45 + p.id) * .04;
+        u.page -= dt; const a = u.arms[1]; if (u.page < 0) { const k = Math.min(1, -u.page / .9); a.sh.rotation.z = .1 - Math.sin(k * Math.PI) * .35; a.el.rotation.z = -.15 - Math.sin(k * Math.PI) * .4; if (u.page < -.9) u.page = 7 + rnd() * 8; } }
+      const w = u.walk; if (!w) return;
+      const rest = () => { u.legs.forEach(l => { l.hip.rotation.x *= .85; l.knee.rotation.x *= .85; }); u.arms.forEach(a => { a.sh.rotation.x *= .85; }); u.body.position.y *= .85; };
+      const tgt = w.route[w.i];
+      if (w.wait > 0) { w.wait -= dt; rest(); u.head.rotation.x = .1 + Math.sin(W.time * .8) * .08; u.head.rotation.y = Math.sin(W.time * .5) * .25; if (w.wait <= 0) w.i = (w.i + 1) % w.route.length; return; }
+      if (Math.hypot(W.x - p.position.x, W.z - p.position.z) < 1.1) { rest(); return; } // polite: they wait when you are in the way
+      const dx = tgt[0] - p.position.x, dz = tgt[1] - p.position.z, d = Math.hypot(dx, dz);
+      if (d < .06) { if (tgt[2]) { w.wait = 3 + rnd() * 3; p.rotation.y = tgt[2] > 0 ? Math.PI / 2 : -Math.PI / 2; } else w.i = (w.i + 1) % w.route.length; return; }
+      const step = Math.min(d, w.speed * dt); p.position.x += dx / d * step; p.position.z += dz / d * step;
+      const diff = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.rotation.y), Math.cos(Math.atan2(dx, dz) - p.rotation.y)); p.rotation.y += diff * (1 - Math.exp(-dt * 6));
+      w.phase += step * 7.2; const sw = Math.sin(w.phase), cs = Math.cos(w.phase);
+      u.legs[0].hip.rotation.x = sw * .42; u.legs[1].hip.rotation.x = -sw * .42; u.legs[0].knee.rotation.x = Math.max(0, -cs) * .55 + .05; u.legs[1].knee.rotation.x = Math.max(0, cs) * .55 + .05;
+      u.arms[0].sh.rotation.x = -sw * .32; u.arms[1].sh.rotation.x = sw * .32; u.arms.forEach(a => { a.el.rotation.x = -.22; });
+      u.body.position.y = Math.abs(cs) * .018; u.head.rotation.set(0, -sw * .03, 0);
+    });
+  }
+
+  // ---------- the room ----------
+  function init() {
+    if (W.ready) return true;
+    try { W.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { return false; }
+    const r = W.renderer; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+    $('libWorld').appendChild(r.domElement);
+    W.scene = new THREE.Scene();
+    W.camera = new THREE.PerspectiveCamera(64, 1, .03, 60); W.camera.rotation.order = 'YXZ';
+    W.mats = { wood: new THREE.MeshStandardMaterial({ map: woodTex('#7a5132'), roughness: .62 }), dark: new THREE.MeshStandardMaterial({ map: woodTex('#3a2414'), roughness: .85 }),
+      table: new THREE.MeshStandardMaterial({ map: woodTex('#5c3a20', [1, 1], 200), roughness: .45 }), plaster: new THREE.MeshStandardMaterial({ color: 0xeadfca, roughness: .95 }),
+      wain: new THREE.MeshStandardMaterial({ map: woodTex('#5e3d23', [4, 1]), roughness: .7 }), ceil: new THREE.MeshStandardMaterial({ color: 0xe4d7bd, roughness: 1 }),
+      floor: new THREE.MeshStandardMaterial({ map: floorTex(), roughness: .55 }), filler: new THREE.MeshStandardMaterial({ roughness: .8 }), pages: new THREE.MeshStandardMaterial({ color: 0xf1e8d2, roughness: .95 }),
+      brass: new THREE.MeshStandardMaterial({ color: 0xd6b45f, metalness: .7, roughness: .32 }), green: new THREE.MeshStandardMaterial({ color: 0x1f5a3d, roughness: .4, metalness: .2, side: THREE.DoubleSide }),
+      leaf: new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: .7 }), pot: new THREE.MeshStandardMaterial({ color: 0xa65a36, roughness: .8 }), ribbon: new THREE.MeshStandardMaterial({ color: 0xb3262f, roughness: .5 }),
+      rug: new THREE.MeshStandardMaterial({ map: rugTex(), roughness: 1 }) };
+    W.hemi = new THREE.HemisphereLight(0xfff2dc, 0x5a3a22, .5); W.scene.add(W.hemi);
+    W.amb = new THREE.AmbientLight(0xffe2b8, .1); W.scene.add(W.amb);
+    W.sun = new THREE.DirectionalLight(0xfff0d8, .35); W.sun.position.set(0, 3, -20); W.scene.add(W.sun);
+    W.raycaster = new THREE.Raycaster(); W.mouse = new THREE.Vector2();
+    bind(); W.ready = true; return true;
+  }
+  function build() {
+    if (!W.ready) return;
+    clearDyn(); seed = 42;
+    const list = shown(), order = Object.keys(BOOK_CATEGORIES);
+    const secs = [...new Set(list.map(b => b.category || 'other'))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+      .map(k => ({ k, label: bookCategoryLabel(k), items: list.filter(b => (b.category || 'other') === k).map(b => ({ b, l: bookPickLang(b) })) }));
+    const bays = Math.max(3, Math.ceil(secs.length / 2) + 1), Lz = bays * U; W.zMin = -Lz + 1.4; W.zMax = 6.6; W.sections = [];
+    plane(2 * LW, LZ + Lz + 1, W.mats.floor, 0, 0, (LZ - Lz - 1) / 2, 0, -Math.PI / 2);
+    plane(2 * LW, LZ + Lz + 1, W.mats.ceil, 0, 3.1, (LZ - Lz - 1) / 2, 0, Math.PI / 2);
+    [-1, 1].forEach(s => { plane(LZ, 3.1, W.mats.plaster, s * LW, 1.55, LZ / 2, -s * Math.PI / 2); plane(LZ, .9, W.mats.wain, s * (LW - .01), .45, LZ / 2, -s * Math.PI / 2);
+      plane(Lz + 1, 3.1, W.mats.plaster, s * (A + D + .005), 1.55, -(Lz + 1) / 2, -s * Math.PI / 2); plane(LW - A - D, 3.1, W.mats.plaster, s * (A + D + LW) / 2, 1.55, 0, 0); });
+    plane(2 * LW, 3.1, W.mats.plaster, 0, 1.55, LZ, Math.PI);
+    [-1, 1].forEach(s => { box(.78, 2.4, .06, W.mats.wood, s * .4, 1.2, LZ - .04); box(.03, .24, .05, W.mats.brass, s * .08, 1.1, LZ - .09); });
+    plane(2 * (A + D), 3.1, W.mats.plaster, 0, 1.55, -Lz - .4);
+    W.winMat = own(new THREE.MeshBasicMaterial({ color: 0xfff1d6 })); plane(1.1, 2.0, W.winMat, 0, 1.6, -Lz - .39);
+    [[1.2, .06, 0, .58], [1.2, .06, 0, 2.62], [.06, 2.1, -.58, 1.6], [.06, 2.1, .58, 1.6], [.04, 2.0, 0, 1.6], [1.1, .04, 0, 1.6]].forEach(([w, h, x, y]) => box(w, h, .08, W.mats.wood, x, y, -Lz - .36));
+    box(2 * (A + D) + .2, .32, .12, W.mats.wood, 0, 2.62, .02); [-1, 1].forEach(s => box(.12, 2.5, .12, W.mats.wood, s * (A + D + .04), 1.25, .02));
+    plane(1.9, .42, std({ map: boardTex(T('បណ្ណាល័យ'), { sub: 'PHSAR LIBRARY' }), roughness: .55 }), 0, 2.62, .09);
+    plane(1.6, 2.6, W.mats.rug, 0, .005, 3.6, 0, -Math.PI / 2);
+    plant(-3.25, 6.7, 1.2); plant(3.25, 6.7, 1.2); plant(-1.9, .35); plant(1.9, .35);
+    lamp(0, 5.2); lamp(0, 2.4);
+    W.tables = [readingTable(-2.45, 4.9), readingTable(-2.45, 2.3)];
+    plane(1.2, .3, std({ map: boardTex(T('តុអាន'), { w: 768, h: 192, light: true }), roughness: .8 }), -LW + .02, 2.15, 3.6, Math.PI / 2);
+    const cx = 2.55, cz = 3.6;
+    box(.62, 1.02, 2.0, W.mats.wood, cx, .51, cz); box(.72, .05, 2.1, W.mats.table, cx, 1.045, cz); box(1.0, 1.02, .62, W.mats.wood, cx + .19, .51, cz - 1.31); box(1.08, .05, .72, W.mats.table, cx + .19, 1.045, cz - 1.31);
+    box(.3, .16, .32, pmat(0x2b2b30, .4), cx, 1.15, cz + .45); box(.02, .16, .26, std({ color: 0x223040, emissive: 0x2a5a7a, emissiveIntensity: .6 }), cx - .12, 1.3, cz + .45).rotation.z = .3;
+    [0, 1, 2].forEach(i => { box(.24, .05, .32, pmat([0x7c2d12, 0x1e3a8a, 0x365314][i], .6), cx, 1.1 + i * .05, cz - .6).rotation.y = i * .12; });
+    plane(1.2, .3, std({ map: boardTex(T('គិតលុយ · ជំនួយ'), { w: 768, h: 192 }), roughness: .6 }), cx - .1, 2.35, cz, -Math.PI / 2);
+    cyl(.005, .005, .6, W.mats.brass, cx - .1, 2.8, cz - .5); cyl(.005, .005, .6, W.mats.brass, cx - .1, 2.8, cz + .5);
+    lamp(cx - .2, cz);
+    W.obstacles = [...W.tables.map(t => [t.x - 1.15, t.x + 1.15, t.z - 1.35, t.z + 1.35]), [cx - .7, LW, cz - 2.0, cz + 1.4]];
+    for (let i = 0; i < bays; i++) lamp(0, -i * U - 1.1, i < 2);
+    // bookcases: one block per category, with a sign on top, a sign hanging into the aisle and a label on the shelf
+    const fillPal = ['#5b2a1e', '#2e3a2a', '#2a3348', '#5a4a2a', '#3e2a3e', '#6b3f1f', '#253b3b', '#4a1f1f', '#3a352d', '#6a5a3a', '#1f2d40', '#5c3b2e', '#7a6a4a', '#2f4f3f'];
+    const fills = [];
+    for (let bay = 0; bay < bays; bay++) [-1, 1].forEach((sd, si) => {
+      const z0 = -bay * U - .1, z1 = z0 - U, x = sd * (A + D / 2), zc = (z0 + z1) / 2;
+      box(D, 2.36, .04, W.mats.dark, x, 1.18, z0 - .02); box(D, 2.36, .04, W.mats.dark, x, 1.18, z1 + .02); box(.02, 2.36, U, W.mats.dark, sd * (A + D - .01), 1.18, zc);
+      box(D + .05, .09, U + .04, W.mats.wood, x, 2.4, zc); box(D + .03, .1, U, W.mats.wood, x, .05, zc);
+      for (let k = 0; k <= ROWS; k++) box(D, .025, U - .06, W.mats.wood, x, P0 + k * ROW_H, zc);
+      const sec = secs[bay * 2 + si];
+      if (sec) {
+        plane(.9, .2, std({ map: boardTex(sec.label, { w: 768, h: 170, light: true }), roughness: .5 }), sd * (A - .004), 2.3, zc, -sd * Math.PI / 2);
+        const fm = std({ map: boardTex(sec.label, { w: 768, h: 240 }), roughness: .6 });
+        [0, Math.PI].forEach(r => plane(.62, .19, fm, sd * (A - .36), 2.62, z0 - .06 + (r ? -.003 : .003), r));
+        cyl(.008, .008, .66, W.mats.brass, sd * (A - .36), 2.76, z0 - .06).rotation.z = Math.PI / 2;
+        plane(.2, .045, std({ map: boardTex(sec.label, { w: 400, h: 90, light: true }), roughness: .9 }), sd * (A - .002), P0 + 3 * ROW_H - .005, z0 - .2, -sd * Math.PI / 2);
+        W.sections.push({ label: sec.label, z0, z1 });
+      }
+      let ri = 0;
+      for (const k of [3, 2, 0, 1, 4]) {
+        let z = z0 - .06; const yb = P0 + k * ROW_H + .0125;
+        while (z > z1 + .08) {
+          if (sec && (k === 3 || k === 2) && ri < sec.items.length) {
+            const { b, l } = sec.items[ri], v = bookVersion(b, l); const h = .27 + rnd() * .05, w = .045 + Math.min(.03, (v.chapters || []).length * .006), d = .21;
+            if (z - w < z1 + .08) break;
+            const [c1, c2] = bookColors(b);
+            const sp = std({ map: spineTex(v.title, c1, c2, BOOK_LANG_SHORT[l]), roughness: .5, emissive: 0x000000 });
+            const cov = std({ map: coverTex(v.title, b.author, c1, c2, b.cover_url), roughness: .5 }), back = std({ color: c2, roughness: .6 });
+            const mats = sd < 0 ? [sp, W.mats.pages, W.mats.pages, W.mats.pages, back, cov] : [W.mats.pages, sp, W.mats.pages, W.mats.pages, cov, back];
+            const m = add(new THREE.Mesh(new THREE.BoxGeometry(d, h, w), mats));
+            const bx = sd * (A + d / 2 + .012); m.position.set(bx, yb + h / 2, z - w / 2);
+            m.userData = { id: b.id, l, bx, sd, spine: sp, home: m.position.clone(), homeQ: m.quaternion.clone(), front: sd < 0 ? -1 : 1 };
+            const rb = new THREE.Mesh(new THREE.BoxGeometry(.004, .1, .014), W.mats.ribbon); rb.position.set(-sd * (d / 2 - .025), h / 2 + .03, 0); rb.rotation.z = sd * .12; rb.visible = false; m.add(rb); m.userData.ribbon = rb;
+            W.books.push(m); z -= w + .004; ri++; continue;
+          }
+          if (rnd() < .05) { z -= .05 + rnd() * .12; continue; }
+          const h = .22 + rnd() * .14, w = .022 + rnd() * .035, d = .18 + rnd() * .06; if (z - w < z1 + .06) break;
+          const lean = rnd() < .04 ? .16 : 0;
+          fills.push({ x: sd * (A + d / 2 + .02), y: yb + h / 2, z: z - w / 2 - lean * .03, w, h, d, lean: lean * -sd, c: fillPal[(rnd() * fillPal.length) | 0] });
+          z -= w + .002 + lean * .06;
+        }
+      }
+    });
+    const inst = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), W.mats.filler, fills.length)), o = new THREE.Object3D(), col = new THREE.Color();
+    fills.forEach((f, i) => { o.position.set(f.x, f.y, f.z); o.rotation.set(f.lean, 0, 0); o.scale.set(f.d, f.h, f.w); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); col.set(f.c); inst.setColorAt(i, col); });
+    inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    addPeople(cx, cz);
+    W.tz = Math.min(Math.max(W.tz, W.zMin), W.zMax); clampWalk(); theme(); syncRibbons(); kick();
+  }
+  function theme() {
+    if (!W.ready) return; const dark = document.documentElement.dataset.theme === 'dark';
+    const bg = new THREE.Color(dark ? 0x0d0905 : 0x241910); W.scene.background = bg; W.scene.fog = new THREE.Fog(bg, dark ? 6 : 9, dark ? 16 : 24);
+    W.hemi.intensity = dark ? .16 : .5; W.amb.intensity = dark ? .04 : .1; W.sun.intensity = dark ? .05 : .35; W.lights.forEach(l => { l.intensity = dark ? 1.35 : .95; });
+    W.renderer.toneMappingExposure = dark ? 1.15 : 1.05; W.winMat?.color.set(dark ? 0x18233a : 0xfff1d6); kick();
+  }
+  function resize() { if (!W.ready) return; const el = $('libWorld'), w = el.clientWidth || 1, h = el.clientHeight || 1; W.renderer.setSize(w, h, false); W.camera.aspect = w / h; W.camera.fov = w < 600 ? 74 : 62; W.camera.updateProjectionMatrix(); kick(); }
+  function kick() { W.still = 0; if (!W.raf && W.on) { W.last = performance.now(); W.raf = requestAnimationFrame(frame); } }
+  const busy = () => (W.fly && W.fly.mode !== 'out') || W.seat || BR.book || $('libPick')?.classList.contains('on') || !$('libList')?.hidden;
+  // where you can stand: the lobby and the aisle, never inside the counter, the tables or the shelves
+  function clampWalk() {
+    const half = A - .32;
+    if (W.tz < .35) { W.tx = Math.max(-half, Math.min(half, W.tx)); W.tz = Math.max(W.zMin, W.tz); }
+    else { W.tx = Math.max(-LW + .35, Math.min(LW - .35, W.tx)); W.tz = Math.min(LZ - .45, W.tz); if (W.tz < .6 && Math.abs(W.tx) > half + .05) W.tz = .6; }
+    W.people.forEach(p => { const dx = W.tx - p.position.x, dz = W.tz - p.position.z, d = Math.hypot(dx, dz); if (d < .5 && d > 1e-4) { W.tx = p.position.x + dx / d * .5; W.tz = p.position.z + dz / d * .5; } });
+    W.obstacles.forEach(o => { if (W.tx > o[0] && W.tx < o[1] && W.tz > o[2] && W.tz < o[3]) { const pen = [W.tx - o[0], o[1] - W.tx, W.tz - o[2], o[3] - W.tz], k = pen.indexOf(Math.min(...pen)); if (k === 0) W.tx = o[0]; else if (k === 1) W.tx = o[1]; else if (k === 2) W.tz = o[2]; else W.tz = o[3]; } });
+  }
+  let hintDone = false;
+  const walked = () => { if (hintDone) return; hintDone = true; setTimeout(() => $('libHint')?.classList.add('off'), 1500); };
+  function moveBy(d) { if (busy()) return; W.tx += -Math.sin(W.yawBase) * d; W.tz += -Math.cos(W.yawBase) * d; clampWalk(); walked(); kick(); }
+  const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let _yflip = null;
+  function frame(now) {
+    W.raf = 0; if (!W.on || !W.ready) return;
+    const dt = Math.min(.05, (now - W.last) / 1000 || .016); W.last = now; W.time += dt;
+    // smooth, frame-rate independent following; no head bob (it made the view shake)
+    const kz = 1 - Math.exp(-dt * 5), ky = 1 - Math.exp(-dt * 4.2);
+    const K = W.keys, run = K.shift ? 2.4 : 1.4;
+    if (!busy()) { const mv = (K.w ? 1 : 0) - (K.s ? 1 : 0), tr = (K.a ? 1 : 0) - (K.d ? 1 : 0); if (mv) moveBy(mv * run * dt); if (tr) W.yawBase += tr * 1.9 * dt; }
+    const dz = W.tz - W.z, dx = W.tx - W.x; W.z += dz * kz; W.x += dx * kz;
+    const yt = W.yawBase + (W.lockLook ? 0 : W.tyaw), pt = W.lockLook ? W.tpitchLock : Math.max(-.7, Math.min(.6, W.pitchBase + W.tpitch));
+    W.yaw += (yt - W.yaw) * ky; W.pitch += (pt - W.pitch) * ky;
+    W.camera.position.set(W.x, W.seat ? 1.22 : EYE, W.z); W.camera.rotation.set(W.pitch, W.yaw, 0); W.camera.updateMatrixWorld();
+    W.books.forEach(m => { if (W.fly && W.fly.m === m) return; const tx = m.userData.bx - m.userData.sd * (m === W.hover ? .04 : 0); m.position.x += (tx - m.position.x) * (1 - Math.exp(-dt * 14));
+      if (m.userData.glow > 0) { m.userData.glow -= dt; const g = Math.abs(Math.sin(m.userData.glow * 4)) * .35; m.userData.spine.emissive.setRGB(g, g * .75, g * .2); if (m.userData.glow <= 0) m.userData.spine.emissive.setRGB(0, 0, 0); } });
+    let flying = false;
+    if (W.fly) {
+      const f = W.fly, m = f.m; f.t = Math.min(1, f.t + dt / f.dur); const e = ease(f.t); flying = true; let tp, tq;
+      if (f.mode === 'in') { const cam = W.camera, narrow = innerWidth < 700; tp = new THREE.Vector3(narrow ? 0 : -.17, narrow ? .13 : -.01, narrow ? -.9 : -.58).applyQuaternion(cam.quaternion).add(cam.position);
+        tq = cam.quaternion.clone(); if (m.userData.front < 0) tq.multiply(_yflip); tq.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.sin(W.time * 1.2) * .16, 0))); }
+      else if (f.mode === 'table') { tp = f.to; tq = f.toQ; } else { tp = m.userData.home; tq = m.userData.homeQ; }
+      m.position.lerpVectors(f.fromP, tp, e); m.quaternion.copy(f.fromQ).slerp(tq, e);
+      if (f.t >= 1) { if (f.mode === 'in') { m.position.copy(tp); m.quaternion.copy(tq); f.fromP.copy(tp); f.fromQ.copy(tq); } else if (f.mode === 'out') { m.position.copy(m.userData.home); m.quaternion.copy(m.userData.homeQ); W.fly = null; } }
+    }
+    animatePeople(dt);
+    const holding = W.fly && W.fly.mode === 'in';
+    W.people.forEach(p => { p.visible = !holding || Math.hypot(p.position.x - W.x, p.position.z - W.z) > 1.6; });
+    W.renderer.render(W.scene, W.camera);
+    const sec = W.sections.find(s => W.z - 1 <= s.z0 && W.z - 1 > s.z1); const label = W.z > .6 ? T('ច្រកចូល') : sec ? sec.label : T('បណ្ណាល័យ');
+    if (label !== W.lastShown) { W.lastShown = label; $('libWhere').textContent = label; }
+    const moving = Math.abs(dz) > .0008 || Math.abs(dx) > .0008 || Math.abs(yt - W.yaw) > .0006 || Math.abs(pt - W.pitch) > .0006 || flying || W.walkers.length || W.books.some(m => m.userData.glow > 0) || Object.values(W.keys).some(Boolean);
+    W.still = moving ? 0 : W.still + 1;
+    if (W.still < 20) W.raf = requestAnimationFrame(frame);
+  }
+  function pickAt(cx, cy) {
+    const r = W.renderer.domElement.getBoundingClientRect(); W.mouse.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); W.raycaster.setFromCamera(W.mouse, W.camera);
+    const staff = W.people.filter(p => p.userData.staff);
+    const hit = W.raycaster.intersectObjects([...W.books, ...staff], true)[0]; if (!hit || hit.distance > 4.6) return null; return hit.object.userData.person ? { person: true } : hit.object;
+  }
+  function floatBook(m) { W.keys = {}; W.hover = null; W.tpitchLock = W.pitch; W.lockLook = true; W.tyaw = 0; W.yawBase = W.yaw; W.fly = { m, mode: 'in', t: 0, dur: .6, fromP: m.position.clone(), fromQ: m.quaternion.clone() }; kick(); setTimeout(() => libOpenPick(m.userData.id, m.userData.l), 280); }
+  function returnBook() { W.lockLook = false; if (W.fly) { const m = W.fly.m; W.fly = { m, mode: 'out', t: 0, dur: .55, fromP: m.position.clone(), fromQ: m.quaternion.clone() }; } kick(); }
+  // «អាន»: walk to the nearest reading table, sit, put the book down, then open it
+  function readAtTable(id, done) {
+    if (!W.ready || !W.on) { done(); return; }
+    const tb = W.tables.reduce((a, b) => (Math.hypot(b.x - W.x, b.z - W.z) < Math.hypot(a.x - W.x, a.z - W.z) ? b : a), W.tables[0]);
+    W.saved = { z: W.tz, yaw: W.yawBase }; W.seat = tb; W.lockLook = true; W.tx = tb.x + .35; W.tz = tb.z + 1.05; W.yawBase = 0; W.tyaw = 0; W.tpitchLock = -.62;
+    const m = W.fly?.m || W.books.find(x => x.userData.id === id);
+    if (m) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); if (m.userData.front < 0) q.multiply(_yflip);
+      W.fly = { m, mode: 'table', t: 0, dur: 1.1, fromP: m.position.clone(), fromQ: m.quaternion.clone(), to: new THREE.Vector3(tb.x + .3, tb.y + .03, tb.z + .15), toQ: q }; }
+    kick(); setTimeout(done, 1250);
+  }
+  function leaveTable() { if (!W.seat) return; W.seat = null; W.lockLook = false; if (W.saved) { W.tx = 0; W.tz = W.saved.z; W.yawBase = W.saved.yaw; clampWalk(); } returnBook(); }
+  function walkTo(m) { const p = m.userData.home; W.tx = 0; W.tz = Math.min(W.zMax, Math.max(W.zMin, p.z + 1)); W.yawBase = Math.atan2(-p.x, -(p.z - W.tz)); W.tyaw = 0; W.tpitch = -.08; m.userData.glow = 3; walked(); kick(); }
+  function greet() { const s = $('libSay'); s.textContent = T('សួស្តី! ខ្ញុំអាចជួយរកសៀវភៅបាន — វាយឈ្មោះសៀវភៅនៅប្រអប់ស្វែងរក ខ្ញុំនឹងនាំទៅ។'); s.hidden = false; clearTimeout(greet.t); greet.t = setTimeout(() => { s.hidden = true; }, 4200); $('booksSearch').focus({ preventScroll: true }); }
+  function syncRibbons() { if (!W.ready) return; const saved = bookSavedIds(); W.books.forEach(m => { m.userData.ribbon.visible = saved.includes(m.userData.id); }); kick(); }
+  function bind() {
+    _yflip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+    const el = $('libWorld');
+    el.addEventListener('wheel', e => { e.preventDefault(); if (busy()) return; moveBy(-Math.max(-120, Math.min(120, e.deltaY)) * .0032); }, { passive: false });
+    let down = null;
+    el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: Date.now(), moved: false }; try { el.setPointerCapture(e.pointerId); } catch {} });
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      if (down && !busy()) {
+        if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true;
+        // drag to turn all the way round (mouse), or drag sideways to turn and up/down to walk (finger)
+        if (down.moved) { el.classList.add('is-dragging');
+          if (e.pointerType === 'mouse') { W.yawBase += (e.movementX || 0) * .0045; W.pitchBase = Math.max(-.6, Math.min(.5, W.pitchBase + (e.movementY || 0) * .003)); }
+          else { W.yawBase += (e.movementX || 0) * .006; moveBy(-(e.movementY || 0) * .011); }
+          W.tyaw = 0; W.tpitch = 0; $('libTip').hidden = true; walked(); kick(); return; }
+      }
+      if (e.pointerType !== 'mouse' || busy()) return;
+      const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+      W.tyaw = -nx * .45; W.tpitch = -ny * .25;
+      const m = pickAt(e.clientX, e.clientY), hov = m && !m.person ? m : null; W.hover = hov; el.classList.toggle('is-hovering', Boolean(m));
+      const tip = $('libTip');
+      if (m) { const b = hov && library.list.find(x => x.id === hov.userData.id); tip.textContent = m.person ? T('បុគ្គលិក · ចុចដើម្បីសួរ') : (bookVersion(b, hov.userData.l)?.title || ''); tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false; }
+      else tip.hidden = true;
+      kick();
+    });
+    el.addEventListener('pointerup', e => { const d = down; down = null; el.classList.remove('is-dragging'); if (!d || d.moved || Date.now() - d.t > 450 || busy()) return;
+      const m = pickAt(e.clientX, e.clientY); if (!m) return; $('libTip').hidden = true; if (m.person) greet(); else floatBook(m); });
+    el.addEventListener('pointercancel', () => { down = null; el.classList.remove('is-dragging'); });
+    el.addEventListener('pointerleave', () => { if (down) return; W.tyaw *= .4; W.tpitch *= .4; W.hover = null; $('libTip').hidden = true; kick(); });
+    const KEYMAP = { w: 'w', arrowup: 'w', s: 's', arrowdown: 's', a: 'a', arrowleft: 'a', d: 'd', arrowright: 'd', shift: 'shift' };
+    addEventListener('keydown', e => { const k = KEYMAP[String(e.key).toLowerCase()]; if (!k || !W.on || BR.book || e.target.matches?.('input,textarea,select')) return;
+      if ($('libPick').classList.contains('on')) { if (k !== 'shift') libClosePick(); return; }
+      if (!$('libList').hidden) return;
+      e.preventDefault(); if (!W.keys[k]) { W.keys[k] = true; walked(); kick(); } });
+    addEventListener('keyup', e => { const k = KEYMAP[String(e.key).toLowerCase()]; if (k) { W.keys[k] = false; kick(); } });
+    addEventListener('blur', () => { W.keys = {}; });
+    addEventListener('resize', resize);
+    window.addEventListener('7inone:locale-change', () => { W.builtFor = ''; refresh(); });
+    new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  function refresh() {
+    if (!W.ready) return;
+    const key = JSON.stringify(shown().map(b => [b.id, b.category, b.cover_url, (b.versions || []).map(v => v.lang + v.title + v.revision)])) + bookSiteLang();
+    if (key !== W.builtFor) { W.builtFor = key; build(); }
+  }
+  // the page opens: load three.js once, build the room, walk in a few steps
+  async function enter() {
+    const list = $('libList');
+    W.on = true;
+    const hint = $('libHint'); hint.textContent = T(matchMedia('(pointer: coarse)').matches ? 'អូសឡើង/ចុះ ដើម្បីដើរ · អូសឆ្វេង/ស្តាំ ដើម្បីងាក · ប៉ះលើសៀវភៅ' : 'W S ឬ scroll ដើម្បីដើរ · A D ឬអូស mouse ដើម្បីបង្វិលខ្លួន · ចុចលើសៀវភៅ'); hint.classList.remove('off'); hintDone = false;
+    if (!W.ready) {
+      $('libLoading').hidden = false;
+      const ok = await loadThree();
+      await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]);
+      $('libLoading').hidden = true;
+      if (!ok || !init()) { list.hidden = false; toast('ឧបករណ៍នេះមិនគាំទ្រ 3D · បង្ហាញជាបញ្ជី', 'warning'); return; }
+      W.z = W.tz = 6.6; setTimeout(() => { W.tz = 5.2; kick(); }, 400);
+    }
+    if (!document.querySelector('#view-books.active')) return;
+    W.on = true; resize(); refresh(); kick();
+  }
+  return { enter, refresh, syncRibbons, returnBook, readAtTable, leaveTable, walkTo, kick, state: W, books: () => W.books, floatBook };
+})();
+
+
+/* ---------------- reader ---------------- */
+const BR = {
+  book: null, lang: 'km', ver: null, flip: null, S: null, fs: bookStore.get('fs', 18), spread: bookStore.get('spread', 'double'),
+  from: 0, to: -1, blocks: new Map(), pages: [], meta: [], els: new Map(), idx: 0, lastDir: 1, release: null,
+  loadingMore: false, pending: null, token: 0
+};
+const bookChunks = new Map();
+let pageFlipScript = null, bookFontsLink = false, bookUiTimer = 0;
+const bookIsPhone = () => window.innerWidth < 900;
+
+function loadPageFlip() {
+  if (window.St?.PageFlip) return Promise.resolve();
+  if (!pageFlipScript) {
+    pageFlipScript = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = './vendor/page-flip/page-flip.browser.js';
+      s.onload = () => (window.St?.PageFlip ? resolve() : reject(new Error('page-flip')));
+      s.onerror = () => { pageFlipScript = null; reject(new Error('មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។')); };
+      document.head.appendChild(s);
+    });
+  }
+  return pageFlipScript;
+}
+// Book typefaces (loaded only when a book is opened). Pagination waits for them, then re-measures if late.
+function ensureBookFonts(lang) {
+  if (!bookFontsLink) {
+    bookFontsLink = true;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+Khmer:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif+SC:wght@400;600&display=swap';
+    document.head.appendChild(link);
+  }
+  const probe = { km: ['18px "Noto Serif Khmer"', 'ក'], en: ['18px Literata', 'a'], zh: ['18px "Noto Serif SC"', '书'] }[lang];
+  if (!probe || !document.fonts?.load || document.fonts.check?.(probe[0], probe[1])) return Promise.resolve(true);
+  const loaded = document.fonts.load(probe[0], probe[1]).then(() => true, () => true);
+  return Promise.race([loaded, new Promise(r => setTimeout(() => r(false), 2500))]);
+}
+
+function fetchBookChunk(book, lang, ver, n) {
+  const key = book.id + ':' + lang + ':' + ver.revision + ':' + n;
+  if (!bookChunks.has(key)) {
+    const p = fetch('/api/library/books/' + encodeURIComponent(book.id) + '/' + lang + '/chunks/' + n + '?r=' + encodeURIComponent(ver.revision || 1))
+      .then(async res => {
+        if (!res.ok) { let msg = ''; try { msg = (await res.json()).error; } catch {} throw new Error(msg || 'មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។'); }
+        return res.json();
+      });
+    p.catch(() => bookChunks.delete(key));
+    bookChunks.set(key, p);
+  }
+  return bookChunks.get(key);
+}
+// One chapter's text: chunks from its first chunk up to the next chapter's first chunk (a long chapter spans several).
+async function bookChapterText(book, lang, ver, ch) {
+  const list = ver.chapters || [];
+  const lo = Number(list[ch]?.c) || 0;
+  const hi = ch + 1 < list.length ? Number(list[ch + 1].c) : Math.max(lo, (ver.chunks || 1) - 1);
+  const parts = [];
+  for (const chunk of await Promise.all(Array.from({ length: hi - lo + 1 }, (_, k) => fetchBookChunk(book, lang, ver, lo + k)))) {
+    (chunk?.chapters || []).forEach(part => { if (Number(part.i) === ch) parts.push(...(part.p || [])); });
+  }
+  return { t: list[ch]?.t || '', p: parts };
+}
+
+function bookSize() {
+  const stage = $('bookStage');
+  const W = Math.max(260, stage.clientWidth - 16), H = Math.max(300, stage.clientHeight - 20);
+  const spread = !bookIsPhone() && BR.spread === 'double';
+  let ph = Math.min(H, 1100), pw = ph / 1.45;
+  const maxW = spread ? (W - 10) / 2 : W - 6;
+  if (pw > maxW) { pw = maxW; ph = pw * 1.45; }
+  return { spread, pw: Math.floor(pw), ph: Math.floor(ph), pad: Math.round(Math.max(22, pw * 0.09)) };
+}
+const bookSegment = (lang, text) => {
+  try { return [...new Intl.Segmenter(lang === 'zh' ? 'zh' : lang, { granularity: 'word' }).segment(text)].map(s => s.segment); }
+  catch { return lang === 'en' ? text.split(/(\s+)/) : [...text]; }
+};
+function bookSetSizeVars() {
+  BR.S = bookSize();
+  const r = $('bookReader').style;
+  r.setProperty('--book-pw', BR.S.pw + 'px'); r.setProperty('--book-ph', BR.S.ph + 'px');
+  r.setProperty('--book-pad', BR.S.pad + 'px'); r.setProperty('--book-fs', BR.fs + 'px');
+}
+// Split one chapter into pages that fit (offscreen measuring box; binary search over words).
+function bookPaginateChapter(ch, text) {
+  const m = $('bookMeasure');
+  m.innerHTML = '<div class="book-page lang-' + BR.lang + '" style="width:' + BR.S.pw + 'px;height:' + BR.S.ph + 'px"><div class="book-pc"></div></div>';
+  const box = m.querySelector('.book-pc');
+  const fits = () => box.scrollHeight <= box.clientHeight + 1;
+  const out = []; let cur = [];
+  const flush = () => { out.push(cur.join('')); cur = []; box.innerHTML = ''; };
+  if (text.t) { const h = '<h2>' + esc(text.t) + '</h2>'; box.innerHTML = h; cur.push(h); }
+  text.p.forEach(par => {
+    let words = bookSegment(BR.lang, par), cont = false;
+    while (words.length) {
+      const before = box.innerHTML, tag = cont ? '<p class="cont">' : '<p>';
+      box.innerHTML = before + tag + esc(words.join('')) + '</p>';
+      if (fits()) { cur.push(tag + esc(words.join('')) + '</p>'); break; }
+      let lo = 0, hi = words.length;
+      while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); box.innerHTML = before + tag + esc(words.slice(0, mid).join('')) + '</p>'; if (fits()) lo = mid; else hi = mid - 1; }
+      if (lo === 0) { box.innerHTML = before; if (cur.length) { flush(); continue; } lo = 1; }
+      cur.push(tag + esc(words.slice(0, lo).join('')) + '</p>'); words = words.slice(lo); cont = true; flush();
+    }
+  });
+  if (cur.length || !out.length) flush();
+  m.innerHTML = '';
+  // Two-page view: every chapter starts on a right-hand page, like a printed book.
+  if (BR.S.spread && out.length % 2) out.push('');
+  BR.blocks.set(ch, out);
+}
+// Page list: cover, title page, [earlier chapters still to load], chapters from..to, [more to load] or end, back cover.
+function bookCompose() {
+  const pages = [], meta = [];
+  const push = (html, m) => { pages.push(html); meta.push(m); };
+  const last = (BR.ver.chapters || []).length - 1;
+  push('', { k: 'cover' }); push('', { k: 'title' });
+  if (BR.from > 0) { push('', { k: 'before' }); if (BR.S.spread) push('', { k: 'blank', n: 'b0' }); }
+  for (let ch = BR.from; ch <= BR.to; ch += 1) (BR.blocks.get(ch) || []).forEach((html, off) => push(html, { ch, off }));
+  push('', { k: BR.to < last ? 'after' : 'end' });
+  if (BR.S.spread && (pages.length - 1) % 2 === 1) push('', { k: 'blank', n: 'b1' });
+  push('', { k: 'back' });
+  BR.pages = pages; BR.meta = meta;
+}
+const bookMetaKey = m => (m.k ? m.k + (m.n || '') : m.ch + ':' + m.off);
+const bookIndexOf = (pred) => BR.meta.findIndex(pred);
+const bookBlockStart = ch => bookIndexOf(m => m.ch === ch && m.off === 0);
+// In the two-page view the library reports the left page; the page being read may be the right one.
+function bookReadingIndex() {
+  const i = BR.flip ? BR.flip.getCurrentPageIndex() : BR.idx;
+  const right = BR.meta[i + 1];
+  if (BR.S?.spread && i > 0 && right?.ch != null && (BR.meta[i]?.ch == null || right.off === 0)) return i + 1;
+  return i;
+}
+function bookPageEl(i) {
+  const m = BR.meta[i], key = bookMetaKey(m);
+  let el = BR.els.get(key);
+  if (el) return el;
+  el = document.createElement('div');
+  const book = BR.book, v = BR.ver;
+  if (m.k === 'cover' || m.k === 'back') {
+    el.className = 'book-page is-hard'; el.dataset.density = 'hard';
+    if (m.k === 'cover') el.innerHTML = bookCoverHtml(book, { title: v.title, big: true });
+    else { const [c1, c2] = bookColors(book); el.innerHTML = '<div class="book-backc" style="background:linear-gradient(160deg,' + c2 + ',' + c1 + ')"><span>' + esc((book.shop?.store_name || '') + ' · Phsar') + '</span></div>'; }
+  } else {
+    el.className = 'book-page lang-' + BR.lang; el.dataset.density = 'soft';
+    let inner = '';
+    if (m.k === 'title') inner = '<div class="book-titlepage"><b>' + esc(v.title) + '</b><span>' + esc(book.author || '') + '</span></div>';
+    else if (m.k === 'before' || m.k === 'after') inner = '<div class="book-endp is-loading"><span class="book-spin"></span></div>';
+    else if (m.k === 'end') inner = '<div class="book-endp">❦<small>' + esc(marketplaceUiText('ចប់')) + '</small></div>';
+    else if (m.ch != null) {
+      inner = BR.pages[i];
+      const chTitle = v.chapters?.[m.ch]?.t || v.title;
+      if (inner && m.off > 0) inner += '<div class="book-pn">' + esc(chTitle) + '</div>';
+    }
+    el.innerHTML = '<div class="book-pc">' + inner + '</div>';
+  }
+  BR.els.set(key, el);
+  return el;
+}
+
+function bookChapterAt(i) {
+  const m = BR.meta[i] || {};
+  if (m.ch != null) return { ch: m.ch, off: m.off, len: (BR.blocks.get(m.ch) || []).length || 1 };
+  if (m.k === 'after' || m.k === 'end' || m.k === 'back') return { ch: BR.to, off: (BR.blocks.get(BR.to) || [1]).length - 1, len: (BR.blocks.get(BR.to) || [1]).length, tail: true };
+  if (m.k === 'before' || (m.k === 'blank' && m.n === 'b0')) return { ch: BR.from, off: 0, len: 1 };
+  return { ch: 0, off: 0, len: 1, head: true };
+}
+function bookPercent(i) {
+  const list = BR.ver.chapters || [];
+  const m = BR.meta[i] || {};
+  if (m.k === 'cover' || m.k === 'title') return 0;
+  if ((m.k === 'end' || m.k === 'back' || (m.k === 'blank' && m.n === 'b1')) && BR.to >= list.length - 1) return 1;
+  const total = list.reduce((s, c) => s + (Number(c.w) || 1), 0) || 1;
+  const at = bookChapterAt(i);
+  let before = 0; for (let k = 0; k < at.ch; k += 1) before += Number(list[k].w) || 1;
+  return Math.max(0, Math.min(1, (before + (Number(list[at.ch]?.w) || 1) * (at.off / Math.max(1, at.len))) / total));
+}
+function bookSaveProgress() {
+  if (!BR.book) return;
+  const P = bookProgress();
+  const i = bookReadingIndex(), at = bookChapterAt(i), pct = bookPercent(i);
+  P[BR.book.id] = { lang: BR.lang, ch: at.ch, off: at.off, len: at.len, pct: Math.round(pct * 1000) / 1000, at: Date.now() };
+  bookStore.set('progress', P);
+}
+function bookUpdateNav() {
+  const total = (BR.ver.chapters || []).length;
+  const ri = bookReadingIndex(), pct = bookPercent(ri), at = bookChapterAt(ri), m = BR.meta[ri] || {};
+  const slider = $('bookSlider'); if (slider && document.activeElement !== slider) slider.value = String(Math.round(pct * 1000));
+  const pos = $('bookPos');
+  if (pos) pos.textContent = m.k === 'cover' ? marketplaceUiText('ក្របសៀវភៅ') : marketplaceUiText('ជំពូក ' + (at.ch + 1) + '/' + total + ' · ' + Math.round(pct * 100) + '%');
+  $('bookPrev').disabled = BR.idx <= 0; $('bookNext').disabled = BR.idx >= BR.pages.length - 1;
+  $('bookReaderSpread').hidden = bookIsPhone();
+  document.querySelectorAll('#bookReaderSpread [data-sp]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sp === (BR.S.spread ? 'double' : 'single'))));
+  const host = $('bookHost');
+  host.classList.toggle('closed-front', BR.S.spread && BR.idx === 0);
+  host.classList.toggle('closed-back', BR.S.spread && BR.idx >= BR.pages.length - 1);
+}
+
+function bookBuild(start) {
+  if (BR.flip) { try { BR.flip.destroy(); } catch {} BR.flip = null; }
+  BR.els.clear();
+  const host = $('bookHost');
+  host.innerHTML = '<div class="book-flip"></div>';
+  const fb = host.firstChild;
+  host.style.width = (BR.S.spread ? BR.S.pw * 2 : BR.S.pw) + 'px';
+  host.style.height = BR.S.ph + 'px';
+  const els = BR.pages.map((_, i) => bookPageEl(i));
+  els.forEach(e => fb.appendChild(e));
+  const flip = new window.St.PageFlip(fb, { width: BR.S.pw, height: BR.S.ph, size: 'fixed', showCover: true, usePortrait: !BR.S.spread, autoSize: true, maxShadowOpacity: 0.45, flippingTime: 850, mobileScrollSupport: false, swipeDistance: 25, startPage: Math.max(0, Math.min(els.length - 1, start)) });
+  flip.loadFromHTML(els);
+  BR.flip = flip;
+  // Like a real book: a page pulled more than halfway turns when let go (the library needs it past the spine).
+  const fc = flip.flipController;
+  if (fc && typeof fc.stopMove === 'function') {
+    fc.stopMove = function () {
+      if (this.calc === null) return;
+      const pos = this.calc.getPosition(), rect = this.getBoundsRect(), y = this.calc.getCorner() === 'bottom' ? rect.height : 0;
+      if (pos.x <= rect.pageWidth * 0.5) this.animateFlippingTo(pos, { x: -rect.pageWidth, y }, true);
+      else this.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
+    };
+  }
+  // A plain click in the middle of a page shows the controls instead of turning the page.
+  const userStop = flip.userStop.bind(flip);
+  flip.userStop = (pos, isSwipe = false) => {
+    if (flip.isUserTouch && !isSwipe && !flip.isUserMove) {
+      const x = pos.x / $('bookHost').getBoundingClientRect().width;
+      if (x > 0.22 && x < 0.78) { flip.isUserTouch = false; bookTapToggle(); return; }
+    }
+    return userStop(pos, isSwipe);
+  };
+  flip.on('flip', e => {
+    const next = Number(e.data);
+    BR.lastDir = next >= BR.idx ? 1 : -1; BR.idx = next;
+    bookUpdateNav(); bookSaveProgress(); void bookMaybeLoadMore();
+  });
+  flip.on('changeState', e => {
+    // While the cover (or back cover) swings, the still shadow under the book would show under the empty half.
+    const edge = BR.S.spread && (BR.idx <= 2 || BR.idx >= BR.pages.length - 3);
+    $('bookHost').classList.toggle('is-turning-cover', e.data !== 'read' && edge);
+    if (e.data === 'read' && BR.pending) { const run = BR.pending; BR.pending = null; run(); }
+  });
+  BR.idx = flip.getCurrentPageIndex();
+  bookUpdateNav(); bookSaveProgress();
+  void bookMaybeLoadMore();
+}
+// Swap in the new page list without rebuilding the book (kept pages keep their elements and layout).
+function bookApply(target) {
+  const run = () => {
+    if (!BR.flip) return;
+    const els = BR.pages.map((_, i) => bookPageEl(i));
+    const keep = new Set(BR.meta.map(bookMetaKey));
+    [...BR.els.keys()].forEach(k => { if (!keep.has(k)) BR.els.delete(k); });
+    BR.flip.updateFromHtml(els);
+    const to = target >= 0 ? Math.min(els.length - 1, target) : BR.flip.getCurrentPageIndex();
+    if (to !== BR.flip.getCurrentPageIndex()) BR.flip.turnToPage(to);
+    BR.idx = BR.flip.getCurrentPageIndex();
+    bookUpdateNav(); bookSaveProgress();
+    setTimeout(() => void bookMaybeLoadMore(), 50);
+  };
+  const st = BR.flip?.getState?.();
+  if (st && st !== 'read') BR.pending = run; else run();
+}
+async function bookMaybeLoadMore() {
+  if (!BR.book || BR.loadingMore || !BR.flip) return;
+  const last = (BR.ver.chapters || []).length - 1;
+  const token = BR.token;
+  const nearEnd = BR.to < last && BR.idx >= BR.pages.length - 7;
+  const firstStart = bookBlockStart(BR.from);
+  const nearStart = BR.from > 0 && BR.idx >= 2 && BR.idx <= firstStart;
+  if (!nearEnd && !nearStart) return;
+  BR.loadingMore = true;
+  try {
+    if (nearEnd) {
+      const ch = BR.to + 1;
+      const text = await bookChapterText(BR.book, BR.lang, BR.ver, ch);
+      if (token !== BR.token) return;
+      bookPaginateChapter(ch, text);
+      const anchor = BR.meta[bookReadingIndex()] || {};
+      BR.to = ch; bookCompose();
+      bookApply(anchor.k === 'after' ? bookBlockStart(ch) : bookIndexOf(m => bookMetaKey(m) === bookMetaKey(anchor)));
+    } else {
+      const ch = BR.from - 1;
+      const text = await bookChapterText(BR.book, BR.lang, BR.ver, ch);
+      if (token !== BR.token) return;
+      bookPaginateChapter(ch, text);
+      const anchor = BR.meta[bookReadingIndex()] || {};
+      BR.from = ch; bookCompose();
+      let target = bookIndexOf(m => bookMetaKey(m) === bookMetaKey(anchor));
+      // Turning back onto «earlier pages»: land on the end of the chapter just loaded.
+      if (anchor.k === 'before' || (anchor.k === 'blank' && anchor.n === 'b0')) target = BR.lastDir < 0 ? bookBlockStart(ch) + (BR.blocks.get(ch).length - 1) : bookBlockStart(ch);
+      bookApply(target);
+    }
+  } catch (error) {
+    if (token === BR.token) toast(error.message, 'error');
+  } finally {
+    if (token === BR.token) BR.loadingMore = false;
+  }
+}
+
+// Open (or re-open) the book at a chapter: loads just that chapter, then more as the reader turns pages.
+async function bookOpenAt(ch, frac = 0, { cover = false } = {}) {
+  const token = ++BR.token;
+  BR.loadingMore = false; BR.pending = null;
+  const list = BR.ver.chapters || [];
+  ch = Math.max(0, Math.min(list.length - 1, ch));
+  $('bookLoading').hidden = false;
+  try {
+    const fontsReady = await ensureBookFonts(BR.lang);
+    const text = await bookChapterText(BR.book, BR.lang, BR.ver, ch);
+    if (token !== BR.token) return;
+    bookSetSizeVars();
+    BR.blocks.clear();
+    bookPaginateChapter(ch, text);
+    BR.from = ch; BR.to = ch;
+    bookCompose();
+    const block = BR.blocks.get(ch);
+    const start = cover ? 0 : bookBlockStart(ch) + Math.max(0, Math.min(block.length - 1, Math.round(frac * (block.length - 1))));
+    bookBuild(start);
+    bookRenderToc();
+    // The book typeface arrived late (slow network): measure the pages again once it is here.
+    if (!fontsReady) ensureBookFonts(BR.lang).then(() => document.fonts.ready).then(() => { if (token === BR.token) bookRelayout(); });
+  } catch (error) {
+    if (token === BR.token) { toast(error.message, 'error'); if (!BR.flip) closeBook(); }
+  } finally {
+    if (token === BR.token) $('bookLoading').hidden = true;
+  }
+}
+function bookRenderLangs() {
+  const langs = bookLangs(BR.book), seg = $('bookReaderLangs');
+  seg.hidden = langs.length < 2;
+  seg.innerHTML = langs.map(l => '<button type="button" data-book-lang="' + l + '" aria-pressed="' + (l === BR.lang) + '" data-user-content>' + BOOK_LANG_SHORT[l] + '</button>').join('');
+}
+function bookRenderToc() {
+  const list = BR.ver.chapters || [];
+  $('bookReaderToc').innerHTML = list.map((c, i) => '<li><button type="button" data-book-ch="' + i + '">' + esc(c.t || BR.ver.title) + '</button></li>').join('');
+}
+function bookSetLang(lang) {
+  if (!BR.book || !bookVersion(BR.book, lang)) return;
+  const at = bookChapterAt(bookReadingIndex());
+  const frac = at.len > 1 ? at.off / (at.len - 1) : 0;
+  const atCover = BR.idx === 0;
+  BR.lang = lang; BR.ver = bookVersion(BR.book, lang);
+  $('bookReaderTitle').textContent = BR.ver.title;
+  bookRenderLangs();
+  void bookOpenAt(at.ch, frac, { cover: atCover });
+}
+
+async function openBook(id) {
+  const book = library.list.find(b => b.id === id);
+  if (!book || !bookLangs(book).length) return;
+  BR.book = book;
+  BR.lang = bookPickLang(book);
+  BR.ver = bookVersion(book, BR.lang);
+  LIB3D.state.on = false;
+  const reader = $('bookReader');
+  reader.hidden = false; reader.setAttribute('aria-hidden', 'false');
+  document.documentElement.classList.add('book-reading');
+  $('bookReaderTitle').textContent = BR.ver.title;
+  $('bookHost').innerHTML = '';
+  bookRenderLangs();
+  bookSetReadTheme(bookStore.get('theme', 'sepia'));
+  if (!BR.release) BR.release = overlayBackGuard(() => { BR.release = null; closeBook(); });
+  bookPeek(3000);
+  try { await loadPageFlip(); }
+  catch (error) { toast(error.message, 'error'); closeBook(); return; }
+  if (BR.book !== book) return;
+  // Resume where they stopped (same chapter in another language); a new or finished book opens closed, on its cover.
+  const p = bookProgress()[book.id];
+  if (p && p.pct > 0 && p.pct < 0.995) {
+    const frac = p.len > 1 ? p.off / (p.len - 1) : 0;
+    await bookOpenAt(Number(p.ch) || 0, frac);
+  } else {
+    await bookOpenAt(0, 0, { cover: true });
+  }
+}
+function closeBook() {
+  BR.token += 1;
+  if (BR.flip) { try { BR.flip.destroy(); } catch {} BR.flip = null; }
+  BR.els.clear(); BR.blocks.clear(); BR.book = null; BR.pending = null;
+  const reader = $('bookReader');
+  reader.hidden = true; reader.setAttribute('aria-hidden', 'true'); reader.classList.remove('ui', 'peek');
+  document.documentElement.classList.remove('book-reading');
+  $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
+  $('bookHost').innerHTML = '';
+  const release = BR.release; BR.release = null; release?.();
+  renderBooksGrid();
+  // back in the library: stand up from the reading table, the book goes back to its shelf
+  if (document.querySelector('#view-books.active')) { LIB3D.state.on = true; setTimeout(() => { LIB3D.leaveTable(); LIB3D.kick(); }, 60); }
+}
+function bookRelayout() {
+  if (!BR.book || !BR.flip) return;
+  const at = bookChapterAt(bookReadingIndex());
+  void bookOpenAt(at.ch, at.len > 1 ? at.off / (at.len - 1) : 0, { cover: BR.idx === 0 });
+}
+const bookTurn = dir => { if (!BR.flip) return; if (dir > 0) BR.flip.flipNext('bottom'); else BR.flip.flipPrev('bottom'); };
+// Mouse move / tap on the page: only a small see-through button appears; tapping it opens the full controls.
+function bookPeek(ms = 2400) {
+  const r = $('bookReader');
+  if (r.classList.contains('ui')) { bookShowUI(); return; }
+  r.classList.add('peek');
+  clearTimeout(bookUiTimer);
+  bookUiTimer = setTimeout(() => { if (document.activeElement?.id !== 'bookReaderPeek') r.classList.remove('peek'); }, ms);
+}
+function bookShowUI(ms = 2800) {
+  const r = $('bookReader');
+  r.classList.remove('peek');
+  r.classList.add('ui');
+  clearTimeout(bookUiTimer);
+  bookUiTimer = setTimeout(() => {
+    if (!$('bookReaderToc').hidden || document.activeElement?.id === 'bookSlider') return bookShowUI();
+    r.classList.remove('ui');
+  }, ms);
+}
+function bookHideUI() { clearTimeout(bookUiTimer); $('bookReader').classList.remove('ui', 'peek'); $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false'); }
+let bookPointerMouse = false, bookDownAt = null;
+function bookTapToggle() { if ($('bookReader').classList.contains('ui')) bookHideUI(); else bookPeek(); }
+function bookSetReadTheme(v) {
+  if (!BOOK_THEMES.includes(v)) v = 'sepia';
+  $('bookReader').dataset.rt = v;
+  document.querySelectorAll('#bookReaderThemes [data-rt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rt === v)));
+  bookStore.set('theme', v);
+}
+
+function bindBookReader() {
+  const reader = $('bookReader'); if (!reader) return;
+  $('bookReaderClose').addEventListener('click', () => closeBook());
+  $('bookNext').addEventListener('click', () => bookTurn(1));
+  $('bookPrev').addEventListener('click', () => bookTurn(-1));
+  $('bookReaderLangs').addEventListener('click', e => {
+    const b = e.target.closest('[data-book-lang]'); if (!b || !BR.book || b.dataset.bookLang === BR.lang) return;
+    const chosen = bookStore.get('chosen', {}); chosen[BR.book.id] = b.dataset.bookLang; bookStore.set('chosen', chosen);
+    bookSetLang(b.dataset.bookLang);
+  });
+  $('bookReaderThemes').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) bookSetReadTheme(b.dataset.rt); });
+  $('bookReaderSpread').addEventListener('click', e => {
+    const b = e.target.closest('[data-sp]'); if (!b || b.dataset.sp === BR.spread) return;
+    BR.spread = b.dataset.sp; bookStore.set('spread', BR.spread); bookRelayout();
+  });
+  $('bookReaderBigger').addEventListener('click', () => { BR.fs = Math.min(26, BR.fs + 2); bookStore.set('fs', BR.fs); bookRelayout(); });
+  $('bookReaderSmaller').addEventListener('click', () => { BR.fs = Math.max(14, BR.fs - 2); bookStore.set('fs', BR.fs); bookRelayout(); });
+  $('bookReaderTocBtn').addEventListener('click', () => {
+    const toc = $('bookReaderToc'); toc.hidden = !toc.hidden;
+    $('bookReaderTocBtn').setAttribute('aria-expanded', String(!toc.hidden)); bookShowUI(6000);
+  });
+  $('bookReaderToc').addEventListener('click', e => {
+    const b = e.target.closest('[data-book-ch]'); if (!b || !BR.flip) return;
+    const ch = Number(b.dataset.bookCh);
+    $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
+    if (ch >= BR.from && ch <= BR.to) BR.flip.flip(bookBlockStart(ch), 'bottom');
+    else void bookOpenAt(ch, 0);
+  });
+  // Slider = position in the whole book (by words), so it works before every chapter is downloaded.
+  const slider = $('bookSlider');
+  slider.addEventListener('input', () => { $('bookPos').textContent = Math.round(Number(slider.value) / 10) + '%'; bookShowUI(); });
+  slider.addEventListener('change', () => {
+    if (!BR.book) return;
+    const list = BR.ver.chapters || [], total = list.reduce((s, c) => s + (Number(c.w) || 1), 0) || 1;
+    let want = Number(slider.value) / 1000 * total, ch = 0;
+    while (ch < list.length - 1 && want > (Number(list[ch].w) || 1)) { want -= Number(list[ch].w) || 1; ch += 1; }
+    const frac = Math.max(0, Math.min(1, want / (Number(list[ch].w) || 1)));
+    if (ch >= BR.from && ch <= BR.to) {
+      const block = BR.blocks.get(ch);
+      BR.flip.turnToPage(bookBlockStart(ch) + Math.round(frac * (block.length - 1)));
+      BR.idx = BR.flip.getCurrentPageIndex(); bookUpdateNav(); bookSaveProgress(); void bookMaybeLoadMore();
+    } else void bookOpenAt(ch, frac);
+    slider.blur();
+  });
+  // No copying: no selecting, dragging, right-click, copy/cut, or save/print/select-all shortcuts while reading.
+  const block = e => { if (!BR.book) return; e.preventDefault(); toast('មិនអនុញ្ញាតឲ្យចម្លង ឬទាញយកអត្ថបទទេ', 'warning'); };
+  ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(ev => reader.addEventListener(ev, block));
+  reader.addEventListener('selectstart', e => { if (BR.book) e.preventDefault(); });
+  document.addEventListener('keydown', e => {
+    if (!BR.book) return;
+    if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'a', 's', 'p', 'u'].includes(String(e.key).toLowerCase())) { e.preventDefault(); e.stopPropagation(); toast('មិនអនុញ្ញាតឲ្យចម្លង ឬទាញយកអត្ថបទទេ', 'warning'); return; }
+    if (e.key === 'Escape') { e.preventDefault(); closeBook(); return; }
+    if (e.target.matches?.('input, select, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); bookTurn(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); bookTurn(-1); }
+    else if (e.key === 'Tab') bookShowUI(4000);
+  }, true);
+  window.addEventListener('beforeprint', () => { if (BR.book) $('bookHost').style.visibility = 'hidden'; });
+  window.addEventListener('afterprint', () => { $('bookHost').style.visibility = ''; });
+  // Taps: pointerType tells a finger from a mouse (a phone also fires mouse events after a tap, so those are not used).
+  const stage = $('bookStage');
+  stage.addEventListener('pointerdown', e => { bookPointerMouse = e.pointerType === 'mouse'; bookDownAt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  stage.addEventListener('pointerup', e => {
+    if (!bookDownAt || !BR.book) return;
+    const moved = Math.hypot(e.clientX - bookDownAt.x, e.clientY - bookDownAt.y), quick = Date.now() - bookDownAt.t < 350;
+    bookDownAt = null;
+    if (moved > 8 || !quick) return;
+    if (e.pointerType === 'mouse') { if (!e.target.closest('#bookHost')) bookPeek(); return; }
+    // Finger tap (the page library reacts only to swipes/drags on touch screens): book edges turn the page, elsewhere toggles the bars.
+    const r = $('bookHost').getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+    if (x >= 0 && x <= 1 && e.clientY >= r.top && e.clientY <= r.bottom && (x < 0.2 || x > 0.8)) { bookTurn(x > 0.8 ? 1 : -1); return; }
+    bookTapToggle();
+  });
+  reader.addEventListener('mousemove', e => {
+    if (!BR.book || e.movementX * e.movementX + e.movementY * e.movementY <= 4) return;
+    if (reader.classList.contains('ui')) bookShowUI(); else bookPeek();
+  });
+  $('bookReaderPeek').addEventListener('click', () => bookShowUI(4000));
+  reader.addEventListener('focusin', () => { if (BR.book) bookShowUI(4000); });
+  let resizeTimer = 0, lastW = window.innerWidth, lastH = window.innerHeight;
+  window.addEventListener('resize', () => {
+    if (!BR.book) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      // Ignore tiny height changes (phone address bar showing/hiding) — re-paginating then would jump.
+      if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 80) return;
+      lastW = window.innerWidth; lastH = window.innerHeight; bookRelayout();
+    }, 220);
+  });
+  window.addEventListener('7inone:locale-change', () => {
+    bookStore.set('chosen', {});
+    renderBooksGrid();
+    // Site language changed while reading: switch the book too, if it has that language.
+    const lang = bookSiteLang();
+    if (BR.book && lang !== BR.lang && bookVersion(BR.book, lang)) bookSetLang(lang);
+  });
+}
+
+/* ---------------- post / edit (Admin shops only) ---------------- */
+let bookDraft = null, bookDrawerRelease = null, mammothScript = null;
+function loadMammoth() {
+  if (window.mammoth) return Promise.resolve();
+  if (!mammothScript) {
+    mammothScript = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
+      s.onload = () => resolve(); s.onerror = () => { mammothScript = null; reject(new Error('mammoth')); };
+      document.head.appendChild(s);
+    });
+  }
+  return mammothScript;
+}
+const bookDetectScript = text => {
+  const km = (text.match(/[ក-៿]/g) || []).length, zh = (text.match(/[一-鿿]/g) || []).length, en = (text.match(/[A-Za-z]/g) || []).length;
+  const max = Math.max(km, zh, en);
+  return max === 0 ? null : max === km ? 'km' : max === zh ? 'zh' : 'en';
+};
+async function openBookDrawer(id) {
+  if (!isAdmin()) return;
+  const book = id ? library.list.find(b => b.id === id) : null;
+  bookDraft = {
+    id: book?.id || null, author: book?.author || '', origAuthor: book?.author || '', category: book?.category || 'other', origCategory: book?.category || 'other',
+    color_index: book ? Number(book.color_index) || 0 : Math.floor(Math.random() * BOOK_COLORS.length),
+    coverUrl: book?.cover_url || '', coverFile: null, clearCover: false, vendor_id: book?.shop?.id || '',
+    slots: {}, removed: new Set(), busy: false
+  };
+  BOOK_LANGS.forEach(l => {
+    const v = bookVersion(book, l);
+    bookDraft.slots[l] = v ? { existing: true, title: v.title, origTitle: v.title, chapters: (v.chapters || []).length, words: v.word_count || 0 } : null;
+  });
+  $('bookAuthor').value = bookDraft.author;
+  $('bookCategory').innerHTML = Object.keys(BOOK_CATEGORIES).map(k => '<option value="' + k + '">' + esc(bookCategoryLabel(k)) + '</option>').join('');
+  $('bookCategory').value = bookDraft.category;
+  $('bookDrawerStatus').textContent = '';
+  const shopSel = $('bookShop');
+  shopSel.disabled = Boolean(book);
+  if (book) shopSel.innerHTML = '<option value="' + esc(book.shop?.id || '') + '">' + esc((book.shop?.store_name || '') + ' · ' + (book.shop?.public_shop_id || '')) + '</option>';
+  else {
+    shopSel.innerHTML = '<option value="">' + esc(marketplaceUiText('កំពុងផ្ទុក…')) + '</option>';
+    try {
+      if (!library.shops) library.shops = (await api('/api/admin/library/shops', { silent: true }))?.data || [];
+      shopSel.innerHTML = library.shops.map(s => '<option value="' + esc(s.id) + '">' + esc(s.store_name + ' · ' + (s.public_shop_id || '')) + '</option>').join('');
+      const aurora = library.shops.find(s => s.public_shop_id === 'A001');
+      if (aurora) shopSel.value = aurora.id;
+      bookDraft.vendor_id = shopSel.value;
+    } catch (error) { shopSel.innerHTML = ''; $('bookDrawerStatus').textContent = marketplaceUiText(error.message); }
+  }
+  $('bookDrawerDelete').hidden = !book;
+  renderBookDrawer();
+  const drawer = $('bookDrawer');
+  drawer.inert = false; drawer.setAttribute('aria-hidden', 'false');
+  drawer.classList.add('is-open'); $('bookDrawerScrim').classList.add('is-open');
+  document.documentElement.classList.add('book-drawer-open');
+  bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; closeBookDrawer(); });
+}
+function closeBookDrawer() {
+  if (bookDraft?.busy) return;
+  const drawer = $('bookDrawer');
+  drawer.classList.remove('is-open'); $('bookDrawerScrim').classList.remove('is-open');
+  drawer.inert = true; drawer.setAttribute('aria-hidden', 'true');
+  document.documentElement.classList.remove('book-drawer-open');
+  bookDraft = null;
+  const release = bookDrawerRelease; bookDrawerRelease = null; release?.();
+}
+function bookDraftPreview() {
+  const versions = BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title }));
+  return { id: bookDraft.id || 'new', author: bookDraft.author, color_index: bookDraft.color_index, cover_url: bookDraft.coverFile ? bookDraft.coverPreview : (bookDraft.clearCover ? '' : bookDraft.coverUrl), versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—' }] };
+}
+function renderBookDrawerCover() { $('bookCoverPreview').innerHTML = bookCoverHtml(bookDraftPreview()); }
+function renderBookDrawer() {
+  if (!bookDraft) return;
+  $('bookDrawerTitle').textContent = bookDraft.id ? 'កែសៀវភៅ' : 'ផុសសៀវភៅថ្មី';
+  $('bookDrawerSaveLabel').textContent = bookDraft.id ? 'រក្សាទុក' : 'ផុសសៀវភៅ';
+  renderBookDrawerCover();
+  const uploadIcon = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 17v-6M9 14l3-3 3 3"/></svg>';
+  $('bookSlots').innerHTML = BOOK_LANGS.map(l => {
+    const s = bookDraft.slots[l];
+    const mismatch = s && s.detected && s.detected !== l;
+    return '<div class="book-slot' + (s ? ' has' : '') + '" data-book-slot="' + l + '">' +
+      '<div class="book-slot-head"><b data-user-content>' + BOOK_LANG_NAME[l] + '</b><span class="book-slot-state">' + (s ? (s.file ? 'ថ្មី · មិនទាន់ផុស' : 'មានរួច ✓') : 'មិនទាន់មាន') + '</span>' +
+      (s ? '<button type="button" class="book-slot-remove" data-book-remove="' + l + '">ដកភាសានេះ</button>' : '') + '</div>' +
+      '<label class="book-drop" data-book-drop="' + l + '"><input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-book-file="' + l + '" hidden>' + uploadIcon +
+      '<span>' + (s?.file ? '<b data-user-content>' + esc(s.file.name) + '</b> · ' : '') + esc(s ? 'ប្ដូរឯកសារ' : 'ចុច ឬទម្លាក់ឯកសារ .docx') + '</span></label>' +
+      '<div class="book-slot-result" data-book-result="' + l + '">' +
+      (s && s.chapters ? '<span class="is-ok">' + esc('✓ រកឃើញ ' + s.chapters + ' ជំពូក · ប្រហែល ' + Number(s.words || 0).toLocaleString('en-US') + ' ពាក្យ') + '</span>' : '') +
+      (mismatch ? '<span class="is-warn">' + esc('⚠ អត្ថបទហាក់ដូចជា «' + BOOK_LANG_NAME[s.detected] + '» មិនមែន «' + BOOK_LANG_NAME[l] + '» ទេ។') + '</span><label class="book-confirm"><input type="checkbox" data-book-confirm="' + l + '"' + (s.confirm ? ' checked' : '') + '> <span>ខ្ញុំបានពិនិត្យ ត្រឹមត្រូវ</span></label>' : '') +
+      '</div>' +
+      (s ? '<label class="book-field"><small>ចំណងជើង (ភាសានេះ)</small><input class="book-input" data-book-title="' + l + '" value="' + esc(s.title) + '" maxlength="160" data-user-content></label>' : '') +
+      '</div>';
+  }).join('');
+  bookSyncSave();
+}
+function bookSyncSave() {
+  if (!bookDraft) return;
+  const filled = BOOK_LANGS.filter(l => bookDraft.slots[l]);
+  const ok = !bookDraft.busy && (bookDraft.id || bookDraft.vendor_id) && filled.length > 0 && filled.every(l => {
+    const s = bookDraft.slots[l];
+    return String(s.title || '').trim() && (!s.detected || s.detected === l || s.confirm);
+  });
+  $('bookDrawerSave').disabled = !ok;
+}
+async function bookReadDocx(lang, file) {
+  const res = document.querySelector('[data-book-result="' + lang + '"]');
+  if (!file || !/\.docx$/i.test(file.name) || file.size > 20 * 1024 * 1024) { if (res) res.innerHTML = '<span class="is-warn">' + esc(marketplaceUiText('សូមជ្រើសឯកសារ .docx (មិនលើស 20MB)')) + '</span>'; return; }
+  if (res) res.innerHTML = '<span><span class="book-spin"></span> ' + esc(marketplaceUiText('កំពុងអានឯកសារ…')) + '</span>';
+  const prev = bookDraft.slots[lang];
+  const slot = { file, title: prev?.title || file.name.replace(/\.docx$/i, ''), origTitle: prev?.origTitle, existing: prev?.existing, chapters: 0, words: 0, detected: null, confirm: false };
+  // Preview in the browser (chapters, words, language check). The server re-reads the file when it is posted.
+  try {
+    await loadMammoth();
+    const out = await window.mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
+    const doc = new DOMParser().parseFromString(out.value, 'text/html');
+    const chapters = []; let cur = null;
+    doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li').forEach(el => {
+      const text = el.textContent.replace(/\s+/g, ' ').trim(); if (!text) return;
+      if (/^H[12]$/.test(el.tagName)) { cur = { t: text, p: [] }; chapters.push(cur); return; }
+      if (!cur) { cur = { t: '', p: [] }; chapters.push(cur); }
+      cur.p.push(text);
+    });
+    let docTitle = '';
+    if (chapters[0] && !chapters[0].t && chapters[0].p[0] && chapters[0].p[0].length < 80) { docTitle = chapters[0].p.shift(); if (!chapters[0].p.length) chapters.shift(); }
+    const all = chapters.map(c => c.t + ' ' + c.p.join(' ')).join(' ');
+    if (!all.trim()) { if (res) res.innerHTML = '<span class="is-warn">' + esc(marketplaceUiText('ឯកសារនេះគ្មានអត្ថបទទេ។')) + '</span>'; return; }
+    let words; try { words = [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(all)].filter(s => s.isWordLike).length; } catch { words = all.split(/\s+/).length; }
+    Object.assign(slot, { chapters: chapters.length, words, detected: bookDetectScript(all) });
+    if (!prev?.existing && docTitle) slot.title = docTitle;
+  } catch (error) {
+    if (error?.message !== 'mammoth') { if (res) res.innerHTML = '<span class="is-warn">' + esc(marketplaceUiText('មិនអាចអានឯកសារ Word នេះបានទេ។')) + '</span>'; return; }
+    // Preview library unavailable (offline CDN): still allow posting; the server checks the file.
+  }
+  if (!bookDraft) return;
+  bookDraft.slots[lang] = slot;
+  bookDraft.removed.delete(lang);
+  renderBookDrawer();
+}
+async function saveBookDraft() {
+  const d = bookDraft; if (!d || $('bookDrawerSave').disabled) return;
+  const status = $('bookDrawerStatus');
+  const say = text => { status.textContent = marketplaceUiText(text); };
+  d.busy = true; bookSyncSave();
+  const saveBtn = $('bookDrawerSave'); const busy = uxBusy(saveBtn);
+  let ok = false;
+  const wasEdit = Boolean(d.id);
+  try {
+    const author = $('bookAuthor').value.trim(), category = $('bookCategory').value || 'other';
+    if (!d.id) {
+      say('កំពុងបង្កើតសៀវភៅ…');
+      const form = new FormData();
+      form.append('vendor_id', d.vendor_id); form.append('author', author); form.append('color_index', String(d.color_index)); form.append('category', category);
+      if (d.coverFile) form.append('cover', d.coverFile, 'cover.jpg');
+      const res = await api('/api/admin/library/books', { method: 'POST', body: form, silent: true });
+      d.id = res?.data?.id; if (!d.id) throw new Error('មិនអាចបង្កើតសៀវភៅបានទេ។');
+      d.coverFile = null; d.origAuthor = author; d.origCategory = category;
+    } else if (author !== d.origAuthor || category !== d.origCategory || d.coverFile || d.clearCover) {
+      say('កំពុងរក្សាទុក…');
+      const form = new FormData();
+      form.append('author', author); form.append('category', category);
+      if (d.coverFile) form.append('cover', d.coverFile, 'cover.jpg');
+      else if (d.clearCover) form.append('clear_cover', 'true');
+      await api('/api/admin/library/books/' + encodeURIComponent(d.id), { method: 'PATCH', body: form, silent: true });
+      d.coverFile = null; d.clearCover = false; d.origAuthor = author; d.origCategory = category;
+    }
+    for (const lang of [...d.removed]) {
+      await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'DELETE', silent: true });
+      d.removed.delete(lang);
+    }
+    for (const lang of BOOK_LANGS) {
+      const s = d.slots[lang]; if (!s) continue;
+      const title = String(s.title || '').trim();
+      if (s.file) {
+        say('កំពុងផុស ' + BOOK_LANG_NAME[lang] + '…');
+        const form = new FormData();
+        form.append('title', title); form.append('file', s.file, s.file.name);
+        const res = await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'PUT', body: form, silent: true });
+        const v = bookVersion(res?.data, lang);
+        d.slots[lang] = { existing: true, title: v?.title || title, origTitle: v?.title || title, chapters: (v?.chapters || []).length, words: v?.word_count || 0 };
+      } else if (s.existing && title !== s.origTitle) {
+        await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'PATCH', body: JSON.stringify({ title }), silent: true });
+        s.origTitle = title;
+      }
+    }
+    ok = true;
+  } catch (error) {
+    say(error.message || 'មិនអាចរក្សាទុកបានទេ។');
+  } finally {
+    uxDone(busy, ok);
+    d.busy = false;
+  }
+  try { await loadLibraryBooks(true); } catch {}
+  renderBooksGrid(); LIB3D.refresh();
+  if (ok) {
+    closeBookDrawer(); toast(wasEdit ? 'បានរក្សាទុក' : 'បានផុសសៀវភៅ');
+    const card = document.querySelector('[data-book-pick="' + CSS.escape(d.id) + '"]')?.closest('.book-card');
+    if (card) uxFlash(card);
+  } else if (bookDraft === d) { $('bookDrawerDelete').hidden = !d.id; renderBookDrawer(); }
+}
+async function deleteBookDraft() {
+  const d = bookDraft; if (!d?.id || d.busy) return;
+  if (!window.confirm(marketplaceUiText('លុបសៀវភៅនេះ? អ្នកអាននឹងមើលមិនឃើញវាទៀតទេ។'))) return;
+  try {
+    await api('/api/admin/library/books/' + encodeURIComponent(d.id), { method: 'DELETE' });
+    const card = document.querySelector('[data-book-pick="' + CSS.escape(d.id) + '"]')?.closest('.book-card');
+    closeBookDrawer();
+    if (card) await uxRemove(card);
+    library.list = library.list.filter(b => b.id !== d.id);
+    renderBooksGrid(); LIB3D.refresh(); toast('បានលុបសៀវភៅ');
+  } catch (error) { $('bookDrawerStatus').textContent = marketplaceUiText(error.message); }
+}
+function bindBookDrawer() {
+  if (!$('bookDrawer')) return;
+  ['bookDrawerClose', 'bookDrawerCancel', 'bookDrawerScrim'].forEach(id => $(id)?.addEventListener('click', () => closeBookDrawer()));
+  $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
+  $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
+  $('bookShop').addEventListener('change', e => { if (bookDraft) { bookDraft.vendor_id = e.target.value; bookSyncSave(); } });
+  $('bookAuthor').addEventListener('input', e => { if (bookDraft) { bookDraft.author = e.target.value; renderBookDrawerCover(); } });
+  const slots = $('bookSlots');
+  slots.addEventListener('change', e => {
+    const f = e.target.closest('[data-book-file]');
+    if (f) { const file = f.files?.[0]; f.value = ''; void bookReadDocx(f.dataset.bookFile, file); return; }
+    const c = e.target.closest('[data-book-confirm]');
+    if (c && bookDraft?.slots[c.dataset.bookConfirm]) { bookDraft.slots[c.dataset.bookConfirm].confirm = c.checked; bookSyncSave(); }
+  });
+  slots.addEventListener('input', e => {
+    const t = e.target.closest('[data-book-title]');
+    if (t && bookDraft?.slots[t.dataset.bookTitle]) { bookDraft.slots[t.dataset.bookTitle].title = t.value; bookSyncSave(); renderBookDrawerCover(); }
+  });
+  slots.addEventListener('click', e => {
+    const r = e.target.closest('[data-book-remove]'); if (!r || !bookDraft) return;
+    const lang = r.dataset.bookRemove;
+    if (bookDraft.slots[lang]?.existing) bookDraft.removed.add(lang);
+    bookDraft.slots[lang] = null; renderBookDrawer();
+  });
+  slots.addEventListener('dragover', e => { const d = e.target.closest('[data-book-drop]'); if (d) { e.preventDefault(); d.classList.add('is-over'); } });
+  slots.addEventListener('dragleave', e => e.target.closest('[data-book-drop]')?.classList.remove('is-over'));
+  slots.addEventListener('drop', e => {
+    const d = e.target.closest('[data-book-drop]'); if (!d) return;
+    e.preventDefault(); d.classList.remove('is-over');
+    void bookReadDocx(d.dataset.bookDrop, e.dataTransfer?.files?.[0]);
+  });
+  // Cover: cropped to 2:3 in the browser; the server stores it in Telegram (WEBP) like other photos.
+  $('bookCoverInput').addEventListener('change', e => {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file || !bookDraft) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 20 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); return; }
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 600; c.height = 900;
+      const x = c.getContext('2d'), s = Math.max(600 / img.width, 900 / img.height);
+      x.drawImage(img, (600 - img.width * s) / 2, (900 - img.height * s) / 2, img.width * s, img.height * s);
+      URL.revokeObjectURL(url);
+      c.toBlob(blob => {
+        if (!blob || !bookDraft) return;
+        bookDraft.coverFile = blob; bookDraft.clearCover = false;
+        bookDraft.coverPreview = c.toDataURL('image/jpeg', 0.7);
+        renderBookDrawerCover();
+      }, 'image/jpeg', 0.88);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); };
+    img.src = url;
+  });
+  $('bookCoverClear').addEventListener('click', () => { if (!bookDraft) return; bookDraft.coverFile = null; bookDraft.clearCover = Boolean(bookDraft.coverUrl); bookDraft.coverUrl = ''; renderBookDrawerCover(); });
+}
+
+function bindBooksPage() {
+  const page = $('view-books'); if (!page) return;
+  page.addEventListener('click', e => {
+    const t = e.target;
+    if (t.closest('#libBack')) { libraryPause(); void showView('home'); return; }
+    if (t.closest('#libListBtn')) { libTab = 'all'; renderBooksGrid(); $('libList').hidden = false; return; }
+    if (t.closest('#libSavedBtn')) { libTab = 'saved'; renderBooksGrid(); $('libList').hidden = false; return; }
+    if (t.closest('#libListClose')) { $('libList').hidden = true; LIB3D.kick(); return; }
+    const tab = t.closest('[data-lv]'); if (tab) { libTab = tab.dataset.lv; renderBooksGrid(); return; }
+    const save = t.closest('[data-book-save]'); if (save) { libToggleSave(save.dataset.bookSave); return; }
+    const edit = t.closest('[data-book-edit]'); if (edit) { void openBookDrawer(edit.dataset.bookEdit); return; }
+    const pickBtn = t.closest('[data-book-pick]'); if (pickBtn) { libOpenPick(pickBtn.dataset.bookPick, null); return; }
+    const resume = t.closest('#libResume'); if (resume) { void openBook(resume.dataset.book); return; }
+    if (t.closest('#booksPostBtn')) void openBookDrawer(null);
+  });
+  // the glass panel: «អាន» sits you at a table first; clicking anywhere outside puts the book back
+  const pick = $('libPick');
+  pick.addEventListener('pointerdown', e => { if (!e.target.closest('#libPickCard')) libClosePick(); });
+  pick.addEventListener('wheel', () => libClosePick(), { passive: true });
+  pick.addEventListener('click', e => {
+    const t = e.target, id = libPickId, lang = libPickLang;
+    if (t.closest('#libPickClose')) { libClosePick(); return; }
+    if (t.closest('#libPickSave')) { libToggleSave(id); return; }
+    if (t.closest('#libPickEdit')) { libClosePick(); void openBookDrawer(id); return; }
+    if (t.closest('#libPickRead')) {
+      const book = library.list.find(b => b.id === id);
+      if (book && lang && lang !== bookPickLang(book) && bookVersion(book, lang)) { const chosen = bookStore.get('chosen', {}); chosen[id] = lang; bookStore.set('chosen', chosen); }
+      const fromList = !$('libList').hidden || !LIB3D.state.fly;
+      libClosePick(true);
+      if (fromList) { void openBook(id); return; }
+      LIB3D.readAtTable(id, () => void openBook(id));
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !document.querySelector('#view-books.active') || BR.book) return;
+    if ($('libPick').classList.contains('on')) libClosePick();
+    else if (!$('libList').hidden) { $('libList').hidden = true; LIB3D.kick(); }
+  });
+  $('booksSearch')?.addEventListener('input', e => {
+    library.q = e.target.value; renderBooksGrid();
+    // search walks you to the first matching book
+    if (library.q.trim()) { const m = LIB3D.books().find(x => { const b = library.list.find(y => y.id === x.userData.id); return b && libMatches(b); }); if (m) LIB3D.walkTo(m); }
+  });
+  bindBookReader();
+  bindBookDrawer();
+}
+bindBooksPage();
+
 async function boot() {
   renderMarketplaceTaxonomyNavigation();
   initCategoryStripMouseDrag();
@@ -17557,7 +19048,8 @@ async function boot() {
   } catch (routeError) {
     console.warn('Invalid category route encoding:', routeError);
   }
-  const initialView = ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
+  const isLibraryRoute = bootRouteParts[0] === 'library' || (bootRouteParts[0] === 'category' && bootRouteParts[1] === 'books');
+  const initialView = isLibraryRoute ? 'books' : ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
   const initialListingId = document.documentElement.dataset.initialListingId || '';
@@ -17656,7 +19148,9 @@ async function boot() {
     state.routeAccessReady = true;
 
     // Always load the public storefront even if session restoration or profile lookup fails.
-    const tasks = bootRouteParts[0] === 'systems'
+    const tasks = isLibraryRoute
+      ? (openBooksPage({ fromHistory: true }), [loadJobs()])
+      : bootRouteParts[0] === 'systems'
       ? [loadJobs()]
       : bootRouteParts[0] === 'category'
         ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
@@ -17667,7 +19161,7 @@ async function boot() {
       tasks.push(openProduct(initialProductId, { preserveScroll: true }));
     } else if (!initialCategory && initialView === 'store' && initialStoreId) {
       tasks.push(openStorefront(initialStoreId, { preserveScroll: true }));
-    } else if (!initialCategory) {
+    } else if (!initialCategory && !isLibraryRoute) {
       tasks.push(showView(initialView, { preserveScroll: true }));
     }
 
