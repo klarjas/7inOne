@@ -352,7 +352,7 @@
     "ប្រព័ន្ធកក់សេវាកម្ម": "Service Booking System",
     "ប្រព័ន្ធគិតលុយ និងគ្រប់គ្រងការលក់សម្រាប់ហាង។": "Cashier and sales management system for shops.",
     "បង្កើត Website សម្រាប់អាជីវកម្ម និងហាងរបស់អ្នក។": "Create a website for your business and shop.",
-    "គ្រប់គ្រងទំនិញ ចំនួនស្តុក និងប្រវត្តិចេញចូល។": "Manage products, stock levels and inventory movement history."
+    "គ្រប់គ្រងទំនិញ ចំនួនស្តុក និងប្រវត្តិចេញចូល។": "Manage products, stock levels and inventory movement history.",
     "គ្រប់គ្រងតុ ការកុម្ម៉ង់ និងការទូទាត់។": "Manage tables, orders and payments.",
     "គ្រប់គ្រងការកក់ និងកាលវិភាគសេវាកម្ម។": "Manage bookings and service schedules.",
     "អាចប្រើបាន": "Available",
