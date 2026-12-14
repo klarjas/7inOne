@@ -336,6 +336,15 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | `frontend/public/marketplace/app.js` — `sendSellerChatImage()` | Uploads the photo (`POST /api/seller-chat/conversations/:id/image` in `backend/seller-chat.js`), shows it at once from `state.chatOutbox`, keeps the local copy in `state.chatLocalImages[messageId]` until the stored Telegram-proxy photo loads (no empty flash); called by `openSellerChatImageSendSheet()` |
 | Tests for the rows above | `npm run check`, `npm run translation:scan`; Playwright with mocked `/api/**` (phone 390px / PC 1400px, Colorful / Dark): drawer open/close frames and Back, same-category tap, chat card on phone vs PC, photo sheet and no-blink timeline |
 
+### Product detail page — function and feature records
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `renderProductDetail()` | Product detail markup in `#productDetail` (`#view-product`); opened by `openProduct()` / `showView('product')`. PC: `.product-hero-grid` = gallery (original size) + `.product-detail-info` panel that holds title/price, seller, spec, description, location/safety **and reviews** (`.product-trust-reviews-grid` → `renderProductReviewsSection()`); below the hero only «ទំនិញស្រដៀងគ្នា». Phone (≤640px) uses the `k24DetailHtml()` layout and does not show the hero |
+| `frontend/public/marketplace/style.css` — block «Product detail PC: app-style info panel» at the end | ≥1024px: the info panel is as tall as the gallery (`contain:size`), scrolls on its own (`overscroll-behavior:contain`), list rows with thin dividers, buy bar `.product-primary-actions` pinned at the panel bottom (`.product-heading-block{display:contents}` + `order`), reviews in one column; hides `#floatingPostBtn` on this view. No `!important` |
+| `PRODUCT_SHEET_SECTIONS.reviews` in `app.js` | Still `.product-trust-reviews-grid` (class unchanged after moving it into the panel), so the 641–760px «ការវាយតម្លៃពីអ្នកទិញ» sheet keeps working |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1440 / 1280, 900, phone 390; Colorful / Dark; panel scroll to reviews; EN / 中文 switch |
+
 ## 13.5 Next.js routes and shared React components
 
 **App Router:** frontend/src/app/

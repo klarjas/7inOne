@@ -16122,3 +16122,29 @@ html body .chat-sk-bubble.is-product{width:min(250px,70%);height:76px;border-rad
 @media (min-width:768px){
   html body #sellerChatModal.tg-chat.tg-no-resize .tg-shell{transition:transform .3s var(--tg-ease)}
 }
+
+/* ---- Product detail PC: app-style info panel ----
+   Photo keeps its original size on the left; the info panel scrolls on its own on the right,
+   with the buy bar pinned at its bottom (like the phone app). Markup: renderProductDetail() in app.js.
+   Phone (≤640px) keeps the k24 layout. */
+@media (min-width:1024px){
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid{align-items:stretch}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info{display:flex;flex-direction:column;contain:size;align-self:stretch;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:20px 22px 0;background:var(--theme-surface);box-shadow:none;scrollbar-width:thin}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-heading-block{display:contents}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-primary-actions{order:99;position:sticky;bottom:0;z-index:3;margin:auto -22px 0;padding:12px 22px 14px;border-top:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid :is(.product-seller-card,.product-detail-description){margin:16px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--theme-border);border-radius:0;background:none;box-shadow:none}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-spec-list.is-two-col{grid-template-columns:minmax(0,1fr)}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .detail-location-layout{grid-template-columns:minmax(0,1fr)}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .detail-bottom-actions{margin-bottom:16px}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info{gap:10px}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-heading-block > :not(.product-primary-actions){margin-top:0;margin-bottom:0}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-title{font-size:24px;line-height:1.35}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-price-stock-row{padding:4px 0}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-seller-card{border-bottom:0}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-description > section:first-child{margin-top:0;padding-top:0;border-top:0}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-trust-reviews-grid{display:block;margin:16px 0 0;padding:16px 0 4px;border:0;border-top:1px solid var(--theme-border);border-radius:0;background:none;box-shadow:none}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-trust-reviews-grid .rv-section{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-trust-reviews-grid .rv-layout{display:flex;flex-direction:column;gap:14px}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-trust-reviews-grid :is(.rv-layout > *,.rv-summary,.rv-main,.rv-list,.rv-empty,.product-review-gate,.product-review-form){width:100%;max-width:none;min-width:0}
+  html body:has(#view-product.active .product-hero-grid) #floatingPostBtn{display:none}
+}
