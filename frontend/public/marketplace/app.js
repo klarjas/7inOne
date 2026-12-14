@@ -12691,8 +12691,27 @@ function renderSellerChatMessages(messages, forceScroll = false) {
   if (wasNearBottom) scrollSellerChatToBottom();
 }
 
-const SELLER_CHAT_INBOX_SKELETON = '<div class="chat-sk-inbox" role="status" aria-label="កំពុងផ្ទុកសារ">' +
-  [[58, 82], [44, 70], [66, 52], [50, 76]].map(([a, b]) => `<div class="chat-sk-row"><span class="skeleton chat-sk-av"></span><span class="chat-sk-lines"><span class="skeleton" style="width:${a}%"></span><span class="skeleton" style="width:${b}%"></span></span></div>`).join('') + '</div>';
+// Skeletons use the same row/bubble classes as the real chat, and as many rows / the same bubble
+// sides and kinds as the person had last time (kept on this device), so loading looks like the real list.
+const CHAT_SK_COUNT_KEY = 'phsar.chatInboxCount';
+const CHAT_SK_SHAPE_KEY = 'phsar.chatSkShape:';
+function chatInboxSkeleton() {
+  let count = 3;
+  try { const saved = Number(localStorage.getItem(CHAT_SK_COUNT_KEY)); if (saved > 0) count = Math.min(8, saved); } catch {}
+  const widths = [[46, 72], [38, 58], [52, 80], [42, 64], [56, 70], [34, 76], [48, 60], [40, 68]];
+  return '<div class="chat-sk-inbox is-real-shape" role="status" aria-label="កំពុងផ្ទុកសារ">' + widths.slice(0, count).map(([n, t]) =>
+    `<div class="tg-row-wrap"><span class="tg-row"><span class="tg-av skeleton"></span><span class="tg-row-body"><span class="tg-l1"><span class="skeleton chat-sk-name" style="width:${n}%"></span><span class="skeleton chat-sk-time"></span></span><span class="tg-l2"><span class="skeleton chat-sk-text" style="width:${t}%"></span></span></span></span></div>`).join('') + '</div>';
+}
+function rememberChatInboxCount() {
+  const count = $('sellerChatInboxList')?.querySelectorAll('[data-unified-chat]').length || 0;
+  try { localStorage.setItem(CHAT_SK_COUNT_KEY, String(count || 1)); } catch {}
+}
+function rememberChatThreadShape(conversationId, messages) {
+  if (!conversationId || !Array.isArray(messages)) return;
+  const isOwn = msg => (typeof msg._own === 'boolean' ? msg._own : msg.sender_role === state.chatMode);
+  const shape = messages.slice(-8).map(msg => [isOwn(msg) ? 'out' : 'in', ['image', 'product'].includes(msg.message_type) ? msg.message_type : (String(msg.body || '').length > 60 ? 'long' : 'text')]);
+  try { localStorage.setItem(CHAT_SK_SHAPE_KEY + conversationId, JSON.stringify(shape)); } catch {}
+}
 // One row per person (like Messenger): every conversation with the same other person — about any
 // product or post, in either direction — is grouped, and opening it shows them as one thread.
 function chatOtherUserKey(chat) {
@@ -12728,7 +12747,7 @@ function renderSellerChatInbox() {
   const target = $('sellerChatInboxList');
   if (!target) return;
   // Until the first inbox load finishes, show a skeleton rather than «no conversations yet».
-  if (!state.chatInboxLoaded && !state.chatInbox.length) { target.innerHTML = SELLER_CHAT_INBOX_SKELETON; return; }
+  if (!state.chatInboxLoaded && !state.chatInbox.length) { target.innerHTML = chatInboxSkeleton(); return; }
   const total = state.chatInbox.reduce((sum, row) => sum + Number(row.unread_count || 0), 0);
   const badge = $('sellerChatUnreadBadge');
   badge.textContent = total > 99 ? '99+' : String(total);
@@ -12794,6 +12813,7 @@ async function loadUnifiedSellerChatInbox() {
     state.chatInbox = res.data || [];
     state.chatInboxLoaded = true;
     renderSellerChatInbox();
+    rememberChatInboxCount();
   } catch (err) {
     console.warn('Chat inbox load failed:', err.message);
     if (!state.chatInboxLoaded) { state.chatInboxLoaded = true; renderSellerChatInbox(); }
@@ -12833,6 +12853,7 @@ function applySellerChatThread(thread, { scrollToBottom = false, fromCache = fal
   const currentRole = String(conv.current_role || state.chatMode || 'buyer').toLowerCase();
   state.chatMode = currentRole === 'seller' ? 'seller' : 'buyer';
   const otherIsShop = state.chatMode === 'buyer';
+  if (!fromCache) rememberChatThreadShape(String(state.chatConversationId || conv.id), messages);
   const otherName = otherIsShop
     ? (conv.vendor?.store_name || 'ហាងអ្នកលក់')
     : (conv.buyer?.display_name || 'អ្នកទិញ');
@@ -12918,10 +12939,35 @@ function stopSellerChatPolling() {
 }
 
 // Shimmer skeleton while a conversation loads: chat bubbles on both sides.
-function sellerChatMessagesSkeleton() {
-  const bubbles = [['in', 62], ['in', 40], ['out', 54], ['in', 70], ['out', 36], ['out', 58]];
-  return '<div class="chat-sk-thread" role="status" aria-label="កំពុងផ្ទុកសន្ទនា">' +
-    bubbles.map(([side, w]) => `<span class="skeleton chat-sk-bubble is-${side}" style="width:${w}%"></span>`).join('') + '</div>';
+function sellerChatMessagesSkeleton(conversationId) {
+  let shape = null;
+  try { shape = JSON.parse(localStorage.getItem(CHAT_SK_SHAPE_KEY + conversationId) || 'null'); } catch {}
+  if (!Array.isArray(shape) || !shape.length) shape = [['in', 'text'], ['out', 'text'], ['in', 'long'], ['out', 'text']];
+  const width = { text: 44, long: 70 };
+  return '<div class="chat-sk-thread" role="status" aria-label="កំពុងផ្ទុកសន្ទនា">' + shape.map(([side, kind], i) =>
+    `<span class="skeleton chat-sk-bubble is-${side === 'out' ? 'out' : 'in'} is-${kind}"${width[kind] ? ` style="width:${width[kind] + (i % 3) * 6}%"` : ''}></span>`).join('') + '</div>';
+}
+// PC: the chat panel slides in at its final width. Only a change while it is already open
+// (list → conversation) animates the width; opening from closed no longer shrinks/grows the panel.
+function holdSellerChatWidth() {
+  const modal = $('sellerChatModal');
+  if (!modal || modal.classList.contains('open')) return;
+  modal.classList.add('tg-no-resize');
+  requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.remove('tg-no-resize')));
+}
+// While a conversation loads for the first time, its header already shows the real name and photo
+// from the chat list row (only the messages are a skeleton).
+function showSellerChatHeaderFromInbox(conversationId) {
+  const row = (state.chatInbox || []).find(item => String(item.id) === String(conversationId));
+  if (!row) return;
+  const otherIsShop = String(row.current_role || state.chatMode || 'buyer') !== 'seller';
+  const name = otherIsShop ? (row.vendor?.store_name || 'ហាងអ្នកលក់') : (row.buyer?.display_name || 'អ្នកទិញ');
+  const avatar = otherIsShop ? row.vendor?.store_logo_url : row.buyer?.avatar_url;
+  $('sellerChatHeaderTitle').textContent = name;
+  const status = $('sellerChatHeaderStatus');
+  if (status) { status.textContent = otherIsShop ? 'ហាង' : 'អ្នកទិញ'; status.classList.remove('is-online'); }
+  $('sellerChatHeaderAvatar').innerHTML = chatAvatarHtml(name, avatar, chatOtherUserKey(row));
+  $('sellerChatHeaderIdentity').classList.remove('hidden');
 }
 async function openSellerChat(conversationId, mode, draftProduct = null) {
   state.chatConversationId = conversationId;
@@ -12931,12 +12977,14 @@ async function openSellerChat(conversationId, mode, draftProduct = null) {
   renderSellerChatDraftProduct();
   if (mode) state.chatMode = mode;
 
+  holdSellerChatWidth();
   openModal('sellerChatModal');
   // Show the conversation right away: the last copy we have (instant), else a skeleton while it loads.
   const cached = state.chatThreadCache[String(conversationId)];
   if (cached) applySellerChatThread(cached, { scrollToBottom: true, fromCache: true });
   else {
-    $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton();
+    showSellerChatHeaderFromInbox(conversationId);
+    $('sellerChatMessages').innerHTML = sellerChatMessagesSkeleton(conversationId);
     $('sellerChatModal').classList.add('is-thread');
     $('sellerChatModal').classList.remove('is-empty');
   }
@@ -12955,6 +13003,7 @@ async function openSellerChatInbox() {
   state.chatConversationId = null;
   state.chatDraftProduct = null;
   renderSellerChatDraftProduct();
+  holdSellerChatWidth();
   resetSellerChatThread();
   renderSellerChatInbox();
   openModal('sellerChatModal');
@@ -15632,7 +15681,7 @@ function bindEvents() {
   // Telegram-style list header: archive back, search, refresh.
   $('sellerChatArchiveBack')?.addEventListener('click', () => { state.chatShowArchived = false; renderSellerChatInbox(); });
   $('sellerChatSearch')?.addEventListener('input', (e) => { state.chatSearch = e.target.value; renderSellerChatInbox(); });
-  $('sellerChatInboxRefresh')?.addEventListener('click', () => void loadUnifiedSellerChatInbox());
+  // No refresh button: the list reloads by itself (on open, after sending, on new messages, and every ~20 s while open).
   $('sellerChatPinned')?.addEventListener('click', () => {
     openProductFromChat($('sellerChatPinned').dataset.chatProductId);
   });
