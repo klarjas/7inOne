@@ -456,7 +456,10 @@
       <section id="marketplaceCategoryPage" class="marketplace-category-page shell" hidden aria-live="polite"><nav class="category-page-breadcrumb" aria-label="ទីតាំងទំព័រ"><button type="button" data-category-home>Home</button><span>›</span><button type="button" id="categoryPageBreadcrumb" class="category-breadcrumb-link">Category</button><span id="categoryPageBreadcrumbSeparator" hidden>›</span><button type="button" id="categoryPageBreadcrumbSub" class="category-breadcrumb-link" data-category-sub hidden></button></nav><h1 id="categoryResultsTitle" class="sr-only"></h1><div id="categorySubcategoryTiles" class="category-subcategory-chips" aria-label="ប្រភេទរង"></div><div id="categoryNotFound" class="category-not-found" hidden role="status"></div></section>
       <div class="home-layout-shell amazon-store-body shell">
         <!-- Amazon-style filters: existing category and sort actions are preserved. -->
+        <!-- Phone: «តម្រង» opens this sidebar as a side drawer (backdrop + header are phone-only). -->
+        <div class="category-filter-backdrop" data-close-category-filters aria-hidden="true"></div>
         <aside class="home-sidebar amazon-filter-sidebar" aria-label="តម្រងទំនិញ">
+          <header class="filter-drawer-head"><h2>តម្រង</h2><button type="button" class="cart-close" data-close-category-filters aria-label="បិទ" title="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
           <section class="store-filter-group marketplace-type-filter">
             <h3 data-i18n="ប្រភេទប្រកាស">ប្រភេទប្រកាស</h3>
             <button class="store-filter-link active" type="button" data-listing-type="all" data-i18n="ទាំងអស់">ទាំងអស់</button>
@@ -510,7 +513,7 @@
           </section>
           <button type="button" id="clearCategoryFilters" class="store-filter-link">សម្អាតតម្រងទាំងអស់</button>
           <section class="store-filter-group category-sub-filter" id="categorySubFilter" aria-label="ប្រភេទរង"></section>
-          <section class="store-filter-group">
+          <section class="store-filter-group condition-filter-group">
             <h3>ស្ថានភាព</h3>
             <div class="condition-segment">
             <label class="store-filter-radio"><input type="radio" name="conditionFilter" value="all" data-condition-filter checked /> ទាំងអស់</label>
@@ -528,6 +531,7 @@
             <button class="store-filter-link" type="button" data-sort-value="high">តម្លៃខ្ពស់ទៅទាប</button>
             <button class="store-filter-link active" type="button" data-sort-value="newest" aria-pressed="true">បង្ហោះថ្មីៗ</button>
           </section>
+          <footer class="filter-drawer-foot"><button type="button" class="filter-drawer-done" data-close-category-filters>មើលលទ្ធផល</button></footer>
         </aside>
 
         <!-- Center Content -->

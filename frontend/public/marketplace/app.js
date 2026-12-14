@@ -1757,6 +1757,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អានច្បាប់ការប្រើប្រាស់": { 'zh-CN': "阅读使用规则", en: "Read the Terms of Use" },
   "ឈប់តាមដាន": { 'zh-CN': "取消关注", en: "Unfollow" },
   "តម្រង": { 'zh-CN': "筛选", en: "Filters" },
+  "មើលលទ្ធផល": { 'zh-CN': "查看结果", en: "Show results" },
   "ប្រភេទការផុស": { 'zh-CN': "帖子类型", en: "Post type" },
   "មិនមានការផុសដែលត្រូវនឹងការស្វែងរកទេ": { 'zh-CN': "没有符合搜索的帖子", en: "No posts match your search" },
   "កំពុងតាមដាន": { 'zh-CN': "已关注", en: "Following" },
@@ -2874,7 +2875,7 @@ window.addEventListener('popstate', event => {
 
 function syncBodyScrollLock() {
   const shouldLock = Boolean(document.querySelector(
-    '.modal.open, .admin-aurora-modal, .aurora-edit-overlay, ' +
+    '.modal.open, #view-category.filter-drawer-open, .admin-aurora-modal, .aurora-edit-overlay, ' +
     'dialog[open]:not(#homeShortsPopup), .product-lightbox.open, .seller-chat-image-preview, .pv-viewer'
   ));
   document.body.classList.toggle('overflow-hidden', shouldLock);
@@ -5234,6 +5235,24 @@ function renderCategoryDrawer() {
     const visual = images[id] ? '<img src="' + esc(images[id]) + '" alt="" loading="lazy">' : (meta.icon || '▦');
     return '<button type="button" class="cat-drawer-cell' + (id === active ? ' is-active' : '') + '" data-cat-drawer-go="' + esc(id) + '"' + (id === active ? ' aria-current="page"' : '') + '><span class="cat-drawer-img">' + visual + '</span><span class="cat-drawer-name">' + esc(meta.label_km || meta.title || id) + '</span></button>';
   }).join('');
+}
+// Phone «តម្រង»: the filter sidebar slides in as a side drawer (same look as the cart panel).
+let categoryFilterDrawerRelease = null;
+function openCategoryFilterDrawer() {
+  const view = $('view-category'); if (!view) return;
+  // filter-drawer-seen stays on: it turns off the finished entrance animation so the drawer can sit above the bottom bar.
+  view.classList.add('category-filters-open', 'filter-drawer-open', 'filter-drawer-seen');
+  $('categoryFilterToggle')?.setAttribute('aria-expanded', 'true');
+  syncBodyScrollLock();
+  categoryFilterDrawerRelease = overlayBackGuard(closeCategoryFilterDrawer);  // phone Back closes it
+}
+function closeCategoryFilterDrawer() {
+  const view = $('view-category');
+  if (!view?.classList.contains('filter-drawer-open')) return;
+  view.classList.remove('category-filters-open', 'filter-drawer-open');
+  $('categoryFilterToggle')?.setAttribute('aria-expanded', 'false');
+  syncBodyScrollLock();
+  const release = categoryFilterDrawerRelease; categoryFilterDrawerRelease = null; release?.();
 }
 let categoryDrawerRelease = null;
 function openCategoryDrawer() {
@@ -14713,8 +14732,13 @@ function bindEvents() {
     if (button) removeCategoryFilter(button);
   });
   $('categoryFilterToggle')?.addEventListener('click', (event) => {
-    const open = $('view-category').classList.toggle('category-filters-open');
+    const view = $('view-category');
+    if (window.matchMedia('(max-width:640px)').matches) { openCategoryFilterDrawer(); return; }
+    const open = view.classList.toggle('category-filters-open');
     event.currentTarget.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (event) => {
+    if (event.target.closest?.('[data-close-category-filters]')) closeCategoryFilterDrawer();
   });
   $('specificationFilters')?.addEventListener('input', event => {
     const priceRange = event.target.closest('[data-price-range]');
