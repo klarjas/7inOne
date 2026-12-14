@@ -281,6 +281,7 @@ Search exact function names in frontend/public/marketplace/app.js.
 | Category taxonomy/filters | normalizeTaxonomyText, inferMarketplaceSubcategory, renderCategoryTypeTree, renderMarketplaceSubcategoryFilters, renderCategoryActiveFilters, renderCategorySpecFilters, updateMarketplaceSubcategoryCounts, removeCategoryFilter |
 | Category page | renderCategoryPage, openCategoryPage, leaveCategoryPage, updateMarketplaceCategoryHeading, renderCategoryDrawer, openCategoryDrawer, closeCategoryDrawer, renderCategoryNotFound |
 | Jobs | openJobsPage, renderJobsSidebar, renderJobsFilters, jobMatchesFilters, jobCardHtml, jobListRowHtml |
+| Posting forms (product / job / property) | openListingTypeChooser, renderProductForm, openJobListingForm, openPropertyListingForm, submitNewListing, initCambodiaLocationPicker, enhanceLocationPicker, openLocationStepSheet, openFilledPostMore; markup `productFormModal`, `jobFormModal`, `propertyFormModal`, optional groups `.post-more` |
 | UX feedback | uxBusy, uxDone, uxFlash, uxRemove, uxIn, toast |
 | POS system-sale card | loadKhmerPosDemoCardSettings, openSystemSaleCardEditor, closeSystemSaleCardEditor, marketplaceCard |
 | Account/profile | Account and profile sections in app.js; search the current section headings, profile form IDs and event handlers; do not assume a single renderAccount function exists |

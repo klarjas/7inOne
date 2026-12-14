@@ -16029,3 +16029,82 @@ html body #view-category.filter-drawer-seen{animation:none;will-change:auto}
 @keyframes filterDrawerOut{from{transform:none}to{transform:translateX(100%)}}
 @keyframes drawerBackdropIn{from{opacity:0}to{opacity:1}}
 @keyframes drawerBackdropOut{from{opacity:1}to{opacity:0}}
+
+/* ===== Posting forms (ផលិតផល / ការងារ / អចលនទ្រព្យ): lighter fields, optional groups, one-button location ===== */
+html body :is(#productFormModal,#jobFormModal,#propertyFormModal) .label{margin-bottom:6px;color:var(--theme-text);font-size:13px;font-weight:500}
+html body :is(#productFormModal,#jobFormModal,#propertyFormModal) .field{min-height:46px;border:1px solid transparent;border-radius:12px;background:color-mix(in srgb,var(--theme-text) 5%,var(--theme-surface));color:var(--theme-text);font-size:14px;box-shadow:none}
+html body :is(#productFormModal,#jobFormModal,#propertyFormModal) .field:focus,
+html body :is(#productFormModal,#jobFormModal,#propertyFormModal) .field[aria-expanded="true"]{border-color:var(--theme-accent);background:var(--theme-surface);box-shadow:none}
+html body :is(#productFormModal,#jobFormModal,#propertyFormModal) form > div.flex.justify-end:last-child button[type="submit"]{min-height:44px;padding:0 22px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-size:14px;font-weight:600}
+html body :is(#productFormModal,#jobFormModal,#propertyFormModal) form > div.flex.justify-end:last-child button[type="submit"]:active{background:var(--theme-accent-soft)}
+html body :is(#productFormModal,#jobFormModal,#propertyFormModal) form > div.flex.justify-end:last-child button[data-close]{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:transparent;color:var(--theme-muted);font-size:14px;font-weight:500}
+/* Optional groups: a plain row that opens, no boxed card. */
+html body .post-more{border-top:1px solid var(--theme-border);border-bottom:1px solid var(--theme-border)}
+html body .post-more + .post-more{border-top:0}
+html body .post-more > summary{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 2px;color:var(--theme-heading);font-size:14px;font-weight:600;list-style:none;cursor:pointer}
+html body .post-more > summary::-webkit-details-marker{display:none}
+html body .post-more > summary small{color:var(--theme-muted);font-size:12px;font-weight:500}
+html body .post-more > summary::after{content:"";width:8px;height:8px;margin-left:auto;border-right:1.5px solid var(--theme-muted);border-bottom:1.5px solid var(--theme-muted);transform:rotate(45deg);transition:transform .2s}
+html body .post-more[open] > summary::after{transform:rotate(225deg)}
+html body .post-more > .post-more-body{padding:2px 0 16px}
+/* Location: one button; the four selects stay in the form, hidden. */
+html body .cambodia-location-picker.is-loc-enhanced > .grid,
+html body .cambodia-location-picker.is-loc-enhanced [data-location-summary]{display:none}
+html body .loc-pick-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:12px;background:color-mix(in srgb,var(--theme-text) 5%,var(--theme-surface));color:var(--theme-text);font:inherit;font-size:14px;text-align:left}
+html body .loc-pick-btn > svg:first-child{flex:none;color:var(--theme-accent)}
+html body .loc-pick-btn > svg:last-child{flex:none;color:var(--theme-muted)}
+html body .loc-pick-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .loc-pick-btn.is-empty .loc-pick-text{color:var(--theme-muted)}
+html body .loc-pick-btn:active{border-color:var(--theme-accent)}
+html body .cambodia-location-picker.is-loc-enhanced .location-default-option{margin-top:8px}
+/* Location step sheet (bottom sheet on phone, centred panel on PC). */
+.loc-sheet{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.5);opacity:0;transition:opacity .26s cubic-bezier(.32,.72,0,1)}
+.loc-sheet.is-open{opacity:1}
+.loc-sheet-panel{display:flex;flex-direction:column;width:min(460px,100%);height:min(620px,88dvh);overflow:hidden;border-radius:16px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 24px 60px rgba(15,23,42,.3);transform:translateY(16px);transition:transform .26s cubic-bezier(.32,.72,0,1)}
+.loc-sheet.is-open .loc-sheet-panel{transform:none}
+.loc-sheet-panel header{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:8px 8px;border-bottom:1px solid var(--theme-border)}
+.loc-sheet-panel header b{text-align:center;color:var(--theme-heading);font-size:15px;font-weight:600}
+.loc-sheet-panel header button{display:grid;width:40px;height:40px;place-items:center;border:0;background:none;color:var(--theme-text)}
+.loc-sheet-panel header button[hidden]{visibility:hidden;display:grid}
+.loc-path{padding:10px 16px 0;color:var(--theme-accent);font-size:12.5px;font-weight:500}
+.loc-path[hidden]{display:none}
+.loc-search{display:flex;align-items:center;gap:8px;margin:10px 16px 6px;padding:0 12px;min-height:42px;border-radius:12px;background:color-mix(in srgb,var(--theme-text) 5%,var(--theme-surface));color:var(--theme-muted)}
+.loc-search input{flex:1;min-width:0;border:0;background:none;color:var(--theme-text);font:inherit;font-size:16px;outline:none}
+.loc-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+.loc-row{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 10px;border:0;border-bottom:1px solid var(--theme-border);background:none;color:var(--theme-text);font:inherit;font-size:15px;text-align:left}
+.loc-row > span{flex:1;min-width:0}
+.loc-row > svg{flex:none;color:var(--theme-muted)}
+.loc-row.is-selected{color:var(--theme-accent);font-weight:600}
+.loc-row.is-stop{color:var(--theme-accent);font-weight:500}
+.loc-row:active{background:var(--theme-accent-soft)}
+.loc-empty{padding:24px 10px;color:var(--theme-muted);text-align:center;font-size:14px}
+@media(prefers-reduced-motion:reduce){.loc-sheet,.loc-sheet-panel{transition:none}}
+
+@media(max-width:640px){
+  /* Full-screen form like a phone app: header on top, «បង្ហោះ» button fixed at the bottom. */
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal).modal{padding:0;align-items:stretch;justify-content:stretch}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) > .modal-box{display:flex;flex-direction:column;width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;overflow-y:auto;overscroll-behavior:contain}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) > .modal-box > div:first-child{position:sticky;top:0;z-index:5;align-items:center;margin:0;padding:10px 12px 10px 16px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) > .modal-box > div:first-child p{display:none}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) > .modal-box > div:first-child h2{margin:0;color:var(--theme-heading);font-size:17px;font-weight:600}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) form{flex:1;padding:16px 16px 0}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) .field{min-height:48px;font-size:16px}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) form > div.flex.justify-end:last-child{position:sticky;bottom:0;z-index:5;margin:16px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) form > div.flex.justify-end:last-child button[data-close]{display:none}
+  html body :is(#productFormModal,#jobFormModal,#propertyFormModal) form > div.flex.justify-end:last-child button[type="submit"]{width:100%;min-height:48px;font-size:15px}
+  /* «តើអ្នកចង់បង្ហោះអ្វី?»: bottom sheet with plain rows. */
+  html body #listingTypeModal.modal{padding:0;align-items:flex-end}
+  html body #listingTypeModal > .modal-box{width:100%;max-width:none;margin:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--theme-border);border-radius:0}
+  html body #listingTypeModal > .modal-box > div:first-child{align-items:center;margin:0;padding:8px 12px 8px 16px}
+  html body #listingTypeModal > .modal-box > div:first-child p{display:none}
+  html body #listingTypeModal > .modal-box > div:first-child h2{margin:0;font-size:17px;font-weight:600}
+  html body #listingTypeModal .listing-type-grid{display:flex;flex-direction:column;gap:0}
+  html body #listingTypeModal .listing-type-option{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:2px;align-items:center;min-height:68px;padding:10px 16px;border:0;border-bottom:1px solid var(--theme-border);border-radius:0;background:none;transform:none}
+  html body #listingTypeModal .listing-type-option:last-child{border-bottom:0}
+  html body #listingTypeModal .listing-type-option > span{grid-row:1 / span 2;width:40px;height:40px;border-radius:12px;background:var(--theme-accent-soft)}
+  html body #listingTypeModal .listing-type-option b{align-self:end;justify-self:start;text-align:left;font-size:15px;font-weight:600}
+  html body #listingTypeModal .listing-type-option small{align-self:start;justify-self:start;text-align:left;font-size:12px;line-height:1.4}
+  html body #listingTypeModal .listing-type-option:active{background:var(--theme-accent-soft)}
+  .loc-sheet{align-items:flex-end;padding:0}
+  .loc-sheet-panel{width:100%;height:86dvh;border-radius:0;border-top:1px solid var(--theme-border);transform:translateY(100%)}
+}
