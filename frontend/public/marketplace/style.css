@@ -15986,6 +15986,12 @@ html body #view-category.filter-drawer-seen{animation:none;will-change:auto}
   html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;z-index:1201;width:min(380px,88vw);height:100dvh;max-height:100dvh;margin:0;padding:0;overflow:hidden;border:0;border-left:1px solid var(--theme-border);border-radius:0;background:var(--theme-surface);box-shadow:-16px 0 40px rgba(15,23,42,.18);animation:cartIn .22s ease-out both}
   html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > :not(.filter-drawer-head):not(.filter-drawer-foot){flex:none;margin-inline:16px}
   html body #view-category.filter-drawer-open aside.amazon-filter-sidebar{overflow-y:auto;overscroll-behavior:contain}
+  /* Drawer order: header, «ស្ថានភាព» first, other filters, footer (desktop sidebar order unchanged). */
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > *{order:2}
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > .filter-drawer-head{order:0}
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > .condition-filter-group{order:1;padding-top:4px}
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > .filter-drawer-foot{order:3}
+  html body #view-category.filter-drawer-open .amazon-filter-sidebar #categorySubFilter:not([hidden]){margin:0 16px 14px;padding-top:12px}
   html body #view-category.filter-drawer-open .filter-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:1;margin-bottom:8px;padding:14px 16px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
   html body #view-category.filter-drawer-open .filter-drawer-head h2{margin:0;color:var(--theme-heading);font-size:17px;font-weight:600}
   html body #view-category.filter-drawer-open .filter-drawer-foot{display:block;position:sticky;bottom:0;margin-top:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border);background:var(--theme-surface)}
