@@ -1916,6 +1916,10 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). Keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布完成前请勿关闭此面板。" },
   // «សៀវភៅ» popular authors & books, author picker
   "សៀវភៅ PDF (Admin ប៉ុណ្ណោះ)": { en: "PDF book (Admin only)", 'zh-CN': "PDF 书籍（仅限管理员）" },
+  "បង្រួមចុះ": { en: "Minimize", 'zh-CN': "最小化" },
+  "កំពុងផុស…": { en: "Posting…", 'zh-CN': "正在发布…" },
+  "សូមរង់ចាំ ការផុសមុននៅមិនទាន់ចប់។": { en: "Please wait, the previous posting has not finished.", 'zh-CN': "请稍候，上一次发布尚未完成。" },
+  "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ ពេលកំពុងផុស ចុច «បង្រួមចុះ» ដើម្បីធ្វើការងារផ្សេង — % បង្ហាញលើក្របសៀវភៅ (កុំបិទ ឬ reload ទំព័រ)។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). While posting, tap «Minimize» to do other work — the % shows on the book's cover (do not close or reload the page).", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布时可点「最小化」去做其他事——进度百分比显示在书的封面上（请勿关闭或刷新页面）。" },
   "កែអ្នកនិពន្ធ": { en: "Edit author", 'zh-CN': "编辑作者" },
   "មានអ្នកនិពន្ធឈ្មោះនេះរួចហើយ។": { en: "An author with this name already exists.", 'zh-CN': "已有同名作者。" },
   "អ្នកនិពន្ធទាំងអស់": { en: "All authors", 'zh-CN': "全部作者" },
@@ -18077,7 +18081,7 @@ function renderBooksGrid() {
       (admin ? '<button type="button" class="book-edit" data-book-edit="' + esc(b.id) + '" aria-label="កែសៀវភៅ" title="កែសៀវភៅ">' + editIcon + '</button>' : '') +
       (draft ? '' : '<button type="button" class="book-save" data-book-save="' + esc(b.id) + '" aria-pressed="' + sv + '" aria-label="' + label + '" title="' + label + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="' + (sv ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>') +
       '<button type="button" class="book-open" data-book-open="' + esc(b.id) + '" title="' + esc(title) + '"' + (draft ? ' disabled' : '') + '>' +
-      bookCoverHtml(b, { extra: bar }) +
+      bookCoverHtml(b, { extra: bar + bookUploadBadgeHtml(b.id) }) +
       '<span class="book-card-title" data-user-content>' + esc(title) + '</span></button>' +
       '<span class="book-card-meta">' + (needsPdf ? '<b>ត្រូវដាក់ PDF</b> · ' : draft ? '<b>ព្រាង</b> · ' : '') + '<span class="book-card-cat">' + esc(bookCategoryLabel(b.category)) + '</span>' +
       (draft ? '' : '<button type="button" class="book-read-btn" data-book-open="' + esc(b.id) + '">' + esc(reading ? 'អានបន្ត' : 'អាន') + '</button>') + '</span></div>';
@@ -18764,7 +18768,56 @@ function bindBookAuthorPick() {
     } catch (error) { toast(error.message || 'មិនអាចរក្សាទុកអ្នកនិពន្ធបានទេ។', 'error'); }
   });
 }
+// ---- posting in the background: minimise the panel, see the % on the cover, open it again ----
+const bookUploads = new Map();   // book id → { pct 0–1, title }
+function bookUploadShow(id) {
+  const u = id && bookUploads.get(id), pct = u ? Math.round(u.pct * 100) : 0;
+  document.querySelectorAll('[data-book-uploading="' + CSS.escape(String(id || '')) + '"]').forEach(el => {
+    if (!u) { el.remove(); return; }
+    el.style.setProperty('--p', String(u.pct)); el.querySelector('b').textContent = pct + '%';
+  });
+  if (u && !document.querySelector('[data-book-uploading="' + CSS.escape(id) + '"]')) {
+    const cover = document.querySelector('.book-open[data-book-open="' + CSS.escape(id) + '"] .book-cover');
+    if (cover) { cover.insertAdjacentHTML('beforeend', bookUploadBadgeHtml(id)); }
+  }
+  const pill = $('bookUploadPill');
+  if (pill) {
+    const d = bookDraft, show = Boolean(d?.busy && d.minimized);
+    pill.hidden = !show;
+    if (show) { const cur = d.id && bookUploads.get(d.id); pill.querySelector('b').textContent = cur ? Math.round(cur.pct * 100) + '%' : '…'; }
+  }
+}
+function bookUploadBadgeHtml(id) {
+  const u = bookUploads.get(id); if (!u) return '';
+  return '<span class="book-uploading" data-book-uploading="' + esc(id) + '" style="--p:' + u.pct + '"><span class="book-uploading-ring"><i aria-hidden="true"></i><b>' + Math.round(u.pct * 100) + '%</b></span><small>' + esc(marketplaceUiText('កំពុងផុស…')) + '</small></span>';
+}
+function bookDrawerBusyUi(on) {
+  const m = $('bookDrawerMinimize'); if (m) m.hidden = !on;
+  const c = $('bookDrawerCancel'); if (c) c.hidden = on;
+  window.onbeforeunload = on ? () => true : null;   // leaving the site would stop the posting
+}
+function bookDrawerMinimize() {
+  const d = bookDraft; if (!d?.busy) return;
+  d.minimized = true;
+  const drawer = $('bookDrawer');
+  drawer.classList.remove('is-open'); $('bookDrawerScrim').classList.remove('is-open');
+  drawer.inert = true; drawer.setAttribute('aria-hidden', 'true');
+  document.documentElement.classList.remove('book-drawer-open');
+  const release = bookDrawerRelease; bookDrawerRelease = null; release?.();
+  bookUploadShow(d.id);
+}
+function bookDrawerRestore() {
+  const d = bookDraft; if (!d) return;
+  d.minimized = false;
+  const drawer = $('bookDrawer');
+  drawer.inert = false; drawer.setAttribute('aria-hidden', 'false');
+  drawer.classList.add('is-open'); $('bookDrawerScrim').classList.add('is-open');
+  document.documentElement.classList.add('book-drawer-open');
+  bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; if (bookDraft?.busy) bookDrawerMinimize(); else closeBookDrawer(); });
+  bookUploadShow(d.id);
+}
 async function openBookDrawer(id) {
+  if (bookDraft?.busy) { bookDrawerRestore(); if (!bookDraft.minimized) toast('សូមរង់ចាំ ការផុសមុននៅមិនទាន់ចប់។', 'warning'); return; }
   if (!isAdmin()) return;
   const book = id ? library.list.find(b => b.id === id) : null;
   bookDraft = {
@@ -18803,11 +18856,11 @@ async function openBookDrawer(id) {
   drawer.inert = false; drawer.setAttribute('aria-hidden', 'false');
   drawer.classList.add('is-open'); $('bookDrawerScrim').classList.add('is-open');
   document.documentElement.classList.add('book-drawer-open');
-  bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; closeBookDrawer(); });
+  bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; if (bookDraft?.busy) bookDrawerMinimize(); else closeBookDrawer(); });
   void loadPdfJs().catch(() => {});
 }
 function closeBookDrawer() {
-  if (bookDraft?.busy) return;
+  if (bookDraft?.busy) { bookDrawerMinimize(); return; }
   const drawer = $('bookDrawer');
   drawer.classList.remove('is-open'); $('bookDrawerScrim').classList.remove('is-open');
   drawer.inert = true; drawer.setAttribute('aria-hidden', 'true');
@@ -18909,10 +18962,10 @@ async function bookReadPdf(lang, file) {
 }
 // Posting one language: the PDF file itself, in parts of 2 MB (one Telegram document each, 3 at a time,
 // a part that fails is tried again twice), then the version with the parts in order.
-async function bookUploadPdf(bookId, lang, slot, say) {
+async function bookUploadPdf(bookId, lang, slot, say, onPct) {
   const file = slot.file, total = Math.max(1, Math.ceil(file.size / BOOK_PART_BYTES)), parts = new Array(total);
   let next = 0, done = 0;
-  const show = () => say(total > 1 ? 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ' + Math.floor(done / total * 100) + '%' : 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + '…');
+  const show = () => { say(total > 1 ? 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ' + Math.floor(done / total * 100) + '%' : 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + '…'); onPct?.(done / total); };
   const sendPart = async i => {
     for (let attempt = 1; ; attempt += 1) {
       try {
@@ -18943,10 +18996,19 @@ async function saveBookDraft() {
   const d = bookDraft; if (!d || $('bookDrawerSave').disabled) return;
   const status = $('bookDrawerStatus');
   const say = text => { status.textContent = marketplaceUiText(text); };
-  d.busy = true; bookSyncSave();
+  d.busy = true; bookSyncSave(); bookDrawerBusyUi(true);
   const saveBtn = $('bookDrawerSave'); const busy = uxBusy(saveBtn);
   let ok = false;
   const wasEdit = Boolean(d.id);
+  // posting goes on while the panel is minimised: the % shows on the book's cover (and in a small pill)
+  const title0 = String(Object.values(d.slots).find(x => x?.title)?.title || '').trim();
+  const langsToSend = BOOK_LANGS.filter(l => d.slots[l]?.file);
+  const progress = (pct, lang) => {
+    if (!d.id) return;
+    const i = Math.max(0, langsToSend.indexOf(lang));
+    bookUploads.set(d.id, { pct: langsToSend.length ? (i + pct) / langsToSend.length : pct, title: title0 });
+    bookUploadShow(d.id);
+  };
   try {
     const author = String(d.author || '').trim(), category = $('bookCategory').value || 'other';
     if (!d.id) {
@@ -18958,6 +19020,9 @@ async function saveBookDraft() {
       if (cover) form.append('cover', cover, 'cover.jpg');
       const res = await api('/api/admin/library/books', { method: 'POST', body: form, silent: true });
       d.id = res?.data?.id; if (!d.id) throw new Error('មិនអាចបង្កើតសៀវភៅបានទេ។');
+      progress(0, langsToSend[0]);
+      // the new book (draft) appears in the list, so its cover can show the %
+      void loadLibraryBooks(true).then(() => renderBooksGrid()).catch(() => {});
       d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category;
     } else if (author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl)) {
       say('កំពុងរក្សាទុក…');
@@ -18978,7 +19043,8 @@ async function saveBookDraft() {
       const s = d.slots[lang]; if (!s) continue;
       const title = String(s.title || '').trim();
       if (s.file) {
-        const book = await bookUploadPdf(d.id, lang, s, say);
+        progress(0, lang);
+        const book = await bookUploadPdf(d.id, lang, s, say, pct => progress(pct, lang));
         const v = bookVersion(book, lang);
         d.slots[lang] = { existing: true, title: v?.title || title, origTitle: v?.title || title, pages: v?.pages || s.pages, word: false };
       } else if (s.existing && title !== s.origTitle) {
@@ -18991,12 +19057,16 @@ async function saveBookDraft() {
     say(error.message || 'មិនអាចរក្សាទុកបានទេ។');
   } finally {
     uxDone(busy, ok);
-    d.busy = false;
+    d.busy = false; bookDrawerBusyUi(false);
+    if (d.id) bookUploads.delete(d.id);
+    bookUploadShow(d.id);
   }
   try { await loadLibraryBooks(true); } catch {}
   renderBooksGrid();
+  if (!ok && d.minimized && bookDraft === d) bookDrawerRestore();   // a problem: open the panel again to show it
   if (ok) {
-    closeBookDrawer(); toast(wasEdit ? 'បានរក្សាទុក' : 'បានផុសសៀវភៅ');
+    if (bookDraft === d) { d.minimized = false; closeBookDrawer(); }
+    toast(wasEdit ? 'បានរក្សាទុក' : 'បានផុសសៀវភៅ');
     const card = document.querySelector('.book-open[data-book-open="' + CSS.escape(d.id) + '"]')?.closest('.book-card');
     if (card) uxFlash(card);
   } else if (bookDraft === d) { $('bookDrawerDelete').hidden = !d.id; renderBookDrawer(); }
@@ -19015,6 +19085,8 @@ async function deleteBookDraft() {
 }
 function bindBookDrawer() {
   if (!$('bookDrawer')) return;
+  $('bookDrawerMinimize')?.addEventListener('click', () => bookDrawerMinimize());
+  $('bookUploadPill')?.addEventListener('click', () => bookDrawerRestore());
   ['bookDrawerClose', 'bookDrawerCancel', 'bookDrawerScrim'].forEach(id => $(id)?.addEventListener('click', () => closeBookDrawer()));
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());

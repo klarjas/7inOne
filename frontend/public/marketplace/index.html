@@ -1815,12 +1815,14 @@
         </div></div>
       <label class="book-field"><span>ប្រភេទ (ស្លាកលើធ្នើ)</span><select id="bookCategory" class="book-input" data-native-select></select></label>
       <div class="book-field"><span>ឯកសារ PDF តាមភាសា <em>*</em></span>
-        <small>សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។</small>
+        <small>សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ ពេលកំពុងផុស ចុច «បង្រួមចុះ» ដើម្បីធ្វើការងារផ្សេង — % បង្ហាញលើក្របសៀវភៅ (កុំបិទ ឬ reload ទំព័រ)។</small>
         <div class="book-slots" id="bookSlots"></div></div>
       <p class="book-drawer-status" id="bookDrawerStatus" role="status"></p>
     </div>
-    <div class="book-drawer-foot"><button type="button" class="book-delete" id="bookDrawerDelete" hidden>លុបសៀវភៅ</button><button type="button" class="book-ghost" id="bookDrawerCancel">បោះបង់</button><button type="button" class="books-post" id="bookDrawerSave" disabled><span id="bookDrawerSaveLabel">ផុសសៀវភៅ</span></button></div>
+    <div class="book-drawer-foot"><button type="button" class="book-delete" id="bookDrawerDelete" hidden>លុបសៀវភៅ</button><button type="button" class="book-ghost" id="bookDrawerCancel">បោះបង់</button><button type="button" class="book-ghost" id="bookDrawerMinimize" hidden>បង្រួមចុះ</button><button type="button" class="books-post" id="bookDrawerSave" disabled><span id="bookDrawerSaveLabel">ផុសសៀវភៅ</span></button></div>
   </aside>
+
+  <button type="button" class="book-upload-pill" id="bookUploadPill" hidden><span class="book-upload-pill-ic" aria-hidden="true"></span><span>កំពុងផុស…</span><b>0%</b></button>
 
   <!-- Floating Chat Launcher -->
   <button id="supportChatLauncher" type="button" class="hidden" aria-label="ឆាតអ្នកទិញ និងអ្នកលក់">
