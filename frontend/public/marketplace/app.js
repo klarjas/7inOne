@@ -1915,6 +1915,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។": { en: "Couldn't load the book. Please try again.", 'zh-CN': "无法加载书籍，请重试。" },
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). Keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布完成前请勿关闭此面板。" },
   // «សៀវភៅ» PDF books
+  "សូមរង់ចាំបន្តិច…": { en: "One moment…", 'zh-CN': "请稍候…" },
+  "ទំហំដើម": { en: "Original size", 'zh-CN': "原始大小" },
   "ឯកសារ PDF តាមភាសា": { en: "PDF file per language", 'zh-CN': "各语言的 PDF 文件" },
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ។ ពេលផុស browser នេះបំប្លែងទំព័រជារូប (ប្រើ Chrome ឬ Edge) — កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box. When you post, this browser turns the pages into images (use Chrome or Edge) — keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF。发布时由此浏览器把页面转换成图片（请使用 Chrome 或 Edge）——发布完成前请勿关闭此面板。" },
   "ចុច ឬទម្លាក់ឯកសារ PDF": { en: "Tap or drop a PDF file", 'zh-CN': "点击或拖放 PDF 文件" },
@@ -17997,7 +17999,7 @@ function libClosePick() {
 /* ---------------- reader: the original PDF (pdf.js) — one / two pages, slide, zoom ---------------- */
 const BR = {
   book: null, lang: 'km', ver: null, doc: null, idx: 0, S: null, spread: bookStore.get('spread', 'double'),
-  release: null, token: 0, cache: new Map(), z: 1, tx: 0, ty: 0
+  release: null, token: 0, cache: new Map(), z: 1, tx: 0, ty: 0, reveal: false
 };
 let bookUiTimer = 0, bookSharpTimer = 0;
 const bookIsPhone = () => window.innerWidth < 900;
@@ -18063,35 +18065,121 @@ function bookPageCanvas(n, cssW) {
   }
   return BR.cache.get(key);
 }
+// A page that is still loading: the cover shows the stand-in Khmer book (Angkor Wat drawing), other pages soft paper.
+function bookWaitHtml(n) {
+  return n === 0
+    ? '<span class="book-wait is-cover" aria-hidden="true"><span class="book-wait-note">' + esc(marketplaceUiText('សូមរង់ចាំបន្តិច…')) + '</span></span>'
+    : '<span class="book-wait" aria-hidden="true"></span>';
+}
+function bookMakeSpread(ns) {
+  const S = BR.S, spread = document.createElement('div');
+  spread.className = 'book-spread' + (ns.length === 2 ? ' is-two' : '');
+  spread.dataset.key = ns.join(','); spread.dataset.w = String(S.pw);
+  ns.forEach(n => { const d = document.createElement('div'); d.className = 'book-sheet'; d.dataset.n = n; d.style.width = S.pw + 'px'; d.style.height = S.ph + 'px'; d.innerHTML = bookWaitHtml(n); spread.appendChild(d); });
+  return spread;
+}
+// Put a drawn page into its sheet. how: 'magic' (the cover appears little by little, with light passing over it), 'fade' or '' (at once).
+function bookPutCanvas(sheet, c, how) {
+  sheet.querySelector('canvas')?.remove();
+  c.classList.remove('is-magic', 'is-fade');
+  const wait = sheet.querySelector('.book-wait');
+  if (wait && how && !prefersReducedMotion()) c.classList.add(how === 'magic' ? 'is-magic' : 'is-fade');
+  sheet.appendChild(c);
+  if (!wait) return;
+  if (c.classList.contains('is-magic')) {
+    sheet.insertAdjacentHTML('beforeend', '<i class="book-glint" aria-hidden="true"></i>');
+    setTimeout(() => { if (wait.parentNode !== sheet) return; wait.remove(); sheet.querySelector('.book-glint')?.remove(); c.classList.remove('is-magic'); }, 1400);
+  } else setTimeout(() => { if (wait.parentNode === sheet) wait.remove(); }, c.classList.contains('is-fade') ? 300 : 0);
+}
+function bookCloneCanvas(c) {
+  if (!c) return null;
+  const k = document.createElement('canvas'); k.width = c.width; k.height = c.height;
+  k.getContext('2d').drawImage(c, 0, 0); return k;
+}
+// The page turn: a leaf turns around the spine and shows the next page on its back (one page: it lifts away);
+// cover ↔ inside: the cover swings open (or shut) while the book slides to the middle.
+let bookTurnEnd = null;
+function bookFinishTurn() { const f = bookTurnEnd; bookTurnEnd = null; f?.(); }
+function bookTurnAnim(spread, oldC, n1, dir, filled) {
+  const host = $('bookHost'), pw = BR.S.pw, ph = BR.S.ph, n2 = spread.children.length;
+  let overlay = null, timer = 0;
+  const end = () => { clearTimeout(timer); overlay?.remove(); spread.classList.remove('is-turning'); };
+  spread.classList.add('is-turning'); bookTurnEnd = end;
+  Promise.race([filled, new Promise(res => setTimeout(res, 350))]).then(() => {
+    if (bookTurnEnd !== end) return;
+    const newC = [...spread.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas'));
+    const page = (c, left) => { const d = document.createElement('div'); d.className = 'book-sheet book-under'; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookCloneCanvas(c); if (k) d.appendChild(k); return d; };
+    const face = (c, cls) => { const f = document.createElement('div'); f.className = 'book-face ' + cls; const k = bookCloneCanvas(c); if (k) f.appendChild(k); f.insertAdjacentHTML('beforeend', '<i class="book-shade"></i>'); return f; };
+    overlay = document.createElement('div'); overlay.className = 'book-turn';
+    const leaf = document.createElement('div'); leaf.className = 'book-leaf'; leaf.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px';
+    let from = 0, to = 0, x0 = 0, x1 = 0, left = 0, ms = 660;
+    if (n1 !== n2) {
+      left = pw; ms = 760; x0 = -pw / 2;
+      if (dir > 0) { overlay.append(page(newC[1], pw)); leaf.append(face(oldC[0], 'front is-cover'), face(newC[0], 'back')); to = -180; }
+      else { overlay.append(page(oldC[1], pw)); leaf.append(face(newC[0], 'front is-cover'), face(oldC[0], 'back')); from = -180; x1 = -pw; }
+    } else if (n2 === 2) {
+      left = pw;
+      if (dir > 0) { overlay.append(page(oldC[0], 0), page(newC[1], pw)); leaf.append(face(oldC[1], 'front'), face(newC[0], 'back')); to = -180; }
+      else { overlay.append(page(newC[0], 0), page(oldC[1], pw)); leaf.append(face(newC[1], 'front'), face(oldC[0], 'back')); from = -180; }
+    } else if (dir > 0) { overlay.append(page(newC[0], 0)); leaf.append(face(oldC[0], 'front')); to = -100; }
+    else { overlay.append(page(oldC[0], 0)); leaf.append(face(newC[0], 'front')); from = -100; }
+    leaf.style.left = left + 'px';
+    overlay.appendChild(leaf);
+    overlay.style.transform = 'translateX(' + x0 + 'px)'; leaf.style.transform = 'rotateY(' + from + 'deg)';
+    overlay.style.setProperty('--book-turn-ms', ms + 'ms');
+    host.appendChild(overlay); void overlay.offsetWidth;
+    overlay.classList.add('go');
+    overlay.style.transform = 'translateX(' + x1 + 'px)'; leaf.style.transform = 'rotateY(' + to + 'deg)';
+    timer = setTimeout(() => { if (bookTurnEnd === end) bookTurnEnd = null; end(); }, ms + 40);
+  });
+}
 async function bookShow(i, dir = 0) {
   if (!BR.doc) return;
   const token = BR.token;
+  bookFinishTurn();
   i = bookNorm(i); BR.idx = i;
   const ns = bookView(i), S = BR.S;
   bookResetZoom();
   const host = $('bookHost');
   const old = host.querySelector('.book-spread');
-  const spread = document.createElement('div');
-  spread.className = 'book-spread' + (dir ? (dir > 0 ? ' in-r' : ' in-l') : '');
-  ns.forEach(n => { const d = document.createElement('div'); d.className = 'book-sheet'; d.dataset.n = n; d.style.width = S.pw + 'px'; d.style.height = S.ph + 'px'; d.innerHTML = '<span class="book-spin"></span>'; spread.appendChild(d); });
-  if (old) old.remove();
-  host.appendChild(spread);
+  // the stand-in shown while the book opened is kept, so the first page appears in place
+  const keep = !dir && old && old.dataset.key === ns.join(',') && old.dataset.w === String(S.pw);
+  const spread = keep ? old : bookMakeSpread(ns);
+  const turn = Boolean(dir && old && !prefersReducedMotion());
+  const oldC = turn ? [...old.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas')) : null, n1 = old ? old.children.length : 0;
+  if (!keep) { old?.remove(); host.appendChild(spread); }
   bookApplyZoom();
-  if (dir) requestAnimationFrame(() => requestAnimationFrame(() => spread.classList.remove('in-r', 'in-l')));
   bookUpdateNav(); bookSaveProgress(); requestAnimationFrame(bookPlaceArrows);
-  await Promise.all(ns.map(async n => {
+  const how = BR.reveal ? 'magic' : 'fade'; BR.reveal = false;
+  const filled = Promise.all(ns.map(async n => {
     try {
       const c = await bookPageCanvas(n, S.pw);
       if (token !== BR.token || BR.idx !== i) return;
       const sheet = spread.querySelector('[data-n="' + n + '"]'); if (!sheet) return;
-      sheet.querySelector('.book-spin')?.remove(); sheet.querySelector('canvas')?.remove(); sheet.appendChild(c);
+      bookPutCanvas(sheet, c, spread.classList.contains('is-turning') ? '' : how);
     } catch (error) { if (token === BR.token) toast('មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); }
   }));
+  if (turn) bookTurnAnim(spread, oldC, n1, dir, filled);
+  await filled;
   if (token !== BR.token || BR.idx !== i) return;
-  $('bookLoading').hidden = true;
+  bookBarDone();
   // draw what comes next (and the page before) ahead of time
   const ahead = [bookNextOf(i), bookNextOf(bookNextOf(i)), bookPrevOf(i)].flatMap(bookView.bind(null)).filter(n => n >= 0 && n < bookCount());
   for (const n of ahead) { if (token !== BR.token) return; try { await bookPageCanvas(n, S.pw); } catch {} }
+}
+// thin line at the top while the book loads
+let bookBarTimer = 0;
+function bookBarStart() {
+  const bar = $('bookBar'); if (!bar) return;
+  clearInterval(bookBarTimer);
+  let p = 0.08; bar.style.setProperty('--p', String(p)); bar.classList.add('on');
+  bookBarTimer = setInterval(() => { p += (0.9 - p) * 0.08; bar.style.setProperty('--p', p.toFixed(3)); }, 200);
+}
+function bookBarDone(off) {
+  const bar = $('bookBar'); clearInterval(bookBarTimer);
+  if (!bar || !bar.classList.contains('on')) return;
+  if (off) { bar.classList.remove('on'); return; }
+  bar.style.setProperty('--p', '1'); setTimeout(() => bar.classList.remove('on'), 350);
 }
 const bookTurn = dir => {
   if (!BR.doc) return;
@@ -18101,6 +18189,8 @@ const bookTurn = dir => {
 };
 const bookGoTo = n => { if (BR.doc) void bookShow(n, 0); };
 // ---- zoom & move: one transform on #bookHost; centered when it fits, otherwise kept inside the screen ----
+const BOOK_ZMAX = 2.5, BOOK_ZSTEP = 1.25;
+function bookZoomLabel() { const b = $('bookZoomLevel'); if (b) { b.textContent = Math.round(BR.z * 100) + '%'; b.disabled = BR.z <= 1; } }
 function bookApplyZoom(anim) {
   const host = $('bookHost'), spread = host.querySelector('.book-spread'), stage = $('bookStage');
   if (!spread) return;
@@ -18111,17 +18201,18 @@ function bookApplyZoom(anim) {
   host.style.transform = 'translate(' + BR.tx + 'px,' + BR.ty + 'px) scale(' + BR.z + ')';
   stage.classList.toggle('can-move', BR.z > 1);
   $('bookReader').classList.toggle('is-zoomed', BR.z > 1);
+  bookZoomLabel();
   clearTimeout(bookSharpTimer);
   if (BR.z > 1.05) bookSharpTimer = setTimeout(bookSharpen, 260);
 }
 function bookZoomAt(nz, cx, cy, anim) {
-  nz = Math.max(1, Math.min(4, nz));
+  nz = Math.max(1, Math.min(BOOK_ZMAX, nz)); if (Math.abs(nz - 1) < 0.04) nz = 1;
   const r = $('bookStage').getBoundingClientRect();
   const px = (cx - r.left - BR.tx) / BR.z, py = (cy - r.top - BR.ty) / BR.z;
   BR.tx = cx - r.left - px * nz; BR.ty = cy - r.top - py * nz; BR.z = nz;
   bookApplyZoom(anim);
 }
-function bookResetZoom() { BR.z = 1; $('bookStage')?.classList.remove('can-move'); $('bookReader')?.classList.remove('is-zoomed'); }
+function bookResetZoom() { BR.z = 1; $('bookStage')?.classList.remove('can-move'); $('bookReader')?.classList.remove('is-zoomed'); bookZoomLabel(); }
 // zoomed in: draw the shown pages again at the zoomed size, so the text stays sharp
 async function bookSharpen() {
   const i = BR.idx, w = BR.S.pw * BR.z;
@@ -18131,7 +18222,7 @@ async function bookSharpen() {
     try {
       const c = await bookPageCanvas(n, w);
       if (BR.idx !== i || !sheet.isConnected) return;
-      sheet.querySelector('canvas')?.remove(); sheet.appendChild(c);
+      bookPutCanvas(sheet, c, '');
     } catch {}
   }
 }
@@ -18169,10 +18260,10 @@ async function bookLoadVersion(lang, start) {
   BR.lang = lang; BR.ver = bookVersion(BR.book, lang);
   $('bookReaderTitle').textContent = BR.ver.title;
   bookRenderLangs(); bookRenderToc();
-  $('bookLoading').hidden = false;
+  bookBarStart();
   let doc;
   try { doc = await bookOpenDoc(BR.book, BR.ver); }
-  catch (error) { if (token === BR.token) { toast('មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); closeBook(); } return; }
+  catch (error) { if (token === BR.token) { bookBarDone(true); toast('មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); closeBook(); } return; }
   if (token !== BR.token) return;
   BR.doc = doc; bookLayout();
   await bookShow(start, 0);
@@ -18194,8 +18285,10 @@ async function openBook(id) {
   $('bookHost').innerHTML = '';
   if (!BR.release) BR.release = overlayBackGuard(() => { BR.release = null; closeBook(); });
   bookPeek(3000);
-  const lang = bookPickLang(book);
-  await bookLoadVersion(lang, bookStartPage(book, lang));
+  const lang = bookPickLang(book), start = bookStartPage(book, lang);
+  BR.lang = lang; BR.ver = bookVersion(book, lang); BR.S = bookSize(); BR.idx = bookNorm(start); BR.reveal = true;
+  $('bookHost').appendChild(bookMakeSpread(bookView(BR.idx))); bookApplyZoom();
+  await bookLoadVersion(lang, start);
 }
 function closeBook() {
   BR.token += 1;
@@ -18204,7 +18297,8 @@ function closeBook() {
   reader.hidden = true; reader.setAttribute('aria-hidden', 'true'); reader.classList.remove('ui', 'peek');
   document.documentElement.classList.remove('book-reading');
   $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
-  $('bookHost').innerHTML = ''; $('bookHost').style.transform = ''; $('bookLoading').hidden = true;
+  bookFinishTurn(); bookBarDone(true); BR.reveal = false;
+  $('bookHost').innerHTML = ''; $('bookHost').style.transform = '';
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
 }
@@ -18251,8 +18345,9 @@ function bindBookReader() {
   $('bookArrowNext').addEventListener('click', e => { e.stopPropagation(); bookTurn(1); });
   $('bookArrowPrev').addEventListener('click', e => { e.stopPropagation(); bookTurn(-1); });
   const zoomStep = f => { const r = $('bookStage').getBoundingClientRect(); bookZoomAt(BR.z * f, r.left + r.width / 2, r.top + r.height / 2, true); };
-  $('bookZoomIn').addEventListener('click', () => zoomStep(1.5));
-  $('bookZoomOut').addEventListener('click', () => zoomStep(1 / 1.5));
+  $('bookZoomIn').addEventListener('click', () => zoomStep(BOOK_ZSTEP));
+  $('bookZoomOut').addEventListener('click', () => zoomStep(1 / BOOK_ZSTEP));
+  $('bookZoomLevel').addEventListener('click', () => { bookResetZoom(); bookApplyZoom(true); });
   $('bookReaderLangs').addEventListener('click', e => {
     const b = e.target.closest('[data-book-lang]'); if (!b || !BR.book || b.dataset.bookLang === BR.lang) return;
     const chosen = bookStore.get('chosen', {}); chosen[BR.book.id] = b.dataset.bookLang; bookStore.set('chosen', chosen);
@@ -18285,8 +18380,8 @@ function bindBookReader() {
     if (e.target.matches?.('input, select, textarea')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); bookTurn(1); }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); bookTurn(-1); }
-    else if (e.key === '+' || e.key === '=') zoomStep(1.5);
-    else if (e.key === '-') zoomStep(1 / 1.5);
+    else if (e.key === '+' || e.key === '=') zoomStep(BOOK_ZSTEP);
+    else if (e.key === '-') zoomStep(1 / BOOK_ZSTEP);
     else if (e.key === '0') { bookResetZoom(); bookApplyZoom(true); }
     else if (e.key === 'Tab') bookShowUI(4000);
   }, true);
@@ -18321,7 +18416,7 @@ function bindBookReader() {
       if (BR.z <= 1 && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) bookTurn(dx < 0 ? 1 : -1);
       else if (Math.hypot(dx, dy) < 8) {
         const now = Date.now();
-        if (now - lastTap < 300) { clearTimeout(tapTimer); lastTap = 0; bookZoomAt(BR.z > 1 ? 1 : 2.5, e.clientX, e.clientY, true); }
+        if (now - lastTap < 300) { clearTimeout(tapTimer); lastTap = 0; bookZoomAt(BR.z > 1 ? 1 : 1.75, e.clientX, e.clientY, true); }
         else { lastTap = now; clearTimeout(tapTimer); tapTimer = setTimeout(bookTapToggle, 300); }
       }
     }
@@ -18334,7 +18429,7 @@ function bindBookReader() {
     if (!BR.doc) return;
     e.preventDefault();
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    bookZoomAt(BR.z * Math.exp(-dy / 520), e.clientX, e.clientY);
+    bookZoomAt(BR.z * Math.exp(-dy / 900), e.clientX, e.clientY);
   }, { passive: false });
   reader.addEventListener('mousemove', e => {
     if (!BR.book || e.movementX * e.movementX + e.movementY * e.movementY <= 4) return;
