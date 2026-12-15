@@ -18326,17 +18326,33 @@ async function bookShow(i, dir = 0) {
 }
 // thin line at the top while the book loads
 let bookBarTimer = 0;
+// «ផ្កាយដុះកន្ទុយ» (decision 2026-12-15): a glowing line with a bright head, small stars falling behind it;
+// when done it runs to the end and a soft golden light flashes along the top.
+let bookBarSparks = 0, bookBarOff = 0;
+function bookBarSpark() {
+  const bar = $('bookBar'); if (!bar?.classList.contains('on') || bar.classList.contains('done')) return;
+  const head = bar.firstElementChild.getBoundingClientRect().width;
+  const s = document.createElement('b'); s.className = 'book-bar-spark';
+  const size = 2 + Math.random() * 3;
+  s.style.cssText = 'left:' + (head - 4 - Math.random() * 18) + 'px;width:' + size + 'px;height:' + size + 'px;--x:' + (-10 - Math.random() * 40) + 'px;--y:' + (10 + Math.random() * 26) + 'px;--d:' + (600 + Math.random() * 700) + 'ms';
+  bar.appendChild(s); setTimeout(() => s.remove(), 1400);
+}
 function bookBarStart() {
   const bar = $('bookBar'); if (!bar) return;
-  clearInterval(bookBarTimer);
+  clearInterval(bookBarTimer); clearInterval(bookBarSparks); clearTimeout(bookBarOff);
+  bar.querySelectorAll('.book-bar-spark').forEach(s => s.remove());
+  bar.classList.remove('done');
   let p = 0.08; bar.style.setProperty('--p', String(p)); bar.classList.add('on');
   bookBarTimer = setInterval(() => { p += (0.9 - p) * 0.08; bar.style.setProperty('--p', p.toFixed(3)); }, 200);
+  if (!prefersReducedMotion()) bookBarSparks = setInterval(bookBarSpark, 80);
 }
 function bookBarDone(off) {
   const bar = $('bookBar'); clearInterval(bookBarTimer);
-  if (!bar || !bar.classList.contains('on')) return;
-  if (off) { bar.classList.remove('on'); return; }
-  bar.style.setProperty('--p', '1'); setTimeout(() => bar.classList.remove('on'), 350);
+  if (!bar || !bar.classList.contains('on')) { clearInterval(bookBarSparks); return; }
+  if (off) { clearInterval(bookBarSparks); bar.classList.remove('on', 'done'); return; }
+  bar.style.setProperty('--p', '1'); bar.classList.add('done');
+  clearTimeout(bookBarOff);
+  bookBarOff = setTimeout(() => { clearInterval(bookBarSparks); bar.classList.remove('on', 'done'); }, 750);
 }
 const bookTurn = dir => {
   if (!BR.doc) return;
