@@ -1785,12 +1785,22 @@
         <button type="button" data-paper="aged" aria-pressed="false" title="ពណ៌ស្ទើរចាស់" aria-label="ពណ៌ស្ទើរចាស់"><i class="book-paper-dot is-aged"></i></button>
         <button type="button" data-paper="white" aria-pressed="true" title="ពណ៌សស្រាលៗ" aria-label="ពណ៌សស្រាលៗ"><i class="book-paper-dot is-white"></i></button>
       </div>
+      <button type="button" class="book-ib book-mark-btn" id="bookMarkBtn" aria-pressed="false" aria-label="ហាយឡាយ" title="ហាយឡាយ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h3l6-6"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg></button>
       <button type="button" class="book-ib" id="bookZoomOut" aria-label="បង្រួម" title="បង្រួម">−</button>
       <button type="button" class="book-ib book-zl" id="bookZoomLevel" aria-label="ទំហំដើម" title="ទំហំដើម" disabled>100%</button>
       <button type="button" class="book-ib" id="bookZoomIn" aria-label="ពង្រីក" title="ពង្រីក">+</button>
+      <div class="book-toc book-marks-menu" id="bookMarksMenu" hidden><button type="button" class="book-ib" id="bookMarksBtn" aria-expanded="false" aria-label="ហាយឡាយរបស់ខ្ញុំ" title="ហាយឡាយរបស់ខ្ញុំ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><b id="bookMarksCount"></b></button><ul id="bookMarksList" hidden></ul></div>
       <div class="book-toc"><button type="button" class="book-ib" id="bookReaderTocBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>មាតិកា</span></button><ul id="bookReaderToc" data-user-content hidden></ul></div>
     </div>
     <div class="book-stage" id="bookStage" data-user-content><div class="book-host" id="bookHost"></div></div>
+    <div class="book-mark-tools" id="bookMarkTools" role="group" aria-label="ហាយឡាយ" hidden>
+      <button type="button" data-mk="yellow" aria-pressed="true" title="ពណ៌លឿង" aria-label="ពណ៌លឿង"><i class="book-mk-dot is-yellow"></i></button>
+      <button type="button" data-mk="green" aria-pressed="false" title="ពណ៌បៃតង" aria-label="ពណ៌បៃតង"><i class="book-mk-dot is-green"></i></button>
+      <button type="button" data-mk="pink" aria-pressed="false" title="ពណ៌ផ្កាឈូក" aria-label="ពណ៌ផ្កាឈូក"><i class="book-mk-dot is-pink"></i></button>
+      <button type="button" data-mk="erase" aria-pressed="false" title="ជ័រលុប" aria-label="ជ័រលុប"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21"/><path d="M22 21H7M5 11l9 9"/></svg></button>
+      <label class="book-mk-level" title="កម្រិតច្បាស់"><span class="book-mk-level-dot" aria-hidden="true"></span><input type="range" id="bookMarkLevel" min="20" max="75" step="5" value="40" aria-label="កម្រិតច្បាស់"></label>
+      <button type="button" class="book-mk-done" id="bookMarkDone">បិទហាយឡាយ</button>
+    </div>
     <button type="button" class="book-arrow is-prev" id="bookArrowPrev" aria-label="ទំព័រមុន" title="ទំព័រមុន"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button type="button" class="book-arrow is-next" id="bookArrowNext" aria-label="ទំព័របន្ទាប់" title="ទំព័របន្ទាប់"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="book-bar" id="bookBar" aria-hidden="true"><i></i><span class="book-bar-flash"></span></div>
