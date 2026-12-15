@@ -17981,7 +17981,7 @@ function booksRowsHtml() {
         '<span class="books-au-ph">' + bookAuthorPhotoHtml(a.name, a.photo) + '</span><span class="books-au-name" data-user-content>' + esc(a.name) + '</span>' +
         '<small>' + esc(marketplaceUiText(a.books + ' ក្បាល')) + '</small></button>').join('') + '</div></section>';
   }
-  if (popular.length) {
+  if (popular.length && !sel) {
     html += '<section class="books-row-block"><h3 class="books-row-title">' + esc(marketplaceUiText('សៀវភៅពេញនិយម')) + '</h3><div class="books-row">' +
       popular.map(b => '<button type="button" class="books-pop" data-book-open="' + esc(b.id) + '" title="' + esc(bookTitle(b)) + '">' +
         bookCoverHtml(b) +
@@ -17994,15 +17994,19 @@ function booksRowsHtml() {
 function bookMarkLoadedCovers(root) {
   root.querySelectorAll('.book-cover.has-img > img:not(.is-loaded), .books-au-ph > img:not(.is-loaded)').forEach(img => { if (img.complete && img.naturalWidth) img.classList.add('is-loaded'); });
 }
+// Books show in pages of BOOKS_PAGE_SIZE; «បង្ហាញបន្ថែម» under the grid adds the next page.
+const BOOKS_PAGE_SIZE = 24;
 function renderBooksGrid() {
   if (!booksPageOn() && !state.booksPage) return;
   const grid = $('productGrid'); if (!grid || !state.booksPage) return;
   const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin(), cat = state.booksPage.cat, author = state.booksPage.author || '';
+  const listKey = cat + '|' + author + '|' + library.q.trim();
+  if (state.booksPage.listKey !== listKey) { state.booksPage.listKey = listKey; state.booksPage.pages = 1; }
   const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (cat === 'all' || cat === 'recent' || (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat)));
   const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   let head = '';
   // posting a book: «ប្រកាស» → «សៀវភៅ» (Admin), see openListingTypeChooser()
-  // popular authors and books on «ទាំងអស់» (not while searching)
+  // popular authors and books on «ទាំងអស់» (not while searching); an author chosen: only the authors row, then all of that author's books
   if (library.loaded && cat === 'all' && !library.q.trim()) head += booksRowsHtml();
   if (author) {
     const name = library.list.find(b => bookAuthorKey(b) === author)?.author || '';
@@ -18020,7 +18024,7 @@ function renderBooksGrid() {
       '<div class="book-card is-skeleton" aria-hidden="true"><span class="book-cover"></span><span class="book-card-title"></span><span class="book-card-meta">' + skLine + '</span></div>').join('');
   }
   else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : cat === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : cat === 'recent' ? 'មិនទាន់មានសៀវភៅដែលបានអានទេ។' : 'មិនទាន់មានសៀវភៅទេ') + '</p>';
-  else html = list.map(b => {
+  else html = list.slice(0, BOOKS_PAGE_SIZE * (state.booksPage.pages || 1)).map(b => {
     const p = P[b.id], pct = p ? Math.round(Math.min(1, p.pct || 0) * 100) : 0, sv = saved.includes(b.id);
     const draft = b.status === 'draft' || !bookLangs(b).length;
     const needsPdf = !bookLangs(b).length && (b.versions || []).length > 0;
@@ -18046,7 +18050,7 @@ function renderBooksGrid() {
   state.lastProductGridHtml = '';
   $('emptyHome')?.classList.add('hidden');
   $('skeletonGrid')?.classList.add('hidden');
-  const more = $('categoryShowMore'); if (more) more.hidden = true;
+  const more = $('categoryShowMore'); if (more) more.hidden = !library.loaded || list.length <= BOOKS_PAGE_SIZE * (state.booksPage.pages || 1);
   // «សៀវភៅទាំងអស់ N ក្បាល» on «ទាំងអស់»; a category, author or search shows «N ក្បាល»
   const count = $('categoryResultCount');
   if (count) { const n = list.length.toLocaleString('en-US'); count.textContent = marketplaceUiText(cat === 'all' && !author && !library.q.trim() ? 'សៀវភៅទាំងអស់ ' + n + ' ក្បាល' : n + ' ក្បាល'); }
@@ -18961,6 +18965,10 @@ function bindBookDrawer() {
 }
 
 function bindBooksPage() {
+  $('categoryShowMore')?.addEventListener('click', () => {
+    if (!state.booksPage) return;
+    state.booksPage.pages = (state.booksPage.pages || 1) + 1; renderBooksGrid();
+  });
   const coverDone = e => { const img = e.target; if (img?.matches?.('.book-cover.has-img > img, .books-au-ph > img')) img.classList.add('is-loaded'); };
   $('productGrid')?.addEventListener('load', coverDone, true);
   $('productGrid')?.addEventListener('error', coverDone, true);
