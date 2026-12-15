@@ -18474,6 +18474,7 @@ function bookApplyZoom(anim) {
   stage.classList.toggle('can-move', BR.z > 1);
   $('bookReader').classList.toggle('is-zoomed', BR.z > 1);
   bookZoomLabel();
+  if (BR.mark) BR.markCursor?.();
   clearTimeout(bookSharpTimer);
   if (BR.z > 1.05) bookSharpTimer = setTimeout(bookSharpen, 260);
 }
@@ -18618,7 +18619,7 @@ function closeBook() {
   clearTimeout(bookSettleTimer); bookSettleTimer = 0;
   if (bookMarkPending.size) void bookMarksFlush();
   $('bookMarksList').hidden = true; $('bookMarksBtn').setAttribute('aria-expanded', 'false');
-  BR.mark = null; reader.classList.remove('marking'); $('bookMarkTools').hidden = true; $('bookMarkBtn').setAttribute('aria-pressed', 'false');
+  BR.mark = null; reader.classList.remove('marking'); $('bookStage').style.cursor = ''; $('bookMarkTools').hidden = true; $('bookMarkBtn').setAttribute('aria-pressed', 'false');
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
 }
@@ -18759,6 +18760,21 @@ function bindBookReader() {
   const stage = $('bookStage'), pts = new Map();
   let gesture = null, lastTap = 0, tapTimer = 0;
   // highlighter on: one finger / the mouse draws on the page (two fingers still zoom)
+  // While highlighting the pointer is a round tip the size of the stroke, in the chosen colour and strength
+  // (the eraser: an empty ring), so the reader always sees where the pen is.
+  const markCursor = () => {
+    if (!BR.mark) { stage.style.cursor = ''; return; }
+    const pw = (BR.S?.pw || 500) * (BR.z || 1);
+    const erase = BR.mark === 'erase';
+    const d = Math.max(12, Math.min(64, Math.round(pw * (erase ? 0.05 : 0.024)))), r = d / 2, size = d + 4, c = size / 2;
+    const color = BOOK_MARK_COLORS[BR.mark] || '#ffffff';
+    const dot = erase
+      ? '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="rgba(255,255,255,.35)" stroke="#2a1a0e" stroke-width="1.5"/><circle cx="' + c + '" cy="' + c + '" r="' + (r - 1.5) + '" fill="none" stroke="#fff" stroke-width="1"/>'
+      : '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="' + color + '" fill-opacity="' + Math.max(0.35, (BR.markLevel || 40) / 100) + '" stroke="#2a1a0e" stroke-width="1.5"/><circle cx="' + c + '" cy="' + c + '" r="1.6" fill="#2a1a0e"/>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '">' + dot + '</svg>';
+    stage.style.cursor = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") ' + c + ' ' + c + ', crosshair';
+  };
+  BR.markCursor = markCursor;
   const markSet = on => {
     // highlights are kept with the reader's account, so they need to sign in first
     if (on && !state.session) { toast('សូមចូលគណនីដើម្បីហាយឡាយ', 'warning'); bookFullscreen(false); openAuth(); return; }
@@ -18766,6 +18782,7 @@ function bindBookReader() {
     reader.classList.toggle('marking', Boolean(on)); $('bookMarkTools').hidden = !on;
     $('bookMarkBtn').setAttribute('aria-pressed', String(Boolean(on)));
     if (on) bookHideUI();
+    markCursor();
   };
   $('bookMarkBtn').addEventListener('click', () => markSet(!BR.mark));
   $('bookMarkDone').addEventListener('click', () => markSet(false));
@@ -18773,11 +18790,12 @@ function bindBookReader() {
     const b = e.target.closest('[data-mk]'); if (!b) return;
     BR.mark = b.dataset.mk; if (b.dataset.mk !== 'erase') BR.markColor = b.dataset.mk;
     $('bookMarkTools').querySelectorAll('[data-mk]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    markCursor();
   });
   const level = $('bookMarkLevel');
   const levelShow = () => { BR.markLevel = Number(level.value); $('bookMarkTools').style.setProperty('--mk-level', String(BR.markLevel / 100)); $('bookMarkTools').style.setProperty('--mk-color', BOOK_MARK_COLORS[BR.markColor || 'yellow']); };
   level.value = String(bookStore.get('markLevel', 40)); levelShow();
-  level.addEventListener('input', () => { bookStore.set('markLevel', Number(level.value)); levelShow(); });
+  level.addEventListener('input', () => { bookStore.set('markLevel', Number(level.value)); levelShow(); markCursor(); });
   $('bookMarkTools').addEventListener('click', () => levelShow());
   let pen = null;
   const penAt = (e, sheet) => { const r = sheet.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
