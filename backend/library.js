@@ -80,18 +80,33 @@ export function registerLibraryRoutes(app, deps) {
   });
   const sortVersions = list => [...list].sort((a, b) => LIBRARY_LANGS.indexOf(a.lang) - LIBRARY_LANGS.indexOf(b.lang));
 
+  // Front / back cover pictures inside the book (migration 20261216100000). Until that SQL has been run the
+  // columns do not exist; the list is then read without them, so books keep working.
+  const INNER_COVER_COLS = ',front_cover,front_cover_file_id,back_cover,back_cover_file_id';
+  let innerCoverOffAt = 0;   // when the columns were found missing; tried again after 2 minutes
   async function loadBooks({ includeDrafts = false, id = null } = {}) {
-    let query = supabase.from('library_books')
-      .select('id,vendor_id,author,author_id,read_count,category,cover_file_id,color_index,status,created_at,updated_at,vendors(id,store_name,public_shop_id),library_authors(id,name,photo_file_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
-      .order('updated_at', { ascending: false }).limit(500);
-    query = includeDrafts ? query.neq('status', 'hidden') : query.eq('status', 'published');
-    if (id) query = query.eq('id', id);
-    const { data, error } = await query;
+    const run = cols => {
+      let query = supabase.from('library_books')
+        .select('id,vendor_id,author,author_id,read_count,category,cover_file_id,color_index,status,created_at,updated_at' + cols + ',vendors(id,store_name,public_shop_id),library_authors(id,name,photo_file_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
+        .order('updated_at', { ascending: false }).limit(500);
+      query = includeDrafts ? query.neq('status', 'hidden') : query.eq('status', 'published');
+      if (id) query = query.eq('id', id);
+      return query;
+    };
+    const tryCols = !innerCoverOffAt || Date.now() - innerCoverOffAt > 120000;
+    let { data, error } = await run(tryCols ? INNER_COVER_COLS : '');
+    if (tryCols && !error) innerCoverOffAt = 0;
+    if (error && tryCols && /front_cover|back_cover/.test(String(error.message))) {
+      innerCoverOffAt = Date.now();
+      ({ data, error } = await run(''));
+    }
     if (error) throw error;
     return (data || []).map(b => ({
       id: b.id, author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
       author_id: b.author_id || null, author_photo_url: authorPhotoUrl(b.library_authors), read_count: Number(b.read_count) || 0,
       cover_url: coverUrl(b), updated_at: b.updated_at,
+      front_cover: Boolean(b.front_cover), front_image_url: b.front_cover_file_id ? mediaProxyUrl(b.front_cover_file_id, 'image/webp') : null,
+      back_cover: Boolean(b.back_cover), back_image_url: b.back_cover_file_id ? mediaProxyUrl(b.back_cover_file_id, 'image/webp') : null,
       shop: b.vendors ? { id: b.vendors.id, store_name: b.vendors.store_name, public_shop_id: b.vendors.public_shop_id } : null,
       // readers see only PDF versions; the Admin list also shows older Word versions (to replace them)
       versions: sortVersions((b.library_book_versions || []).filter(v => includeDrafts || isPdf(v))).map(publicVersion)
@@ -373,13 +388,28 @@ export function registerLibraryRoutes(app, deps) {
     const stored = await uploadToTelegram(file, COVER_MAX_BYTES);
     return { cover_file_id: stored.fileId, cover_message_id: stored.messageId };
   }
+  // Covers inside the book: a tick and a picture each for the front and the back (the front picture is optional:
+  // without one, the card cover is used). Fields: front_cover / back_cover ('true' / 'false'), files front_image / back_image.
+  const coverFields = upload.fields([{ name: 'cover', maxCount: 1 }, { name: 'front_image', maxCount: 1 }, { name: 'back_image', maxCount: 1 }]);
+  const fileOf = (req, name) => req.files?.[name]?.[0] || null;
+  async function innerCoverPatch(req) {
+    const patch = {};
+    if (req.body.front_cover !== undefined) patch.front_cover = req.body.front_cover === 'true';
+    if (req.body.back_cover !== undefined) patch.back_cover = req.body.back_cover === 'true';
+    const front = fileOf(req, 'front_image'), back = fileOf(req, 'back_image');
+    if (front) { const s = await uploadToTelegram(front, COVER_MAX_BYTES); Object.assign(patch, { front_cover_file_id: s.fileId, front_cover_message_id: s.messageId }); }
+    if (back) { const s = await uploadToTelegram(back, COVER_MAX_BYTES); Object.assign(patch, { back_cover_file_id: s.fileId, back_cover_message_id: s.messageId }); }
+    if (req.body.clear_front_image === 'true' && !front) Object.assign(patch, { front_cover_file_id: null, front_cover_message_id: null });
+    return patch;
+  }
 
-  app.post('/api/admin/library/books', ...adminOnly, upload.single('cover'), async (req, res) => {
+  app.post('/api/admin/library/books', ...adminOnly, coverFields, async (req, res) => {
     try {
       const vendorId = clean(req.body.vendor_id, 64);
       const shops = await adminShopIds();
       if (!shops.some(s => s.id === vendorId)) return fail(res, 403, 'មានតែហាងរបស់ Admin ទេដែលអាចផុសសៀវភៅ។');
-      const cover = await saveCover(req.file);
+      const cover = await saveCover(fileOf(req, 'cover'));
+      const inner = await innerCoverPatch(req);
       const row = {
         vendor_id: vendorId,
         author: clean(req.body.author, 120),
@@ -388,7 +418,8 @@ export function registerLibraryRoutes(app, deps) {
         color_index: Math.max(0, Math.min(11, Number(req.body.color_index) || 0)),
         status: 'draft',
         created_by: req.user.id,
-        ...(cover || {})
+        ...(cover || {}),
+        ...inner
       };
       const { data, error } = await supabase.from('library_books').insert(row).select('id').single();
       if (error) throw error;
@@ -399,7 +430,7 @@ export function registerLibraryRoutes(app, deps) {
     }
   });
 
-  app.patch('/api/admin/library/books/:id', ...adminOnly, upload.single('cover'), async (req, res) => {
+  app.patch('/api/admin/library/books/:id', ...adminOnly, coverFields, async (req, res) => {
     try {
       const id = clean(req.params.id, 64);
       const patch = { updated_at: new Date().toISOString() };
@@ -408,11 +439,13 @@ export function registerLibraryRoutes(app, deps) {
       if (req.body.category !== undefined) patch.category = cleanCategory(req.body.category);
       if (req.body.color_index !== undefined) patch.color_index = Math.max(0, Math.min(11, Number(req.body.color_index) || 0));
       if (req.body.clear_cover === 'true') { patch.cover_file_id = null; patch.cover_message_id = null; }
-      const cover = await saveCover(req.file);
+      const cover = await saveCover(fileOf(req, 'cover'));
       if (cover) Object.assign(patch, cover);
+      Object.assign(patch, await innerCoverPatch(req));
       if (req.body.status === 'hidden') patch.status = 'hidden';
       const { error } = await supabase.from('library_books').update(patch).eq('id', id);
       if (error) throw error;
+      if (Object.keys(patch).some(k => k.startsWith('front_cover') || k.startsWith('back_cover'))) innerCoverOffAt = 0;   // the columns exist
       const [book] = await loadBooks({ includeDrafts: true, id });
       return res.json({ data: book || null });
     } catch (error) {
