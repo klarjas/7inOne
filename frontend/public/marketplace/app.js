@@ -3408,8 +3408,9 @@ function showView(name, options = {}) {
     // Also restore the Home layout when returning from a product/detail route.
     restoreCategoryLayoutToHome();
   }
-  const allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category', 'stock', 'books'];
-  if (name !== 'books') libraryPause();
+  const allowed = ['home', 'profile', 'seller', 'admin', 'product', 'store', 'category', 'stock'];
+  libClosePick();
+  if (name !== 'category') leaveBooksPage();
   if (!allowed.includes(name)) name = 'home';
 
   if (!options.optimistic) {
@@ -3450,8 +3451,8 @@ function showView(name, options = {}) {
   if (name === 'home' && previousView !== 'home') {
     void Promise.all([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]);
   }
-  const routeHash = name === 'books' ? 'library' : name === 'category'
-    ? (state.jobsPage ? jobsRoute() : categoryRoute(state.activeCategory, state.activeSubcategory))
+  const routeHash = name === 'category'
+    ? (state.booksPage ? 'category/books' : state.jobsPage ? jobsRoute() : categoryRoute(state.activeCategory, state.activeSubcategory))
     : name === 'product'
     ? (state.currentProduct?.listing_type && ['job', 'real_estate'].includes(state.currentProduct.listing_type)
       ? 'product/' + encodeURIComponent(state.currentProduct.listing_type) + '/' + encodeURIComponent(state.currentProduct.id)
@@ -4875,6 +4876,8 @@ function removeCategoryFilter(button) {
 }
 
 function renderProducts() {
+  // «សៀវភៅ» page: the results area shows book covers (not listings).
+  if (booksPageOn()) { renderBooksGrid(); return; }
   const list = state.products.filter((item) => {
     if (state.jobsPage) return jobMatchesFilters(item);
     // Jobs live on their own page; never mix them into product grids.
@@ -5372,7 +5375,7 @@ function refreshMainCategoryChips() {
 function renderCategoryDrawer() {
   const grid = $('categoryDrawerGrid'); if (!grid) return;
   const images = state.siteBranding?.categoryImages || {};
-  const active = document.querySelector('#view-books.active') ? 'books' : state.jobsPage ? 'jobs' : state.activeCategory;
+  const active = state.booksPage ? 'books' : state.jobsPage ? 'jobs' : state.activeCategory;
   const order = ['computers', 'computer_accessories', 'phones', 'systems', 'jobs', 'books', 'vehicles', 'property', 'fashion', 'furniture'];
   grid.innerHTML = order.map(id => {
     const meta = id === 'jobs' ? { label_km: 'ការងារ', icon: ic('briefcase', 24) } : id === 'books' ? { label_km: 'សៀវភៅ', icon: ic('book', 24) } : MARKETPLACE_TAXONOMY[id];
@@ -5483,6 +5486,7 @@ function jobsRoute(category = state.jobsPage?.category || 'all') {
 function jobCategoryLabel(id) { return LISTING_TAXONOMY.jobs?.[id]?.label_km || id; }
 const JOB_EMPLOYMENT_LABELS = { full_time: 'ពេញម៉ោង', part_time: 'ក្រៅម៉ោង', contract: 'តាមកិច្ចសន្យា', internship: 'កម្មសិក្សា', temporary: 'បណ្តោះអាសន្ន', freelance: 'Freelance' };
 function openJobsPage(category = 'all', options = {}) {
+  leaveBooksPage();
   const cat = category && LISTING_TAXONOMY.jobs?.[category] ? category : 'all';
   const keep = state.jobsPage && options.keepFilters ? state.jobsPage : {};
   state.jobsPage = { category: cat, employment: keep.employment || 'all', province: keep.province || '', district: keep.district || '', commune: keep.commune || '', village: keep.village || '', salaryMin: keep.salaryMin || '' };
@@ -5682,6 +5686,7 @@ function renderCategoryPage(category) {
 function openCategoryPage(category, subcategory='all', options={}) {
  if(category==='jobs') return openJobsPage(subcategory, options);
  if(category==='books') return openBooksPage(options);
+ leaveBooksPage();
  const selected=resolveMarketplaceSubcategory(category,subcategory);
  if(!MARKETPLACE_TAXONOMY[category] || !selected){ renderCategoryNotFound(category,subcategory); return; }
  state.jobsPage=null; $('view-category')?.classList.remove('is-jobs-page'); const crumbReset=$('categoryPageBreadcrumb'); if(crumbReset) delete crumbReset.dataset.jobsCrumb;
@@ -15359,7 +15364,7 @@ function bindEvents() {
         beginProductDetailBack(routeName, true)) return;
     if (routeName === 'systems') { history.replaceState(null, '', '#category/systems'); openCategoryPage('systems', 'all', { fromHistory: true, preserveScroll: true }); return; }
     if (routeName === 'library' || (routeName === 'category' && routeId === 'books')) {
-      if (activeView !== 'books') openBooksPage({ fromHistory: true, preserveScroll: true });
+      if (!(activeView === 'category' && state.booksPage)) openBooksPage({ fromHistory: true, preserveScroll: true });
       return;
     }
     if (routeName === 'category' && routeId === 'jobs') {
@@ -17804,34 +17809,54 @@ async function loadLibraryBooks(force = false) {
   return library.loading;
 }
 
-// «បណ្ណាល័យ» page (#library): walk through a 3D library (lobby with a checkout counter and reading tables, then an
-// aisle of shelves by category). Click a book: it floats to you with a glass panel; «អាន» sits you at a table and
-// opens the same real-book reader. A plain list is always one tap away (and is used when 3D is not available).
+// «សៀវភៅ» in the category page (#category/books), like the jobs page: the same breadcrumb, category chips,
+// left «ប្រភេទ» list (phone: «តម្រង» drawer) and results area — the results are book covers.
+// Tap a book: a small sheet (cover, languages, «អាន», «ទុក»); «អាន» opens the real-book reader.
 const BOOK_CATEGORIES = { novel: 'ប្រលោមលោក', story: 'រឿងខ្លី', kids: 'កុមារ', education: 'អប់រំ', history: 'ប្រវត្តិសាស្ត្រ', business: 'ធុរកិច្ច', technology: 'បច្ចេកវិទ្យា', culture: 'សាសនា និងវប្បធម៌', other: 'ផ្សេងៗ' };
 const bookCategoryLabel = key => marketplaceUiText(BOOK_CATEGORIES[key] || BOOK_CATEGORIES.other);
 const bookSavedIds = () => bookStore.get('saved', []);
-let libTab = 'all', libPickId = null, libPickLang = null;
+let libPickId = null, libPickLang = null;
+const booksPageOn = () => Boolean(state.booksPage) && document.querySelector('.view.active')?.id === 'view-category';
 
 function openBooksPage(options = {}) {
+  const cat = options.cat || state.booksPage?.cat || 'all';
   state.jobsPage = null;
-  document.documentElement.classList.add('lib-open');
-  renderBooksPage();
-  void showView('books', { fromHistory: true, preserveScroll: true });
-  if (!options.fromHistory) window.location.hash = 'library';
-  else if (String(window.location.hash || '').replace(/^#/, '') !== 'library') history.replaceState(null, '', '#library');
-  if (!library.loaded || library.admin !== isAdmin() || !options.fromHistory) {
-    loadLibraryBooks(true).then(() => { renderBooksPage(); LIB3D.refresh(); }).catch(() => renderBooksPage());
-  } else LIB3D.refresh();
-  void LIB3D.enter();
-}
-function libraryPause() {
-  document.documentElement.classList.remove('lib-open');
-  LIB3D.state.on = false; LIB3D.state.keys = {};
-  libClosePick();
-}
-function renderBooksPage() {
-  const post = $('booksPostBtn'); if (post) post.hidden = !isAdmin();
+  state.booksPage = { cat };
+  state.categoryUnsortedOnly = false; state.activeSpecFilters = {}; state.activeDetailType = 'all'; state.specPriceMin = ''; state.specPriceMax = '';
+  state.activeCategory = 'all'; state.activeSubcategory = 'all'; state.searchTerm = '';
+  const root = $('marketplaceCategoryPage'); const mount = $('categoryViewMount');
+  const layout = document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
+  if (root && layout && mount) { mount.append(root, layout); root.hidden = false; layout.hidden = false; }
+  const view = $('view-category');
+  view?.classList.remove('is-jobs-page', 'is-subcategory-page');
+  view?.classList.add('is-books-page');
+  root?.querySelector('.category-page-breadcrumb')?.removeAttribute('hidden');
+  const error = $('categoryNotFound'); if (error) error.hidden = true;
+  const crumb = $('categoryPageBreadcrumb'); if (crumb) { crumb.textContent = 'សៀវភៅ'; crumb.removeAttribute('data-category'); delete crumb.dataset.jobsCrumb; }
+  const crumbSub = $('categoryPageBreadcrumbSub'); if (crumbSub) { crumbSub.textContent = ''; crumbSub.hidden = true; }
+  const sep = $('categoryPageBreadcrumbSeparator'); if (sep) sep.hidden = true;
+  const tiles = $('categorySubcategoryTiles'); if (tiles) { tiles.innerHTML = mainCategoryChipsHtml('books'); tiles.hidden = false; }
+  const resultsBar = $('categoryResultsBar'); if (resultsBar) resultsBar.hidden = false;
+  const specs = $('specificationFilterGroup'); if (specs) specs.hidden = true;
+  state.lastProductGridHtml = '';
   renderBooksGrid();
+  void showView('category', { fromHistory: true, preserveScroll: options.preserveScroll === true });
+  if (!options.fromHistory) window.location.hash = 'category/books';
+  else if (String(window.location.hash || '').replace(/^#/, '') !== 'category/books') history.replaceState(null, '', '#category/books');
+  if (!library.loaded || library.admin !== isAdmin() || !options.fromHistory) {
+    loadLibraryBooks(true).then(renderBooksGrid).catch(renderBooksGrid);
+  }
+}
+// Leaving the books results (another category, jobs, Home): the product grid gets its own markup back.
+function leaveBooksPage() {
+  if (!state.booksPage) return;
+  state.booksPage = null;
+  $('view-category')?.classList.remove('is-books-page');
+  const grid = $('productGrid');
+  if (grid) { grid.classList.remove('books-grid', 'is-books'); grid.innerHTML = ''; delete grid.dataset.html; }
+  const sub = $('categorySubFilter'); if (sub) delete sub.dataset.booksHtml;
+  state.lastProductGridHtml = '';
+  libClosePick();
 }
 function libMatches(b) {
   const q = library.q.trim().toLowerCase();
@@ -17844,50 +17869,68 @@ function libToggleSave(id) {
   toast(i < 0 ? 'បានទុកសៀវភៅ' : 'បានដកចេញ');
   renderBooksGrid();
 }
-// The plain list (button «បញ្ជី» / «បានទុក»), the «continue reading» button and the saved count.
+// Left «ប្រភេទ» list: ទាំងអស់ · បានទុក · each book category that has books.
+function renderBooksSidebar() {
+  const sub = $('categorySubFilter'); if (!sub || !state.booksPage) return;
+  const saved = bookSavedIds(), cat = state.booksPage.cat;
+  const books = library.list.filter(libMatches);
+  const rows = [['all', 'ទាំងអស់', books.length], ['saved', 'បានទុក', books.filter(b => saved.includes(b.id)).length]];
+  Object.keys(BOOK_CATEGORIES).forEach(key => { const n = books.filter(b => (b.category || 'other') === key).length; if (n) rows.push([key, BOOK_CATEGORIES[key], n]); });
+  const html = '<h3>ប្រភេទ</h3>' + rows.map(([key, label, n]) => {
+    const on = cat === key;
+    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
+  }).join('');
+  // write only when it changed (scrolling re-runs the results render)
+  if (sub.dataset.booksHtml !== html) { sub.innerHTML = html; sub.dataset.booksHtml = html; }
+  sub.hidden = false;
+}
+// The results: «អានបន្ត» row, (Admin) «ដាក់សៀវភៅ», then the covers.
 function renderBooksGrid() {
-  const grid = $('booksGrid'); if (!grid) return;
-  const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin();
-  const savedText = 'បានទុក ' + saved.filter(id => library.list.some(b => b.id === id)).length;
-  if ($('libSavedLabel')) $('libSavedLabel').textContent = savedText;
-  if ($('libSavedTab')) $('libSavedTab').textContent = savedText;
-  document.querySelectorAll('#libTabs [data-lv]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lv === libTab)));
-  const list = library.list.filter(b => libMatches(b) && (libTab !== 'saved' || saved.includes(b.id)));
-  const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  if (!booksPageOn() && !state.booksPage) return;
+  const grid = $('productGrid'); if (!grid || !state.booksPage) return;
+  const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin(), cat = state.booksPage.cat;
+  const list = library.list.filter(b => libMatches(b) && (cat === 'all' || (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat)));
+  const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  const going = library.list.filter(b => P[b.id] && P[b.id].pct > 0 && P[b.id].pct < 0.995 && bookVersion(b, P[b.id].lang)).sort((a, c) => P[c.id].at - P[a.id].at)[0];
+  let head = '';
+  if (going && cat === 'all') {
+    const p = P[going.id], v = bookVersion(going, p.lang);
+    head += '<div class="books-resume">' + bookCoverHtml(going, { title: v.title }) + '<span><small>អានបន្ត</small><strong data-user-content>' + esc(v.title) + '</strong><span class="book-bar"><i style="width:' + Math.round(p.pct * 100) + '%"></i></span></span><button type="button" class="book-ghost" data-book-resume="' + esc(going.id) + '">អានបន្ត</button></div>';
+  }
+  if (admin) head += '<div class="books-admin"><button type="button" class="books-post" data-books-post>' + ic('plus', 18) + '<span>ផុសសៀវភៅ</span></button></div>';
   let html;
   if (!library.loaded) html = '<p class="books-empty">' + esc('កំពុងផ្ទុក…') + '</p>';
-  else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : libTab === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : (library.q ? 'រកមិនឃើញសៀវភៅ' : 'មិនទាន់មានសៀវភៅទេ')) + '</p>';
+  else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : cat === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : 'មិនទាន់មានសៀវភៅទេ') + '</p>';
   else html = list.map(b => {
     const p = P[b.id], pct = p ? Math.round(Math.min(1, p.pct || 0) * 100) : 0, sv = saved.includes(b.id);
     const draft = b.status === 'draft' || !(b.versions || []).length;
     const label = sv ? 'ដកចេញពីបញ្ជីទុក' : 'ទុក';
     return '<div class="book-card">' +
       (admin ? '<button type="button" class="book-edit" data-book-edit="' + esc(b.id) + '" aria-label="កែសៀវភៅ" title="កែសៀវភៅ">' + editIcon + '</button>' : '') +
-      (draft ? '' : '<button type="button" class="book-save" data-book-save="' + esc(b.id) + '" aria-pressed="' + sv + '" aria-label="' + label + '" title="' + label + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="' + (sv ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg></button>') +
+      (draft ? '' : '<button type="button" class="book-save" data-book-save="' + esc(b.id) + '" aria-pressed="' + sv + '" aria-label="' + label + '" title="' + label + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="' + (sv ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>') +
       '<button type="button" class="book-open" data-book-pick="' + esc(b.id) + '"' + (draft ? ' disabled' : '') + '>' +
       bookCoverHtml(b, { extra: pct > 0 ? '<span class="book-cover-progress"><i style="width:' + pct + '%"></i></span>' : '' }) +
       '<span class="book-card-title" data-user-content>' + esc(bookTitle(b)) + '</span>' +
       '<span class="book-card-meta">' + (draft ? '<b>ព្រាង</b> · ' : (pct > 0 ? '<b>បានអាន ' + pct + '%</b> · ' : '')) + '<span>' + esc(bookCategoryLabel(b.category)) + '</span></span>' +
       '</button></div>';
   }).join('');
+  html = head + html;
+  grid.classList.add('books-grid', 'is-books');
+  grid.classList.remove('is-list', 'is-job-list', 'job-card-grid', 'is-system-sale-category', 'hidden');
   if (grid.dataset.html !== html) { grid.innerHTML = html; grid.dataset.html = html; }
-  // the last book being read: one tap to continue
-  const going = library.list.filter(b => P[b.id] && P[b.id].pct > 0 && P[b.id].pct < 0.995 && bookVersion(b, P[b.id].lang)).sort((a, c) => P[c.id].at - P[a.id].at)[0];
-  const r = $('libResume');
-  if (r) {
-    r.hidden = !going;
-    if (going) { const p = P[going.id], v = bookVersion(going, p.lang); r.dataset.book = going.id; r.innerHTML = bookCoverHtml(going, { title: v.title }) + '<span><strong data-user-content>' + esc(v.title) + '</strong><small>' + esc(marketplaceUiText('អានបន្ត · ' + Math.round(p.pct * 100) + '%')) + '</small></span>'; }
-  }
-  LIB3D.syncRibbons();
+  state.lastProductGridHtml = '';
+  $('emptyHome')?.classList.add('hidden');
+  $('skeletonGrid')?.classList.add('hidden');
+  const more = $('categoryShowMore'); if (more) more.hidden = true;
+  const count = $('categoryResultCount'); if (count) count.textContent = list.length.toLocaleString('km-KH') + ' ក្បាល';
+  renderBooksSidebar();
   if (libPickId && $('libPick')?.classList.contains('on')) libRenderPick();
 }
 function libRenderPick() {
   const b = library.list.find(x => x.id === libPickId); if (!b) { libClosePick(); return; }
   const l = bookVersion(b, libPickLang) ? libPickLang : bookPickLang(b), v = bookVersion(b, l);
   const P = bookProgress()[b.id], pct = P && P.pct < 0.995 ? Math.round(P.pct * 100) : 0, sv = bookSavedIds().includes(b.id);
-  const in3d = Boolean(LIB3D.state.fly && LIB3D.state.fly.mode === 'in');
-  $('libPick').classList.toggle('from3d', in3d);
-  $('libPickCard').innerHTML = (in3d ? '' : bookCoverHtml(b, { title: v.title })) + '<div class="lib-pick-info">' +
+  $('libPickCard').innerHTML = bookCoverHtml(b, { title: v.title }) + '<div class="lib-pick-info">' +
     '<span class="lib-pick-cat">' + esc(bookCategoryLabel(b.category)) + '</span>' +
     '<h3 data-user-content>' + esc(v.title) + '</h3>' +
     '<p class="lib-pick-by" data-user-content>' + esc([b.author, b.shop?.store_name].filter(Boolean).join(' · ')) + '</p>' +
@@ -17898,404 +17941,19 @@ function libRenderPick() {
     (isAdmin() ? '<button type="button" class="book-ghost" id="libPickEdit">កែសៀវភៅ</button>' : '') +
     '<button type="button" class="book-ghost" id="libPickClose">បិទ</button></div></div>';
 }
+let libPickRelease = null;
 function libOpenPick(id, lang) {
   libPickId = id; libPickLang = lang; libRenderPick();
   const pick = $('libPick'); pick.classList.add('on'); pick.setAttribute('aria-hidden', 'false');
+  if (!libPickRelease) libPickRelease = overlayBackGuard(() => { libPickRelease = null; libClosePick(); });
   setTimeout(() => $('libPickRead')?.focus({ preventScroll: true }), 60);
 }
-function libClosePick(keepBook) {
+function libClosePick() {
   const pick = $('libPick'); if (!pick) return;
-  pick.classList.remove('on', 'from3d'); pick.setAttribute('aria-hidden', 'true');
-  if (!keepBook) LIB3D.returnBook();
+  pick.classList.remove('on'); pick.setAttribute('aria-hidden', 'true');
   libPickId = null;
+  const release = libPickRelease; libPickRelease = null; release?.();
 }
-
-const LIB3D = (() => {
-  const W = { ready: false, on: false, raf: 0, still: 0, last: 0, x: 0, tx: 0, z: 6.6, tz: 6.6, yaw: 0, yawBase: 0, tyaw: 0, pitch: 0, tpitch: 0, pitchBase: 0, tpitchLock: 0,
-    zMin: 0, zMax: 6.6, hover: null, fly: null, books: [], dyn: [], sections: [], lastShown: '', seat: null, saved: null, lockLook: false, time: 0, keys: {}, walkers: [], people: [], obstacles: [], lights: [], tables: [], builtFor: '' };
-  const A = 1.15, D = 0.34, U = 2.2, ROWS = 5, ROW_H = 0.42, P0 = 0.08, EYE = 1.62, LW = 3.6, LZ = 7.2;
-  const FONT = '"Kantumruy Pro","Noto Sans Khmer","Noto Sans SC",system-ui,sans-serif';
-  let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let threeScript = null;
-  const loadThree = () => {
-    if (window.THREE?.WebGLRenderer) return Promise.resolve(true);
-    if (!threeScript) threeScript = new Promise(resolve => {
-      const s = document.createElement('script'); s.src = './vendor/three/three.min.js';
-      s.onload = () => resolve(Boolean(window.THREE?.WebGLRenderer)); s.onerror = () => { threeScript = null; resolve(false); };
-      document.head.appendChild(s);
-    });
-    return threeScript;
-  };
-  const T = s => marketplaceUiText(s);
-  const shown = () => library.list.filter(b => b.status !== 'draft' && b.status !== 'hidden' && bookLangs(b).length);
-
-  // ---------- textures drawn on canvases (no image files) ----------
-  function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t; }
-  function woodTex(base, rep = [1, 1], grain = 140) { const t = canvasTex(512, 512, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < grain; i++) { x.strokeStyle = `rgba(${rnd() < .55 ? '40,20,8' : '255,230,190'},${.03 + rnd() * .07})`; x.lineWidth = 1 + rnd() * 2.5; x.beginPath(); const y = rnd() * h; x.moveTo(0, y); for (let k = 0; k <= 8; k++) x.lineTo(k * w / 8, y + Math.sin(k * .9 + rnd()) * 5); x.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); return t; }
-  function floorTex() { const t = canvasTex(1024, 1024, (x, w, h) => { const g = 128; for (let i = 0; i < 8; i++) { x.fillStyle = ['#7a5333', '#6e4a2d', '#83593a', '#704b2e'][i % 4]; x.fillRect(i * g, 0, g, h); for (let k = 0; k < 50; k++) { x.strokeStyle = `rgba(40,20,8,${.04 + rnd() * .07})`; x.beginPath(); const xx = i * g + rnd() * g; x.moveTo(xx, 0); x.bezierCurveTo(xx + rnd() * 8 - 4, h / 3, xx + rnd() * 8 - 4, h * 2 / 3, xx + rnd() * 6 - 3, h); x.stroke(); } x.fillStyle = 'rgba(25,12,4,.55)'; x.fillRect(i * g, 0, 2, h); x.fillRect(i * g, (i * 331) % h, g, 3); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 8); return t; }
-  function rugTex() { return canvasTex(512, 768, (x, w, h) => { x.fillStyle = '#7d2a24'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d9b45f'; x.lineWidth = 10; x.strokeRect(24, 24, w - 48, h - 48); x.strokeStyle = '#2c3e50'; x.lineWidth = 18; x.strokeRect(54, 54, w - 108, h - 108); for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(w / 2, h / 2, 40 + i * 30, 70 + i * 45, 0, 0, Math.PI * 2); x.strokeStyle = i % 2 ? '#d9b45f' : '#3b5a4a'; x.lineWidth = 6; x.stroke(); } }); }
-  function fit(x, text, max, size, weight = 600) { let fs = size; x.font = `${weight} ${fs}px ${FONT}`; while (x.measureText(text).width > max && fs > 16) { fs -= 2; x.font = `${weight} ${fs}px ${FONT}`; } return fs; }
-  function spineTex(title, c1, c2, lang) { return canvasTex(128, 768, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, c2); g.addColorStop(.35, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#d9b45f'; [52, 60, h - 112, h - 104].forEach(y => x.fillRect(8, y, w - 16, 4));
-    x.fillStyle = 'rgba(255,240,210,.9)'; x.font = `600 22px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(lang, w / 2, h - 60);
-    x.save(); x.translate(w / 2, (h - 120) / 2 + 40); x.rotate(Math.PI / 2); fit(x, title, h - 260, 44); let s = title; while (x.measureText(s).width > h - 260 && s.length > 2) s = s.slice(0, -2); if (s !== title) s += '…';
-    x.fillStyle = '#f6e7c1'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 4; x.fillText(s, 0, 0); x.restore(); }); }
-  function coverTex(title, author, c1, c2, img) { const t = canvasTex(320, 480, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, 0, 14, h);
-    x.fillStyle = '#fff'; x.textBaseline = 'top'; fit(x, title, w - 60, 34); let line = '', y = 70; for (const ch of [...title]) { if (x.measureText(line + ch).width > w - 60) { x.fillText(line, 32, y); y += 44; line = ch; } else line += ch; } x.fillText(line, 32, y);
-    x.font = `500 18px ${FONT}`; x.globalAlpha = .85; x.fillText(author || '', 32, h - 50); });
-    if (img) { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const c = t.image, x = c.getContext('2d'), s = Math.max(c.width / im.width, c.height / im.height); x.drawImage(im, (c.width - im.width * s) / 2, (c.height - im.height * s) / 2, im.width * s, im.height * s); t.needsUpdate = true; kick(); }; im.src = img; }
-    return t; }
-  function boardTex(main, { w = 1024, h = 256, light = false, sub = '' } = {}) { return canvasTex(w, h, x => { const g = x.createLinearGradient(0, 0, 0, h); if (light) { g.addColorStop(0, '#f6ecd6'); g.addColorStop(1, '#e6d6b4'); } else { g.addColorStop(0, '#6e4a2c'); g.addColorStop(1, '#4a2f1a'); } x.fillStyle = g; x.fillRect(0, 0, w, h);
-    x.strokeStyle = light ? '#8a6a3a' : '#d9b45f'; x.lineWidth = 6; x.strokeRect(12, 12, w - 24, h - 24);
-    x.fillStyle = light ? '#3b2a14' : '#ecc977'; x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, main, w - 80, sub ? h * .38 : h * .45); x.fillText(main, w / 2, sub ? h * .42 : h / 2);
-    if (sub) { x.font = `500 ${Math.round(h * .13)}px ${FONT}`; x.fillStyle = light ? '#6a5230' : '#d9c08a'; x.fillText(sub, w / 2, h * .76); } }); }
-  const own = m => { m.userData.own = true; return m; };
-  const std = o => own(new THREE.MeshStandardMaterial(o));
-  const matCache = {};
-  const pmat = (c, r = .8) => { const k = c + ':' + r; if (!matCache[k]) matCache[k] = new THREE.MeshStandardMaterial({ color: c, roughness: r }); return matCache[k]; };
-
-  // ---------- scene helpers ----------
-  const add = (o, parent) => { (parent || W.scene).add(o); if (!parent) W.dyn.push(o); return o; };
-  const box = (w, h, d, mat, x, y, z, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return add(m, parent); };
-  const cyl = (rt, rb, h, mat, x, y, z, parent, seg = 20) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); return add(m, parent); };
-  const plane = (w, h, mat, x, y, z, ry = 0, rx = 0) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat)); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); return m; };
-  const ball = (r, mat, parent, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, seg = 20) => { const m = add(new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.round(seg * .75)), mat), parent); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; };
-  const tube = (r1, r2, len, mat, parent, y0 = 0, seg = 18) => { const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, len, seg), mat), parent); m.position.y = y0 - len / 2; return m; };
-  const lathe = (pts, mat, parent, seg = 32) => add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), mat), parent);
-  function clearDyn() {
-    W.dyn.forEach(o => { W.scene.remove(o); o.traverse?.(c => { if (c.geometry) c.geometry.dispose(); if (c.material) [].concat(c.material).forEach(m => { if (m.userData?.own) { m.map?.dispose(); m.dispose(); } }); }); });
-    W.dyn = []; W.books = []; W.lights = []; W.people = []; W.walkers = []; W.fly = null; W.hover = null;
-  }
-  function lamp(x, z, light = true) {
-    const s = add(new THREE.Mesh(new THREE.ConeGeometry(.24, .2, 28, 1, true), W.mats.green)); s.position.set(x, 2.72, z);
-    ball(.06, own(new THREE.MeshBasicMaterial({ color: 0xffe6b0 })), null, x, 2.64, z, 1, 1, 1, 16); cyl(.006, .006, .36, W.mats.brass, x, 2.95, z);
-    if (light && W.lights.length < 6) { const pl = add(new THREE.PointLight(0xffd8a0, 1, 7.5, 2)); pl.position.set(x, 2.45, z); W.lights.push(pl); }
-  }
-  function plant(x, z, s = 1) { cyl(.16 * s, .12 * s, .32 * s, W.mats.pot, x, .16 * s, z); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const l = ball(.09 * s, W.mats.leaf, null, x + Math.cos(a) * .1 * s, (.48 + rnd() * .25) * s, z + Math.sin(a) * .1 * s, .6, 2.2, .35, 10); l.rotation.set(Math.sin(a) * .5, a, Math.cos(a) * .5); } }
-  function chair(x, z, ry) { const g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = ry; box(.44, .05, .44, W.mats.wood, 0, .46, 0, g); [[-.19, -.19], [.19, -.19], [-.19, .19], [.19, .19]].forEach(([a, b]) => box(.04, .46, .04, W.mats.dark, a, .23, b, g)); box(.44, .5, .04, W.mats.wood, 0, .74, .2, g); }
-  function readingTable(x, z) {
-    box(1.5, .05, .85, W.mats.table, x, .76, z); [[-.68, -.36], [.68, -.36], [-.68, .36], [.68, .36]].forEach(([a, b]) => box(.06, .74, .06, W.mats.dark, x + a, .37, z + b));
-    chair(x - .35, z + .62, 0); chair(x + .35, z + .62, 0); chair(x - .35, z - .62, Math.PI);
-    cyl(.07, .08, .03, W.mats.brass, x + .5, .795, z - .2); cyl(.01, .01, .3, W.mats.brass, x + .5, .94, z - .2); box(.34, .06, .12, W.mats.green, x + .5, 1.1, z - .16).rotation.x = .25;
-    if (W.lights.length < 6) { const pl = add(new THREE.PointLight(0xffcf8a, .8, 3.2, 2)); pl.position.set(x + .5, 1.0, z - .1); W.lights.push(pl); }
-    box(.22, .04, .3, pmat(0x7f1d1d, .6), x - .45, .8, z - .15).rotation.y = .3; box(.2, .035, .28, pmat(0x1f3a5f, .6), x - .43, .838, z - .13).rotation.y = .1;
-    return { x, y: .79, z };
-  }
-  // People with real body proportions: they breathe, blink, read, turn pages and walk.
-  function person(x, z, ry, o = {}) {
-    const pose = o.pose || 'stand', skin = pmat(o.skin || 0xc68e63, .62), shirt = pmat(o.shirt || 0x2e6b78), pants = pmat(o.pants || 0x2b2b33, .9), hair = pmat(o.hair || 0x1c130d, .75), shoe = pmat(0x241a14, .5);
-    const g = add(new THREE.Group()); g.position.set(x, 0, z); g.rotation.y = ry;
-    const body = add(new THREE.Group(), g); body.position.y = pose === 'sit' ? -.44 : 0;
-    const legs = [-1, 1].map(s => { const hip = add(new THREE.Group(), body); hip.position.set(s * .085, .92, 0);
-      tube(.078, .06, .44, o.skirt ? skin : pants, hip, 0); ball(.06, o.skirt ? skin : pants, hip, 0, -.44, 0);
-      const knee = add(new THREE.Group(), hip); knee.position.y = -.44; tube(.056, .04, .42, o.skirt ? skin : pants, knee, 0); ball(.05, shoe, knee, 0, -.45, .045, 1, .62, 2.1);
-      if (pose === 'sit') { hip.rotation.x = -Math.PI / 2; knee.rotation.x = Math.PI / 2; } return { hip, knee }; });
-    if (o.skirt) { const sk = lathe([[0, 0], [.16, 0], [.215, -.05], [.25, -.4], [0, -.4]], pants, body); sk.position.y = .97; sk.scale.z = .85; if (pose === 'sit') { sk.scale.set(1.05, .45, 1.5); sk.position.set(0, .95, .12); } }
-    const hipsMesh = lathe([[0, -.13], [.125, -.12], [.15, -.04], [.142, .03], [0, .03]], pants, body); hipsMesh.position.y = .92; hipsMesh.scale.z = .74;
-    const torso = lathe([[0, 0], [.135, 0], [.13, .1], [.143, .22], [.16, .33], [.168, .4], [.155, .46], [.11, .51], [0, .52]], shirt, body); torso.position.y = .92; torso.scale.z = .7;
-    if (o.apron) { const ap = lathe([[0, 0], [.15, 0], [.16, .3], [0, .3]], pmat(0x7a4a2a, .85), body, 24); ap.position.set(0, .8, .01); ap.scale.set(1.02, 1, .76); ball(.012, W.mats.brass, body, .09, 1.3, .118, 2.6, 1.2, .4); }
-    lathe([[.055, 0], [.07, 0], [.065, .04], [.05, .04]], shirt, body, 20).position.y = 1.43;
-    const arms = [-1, 1].map(s => { const sh = add(new THREE.Group(), body); sh.position.set(s * .19, 1.36, 0); ball(.06, shirt, sh, 0, 0, 0, 1.1, 1, 1);
-      tube(.05, .042, .29, shirt, sh, 0); const el = add(new THREE.Group(), sh); el.position.y = -.29; ball(.042, o.longSleeves ? shirt : skin, el);
-      tube(.04, .031, .25, o.longSleeves ? shirt : skin, el, 0); const hand = add(new THREE.Group(), el); hand.position.y = -.27;
-      ball(.035, skin, hand, 0, -.03, 0, 1, 1.45, .62); ball(.014, skin, hand, s * -.028, -.012, .02, 1, 1.8, 1);
-      if (pose === 'sit' || o.book) { sh.rotation.x = -.5; sh.rotation.z = s * .1; el.rotation.x = -1.15; el.rotation.z = -s * .15; }
-      else if (o.apron) { sh.rotation.x = -.3; el.rotation.x = -.85; } else sh.rotation.z = s * .06;
-      return { sh, el }; });
-    tube(.042, .046, .11, skin, body, 1.53);
-    const head = add(new THREE.Group(), body); head.position.set(0, 1.6, .005);
-    ball(.098, skin, head, 0, 0, 0, .93, 1.1, 1.02, 32); ball(.074, skin, head, 0, -.06, .022, 1, .78, .92, 24); ball(.016, skin, head, 0, -.014, .098, 1, 1.6, 1.25, 14);
-    [-1, 1].forEach(s => ball(.012, skin, head, s * .091, -.005, 0, 1, 2.4, 1.6, 12));
-    const eyes = add(new THREE.Group(), head); eyes.position.set(0, .018, .08);
-    [-1, 1].forEach(s => { ball(.0135, pmat(0xf3efe8, .3), eyes, s * .034, 0, 0, 1.15, .85, .7, 14); ball(.0075, pmat(0x2b1a10, .25), eyes, s * .034, 0, .0085, 1, 1, .6, 10);
-      const br = add(new THREE.Mesh(new THREE.BoxGeometry(.032, .006, .008), hair), head); br.position.set(s * .034, .044, .086); br.rotation.z = -s * .12; });
-    ball(.022, pmat(0x9a5a4b, .5), head, 0, -.058, .083, 1.1, .3, .5, 14);
-    const hs = o.hairStyle || 'short';
-    const cap = add(new THREE.Mesh(new THREE.SphereGeometry(.104, 32, 20, 0, Math.PI * 2, 0, Math.PI * (hs === 'short' ? .46 : .52)), hair), head); cap.position.set(0, .012, -.008); cap.scale.set(.97, 1, 1.05); cap.rotation.x = -.32;
-    if (hs === 'long') { const back = add(new THREE.Mesh(new THREE.CylinderGeometry(.1, .115, .3, 24, 1, true, Math.PI * .55, Math.PI * .9), hair), head); back.position.set(0, -.1, -.012); }
-    if (hs === 'bun') ball(.045, hair, head, 0, .06, -.1);
-    if (o.glasses) { const gm = pmat(0x1a1a1a, .3); [-1, 1].forEach(s => { const r = add(new THREE.Mesh(new THREE.TorusGeometry(.021, .0025, 8, 20), gm), head); r.position.set(s * .034, .016, .1); }); box(.022, .003, .003, gm, 0, .02, .103, head); }
-    if (o.book) { const bk = add(new THREE.Group(), body); bk.position.set(0, pose === 'sit' ? 1.07 : 1.12, .33); bk.rotation.x = -.85;
-      const cover = pmat([0x7f1d1d, 0x1e3a8a, 0x365314, 0x7c2d12][(rnd() * 4) | 0], .6);
-      [-1, 1].forEach(s => { const p = add(new THREE.Group(), bk); p.rotation.z = -s * .14; box(.14, .012, .2, W.mats.pages, s * .07, 0, 0, p); box(.145, .004, .205, cover, s * .072, -.008, 0, p); });
-      head.rotation.x = .38; }
-    g.userData = { head, torso, legs, arms, body, eyes, blink: 2 + rnd() * 3, page: 6 + rnd() * 6 };
-    W.people.push(g); return g;
-  }
-  function addPeople(cx, cz) {
-    const staff = person(cx + .62, cz - .1, -Math.PI / 2, { apron: true, shirt: 0xf2efe8, skin: 0xb98058, longSleeves: true });
-    staff.userData.staff = true; staff.traverse(c => { c.userData.person = true; });
-    const [t0, t1] = W.tables;
-    person(t0.x - .35, t0.z + .62, Math.PI, { pose: 'sit', book: true, shirt: 0x9b3d34, skin: 0xd09a70, hair: 0x241510, hairStyle: 'long', skirt: true, pants: 0x2f3b52 }).userData.reader = true;
-    person(t1.x - .35, t1.z - .62, 0, { pose: 'sit', book: true, shirt: 0x3d5a80, skin: 0xa8724c, hair: 0x0e0e10, glasses: true, longSleeves: true }).userData.reader = true;
-    const routes = [[[1.5, 1.6], [.55, .5], [.55, -1.3, 1], [.55, -3.2, 1], [.5, -.4], [1.5, 1.6]], [[-1.3, 1.3], [-.55, .4], [-.55, -4.0, -1], [-.55, -2.3, -1], [-.5, .5], [-1.3, 1.3]]];
-    const looks = [{ shirt: 0x6b7d3a, skin: 0xc08a60, hair: 0x2a1a10, pants: 0x3b3326 }, { shirt: 0xc9a227, skin: 0x8d5a3b, hair: 0x120c08, hairStyle: 'bun', skirt: true, pants: 0x4a2f3a }];
-    routes.forEach((route, i) => { route = route.filter(p => p[1] > W.zMin); const p = person(route[0][0], route[0][1], 0, { pose: 'walk', ...looks[i] });
-      Object.assign(p.userData, { walk: { route, i: 1, wait: 0, phase: rnd() * 6, speed: .55 + i * .08 } }); W.walkers.push(p); });
-  }
-  function animatePeople(dt) {
-    W.people.forEach(p => { const u = p.userData;
-      u.torso.scale.y = 1 + Math.sin(W.time * 1.5 + p.id) * .01;
-      u.blink -= dt; if (u.blink < 0) { u.eyes.scale.y = .12; if (u.blink < -.12) { u.eyes.scale.y = 1; u.blink = 2.5 + rnd() * 3.5; } }
-      if (u.staff) { const d = Math.hypot(W.x - p.position.x, W.z - p.position.z); let want = 0; if (d < 6) { want = Math.atan2(W.x - p.position.x, W.z - p.position.z) - p.rotation.y; want = Math.atan2(Math.sin(want), Math.cos(want)); want = Math.max(-.8, Math.min(.8, want)); } u.head.rotation.y += (want - u.head.rotation.y) * (1 - Math.exp(-dt * 3)); }
-      if (u.reader) { u.head.rotation.y = Math.sin(W.time * .3 + p.id) * .12; u.head.rotation.x = .38 + Math.sin(W.time * .45 + p.id) * .04;
-        u.page -= dt; const a = u.arms[1]; if (u.page < 0) { const k = Math.min(1, -u.page / .9); a.sh.rotation.z = .1 - Math.sin(k * Math.PI) * .35; a.el.rotation.z = -.15 - Math.sin(k * Math.PI) * .4; if (u.page < -.9) u.page = 7 + rnd() * 8; } }
-      const w = u.walk; if (!w) return;
-      const rest = () => { u.legs.forEach(l => { l.hip.rotation.x *= .85; l.knee.rotation.x *= .85; }); u.arms.forEach(a => { a.sh.rotation.x *= .85; }); u.body.position.y *= .85; };
-      const tgt = w.route[w.i];
-      if (w.wait > 0) { w.wait -= dt; rest(); u.head.rotation.x = .1 + Math.sin(W.time * .8) * .08; u.head.rotation.y = Math.sin(W.time * .5) * .25; if (w.wait <= 0) w.i = (w.i + 1) % w.route.length; return; }
-      if (Math.hypot(W.x - p.position.x, W.z - p.position.z) < 1.1) { rest(); return; } // polite: they wait when you are in the way
-      const dx = tgt[0] - p.position.x, dz = tgt[1] - p.position.z, d = Math.hypot(dx, dz);
-      if (d < .06) { if (tgt[2]) { w.wait = 3 + rnd() * 3; p.rotation.y = tgt[2] > 0 ? Math.PI / 2 : -Math.PI / 2; } else w.i = (w.i + 1) % w.route.length; return; }
-      const step = Math.min(d, w.speed * dt); p.position.x += dx / d * step; p.position.z += dz / d * step;
-      const diff = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.rotation.y), Math.cos(Math.atan2(dx, dz) - p.rotation.y)); p.rotation.y += diff * (1 - Math.exp(-dt * 6));
-      w.phase += step * 7.2; const sw = Math.sin(w.phase), cs = Math.cos(w.phase);
-      u.legs[0].hip.rotation.x = sw * .42; u.legs[1].hip.rotation.x = -sw * .42; u.legs[0].knee.rotation.x = Math.max(0, -cs) * .55 + .05; u.legs[1].knee.rotation.x = Math.max(0, cs) * .55 + .05;
-      u.arms[0].sh.rotation.x = -sw * .32; u.arms[1].sh.rotation.x = sw * .32; u.arms.forEach(a => { a.el.rotation.x = -.22; });
-      u.body.position.y = Math.abs(cs) * .018; u.head.rotation.set(0, -sw * .03, 0);
-    });
-  }
-
-  // ---------- the room ----------
-  function init() {
-    if (W.ready) return true;
-    try { W.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { return false; }
-    const r = W.renderer; r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
-    $('libWorld').appendChild(r.domElement);
-    W.scene = new THREE.Scene();
-    W.camera = new THREE.PerspectiveCamera(64, 1, .03, 60); W.camera.rotation.order = 'YXZ';
-    W.mats = { wood: new THREE.MeshStandardMaterial({ map: woodTex('#7a5132'), roughness: .62 }), dark: new THREE.MeshStandardMaterial({ map: woodTex('#3a2414'), roughness: .85 }),
-      table: new THREE.MeshStandardMaterial({ map: woodTex('#5c3a20', [1, 1], 200), roughness: .45 }), plaster: new THREE.MeshStandardMaterial({ color: 0xeadfca, roughness: .95 }),
-      wain: new THREE.MeshStandardMaterial({ map: woodTex('#5e3d23', [4, 1]), roughness: .7 }), ceil: new THREE.MeshStandardMaterial({ color: 0xe4d7bd, roughness: 1 }),
-      floor: new THREE.MeshStandardMaterial({ map: floorTex(), roughness: .55 }), filler: new THREE.MeshStandardMaterial({ roughness: .8 }), pages: new THREE.MeshStandardMaterial({ color: 0xf1e8d2, roughness: .95 }),
-      brass: new THREE.MeshStandardMaterial({ color: 0xd6b45f, metalness: .7, roughness: .32 }), green: new THREE.MeshStandardMaterial({ color: 0x1f5a3d, roughness: .4, metalness: .2, side: THREE.DoubleSide }),
-      leaf: new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: .7 }), pot: new THREE.MeshStandardMaterial({ color: 0xa65a36, roughness: .8 }), ribbon: new THREE.MeshStandardMaterial({ color: 0xb3262f, roughness: .5 }),
-      rug: new THREE.MeshStandardMaterial({ map: rugTex(), roughness: 1 }) };
-    W.hemi = new THREE.HemisphereLight(0xfff2dc, 0x5a3a22, .5); W.scene.add(W.hemi);
-    W.amb = new THREE.AmbientLight(0xffe2b8, .1); W.scene.add(W.amb);
-    W.sun = new THREE.DirectionalLight(0xfff0d8, .35); W.sun.position.set(0, 3, -20); W.scene.add(W.sun);
-    W.raycaster = new THREE.Raycaster(); W.mouse = new THREE.Vector2();
-    bind(); W.ready = true; return true;
-  }
-  function build() {
-    if (!W.ready) return;
-    clearDyn(); seed = 42;
-    const list = shown(), order = Object.keys(BOOK_CATEGORIES);
-    const secs = [...new Set(list.map(b => b.category || 'other'))].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-      .map(k => ({ k, label: bookCategoryLabel(k), items: list.filter(b => (b.category || 'other') === k).map(b => ({ b, l: bookPickLang(b) })) }));
-    const bays = Math.max(3, Math.ceil(secs.length / 2) + 1), Lz = bays * U; W.zMin = -Lz + 1.4; W.zMax = 6.6; W.sections = [];
-    plane(2 * LW, LZ + Lz + 1, W.mats.floor, 0, 0, (LZ - Lz - 1) / 2, 0, -Math.PI / 2);
-    plane(2 * LW, LZ + Lz + 1, W.mats.ceil, 0, 3.1, (LZ - Lz - 1) / 2, 0, Math.PI / 2);
-    [-1, 1].forEach(s => { plane(LZ, 3.1, W.mats.plaster, s * LW, 1.55, LZ / 2, -s * Math.PI / 2); plane(LZ, .9, W.mats.wain, s * (LW - .01), .45, LZ / 2, -s * Math.PI / 2);
-      plane(Lz + 1, 3.1, W.mats.plaster, s * (A + D + .005), 1.55, -(Lz + 1) / 2, -s * Math.PI / 2); plane(LW - A - D, 3.1, W.mats.plaster, s * (A + D + LW) / 2, 1.55, 0, 0); });
-    plane(2 * LW, 3.1, W.mats.plaster, 0, 1.55, LZ, Math.PI);
-    [-1, 1].forEach(s => { box(.78, 2.4, .06, W.mats.wood, s * .4, 1.2, LZ - .04); box(.03, .24, .05, W.mats.brass, s * .08, 1.1, LZ - .09); });
-    plane(2 * (A + D), 3.1, W.mats.plaster, 0, 1.55, -Lz - .4);
-    W.winMat = own(new THREE.MeshBasicMaterial({ color: 0xfff1d6 })); plane(1.1, 2.0, W.winMat, 0, 1.6, -Lz - .39);
-    [[1.2, .06, 0, .58], [1.2, .06, 0, 2.62], [.06, 2.1, -.58, 1.6], [.06, 2.1, .58, 1.6], [.04, 2.0, 0, 1.6], [1.1, .04, 0, 1.6]].forEach(([w, h, x, y]) => box(w, h, .08, W.mats.wood, x, y, -Lz - .36));
-    box(2 * (A + D) + .2, .32, .12, W.mats.wood, 0, 2.62, .02); [-1, 1].forEach(s => box(.12, 2.5, .12, W.mats.wood, s * (A + D + .04), 1.25, .02));
-    plane(1.9, .42, std({ map: boardTex(T('បណ្ណាល័យ'), { sub: 'PHSAR LIBRARY' }), roughness: .55 }), 0, 2.62, .09);
-    plane(1.6, 2.6, W.mats.rug, 0, .005, 3.6, 0, -Math.PI / 2);
-    plant(-3.25, 6.7, 1.2); plant(3.25, 6.7, 1.2); plant(-1.9, .35); plant(1.9, .35);
-    lamp(0, 5.2); lamp(0, 2.4);
-    W.tables = [readingTable(-2.45, 4.9), readingTable(-2.45, 2.3)];
-    plane(1.2, .3, std({ map: boardTex(T('តុអាន'), { w: 768, h: 192, light: true }), roughness: .8 }), -LW + .02, 2.15, 3.6, Math.PI / 2);
-    const cx = 2.55, cz = 3.6;
-    box(.62, 1.02, 2.0, W.mats.wood, cx, .51, cz); box(.72, .05, 2.1, W.mats.table, cx, 1.045, cz); box(1.0, 1.02, .62, W.mats.wood, cx + .19, .51, cz - 1.31); box(1.08, .05, .72, W.mats.table, cx + .19, 1.045, cz - 1.31);
-    box(.3, .16, .32, pmat(0x2b2b30, .4), cx, 1.15, cz + .45); box(.02, .16, .26, std({ color: 0x223040, emissive: 0x2a5a7a, emissiveIntensity: .6 }), cx - .12, 1.3, cz + .45).rotation.z = .3;
-    [0, 1, 2].forEach(i => { box(.24, .05, .32, pmat([0x7c2d12, 0x1e3a8a, 0x365314][i], .6), cx, 1.1 + i * .05, cz - .6).rotation.y = i * .12; });
-    plane(1.2, .3, std({ map: boardTex(T('គិតលុយ · ជំនួយ'), { w: 768, h: 192 }), roughness: .6 }), cx - .1, 2.35, cz, -Math.PI / 2);
-    cyl(.005, .005, .6, W.mats.brass, cx - .1, 2.8, cz - .5); cyl(.005, .005, .6, W.mats.brass, cx - .1, 2.8, cz + .5);
-    lamp(cx - .2, cz);
-    W.obstacles = [...W.tables.map(t => [t.x - 1.15, t.x + 1.15, t.z - 1.35, t.z + 1.35]), [cx - .7, LW, cz - 2.0, cz + 1.4]];
-    for (let i = 0; i < bays; i++) lamp(0, -i * U - 1.1, i < 2);
-    // bookcases: one block per category, with a sign on top, a sign hanging into the aisle and a label on the shelf
-    const fillPal = ['#5b2a1e', '#2e3a2a', '#2a3348', '#5a4a2a', '#3e2a3e', '#6b3f1f', '#253b3b', '#4a1f1f', '#3a352d', '#6a5a3a', '#1f2d40', '#5c3b2e', '#7a6a4a', '#2f4f3f'];
-    const fills = [];
-    for (let bay = 0; bay < bays; bay++) [-1, 1].forEach((sd, si) => {
-      const z0 = -bay * U - .1, z1 = z0 - U, x = sd * (A + D / 2), zc = (z0 + z1) / 2;
-      box(D, 2.36, .04, W.mats.dark, x, 1.18, z0 - .02); box(D, 2.36, .04, W.mats.dark, x, 1.18, z1 + .02); box(.02, 2.36, U, W.mats.dark, sd * (A + D - .01), 1.18, zc);
-      box(D + .05, .09, U + .04, W.mats.wood, x, 2.4, zc); box(D + .03, .1, U, W.mats.wood, x, .05, zc);
-      for (let k = 0; k <= ROWS; k++) box(D, .025, U - .06, W.mats.wood, x, P0 + k * ROW_H, zc);
-      const sec = secs[bay * 2 + si];
-      if (sec) {
-        plane(.9, .2, std({ map: boardTex(sec.label, { w: 768, h: 170, light: true }), roughness: .5 }), sd * (A - .004), 2.3, zc, -sd * Math.PI / 2);
-        const fm = std({ map: boardTex(sec.label, { w: 768, h: 240 }), roughness: .6 });
-        [0, Math.PI].forEach(r => plane(.62, .19, fm, sd * (A - .36), 2.62, z0 - .06 + (r ? -.003 : .003), r));
-        cyl(.008, .008, .66, W.mats.brass, sd * (A - .36), 2.76, z0 - .06).rotation.z = Math.PI / 2;
-        plane(.2, .045, std({ map: boardTex(sec.label, { w: 400, h: 90, light: true }), roughness: .9 }), sd * (A - .002), P0 + 3 * ROW_H - .005, z0 - .2, -sd * Math.PI / 2);
-        W.sections.push({ label: sec.label, z0, z1 });
-      }
-      let ri = 0;
-      for (const k of [3, 2, 0, 1, 4]) {
-        let z = z0 - .06; const yb = P0 + k * ROW_H + .0125;
-        while (z > z1 + .08) {
-          if (sec && (k === 3 || k === 2) && ri < sec.items.length) {
-            const { b, l } = sec.items[ri], v = bookVersion(b, l); const h = .27 + rnd() * .05, w = .045 + Math.min(.03, (v.chapters || []).length * .006), d = .21;
-            if (z - w < z1 + .08) break;
-            const [c1, c2] = bookColors(b);
-            const sp = std({ map: spineTex(v.title, c1, c2, BOOK_LANG_SHORT[l]), roughness: .5, emissive: 0x000000 });
-            const cov = std({ map: coverTex(v.title, b.author, c1, c2, b.cover_url), roughness: .5 }), back = std({ color: c2, roughness: .6 });
-            const mats = sd < 0 ? [sp, W.mats.pages, W.mats.pages, W.mats.pages, back, cov] : [W.mats.pages, sp, W.mats.pages, W.mats.pages, cov, back];
-            const m = add(new THREE.Mesh(new THREE.BoxGeometry(d, h, w), mats));
-            const bx = sd * (A + d / 2 + .012); m.position.set(bx, yb + h / 2, z - w / 2);
-            m.userData = { id: b.id, l, bx, sd, spine: sp, home: m.position.clone(), homeQ: m.quaternion.clone(), front: sd < 0 ? -1 : 1 };
-            const rb = new THREE.Mesh(new THREE.BoxGeometry(.004, .1, .014), W.mats.ribbon); rb.position.set(-sd * (d / 2 - .025), h / 2 + .03, 0); rb.rotation.z = sd * .12; rb.visible = false; m.add(rb); m.userData.ribbon = rb;
-            W.books.push(m); z -= w + .004; ri++; continue;
-          }
-          if (rnd() < .05) { z -= .05 + rnd() * .12; continue; }
-          const h = .22 + rnd() * .14, w = .022 + rnd() * .035, d = .18 + rnd() * .06; if (z - w < z1 + .06) break;
-          const lean = rnd() < .04 ? .16 : 0;
-          fills.push({ x: sd * (A + d / 2 + .02), y: yb + h / 2, z: z - w / 2 - lean * .03, w, h, d, lean: lean * -sd, c: fillPal[(rnd() * fillPal.length) | 0] });
-          z -= w + .002 + lean * .06;
-        }
-      }
-    });
-    const inst = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), W.mats.filler, fills.length)), o = new THREE.Object3D(), col = new THREE.Color();
-    fills.forEach((f, i) => { o.position.set(f.x, f.y, f.z); o.rotation.set(f.lean, 0, 0); o.scale.set(f.d, f.h, f.w); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); col.set(f.c); inst.setColorAt(i, col); });
-    inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-    addPeople(cx, cz);
-    W.tz = Math.min(Math.max(W.tz, W.zMin), W.zMax); clampWalk(); theme(); syncRibbons(); kick();
-  }
-  function theme() {
-    if (!W.ready) return; const dark = document.documentElement.dataset.theme === 'dark';
-    const bg = new THREE.Color(dark ? 0x0d0905 : 0x241910); W.scene.background = bg; W.scene.fog = new THREE.Fog(bg, dark ? 6 : 9, dark ? 16 : 24);
-    W.hemi.intensity = dark ? .16 : .5; W.amb.intensity = dark ? .04 : .1; W.sun.intensity = dark ? .05 : .35; W.lights.forEach(l => { l.intensity = dark ? 1.35 : .95; });
-    W.renderer.toneMappingExposure = dark ? 1.15 : 1.05; W.winMat?.color.set(dark ? 0x18233a : 0xfff1d6); kick();
-  }
-  function resize() { if (!W.ready) return; const el = $('libWorld'), w = el.clientWidth || 1, h = el.clientHeight || 1; W.renderer.setSize(w, h, false); W.camera.aspect = w / h; W.camera.fov = w < 600 ? 74 : 62; W.camera.updateProjectionMatrix(); kick(); }
-  function kick() { W.still = 0; if (!W.raf && W.on) { W.last = performance.now(); W.raf = requestAnimationFrame(frame); } }
-  const busy = () => (W.fly && W.fly.mode !== 'out') || W.seat || BR.book || $('libPick')?.classList.contains('on') || !$('libList')?.hidden;
-  // where you can stand: the lobby and the aisle, never inside the counter, the tables or the shelves
-  function clampWalk() {
-    const half = A - .32;
-    if (W.tz < .35) { W.tx = Math.max(-half, Math.min(half, W.tx)); W.tz = Math.max(W.zMin, W.tz); }
-    else { W.tx = Math.max(-LW + .35, Math.min(LW - .35, W.tx)); W.tz = Math.min(LZ - .45, W.tz); if (W.tz < .6 && Math.abs(W.tx) > half + .05) W.tz = .6; }
-    W.people.forEach(p => { const dx = W.tx - p.position.x, dz = W.tz - p.position.z, d = Math.hypot(dx, dz); if (d < .5 && d > 1e-4) { W.tx = p.position.x + dx / d * .5; W.tz = p.position.z + dz / d * .5; } });
-    W.obstacles.forEach(o => { if (W.tx > o[0] && W.tx < o[1] && W.tz > o[2] && W.tz < o[3]) { const pen = [W.tx - o[0], o[1] - W.tx, W.tz - o[2], o[3] - W.tz], k = pen.indexOf(Math.min(...pen)); if (k === 0) W.tx = o[0]; else if (k === 1) W.tx = o[1]; else if (k === 2) W.tz = o[2]; else W.tz = o[3]; } });
-  }
-  let hintDone = false;
-  const walked = () => { if (hintDone) return; hintDone = true; setTimeout(() => $('libHint')?.classList.add('off'), 1500); };
-  function moveBy(d) { if (busy()) return; W.tx += -Math.sin(W.yawBase) * d; W.tz += -Math.cos(W.yawBase) * d; clampWalk(); walked(); kick(); }
-  const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  let _yflip = null;
-  function frame(now) {
-    W.raf = 0; if (!W.on || !W.ready) return;
-    const dt = Math.min(.05, (now - W.last) / 1000 || .016); W.last = now; W.time += dt;
-    // smooth, frame-rate independent following; no head bob (it made the view shake)
-    const kz = 1 - Math.exp(-dt * 5), ky = 1 - Math.exp(-dt * 4.2);
-    const K = W.keys, run = K.shift ? 2.4 : 1.4;
-    if (!busy()) { const mv = (K.w ? 1 : 0) - (K.s ? 1 : 0), tr = (K.a ? 1 : 0) - (K.d ? 1 : 0); if (mv) moveBy(mv * run * dt); if (tr) W.yawBase += tr * 1.9 * dt; }
-    const dz = W.tz - W.z, dx = W.tx - W.x; W.z += dz * kz; W.x += dx * kz;
-    const yt = W.yawBase + (W.lockLook ? 0 : W.tyaw), pt = W.lockLook ? W.tpitchLock : Math.max(-.7, Math.min(.6, W.pitchBase + W.tpitch));
-    W.yaw += (yt - W.yaw) * ky; W.pitch += (pt - W.pitch) * ky;
-    W.camera.position.set(W.x, W.seat ? 1.22 : EYE, W.z); W.camera.rotation.set(W.pitch, W.yaw, 0); W.camera.updateMatrixWorld();
-    W.books.forEach(m => { if (W.fly && W.fly.m === m) return; const tx = m.userData.bx - m.userData.sd * (m === W.hover ? .04 : 0); m.position.x += (tx - m.position.x) * (1 - Math.exp(-dt * 14));
-      if (m.userData.glow > 0) { m.userData.glow -= dt; const g = Math.abs(Math.sin(m.userData.glow * 4)) * .35; m.userData.spine.emissive.setRGB(g, g * .75, g * .2); if (m.userData.glow <= 0) m.userData.spine.emissive.setRGB(0, 0, 0); } });
-    let flying = false;
-    if (W.fly) {
-      const f = W.fly, m = f.m; f.t = Math.min(1, f.t + dt / f.dur); const e = ease(f.t); flying = true; let tp, tq;
-      if (f.mode === 'in') { const cam = W.camera, narrow = innerWidth < 700; tp = new THREE.Vector3(narrow ? 0 : -.17, narrow ? .13 : -.01, narrow ? -.9 : -.58).applyQuaternion(cam.quaternion).add(cam.position);
-        tq = cam.quaternion.clone(); if (m.userData.front < 0) tq.multiply(_yflip); tq.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.sin(W.time * 1.2) * .16, 0))); }
-      else if (f.mode === 'table') { tp = f.to; tq = f.toQ; } else { tp = m.userData.home; tq = m.userData.homeQ; }
-      m.position.lerpVectors(f.fromP, tp, e); m.quaternion.copy(f.fromQ).slerp(tq, e);
-      if (f.t >= 1) { if (f.mode === 'in') { m.position.copy(tp); m.quaternion.copy(tq); f.fromP.copy(tp); f.fromQ.copy(tq); } else if (f.mode === 'out') { m.position.copy(m.userData.home); m.quaternion.copy(m.userData.homeQ); W.fly = null; } }
-    }
-    animatePeople(dt);
-    const holding = W.fly && W.fly.mode === 'in';
-    W.people.forEach(p => { p.visible = !holding || Math.hypot(p.position.x - W.x, p.position.z - W.z) > 1.6; });
-    W.renderer.render(W.scene, W.camera);
-    const sec = W.sections.find(s => W.z - 1 <= s.z0 && W.z - 1 > s.z1); const label = W.z > .6 ? T('ច្រកចូល') : sec ? sec.label : T('បណ្ណាល័យ');
-    if (label !== W.lastShown) { W.lastShown = label; $('libWhere').textContent = label; }
-    const moving = Math.abs(dz) > .0008 || Math.abs(dx) > .0008 || Math.abs(yt - W.yaw) > .0006 || Math.abs(pt - W.pitch) > .0006 || flying || W.walkers.length || W.books.some(m => m.userData.glow > 0) || Object.values(W.keys).some(Boolean);
-    W.still = moving ? 0 : W.still + 1;
-    if (W.still < 20) W.raf = requestAnimationFrame(frame);
-  }
-  function pickAt(cx, cy) {
-    const r = W.renderer.domElement.getBoundingClientRect(); W.mouse.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); W.raycaster.setFromCamera(W.mouse, W.camera);
-    const staff = W.people.filter(p => p.userData.staff);
-    const hit = W.raycaster.intersectObjects([...W.books, ...staff], true)[0]; if (!hit || hit.distance > 4.6) return null; return hit.object.userData.person ? { person: true } : hit.object;
-  }
-  function floatBook(m) { W.keys = {}; W.hover = null; W.tpitchLock = W.pitch; W.lockLook = true; W.tyaw = 0; W.yawBase = W.yaw; W.fly = { m, mode: 'in', t: 0, dur: .6, fromP: m.position.clone(), fromQ: m.quaternion.clone() }; kick(); setTimeout(() => libOpenPick(m.userData.id, m.userData.l), 280); }
-  function returnBook() { W.lockLook = false; if (W.fly) { const m = W.fly.m; W.fly = { m, mode: 'out', t: 0, dur: .55, fromP: m.position.clone(), fromQ: m.quaternion.clone() }; } kick(); }
-  // «អាន»: walk to the nearest reading table, sit, put the book down, then open it
-  function readAtTable(id, done) {
-    if (!W.ready || !W.on) { done(); return; }
-    const tb = W.tables.reduce((a, b) => (Math.hypot(b.x - W.x, b.z - W.z) < Math.hypot(a.x - W.x, a.z - W.z) ? b : a), W.tables[0]);
-    W.saved = { z: W.tz, yaw: W.yawBase }; W.seat = tb; W.lockLook = true; W.tx = tb.x + .35; W.tz = tb.z + 1.05; W.yawBase = 0; W.tyaw = 0; W.tpitchLock = -.62;
-    const m = W.fly?.m || W.books.find(x => x.userData.id === id);
-    if (m) { const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); if (m.userData.front < 0) q.multiply(_yflip);
-      W.fly = { m, mode: 'table', t: 0, dur: 1.1, fromP: m.position.clone(), fromQ: m.quaternion.clone(), to: new THREE.Vector3(tb.x + .3, tb.y + .03, tb.z + .15), toQ: q }; }
-    kick(); setTimeout(done, 1250);
-  }
-  function leaveTable() { if (!W.seat) return; W.seat = null; W.lockLook = false; if (W.saved) { W.tx = 0; W.tz = W.saved.z; W.yawBase = W.saved.yaw; clampWalk(); } returnBook(); }
-  function walkTo(m) { const p = m.userData.home; W.tx = 0; W.tz = Math.min(W.zMax, Math.max(W.zMin, p.z + 1)); W.yawBase = Math.atan2(-p.x, -(p.z - W.tz)); W.tyaw = 0; W.tpitch = -.08; m.userData.glow = 3; walked(); kick(); }
-  function greet() { const s = $('libSay'); s.textContent = T('សួស្តី! ខ្ញុំអាចជួយរកសៀវភៅបាន — វាយឈ្មោះសៀវភៅនៅប្រអប់ស្វែងរក ខ្ញុំនឹងនាំទៅ។'); s.hidden = false; clearTimeout(greet.t); greet.t = setTimeout(() => { s.hidden = true; }, 4200); $('booksSearch').focus({ preventScroll: true }); }
-  function syncRibbons() { if (!W.ready) return; const saved = bookSavedIds(); W.books.forEach(m => { m.userData.ribbon.visible = saved.includes(m.userData.id); }); kick(); }
-  function bind() {
-    _yflip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
-    const el = $('libWorld');
-    el.addEventListener('wheel', e => { e.preventDefault(); if (busy()) return; moveBy(-Math.max(-120, Math.min(120, e.deltaY)) * .0032); }, { passive: false });
-    let down = null;
-    el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: Date.now(), moved: false }; try { el.setPointerCapture(e.pointerId); } catch {} });
-    el.addEventListener('pointermove', e => {
-      const r = el.getBoundingClientRect();
-      if (down && !busy()) {
-        if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) down.moved = true;
-        // drag to turn all the way round (mouse), or drag sideways to turn and up/down to walk (finger)
-        if (down.moved) { el.classList.add('is-dragging');
-          if (e.pointerType === 'mouse') { W.yawBase += (e.movementX || 0) * .0045; W.pitchBase = Math.max(-.6, Math.min(.5, W.pitchBase + (e.movementY || 0) * .003)); }
-          else { W.yawBase += (e.movementX || 0) * .006; moveBy(-(e.movementY || 0) * .011); }
-          W.tyaw = 0; W.tpitch = 0; $('libTip').hidden = true; walked(); kick(); return; }
-      }
-      if (e.pointerType !== 'mouse' || busy()) return;
-      const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
-      W.tyaw = -nx * .45; W.tpitch = -ny * .25;
-      const m = pickAt(e.clientX, e.clientY), hov = m && !m.person ? m : null; W.hover = hov; el.classList.toggle('is-hovering', Boolean(m));
-      const tip = $('libTip');
-      if (m) { const b = hov && library.list.find(x => x.id === hov.userData.id); tip.textContent = m.person ? T('បុគ្គលិក · ចុចដើម្បីសួរ') : (bookVersion(b, hov.userData.l)?.title || ''); tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.hidden = false; }
-      else tip.hidden = true;
-      kick();
-    });
-    el.addEventListener('pointerup', e => { const d = down; down = null; el.classList.remove('is-dragging'); if (!d || d.moved || Date.now() - d.t > 450 || busy()) return;
-      const m = pickAt(e.clientX, e.clientY); if (!m) return; $('libTip').hidden = true; if (m.person) greet(); else floatBook(m); });
-    el.addEventListener('pointercancel', () => { down = null; el.classList.remove('is-dragging'); });
-    el.addEventListener('pointerleave', () => { if (down) return; W.tyaw *= .4; W.tpitch *= .4; W.hover = null; $('libTip').hidden = true; kick(); });
-    const KEYMAP = { w: 'w', arrowup: 'w', s: 's', arrowdown: 's', a: 'a', arrowleft: 'a', d: 'd', arrowright: 'd', shift: 'shift' };
-    addEventListener('keydown', e => { const k = KEYMAP[String(e.key).toLowerCase()]; if (!k || !W.on || BR.book || e.target.matches?.('input,textarea,select')) return;
-      if ($('libPick').classList.contains('on')) { if (k !== 'shift') libClosePick(); return; }
-      if (!$('libList').hidden) return;
-      e.preventDefault(); if (!W.keys[k]) { W.keys[k] = true; walked(); kick(); } });
-    addEventListener('keyup', e => { const k = KEYMAP[String(e.key).toLowerCase()]; if (k) { W.keys[k] = false; kick(); } });
-    addEventListener('blur', () => { W.keys = {}; });
-    addEventListener('resize', resize);
-    window.addEventListener('7inone:locale-change', () => { W.builtFor = ''; refresh(); });
-    new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  }
-  function refresh() {
-    if (!W.ready) return;
-    const key = JSON.stringify(shown().map(b => [b.id, b.category, b.cover_url, (b.versions || []).map(v => v.lang + v.title + v.revision)])) + bookSiteLang();
-    if (key !== W.builtFor) { W.builtFor = key; build(); }
-  }
-  // the page opens: load three.js once, build the room, walk in a few steps
-  async function enter() {
-    const list = $('libList');
-    W.on = true;
-    const hint = $('libHint'); hint.textContent = T(matchMedia('(pointer: coarse)').matches ? 'អូសឡើង/ចុះ ដើម្បីដើរ · អូសឆ្វេង/ស្តាំ ដើម្បីងាក · ប៉ះលើសៀវភៅ' : 'W S ឬ scroll ដើម្បីដើរ · A D ឬអូស mouse ដើម្បីបង្វិលខ្លួន · ចុចលើសៀវភៅ'); hint.classList.remove('off'); hintDone = false;
-    if (!W.ready) {
-      $('libLoading').hidden = false;
-      const ok = await loadThree();
-      await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1500))]);
-      $('libLoading').hidden = true;
-      if (!ok || !init()) { list.hidden = false; toast('ឧបករណ៍នេះមិនគាំទ្រ 3D · បង្ហាញជាបញ្ជី', 'warning'); return; }
-      W.z = W.tz = 6.6; setTimeout(() => { W.tz = 5.2; kick(); }, 400);
-    }
-    if (!document.querySelector('#view-books.active')) return;
-    W.on = true; resize(); refresh(); kick();
-  }
-  return { enter, refresh, syncRibbons, returnBook, readAtTable, leaveTable, walkTo, kick, state: W, books: () => W.books, floatBook };
-})();
-
 
 /* ---------------- reader ---------------- */
 const BR = {
@@ -18649,7 +18307,6 @@ async function openBook(id) {
   BR.book = book;
   BR.lang = bookPickLang(book);
   BR.ver = bookVersion(book, BR.lang);
-  LIB3D.state.on = false;
   const reader = $('bookReader');
   reader.hidden = false; reader.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('book-reading');
@@ -18682,8 +18339,6 @@ function closeBook() {
   $('bookHost').innerHTML = '';
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
-  // back in the library: stand up from the reading table, the book goes back to its shelf
-  if (document.querySelector('#view-books.active')) { LIB3D.state.on = true; setTimeout(() => { LIB3D.leaveTable(); LIB3D.kick(); }, 60); }
 }
 function bookRelayout() {
   if (!BR.book || !BR.flip) return;
@@ -19008,7 +18663,7 @@ async function saveBookDraft() {
     d.busy = false;
   }
   try { await loadLibraryBooks(true); } catch {}
-  renderBooksGrid(); LIB3D.refresh();
+  renderBooksGrid();
   if (ok) {
     closeBookDrawer(); toast(wasEdit ? 'បានរក្សាទុក' : 'បានផុសសៀវភៅ');
     const card = document.querySelector('[data-book-pick="' + CSS.escape(d.id) + '"]')?.closest('.book-card');
@@ -19024,7 +18679,7 @@ async function deleteBookDraft() {
     closeBookDrawer();
     if (card) await uxRemove(card);
     library.list = library.list.filter(b => b.id !== d.id);
-    renderBooksGrid(); LIB3D.refresh(); toast('បានលុបសៀវភៅ');
+    renderBooksGrid(); toast('បានលុបសៀវភៅ');
   } catch (error) { $('bookDrawerStatus').textContent = marketplaceUiText(error.message); }
 }
 function bindBookDrawer() {
@@ -19083,24 +18738,21 @@ function bindBookDrawer() {
 }
 
 function bindBooksPage() {
-  const page = $('view-books'); if (!page) return;
-  page.addEventListener('click', e => {
+  // covers, «ប្រភេទសៀវភៅ» list and «អានបន្ត» inside the category page
+  $('view-category')?.addEventListener('click', e => {
+    if (!state.booksPage) return;
     const t = e.target;
-    if (t.closest('#libBack')) { libraryPause(); void showView('home'); return; }
-    if (t.closest('#libListBtn')) { libTab = 'all'; renderBooksGrid(); $('libList').hidden = false; return; }
-    if (t.closest('#libSavedBtn')) { libTab = 'saved'; renderBooksGrid(); $('libList').hidden = false; return; }
-    if (t.closest('#libListClose')) { $('libList').hidden = true; LIB3D.kick(); return; }
-    const tab = t.closest('[data-lv]'); if (tab) { libTab = tab.dataset.lv; renderBooksGrid(); return; }
+    const cat = t.closest('[data-books-cat]');
+    if (cat) { state.booksPage.cat = cat.dataset.booksCat; renderBooksGrid(); if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer(); return; }
     const save = t.closest('[data-book-save]'); if (save) { libToggleSave(save.dataset.bookSave); return; }
     const edit = t.closest('[data-book-edit]'); if (edit) { void openBookDrawer(edit.dataset.bookEdit); return; }
     const pickBtn = t.closest('[data-book-pick]'); if (pickBtn) { libOpenPick(pickBtn.dataset.bookPick, null); return; }
-    const resume = t.closest('#libResume'); if (resume) { void openBook(resume.dataset.book); return; }
-    if (t.closest('#booksPostBtn')) void openBookDrawer(null);
+    const resume = t.closest('[data-book-resume]'); if (resume) { void openBook(resume.dataset.bookResume); return; }
+    if (t.closest('[data-books-post]')) void openBookDrawer(null);
   });
-  // the glass panel: «អាន» sits you at a table first; clicking anywhere outside puts the book back
+  // the sheet: tap outside or «បិទ» closes it; «អាន» opens the reader
   const pick = $('libPick');
   pick.addEventListener('pointerdown', e => { if (!e.target.closest('#libPickCard')) libClosePick(); });
-  pick.addEventListener('wheel', () => libClosePick(), { passive: true });
   pick.addEventListener('click', e => {
     const t = e.target, id = libPickId, lang = libPickLang;
     if (t.closest('#libPickClose')) { libClosePick(); return; }
@@ -19109,21 +18761,13 @@ function bindBooksPage() {
     if (t.closest('#libPickRead')) {
       const book = library.list.find(b => b.id === id);
       if (book && lang && lang !== bookPickLang(book) && bookVersion(book, lang)) { const chosen = bookStore.get('chosen', {}); chosen[id] = lang; bookStore.set('chosen', chosen); }
-      const fromList = !$('libList').hidden || !LIB3D.state.fly;
-      libClosePick(true);
-      if (fromList) { void openBook(id); return; }
-      LIB3D.readAtTable(id, () => void openBook(id));
+      libClosePick();
+      // let the sheet's history entry go first, then the reader adds its own
+      setTimeout(() => void openBook(id), 120);
     }
   });
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !document.querySelector('#view-books.active') || BR.book) return;
-    if ($('libPick').classList.contains('on')) libClosePick();
-    else if (!$('libList').hidden) { $('libList').hidden = true; LIB3D.kick(); }
-  });
-  $('booksSearch')?.addEventListener('input', e => {
-    library.q = e.target.value; renderBooksGrid();
-    // search walks you to the first matching book
-    if (library.q.trim()) { const m = LIB3D.books().find(x => { const b = library.list.find(y => y.id === x.userData.id); return b && libMatches(b); }); if (m) LIB3D.walkTo(m); }
+    if (e.key === 'Escape' && $('libPick').classList.contains('on') && !BR.book) libClosePick();
   });
   bindBookReader();
   bindBookDrawer();
@@ -19154,7 +18798,7 @@ async function boot() {
     console.warn('Invalid category route encoding:', routeError);
   }
   const isLibraryRoute = bootRouteParts[0] === 'library' || (bootRouteParts[0] === 'category' && bootRouteParts[1] === 'books');
-  const initialView = isLibraryRoute ? 'books' : ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
+  const initialView = isLibraryRoute ? 'category' : ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';
   const initialListingType = document.documentElement.dataset.initialListingType || '';
   const initialListingId = document.documentElement.dataset.initialListingId || '';
