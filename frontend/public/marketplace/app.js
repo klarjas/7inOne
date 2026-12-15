@@ -1915,6 +1915,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។": { en: "Couldn't load the book. Please try again.", 'zh-CN': "无法加载书籍，请重试。" },
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). Keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布完成前请勿关闭此面板。" },
   // «សៀវភៅ» popular authors & books, author picker
+  "សៀវភៅ PDF (Admin ប៉ុណ្ណោះ)": { en: "PDF book (Admin only)", 'zh-CN': "PDF 书籍（仅限管理员）" },
   "អ្នកនិពន្ធពេញនិយម": { en: "Popular authors", 'zh-CN': "热门作者" },
   "សៀវភៅពេញនិយម": { en: "Popular books", 'zh-CN': "热门书籍" },
   "ប្ដូរ": { en: "Change", 'zh-CN': "更换" },
@@ -11117,7 +11118,12 @@ function showPostingDraftRestoreNotice(draft, kind) {
   }
 }
 
-function openListingTypeChooser() { prefetchCambodiaGeo(); openModal('listingTypeModal'); }
+function openListingTypeChooser() {
+  prefetchCambodiaGeo();
+  // «សៀវភៅ»: only Admin accounts post books (moved here from the books page)
+  const book = document.querySelector('#listingTypeModal [data-create-kind="book"]'); if (book) book.hidden = !isAdmin();
+  openModal('listingTypeModal');
+}
 async function openJobListingForm() {
   const form = $('jobListingForm'), modal = $('jobFormModal');
   const key = postingDraftStorageKey('job', form);
@@ -15497,6 +15503,7 @@ function bindEvents() {
       else openSellerModal();
     } else if (kind === 'job') openJobListingForm();
     else if (kind === 'real_estate') openPropertyListingForm();
+    else if (kind === 'book' && isAdmin()) { void loadLibraryBooks().catch(() => {}); void openBookDrawer(null); }
   }));
   $('productCategory').addEventListener('change', () => { renderProductTaxonomy($('productCategory').value); renderProductTagPicker(); });
   $('productTagSuggest')?.addEventListener('click', e => { const b = e.target.closest('[data-tag-add]'); if (b) addProductFormTag(b.dataset.tagAdd); });
@@ -17989,7 +17996,7 @@ function renderBooksGrid() {
   const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (cat === 'all' || cat === 'recent' || (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat)));
   const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   let head = '';
-  if (admin) head += '<div class="books-admin"><button type="button" class="books-post" data-books-post>' + ic('plus', 18) + '<span>ផុសសៀវភៅ</span></button></div>';
+  // posting a book: «ប្រកាស» → «សៀវភៅ» (Admin), see openListingTypeChooser()
   // popular authors and books on «ទាំងអស់» (not while searching)
   if (library.loaded && cat === 'all' && !library.q.trim()) head += booksRowsHtml();
   if (author) {
@@ -18950,7 +18957,6 @@ function bindBooksPage() {
     const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
     const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void openBook(openBtn.dataset.bookOpen); return; }
     const resume = t.closest('[data-book-resume]'); if (resume) { void openBook(resume.dataset.bookResume); return; }
-    if (t.closest('[data-books-post]')) void openBookDrawer(null);
   });
   $('view-category')?.addEventListener('pointerdown', e => {
     const id = state.booksPage && e.target.closest?.('[data-book-open]')?.dataset.bookOpen;
