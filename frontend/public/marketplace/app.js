@@ -18121,7 +18121,7 @@ const bookDpr = () => Math.min(2, window.devicePixelRatio || 1);
 const bookPdfUrl = (book, ver, fresh) => '/api/library/books/' + encodeURIComponent(book.id) + '/' + ver.lang + '/pdf?r=' + encodeURIComponent(ver.revision || 1) + (fresh ? '&f=' + fresh : '');
 // Open a book's PDF once (the sheet starts it, «អាន» reuses it). Only the byte ranges that pages need are downloaded.
 const bookDocs = new Map();
-// fresh: a retry asks under a new address, so an error kept by the browser (or a proxy) from an older server is skipped
+// fresh: the retry asks under a new address, skipping an error a browser kept from an older server
 function bookOpenDoc(book, ver, fresh) {
   const url = bookPdfUrl(book, ver, fresh);
   if (!bookDocs.has(url)) {
@@ -18615,7 +18615,7 @@ function bindBookReader() {
 let bookDraft = null, bookDrawerRelease = null, pdfjsScript = null;
 const BOOK_PDF_MAX_BYTES = 200 * 1024 * 1024;
 const BOOK_MAX_PAGES = 5000;
-const BOOK_PART_BYTES = 18 * 1024 * 1024 - 4096;   // one Telegram document (server limit 18 MB)
+const BOOK_PART_BYTES = 2 * 1024 * 1024;   // one Telegram document; small, so a page needs only a small download
 function loadPdfJs() {
   if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   if (!pdfjsScript) {
@@ -18907,18 +18907,31 @@ async function bookReadPdf(lang, file) {
     try { await doc?.destroy(); } catch {}
   }
 }
-// Posting one language: the PDF file itself, in parts of at most 18 MB (one Telegram document each), then the version.
+// Posting one language: the PDF file itself, in parts of 2 MB (one Telegram document each, 3 at a time,
+// a part that fails is tried again twice), then the version with the parts in order.
 async function bookUploadPdf(bookId, lang, slot, say) {
-  const file = slot.file, total = Math.max(1, Math.ceil(file.size / BOOK_PART_BYTES)), parts = [];
-  for (let i = 0; i < total; i += 1) {
-    say(total > 1 ? 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ' + Math.floor(i / total * 100) + '%' : 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + '…');
-    const form = new FormData();
-    form.append('index', String(i));
-    form.append('file', file.slice(i * BOOK_PART_BYTES, Math.min(file.size, (i + 1) * BOOK_PART_BYTES)), 'part-' + i + '.bin');
-    const res = await api('/api/admin/library/books/' + encodeURIComponent(bookId) + '/versions/' + lang + '/parts', { method: 'POST', body: form, silent: true });
-    const d = res?.data; if (!d?.file_id) throw new Error('មិនអាចផុសឯកសារបានទេ។');
-    parts.push({ file_id: d.file_id, message_id: d.message_id, bytes: d.bytes });
-  }
+  const file = slot.file, total = Math.max(1, Math.ceil(file.size / BOOK_PART_BYTES)), parts = new Array(total);
+  let next = 0, done = 0;
+  const show = () => say(total > 1 ? 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ' + Math.floor(done / total * 100) + '%' : 'កំពុងផុស ' + BOOK_LANG_NAME[lang] + '…');
+  const sendPart = async i => {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const form = new FormData();
+        form.append('index', String(i));
+        form.append('file', file.slice(i * BOOK_PART_BYTES, Math.min(file.size, (i + 1) * BOOK_PART_BYTES)), 'part-' + i + '.bin');
+        const res = await api('/api/admin/library/books/' + encodeURIComponent(bookId) + '/versions/' + lang + '/parts', { method: 'POST', body: form, silent: true });
+        const d = res?.data; if (!d?.file_id) throw new Error('មិនអាចផុសឯកសារបានទេ។');
+        return { file_id: d.file_id, message_id: d.message_id, bytes: d.bytes };
+      } catch (error) {
+        if (attempt >= 3) throw error;
+        await new Promise(r => setTimeout(r, 1500 * attempt));
+      }
+    }
+  };
+  show();
+  await Promise.all(Array.from({ length: Math.min(3, total) }, async () => {
+    while (next < total) { const i = next++; parts[i] = await sendPart(i); done += 1; show(); }
+  }));
   say('កំពុងរក្សាទុកសៀវភៅ…');
   const res = await api('/api/admin/library/books/' + encodeURIComponent(bookId) + '/versions/' + lang + '/pdf', {
     method: 'PUT', silent: true,
