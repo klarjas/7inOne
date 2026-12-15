@@ -18364,6 +18364,12 @@ function bookPutCanvas(sheet, c, how) {
     setTimeout(() => { if (wait.parentNode !== sheet) return; wait.remove(); sheet.querySelector('.book-glint')?.remove(); c.classList.remove('is-magic'); }, 1400);
   } else setTimeout(() => { if (wait.parentNode === sheet) wait.remove(); }, c.classList.contains('is-fade') ? 300 : 0);
 }
+// What a turning leaf shows for a page: a copy of its drawing, or (not drawn yet) a copy of its waiting page.
+function bookTurnFace(c) {
+  if (!c) return null;
+  if (c.tagName === 'CANVAS') return bookCloneCanvas(c);
+  return c.querySelector('.book-wait')?.cloneNode(true) || null;
+}
 function bookCloneCanvas(c) {
   if (!c) return null;
   const k = document.createElement('canvas'); k.width = c.width; k.height = c.height;
@@ -18377,7 +18383,7 @@ let bookTurnEnd = null;
 function bookFinishTurn() { const f = bookTurnEnd; bookTurnEnd = null; f?.(); }
 function bookTurnAnim(spread, old, dir, filled) {
   const host = $('bookHost'), pw = BR.S.pw, ph = BR.S.ph, n1 = old.children.length, n2 = spread.children.length, cover = n1 !== n2;
-  const oldC = [...old.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas'));
+  const oldC = [...old.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas') || x);
   let overlay = null, timer = 0;
   // the old pages, where they were on screen (the book is wider or narrower now when the cover opens or shuts)
   old.classList.add('is-leaving'); old.style.left = (cover ? (n1 < n2 ? pw / 2 : -pw / 2) : 0) + 'px';
@@ -18385,15 +18391,18 @@ function bookTurnAnim(spread, old, dir, filled) {
   if (cover) spread.classList.add('is-turning');
   const end = () => { clearTimeout(timer); overlay?.remove(); old.remove(); spread.classList.remove('is-turning'); };
   bookTurnEnd = end;
-  // The leaf turns only when the new pages are drawn, so it never shows blank paper. Until then the old pages stay
-  // in place; if that takes a moment the comet line shows at the top (a slow PDF part from Telegram).
-  const slow = setTimeout(() => { if (bookTurnEnd === end) bookBarStart(); }, 300);
-  Promise.race([filled, new Promise(res => setTimeout(res, 10000))]).then(() => {
-    clearTimeout(slow);
+  // The leaf turns at once (decision 2026-12-15, owner: waiting before the turn felt stuck). A page not drawn yet
+  // shows as soft lines of text (or the blurred page last seen), never blank paper, and the real page fades in
+  // when ready; meanwhile the comet line shows at the top.
+  let ready = false; const idx = BR.idx;
+  const slow = setTimeout(() => { if (!ready && BR.book && BR.idx === idx) bookBarStart(); }, 300);
+  filled.then(() => { ready = true; clearTimeout(slow); }, () => { ready = true; clearTimeout(slow); });
+  Promise.race([filled, new Promise(res => setTimeout(res, 80))]).then(() => {
     if (bookTurnEnd !== end) return;
-    const newC = [...spread.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas'));
-    const page = (c, left, side) => { const d = document.createElement('div'); d.className = 'book-sheet book-under ' + side; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookCloneCanvas(c); if (k) d.appendChild(k); const m = c?.parentElement?.querySelector('.book-marks'); if (m) d.appendChild(m.cloneNode(true)); return d; };
-    const face = (c, cls) => { const f = document.createElement('div'); f.className = 'book-face ' + cls; const k = bookCloneCanvas(c); if (k) f.appendChild(k); const m = c?.parentElement?.querySelector('.book-marks'); if (m) f.appendChild(m.cloneNode(true)); f.insertAdjacentHTML('beforeend', '<i class="book-shade"></i>'); return f; };
+    // a sheet without its drawing yet stands in for it (its waiting page is copied)
+    const newC = [...spread.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas') || x);
+    const page = (c, left, side) => { const d = document.createElement('div'); d.className = 'book-sheet book-under ' + side; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookTurnFace(c); if (k) d.appendChild(k); const m = c?.tagName === 'CANVAS' && c.parentElement?.querySelector('.book-marks'); if (m) d.appendChild(m.cloneNode(true)); return d; };
+    const face = (c, cls) => { const f = document.createElement('div'); f.className = 'book-face ' + cls; const k = bookTurnFace(c); if (k) f.appendChild(k); const m = c?.tagName === 'CANVAS' && c.parentElement?.querySelector('.book-marks'); if (m) f.appendChild(m.cloneNode(true)); f.insertAdjacentHTML('beforeend', '<i class="book-shade"></i>'); return f; };
     overlay = document.createElement('div'); overlay.className = 'book-turn' + (cover ? ' is-cover' : n2 === 1 ? ' is-single' : '');
     const leaf = document.createElement('div'); leaf.className = 'book-leaf'; leaf.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px';
     // like a real page (decision 2026-12-15): lifted slowly, faster through the middle, laid down gently
