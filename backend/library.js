@@ -109,7 +109,7 @@ export function registerLibraryRoutes(app, deps) {
     return (data || []).map(b => ({
       id: b.id, author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
       author_id: b.author_id || null, author_photo_url: authorPhotoUrl(b.library_authors), read_count: Number(b.read_count) || 0,
-      cover_url: coverUrl(b), updated_at: b.updated_at,
+      cover_url: coverUrl(b), created_at: b.created_at, updated_at: b.updated_at,
       front_cover: Boolean(b.front_cover), front_image_url: b.front_cover_file_id ? mediaProxyUrl(b.front_cover_file_id, 'image/webp') : null,
       back_cover: Boolean(b.back_cover), back_image_url: b.back_cover_file_id ? mediaProxyUrl(b.back_cover_file_id, 'image/webp') : null,
       shop: b.vendors ? { id: b.vendors.id, store_name: b.vendors.store_name, public_shop_id: b.vendors.public_shop_id } : null,
