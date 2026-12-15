@@ -16229,8 +16229,6 @@ html.book-reading #supportChatLauncher{visibility:hidden}
   .book-reader-bar > b{flex-basis:100%;order:-1}
   .book-themes button{width:30px;height:30px}
 }
-.book-loading{position:absolute;top:50%;left:50%;z-index:15;margin:0;padding:8px 14px;border-radius:10px;background:color-mix(in srgb,var(--theme-surface) 90%,transparent);color:var(--theme-muted);font-size:14px;transform:translate(-50%,-50%)}
-.book-loading[hidden]{display:none}
 .book-measure{position:absolute;top:0;left:-9999px;visibility:hidden;pointer-events:none}
 /* No copying: text cannot be selected, dragged or long-pressed (phone), and never prints. */
 .book-reader :is(.book-stage,.book-page,.book-pc,.book-measure){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -16554,7 +16552,7 @@ html body #view-category .books-admin{justify-content:flex-end}
 /* «សៀវភៅរបស់ខ្ញុំ» group under the categories, with a thin line above */
 html body #view-category.is-books-page #categorySubFilter .books-side-mine{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
 
-/* ===== «សៀវភៅ» reader: the original PDF (pdf.js) — one / two pages side by side, slide, zoom & move ===== */
+/* ===== «សៀវភៅ» reader: the original PDF (pdf.js) — one / two pages side by side, zoom & move ===== */
 .book-reader .book-stage{overflow:hidden;touch-action:none}
 .book-reader .book-stage .book-host{position:absolute;top:0;left:0;width:auto;height:auto;transform-origin:0 0;will-change:transform}
 .book-reader .book-stage .book-host::before{display:none}
@@ -16562,11 +16560,57 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-reader:not(.ui):not(.peek) .book-stage.can-move,.book-reader .book-stage.can-move{cursor:grab}
 .book-reader:not(.ui):not(.peek) .book-stage.moving,.book-reader .book-stage.moving{cursor:grabbing}
 /* two pages close together like an open book: a thin line at the spine, one shadow around both */
-.book-spread{display:flex;gap:2px;box-shadow:0 18px 34px rgba(10,5,0,.45),0 4px 10px rgba(10,5,0,.3);transition:transform .22s ease,opacity .22s ease}
-.book-spread.in-r{transform:translateX(40px);opacity:0}
-.book-spread.in-l{transform:translateX(-40px);opacity:0}
+.book-spread{display:flex;gap:0;box-shadow:0 18px 34px rgba(10,5,0,.45),0 4px 10px rgba(10,5,0,.3)}
 .book-sheet{position:relative;display:grid;place-items:center;background:#fff;color:#a8a29e}
 .book-sheet canvas{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.book-spread,.book-reader .book-stage .book-host.anim{transition:none}}
+@media (prefers-reduced-motion:reduce){.book-reader .book-stage .book-host.anim{transition:none}}
 /* phone, zoomed in: the ‹ › buttons step aside so they do not cover the text (pinch out or double-tap to bring them back) */
 @media (max-width:640px){.book-reader.is-zoomed .book-arrow{opacity:0;pointer-events:none}}
+
+/* ===== «សៀវភៅ» reader: pages like a real book, page turn, opening (stand-in cover + magic reveal), zoom level ===== */
+/* the two pages meet at the spine: soft curve shading, stacked page edges */
+.book-reader .book-stage .book-host{perspective:2400px}
+.book-spread.is-two{border-radius:3px;box-shadow:-2px 2px 0 -1px #f1ece2,2px 2px 0 -1px #f1ece2,-4px 4px 0 -2px #e2dbcd,4px 4px 0 -2px #e2dbcd,-6px 6px 0 -3px #d2c9b8,6px 6px 0 -3px #d2c9b8,0 22px 38px rgba(10,5,0,.5),0 5px 12px rgba(10,5,0,.32)}
+.book-spread.is-two .book-sheet:first-child{border-radius:3px 0 0 3px;overflow:hidden}
+.book-spread.is-two .book-sheet:last-child{border-radius:0 3px 3px 0;overflow:hidden}
+.book-spread.is-two .book-sheet::after,.book-leaf .book-face::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
+.book-spread.is-two .book-sheet:first-child::after{background:linear-gradient(to left,rgba(60,40,20,.34) 0,rgba(60,40,20,.16) 1.6%,rgba(60,40,20,.06) 5%,rgba(255,255,255,.1) 8%,transparent 14%),linear-gradient(to right,rgba(60,40,20,.08),transparent 3%)}
+.book-spread.is-two .book-sheet:last-child::after{background:linear-gradient(to right,rgba(60,40,20,.34) 0,rgba(60,40,20,.16) 1.6%,rgba(60,40,20,.06) 5%,rgba(255,255,255,.1) 8%,transparent 14%),linear-gradient(to left,rgba(60,40,20,.08),transparent 3%)}
+/* a page still loading: soft paper; the cover: the stand-in Khmer book (Angkor Wat) */
+.book-sheet .book-wait{position:absolute;inset:0;z-index:0;background:linear-gradient(105deg,transparent 35%,rgba(120,100,70,.07) 50%,transparent 65%) 0 0/250% 100%,#fbf8f2;animation:bookWaitShine 1.6s ease-in-out infinite}
+.book-sheet .book-wait.is-cover{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 0 0/250% 100%,url(img/book-wait.jpg) center/cover no-repeat,#efe6d3;box-shadow:inset 0 0 40px rgba(120,90,50,.35)}
+.book-sheet .book-wait.is-cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6%;background:linear-gradient(to right,rgba(90,60,30,.22),rgba(255,255,255,.18) 70%,rgba(90,60,30,.08))}
+.book-wait-note{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:#6b563f;font-size:13px;opacity:.85}
+@keyframes bookWaitShine{from{background-position:130% 0,center}to{background-position:-30% 0,center}}
+.book-sheet canvas{z-index:1}
+.book-sheet canvas.is-fade{animation:bookPageIn .25s ease}
+@keyframes bookPageIn{from{opacity:0}}
+.book-sheet canvas.is-magic{-webkit-mask-image:linear-gradient(110deg,#000 42%,transparent 58%);mask-image:linear-gradient(110deg,#000 42%,transparent 58%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;filter:blur(8px) brightness(1.35);animation:bookMagic 1.25s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes bookMagic{60%{filter:blur(1px) brightness(1.12)}to{-webkit-mask-position:0 0;mask-position:0 0;filter:none}}
+.book-sheet .book-glint{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,250,235,.55) 50%,transparent 60%) 100% 0/280% 100%;mix-blend-mode:screen;animation:bookGlint 1.25s cubic-bezier(.45,0,.2,1) forwards}
+@keyframes bookGlint{80%{opacity:1}to{background-position:0 0;opacity:0}}
+/* the page turn */
+.book-spread.is-turning{visibility:hidden}
+.book-turn{position:absolute;left:0;top:0;z-index:4;transform-style:preserve-3d;pointer-events:none}
+.book-turn.go{transition:transform var(--book-turn-ms,660ms) cubic-bezier(.45,.05,.25,1)}
+.book-turn .book-under{position:absolute;top:0;overflow:hidden;box-shadow:0 18px 34px rgba(10,5,0,.45),0 4px 10px rgba(10,5,0,.3)}
+.book-leaf{position:absolute;top:0;transform-origin:left center;transform-style:preserve-3d}
+.book-turn.go .book-leaf{transition:transform var(--book-turn-ms,660ms) cubic-bezier(.45,.05,.25,1)}
+.book-face{position:absolute;inset:0;overflow:hidden;background:#fff;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.book-face canvas{position:absolute;inset:0;width:100%;height:100%}
+.book-face.back{transform:rotateY(180deg)}
+.book-face.front::after{background:linear-gradient(to right,rgba(60,40,20,.3) 0,rgba(60,40,20,.12) 1.6%,rgba(60,40,20,.04) 5%,transparent 12%)}
+.book-face.back::after{background:linear-gradient(to left,rgba(60,40,20,.3) 0,rgba(60,40,20,.12) 1.6%,rgba(60,40,20,.04) 5%,transparent 12%)}
+.book-face.front.is-cover::after{background:linear-gradient(to right,rgba(0,0,0,.18),transparent 4%)}
+.book-shade{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;animation:bookShade var(--book-turn-ms,660ms) ease}
+.book-face.front .book-shade{background:linear-gradient(to left,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,transparent)}
+.book-face.back .book-shade{background:linear-gradient(to right,rgba(0,0,0,.3),transparent 50%)}
+@keyframes bookShade{50%{opacity:1}}
+/* thin line at the top while loading */
+.book-bar{position:absolute;top:0;left:0;right:0;z-index:30;height:3px;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.book-bar.on{opacity:1}
+.book-bar i{display:block;height:100%;width:calc(var(--p,0) * 100%);background:var(--theme-accent);box-shadow:0 0 8px color-mix(in srgb,var(--theme-accent) 70%,transparent);transition:width .25s ease}
+/* zoom level (tap = back to 100%) */
+.book-reader .book-ib.book-zl{width:auto;min-width:54px;padding:0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.book-reader .book-ib.book-zl:disabled{opacity:.55;cursor:default}
+@media (prefers-reduced-motion:reduce){.book-sheet .book-wait,.book-sheet canvas.is-magic,.book-sheet .book-glint{animation:none}.book-sheet .book-glint{display:none}}

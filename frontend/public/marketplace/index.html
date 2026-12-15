@@ -1779,13 +1779,14 @@
         <button type="button" data-sp="double" aria-pressed="true" title="២ សន្លឹក" aria-label="២ សន្លឹក"><svg width="22" height="18" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M15 6c-3-2-7-2-11-1v15c4-1 8-1 11 1 3-2 7-2 11-1V5c-4-1-8-1-11 1z"/><path d="M15 6v15"/></svg></button>
       </div>
       <button type="button" class="book-ib" id="bookZoomOut" aria-label="បង្រួម" title="បង្រួម">−</button>
+      <button type="button" class="book-ib book-zl" id="bookZoomLevel" aria-label="ទំហំដើម" title="ទំហំដើម" disabled>100%</button>
       <button type="button" class="book-ib" id="bookZoomIn" aria-label="ពង្រីក" title="ពង្រីក">+</button>
       <div class="book-toc"><button type="button" class="book-ib" id="bookReaderTocBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>មាតិកា</span></button><ul id="bookReaderToc" data-user-content hidden></ul></div>
     </div>
     <div class="book-stage" id="bookStage" data-user-content><div class="book-host" id="bookHost"></div></div>
     <button type="button" class="book-arrow is-prev" id="bookArrowPrev" aria-label="ទំព័រមុន" title="ទំព័រមុន"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button type="button" class="book-arrow is-next" id="bookArrowNext" aria-label="ទំព័របន្ទាប់" title="ទំព័របន្ទាប់"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <p class="book-loading" id="bookLoading" hidden>កំពុងផ្ទុក…</p>
+    <div class="book-bar" id="bookBar" aria-hidden="true"><i></i></div>
     <div class="book-reader-nav">
       <button type="button" class="book-ib" id="bookPrev" aria-label="ទំព័រមុន" title="ទំព័រមុន"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <input type="range" id="bookSlider" min="0" max="1000" value="0" aria-label="ទីតាំងក្នុងសៀវភៅ">
