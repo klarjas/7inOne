@@ -16731,3 +16731,24 @@ html body #view-category.is-books-page .book-ap-ph.is-all{color:var(--theme-acce
 .book-sheet .book-wait.has-snap::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 0 0/250% 100%;animation:bookWaitShine 1.6s ease-in-out infinite}
 .book-sheet .book-wait.is-lines::before{content:"";position:absolute;top:9%;right:11%;bottom:12%;left:11%;background:linear-gradient(to right,rgba(120,100,70,.13) 62%,transparent 62%) 0 0/100% 18px no-repeat,repeating-linear-gradient(to bottom,rgba(120,100,70,.10) 0 7px,transparent 7px 19px) 0 36px/100% calc(100% - 36px) no-repeat}
 @media (prefers-reduced-motion:reduce){.book-sheet .book-wait.has-snap::after{animation:none}}
+
+/* ===== «សៀវភៅ» page: popular rows fit one line (up to 9 covers / 10 authors, smaller when narrow, never cut); «មើលទាំងអស់» opens all; «អ្នកនិពន្ធ» above «ប្រភេទ» ===== */
+html body #view-category .books-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+html body #view-category .books-row-head .books-row-title{margin:0}
+html body #view-category .books-row-all{flex:0 0 auto;padding:4px 2px;border:0;background:none;color:var(--theme-muted);font:inherit;font-size:13px;cursor:pointer}
+html body #view-category .books-row-all:hover{color:var(--theme-accent)}
+html body #view-category .books-row-all[hidden]{display:none}
+html body #view-category .books-row:is(.is-authors,.is-popular){display:grid;grid-template-rows:auto;grid-auto-rows:0;gap:0 14px;overflow:hidden;padding-bottom:0;scroll-snap-type:none}
+html body #view-category .books-row.is-popular{grid-template-columns:repeat(auto-fill,minmax(max(72px,calc((100% - 112px) / 9)),1fr))}
+html body #view-category .books-row.is-authors{grid-template-columns:repeat(auto-fill,minmax(max(80px,calc((100% - 126px) / 10)),1fr))}
+html body #view-category .books-row:is(.is-authors,.is-popular).is-open{grid-auto-rows:auto;row-gap:16px}
+html body #view-category .books-row.is-popular .books-pop,html body #view-category .books-row.is-authors .books-au{width:auto;min-width:0}
+html body #view-category .books-row.is-authors .books-au-ph{width:min(64px,100%);height:auto;aspect-ratio:1}
+@media (max-width:640px){
+  html body #view-category .books-row.is-popular{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));column-gap:10px}
+  html body #view-category .books-row.is-authors{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));column-gap:8px}
+}
+html body #view-category.is-books-page #categorySubFilter .books-side-author{margin-top:0;padding-top:0;border-top:0}
+html body #view-category.is-books-page #categorySubFilter .books-side-cat{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
+html body #view-category .books-row.is-popular .books-pop-reads{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #view-category .books-row.is-popular .books-pop-reads svg{flex:0 0 auto}

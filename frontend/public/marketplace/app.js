@@ -17965,9 +17965,9 @@ function renderBooksSidebar() {
     const on = cat === key;
     return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
   };
-  const html = '<h3>ប្រភេទ</h3>' + row('all', 'ទាំងអស់', books.length) +
+  const authors = booksAuthorSelectHtml(books);
+  const html = authors + '<h3' + (authors ? ' class="books-side-cat"' : '') + '>ប្រភេទ</h3>' + row('all', 'ទាំងអស់', books.length) +
     Object.keys(BOOK_CATEGORIES).map(key => row(key, BOOK_CATEGORIES[key], books.filter(b => (b.category || 'other') === key).length)).join('') +
-    booksAuthorSelectHtml(books) +
     '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
     row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
     row('saved', 'សៀវភៅរក្សាទុក', books.filter(b => saved.includes(b.id)).length);
@@ -17987,7 +17987,7 @@ function bookTopAuthors() {
     a.reads += Number(b.read_count) || 0; a.books += 1; if (!a.photo && b.author_photo_url) a.photo = b.author_photo_url;
     map.set(key, a);
   }
-  return [...map.values()].sort((x, y) => y.reads - x.reads || y.books - x.books || String(x.name).localeCompare(String(y.name))).slice(0, 16);
+  return [...map.values()].sort((x, y) => y.reads - x.reads || y.books - x.books || String(x.name).localeCompare(String(y.name)));
 }
 function bookAuthorPhotoHtml(name, photo) {
   if (photo) return '<img src="' + esc(photo) + '" alt="" loading="lazy" decoding="async" draggable="false">';
@@ -17998,16 +17998,20 @@ function bookReadsLabel(n) { return marketplaceUiText(Number(n).toLocaleString('
 function booksRowsHtml() {
   const authors = bookTopAuthors(), sel = state.booksPage.author || '';
   const popular = library.list.filter(b => bookLangs(b).length && Number(b.read_count) > 0)
-    .sort((x, y) => Number(y.read_count) - Number(x.read_count)).slice(0, 10);
+    .sort((x, y) => Number(y.read_count) - Number(x.read_count)).slice(0, 60);
+  // one row that fits (up to 9 covers / 10 authors, smaller on a narrow screen, never cut); «មើលទាំងអស់» opens every row
+  const open = state.booksPage.rowsOpen || {};
+  const head = (key, title) => '<div class="books-row-head"><h3 class="books-row-title">' + esc(marketplaceUiText(title)) + '</h3>' +
+    '<button type="button" class="books-row-all" data-books-row-all="' + key + '" aria-expanded="' + Boolean(open[key]) + '">' + esc(marketplaceUiText(open[key] ? 'បង្រួម' : 'មើលទាំងអស់')) + '</button></div>';
   let html = '';
   if (authors.length) {
-    html += '<section class="books-row-block"><h3 class="books-row-title">' + esc(marketplaceUiText('អ្នកនិពន្ធពេញនិយម')) + '</h3><div class="books-row">' +
+    html += '<section class="books-row-block">' + head('authors', 'អ្នកនិពន្ធពេញនិយម') + '<div class="books-row is-authors' + (open.authors ? ' is-open' : '') + '">' +
       authors.map(a => '<button type="button" class="books-au" data-books-author="' + esc(a.key) + '" aria-pressed="' + (a.key === sel) + '">' +
         '<span class="books-au-ph">' + bookAuthorPhotoHtml(a.name, a.photo) + '</span><span class="books-au-name" data-user-content>' + esc(a.name) + '</span>' +
         '<small>' + esc(marketplaceUiText(a.books + ' ក្បាល')) + '</small></button>').join('') + '</div></section>';
   }
   if (popular.length && !sel) {
-    html += '<section class="books-row-block"><h3 class="books-row-title">' + esc(marketplaceUiText('សៀវភៅពេញនិយម')) + '</h3><div class="books-row">' +
+    html += '<section class="books-row-block">' + head('popular', 'សៀវភៅពេញនិយម') + '<div class="books-row is-popular' + (open.popular ? ' is-open' : '') + '">' +
       popular.map(b => '<button type="button" class="books-pop" data-book-open="' + esc(b.id) + '" title="' + esc(bookTitle(b)) + '">' +
         bookCoverHtml(b) +
         '<span class="books-pop-title" data-user-content>' + esc(bookTitle(b)) + '</span>' +
@@ -18015,6 +18019,17 @@ function booksRowsHtml() {
   }
   return html;
 }
+// «មើលទាំងអស់» only when a row has more than fits on one line (checked again when the window changes size)
+function booksRowsFit() {
+  document.querySelectorAll('#productGrid .books-row-block').forEach(block => {
+    const row = block.querySelector('.books-row'), btn = block.querySelector('[data-books-row-all]');
+    if (!row || !btn) return;
+    const items = row.children;
+    btn.hidden = !row.classList.contains('is-open') && (items.length < 2 || items[items.length - 1].offsetTop === items[0].offsetTop);
+  });
+}
+let booksFitTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(booksFitTimer); booksFitTimer = setTimeout(() => { if (state.booksPage) booksRowsFit(); }, 150); });
 // A cover photo shows a soft shimmer until the real picture has loaded, then fades in.
 function bookMarkLoadedCovers(root) {
   root.querySelectorAll('.book-cover.has-img > img:not(.is-loaded), .books-au-ph > img:not(.is-loaded)').forEach(img => { if (img.complete && img.naturalWidth) img.classList.add('is-loaded'); });
@@ -18072,6 +18087,7 @@ function renderBooksGrid() {
   grid.classList.remove('is-list', 'is-job-list', 'job-card-grid', 'is-system-sale-category', 'hidden');
   if (grid.dataset.html !== html) { grid.innerHTML = html; grid.dataset.html = html; }
   bookMarkLoadedCovers(grid);
+  booksRowsFit();
   state.lastProductGridHtml = '';
   $('emptyHome')?.classList.add('hidden');
   $('skeletonGrid')?.classList.add('hidden');
@@ -19069,6 +19085,8 @@ function bindBooksPage() {
     if (cat) { state.booksPage.cat = cat.dataset.booksCat; state.booksPage.author = ''; renderBooksGrid(); if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer(); return; }
     const save = t.closest('[data-book-save]'); if (save) { libToggleSave(save.dataset.bookSave); return; }
     const edit = t.closest('[data-book-edit]'); if (edit) { void openBookDrawer(edit.dataset.bookEdit); return; }
+    const rowAll = t.closest('[data-books-row-all]');
+    if (rowAll) { const k = rowAll.dataset.booksRowAll, o = state.booksPage.rowsOpen = state.booksPage.rowsOpen || {}; o[k] = !o[k]; renderBooksGrid(); return; }
     const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
     const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void openBook(openBtn.dataset.bookOpen); return; }
     const resume = t.closest('[data-book-resume]'); if (resume) { void openBook(resume.dataset.bookResume); return; }
