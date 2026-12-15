@@ -11,8 +11,10 @@ export const LIBRARY_LANGS = ['km', 'en', 'zh'];
 export const LIBRARY_CATEGORIES = ['novel', 'story', 'kids', 'education', 'history', 'business', 'technology', 'culture', 'other'];
 const cleanCategory = value => (LIBRARY_CATEGORIES.includes(String(value || '')) ? String(value) : 'other');
 const COVER_MAX_BYTES = 10 * 1024 * 1024;
+// New books are posted in parts of 2 MB, so a page needs only a small download from Telegram; books posted
+// before (parts up to 18 MB) are still read as they are.
 const PART_MAX_BYTES = 18 * 1024 * 1024;        // one Telegram document; under the 20 MB bot download limit
-const MAX_PARTS = 12;                            // a PDF of up to ~216 MB
+const MAX_PARTS = 160;                           // 2 MB parts: a PDF of up to ~320 MB
 const MAX_PAGES = 5000;
 const CACHE_MAX_BYTES = 96 * 1024 * 1024;       // PDF parts kept in memory (most-read books stay warm)
 const VERSION_TTL_MS = 60 * 1000;
@@ -200,6 +202,8 @@ export function registerLibraryRoutes(app, deps) {
     } catch (error) {
       console.error('Library PDF failed:', error.message);
       if (res.headersSent) return res.destroy();
+      // an error must never be kept by a browser or a proxy (a kept 502 once broke a book until it was posted again)
+      res.set('Cache-Control', 'no-store');
       return fail(res, 502, 'មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។');
     }
   };
