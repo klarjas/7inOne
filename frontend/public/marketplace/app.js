@@ -18132,6 +18132,20 @@ function bookBuild(start) {
   BR.idx = flip.getCurrentPageIndex();
   bookLoadAround(BR.idx);
   bookUpdateNav(); bookSaveProgress();
+  requestAnimationFrame(bookPlaceArrows);
+}
+// Phone: the ‹ › buttons sit in the empty space under the book (not on the page), at its left and right edges.
+function bookPlaceArrows() {
+  const reader = $('bookReader'), host = $('bookHost');
+  if (!reader || !host || reader.hidden) return;
+  const r = host.getBoundingClientRect();
+  const below = window.innerHeight - r.bottom;
+  const under = window.matchMedia('(max-width: 640px)').matches && below >= 64;
+  reader.classList.toggle('arrows-under', under);
+  if (!under) return;
+  reader.style.setProperty('--book-arrow-top', Math.round(r.bottom + Math.min(18, (below - 40) / 3)) + 'px');
+  reader.style.setProperty('--book-arrow-left', Math.round(Math.max(8, r.left)) + 'px');
+  reader.style.setProperty('--book-arrow-right', Math.round(Math.max(8, window.innerWidth - r.right)) + 'px');
 }
 function bookRenderLangs() {
   const langs = bookLangs(BR.book), seg = $('bookReaderLangs');

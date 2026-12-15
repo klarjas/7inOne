@@ -349,7 +349,7 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 
 Decision (2026-12-15): books live inside the normal category page (no separate library page, no 3D). `#library` links redirect to `#category/books`.
 
-Decision (2026-12-15): books are **PDF only**. The Admin's browser turns each page into WEBP images (phone «s» 900px, PC «l» 1600px, blurred placeholder «t» 32px) and uploads them in bundles (first bundle 4 pages, then 16; placeholders 64) — one Telegram document per bundle. Readers download one page image at a time. Older Word versions stay in the database (`format = 'text'`), hidden from readers; Admin sees «ត្រូវដាក់ PDF». With a mouse the book does not follow the pointer (no page-curl); see-through ‹ › buttons turn pages; finger screens keep swiping.
+Decision (2026-12-15): books are **PDF only**. The Admin's browser turns each page into WEBP images (phone «s» 900px, PC «l» 1600px, blurred placeholder «t» 32px) and uploads them in bundles (first bundle 4 pages, then 16; placeholders 64) — one Telegram document per bundle. Readers download one page image at a time. Older Word versions stay in the database (`format = 'text'`), hidden from readers; Admin sees «ត្រូវដាក់ PDF». With a mouse the book does not follow the pointer (no page-curl); see-through ‹ › buttons turn pages (PC: beside the book; phone ≤640px: in the empty space under the book, `bookPlaceArrows()`); finger screens keep swiping.
 
 | Location | Purpose; caller / route; related files and tests |
 |---|---|

@@ -16566,3 +16566,7 @@ html body #view-category .books-admin{justify-content:flex-end}
 .book-arrow:focus-visible{outline:2px solid #ffe2b8;outline-offset:2px}
 .book-arrow:disabled{opacity:.3;cursor:default}
 @media (max-width:640px){.book-arrow{width:34px;height:34px;margin-top:-17px}.book-arrow svg{width:18px;height:18px}.book-arrow.is-prev{left:4px}.book-arrow.is-next{right:4px}}
+/* phone: ‹ › under the book, in the empty space (set by bookPlaceArrows) */
+.book-reader.arrows-under .book-arrow{top:var(--book-arrow-top);margin-top:0}
+.book-reader.arrows-under .book-arrow.is-prev{left:var(--book-arrow-left)}
+.book-reader.arrows-under .book-arrow.is-next{right:var(--book-arrow-right)}
