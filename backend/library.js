@@ -157,6 +157,21 @@ export function registerLibraryRoutes(app, deps) {
     }
     return partLoads.get(fileId);
   }
+  // Read-ahead (decision 2026-12-15): after a range is sent, the next parts of the book are downloaded from
+  // Telegram into the cache, so turning on finds them ready. Only after the answer has ended (never delaying it),
+  // at most PREFETCH_MAX at once, failures ignored (the reader's own request will try again).
+  const PREFETCH_MAX = 4;
+  let prefetching = 0;
+  function prefetchAfter(parts, lastIndex) {
+    const small = Number(parts[lastIndex]?.bytes) <= 4 * 1024 * 1024;
+    const next = parts.slice(lastIndex + 1, lastIndex + 1 + (small ? 2 : 1));
+    for (const part of next) {
+      if (prefetching >= PREFETCH_MAX) return;
+      if (!part?.file_id || cache.has(part.file_id) || partLoads.has(part.file_id)) continue;
+      prefetching += 1;
+      partBuffer(part.file_id).catch(() => {}).finally(() => { prefetching -= 1; });
+    }
+  }
 
   // The PDF itself: /api/library/books/:id/:lang/pdf?r=<revision>. Answers «Range: bytes=a-b» with 206,
   // downloading from Telegram only the parts that the range touches.
@@ -186,19 +201,22 @@ export function registerLibraryRoutes(app, deps) {
       res.set('Content-Length', String(end - start + 1));
       if (partial) { res.status(206); res.set('Content-Range', `bytes ${start}-${end}/${total}`); }
       if (headOnly) return res.end();
-      let offset = 0;
-      for (const part of version.pdf_parts) {
+      let offset = 0, lastIndex = -1;
+      for (const [index, part] of version.pdf_parts.entries()) {
         const size = Number(part.bytes);
         const from = Math.max(start, offset), to = Math.min(end, offset + size - 1);
         if (from <= to) {
           if (res.destroyed) return;
           const buf = await partBuffer(part.file_id);
           if (!res.write(buf.subarray(from - offset, to - offset + 1))) await new Promise(r => res.once('drain', r));
+          lastIndex = index;
         }
         offset += size;
         if (offset > end) break;
       }
-      return res.end();
+      res.end();
+      if (lastIndex >= 0) setImmediate(() => prefetchAfter(version.pdf_parts, lastIndex));
+      return undefined;
     } catch (error) {
       console.error('Library PDF failed:', error.message);
       if (res.headersSent) return res.destroy();
