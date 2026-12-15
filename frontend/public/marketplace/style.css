@@ -16751,3 +16751,17 @@ html body #view-category.is-books-page #categorySubFilter .books-side-author{mar
 html body #view-category.is-books-page #categorySubFilter .books-side-cat{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
 html body #view-category .books-row.is-popular .books-pop-reads{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 html body #view-category .books-row.is-popular .books-pop-reads svg{flex:0 0 auto}
+
+/* ===== «សៀវភៅ» posting in the background: % on the cover, small pill to open the panel again ===== */
+.book-uploading{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:2px;background:rgba(10,16,28,.55);color:#fff;text-align:center;pointer-events:none}
+.book-uploading i{width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--theme-accent) calc(var(--p,0) * 360deg),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(circle,transparent 21px,#000 22px);mask:radial-gradient(circle,transparent 21px,#000 22px);transition:background .3s ease}
+.book-uploading-ring{display:grid;place-items:center}
+.book-uploading-ring > *{grid-area:1/1}
+.book-uploading b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.book-uploading small{font-size:11.5px;opacity:.9}
+.book-upload-pill{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1200;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border:1px solid var(--theme-accent);border-radius:999px;background:var(--theme-surface);color:var(--theme-accent);font:inherit;font-size:13.5px;box-shadow:0 10px 24px rgba(15,25,40,.18);cursor:pointer}
+.book-upload-pill[hidden]{display:none}
+.book-upload-pill b{font-variant-numeric:tabular-nums}
+.book-upload-pill-ic{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:bookPillSpin .9s linear infinite}
+@keyframes bookPillSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.book-upload-pill-ic{animation:none}.book-uploading i{transition:none}}
