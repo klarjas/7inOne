@@ -1,23 +1,21 @@
 // «សៀវភៅ» books posted by Admin-owned shops (e.g. AURORA Computer · A001), read like real books.
 //
-// Format: PDF only. The Admin's browser turns each PDF page into small WEBP images (phone «s» · PC «l» ·
-// tiny blurred placeholder «t») and uploads them in bundles of a few pages; each bundle is one document in
-// the Telegram storage channel (few messages → no Telegram rate-limit wait). The database keeps only the
-// bundle file_ids and byte offsets. A reader downloads one page image at a time; URLs carry the version
-// revision and never change, so browsers and this server cache them. Older Word (text) versions stay in the
-// database but are not shown to readers until a PDF replaces them.
+// Format: the original PDF (no conversion). The Admin's browser uploads it in parts of at most 18 MB
+// (under Telegram's 20 MB bot download limit); every part is one document in the Telegram storage channel
+// and the database keeps only the part file_ids and sizes. Readers open the PDF with pdf.js through
+// /api/library/books/:id/:lang/pdf, which answers HTTP Range requests, so a reader downloads only the parts
+// of the file that the pages being read need. URLs carry the version revision and never change, so browsers
+// and this server cache them. Older Word (text) versions stay in the database, hidden from readers.
 
 export const LIBRARY_LANGS = ['km', 'en', 'zh'];
 export const LIBRARY_CATEGORIES = ['novel', 'story', 'kids', 'education', 'history', 'business', 'technology', 'culture', 'other'];
 const cleanCategory = value => (LIBRARY_CATEGORIES.includes(String(value || '')) ? String(value) : 'other');
 const COVER_MAX_BYTES = 10 * 1024 * 1024;
-const PAGE_KINDS = ['s', 'l', 't'];             // phone · PC · placeholder
-const BUNDLE_MAX_BYTES = 18 * 1024 * 1024;      // under Telegram's 20MB bot download limit
-const BUNDLE_MAX_PAGES = 64;
-const MAX_PAGES = 2000;
-const CACHE_MAX_BYTES = 96 * 1024 * 1024;       // bundles kept in memory (most-read books stay warm)
+const PART_MAX_BYTES = 18 * 1024 * 1024;        // one Telegram document; under the 20 MB bot download limit
+const MAX_PARTS = 12;                            // a PDF of up to ~216 MB
+const MAX_PAGES = 5000;
+const CACHE_MAX_BYTES = 96 * 1024 * 1024;       // PDF parts kept in memory (most-read books stay warm)
 const VERSION_TTL_MS = 60 * 1000;
-const isWebp = buf => buf.length > 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP';
 
 export function registerLibraryRoutes(app, deps) {
   const {
@@ -25,7 +23,7 @@ export function registerLibraryRoutes(app, deps) {
     uploadToTelegram, downloadTelegramDocumentBuffer, mediaProxyUrl, clean, fail
   } = deps;
 
-  // ---- in-memory cache of page bundles (by Telegram file_id), newest last ----
+  // ---- in-memory cache of PDF parts (by Telegram file_id), newest last ----
   const cache = new Map();
   let cacheBytes = 0;
   const cacheGet = key => { const v = cache.get(key); if (v) { cache.delete(key); cache.set(key, v); } return v; };
@@ -70,16 +68,17 @@ export function registerLibraryRoutes(app, deps) {
   }
 
   const coverUrl = book => book.cover_file_id ? mediaProxyUrl(book.cover_file_id, 'image/webp') : null;
-  const isPdf = v => v?.format === 'pdf' && Number(v.page_count) > 0;
+  const isPdf = v => v?.format === 'pdf' && Number(v.pdf_bytes) > 0 && Array.isArray(v.pdf_parts) && v.pdf_parts.length > 0;
   const publicVersion = v => ({
-    lang: v.lang, title: v.title, format: v.format || 'text', pages: Number(v.page_count) || 0,
-    ratio: Number(v.page_ratio) || 1.414, toc: isPdf(v) ? (v.chapters || []) : [], revision: v.revision, updated_at: v.updated_at
+    lang: v.lang, title: v.title, format: isPdf(v) ? 'pdf' : (v.format === 'pdf' ? 'old' : 'text'), pages: Number(v.page_count) || 0,
+    ratio: Number(v.page_ratio) || 1.414, bytes: Number(v.pdf_bytes) || 0, toc: isPdf(v) ? (v.chapters || []) : [],
+    revision: v.revision, updated_at: v.updated_at
   });
   const sortVersions = list => [...list].sort((a, b) => LIBRARY_LANGS.indexOf(a.lang) - LIBRARY_LANGS.indexOf(b.lang));
 
   async function loadBooks({ includeDrafts = false, id = null } = {}) {
     let query = supabase.from('library_books')
-      .select('id,vendor_id,author,category,cover_file_id,color_index,status,created_at,updated_at,vendors(id,store_name,public_shop_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,revision,updated_at)')
+      .select('id,vendor_id,author,category,cover_file_id,color_index,status,created_at,updated_at,vendors(id,store_name,public_shop_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
       .order('updated_at', { ascending: false }).limit(500);
     query = includeDrafts ? query.neq('status', 'hidden') : query.eq('status', 'published');
     if (id) query = query.eq('id', id);
@@ -105,7 +104,7 @@ export function registerLibraryRoutes(app, deps) {
     }
   });
 
-  // Published PDF version rows, cached briefly so page requests do not each hit the database.
+  // Published PDF version rows, cached briefly so range requests do not each hit the database.
   const versionCache = new Map();
   const dropVersion = (id, lang) => versionCache.delete(id + ':' + lang);
   async function publishedPdfVersion(id, lang) {
@@ -114,49 +113,73 @@ export function registerLibraryRoutes(app, deps) {
     const { data: book } = await supabase.from('library_books').select('id,status').eq('id', id).maybeSingle();
     let row = null;
     if (book?.status === 'published') {
-      const { data } = await supabase.from('library_book_versions').select('format,page_count,pages,revision').eq('book_id', id).eq('lang', lang).maybeSingle();
+      const { data } = await supabase.from('library_book_versions').select('format,pdf_parts,pdf_bytes,revision').eq('book_id', id).eq('lang', lang).maybeSingle();
       if (isPdf(data)) row = data;
     }
     versionCache.set(key, { row, at: Date.now() });
     if (versionCache.size > 500) versionCache.delete(versionCache.keys().next().value);
     return row;
   }
-  const bundleLoads = new Map();   // one Telegram download per bundle, even when many pages ask at once
-  async function bundleBuffer(fileId) {
+  const partLoads = new Map();   // one Telegram download per part, even when many requests ask at once
+  async function partBuffer(fileId) {
     const hit = cacheGet(fileId); if (hit) return hit;
-    if (!bundleLoads.has(fileId)) {
-      bundleLoads.set(fileId, downloadTelegramDocumentBuffer(fileId)
+    if (!partLoads.has(fileId)) {
+      partLoads.set(fileId, downloadTelegramDocumentBuffer(fileId)
         .then(buf => { cachePut(fileId, buf); return buf; })
-        .finally(() => bundleLoads.delete(fileId)));
+        .finally(() => partLoads.delete(fileId)));
     }
-    return bundleLoads.get(fileId);
+    return partLoads.get(fileId);
   }
 
-  // One page image: /api/library/books/:id/:lang/pages/:n?s=s|l|t&r=<revision>
-  app.get('/api/library/books/:id/:lang/pages/:n', async (req, res) => {
+  // The PDF itself: /api/library/books/:id/:lang/pdf?r=<revision>. Answers «Range: bytes=a-b» with 206,
+  // downloading from Telegram only the parts that the range touches.
+  const sendPdf = async (req, res, headOnly) => {
     const id = clean(req.params.id, 64);
     const lang = clean(req.params.lang, 4);
-    const n = Number(req.params.n);
-    const kind = PAGE_KINDS.includes(String(req.query.s)) ? String(req.query.s) : 's';
-    if (!LIBRARY_LANGS.includes(lang) || !Number.isInteger(n) || n < 0 || n >= MAX_PAGES) return fail(res, 400, 'Invalid page.');
+    if (!LIBRARY_LANGS.includes(lang)) return fail(res, 400, 'Invalid language.');
     try {
       const version = await publishedPdfVersion(id, lang);
-      if (!version || n >= version.page_count) return fail(res, 404, 'Page not found.');
-      const bundle = (version.pages?.[kind] || []).find(x => n >= x.from && n < x.from + x.count);
-      if (!bundle?.file_id) return fail(res, 404, 'Page not found.');
-      const buf = await bundleBuffer(bundle.file_id);
-      const k = n - bundle.from, start = Number(bundle.off[k]), end = Number(bundle.off[k + 1]);
-      if (!(end > start) || end > buf.length) return fail(res, 502, 'Page data is damaged.');
+      if (!version) return fail(res, 404, 'Book not found.');
+      const total = Number(version.pdf_bytes);
+      let start = 0, end = total - 1, partial = false;
+      const range = String(req.headers.range || '');
+      const m = range.match(/^bytes=(\d*)-(\d*)$/);
+      if (m && (m[1] || m[2])) {
+        if (m[1]) { start = Number(m[1]); end = m[2] ? Math.min(Number(m[2]), total - 1) : total - 1; }
+        else { start = Math.max(0, total - Number(m[2])); end = total - 1; }
+        if (!(start <= end) || start >= total) { res.set('Content-Range', 'bytes */' + total); return res.status(416).end(); }
+        partial = true;
+      }
       // The URL carries ?r=<revision>; a replaced book gets a new revision, so this response never goes stale.
       res.set('Cache-Control', 'public, max-age=31536000, immutable');
-      res.set('Content-Type', 'image/webp');
+      res.set('Content-Type', 'application/pdf');
+      res.set('Accept-Ranges', 'bytes');
       res.set('X-Content-Type-Options', 'nosniff');
-      return res.send(buf.subarray(start, end));
+      res.set('Content-Disposition', 'inline');
+      res.set('Content-Length', String(end - start + 1));
+      if (partial) { res.status(206); res.set('Content-Range', `bytes ${start}-${end}/${total}`); }
+      if (headOnly) return res.end();
+      let offset = 0;
+      for (const part of version.pdf_parts) {
+        const size = Number(part.bytes);
+        const from = Math.max(start, offset), to = Math.min(end, offset + size - 1);
+        if (from <= to) {
+          if (res.destroyed) return;
+          const buf = await partBuffer(part.file_id);
+          if (!res.write(buf.subarray(from - offset, to - offset + 1))) await new Promise(r => res.once('drain', r));
+        }
+        offset += size;
+        if (offset > end) break;
+      }
+      return res.end();
     } catch (error) {
-      console.error('Library page failed:', error.message);
-      return fail(res, 502, 'មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។');
+      console.error('Library PDF failed:', error.message);
+      if (res.headersSent) return res.destroy();
+      return fail(res, 502, 'មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។');
     }
-  });
+  };
+  app.head('/api/library/books/:id/:lang/pdf', (req, res) => sendPdf(req, res, true));
+  app.get('/api/library/books/:id/:lang/pdf', (req, res) => sendPdf(req, res, false));
 
   // ---------- Admin shops only ----------
   const adminOnly = [authenticate, requireAdmin];
@@ -222,34 +245,28 @@ export function registerLibraryRoutes(app, deps) {
     }
   });
 
-  // PDF posting, step 1 (repeated): one bundle of page images (WEBP, back to back) for one size.
-  // Body: file, kind (s|l|t), from (first page), off (JSON byte offsets, count + 1 numbers from 0 to file size).
-  app.post('/api/admin/library/books/:id/versions/:lang/bundles', ...adminOnly, upload.single('file'), async (req, res) => {
+  // PDF posting, step 1 (repeated): one part of the PDF file (the whole file when it is under 18 MB).
+  app.post('/api/admin/library/books/:id/versions/:lang/parts', ...adminOnly, upload.single('file'), async (req, res) => {
     const id = clean(req.params.id, 64);
     const lang = clean(req.params.lang, 4);
-    const kind = String(req.body.kind || '');
-    const from = Number(req.body.from);
-    let off; try { off = JSON.parse(String(req.body.off || '[]')).map(Number); } catch { off = []; }
+    const index = Number(req.body.index);
     const buf = req.file?.buffer;
-    if (!LIBRARY_LANGS.includes(lang) || !PAGE_KINDS.includes(kind) || !Number.isInteger(from) || from < 0 || from >= MAX_PAGES) return fail(res, 400, 'Invalid bundle.');
-    if (!buf?.length || buf.length > BUNDLE_MAX_BYTES) return fail(res, 400, 'Bundle too large.');
-    const count = off.length - 1;
-    const okOffsets = count >= 1 && count <= BUNDLE_MAX_PAGES && off[0] === 0 && off[count] === buf.length && off.every((v, i) => Number.isInteger(v) && (i === 0 || v > off[i - 1]));
-    if (!okOffsets) return fail(res, 400, 'Invalid page offsets.');
-    for (let k = 0; k < count; k += 1) if (!isWebp(buf.subarray(off[k], off[k + 1]))) return fail(res, 400, 'Pages must be WEBP images.');
+    if (!LIBRARY_LANGS.includes(lang) || !Number.isInteger(index) || index < 0 || index >= MAX_PARTS) return fail(res, 400, 'Invalid part.');
+    if (!buf?.length || buf.length > PART_MAX_BYTES) return fail(res, 400, 'Part too large.');
+    if (index === 0 && buf.toString('latin1', 0, 5) !== '%PDF-') return fail(res, 400, 'សូមជ្រើសឯកសារ PDF ប៉ុណ្ណោះ។');
     try {
       const { data: book } = await supabase.from('library_books').select('id,status').eq('id', id).maybeSingle();
       if (!book || book.status === 'hidden') return fail(res, 404, 'Book not found.');
-      const sent = await sendDocument(buf, `book-${id}-${lang}-${kind}${from}.bin`, 'application/octet-stream');
+      const sent = await sendDocument(buf, `book-${id}-${lang}-${index}.pdf${index ? '.part' : ''}`, 'application/octet-stream');
       cachePut(sent.fileId, buf);
-      return res.json({ data: { kind, from, count, file_id: sent.fileId, message_id: sent.messageId, off } });
+      return res.json({ data: { index, file_id: sent.fileId, message_id: sent.messageId, bytes: buf.length } });
     } catch (error) {
-      console.error('Library bundle upload failed:', error.message);
-      return fail(res, 502, 'មិនអាចផុសទំព័របានទេ៖ ' + clean(error.message, 200));
+      console.error('Library part upload failed:', error.message);
+      return fail(res, 502, 'មិនអាចផុសឯកសារបានទេ៖ ' + clean(error.message, 200));
     }
   });
 
-  // PDF posting, step 2: save the version (title, page count, page shape, contents, bundles of every size).
+  // PDF posting, step 2: save the version (title, pages, page shape, contents, parts in order).
   app.put('/api/admin/library/books/:id/versions/:lang/pdf', ...adminOnly, async (req, res) => {
     const id = clean(req.params.id, 64);
     const lang = clean(req.params.lang, 4);
@@ -261,24 +278,15 @@ export function registerLibraryRoutes(app, deps) {
     if (!title) return fail(res, 400, 'សូមបញ្ចូលចំណងជើង។');
     if (!Number.isInteger(pageCount) || pageCount < 1 || pageCount > MAX_PAGES) return fail(res, 400, 'ចំនួនទំព័រមិនត្រឹមត្រូវ។');
     if (!(ratio > 0.3 && ratio < 4)) return fail(res, 400, 'Invalid page shape.');
-    // every size must cover pages 0..pageCount-1 exactly, in order
-    const pages = {};
-    for (const kind of PAGE_KINDS) {
-      const list = Array.isArray(body.bundles?.[kind]) ? body.bundles[kind] : [];
-      let next = 0;
-      const clean_ = [];
-      for (const x of list) {
-        const off = Array.isArray(x?.off) ? x.off.map(Number) : [];
-        const count = Number(x?.count);
-        if (Number(x?.from) !== next || !Number.isInteger(count) || count < 1 || off.length !== count + 1 || typeof x.file_id !== 'string' || !x.file_id || x.file_id.length > 200) {
-          return fail(res, 400, 'ទំព័រមិនគ្រប់ (' + kind + ')។');
-        }
-        clean_.push({ from: next, count, file_id: x.file_id, message_id: clean(String(x.message_id || ''), 40), off });
-        next += count;
-      }
-      if (next !== pageCount) return fail(res, 400, 'ទំព័រមិនគ្រប់ (' + kind + ')។');
-      pages[kind] = clean_;
+    const list = Array.isArray(body.parts) ? body.parts : [];
+    if (!list.length || list.length > MAX_PARTS) return fail(res, 400, 'ឯកសារមិនគ្រប់។');
+    const parts = [];
+    for (const x of list) {
+      const bytes = Number(x?.bytes);
+      if (typeof x?.file_id !== 'string' || !x.file_id || x.file_id.length > 200 || !Number.isInteger(bytes) || bytes < 1 || bytes > PART_MAX_BYTES) return fail(res, 400, 'ឯកសារមិនគ្រប់។');
+      parts.push({ file_id: x.file_id, message_id: clean(String(x.message_id || ''), 40), bytes });
     }
+    const total = parts.reduce((sum, x) => sum + x.bytes, 0);
     const toc = (Array.isArray(body.toc) ? body.toc : []).slice(0, 300)
       .map(t => ({ t: clean(t?.t, 200), p: Number(t?.p) }))
       .filter(t => t.t && Number.isInteger(t.p) && t.p >= 0 && t.p < pageCount);
@@ -289,8 +297,8 @@ export function registerLibraryRoutes(app, deps) {
       const now = new Date().toISOString();
       const row = {
         book_id: id, lang, title, format: 'pdf', page_count: pageCount, page_ratio: Math.round(ratio * 10000) / 10000,
-        pages, chapters: toc, chunks: [], word_count: 0, source_file_id: null, source_message_id: null,
-        revision: (previous?.revision || 0) + 1, updated_at: now
+        pdf_parts: parts, pdf_bytes: total, chapters: toc, chunks: [], word_count: 0,
+        source_file_id: null, source_message_id: null, revision: (previous?.revision || 0) + 1, updated_at: now
       };
       const { error } = await supabase.from('library_book_versions').upsert(row, { onConflict: 'book_id,lang' });
       if (error) throw error;
