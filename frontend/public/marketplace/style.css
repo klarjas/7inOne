@@ -16837,3 +16837,31 @@ html[data-theme].book-reading,html[data-theme].book-reading body{background-colo
 .book-reader.is-closing{pointer-events:none;animation:bookReaderOut .35s ease both}
 @keyframes bookReaderOut{from{opacity:1}to{opacity:0}}
 .book-reader.is-closing .book-stage{transform:scale(.96);transition:transform .35s ease}
+/* «មើលទាំងអស់» popular authors / books drawer (decision 2026-12-15): right side on PC, bottom sheet on a phone. */
+.books-all-drawer .cart-panel{width:min(520px,100vw)}
+.books-all-body{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 18px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.books-all-grid{display:grid;gap:16px 12px}
+.books-all-grid.is-authors{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.books-all-grid.is-books{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.books-all-au,.books-all-book{min-width:0;padding:4px;border:0;border-radius:12px;background:none;color:var(--theme-text);font:inherit;cursor:pointer;transition:color .15s ease}
+.books-all-au{text-align:center}
+.books-all-book{text-align:left}
+.books-all-au .books-au-ph{width:min(68px,100%);height:auto;aspect-ratio:1;margin:0 auto 6px;box-shadow:0 0 0 2px var(--theme-surface),0 0 0 3px var(--theme-border)}
+.books-all-au[aria-pressed="true"] .books-au-ph{box-shadow:0 0 0 2px var(--theme-surface),0 0 0 4px var(--theme-accent)}
+.books-all-name{display:block;overflow:hidden;margin-top:6px;font-size:13px;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
+.books-all-au small,.books-all-book small{display:flex;align-items:center;justify-content:inherit;gap:4px;color:var(--theme-muted);font-size:11.5px}
+.books-all-au small{justify-content:center}
+.books-all-au:hover .books-all-name,.books-all-book:hover .books-all-name{color:var(--theme-accent)}
+.books-all-book .book-cover{border-radius:4px 8px 8px 4px;box-shadow:0 6px 14px rgba(15,23,42,.18)}
+.books-all-book .book-cover > i{display:none}
+.books-all-book .book-cover b{font-size:13px}
+.books-all-body :is(.book-cover.has-img,.books-au-ph:has(> img)) > img{opacity:0;transition:opacity .3s ease}
+.books-all-body :is(.book-cover.has-img,.books-au-ph) > img.is-loaded{opacity:1}
+@media (max-width:640px){
+  .modal.books-all-drawer{align-items:flex-end}
+  .books-all-drawer .cart-panel{width:100vw;height:auto;max-height:88dvh;border-left:0;border-radius:18px 18px 0 0;box-shadow:0 -16px 40px rgba(15,23,42,.2);animation:booksAllUp .26s ease-out both}
+  .books-all-grid.is-authors{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+  .books-all-grid.is-books{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@keyframes booksAllUp{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.books-all-drawer .cart-panel{animation:none}}
