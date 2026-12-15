@@ -1903,6 +1903,10 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "JPG / PNG / WEBP · អាចកែពេលក្រោយបាន": { en: "JPG / PNG / WEBP · can be changed later", 'zh-CN': "JPG / PNG / WEBP · 之后可修改" },
   "អ្នកនិពន្ធ": { en: "Author", 'zh-CN': "作者" },
   "ឯកសារ Word តាមភាសា": { en: "Word files by language", 'zh-CN': "按语言上传 Word 文件" },
+  "ប្រវត្តិអាន": { en: "Reading history", 'zh-CN': "阅读记录" },
+  "សៀវភៅរក្សាទុក": { en: "Saved books", 'zh-CN': "收藏的书" },
+  "សៀវភៅរបស់ខ្ញុំ": { en: "My books", 'zh-CN': "我的书" },
+  "មិនទាន់មានសៀវភៅដែលបានអានទេ។": { en: "No books read yet.", 'zh-CN': "还没有读过的书。" },
   // «សៀវភៅ» PDF books
   "ឯកសារ PDF តាមភាសា": { en: "PDF file per language", 'zh-CN': "各语言的 PDF 文件" },
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ។ ពេលផុស browser នេះបំប្លែងទំព័រជារូប (ប្រើ Chrome ឬ Edge) — កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box. When you post, this browser turns the pages into images (use Chrome or Edge) — keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF。发布时由此浏览器把页面转换成图片（请使用 Chrome 或 Edge）——发布完成前请勿关闭此面板。" },
@@ -17891,17 +17895,21 @@ function libToggleSave(id) {
   toast(i < 0 ? 'បានទុកសៀវភៅ' : 'បានដកចេញ');
   renderBooksGrid();
 }
-// Left «ប្រភេទ» list: ទាំងអស់ · បានទុក · each book category that has books.
+// Left column: «ប្រភេទ» (ទាំងអស់ + every book category) and «សៀវភៅរបស់ខ្ញុំ» (ប្រវត្តិអាន · សៀវភៅរក្សាទុក).
+const bookHistory = () => { const P = bookProgress(); return library.list.filter(b => P[b.id] && bookLangs(b).length).sort((a, c) => (P[c.id].at || 0) - (P[a.id].at || 0)); };
 function renderBooksSidebar() {
   const sub = $('categorySubFilter'); if (!sub || !state.booksPage) return;
   const saved = bookSavedIds(), cat = state.booksPage.cat;
   const books = library.list.filter(libMatches);
-  const rows = [['all', 'ទាំងអស់', books.length], ['saved', 'បានទុក', books.filter(b => saved.includes(b.id)).length]];
-  Object.keys(BOOK_CATEGORIES).forEach(key => { const n = books.filter(b => (b.category || 'other') === key).length; if (n) rows.push([key, BOOK_CATEGORIES[key], n]); });
-  const html = '<h3>ប្រភេទ</h3>' + rows.map(([key, label, n]) => {
+  const row = (key, label, n) => {
     const on = cat === key;
     return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
-  }).join('');
+  };
+  const html = '<h3>ប្រភេទ</h3>' + row('all', 'ទាំងអស់', books.length) +
+    Object.keys(BOOK_CATEGORIES).map(key => row(key, BOOK_CATEGORIES[key], books.filter(b => (b.category || 'other') === key).length)).join('') +
+    '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
+    row('history', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
+    row('saved', 'សៀវភៅរក្សាទុក', books.filter(b => saved.includes(b.id)).length);
   // write only when it changed (scrolling re-runs the results render)
   if (sub.dataset.booksHtml !== html) { sub.innerHTML = html; sub.dataset.booksHtml = html; }
   sub.hidden = false;
@@ -17911,18 +17919,13 @@ function renderBooksGrid() {
   if (!booksPageOn() && !state.booksPage) return;
   const grid = $('productGrid'); if (!grid || !state.booksPage) return;
   const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin(), cat = state.booksPage.cat;
-  const list = library.list.filter(b => libMatches(b) && (cat === 'all' || (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat)));
+  const list = (cat === 'history' ? bookHistory() : library.list).filter(b => libMatches(b) && (cat === 'all' || cat === 'history' || (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat)));
   const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
-  const going = library.list.filter(b => P[b.id] && P[b.id].pct > 0 && P[b.id].pct < 0.995 && bookVersion(b, P[b.id].lang)).sort((a, c) => P[c.id].at - P[a.id].at)[0];
   let head = '';
-  if (going && cat === 'all') {
-    const p = P[going.id], v = bookVersion(going, p.lang);
-    head += '<div class="books-resume">' + bookCoverHtml(going, { title: v.title }) + '<span><small>អានបន្ត</small><strong data-user-content>' + esc(v.title) + '</strong><span class="book-bar"><i style="width:' + Math.round(p.pct * 100) + '%"></i></span></span><button type="button" class="book-ghost" data-book-resume="' + esc(going.id) + '">អានបន្ត</button></div>';
-  }
   if (admin) head += '<div class="books-admin"><button type="button" class="books-post" data-books-post>' + ic('plus', 18) + '<span>ផុសសៀវភៅ</span></button></div>';
   let html;
   if (!library.loaded) html = '<p class="books-empty">' + esc('កំពុងផ្ទុក…') + '</p>';
-  else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : cat === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : 'មិនទាន់មានសៀវភៅទេ') + '</p>';
+  else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : cat === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : cat === 'history' ? 'មិនទាន់មានសៀវភៅដែលបានអានទេ។' : 'មិនទាន់មានសៀវភៅទេ') + '</p>';
   else html = list.map(b => {
     const p = P[b.id], pct = p ? Math.round(Math.min(1, p.pct || 0) * 100) : 0, sv = saved.includes(b.id);
     const draft = b.status === 'draft' || !bookLangs(b).length;

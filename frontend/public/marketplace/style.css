@@ -16525,15 +16525,7 @@ html body #view-category.is-books-page #categoryViewMount #productGrid.books-gri
 @media (max-width:1279px){html body #view-category.is-books-page #categoryViewMount #productGrid.books-grid.is-books{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (max-width:1023px){html body #view-category.is-books-page #categoryViewMount #productGrid.books-grid.is-books{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){html body #view-category.is-books-page #categoryViewMount #productGrid.books-grid.is-books{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}}
-html body #view-category .books-resume,
 html body #view-category .books-admin{grid-column:1/-1;display:flex;align-items:center;gap:12px}
-html body #view-category .books-resume{padding:2px 0 14px;border-bottom:1px solid var(--theme-border)}
-html body #view-category .books-resume .book-cover{flex:none;width:40px;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-html body #view-category .books-resume .book-cover > :not(img){display:none}
-html body #view-category .books-resume > span{display:grid;flex:1;gap:3px;min-width:0}
-html body #view-category .books-resume small{color:var(--theme-muted);font-size:12px}
-html body #view-category .books-resume strong{overflow:hidden;color:var(--theme-heading);font-weight:500;text-overflow:ellipsis;white-space:nowrap}
-html body #view-category .books-resume .book-bar{max-width:220px}
 html body #view-category .books-admin{justify-content:flex-end}
 @media (max-width:640px){
   html body #view-category.is-books-page .book-card-title{font-size:13px}
@@ -16570,3 +16562,5 @@ html body #view-category .books-admin{justify-content:flex-end}
 .book-reader.arrows-under .book-arrow{top:var(--book-arrow-top);margin-top:0}
 .book-reader.arrows-under .book-arrow.is-prev{left:var(--book-arrow-left)}
 .book-reader.arrows-under .book-arrow.is-next{right:var(--book-arrow-right)}
+/* «សៀវភៅរបស់ខ្ញុំ» group under the categories, with a thin line above */
+html body #view-category.is-books-page #categorySubFilter .books-side-mine{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
