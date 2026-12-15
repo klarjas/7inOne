@@ -16545,3 +16545,28 @@ html body #view-category .books-admin{justify-content:flex-end}
   html body #view-category.is-books-page .book-save{right:6px}
   html body #view-category.is-books-page .book-edit{right:46px}
 }
+
+/* ===== «សៀវភៅ» PDF pages: images in the reader, blurred placeholder first; see-through ‹ › buttons ===== */
+.book-page.is-img{background:#fff}
+.book-page.is-img.--left{background:#fff;border-radius:4px 0 0 4px}
+.book-page.is-img.--right{background:#fff;border-radius:0 4px 4px 0}
+.book-page.is-img .book-ph{position:absolute;inset:0;background-position:center;background-size:cover;filter:blur(8px);transform:scale(1.06)}
+.book-page.is-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s ease;-webkit-user-drag:none;pointer-events:none}
+.book-page.is-img img.ok{opacity:1}
+/* the inner shade at the spine, over the picture */
+.book-page.is-img.--left::after,.book-page.is-img.--right::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+.book-page.is-img.--left::after{background:linear-gradient(to left,rgba(0,0,0,.1),rgba(0,0,0,0) 6%)}
+.book-page.is-img.--right::after{background:linear-gradient(to right,rgba(0,0,0,.1),rgba(0,0,0,0) 6%)}
+.book-page.is-img.is-hard::after{display:none}
+.book-toc[hidden]{display:none}
+.book-arrow{position:absolute;top:50%;z-index:19;display:grid;place-items:center;width:42px;height:42px;margin-top:-21px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(20,14,8,.22);color:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;transition:color .15s ease}
+.book-arrow.is-prev{left:max(10px,env(safe-area-inset-left))}
+.book-arrow.is-next{right:max(10px,env(safe-area-inset-right))}
+.book-arrow:hover{color:#ffe2b8}
+.book-arrow:focus-visible{outline:2px solid #ffe2b8;outline-offset:2px}
+.book-arrow:disabled{opacity:.3;cursor:default}
+@media (max-width:640px){.book-arrow{width:34px;height:34px;margin-top:-17px}.book-arrow svg{width:18px;height:18px}.book-arrow.is-prev{left:4px}.book-arrow.is-next{right:4px}}
+/* phone: ‹ › under the book, in the empty space (set by bookPlaceArrows) */
+.book-reader.arrows-under .book-arrow{top:var(--book-arrow-top);margin-top:0}
+.book-reader.arrows-under .book-arrow.is-prev{left:var(--book-arrow-left)}
+.book-reader.arrows-under .book-arrow.is-next{right:var(--book-arrow-right)}

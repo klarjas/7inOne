@@ -349,17 +349,20 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 
 Decision (2026-12-15): books live inside the normal category page (no separate library page, no 3D). `#library` links redirect to `#category/books`.
 
+Decision (2026-12-15): books are **PDF only**. The Admin's browser turns each page into WEBP images (phone «s» 900px, PC «l» 1600px, blurred placeholder «t» 32px) and uploads them in bundles (first bundle 4 pages, then 16; placeholders 64) — one Telegram document per bundle. Readers download one page image at a time. Older Word versions stay in the database (`format = 'text'`), hidden from readers; Admin sees «ត្រូវដាក់ PDF». With a mouse the book does not follow the pointer (no page-curl); see-through ‹ › buttons turn pages (PC: beside the book; phone ≤640px: in the empty space under the book, `bookPlaceArrows()`); finger screens keep swiping.
+
 | Location | Purpose; caller / route; related files and tests |
 |---|---|
-| `frontend/public/marketplace/index.html` — `#libPick` (book sheet), `#bookReader`, `#bookDrawer` | The sheet for a tapped book, the real-book reader and the Admin post/edit drawer. The results use the category page (`#categoryViewMount`: breadcrumb, chips, `#categorySubFilter`, `#productGrid`) |
+| `frontend/public/marketplace/index.html` — `#libPick` (book sheet), `#bookReader` (`#bookArrowPrev` / `#bookArrowNext`, `#bookSlider`, `#bookReaderToc`), `#bookDrawer` (PDF slots) | The sheet for a tapped book, the page-image reader and the Admin post/edit drawer. The results use the category page (`#categoryViewMount`) |
 | `frontend/public/marketplace/app.js` — `openBooksPage()`, `leaveBooksPage()`, `booksPageOn()`, `state.booksPage` (`{ cat }`) | Route `#category/books` (and old `#library`); reached from Home tile `[data-home-books]`, category chip `[data-category-books]` and the category drawer; like `openJobsPage()`: `#view-category.is-books-page`, `showView('category')`. `leaveBooksPage()` runs from `openCategoryPage()`, `openJobsPage()` and `showView()` (other views) |
 | `app.js` — `renderBooksGrid()`, `renderBooksSidebar()`, `renderProducts()` (early branch), `libOpenPick()`, `libClosePick()`, `libToggleSave()`, `BOOK_CATEGORIES` | Covers in `#productGrid` (`.books-grid.is-books`), «អានបន្ត» row, Admin «ផុសសៀវភៅ»; left «ប្រភេទ» = ទាំងអស់ · បានទុក · book categories (`[data-books-cat]`, phone «តម្រង» drawer); count «N ក្បាល»; sheet with Back guard (Read / Save / Edit / Close); saved books `phsar:books:saved`. Sidebar/grid write only when the markup changed |
-| `app.js` — `loadLibraryBooks()`, `openBook()`, `closeBook()`, `bookOpenAt()`, `fetchBookChunk()` | Book list API and the page-flip reader (lazy chapter chunks, themes, 1/2 pages, copy block, progress `phsar:books:progress`); page-flip from `vendor/page-flip/` |
-| `app.js` — `openBookDrawer()`, `saveBookDraft()`, `deleteBookDraft()` | Admin shops only: cover, author, category, one Word file per language (km/en/zh) |
+| `app.js` — `loadLibraryBooks()`, `openBook()`, `closeBook()`, `bookBuild()`, `bookLoadAround()`, `bookWarm()`, `bookPageUrl()`, `bookKindFor()`, `bookGoTo()`, `bookIsPdf()` / `bookLangs()` / `bookVersion()` | Book list API and the page-flip reader of page images: sharp images only near the current page (current first, far pages released), blurred placeholder first, first pages warmed when the sheet opens; `useMouseEvents` only on touch screens; contents from the PDF outline; progress `phsar:books:progress` = `{ lang, page, pct }`; page-flip from `vendor/page-flip/` |
+| `app.js` — `openBookDrawer()`, `bookReadPdf()`, `bookUploadPdf()`, `saveBookDraft()`, `deleteBookDraft()`, `loadPdfJs()` | Admin shops only: cover (or page 1 as cover), author, category, one PDF per language (km/en/zh); checks pages / outline / language, then renders each page once and uploads bundles; needs Chrome or Edge (WEBP). pdf.js from `vendor/pdfjs/` (Apache-2.0), loaded only for posting |
 | `frontend/public/marketplace/style.css` — blocks ««សៀវភៅ» books (#category/books)…» and ««សៀវភៅ» results inside the category page» at the end | Covers, sheet, reader, drawer; category-page grid 6/5/4/3 columns (PC → phone), hides sort / view toggle / «ស្ថានភាព» on the books page |
-| `backend/library.js` — `registerLibraryRoutes()`, `docxToChapters()`, `buildChunks()` | `/api/library/books`, `/api/library/books/:id/:lang/chunks/:n`, `/api/admin/library/*`; Word → chapters (mammoth) → gzip chunks in the Telegram storage channel; registered in `backend/server.js` |
-| `supabase/migrations/20261214100000_library_books.sql` | `library_books` (incl. `category`) and `library_book_versions` |
+| `backend/library.js` — `registerLibraryRoutes()`, `publishedPdfVersion()` (60 s cache), `bundleBuffer()` (96 MB bundle cache, one download per bundle) | `GET /api/library/books` (PDF versions only), `GET /api/library/books/:id/:lang/pages/:n?s=s\|l\|t&r=<revision>` (immutable WEBP), Admin `POST …/versions/:lang/bundles` (WEBP pages + byte offsets → Telegram) and `PUT …/versions/:lang/pdf` (manifest), other `/api/admin/library/*`; registered in `backend/server.js`. Word / mammoth removed |
+| `supabase/migrations/20261214100000_library_books.sql`, `20261215100000_library_pdf_pages.sql` | `library_books` (incl. `category`) and `library_book_versions` (+ `format`, `page_count`, `page_ratio`, `pages` bundles; `chapters` = PDF contents `[{t, p}]`) |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1366, phone 390; Colorful / Dark; Home tile → books, «ប្រលោមលោក» / «បានទុក», sheet + Back, «អាន» → reader + Back, other category / jobs chip and Back, direct `#library`; EN / 中文 switch |
+| Tests (PDF) | Real `library.js` on a local Express server with in-memory Supabase / Telegram: Admin posts a 24-page PDF (14.5 s, 7 Telegram documents: s 4+16+4, l 4+16+4, t 24); reader PC / phone: tap «អាន» → first sharp page 0.32 s / 0.13 s, mouse move does not bend pages, ‹ › and Back, progress saved; old Word book hidden from readers, «ត្រូវដាក់ PDF» for Admin; EN / 中文 |
 
 ### Account home («គណនី», app style) — function and feature records
 
@@ -666,6 +669,7 @@ Filenames are navigation clues, not substitutes for reading SQL. Check dependenc
 - 20261209120000_pos_sales.sql
 - 20261211100000_pos_settings.sql
 - 20261214100000_library_books.sql
+- 20261215100000_library_pdf_pages.sql
 
 **Database rule:** Migrations are not applied automatically. Follow Section 8 of this Note. Never modify schema/migrations without explicit authorization for that specific database change.
 

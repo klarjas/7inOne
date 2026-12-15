@@ -1903,6 +1903,20 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "JPG / PNG / WEBP · អាចកែពេលក្រោយបាន": { en: "JPG / PNG / WEBP · can be changed later", 'zh-CN': "JPG / PNG / WEBP · 之后可修改" },
   "អ្នកនិពន្ធ": { en: "Author", 'zh-CN': "作者" },
   "ឯកសារ Word តាមភាសា": { en: "Word files by language", 'zh-CN': "按语言上传 Word 文件" },
+  // «សៀវភៅ» PDF books
+  "ឯកសារ PDF តាមភាសា": { en: "PDF file per language", 'zh-CN': "各语言的 PDF 文件" },
+  "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ។ ពេលផុស browser នេះបំប្លែងទំព័រជារូប (ប្រើ Chrome ឬ Edge) — កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box. When you post, this browser turns the pages into images (use Chrome or Edge) — keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF。发布时由此浏览器把页面转换成图片（请使用 Chrome 或 Edge）——发布完成前请勿关闭此面板。" },
+  "ចុច ឬទម្លាក់ឯកសារ PDF": { en: "Tap or drop a PDF file", 'zh-CN': "点击或拖放 PDF 文件" },
+  "Word ចាស់ · សូមដាក់ PDF": { en: "Old Word file · please add a PDF", 'zh-CN': "旧 Word 文件 · 请上传 PDF" },
+  "ត្រូវដាក់ PDF": { en: "Needs a PDF", 'zh-CN': "需要 PDF" },
+  "សូមជ្រើសឯកសារ PDF (មិនលើស 300MB)": { en: "Please choose a PDF file (up to 300MB)", 'zh-CN': "请选择 PDF 文件（不超过 300MB）" },
+  "មិនអាចអានឯកសារ PDF នេះបានទេ។": { en: "This PDF file can't be read.", 'zh-CN': "无法读取此 PDF 文件。" },
+  "សៀវភៅវែងពេក (អតិបរមា ២០០០ ទំព័រ)។": { en: "The book is too long (2,000 pages at most).", 'zh-CN': "书太长了（最多 2000 页）。" },
+  "សូមប្រើ Chrome ឬ Edge ដើម្បីផុស PDF (browser នេះមិនអាចបង្កើតរូប WEBP)។": { en: "Please use Chrome or Edge to post a PDF (this browser can't make WEBP images).", 'zh-CN': "请使用 Chrome 或 Edge 发布 PDF（此浏览器无法生成 WEBP 图片）。" },
+  "មិនអាចផុសទំព័របានទេ។": { en: "Couldn't upload the pages.", 'zh-CN': "无法上传页面。" },
+  "មិនអាចបំប្លែងទំព័របានទេ។": { en: "Couldn't convert the page.", 'zh-CN': "无法转换页面。" },
+  "កំពុងរក្សាទុកសៀវភៅ…": { en: "Saving the book…", 'zh-CN': "正在保存书籍…" },
+  "ចំនួនទំព័រមិនត្រឹមត្រូវ។": { en: "Invalid page count.", 'zh-CN': "页数无效。" },
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ឯកសារ .docx មួយក្នុងប្លុកនីមួយៗ (Heading = ជំពូក · អតិបរមា 20MB)។": { en: "One book can have 1 to 3 languages. Put one .docx file in each block (Headings = chapters · max 20MB).", 'zh-CN': "一本书可有 1 至 3 种语言。每个区块放一个 .docx 文件（标题 = 章节 · 最大 20MB）。" },
   "លុបសៀវភៅ": { en: "Delete book", 'zh-CN': "删除书籍" },
   "កែសៀវភៅ": { en: "Edit book", 'zh-CN': "编辑书籍" },
@@ -2454,6 +2468,12 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^ជំពូក (\d+)\/(\d+) · (\d+)%$/, (m, l) => l === 'en' ? `Chapter ${m[1]}/${m[2]} · ${m[3]}%` : `第 ${m[1]}/${m[2]} 章 · ${m[3]}%`],
   [/^✓ រកឃើញ (\d+) ជំពូក · ប្រហែល ([\d,]+) ពាក្យ$/, (m, l) => l === 'en' ? `✓ Found ${m[1]} chapters · about ${m[2]} words` : `✓ 找到 ${m[1]} 章 · 约 ${m[2]} 字词`],
   [/^⚠ អត្ថបទហាក់ដូចជា «(.+)» មិនមែន «(.+)» ទេ។$/, (m, l) => { const n = x => (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[x] || x; return l === 'en' ? `⚠ The text looks like “${n(m[1])}”, not “${n(m[2])}”.` : `⚠ 文本看起来是“${n(m[1])}”，不是“${n(m[2])}”。`; }],
+  [/^ទំព័រ (\d+)\/(\d+)$/, (m, l) => l === 'en' ? `Page ${m[1]}/${m[2]}` : `第 ${m[1]}/${m[2]} 页`],
+  [/^✓ (\d+) ទំព័រ$/, (m, l) => l === 'en' ? `✓ ${m[1]} pages` : `✓ ${m[1]} 页`],
+  [/^កំពុងផុស (.+) · ទំព័រ (\d+)\/(\d+)$/, (m, l) => { const n = (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[m[1]] || m[1]; return l === 'en' ? `Posting ${n} · page ${m[2]}/${m[3]}` : `正在发布${n} · 第 ${m[2]}/${m[3]} 页`; }],
+  [/^ទំព័រមិនគ្រប់ \(([slt])\)។$/, (m, l) => l === 'en' ? `Some pages are missing (${m[1]}).` : `页面不完整（${m[1]}）。`],
+  [/^មិនអាចផុសទំព័របានទេ៖ (.+)$/, (m, l) => l === 'en' ? `Couldn't upload the pages: ${m[1]}` : `无法上传页面：${m[1]}`],
+  [/^មិនអាចរក្សាទុកសៀវភៅបានទេ៖ (.+)$/, (m, l) => l === 'en' ? `Couldn't save the book: ${m[1]}` : `无法保存书籍：${m[1]}`],
   [/^កំពុងផុស (.+)…$/, (m, l) => { const n = (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[m[1]] || m[1]; return l === 'en' ? `Posting ${n}…` : `正在发布${n}…`; }],
   [/^មិនអាចផុសឯកសារនេះបានទេ៖ (.+)$/, (m, l) => (l === 'en' ? 'Could not post this file: ' : '无法发布此文件：') + m[1]],
   [/^([\d,]+) មុខទំនិញ$/, (m, l) => l === 'en' ? m[1] + ' items' : m[1] + ' 件商品'],
@@ -17765,15 +17785,17 @@ const BOOK_LANGS = ['km', 'en', 'zh'];
 const BOOK_LANG_SHORT = { km: 'ខ្មែរ', en: 'EN', zh: '中文' };
 const BOOK_LANG_NAME = { km: 'ខ្មែរ', en: 'English', zh: '中文' };
 const BOOK_COLORS = [['#0f766e', '#115e59'], ['#1e3a8a', '#1d4ed8'], ['#9a3412', '#c2410c'], ['#3730a3', '#4f46e5'], ['#831843', '#be185d'], ['#365314', '#4d7c0f'], ['#7c2d12', '#b45309'], ['#134e4a', '#0e7490'], ['#4c1d95', '#7c3aed'], ['#1f2937', '#4b5563'], ['#7f1d1d', '#b91c1c'], ['#164e63', '#0369a1']];
-const BOOK_THEMES = ['sepia', 'paper', 'green', 'night'];
 const library = { list: [], loaded: false, loading: null, q: '', shops: null };
 const bookStore = {
   get(key, fallback) { try { const v = localStorage.getItem('phsar:books:' + key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem('phsar:books:' + key, JSON.stringify(value)); } catch {} }
 };
 const bookSiteLang = () => { const l = window.SiteI18n?.locale || 'km'; return l === 'zh-CN' ? 'zh' : (l === 'en' ? 'en' : 'km'); };
-const bookLangs = book => (book?.versions || []).map(v => v.lang).filter(l => BOOK_LANGS.includes(l));
-const bookVersion = (book, lang) => (book?.versions || []).find(v => v.lang === lang) || null;
+// Readers get PDF versions only (older Word versions are listed for Admin, to be replaced).
+const bookIsPdf = v => v?.format === 'pdf' && Number(v.pages) > 0;
+const bookLangs = book => (book?.versions || []).filter(bookIsPdf).map(v => v.lang).filter(l => BOOK_LANGS.includes(l));
+const bookVersion = (book, lang) => (book?.versions || []).find(v => v.lang === lang && bookIsPdf(v)) || null;
+const bookRawVersion = (book, lang) => (book?.versions || []).find(v => v.lang === lang) || null;
 // Which language to show: one picked inside this book, else the site language, else the book's first language.
 function bookPickLang(book) {
   const langs = bookLangs(book);
@@ -17903,7 +17925,8 @@ function renderBooksGrid() {
   else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : cat === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : 'មិនទាន់មានសៀវភៅទេ') + '</p>';
   else html = list.map(b => {
     const p = P[b.id], pct = p ? Math.round(Math.min(1, p.pct || 0) * 100) : 0, sv = saved.includes(b.id);
-    const draft = b.status === 'draft' || !(b.versions || []).length;
+    const draft = b.status === 'draft' || !bookLangs(b).length;
+    const needsPdf = !bookLangs(b).length && (b.versions || []).length > 0;
     const label = sv ? 'ដកចេញពីបញ្ជីទុក' : 'ទុក';
     return '<div class="book-card">' +
       (admin ? '<button type="button" class="book-edit" data-book-edit="' + esc(b.id) + '" aria-label="កែសៀវភៅ" title="កែសៀវភៅ">' + editIcon + '</button>' : '') +
@@ -17911,7 +17934,7 @@ function renderBooksGrid() {
       '<button type="button" class="book-open" data-book-pick="' + esc(b.id) + '"' + (draft ? ' disabled' : '') + '>' +
       bookCoverHtml(b, { extra: pct > 0 ? '<span class="book-cover-progress"><i style="width:' + pct + '%"></i></span>' : '' }) +
       '<span class="book-card-title" data-user-content>' + esc(bookTitle(b)) + '</span>' +
-      '<span class="book-card-meta">' + (draft ? '<b>ព្រាង</b> · ' : (pct > 0 ? '<b>បានអាន ' + pct + '%</b> · ' : '')) + '<span>' + esc(bookCategoryLabel(b.category)) + '</span></span>' +
+      '<span class="book-card-meta">' + (needsPdf ? '<b>ត្រូវដាក់ PDF</b> · ' : draft ? '<b>ព្រាង</b> · ' : (pct > 0 ? '<b>បានអាន ' + pct + '%</b> · ' : '')) + '<span>' + esc(bookCategoryLabel(b.category)) + '</span></span>' +
       '</button></div>';
   }).join('');
   html = head + html;
@@ -17944,6 +17967,7 @@ function libRenderPick() {
 let libPickRelease = null;
 function libOpenPick(id, lang) {
   libPickId = id; libPickLang = lang; libRenderPick();
+  const warmBook = library.list.find(b => b.id === id); if (warmBook) bookWarm(warmBook, bookPickLang(warmBook));
   const pick = $('libPick'); pick.classList.add('on'); pick.setAttribute('aria-hidden', 'false');
   if (!libPickRelease) libPickRelease = overlayBackGuard(() => { libPickRelease = null; libClosePick(); });
   setTimeout(() => $('libPickRead')?.focus({ preventScroll: true }), 60);
@@ -17955,16 +17979,15 @@ function libClosePick() {
   const release = libPickRelease; libPickRelease = null; release?.();
 }
 
-/* ---------------- reader ---------------- */
+/* ---------------- reader: PDF pages as images (page-flip) ---------------- */
 const BR = {
-  book: null, lang: 'km', ver: null, flip: null, S: null, fs: bookStore.get('fs', 18), spread: bookStore.get('spread', 'double'),
-  from: 0, to: -1, blocks: new Map(), pages: [], meta: [], els: new Map(), idx: 0, lastDir: 1, release: null,
-  loadingMore: false, pending: null, token: 0
+  book: null, lang: 'km', ver: null, flip: null, S: null, spread: bookStore.get('spread', 'double'),
+  idx: 0, lastDir: 1, release: null, token: 0, els: []
 };
-const bookChunks = new Map();
-let pageFlipScript = null, bookFontsLink = false, bookUiTimer = 0;
+let pageFlipScript = null, bookUiTimer = 0;
 const bookIsPhone = () => window.innerWidth < 900;
-
+// Finger screens keep swiping; with a mouse the book does not follow the pointer (‹ › buttons turn pages).
+const bookTouch = () => window.matchMedia('(pointer: coarse)').matches;
 function loadPageFlip() {
   if (window.St?.PageFlip) return Promise.resolve();
   if (!pageFlipScript) {
@@ -17978,192 +18001,113 @@ function loadPageFlip() {
   }
   return pageFlipScript;
 }
-// Book typefaces (loaded only when a book is opened). Pagination waits for them, then re-measures if late.
-function ensureBookFonts(lang) {
-  if (!bookFontsLink) {
-    bookFontsLink = true;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+Khmer:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600&family=Noto+Serif+SC:wght@400;600&display=swap';
-    document.head.appendChild(link);
-  }
-  const probe = { km: ['18px "Noto Serif Khmer"', 'ក'], en: ['18px Literata', 'a'], zh: ['18px "Noto Serif SC"', '书'] }[lang];
-  if (!probe || !document.fonts?.load || document.fonts.check?.(probe[0], probe[1])) return Promise.resolve(true);
-  const loaded = document.fonts.load(probe[0], probe[1]).then(() => true, () => true);
-  return Promise.race([loaded, new Promise(r => setTimeout(() => r(false), 2500))]);
-}
-
-function fetchBookChunk(book, lang, ver, n) {
-  const key = book.id + ':' + lang + ':' + ver.revision + ':' + n;
-  if (!bookChunks.has(key)) {
-    const p = fetch('/api/library/books/' + encodeURIComponent(book.id) + '/' + lang + '/chunks/' + n + '?r=' + encodeURIComponent(ver.revision || 1))
-      .then(async res => {
-        if (!res.ok) { let msg = ''; try { msg = (await res.json()).error; } catch {} throw new Error(msg || 'មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។'); }
-        return res.json();
-      });
-    p.catch(() => bookChunks.delete(key));
-    bookChunks.set(key, p);
-  }
-  return bookChunks.get(key);
-}
-// One chapter's text: chunks from its first chunk up to the next chapter's first chunk (a long chapter spans several).
-async function bookChapterText(book, lang, ver, ch) {
-  const list = ver.chapters || [];
-  const lo = Number(list[ch]?.c) || 0;
-  const hi = ch + 1 < list.length ? Number(list[ch + 1].c) : Math.max(lo, (ver.chunks || 1) - 1);
-  const parts = [];
-  for (const chunk of await Promise.all(Array.from({ length: hi - lo + 1 }, (_, k) => fetchBookChunk(book, lang, ver, lo + k)))) {
-    (chunk?.chapters || []).forEach(part => { if (Number(part.i) === ch) parts.push(...(part.p || [])); });
-  }
-  return { t: list[ch]?.t || '', p: parts };
-}
-
-function bookSize() {
+const bookPageUrl = (book, ver, n, kind) => '/api/library/books/' + encodeURIComponent(book.id) + '/' + ver.lang + '/pages/' + n + '?s=' + kind + '&r=' + encodeURIComponent(ver.revision || 1);
+// Phone-size image (900px) unless the page shows wider than ~1000 device pixels (then the 1600px one).
+const bookKindFor = pw => (pw * Math.min(2, window.devicePixelRatio || 1) > 1000 ? 'l' : 's');
+function bookSize(ver = BR.ver) {
   const stage = $('bookStage');
-  const W = Math.max(260, stage.clientWidth - 16), H = Math.max(300, stage.clientHeight - 20);
+  const W = Math.max(260, (stage?.clientWidth || window.innerWidth) - 16), H = Math.max(300, (stage?.clientHeight || window.innerHeight) - 20);
+  const ratio = Number(ver?.ratio) || 1.414;
   const spread = !bookIsPhone() && BR.spread === 'double';
-  let ph = Math.min(H, 1100), pw = ph / 1.45;
+  let ph = H, pw = ph / ratio;
   const maxW = spread ? (W - 10) / 2 : W - 6;
-  if (pw > maxW) { pw = maxW; ph = pw * 1.45; }
-  return { spread, pw: Math.floor(pw), ph: Math.floor(ph), pad: Math.round(Math.max(22, pw * 0.09)) };
+  if (pw > maxW) { pw = maxW; ph = pw * ratio; }
+  return { spread, pw: Math.floor(pw), ph: Math.floor(ph) };
 }
-const bookSegment = (lang, text) => {
-  try { return [...new Intl.Segmenter(lang === 'zh' ? 'zh' : lang, { granularity: 'word' }).segment(text)].map(s => s.segment); }
-  catch { return lang === 'en' ? text.split(/(\s+)/) : [...text]; }
-};
-function bookSetSizeVars() {
-  BR.S = bookSize();
-  const r = $('bookReader').style;
-  r.setProperty('--book-pw', BR.S.pw + 'px'); r.setProperty('--book-ph', BR.S.ph + 'px');
-  r.setProperty('--book-pad', BR.S.pad + 'px'); r.setProperty('--book-fs', BR.fs + 'px');
+// Start downloading the first pages early (when the book's sheet opens, before «អាន»).
+const bookWarmed = new Set();
+function bookStartPage(book, lang) {
+  const v = bookVersion(book, lang), p = bookProgress()[book.id];
+  if (!v || !p || !(p.pct < 0.995)) return 0;
+  const n = p.lang === lang && Number.isInteger(p.page) ? p.page : Math.round((Number(p.pct) || 0) * (v.pages - 1));
+  return Math.max(0, Math.min(v.pages - 1, n));
 }
-// Split one chapter into pages that fit (offscreen measuring box; binary search over words).
-function bookPaginateChapter(ch, text) {
-  const m = $('bookMeasure');
-  m.innerHTML = '<div class="book-page lang-' + BR.lang + '" style="width:' + BR.S.pw + 'px;height:' + BR.S.ph + 'px"><div class="book-pc"></div></div>';
-  const box = m.querySelector('.book-pc');
-  const fits = () => box.scrollHeight <= box.clientHeight + 1;
-  const out = []; let cur = [];
-  const flush = () => { out.push(cur.join('')); cur = []; box.innerHTML = ''; };
-  if (text.t) { const h = '<h2>' + esc(text.t) + '</h2>'; box.innerHTML = h; cur.push(h); }
-  text.p.forEach(par => {
-    let words = bookSegment(BR.lang, par), cont = false;
-    while (words.length) {
-      const before = box.innerHTML, tag = cont ? '<p class="cont">' : '<p>';
-      box.innerHTML = before + tag + esc(words.join('')) + '</p>';
-      if (fits()) { cur.push(tag + esc(words.join('')) + '</p>'); break; }
-      let lo = 0, hi = words.length;
-      while (lo < hi) { const mid = Math.ceil((lo + hi) / 2); box.innerHTML = before + tag + esc(words.slice(0, mid).join('')) + '</p>'; if (fits()) lo = mid; else hi = mid - 1; }
-      if (lo === 0) { box.innerHTML = before; if (cur.length) { flush(); continue; } lo = 1; }
-      cur.push(tag + esc(words.slice(0, lo).join('')) + '</p>'); words = words.slice(lo); cont = true; flush();
-    }
+function bookWarm(book, lang) {
+  const v = bookVersion(book, lang); if (!v) return;
+  void loadPageFlip().catch(() => {});
+  const start = bookStartPage(book, lang), kind = bookKindFor(bookSize(v).pw);
+  [start, start + 1, start + 2].filter(n => n < v.pages).forEach(n => {
+    [bookPageUrl(book, v, n, 't'), bookPageUrl(book, v, n, kind)].forEach(url => {
+      if (bookWarmed.has(url)) return;
+      bookWarmed.add(url); const img = new Image(); img.decoding = 'async'; img.src = url;
+    });
   });
-  if (cur.length || !out.length) flush();
-  m.innerHTML = '';
-  // Two-page view: every chapter starts on a right-hand page, like a printed book.
-  if (BR.S.spread && out.length % 2) out.push('');
-  BR.blocks.set(ch, out);
 }
-// Page list: cover, title page, [earlier chapters still to load], chapters from..to, [more to load] or end, back cover.
-function bookCompose() {
-  const pages = [], meta = [];
-  const push = (html, m) => { pages.push(html); meta.push(m); };
-  const last = (BR.ver.chapters || []).length - 1;
-  push('', { k: 'cover' }); push('', { k: 'title' });
-  if (BR.from > 0) { push('', { k: 'before' }); if (BR.S.spread) push('', { k: 'blank', n: 'b0' }); }
-  for (let ch = BR.from; ch <= BR.to; ch += 1) (BR.blocks.get(ch) || []).forEach((html, off) => push(html, { ch, off }));
-  push('', { k: BR.to < last ? 'after' : 'end' });
-  if (BR.S.spread && (pages.length - 1) % 2 === 1) push('', { k: 'blank', n: 'b1' });
-  push('', { k: 'back' });
-  BR.pages = pages; BR.meta = meta;
-}
-const bookMetaKey = m => (m.k ? m.k + (m.n || '') : m.ch + ':' + m.off);
-const bookIndexOf = (pred) => BR.meta.findIndex(pred);
-const bookBlockStart = ch => bookIndexOf(m => m.ch === ch && m.off === 0);
-// In the two-page view the library reports the left page; the page being read may be the right one.
-function bookReadingIndex() {
-  const i = BR.flip ? BR.flip.getCurrentPageIndex() : BR.idx;
-  const right = BR.meta[i + 1];
-  if (BR.S?.spread && i > 0 && right?.ch != null && (BR.meta[i]?.ch == null || right.off === 0)) return i + 1;
-  return i;
-}
-function bookPageEl(i) {
-  const m = BR.meta[i], key = bookMetaKey(m);
-  let el = BR.els.get(key);
-  if (el) return el;
-  el = document.createElement('div');
-  const book = BR.book, v = BR.ver;
-  if (m.k === 'cover' || m.k === 'back') {
-    el.className = 'book-page is-hard'; el.dataset.density = 'hard';
-    if (m.k === 'cover') el.innerHTML = bookCoverHtml(book, { title: v.title, big: true });
-    else { const [c1, c2] = bookColors(book); el.innerHTML = '<div class="book-backc" style="background:linear-gradient(160deg,' + c2 + ',' + c1 + ')"><span>' + esc((book.shop?.store_name || '') + ' · Phsar') + '</span></div>'; }
-  } else {
-    el.className = 'book-page lang-' + BR.lang; el.dataset.density = 'soft';
-    let inner = '';
-    if (m.k === 'title') inner = '<div class="book-titlepage"><b>' + esc(v.title) + '</b><span>' + esc(book.author || '') + '</span></div>';
-    else if (m.k === 'before' || m.k === 'after') inner = '<div class="book-endp is-loading"><span class="book-spin"></span></div>';
-    else if (m.k === 'end') inner = '<div class="book-endp">❦<small>' + esc(marketplaceUiText('ចប់')) + '</small></div>';
-    else if (m.ch != null) {
-      inner = BR.pages[i];
-      const chTitle = v.chapters?.[m.ch]?.t || v.title;
-      if (inner && m.off > 0) inner += '<div class="book-pn">' + esc(chTitle) + '</div>';
-    }
-    el.innerHTML = '<div class="book-pc">' + inner + '</div>';
-  }
-  BR.els.set(key, el);
+function bookPageEl(n, count) {
+  const el = document.createElement('div');
+  const hard = n === 0 || (n === count - 1 && count > 2);
+  el.className = 'book-page is-img' + (hard ? ' is-hard' : '') + (n % 2 ? ' --right' : ' --left');
+  el.dataset.density = hard ? 'hard' : 'soft';
+  el.innerHTML = '<i class="book-ph"></i><img alt="" draggable="false" decoding="async">';
   return el;
 }
-
-function bookChapterAt(i) {
-  const m = BR.meta[i] || {};
-  if (m.ch != null) return { ch: m.ch, off: m.off, len: (BR.blocks.get(m.ch) || []).length || 1 };
-  if (m.k === 'after' || m.k === 'end' || m.k === 'back') return { ch: BR.to, off: (BR.blocks.get(BR.to) || [1]).length - 1, len: (BR.blocks.get(BR.to) || [1]).length, tail: true };
-  if (m.k === 'before' || (m.k === 'blank' && m.n === 'b0')) return { ch: BR.from, off: 0, len: 1 };
-  return { ch: 0, off: 0, len: 1, head: true };
+// Sharp images only near the page being read (current first); far pages give their image back (memory).
+function bookLoadAround(i) {
+  if (!BR.book || !BR.S) return;
+  const count = BR.els.length, kind = bookKindFor(BR.S.pw), ahead = BR.S.spread ? 5 : 3;
+  const order = [i, i + 1, i + 2, i - 1, i + 3, i - 2, i + 4, i + 5].slice(0, ahead + 3).filter(k => k >= 0 && k < count);
+  order.forEach((k, rank) => {
+    const el = BR.els[k], img = el.querySelector('img'), ph = el.querySelector('.book-ph');
+    if (!ph.dataset.on) { ph.dataset.on = '1'; ph.style.backgroundImage = 'url("' + bookPageUrl(BR.book, BR.ver, k, 't') + '")'; }
+    const url = bookPageUrl(BR.book, BR.ver, k, kind);
+    if (img.dataset.src === url) return;
+    img.dataset.src = url; img.classList.remove('ok');
+    img.fetchPriority = rank < 2 ? 'high' : 'low';
+    img.onload = () => img.classList.add('ok');
+    img.onerror = () => { img.dataset.src = ''; };
+    img.src = url;
+  });
+  BR.els.forEach((el, k) => {
+    if (k >= i - 8 && k <= i + 12) return;
+    const img = el.querySelector('img');
+    if (img.dataset.src) { img.removeAttribute('src'); img.dataset.src = ''; img.classList.remove('ok'); }
+  });
 }
-function bookPercent(i) {
-  const list = BR.ver.chapters || [];
-  const m = BR.meta[i] || {};
-  if (m.k === 'cover' || m.k === 'title') return 0;
-  if ((m.k === 'end' || m.k === 'back' || (m.k === 'blank' && m.n === 'b1')) && BR.to >= list.length - 1) return 1;
-  const total = list.reduce((s, c) => s + (Number(c.w) || 1), 0) || 1;
-  const at = bookChapterAt(i);
-  let before = 0; for (let k = 0; k < at.ch; k += 1) before += Number(list[k].w) || 1;
-  return Math.max(0, Math.min(1, (before + (Number(list[at.ch]?.w) || 1) * (at.off / Math.max(1, at.len))) / total));
+// In the two-page view the library reports the left page; the page being read may be the right one.
+function bookReadingIndex() {
+  if (!BR.S?.spread || BR.idx === 0) return BR.idx;
+  return Math.min(BR.els.length - 1, BR.idx + (BR.lastDir > 0 ? 0 : 1));
 }
 function bookSaveProgress() {
   if (!BR.book) return;
-  const P = bookProgress();
-  const i = bookReadingIndex(), at = bookChapterAt(i), pct = bookPercent(i);
-  P[BR.book.id] = { lang: BR.lang, ch: at.ch, off: at.off, len: at.len, pct: Math.round(pct * 1000) / 1000, at: Date.now() };
+  const P = bookProgress(), count = BR.ver.pages, i = bookReadingIndex();
+  P[BR.book.id] = { lang: BR.lang, page: i, pct: count > 1 ? Math.round(i / (count - 1) * 1000) / 1000 : 1, at: Date.now() };
   bookStore.set('progress', P);
 }
 function bookUpdateNav() {
-  const total = (BR.ver.chapters || []).length;
-  const ri = bookReadingIndex(), pct = bookPercent(ri), at = bookChapterAt(ri), m = BR.meta[ri] || {};
-  const slider = $('bookSlider'); if (slider && document.activeElement !== slider) slider.value = String(Math.round(pct * 1000));
+  const count = BR.ver.pages, ri = bookReadingIndex();
+  const slider = $('bookSlider');
+  if (slider) { slider.max = String(Math.max(0, count - 1)); if (document.activeElement !== slider) slider.value = String(ri); }
   const pos = $('bookPos');
-  if (pos) pos.textContent = m.k === 'cover' ? marketplaceUiText('ក្របសៀវភៅ') : marketplaceUiText('ជំពូក ' + (at.ch + 1) + '/' + total + ' · ' + Math.round(pct * 100) + '%');
-  $('bookPrev').disabled = BR.idx <= 0; $('bookNext').disabled = BR.idx >= BR.pages.length - 1;
+  if (pos) pos.textContent = BR.idx === 0 ? marketplaceUiText('ក្របសៀវភៅ') : marketplaceUiText('ទំព័រ ' + (ri + 1) + '/' + count);
+  const atStart = BR.idx <= 0, atEnd = BR.idx >= count - (BR.S?.spread ? 2 : 1);
+  $('bookPrev').disabled = atStart; $('bookNext').disabled = atEnd;
+  $('bookArrowPrev').disabled = atStart; $('bookArrowNext').disabled = atEnd;
   $('bookReaderSpread').hidden = bookIsPhone();
-  document.querySelectorAll('#bookReaderSpread [data-sp]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sp === (BR.S.spread ? 'double' : 'single'))));
+  document.querySelectorAll('#bookReaderSpread [data-sp]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sp === (BR.S?.spread ? 'double' : 'single'))));
   const host = $('bookHost');
-  host.classList.toggle('closed-front', BR.S.spread && BR.idx === 0);
-  host.classList.toggle('closed-back', BR.S.spread && BR.idx >= BR.pages.length - 1);
+  host.classList.toggle('closed-front', Boolean(BR.S?.spread) && BR.idx === 0);
+  host.classList.toggle('closed-back', Boolean(BR.S?.spread) && BR.idx >= count - 1);
 }
-
 function bookBuild(start) {
   if (BR.flip) { try { BR.flip.destroy(); } catch {} BR.flip = null; }
-  BR.els.clear();
+  BR.S = bookSize();
   const host = $('bookHost');
   host.innerHTML = '<div class="book-flip"></div>';
   const fb = host.firstChild;
   host.style.width = (BR.S.spread ? BR.S.pw * 2 : BR.S.pw) + 'px';
   host.style.height = BR.S.ph + 'px';
-  const els = BR.pages.map((_, i) => bookPageEl(i));
-  els.forEach(e => fb.appendChild(e));
-  const flip = new window.St.PageFlip(fb, { width: BR.S.pw, height: BR.S.ph, size: 'fixed', showCover: true, usePortrait: !BR.S.spread, autoSize: true, maxShadowOpacity: 0.45, flippingTime: 850, mobileScrollSupport: false, swipeDistance: 25, startPage: Math.max(0, Math.min(els.length - 1, start)) });
-  flip.loadFromHTML(els);
+  const count = BR.ver.pages;
+  BR.els = Array.from({ length: count }, (_, n) => bookPageEl(n, count));
+  BR.els.forEach(e => fb.appendChild(e));
+  BR.idx = Math.max(0, Math.min(count - 1, start));
+  bookLoadAround(BR.idx);
+  const flip = new window.St.PageFlip(fb, {
+    width: BR.S.pw, height: BR.S.ph, size: 'fixed', showCover: true, usePortrait: !BR.S.spread, autoSize: true,
+    maxShadowOpacity: 0.4, flippingTime: 700, mobileScrollSupport: false, swipeDistance: 30,
+    useMouseEvents: bookTouch(), showPageCorners: false, startPage: BR.idx
+  });
+  flip.loadFromHTML(BR.els);
   BR.flip = flip;
   // Like a real book: a page pulled more than halfway turns when let go (the library needs it past the spine).
   const fc = flip.flipController;
@@ -18175,111 +18119,33 @@ function bookBuild(start) {
       else this.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
     };
   }
-  // A plain click in the middle of a page shows the controls instead of turning the page.
-  const userStop = flip.userStop.bind(flip);
-  flip.userStop = (pos, isSwipe = false) => {
-    if (flip.isUserTouch && !isSwipe && !flip.isUserMove) {
-      const x = pos.x / $('bookHost').getBoundingClientRect().width;
-      if (x > 0.22 && x < 0.78) { flip.isUserTouch = false; bookTapToggle(); return; }
-    }
-    return userStop(pos, isSwipe);
-  };
   flip.on('flip', e => {
     const next = Number(e.data);
     BR.lastDir = next >= BR.idx ? 1 : -1; BR.idx = next;
-    bookUpdateNav(); bookSaveProgress(); void bookMaybeLoadMore();
+    bookLoadAround(next); bookUpdateNav(); bookSaveProgress();
   });
   flip.on('changeState', e => {
     // While the cover (or back cover) swings, the still shadow under the book would show under the empty half.
-    const edge = BR.S.spread && (BR.idx <= 2 || BR.idx >= BR.pages.length - 3);
+    const edge = BR.S.spread && (BR.idx <= 2 || BR.idx >= count - 3);
     $('bookHost').classList.toggle('is-turning-cover', e.data !== 'read' && edge);
-    if (e.data === 'read' && BR.pending) { const run = BR.pending; BR.pending = null; run(); }
   });
   BR.idx = flip.getCurrentPageIndex();
+  bookLoadAround(BR.idx);
   bookUpdateNav(); bookSaveProgress();
-  void bookMaybeLoadMore();
+  requestAnimationFrame(bookPlaceArrows);
 }
-// Swap in the new page list without rebuilding the book (kept pages keep their elements and layout).
-function bookApply(target) {
-  const run = () => {
-    if (!BR.flip) return;
-    const els = BR.pages.map((_, i) => bookPageEl(i));
-    const keep = new Set(BR.meta.map(bookMetaKey));
-    [...BR.els.keys()].forEach(k => { if (!keep.has(k)) BR.els.delete(k); });
-    BR.flip.updateFromHtml(els);
-    const to = target >= 0 ? Math.min(els.length - 1, target) : BR.flip.getCurrentPageIndex();
-    if (to !== BR.flip.getCurrentPageIndex()) BR.flip.turnToPage(to);
-    BR.idx = BR.flip.getCurrentPageIndex();
-    bookUpdateNav(); bookSaveProgress();
-    setTimeout(() => void bookMaybeLoadMore(), 50);
-  };
-  const st = BR.flip?.getState?.();
-  if (st && st !== 'read') BR.pending = run; else run();
-}
-async function bookMaybeLoadMore() {
-  if (!BR.book || BR.loadingMore || !BR.flip) return;
-  const last = (BR.ver.chapters || []).length - 1;
-  const token = BR.token;
-  const nearEnd = BR.to < last && BR.idx >= BR.pages.length - 7;
-  const firstStart = bookBlockStart(BR.from);
-  const nearStart = BR.from > 0 && BR.idx >= 2 && BR.idx <= firstStart;
-  if (!nearEnd && !nearStart) return;
-  BR.loadingMore = true;
-  try {
-    if (nearEnd) {
-      const ch = BR.to + 1;
-      const text = await bookChapterText(BR.book, BR.lang, BR.ver, ch);
-      if (token !== BR.token) return;
-      bookPaginateChapter(ch, text);
-      const anchor = BR.meta[bookReadingIndex()] || {};
-      BR.to = ch; bookCompose();
-      bookApply(anchor.k === 'after' ? bookBlockStart(ch) : bookIndexOf(m => bookMetaKey(m) === bookMetaKey(anchor)));
-    } else {
-      const ch = BR.from - 1;
-      const text = await bookChapterText(BR.book, BR.lang, BR.ver, ch);
-      if (token !== BR.token) return;
-      bookPaginateChapter(ch, text);
-      const anchor = BR.meta[bookReadingIndex()] || {};
-      BR.from = ch; bookCompose();
-      let target = bookIndexOf(m => bookMetaKey(m) === bookMetaKey(anchor));
-      // Turning back onto «earlier pages»: land on the end of the chapter just loaded.
-      if (anchor.k === 'before' || (anchor.k === 'blank' && anchor.n === 'b0')) target = BR.lastDir < 0 ? bookBlockStart(ch) + (BR.blocks.get(ch).length - 1) : bookBlockStart(ch);
-      bookApply(target);
-    }
-  } catch (error) {
-    if (token === BR.token) toast(error.message, 'error');
-  } finally {
-    if (token === BR.token) BR.loadingMore = false;
-  }
-}
-
-// Open (or re-open) the book at a chapter: loads just that chapter, then more as the reader turns pages.
-async function bookOpenAt(ch, frac = 0, { cover = false } = {}) {
-  const token = ++BR.token;
-  BR.loadingMore = false; BR.pending = null;
-  const list = BR.ver.chapters || [];
-  ch = Math.max(0, Math.min(list.length - 1, ch));
-  $('bookLoading').hidden = false;
-  try {
-    const fontsReady = await ensureBookFonts(BR.lang);
-    const text = await bookChapterText(BR.book, BR.lang, BR.ver, ch);
-    if (token !== BR.token) return;
-    bookSetSizeVars();
-    BR.blocks.clear();
-    bookPaginateChapter(ch, text);
-    BR.from = ch; BR.to = ch;
-    bookCompose();
-    const block = BR.blocks.get(ch);
-    const start = cover ? 0 : bookBlockStart(ch) + Math.max(0, Math.min(block.length - 1, Math.round(frac * (block.length - 1))));
-    bookBuild(start);
-    bookRenderToc();
-    // The book typeface arrived late (slow network): measure the pages again once it is here.
-    if (!fontsReady) ensureBookFonts(BR.lang).then(() => document.fonts.ready).then(() => { if (token === BR.token) bookRelayout(); });
-  } catch (error) {
-    if (token === BR.token) { toast(error.message, 'error'); if (!BR.flip) closeBook(); }
-  } finally {
-    if (token === BR.token) $('bookLoading').hidden = true;
-  }
+// Phone: the ‹ › buttons sit in the empty space under the book (not on the page), at its left and right edges.
+function bookPlaceArrows() {
+  const reader = $('bookReader'), host = $('bookHost');
+  if (!reader || !host || reader.hidden) return;
+  const r = host.getBoundingClientRect();
+  const below = window.innerHeight - r.bottom;
+  const under = window.matchMedia('(max-width: 640px)').matches && below >= 64;
+  reader.classList.toggle('arrows-under', under);
+  if (!under) return;
+  reader.style.setProperty('--book-arrow-top', Math.round(r.bottom + Math.min(18, (below - 40) / 3)) + 'px');
+  reader.style.setProperty('--book-arrow-left', Math.round(Math.max(8, r.left)) + 'px');
+  reader.style.setProperty('--book-arrow-right', Math.round(Math.max(8, window.innerWidth - r.right)) + 'px');
 }
 function bookRenderLangs() {
   const langs = bookLangs(BR.book), seg = $('bookReaderLangs');
@@ -18287,64 +18153,61 @@ function bookRenderLangs() {
   seg.innerHTML = langs.map(l => '<button type="button" data-book-lang="' + l + '" aria-pressed="' + (l === BR.lang) + '" data-user-content>' + BOOK_LANG_SHORT[l] + '</button>').join('');
 }
 function bookRenderToc() {
-  const list = BR.ver.chapters || [];
-  $('bookReaderToc').innerHTML = list.map((c, i) => '<li><button type="button" data-book-ch="' + i + '">' + esc(c.t || BR.ver.title) + '</button></li>').join('');
+  const list = BR.ver.toc || [];
+  $('bookReaderTocBtn').closest('.book-toc').hidden = !list.length;
+  $('bookReaderToc').innerHTML = list.map(c => '<li><button type="button" data-book-page="' + Number(c.p) + '" data-user-content>' + esc(c.t) + '</button></li>').join('');
+}
+function bookGoTo(n) {
+  if (!BR.flip) return;
+  n = Math.max(0, Math.min(BR.els.length - 1, Number(n) || 0));
+  if (Math.abs(n - BR.idx) <= 2) BR.flip.flip(n, 'bottom');
+  else { BR.flip.turnToPage(n); BR.idx = BR.flip.getCurrentPageIndex(); bookLoadAround(BR.idx); bookUpdateNav(); bookSaveProgress(); }
 }
 function bookSetLang(lang) {
   if (!BR.book || !bookVersion(BR.book, lang)) return;
-  const at = bookChapterAt(bookReadingIndex());
-  const frac = at.len > 1 ? at.off / (at.len - 1) : 0;
-  const atCover = BR.idx === 0;
+  const frac = BR.els.length > 1 ? bookReadingIndex() / (BR.els.length - 1) : 0;
   BR.lang = lang; BR.ver = bookVersion(BR.book, lang);
   $('bookReaderTitle').textContent = BR.ver.title;
-  bookRenderLangs();
-  void bookOpenAt(at.ch, frac, { cover: atCover });
+  bookRenderLangs(); bookRenderToc();
+  bookBuild(BR.idx === 0 ? 0 : Math.round(frac * (BR.ver.pages - 1)));
 }
 
 async function openBook(id) {
   const book = library.list.find(b => b.id === id);
   if (!book || !bookLangs(book).length) return;
+  const token = ++BR.token;
   BR.book = book;
   BR.lang = bookPickLang(book);
   BR.ver = bookVersion(book, BR.lang);
+  bookWarm(book, BR.lang);
   const reader = $('bookReader');
   reader.hidden = false; reader.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('book-reading');
   $('bookReaderTitle').textContent = BR.ver.title;
   $('bookHost').innerHTML = '';
-  bookRenderLangs();
-  bookSetReadTheme(bookStore.get('theme', 'sepia'));
+  bookRenderLangs(); bookRenderToc();
   if (!BR.release) BR.release = overlayBackGuard(() => { BR.release = null; closeBook(); });
   bookPeek(3000);
+  $('bookLoading').hidden = false;
   try { await loadPageFlip(); }
   catch (error) { toast(error.message, 'error'); closeBook(); return; }
-  if (BR.book !== book) return;
-  // Resume where they stopped (same chapter in another language); a new or finished book opens closed, on its cover.
-  const p = bookProgress()[book.id];
-  if (p && p.pct > 0 && p.pct < 0.995) {
-    const frac = p.len > 1 ? p.off / (p.len - 1) : 0;
-    await bookOpenAt(Number(p.ch) || 0, frac);
-  } else {
-    await bookOpenAt(0, 0, { cover: true });
-  }
+  if (BR.book !== book || token !== BR.token) return;
+  bookBuild(bookStartPage(book, BR.lang));
+  $('bookLoading').hidden = true;
 }
 function closeBook() {
   BR.token += 1;
   if (BR.flip) { try { BR.flip.destroy(); } catch {} BR.flip = null; }
-  BR.els.clear(); BR.blocks.clear(); BR.book = null; BR.pending = null;
+  BR.els = []; BR.book = null;
   const reader = $('bookReader');
   reader.hidden = true; reader.setAttribute('aria-hidden', 'true'); reader.classList.remove('ui', 'peek');
   document.documentElement.classList.remove('book-reading');
   $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
-  $('bookHost').innerHTML = '';
+  $('bookHost').innerHTML = ''; $('bookLoading').hidden = true;
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
 }
-function bookRelayout() {
-  if (!BR.book || !BR.flip) return;
-  const at = bookChapterAt(bookReadingIndex());
-  void bookOpenAt(at.ch, at.len > 1 ? at.off / (at.len - 1) : 0, { cover: BR.idx === 0 });
-}
+function bookRelayout() { if (BR.book && BR.flip) bookBuild(BR.idx); }
 const bookTurn = dir => { if (!BR.flip) return; if (dir > 0) BR.flip.flipNext('bottom'); else BR.flip.flipPrev('bottom'); };
 // Mouse move / tap on the page: only a small see-through button appears; tapping it opens the full controls.
 function bookPeek(ms = 2400) {
@@ -18365,60 +18228,38 @@ function bookShowUI(ms = 2800) {
   }, ms);
 }
 function bookHideUI() { clearTimeout(bookUiTimer); $('bookReader').classList.remove('ui', 'peek'); $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false'); }
-let bookPointerMouse = false, bookDownAt = null;
+let bookDownAt = null;
 function bookTapToggle() { if ($('bookReader').classList.contains('ui')) bookHideUI(); else bookPeek(); }
-function bookSetReadTheme(v) {
-  if (!BOOK_THEMES.includes(v)) v = 'sepia';
-  $('bookReader').dataset.rt = v;
-  document.querySelectorAll('#bookReaderThemes [data-rt]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rt === v)));
-  bookStore.set('theme', v);
-}
 
 function bindBookReader() {
   const reader = $('bookReader'); if (!reader) return;
   $('bookReaderClose').addEventListener('click', () => closeBook());
   $('bookNext').addEventListener('click', () => bookTurn(1));
   $('bookPrev').addEventListener('click', () => bookTurn(-1));
+  $('bookArrowNext').addEventListener('click', e => { e.stopPropagation(); bookTurn(1); });
+  $('bookArrowPrev').addEventListener('click', e => { e.stopPropagation(); bookTurn(-1); });
   $('bookReaderLangs').addEventListener('click', e => {
     const b = e.target.closest('[data-book-lang]'); if (!b || !BR.book || b.dataset.bookLang === BR.lang) return;
     const chosen = bookStore.get('chosen', {}); chosen[BR.book.id] = b.dataset.bookLang; bookStore.set('chosen', chosen);
     bookSetLang(b.dataset.bookLang);
   });
-  $('bookReaderThemes').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) bookSetReadTheme(b.dataset.rt); });
   $('bookReaderSpread').addEventListener('click', e => {
     const b = e.target.closest('[data-sp]'); if (!b || b.dataset.sp === BR.spread) return;
     BR.spread = b.dataset.sp; bookStore.set('spread', BR.spread); bookRelayout();
   });
-  $('bookReaderBigger').addEventListener('click', () => { BR.fs = Math.min(26, BR.fs + 2); bookStore.set('fs', BR.fs); bookRelayout(); });
-  $('bookReaderSmaller').addEventListener('click', () => { BR.fs = Math.max(14, BR.fs - 2); bookStore.set('fs', BR.fs); bookRelayout(); });
   $('bookReaderTocBtn').addEventListener('click', () => {
     const toc = $('bookReaderToc'); toc.hidden = !toc.hidden;
     $('bookReaderTocBtn').setAttribute('aria-expanded', String(!toc.hidden)); bookShowUI(6000);
   });
   $('bookReaderToc').addEventListener('click', e => {
-    const b = e.target.closest('[data-book-ch]'); if (!b || !BR.flip) return;
-    const ch = Number(b.dataset.bookCh);
+    const b = e.target.closest('[data-book-page]'); if (!b) return;
     $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
-    if (ch >= BR.from && ch <= BR.to) BR.flip.flip(bookBlockStart(ch), 'bottom');
-    else void bookOpenAt(ch, 0);
+    bookGoTo(b.dataset.bookPage);
   });
-  // Slider = position in the whole book (by words), so it works before every chapter is downloaded.
   const slider = $('bookSlider');
-  slider.addEventListener('input', () => { $('bookPos').textContent = Math.round(Number(slider.value) / 10) + '%'; bookShowUI(); });
-  slider.addEventListener('change', () => {
-    if (!BR.book) return;
-    const list = BR.ver.chapters || [], total = list.reduce((s, c) => s + (Number(c.w) || 1), 0) || 1;
-    let want = Number(slider.value) / 1000 * total, ch = 0;
-    while (ch < list.length - 1 && want > (Number(list[ch].w) || 1)) { want -= Number(list[ch].w) || 1; ch += 1; }
-    const frac = Math.max(0, Math.min(1, want / (Number(list[ch].w) || 1)));
-    if (ch >= BR.from && ch <= BR.to) {
-      const block = BR.blocks.get(ch);
-      BR.flip.turnToPage(bookBlockStart(ch) + Math.round(frac * (block.length - 1)));
-      BR.idx = BR.flip.getCurrentPageIndex(); bookUpdateNav(); bookSaveProgress(); void bookMaybeLoadMore();
-    } else void bookOpenAt(ch, frac);
-    slider.blur();
-  });
-  // No copying: no selecting, dragging, right-click, copy/cut, or save/print/select-all shortcuts while reading.
+  slider.addEventListener('input', () => { $('bookPos').textContent = marketplaceUiText('ទំព័រ ' + (Number(slider.value) + 1) + '/' + (BR.els.length || 1)); bookShowUI(); });
+  slider.addEventListener('change', () => { bookGoTo(slider.value); slider.blur(); });
+  // No copying: no saving the page images, dragging, right-click, or save/print shortcuts while reading.
   const block = e => { if (!BR.book) return; e.preventDefault(); toast('មិនអនុញ្ញាតឲ្យចម្លង ឬទាញយកអត្ថបទទេ', 'warning'); };
   ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(ev => reader.addEventListener(ev, block));
   reader.addEventListener('selectstart', e => { if (BR.book) e.preventDefault(); });
@@ -18433,18 +18274,18 @@ function bindBookReader() {
   }, true);
   window.addEventListener('beforeprint', () => { if (BR.book) $('bookHost').style.visibility = 'hidden'; });
   window.addEventListener('afterprint', () => { $('bookHost').style.visibility = ''; });
-  // Taps: pointerType tells a finger from a mouse (a phone also fires mouse events after a tap, so those are not used).
+  // Taps: a click / tap shows or hides the controls; on a finger screen the book edges also turn the page.
   const stage = $('bookStage');
-  stage.addEventListener('pointerdown', e => { bookPointerMouse = e.pointerType === 'mouse'; bookDownAt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  stage.addEventListener('pointerdown', e => { bookDownAt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
   stage.addEventListener('pointerup', e => {
     if (!bookDownAt || !BR.book) return;
     const moved = Math.hypot(e.clientX - bookDownAt.x, e.clientY - bookDownAt.y), quick = Date.now() - bookDownAt.t < 350;
     bookDownAt = null;
-    if (moved > 8 || !quick) return;
-    if (e.pointerType === 'mouse') { if (!e.target.closest('#bookHost')) bookPeek(); return; }
-    // Finger tap (the page library reacts only to swipes/drags on touch screens): book edges turn the page, elsewhere toggles the bars.
-    const r = $('bookHost').getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
-    if (x >= 0 && x <= 1 && e.clientY >= r.top && e.clientY <= r.bottom && (x < 0.2 || x > 0.8)) { bookTurn(x > 0.8 ? 1 : -1); return; }
+    if (moved > 8 || !quick || e.target.closest('button')) return;
+    if (e.pointerType !== 'mouse') {
+      const r = $('bookHost').getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+      if (x >= 0 && x <= 1 && e.clientY >= r.top && e.clientY <= r.bottom && (x < 0.2 || x > 0.8)) { bookTurn(x > 0.8 ? 1 : -1); return; }
+    }
     bookTapToggle();
   });
   reader.addEventListener('mousemove', e => {
@@ -18452,13 +18293,13 @@ function bindBookReader() {
     if (reader.classList.contains('ui')) bookShowUI(); else bookPeek();
   });
   $('bookReaderPeek').addEventListener('click', () => bookShowUI(4000));
-  reader.addEventListener('focusin', () => { if (BR.book) bookShowUI(4000); });
+  reader.addEventListener('focusin', e => { if (BR.book && !e.target.closest('.book-arrow')) bookShowUI(4000); });
   let resizeTimer = 0, lastW = window.innerWidth, lastH = window.innerHeight;
   window.addEventListener('resize', () => {
     if (!BR.book) return;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      // Ignore tiny height changes (phone address bar showing/hiding) — re-paginating then would jump.
+      // Ignore tiny height changes (phone address bar showing/hiding) — rebuilding then would jump.
       if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 80) return;
       lastW = window.innerWidth; lastH = window.innerHeight; bookRelayout();
     }, 220);
@@ -18472,37 +18313,64 @@ function bindBookReader() {
   });
 }
 
-/* ---------------- post / edit (Admin shops only) ---------------- */
-let bookDraft = null, bookDrawerRelease = null, mammothScript = null;
-function loadMammoth() {
-  if (window.mammoth) return Promise.resolve();
-  if (!mammothScript) {
-    mammothScript = new Promise((resolve, reject) => {
+/* ---------------- post / edit (Admin shops only): PDF → WEBP pages in this browser → bundles ---------------- */
+let bookDraft = null, bookDrawerRelease = null, pdfjsScript = null;
+const BOOK_PDF_MAX_BYTES = 300 * 1024 * 1024;
+const BOOK_MAX_PAGES = 2000;
+// Page sizes: «l» PC 1600px · «s» phone 900px · «t» blurred placeholder 32px.
+const BOOK_SIZES = { l: { w: 1600, q: 0.8 }, s: { w: 900, q: 0.78 }, t: { w: 32, q: 0.5 } };
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsScript) {
+    pdfjsScript = new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
-      s.onload = () => resolve(); s.onerror = () => { mammothScript = null; reject(new Error('mammoth')); };
+      s.src = './vendor/pdfjs/pdf.min.js';
+      s.onload = () => {
+        if (!window.pdfjsLib) { reject(new Error('pdf.js')); return; }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdfjs/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = () => { pdfjsScript = null; reject(new Error('pdf.js')); };
       document.head.appendChild(s);
     });
   }
-  return mammothScript;
+  return pdfjsScript;
 }
 const bookDetectScript = text => {
   const km = (text.match(/[ក-៿]/g) || []).length, zh = (text.match(/[一-鿿]/g) || []).length, en = (text.match(/[A-Za-z]/g) || []).length;
   const max = Math.max(km, zh, en);
-  return max === 0 ? null : max === km ? 'km' : max === zh ? 'zh' : 'en';
+  return max < 20 ? null : max === km ? 'km' : max === zh ? 'zh' : 'en';
 };
+const canvasBlob = (canvas, type, q) => new Promise(resolve => canvas.toBlob(resolve, type, q));
+function scaledCanvas(src, w) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = Math.max(1, Math.round(w * src.height / src.width));
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+async function bookRenderPdfPage(doc, n, width) {
+  const page = await doc.getPage(n + 1);
+  const base = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: width / base.width });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  page.cleanup();
+  return { canvas, ratio: base.height / base.width };
+}
 async function openBookDrawer(id) {
   if (!isAdmin()) return;
   const book = id ? library.list.find(b => b.id === id) : null;
   bookDraft = {
     id: book?.id || null, author: book?.author || '', origAuthor: book?.author || '', category: book?.category || 'other', origCategory: book?.category || 'other',
     color_index: book ? Number(book.color_index) || 0 : Math.floor(Math.random() * BOOK_COLORS.length),
-    coverUrl: book?.cover_url || '', coverFile: null, clearCover: false, vendor_id: book?.shop?.id || '',
+    coverUrl: book?.cover_url || '', coverFile: null, autoCover: null, clearCover: false, vendor_id: book?.shop?.id || '',
     slots: {}, removed: new Set(), busy: false
   };
   BOOK_LANGS.forEach(l => {
-    const v = bookVersion(book, l);
-    bookDraft.slots[l] = v ? { existing: true, title: v.title, origTitle: v.title, chapters: (v.chapters || []).length, words: v.word_count || 0 } : null;
+    const v = bookRawVersion(book, l);
+    bookDraft.slots[l] = v ? { existing: true, title: v.title, origTitle: v.title, pages: bookIsPdf(v) ? v.pages : 0, word: !bookIsPdf(v) } : null;
   });
   $('bookAuthor').value = bookDraft.author;
   $('bookCategory').innerHTML = Object.keys(BOOK_CATEGORIES).map(k => '<option value="' + k + '">' + esc(bookCategoryLabel(k)) + '</option>').join('');
@@ -18528,6 +18396,7 @@ async function openBookDrawer(id) {
   drawer.classList.add('is-open'); $('bookDrawerScrim').classList.add('is-open');
   document.documentElement.classList.add('book-drawer-open');
   bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; closeBookDrawer(); });
+  void loadPdfJs().catch(() => {});
 }
 function closeBookDrawer() {
   if (bookDraft?.busy) return;
@@ -18539,8 +18408,9 @@ function closeBookDrawer() {
   const release = bookDrawerRelease; bookDrawerRelease = null; release?.();
 }
 function bookDraftPreview() {
-  const versions = BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title }));
-  return { id: bookDraft.id || 'new', author: bookDraft.author, color_index: bookDraft.color_index, cover_url: bookDraft.coverFile ? bookDraft.coverPreview : (bookDraft.clearCover ? '' : bookDraft.coverUrl), versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—' }] };
+  const versions = BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title, format: 'pdf', pages: 1 }));
+  const cover = bookDraft.coverFile ? bookDraft.coverPreview : (bookDraft.clearCover ? '' : (bookDraft.coverUrl || bookDraft.autoCoverPreview || ''));
+  return { id: bookDraft.id || 'new', author: bookDraft.author, color_index: bookDraft.color_index, cover_url: cover, versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—', format: 'pdf', pages: 1 }] };
 }
 function renderBookDrawerCover() { $('bookCoverPreview').innerHTML = bookCoverHtml(bookDraftPreview()); }
 function renderBookDrawer() {
@@ -18552,13 +18422,14 @@ function renderBookDrawer() {
   $('bookSlots').innerHTML = BOOK_LANGS.map(l => {
     const s = bookDraft.slots[l];
     const mismatch = s && s.detected && s.detected !== l;
-    return '<div class="book-slot' + (s ? ' has' : '') + '" data-book-slot="' + l + '">' +
-      '<div class="book-slot-head"><b data-user-content>' + BOOK_LANG_NAME[l] + '</b><span class="book-slot-state">' + (s ? (s.file ? 'ថ្មី · មិនទាន់ផុស' : 'មានរួច ✓') : 'មិនទាន់មាន') + '</span>' +
+    const state = !s ? 'មិនទាន់មាន' : s.file ? 'ថ្មី · មិនទាន់ផុស' : s.word ? 'Word ចាស់ · សូមដាក់ PDF' : 'មានរួច ✓';
+    return '<div class="book-slot' + (s ? ' has' : '') + (s?.word && !s.file ? ' is-old' : '') + '" data-book-slot="' + l + '">' +
+      '<div class="book-slot-head"><b data-user-content>' + BOOK_LANG_NAME[l] + '</b><span class="book-slot-state">' + esc(state) + '</span>' +
       (s ? '<button type="button" class="book-slot-remove" data-book-remove="' + l + '">ដកភាសានេះ</button>' : '') + '</div>' +
-      '<label class="book-drop" data-book-drop="' + l + '"><input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-book-file="' + l + '" hidden>' + uploadIcon +
-      '<span>' + (s?.file ? '<b data-user-content>' + esc(s.file.name) + '</b> · ' : '') + esc(s ? 'ប្ដូរឯកសារ' : 'ចុច ឬទម្លាក់ឯកសារ .docx') + '</span></label>' +
+      '<label class="book-drop" data-book-drop="' + l + '"><input type="file" accept="application/pdf,.pdf" data-book-file="' + l + '" hidden>' + uploadIcon +
+      '<span>' + (s?.file ? '<b data-user-content>' + esc(s.file.name) + '</b> · ' : '') + esc(s ? 'ប្ដូរឯកសារ' : 'ចុច ឬទម្លាក់ឯកសារ PDF') + '</span></label>' +
       '<div class="book-slot-result" data-book-result="' + l + '">' +
-      (s && s.chapters ? '<span class="is-ok">' + esc('✓ រកឃើញ ' + s.chapters + ' ជំពូក · ប្រហែល ' + Number(s.words || 0).toLocaleString('en-US') + ' ពាក្យ') + '</span>' : '') +
+      (s && s.pages ? '<span class="is-ok">' + esc(marketplaceUiText('✓ ' + s.pages + ' ទំព័រ')) + '</span>' : '') +
       (mismatch ? '<span class="is-warn">' + esc('⚠ អត្ថបទហាក់ដូចជា «' + BOOK_LANG_NAME[s.detected] + '» មិនមែន «' + BOOK_LANG_NAME[l] + '» ទេ។') + '</span><label class="book-confirm"><input type="checkbox" data-book-confirm="' + l + '"' + (s.confirm ? ' checked' : '') + '> <span>ខ្ញុំបានពិនិត្យ ត្រឹមត្រូវ</span></label>' : '') +
       '</div>' +
       (s ? '<label class="book-field"><small>ចំណងជើង (ភាសានេះ)</small><input class="book-input" data-book-title="' + l + '" value="' + esc(s.title) + '" maxlength="160" data-user-content></label>' : '') +
@@ -18569,45 +18440,112 @@ function renderBookDrawer() {
 function bookSyncSave() {
   if (!bookDraft) return;
   const filled = BOOK_LANGS.filter(l => bookDraft.slots[l]);
-  const ok = !bookDraft.busy && (bookDraft.id || bookDraft.vendor_id) && filled.length > 0 && filled.every(l => {
+  const ok = !bookDraft.busy && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
     const s = bookDraft.slots[l];
     return String(s.title || '').trim() && (!s.detected || s.detected === l || s.confirm);
   });
   $('bookDrawerSave').disabled = !ok;
 }
-async function bookReadDocx(lang, file) {
+// Pick a PDF: check it here (pages, page shape, contents, language) — the pages are turned into images when posting.
+async function bookReadPdf(lang, file) {
   const res = document.querySelector('[data-book-result="' + lang + '"]');
-  if (!file || !/\.docx$/i.test(file.name) || file.size > 20 * 1024 * 1024) { if (res) res.innerHTML = '<span class="is-warn">' + esc(marketplaceUiText('សូមជ្រើសឯកសារ .docx (មិនលើស 20MB)')) + '</span>'; return; }
+  const warn = text => { if (res) res.innerHTML = '<span class="is-warn">' + esc(marketplaceUiText(text)) + '</span>'; };
+  if (!file || !(/\.pdf$/i.test(file.name) || file.type === 'application/pdf') || file.size > BOOK_PDF_MAX_BYTES) { warn('សូមជ្រើសឯកសារ PDF (មិនលើស 300MB)'); return; }
   if (res) res.innerHTML = '<span><span class="book-spin"></span> ' + esc(marketplaceUiText('កំពុងអានឯកសារ…')) + '</span>';
   const prev = bookDraft.slots[lang];
-  const slot = { file, title: prev?.title || file.name.replace(/\.docx$/i, ''), origTitle: prev?.origTitle, existing: prev?.existing, chapters: 0, words: 0, detected: null, confirm: false };
-  // Preview in the browser (chapters, words, language check). The server re-reads the file when it is posted.
+  let doc = null;
   try {
-    await loadMammoth();
-    const out = await window.mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
-    const doc = new DOMParser().parseFromString(out.value, 'text/html');
-    const chapters = []; let cur = null;
-    doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li').forEach(el => {
-      const text = el.textContent.replace(/\s+/g, ' ').trim(); if (!text) return;
-      if (/^H[12]$/.test(el.tagName)) { cur = { t: text, p: [] }; chapters.push(cur); return; }
-      if (!cur) { cur = { t: '', p: [] }; chapters.push(cur); }
-      cur.p.push(text);
-    });
-    let docTitle = '';
-    if (chapters[0] && !chapters[0].t && chapters[0].p[0] && chapters[0].p[0].length < 80) { docTitle = chapters[0].p.shift(); if (!chapters[0].p.length) chapters.shift(); }
-    const all = chapters.map(c => c.t + ' ' + c.p.join(' ')).join(' ');
-    if (!all.trim()) { if (res) res.innerHTML = '<span class="is-warn">' + esc(marketplaceUiText('ឯកសារនេះគ្មានអត្ថបទទេ។')) + '</span>'; return; }
-    let words; try { words = [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(all)].filter(s => s.isWordLike).length; } catch { words = all.split(/\s+/).length; }
-    Object.assign(slot, { chapters: chapters.length, words, detected: bookDetectScript(all) });
-    if (!prev?.existing && docTitle) slot.title = docTitle;
+    const pdfjs = await loadPdfJs();
+    doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+    if (doc.numPages > BOOK_MAX_PAGES) { warn('សៀវភៅវែងពេក (អតិបរមា ២០០០ ទំព័រ)។'); return; }
+    const first = await doc.getPage(1), base = first.getViewport({ scale: 1 });
+    // contents (PDF outline) → [{ t, p }]
+    const toc = [];
+    try {
+      const walk = async (items, depth) => {
+        for (const it of items || []) {
+          if (toc.length >= 300) return;
+          let dest = it.dest; if (typeof dest === 'string') dest = await doc.getDestination(dest);
+          if (Array.isArray(dest) && dest[0]) { const p = await doc.getPageIndex(dest[0]); if (it.title) toc.push({ t: String(it.title).trim().slice(0, 200), p }); }
+          if (depth < 1) await walk(it.items, depth + 1);
+        }
+      };
+      await walk(await doc.getOutline(), 0);
+    } catch {}
+    let sample = '';
+    for (let n = 1; n <= Math.min(3, doc.numPages); n += 1) {
+      try { sample += ' ' + (await (await doc.getPage(n)).getTextContent()).items.map(i => i.str).join(' '); } catch {}
+    }
+    let title = prev?.existing ? prev.title : '';
+    if (!title) { try { title = String((await doc.getMetadata())?.info?.Title || '').trim(); } catch {} }
+    if (!title) title = file.name.replace(/\.pdf$/i, '');
+    // first page as the cover when the book has no cover yet
+    if (!bookDraft.coverFile && !bookDraft.coverUrl && !bookDraft.autoCover) {
+      const { canvas } = await bookRenderPdfPage(doc, 0, 600);
+      const c = document.createElement('canvas'); c.width = 600; c.height = 900;
+      const x = c.getContext('2d'), s = Math.max(600 / canvas.width, 900 / canvas.height);
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 900);
+      x.drawImage(canvas, (600 - canvas.width * s) / 2, (900 - canvas.height * s) / 2, canvas.width * s, canvas.height * s);
+      bookDraft.autoCover = await canvasBlob(c, 'image/jpeg', 0.86);
+      bookDraft.autoCoverPreview = c.toDataURL('image/jpeg', 0.7);
+    }
+    if (!bookDraft) return;
+    bookDraft.slots[lang] = { file, title: title.slice(0, 160), origTitle: prev?.origTitle, existing: prev?.existing, pages: doc.numPages, ratio: base.height / base.width, toc, detected: bookDetectScript(sample), confirm: false };
+    bookDraft.removed.delete(lang);
+    renderBookDrawer();
   } catch (error) {
-    if (error?.message !== 'mammoth') { if (res) res.innerHTML = '<span class="is-warn">' + esc(marketplaceUiText('មិនអាចអានឯកសារ Word នេះបានទេ។')) + '</span>'; return; }
-    // Preview library unavailable (offline CDN): still allow posting; the server checks the file.
+    warn('មិនអាចអានឯកសារ PDF នេះបានទេ។');
+  } finally {
+    try { await doc?.destroy(); } catch {}
   }
-  if (!bookDraft) return;
-  bookDraft.slots[lang] = slot;
-  bookDraft.removed.delete(lang);
-  renderBookDrawer();
+}
+// Posting one language: render each page once (1600px), make the three sizes, upload them in bundles as they fill.
+async function bookUploadPdf(bookId, lang, slot, say) {
+  const probe = document.createElement('canvas'); probe.width = probe.height = 2;
+  if ((await canvasBlob(probe, 'image/webp', 0.8))?.type !== 'image/webp') throw new Error('សូមប្រើ Chrome ឬ Edge ដើម្បីផុស PDF (browser នេះមិនអាចបង្កើតរូប WEBP)។');
+  const pdfjs = await loadPdfJs();
+  const doc = await pdfjs.getDocument({ data: await slot.file.arrayBuffer() }).promise;
+  const count = doc.numPages;
+  const bundles = { s: [], l: [], t: [] };
+  const open = { s: null, l: null, t: null };
+  // First bundle small (the first pages open fast), then bigger ones (fewer Telegram messages).
+  const limits = kind => kind === 't' ? { pages: 64, bytes: 1 << 20 } : (bundles[kind].length === 0 ? { pages: 4, bytes: 6 << 20 } : { pages: 16, bytes: (kind === 'l' ? 12 : 6) << 20 });
+  const sendBundle = async kind => {
+    const b = open[kind]; if (!b || !b.blobs.length) return;
+    open[kind] = null;
+    const off = [0]; b.blobs.forEach(x => off.push(off[off.length - 1] + x.size));
+    const form = new FormData();
+    form.append('kind', kind); form.append('from', String(b.from)); form.append('off', JSON.stringify(off));
+    form.append('file', new Blob(b.blobs, { type: 'application/octet-stream' }), 'pages.bin');
+    const res = await api('/api/admin/library/books/' + encodeURIComponent(bookId) + '/versions/' + lang + '/bundles', { method: 'POST', body: form, silent: true });
+    const d = res?.data; if (!d?.file_id) throw new Error('មិនអាចផុសទំព័របានទេ។');
+    bundles[kind].push({ from: d.from, count: d.count, file_id: d.file_id, message_id: d.message_id, off: d.off });
+  };
+  try {
+    for (let n = 0; n < count; n += 1) {
+      say('កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ទំព័រ ' + (n + 1) + '/' + count);
+      const { canvas } = await bookRenderPdfPage(doc, n, BOOK_SIZES.l.w);
+      for (const kind of ['l', 's', 't']) {
+        const src = kind === 'l' ? canvas : scaledCanvas(canvas, BOOK_SIZES[kind].w);
+        const blob = await canvasBlob(src, 'image/webp', BOOK_SIZES[kind].q);
+        if (!blob) throw new Error('មិនអាចបំប្លែងទំព័របានទេ។');
+        const lim = limits(kind);
+        if (open[kind] && (open[kind].blobs.length >= lim.pages || open[kind].bytes + blob.size > lim.bytes)) await sendBundle(kind);
+        if (!open[kind]) open[kind] = { from: n, blobs: [], bytes: 0 };
+        open[kind].blobs.push(blob); open[kind].bytes += blob.size;
+      }
+      canvas.width = canvas.height = 0;
+    }
+    for (const kind of ['l', 's', 't']) await sendBundle(kind);
+  } finally {
+    try { await doc.destroy(); } catch {}
+  }
+  say('កំពុងរក្សាទុកសៀវភៅ…');
+  const res = await api('/api/admin/library/books/' + encodeURIComponent(bookId) + '/versions/' + lang + '/pdf', {
+    method: 'PUT', silent: true,
+    body: JSON.stringify({ title: String(slot.title || '').trim(), page_count: count, ratio: slot.ratio, toc: slot.toc || [], bundles })
+  });
+  return res?.data || null;
 }
 async function saveBookDraft() {
   const d = bookDraft; if (!d || $('bookDrawerSave').disabled) return;
@@ -18623,18 +18561,20 @@ async function saveBookDraft() {
       say('កំពុងបង្កើតសៀវភៅ…');
       const form = new FormData();
       form.append('vendor_id', d.vendor_id); form.append('author', author); form.append('color_index', String(d.color_index)); form.append('category', category);
-      if (d.coverFile) form.append('cover', d.coverFile, 'cover.jpg');
+      const cover = d.coverFile || d.autoCover;
+      if (cover) form.append('cover', cover, 'cover.jpg');
       const res = await api('/api/admin/library/books', { method: 'POST', body: form, silent: true });
       d.id = res?.data?.id; if (!d.id) throw new Error('មិនអាចបង្កើតសៀវភៅបានទេ។');
-      d.coverFile = null; d.origAuthor = author; d.origCategory = category;
-    } else if (author !== d.origAuthor || category !== d.origCategory || d.coverFile || d.clearCover) {
+      d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origCategory = category;
+    } else if (author !== d.origAuthor || category !== d.origCategory || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl)) {
       say('កំពុងរក្សាទុក…');
       const form = new FormData();
       form.append('author', author); form.append('category', category);
-      if (d.coverFile) form.append('cover', d.coverFile, 'cover.jpg');
+      const cover = d.coverFile || (!d.coverUrl && !d.clearCover ? d.autoCover : null);
+      if (cover) form.append('cover', cover, 'cover.jpg');
       else if (d.clearCover) form.append('clear_cover', 'true');
       await api('/api/admin/library/books/' + encodeURIComponent(d.id), { method: 'PATCH', body: form, silent: true });
-      d.coverFile = null; d.clearCover = false; d.origAuthor = author; d.origCategory = category;
+      d.coverFile = null; d.autoCover = null; d.clearCover = false; d.origAuthor = author; d.origCategory = category;
     }
     for (const lang of [...d.removed]) {
       await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'DELETE', silent: true });
@@ -18644,12 +18584,9 @@ async function saveBookDraft() {
       const s = d.slots[lang]; if (!s) continue;
       const title = String(s.title || '').trim();
       if (s.file) {
-        say('កំពុងផុស ' + BOOK_LANG_NAME[lang] + '…');
-        const form = new FormData();
-        form.append('title', title); form.append('file', s.file, s.file.name);
-        const res = await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'PUT', body: form, silent: true });
-        const v = bookVersion(res?.data, lang);
-        d.slots[lang] = { existing: true, title: v?.title || title, origTitle: v?.title || title, chapters: (v?.chapters || []).length, words: v?.word_count || 0 };
+        const book = await bookUploadPdf(d.id, lang, s, say);
+        const v = bookVersion(book, lang);
+        d.slots[lang] = { existing: true, title: v?.title || title, origTitle: v?.title || title, pages: v?.pages || s.pages, word: false };
       } else if (s.existing && title !== s.origTitle) {
         await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'PATCH', body: JSON.stringify({ title }), silent: true });
         s.origTitle = title;
@@ -18692,7 +18629,7 @@ function bindBookDrawer() {
   const slots = $('bookSlots');
   slots.addEventListener('change', e => {
     const f = e.target.closest('[data-book-file]');
-    if (f) { const file = f.files?.[0]; f.value = ''; void bookReadDocx(f.dataset.bookFile, file); return; }
+    if (f) { const file = f.files?.[0]; f.value = ''; void bookReadPdf(f.dataset.bookFile, file); return; }
     const c = e.target.closest('[data-book-confirm]');
     if (c && bookDraft?.slots[c.dataset.bookConfirm]) { bookDraft.slots[c.dataset.bookConfirm].confirm = c.checked; bookSyncSave(); }
   });
@@ -18711,7 +18648,7 @@ function bindBookDrawer() {
   slots.addEventListener('drop', e => {
     const d = e.target.closest('[data-book-drop]'); if (!d) return;
     e.preventDefault(); d.classList.remove('is-over');
-    void bookReadDocx(d.dataset.bookDrop, e.dataTransfer?.files?.[0]);
+    void bookReadPdf(d.dataset.bookDrop, e.dataTransfer?.files?.[0]);
   });
   // Cover: cropped to 2:3 in the browser; the server stores it in Telegram (WEBP) like other photos.
   $('bookCoverInput').addEventListener('change', e => {
@@ -18734,7 +18671,7 @@ function bindBookDrawer() {
     img.onerror = () => { URL.revokeObjectURL(url); toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); };
     img.src = url;
   });
-  $('bookCoverClear').addEventListener('click', () => { if (!bookDraft) return; bookDraft.coverFile = null; bookDraft.clearCover = Boolean(bookDraft.coverUrl); bookDraft.coverUrl = ''; renderBookDrawerCover(); });
+  $('bookCoverClear').addEventListener('click', () => { if (!bookDraft) return; bookDraft.coverFile = null; bookDraft.autoCover = null; bookDraft.autoCoverPreview = ''; bookDraft.clearCover = Boolean(bookDraft.coverUrl); bookDraft.coverUrl = ''; renderBookDrawerCover(); });
 }
 
 function bindBooksPage() {
@@ -18763,7 +18700,7 @@ function bindBooksPage() {
       if (book && lang && lang !== bookPickLang(book) && bookVersion(book, lang)) { const chosen = bookStore.get('chosen', {}); chosen[id] = lang; bookStore.set('chosen', chosen); }
       libClosePick();
       // let the sheet's history entry go first, then the reader adds its own
-      setTimeout(() => void openBook(id), 120);
+      setTimeout(() => void openBook(id), 40);
     }
   });
   document.addEventListener('keydown', e => {
