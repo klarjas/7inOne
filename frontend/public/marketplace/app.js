@@ -18265,7 +18265,11 @@ function bookTurnAnim(spread, old, dir, filled) {
   if (cover) spread.classList.add('is-turning');
   const end = () => { clearTimeout(timer); overlay?.remove(); old.remove(); spread.classList.remove('is-turning'); };
   bookTurnEnd = end;
-  Promise.race([filled, new Promise(res => setTimeout(res, 350))]).then(() => {
+  // The leaf turns only when the new pages are drawn, so it never shows blank paper. Until then the old pages stay
+  // in place; if that takes a moment the comet line shows at the top (a slow PDF part from Telegram).
+  const slow = setTimeout(() => { if (bookTurnEnd === end) bookBarStart(); }, 300);
+  Promise.race([filled, new Promise(res => setTimeout(res, 10000))]).then(() => {
+    clearTimeout(slow);
     if (bookTurnEnd !== end) return;
     const newC = [...spread.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas'));
     const page = (c, left, side) => { const d = document.createElement('div'); d.className = 'book-sheet book-under ' + side; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookCloneCanvas(c); if (k) d.appendChild(k); return d; };
@@ -18326,8 +18330,11 @@ async function bookShow(i, dir = 0) {
   bookBarDone();
   bookSnapSave();
   // draw what comes next (and the page before) ahead of time
-  const ahead = [bookNextOf(i), bookNextOf(bookNextOf(i)), bookPrevOf(i)].flatMap(bookView.bind(null)).filter(n => n >= 0 && n < bookCount());
-  for (const n of ahead) { if (token !== BR.token) return; try { await bookPageCanvas(n, S.pw); } catch {} }
+  // the very next pages (both ways) at once, then one more spread forward
+  const near = [bookNextOf(i), bookPrevOf(i)].flatMap(bookView.bind(null)).filter(n => n >= 0 && n < bookCount());
+  await Promise.all(near.map(n => bookPageCanvas(n, S.pw).catch(() => {})));
+  const more = bookView(bookNextOf(bookNextOf(i))).filter(n => n >= 0 && n < bookCount());
+  for (const n of more) { if (token !== BR.token || BR.idx !== i) return; try { await bookPageCanvas(n, S.pw); } catch {} }
 }
 // thin line at the top while the book loads
 let bookBarTimer = 0;
