@@ -68,6 +68,8 @@ export function registerLibraryRoutes(app, deps) {
   }
 
   const coverUrl = book => book.cover_file_id ? mediaProxyUrl(book.cover_file_id, 'image/webp') : null;
+  const authorPhotoUrl = a => a?.photo_file_id ? mediaProxyUrl(a.photo_file_id, 'image/webp') : null;
+  const publicAuthor = a => ({ id: a.id, name: a.name, photo_url: authorPhotoUrl(a) });
   const isPdf = v => v?.format === 'pdf' && Number(v.pdf_bytes) > 0 && Array.isArray(v.pdf_parts) && v.pdf_parts.length > 0;
   const publicVersion = v => ({
     lang: v.lang, title: v.title, format: isPdf(v) ? 'pdf' : (v.format === 'pdf' ? 'old' : 'text'), pages: Number(v.page_count) || 0,
@@ -78,14 +80,15 @@ export function registerLibraryRoutes(app, deps) {
 
   async function loadBooks({ includeDrafts = false, id = null } = {}) {
     let query = supabase.from('library_books')
-      .select('id,vendor_id,author,category,cover_file_id,color_index,status,created_at,updated_at,vendors(id,store_name,public_shop_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
+      .select('id,vendor_id,author,author_id,read_count,category,cover_file_id,color_index,status,created_at,updated_at,vendors(id,store_name,public_shop_id),library_authors(id,name,photo_file_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
       .order('updated_at', { ascending: false }).limit(500);
     query = includeDrafts ? query.neq('status', 'hidden') : query.eq('status', 'published');
     if (id) query = query.eq('id', id);
     const { data, error } = await query;
     if (error) throw error;
     return (data || []).map(b => ({
-      id: b.id, author: b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
+      id: b.id, author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
+      author_id: b.author_id || null, author_photo_url: authorPhotoUrl(b.library_authors), read_count: Number(b.read_count) || 0,
       cover_url: coverUrl(b), updated_at: b.updated_at,
       shop: b.vendors ? { id: b.vendors.id, store_name: b.vendors.store_name, public_shop_id: b.vendors.public_shop_id } : null,
       // readers see only PDF versions; the Admin list also shows older Word versions (to replace them)
@@ -101,6 +104,28 @@ export function registerLibraryRoutes(app, deps) {
     } catch (error) {
       console.error('Library list failed:', error.message);
       return fail(res, 500, 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។');
+    }
+  });
+
+  // A reader opened the book: counted once per reader (browser id) per book — «សៀវភៅពេញនិយម».
+  const readHits = new Map();   // ip → { n, at }: at most 120 new counts an hour from one address
+  app.post('/api/library/books/:id/read', async (req, res) => {
+    const id = clean(req.params.id, 64);
+    const device = String(req.body?.device || '');
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(device)) return fail(res, 400, 'Invalid reader.');
+    const ip = String(req.ip || ''), now = Date.now(), hit = readHits.get(ip);
+    if (hit && now - hit.at < 3600000 && hit.n >= 120) return res.json({ data: { counted: false } });
+    if (!hit || now - hit.at >= 3600000) readHits.set(ip, { n: 1, at: now }); else hit.n += 1;
+    if (readHits.size > 5000) readHits.delete(readHits.keys().next().value);
+    try {
+      const { data: book } = await supabase.from('library_books').select('id,status').eq('id', id).maybeSingle();
+      if (book?.status !== 'published') return fail(res, 404, 'Book not found.');
+      const { data, error } = await supabase.rpc('library_mark_read', { p_book: id, p_reader: 'd:' + device });
+      if (error) throw error;
+      return res.json({ data: { counted: true, read_count: Number(data) || 0 } });
+    } catch (error) {
+      console.error('Library read count failed:', error.message);
+      return fail(res, 500, 'Could not count the read.');
     }
   });
 
@@ -194,6 +219,47 @@ export function registerLibraryRoutes(app, deps) {
     catch (error) { return fail(res, 500, error.message); }
   });
 
+  // ---- authors (name + photo), chosen or created in the post drawer ----
+  app.get('/api/admin/library/authors', ...adminOnly, async (_req, res) => {
+    try {
+      const { data, error } = await supabase.from('library_authors').select('id,name,photo_file_id').order('name').limit(2000);
+      if (error) throw error;
+      return res.json({ data: (data || []).map(publicAuthor) });
+    } catch (error) { return fail(res, 500, error.message); }
+  });
+  // Create an author; the same name (any case) returns the author that already exists (a new photo replaces the old one).
+  app.post('/api/admin/library/authors', ...adminOnly, upload.single('photo'), async (req, res) => {
+    try {
+      const name = clean(req.body.name, 120).replace(/\s+/g, ' ').trim();
+      if (!name) return fail(res, 400, 'សូមវាយឈ្មោះអ្នកនិពន្ធ។');
+      const photo = req.file ? await uploadToTelegram(req.file, COVER_MAX_BYTES) : null;
+      const { data: rows, error: findError } = await supabase.from('library_authors').select('id,name,photo_file_id').ilike('name', name.replace(/[\\%_]/g, m => '\\' + m)).limit(1);
+      if (findError) throw findError;
+      let author = rows?.[0] || null;
+      if (author && photo) {
+        const { data, error } = await supabase.from('library_authors').update({ photo_file_id: photo.fileId, photo_message_id: photo.messageId, updated_at: new Date().toISOString() }).eq('id', author.id).select('id,name,photo_file_id').single();
+        if (error) throw error;
+        author = data;
+      } else if (!author) {
+        const { data, error } = await supabase.from('library_authors').insert({ name, created_by: req.user.id, ...(photo ? { photo_file_id: photo.fileId, photo_message_id: photo.messageId } : {}) }).select('id,name,photo_file_id').single();
+        if (error) throw error;
+        author = data;
+      }
+      return res.status(201).json({ data: publicAuthor(author) });
+    } catch (error) {
+      console.error('Library author save failed:', error.message);
+      return fail(res, 400, error.message || 'មិនអាចរក្សាទុកអ្នកនិពន្ធបានទេ។');
+    }
+  });
+  async function authorFields(authorId) {
+    const id = clean(authorId, 64);
+    if (!id) return { author_id: null };
+    const { data, error } = await supabase.from('library_authors').select('id,name').eq('id', id).maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('រកមិនឃើញអ្នកនិពន្ធ។');
+    return { author_id: data.id, author: data.name };
+  }
+
   async function saveCover(file) {
     if (!file) return null;
     const stored = await uploadToTelegram(file, COVER_MAX_BYTES);
@@ -209,6 +275,7 @@ export function registerLibraryRoutes(app, deps) {
       const row = {
         vendor_id: vendorId,
         author: clean(req.body.author, 120),
+        ...(req.body.author_id ? await authorFields(req.body.author_id) : {}),
         category: cleanCategory(req.body.category),
         color_index: Math.max(0, Math.min(11, Number(req.body.color_index) || 0)),
         status: 'draft',
@@ -229,6 +296,7 @@ export function registerLibraryRoutes(app, deps) {
       const id = clean(req.params.id, 64);
       const patch = { updated_at: new Date().toISOString() };
       if (req.body.author !== undefined) patch.author = clean(req.body.author, 120);
+      if (req.body.author_id !== undefined) Object.assign(patch, await authorFields(req.body.author_id));
       if (req.body.category !== undefined) patch.category = cleanCategory(req.body.category);
       if (req.body.color_index !== undefined) patch.color_index = Math.max(0, Math.min(11, Number(req.body.color_index) || 0));
       if (req.body.clear_cover === 'true') { patch.cover_file_id = null; patch.cover_message_id = null; }
