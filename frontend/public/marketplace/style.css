@@ -16562,7 +16562,7 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-spread.is-two .book-sheet:first-child::after{background:linear-gradient(to left,rgba(60,40,20,.34) 0,rgba(60,40,20,.16) 1.6%,rgba(60,40,20,.06) 5%,rgba(255,255,255,.1) 8%,transparent 14%),linear-gradient(to right,rgba(60,40,20,.08),transparent 3%)}
 .book-spread.is-two .book-sheet:last-child::after{background:linear-gradient(to right,rgba(60,40,20,.34) 0,rgba(60,40,20,.16) 1.6%,rgba(60,40,20,.06) 5%,rgba(255,255,255,.1) 8%,transparent 14%),linear-gradient(to left,rgba(60,40,20,.08),transparent 3%)}
 /* a page still loading: soft paper; the cover: the stand-in Khmer book (Angkor Wat) */
-.book-sheet .book-wait{position:absolute;inset:0;z-index:0;background:linear-gradient(105deg,transparent 35%,rgba(120,100,70,.07) 50%,transparent 65%) 0 0/250% 100%,#fbf8f2;animation:bookWaitShine 1.6s ease-in-out infinite}
+.book-sheet .book-wait{position:absolute;inset:0;z-index:0;background:linear-gradient(105deg,transparent 35%,rgba(120,100,70,.07) 50%,transparent 65%) 0 0/250% 100%,var(--book-paper,#fbf8f2);animation:bookWaitShine 1.6s ease-in-out infinite}
 .book-sheet .book-wait.is-cover{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 0 0/250% 100%,url(img/book-wait.jpg) center/cover no-repeat,#efe6d3;box-shadow:inset 0 0 40px rgba(120,90,50,.35)}
 .book-sheet .book-wait.is-cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6%;background:linear-gradient(to right,rgba(90,60,30,.22),rgba(255,255,255,.18) 70%,rgba(90,60,30,.08))}
 .book-wait-note{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:#6b563f;font-size:13px;opacity:.85}
@@ -16734,7 +16734,7 @@ html body #view-category.is-books-page .book-ap-ph.is-all{color:var(--theme-acce
 .book-ap-sel .book-ap-change[data-ap-edit] + .book-ap-change{margin-left:0}
 
 /* ===== «សៀវភៅ» reader: a page still loading — the page last seen, blurred (book read before), else soft lines of text ===== */
-.book-sheet .book-wait.has-snap{overflow:hidden;background:#fbf8f2}
+.book-sheet .book-wait.has-snap{overflow:hidden;background:var(--book-paper,#fbf8f2)}
 .book-sheet .book-wait.has-snap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(5px);transform:scale(1.04);opacity:.9}
 .book-sheet .book-wait.has-snap::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 0 0/250% 100%;animation:bookWaitShine 1.6s ease-in-out infinite}
 .book-sheet .book-wait.is-lines::before{content:"";position:absolute;top:9%;right:11%;bottom:12%;left:11%;background:linear-gradient(to right,rgba(120,100,70,.13) 62%,transparent 62%) 0 0/100% 18px no-repeat,repeating-linear-gradient(to bottom,rgba(120,100,70,.10) 0 7px,transparent 7px 19px) 0 36px/100% calc(100% - 36px) no-repeat}
@@ -16866,6 +16866,6 @@ html[data-theme].book-reading,html[data-theme].book-reading body{background-colo
 @keyframes booksAllUp{from{transform:translateY(32px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.books-all-drawer .cart-panel{animation:none}}
 /* a page not drawn yet on a turning leaf: its waiting page (soft lines or the blurred page last seen) */
-.book-face > .book-wait{position:absolute;inset:0;z-index:0;overflow:hidden;background:#fbf8f2}
+.book-face > .book-wait{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--book-paper,#fbf8f2)}
 .book-face > .book-wait.is-lines::before{content:"";position:absolute;top:9%;right:11%;bottom:12%;left:11%;background:linear-gradient(to right,rgba(120,100,70,.13) 62%,transparent 62%) 0 0/100% 18px no-repeat,repeating-linear-gradient(to bottom,rgba(120,100,70,.10) 0 7px,transparent 7px 19px) 0 36px/100% calc(100% - 36px) no-repeat}
 .book-face > .book-wait.has-snap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(5px);transform:scale(1.04);opacity:.9}
