@@ -42,7 +42,11 @@ app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: false, crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' } }));
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN ? process.env.FRONTEND_ORIGIN.split(',').map(v => v.trim()) : true }));
 app.use(express.json({ limit: '1mb' }));
-app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false, skip: req => req.path.startsWith('/media/telegram/') }));
+// «សៀវភៅ» PDF reading: pdf.js asks for the file in 256 KB ranges, many per page (scanned books more), so these
+// requests have their own, higher limit instead of the general 120 a minute (which a reader used up in a few pages).
+const LIBRARY_PDF_PATH = /^\/library\/books\/[^/]+\/[a-z]{2}\/pdf$/;
+app.use('/api', rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false, skip: req => req.path.startsWith('/media/telegram/') || LIBRARY_PDF_PATH.test(req.path) }));
+app.use('/api', rateLimit({ windowMs: 60_000, limit: 1500, standardHeaders: 'draft-8', legacyHeaders: false, skip: req => !LIBRARY_PDF_PATH.test(req.path) }));
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024, files: 10 } });
 const fail = (res, status, message) => res.status(status).json({ error: message });
