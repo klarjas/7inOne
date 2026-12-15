@@ -16629,18 +16629,14 @@ html body #view-category .books-pop-reads{display:flex;align-items:center;gap:4p
 html body #view-category .books-filter-note{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--theme-muted);font-size:14px}
 html body #view-category .books-filter-note b{color:var(--theme-heading);font-weight:600}
 html body #view-category .books-filter-note button{padding:0;border:0;background:none;color:var(--theme-accent);font:inherit;cursor:pointer}
-/* card: category + «អាន» under the title */
+/* card: category under the title (no «អាន» button since 2026-12-16: tapping the cover opens the book) */
 html body #view-category .book-card-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
 html body #view-category .book-card-cat{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-html body #view-category .book-read-btn{flex:0 0 auto;height:30px;padding:0 12px;border:1px solid var(--theme-accent);border-radius:8px;background:none;color:var(--theme-accent);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
-html body #view-category .book-read-btn:active{background:var(--theme-accent-soft)}
 @media (max-width:640px){
   html body #view-category .books-row-block{margin-bottom:-8px;padding:10px 10px 8px;border-radius:12px}
   html body #view-category .books-au{width:78px}
   html body #view-category .books-au-ph{width:56px;height:56px}
   html body #view-category .books-pop{width:100px}
-  html body #view-category .book-card-meta{flex-direction:column;align-items:stretch}
-  html body #view-category .book-read-btn{width:100%}
 }
 /* post drawer: choose or create the author */
 .book-ap{position:relative}

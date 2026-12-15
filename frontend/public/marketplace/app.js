@@ -18228,7 +18228,6 @@ function renderBooksGrid() {
     const needsPdf = !bookLangs(b).length && (b.versions || []).length > 0;
     const label = sv ? 'ដកចេញពីបញ្ជីទុក' : 'ទុក';
     const title = bookTitle(b);
-    const reading = pct > 0 && pct < 100;
     // reading progress: see-through track at the foot of the cover, glowing fill with a small round end
     const bar = pct > 0 ? '<span class="book-cover-progress" title="' + esc(marketplaceUiText('បានអាន ' + pct + '%')) + '"><i style="width:' + Math.max(6, pct) + '%"></i></span>' : '';
     return '<div class="book-card">' +
@@ -18237,8 +18236,7 @@ function renderBooksGrid() {
       '<button type="button" class="book-open" data-book-open="' + esc(b.id) + '" title="' + esc(title) + '"' + (draft ? ' disabled' : '') + '>' +
       bookCoverHtml(b, { extra: bar + bookUploadBadgeHtml(b.id) }) +
       '<span class="book-card-title" data-user-content>' + esc(title) + '</span></button>' +
-      '<span class="book-card-meta">' + (needsPdf ? '<b>ត្រូវដាក់ PDF</b> · ' : draft ? '<b>ព្រាង</b> · ' : '') + '<span class="book-card-cat">' + esc(bookCategoryLabel(b.category)) + '</span>' +
-      (draft ? '' : '<button type="button" class="book-read-btn" data-book-open="' + esc(b.id) + '">' + esc(reading ? 'អានបន្ត' : 'អាន') + '</button>') + '</span></div>';
+      '<span class="book-card-meta">' + (needsPdf ? '<b>ត្រូវដាក់ PDF</b> · ' : draft ? '<b>ព្រាង</b> · ' : '') + '<span class="book-card-cat">' + esc(bookCategoryLabel(b.category)) + '</span></span></div>';
   }).join('');
   html = head + html;
   grid.classList.add('books-grid', 'is-books');
