@@ -159,6 +159,8 @@ export function registerLibraryRoutes(app, deps) {
   // The PDF itself: /api/library/books/:id/:lang/pdf?r=<revision>. Answers «Range: bytes=a-b» with 206,
   // downloading from Telegram only the parts that the range touches.
   const sendPdf = async (req, res, headOnly) => {
+    // Errors are never cached (a cached error once kept a book broken until it was uploaded again).
+    res.set('Cache-Control', 'no-store');
     const id = clean(req.params.id, 64);
     const lang = clean(req.params.lang, 4);
     if (!LIBRARY_LANGS.includes(lang)) return fail(res, 400, 'Invalid language.');
@@ -175,7 +177,11 @@ export function registerLibraryRoutes(app, deps) {
         if (!(start <= end) || start >= total) { res.set('Content-Range', 'bytes */' + total); return res.status(416).end(); }
         partial = true;
       }
-      // The URL carries ?r=<revision>; a replaced book gets a new revision, so this response never goes stale.
+      // The first part the range needs is fetched before any header goes out, so a Telegram failure answers 502
+      // (not cached) instead of a long-lived response; a failure later only cuts the connection (not cached either).
+      const firstPart = (() => { let o = 0; for (const part of version.pdf_parts) { const size = Number(part.bytes); if (start < o + size) return part; o += size; } return null; })();
+      if (!headOnly && firstPart) await partBuffer(firstPart.file_id);
+      // The URL carries ?r=<revision>; a replaced book gets a new revision, so a good response never goes stale.
       res.set('Cache-Control', 'public, max-age=31536000, immutable');
       res.set('Content-Type', 'application/pdf');
       res.set('Accept-Ranges', 'bytes');
@@ -200,6 +206,7 @@ export function registerLibraryRoutes(app, deps) {
     } catch (error) {
       console.error('Library PDF failed:', error.message);
       if (res.headersSent) return res.destroy();
+      res.set('Cache-Control', 'no-store');
       return fail(res, 502, 'មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។');
     }
   };
