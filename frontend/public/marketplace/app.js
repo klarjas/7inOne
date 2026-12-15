@@ -18171,9 +18171,13 @@ function bookSize() {
   return { pw: Math.floor(pw), ph: Math.floor(ph) };
 }
 // One page drawn into a canvas at a CSS width (device pixels for sharp text); recent pages are kept.
+// Paper colour (decision 2026-12-15): mixed into the drawn page itself (multiply), not laid over it with CSS
+// blending, which some graphics cards drop while a page turns (the page then looked blank).
+const BOOK_PAPER = { old: '#e9d3a6', aged: '#f3e6c9', white: '#fdfbf6' };
+const bookPaperKey = () => (BOOK_PAPER[$('bookReader')?.dataset.paper] ? $('bookReader').dataset.paper : 'white');
 function bookPageCanvas(n, cssW) {
   const px = Math.min(3200, Math.round(cssW * bookDpr()));
-  const key = n + ':' + px;
+  const paper = bookPaperKey(), key = n + ':' + px + ':' + paper;
   if (!BR.cache.has(key)) {
     const doc = BR.doc;
     const p = doc.getPage(n + 1).then(async page => {
@@ -18181,6 +18185,7 @@ function bookPageCanvas(n, cssW) {
       const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = BOOK_PAPER[paper]; ctx.fillRect(0, 0, c.width, c.height); ctx.globalCompositeOperation = 'source-over';
       return c;
     });
     p.catch(() => BR.cache.delete(key));
@@ -18602,7 +18607,12 @@ function bindBookReader() {
   // «ពណ៌ក្រដាស»: old book / half old / soft white — a tint laid over the pages (text stays dark)
   const paper = p => { $('bookReader').dataset.paper = p; document.querySelectorAll('#bookReaderPaper [data-paper]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paper === p))); };
   paper(['old', 'aged', 'white'].includes(bookStore.get('paper', 'white')) ? bookStore.get('paper', 'white') : 'white');
-  $('bookReaderPaper').addEventListener('click', e => { const b = e.target.closest('[data-paper]'); if (!b) return; bookStore.set('paper', b.dataset.paper); paper(b.dataset.paper); bookShowUI(4000); });
+  $('bookReaderPaper').addEventListener('click', e => {
+    const b = e.target.closest('[data-paper]'); if (!b || b.dataset.paper === $('bookReader').dataset.paper) return;
+    bookStore.set('paper', b.dataset.paper); paper(b.dataset.paper); bookShowUI(4000);
+    // draw the shown pages again in the new colour, in place (the old drawing stays until the new one is ready)
+    if (BR.book && BR.doc) { bookFinishTurn(); BR.cache.clear(); BR.quiet = true; void bookShow(BR.idx, 0); }
+  });
   // full screen (no address bar): on when a book opens, ⛶ switches; browsers that cannot (iPhone) hide the button
   $('bookReaderFull').hidden = !bookFullCan();
   $('bookReaderFull').addEventListener('click', e => { e.stopPropagation(); bookFullscreen(!bookFullOn()); });

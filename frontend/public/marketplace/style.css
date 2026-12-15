@@ -16776,7 +16776,7 @@ html body #view-category .books-row.is-popular .books-pop-reads svg{flex:0 0 aut
 @media (prefers-reduced-motion:reduce){.book-upload-pill-ic{animation:none}.book-uploading i{transition:none}}
 
 /* ===== «សៀវភៅ» reader: paper colour (old / half old / soft white) and full screen ===== */
-.book-reader :is(.book-sheet,.book-face)::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--book-paper,transparent);mix-blend-mode:multiply}
+.book-reader :is(.book-sheet,.book-face){background-color:var(--book-paper,#fff)}
 .book-reader[data-paper="old"]{--book-paper:#e9d3a6}
 .book-reader[data-paper="aged"]{--book-paper:#f3e6c9}
 .book-reader[data-paper="white"]{--book-paper:#fdfbf6}
