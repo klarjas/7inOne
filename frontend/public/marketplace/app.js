@@ -18309,7 +18309,7 @@ async function bookShow(i, dir = 0) {
   if (!keep) { if (!turn) old?.remove(); host.insertBefore(spread, host.firstChild); }
   bookApplyZoom();
   bookUpdateNav(); bookSaveProgress(); requestAnimationFrame(bookPlaceArrows);
-  const magic = BR.reveal; BR.reveal = false;
+  const magic = BR.reveal, quiet = BR.quiet; BR.reveal = false; BR.quiet = false;
   const t0 = performance.now();
   const filled = Promise.all(ns.map(async n => {
     try {
@@ -18317,7 +18317,7 @@ async function bookShow(i, dir = 0) {
       if (token !== BR.token || BR.idx !== i) return;
       const sheet = spread.querySelector('[data-n="' + n + '"]'); if (!sheet) return;
       // a page that was ready (drawn ahead) appears at once; only a page that had to load fades in
-      bookPutCanvas(sheet, c, magic ? 'magic' : spread.classList.contains('is-turning') || performance.now() - t0 < 90 ? '' : 'fade');
+      bookPutCanvas(sheet, c, magic ? 'magic' : quiet ? '' : spread.classList.contains('is-turning') || performance.now() - t0 < 90 ? '' : 'fade');
     } catch (error) { if (token === BR.token) toast('មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); }
   }));
   if (turn) bookTurnAnim(spread, old, dir, filled);
@@ -18493,7 +18493,26 @@ function closeBook() {
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
 }
-function bookRelayout() { if (BR.book && BR.doc) { bookLayout(); void bookShow(BR.idx, 0); } }
+// The screen changed size (full screen on/off, window resized): the book is measured again and stays in the middle.
+// The same pages keep their drawn picture, only resized, until the sharper drawing at the new size replaces it
+// (no flash of the waiting page). Also while the book is still loading, so the stand-in is the right size too.
+function bookRelayout() {
+  if (!BR.book) return;
+  bookFinishTurn();
+  const host = $('bookHost'), S = bookSize(), ns = bookView(BR.idx), key = ns.join(',');
+  const spread = host.querySelector('.book-spread');
+  const same = spread && spread.dataset.key === key;
+  if (same && BR.S && S.pw === BR.S.pw && S.ph === BR.S.ph) { bookApplyZoom(); requestAnimationFrame(bookPlaceArrows); return; }
+  BR.S = S; BR.cache.clear(); bookResetZoom();
+  if (same) {
+    spread.dataset.w = String(S.pw);
+    spread.querySelectorAll('.book-sheet').forEach(d => { d.style.width = S.pw + 'px'; d.style.height = S.ph + 'px'; });
+  } else if (!BR.doc) {
+    host.innerHTML = ''; host.appendChild(bookMakeSpread(ns));
+  }
+  bookApplyZoom(); requestAnimationFrame(bookPlaceArrows);
+  if (BR.doc) { BR.quiet = same; void bookShow(BR.idx, 0); }
+}
 // Phone: the ‹ › buttons sit in the empty space under the page (not on it), at its left and right edges.
 function bookPlaceArrows() {
   const reader = $('bookReader'), spread = $('bookHost')?.querySelector('.book-spread');
@@ -18553,7 +18572,9 @@ function bindBookReader() {
   $('bookReaderFull').hidden = !bookFullCan();
   $('bookReaderFull').addEventListener('click', e => { e.stopPropagation(); bookFullscreen(!bookFullOn()); });
   const fullSync = () => { const on = bookFullOn(), b = $('bookReaderFull'); b.classList.toggle('is-on', on); const t = marketplaceUiText(on ? 'ចេញពីពេញអេក្រង់' : 'ពេញអេក្រង់'); b.title = t; b.setAttribute('aria-label', t); };
-  document.addEventListener('fullscreenchange', fullSync); document.addEventListener('webkitfullscreenchange', fullSync);
+  // full screen on/off: measure the book again at once (the window resize wait would show it at the old size first)
+  const fullChange = () => { fullSync(); if (BR.book) { requestAnimationFrame(() => requestAnimationFrame(bookRelayout)); setTimeout(bookRelayout, 350); } };
+  document.addEventListener('fullscreenchange', fullChange); document.addEventListener('webkitfullscreenchange', fullChange);
   $('bookReaderSpread').addEventListener('click', e => {
     const b = e.target.closest('[data-sp]'); if (!b || b.dataset.sp === BR.spread) return;
     BR.spread = b.dataset.sp; bookStore.set('spread', BR.spread); bookRelayout();
