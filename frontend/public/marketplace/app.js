@@ -18414,7 +18414,8 @@ async function bookLoadVersion(lang, start) {
   bookRenderLangs(); bookRenderToc();
   bookBarStart();
   let doc;
-  try { doc = await bookOpenDoc(BR.book, BR.ver); }
+  // one quiet retry (a server waking up, a slow Telegram download) before telling the reader
+  try { doc = await bookOpenDoc(BR.book, BR.ver).catch(async () => { await new Promise(r => setTimeout(r, 1500)); if (token !== BR.token) throw new Error('closed'); return bookOpenDoc(BR.book, BR.ver); }); }
   catch (error) { if (token === BR.token) { bookBarDone(true); toast('មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); closeBook(); } return; }
   if (token !== BR.token) return;
   BR.doc = doc; bookLayout();
