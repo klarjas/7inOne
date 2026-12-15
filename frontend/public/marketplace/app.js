@@ -18118,12 +18118,11 @@ const BR = {
 let bookUiTimer = 0, bookSharpTimer = 0;
 const bookIsPhone = () => window.innerWidth < 900;
 const bookDpr = () => Math.min(2, window.devicePixelRatio || 1);
-const bookPdfUrl = (book, ver, fresh) => '/api/library/books/' + encodeURIComponent(book.id) + '/' + ver.lang + '/pdf?r=' + encodeURIComponent(ver.revision || 1) + (fresh ? '&f=' + fresh : '');
+const bookPdfUrl = (book, ver) => '/api/library/books/' + encodeURIComponent(book.id) + '/' + ver.lang + '/pdf?r=' + encodeURIComponent(ver.revision || 1);
 // Open a book's PDF once (the sheet starts it, «អាន» reuses it). Only the byte ranges that pages need are downloaded.
 const bookDocs = new Map();
-// fresh: a retry asks under a new address, so an error kept by the browser (or a proxy) from an older server is skipped
-function bookOpenDoc(book, ver, fresh) {
-  const url = bookPdfUrl(book, ver, fresh);
+function bookOpenDoc(book, ver) {
+  const url = bookPdfUrl(book, ver);
   if (!bookDocs.has(url)) {
     const p = loadPdfJs().then(pdfjs => pdfjs.getDocument({ url, disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144, worker: window.phsarPdfWorker || undefined }).promise);
     p.catch(() => bookDocs.delete(url));
@@ -18416,7 +18415,7 @@ async function bookLoadVersion(lang, start) {
   bookBarStart();
   let doc;
   // one quiet retry (a server waking up, a slow Telegram download) before telling the reader
-  try { doc = await bookOpenDoc(BR.book, BR.ver).catch(async () => { await new Promise(r => setTimeout(r, 1500)); if (token !== BR.token) throw new Error('closed'); return bookOpenDoc(BR.book, BR.ver, Date.now().toString(36)); }); }
+  try { doc = await bookOpenDoc(BR.book, BR.ver).catch(async () => { await new Promise(r => setTimeout(r, 1500)); if (token !== BR.token) throw new Error('closed'); return bookOpenDoc(BR.book, BR.ver); }); }
   catch (error) { if (token === BR.token) { bookBarDone(true); toast('មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); closeBook(); } return; }
   if (token !== BR.token) return;
   BR.doc = doc; bookLayout();
