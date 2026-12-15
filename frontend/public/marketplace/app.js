@@ -17863,6 +17863,7 @@ async function loadLibraryBooks(force = false) {
     const res = await api(admin ? '/api/admin/library/books' : '/api/library/books', { silent: true });
     library.list = Array.isArray(res?.data) ? res.data : [];
     library.loaded = true;
+    try { bookStore.set('lastCount', library.list.length); } catch {}
     library.admin = admin;
   })().catch(error => { library.loaded = true; library.error = error.message; throw error; })
     .finally(() => { library.loading = null; });
@@ -17989,6 +17990,10 @@ function booksRowsHtml() {
   }
   return html;
 }
+// A cover photo shows a soft shimmer until the real picture has loaded, then fades in.
+function bookMarkLoadedCovers(root) {
+  root.querySelectorAll('.book-cover.has-img > img:not(.is-loaded), .books-au-ph > img:not(.is-loaded)').forEach(img => { if (img.complete && img.naturalWidth) img.classList.add('is-loaded'); });
+}
 function renderBooksGrid() {
   if (!booksPageOn() && !state.booksPage) return;
   const grid = $('productGrid'); if (!grid || !state.booksPage) return;
@@ -18004,7 +18009,16 @@ function renderBooksGrid() {
     head += '<div class="books-filter-note"><span>' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + '៖ <b data-user-content>' + esc(name) + '</b></span><button type="button" data-books-author="">' + esc(marketplaceUiText('មើលទាំងអស់')) + '</button></div>';
   }
   let html;
-  if (!library.loaded) html = '<p class="books-empty">' + esc('កំពុងផ្ទុក…') + '</p>';
+  // while the list loads: skeleton covers (as many as last time, 6–18), never a «កំពុងផ្ទុក…» line
+  if (!library.loaded) {
+    // the two rows on «ទាំងអស់» as skeletons too: round author photos, then covers
+    const skLine = '<span class="book-sk-line"></span>';
+    if (cat === 'all' && !library.q.trim()) head += '<section class="books-row-block is-skeleton" aria-hidden="true">' + skLine + '<div class="books-row">' +
+      Array.from({ length: 6 }, () => '<span class="books-au"><span class="books-au-ph"></span>' + skLine + '</span>').join('') + '</div></section>' +
+      '<section class="books-row-block is-skeleton" aria-hidden="true">' + skLine + '<div class="books-row">' + Array.from({ length: 6 }, () => '<span class="books-pop"><span class="book-cover"></span>' + skLine + '</span>').join('') + '</div></section>';
+    html = Array.from({ length: Math.max(6, Math.min(18, Number(bookStore.get('lastCount', 12)) || 12)) }, () =>
+      '<div class="book-card is-skeleton" aria-hidden="true"><span class="book-cover"></span><span class="book-card-title"></span><span class="book-card-meta">' + skLine + '</span></div>').join('');
+  }
   else if (!list.length) html = '<p class="books-empty">' + esc(library.error ? 'មិនអាចផ្ទុកបញ្ជីសៀវភៅបានទេ។' : cat === 'saved' ? 'មិនទាន់មានសៀវភៅដែលបានទុកទេ។ ចុច «ទុក» លើសៀវភៅដែលអ្នកចូលចិត្ត — ទុកបានច្រើនតាមចិត្ត ហើយដកចេញវិញបាន។' : cat === 'recent' ? 'មិនទាន់មានសៀវភៅដែលបានអានទេ។' : 'មិនទាន់មានសៀវភៅទេ') + '</p>';
   else html = list.map(b => {
     const p = P[b.id], pct = p ? Math.round(Math.min(1, p.pct || 0) * 100) : 0, sv = saved.includes(b.id);
@@ -18028,6 +18042,7 @@ function renderBooksGrid() {
   grid.classList.add('books-grid', 'is-books');
   grid.classList.remove('is-list', 'is-job-list', 'job-card-grid', 'is-system-sale-category', 'hidden');
   if (grid.dataset.html !== html) { grid.innerHTML = html; grid.dataset.html = html; }
+  bookMarkLoadedCovers(grid);
   state.lastProductGridHtml = '';
   $('emptyHome')?.classList.add('hidden');
   $('skeletonGrid')?.classList.add('hidden');
@@ -18946,6 +18961,9 @@ function bindBookDrawer() {
 }
 
 function bindBooksPage() {
+  const coverDone = e => { const img = e.target; if (img?.matches?.('.book-cover.has-img > img, .books-au-ph > img')) img.classList.add('is-loaded'); };
+  $('productGrid')?.addEventListener('load', coverDone, true);
+  $('productGrid')?.addEventListener('error', coverDone, true);
   // covers, «ប្រភេទសៀវភៅ» list and «អានបន្ត» inside the category page
   $('view-category')?.addEventListener('click', e => {
     if (!state.booksPage) return;
