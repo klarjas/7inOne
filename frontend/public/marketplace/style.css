@@ -16178,7 +16178,7 @@ html body #view-category .book-card.is-skeleton .book-card-title{width:70%;borde
 .book-cover.has-img::after{content:"";position:absolute;inset:0;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),inset 8px 0 0 rgba(255,255,255,.12);pointer-events:none}
 .book-cover b{overflow-wrap:anywhere;font-size:17px;font-weight:600;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.25)}
 .book-cover small{font-size:12px;opacity:.9}
-.book-cover > i{position:absolute;top:12px;left:20px;z-index:1;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.22);font-size:11px;font-style:normal;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.book-cover > i{position:absolute;top:12px;left:20px;z-index:1;padding:1px 7px;border:1px solid rgba(255,255,255,.9);border-radius:10px;background:transparent;color:#fff;font-size:11px;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.65);box-shadow:0 1px 3px rgba(0,0,0,.35),inset 0 0 2px rgba(0,0,0,.25)}
 .book-cover-progress{position:absolute;right:8px;bottom:8px;left:12px;z-index:2;height:6px;border-radius:99px;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .book-cover-progress i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:linear-gradient(90deg,#7dd3fc,#60a5fa 55%,#a78bfa);box-shadow:0 0 8px rgba(125,211,252,.8)}
 .book-cover-progress i::after{content:"";position:absolute;top:50%;right:-1px;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(96,165,250,.55),0 0 8px rgba(125,211,252,.9)}
@@ -16631,7 +16631,10 @@ html body #view-category .books-filter-note b{color:var(--theme-heading);font-we
 html body #view-category .books-filter-note button{padding:0;border:0;background:none;color:var(--theme-accent);font:inherit;cursor:pointer}
 /* card: category under the title (no «អាន» button since 2026-12-16: tapping the cover opens the book) */
 html body #view-category .book-card-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
-html body #view-category .book-card-cat{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #view-category .book-card-stats{display:flex;align-items:center;gap:9px;min-width:0;overflow:hidden;color:var(--theme-muted);font-size:12px;white-space:nowrap}
+html body #view-category .book-card-stats > span{display:inline-flex;flex:none;align-items:center;gap:3px}
+html body #view-category .book-card-stats svg{flex:none}
+@media (max-width:640px){html body #view-category .book-card-stats{flex-wrap:wrap;gap:2px 7px;font-size:11px}html body #view-category .book-card-stats svg{width:11px;height:11px}}
 @media (max-width:640px){
   html body #view-category .books-row-block{margin-bottom:-8px;padding:10px 10px 8px;border-radius:12px}
   html body #view-category .books-au{width:78px}

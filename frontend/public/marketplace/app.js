@@ -2536,6 +2536,11 @@ function registerTaxonomyTranslations(label_km, label_en) {
 
 // Strings built with numbers or names: translate the template, keep the values.
 const MARKETPLACE_MESSAGE_PATTERNS = [
+  [/^(\d+)ម៉ោង$/, (m, l) => l === 'en' ? `${m[1]}h` : `${m[1]}小时`],
+  [/^(\d+)ថ្ងៃ$/, (m, l) => l === 'en' ? `${m[1]}d` : `${m[1]}天`],
+  [/^(\d+)ខែ$/, (m, l) => l === 'en' ? `${m[1]}mo` : `${m[1]}个月`],
+  [/^(\d+)ឆ្នាំ$/, (m, l) => l === 'en' ? `${m[1]}y` : `${m[1]}年`],
+  [/^(\d+) ទំព័រ$/, (m, l) => l === 'en' ? `${m[1]} pages` : `${m[1]} 页`],
   // «សៀវភៅ» library
   [/^បានទុក (\d+)$/, (m, l) => l === 'en' ? `Saved ${m[1]}` : `已收藏 ${m[1]}`],
   [/^អានបន្ត · (\d+)%$/, (m, l) => l === 'en' ? `Continue · ${m[1]}%` : `继续 · ${m[1]}%`],
@@ -18192,6 +18197,26 @@ window.addEventListener('resize', () => { clearTimeout(booksFitTimer); booksFitT
 function bookMarkLoadedCovers(root) {
   root.querySelectorAll('.book-cover.has-img > img:not(.is-loaded), .books-au-ph > img:not(.is-loaded)').forEach(img => { if (img.complete && img.naturalWidth) img.classList.add('is-loaded'); });
 }
+// Under the title (decision 2026-12-16, «A»): when it was posted, pages, readers — small icons and numbers on one line.
+function bookAgo(iso) {
+  const h = (Date.now() - Date.parse(iso || '')) / 36e5;
+  if (!Number.isFinite(h)) return '';
+  if (h < 1) return marketplaceUiText('ថ្មីៗ');
+  if (h < 24) return marketplaceUiText(Math.round(h) + 'ម៉ោង');
+  const d = h / 24;
+  if (d < 30) return marketplaceUiText(Math.round(d) + 'ថ្ងៃ');
+  if (d < 365) return marketplaceUiText(Math.round(d / 30) + 'ខែ');
+  return marketplaceUiText(Math.round(d / 365) + 'ឆ្នាំ');
+}
+const bookCompact = n => (n >= 1e6 ? (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0) + 'k' : String(n)).replace('.0', '');
+function bookCardStatsHtml(b) {
+  const at = b.created_at || b.updated_at, pages = Number(bookVersion(b, bookPickLang(b))?.pages) || 0, reads = Number(b.read_count) || 0;
+  const ic = d => '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  return '<span class="book-card-stats">' +
+    (at ? '<span title="' + esc(String(at).slice(0, 10)) + '">' + ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') + esc(bookAgo(at)) + '</span>' : '') +
+    (pages ? '<span title="' + esc(marketplaceUiText(pages + ' ទំព័រ')) + '">' + ic('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>') + pages + '</span>' : '') +
+    '<span title="' + esc(bookReadsLabel(reads)) + '">' + ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + bookCompact(reads) + '</span></span>';
+}
 // Books show in pages of BOOKS_PAGE_SIZE; «បង្ហាញបន្ថែម» under the grid adds the next page.
 const BOOKS_PAGE_SIZE = 24;
 function renderBooksGrid() {
@@ -18236,7 +18261,7 @@ function renderBooksGrid() {
       '<button type="button" class="book-open" data-book-open="' + esc(b.id) + '" title="' + esc(title) + '"' + (draft ? ' disabled' : '') + '>' +
       bookCoverHtml(b, { extra: bar + bookUploadBadgeHtml(b.id) }) +
       '<span class="book-card-title" data-user-content>' + esc(title) + '</span></button>' +
-      '<span class="book-card-meta">' + (needsPdf ? '<b>ត្រូវដាក់ PDF</b> · ' : draft ? '<b>ព្រាង</b> · ' : '') + '<span class="book-card-cat">' + esc(bookCategoryLabel(b.category)) + '</span></span></div>';
+      '<span class="book-card-meta">' + (needsPdf ? '<b>ត្រូវដាក់ PDF</b> · ' : draft ? '<b>ព្រាង</b> · ' : '') + (draft ? '' : bookCardStatsHtml(b)) + '</span></div>';
   }).join('');
   html = head + html;
   grid.classList.add('books-grid', 'is-books');
