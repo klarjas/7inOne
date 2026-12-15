@@ -2491,6 +2491,7 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^បានទុក (\d+)$/, (m, l) => l === 'en' ? `Saved ${m[1]}` : `已收藏 ${m[1]}`],
   [/^អានបន្ត · (\d+)%$/, (m, l) => l === 'en' ? `Continue · ${m[1]}%` : `继续 · ${m[1]}%`],
   [/^([\d,]+) ក្បាល$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'book' : 'books'}` : `${m[1]} 本`],
+  [/^សៀវភៅទាំងអស់ ([\d,]+) ក្បាល$/, (m, l) => l === 'en' ? `All books: ${m[1]}` : `全部书籍 ${m[1]} 本`],
   [/^([\d,]+) អ្នកអាន$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'reader' : 'readers'}` : `${m[1]} 位读者`],
   [/^បង្កើតអ្នកនិពន្ធ «(.+)»$/, (m, l) => l === 'en' ? `Create author «${m[1]}»` : `创建作者「${m[1]}」`],
   [/^បានអាន (\d+)%$/, (m, l) => l === 'en' ? `${m[1]}% read` : `已读 ${m[1]}%`],
@@ -17974,8 +17975,8 @@ function booksRowsHtml() {
   }
   if (popular.length) {
     html += '<section class="books-row-block"><h3 class="books-row-title">' + esc(marketplaceUiText('សៀវភៅពេញនិយម')) + '</h3><div class="books-row">' +
-      popular.map((b, i) => '<button type="button" class="books-pop" data-book-open="' + esc(b.id) + '" title="' + esc(bookTitle(b)) + '">' +
-        bookCoverHtml(b) + '<span class="books-pop-rank" aria-hidden="true">' + (i + 1) + '</span>' +
+      popular.map(b => '<button type="button" class="books-pop" data-book-open="' + esc(b.id) + '" title="' + esc(bookTitle(b)) + '">' +
+        bookCoverHtml(b) +
         '<span class="books-pop-title" data-user-content>' + esc(bookTitle(b)) + '</span>' +
         '<span class="books-pop-reads"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' + esc(bookReadsLabel(b.read_count)) + '</span></button>').join('') + '</div></section>';
   }
@@ -18024,7 +18025,9 @@ function renderBooksGrid() {
   $('emptyHome')?.classList.add('hidden');
   $('skeletonGrid')?.classList.add('hidden');
   const more = $('categoryShowMore'); if (more) more.hidden = true;
-  const count = $('categoryResultCount'); if (count) count.textContent = list.length.toLocaleString('km-KH') + ' ក្បាល';
+  // «សៀវភៅទាំងអស់ N ក្បាល» on «ទាំងអស់»; a category, author or search shows «N ក្បាល»
+  const count = $('categoryResultCount');
+  if (count) { const n = list.length.toLocaleString('en-US'); count.textContent = marketplaceUiText(cat === 'all' && !author && !library.q.trim() ? 'សៀវភៅទាំងអស់ ' + n + ' ក្បាល' : n + ' ក្បាល'); }
   renderBooksSidebar();
 }
 // count this browser as a reader of the book once (for «សៀវភៅពេញនិយម»); no personal data

@@ -16626,7 +16626,6 @@ html body #view-category .books-pop{position:relative;flex:0 0 auto;width:118px;
 html body #view-category .books-pop .book-cover{padding:30px 9px 10px 13px}
 html body #view-category .books-pop .book-cover b{font-size:13px}
 html body #view-category .books-pop .book-cover > i{display:none}
-html body #view-category .books-pop-rank{position:absolute;bottom:44px;left:-2px;z-index:2;color:var(--theme-surface);font-size:34px;font-weight:700;line-height:1;-webkit-text-stroke:1.5px var(--theme-accent);text-shadow:0 2px 6px rgba(0,0,0,.15)}
 html body #view-category .books-pop-title{display:block;overflow:hidden;margin-top:8px;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
 html body #view-category .books-pop:hover .books-pop-title{color:var(--theme-accent)}
 html body #view-category .books-pop-reads{display:flex;align-items:center;gap:4px;color:var(--theme-muted);font-size:11.5px}
