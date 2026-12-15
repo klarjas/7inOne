@@ -18357,7 +18357,14 @@ function bookTurnAnim(spread, old, dir, filled) {
     const leaf = document.createElement('div'); leaf.className = 'book-leaf'; leaf.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px';
     // like a real page (decision 2026-12-15): lifted slowly, faster through the middle, laid down gently
     let from = 0, to = 0, x0 = 0, x1 = 0, left = 0, ms = 1000;
-    if (cover) {
+    // the front cover (page 0) and the last page alone (the back of the book) both sit in the middle when the book is shut
+    const front = (dir > 0 ? old : spread).dataset.key === '0';
+    if (cover && !front) {
+      left = pw; ms = 1150;
+      // into the last page: the right page turns over onto it, then the shut book slides to the middle; out of it: the reverse
+      if (dir > 0) { overlay.append(page(oldC[0], 0, 'is-left')); leaf.append(face(oldC[1], 'front'), face(newC[0], 'back')); to = -180; x0 = -pw / 2; }
+      else { overlay.append(page(newC[0], 0, 'is-left')); leaf.append(face(newC[1], 'front'), face(oldC[0], 'back')); from = -180; x0 = pw / 2; }
+    } else if (cover) {
       left = pw; ms = 1150; x0 = -pw / 2;
       if (dir > 0) { overlay.append(page(newC[1], pw, 'is-right')); leaf.append(face(oldC[0], 'front is-cover'), face(newC[0], 'back')); to = -180; }
       else { overlay.append(page(oldC[1], pw, 'is-right')); leaf.append(face(newC[0], 'front is-cover'), face(oldC[0], 'back')); from = -180; x1 = -pw; }
@@ -18583,6 +18590,7 @@ async function openBook(id) {
   bookCountRead(book);
   void bookMarksLoad();
   const reader = $('bookReader');
+  if (bookCloseTimer) { clearTimeout(bookCloseTimer); bookCloseTimer = 0; reader.classList.remove('is-closing'); }
   reader.hidden = false; reader.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('book-reading');
   $('bookHost').innerHTML = '';
@@ -18593,20 +18601,24 @@ async function openBook(id) {
   $('bookHost').appendChild(bookMakeSpread(bookView(BR.idx))); bookApplyZoom();
   await bookLoadVersion(lang, start);
 }
+// Leaving the book: full screen ends, then the reader fades away over the books page (0.35 s) instead of vanishing.
+let bookCloseTimer = 0;
 function closeBook() {
   bookFullscreen(false);
   BR.token += 1;
   BR.book = null; BR.doc = null; BR.cache.clear(); bookResetZoom();
   const reader = $('bookReader');
-  reader.hidden = true; reader.setAttribute('aria-hidden', 'true'); reader.classList.remove('ui', 'peek');
+  reader.setAttribute('aria-hidden', 'true'); reader.classList.remove('ui', 'peek');
   document.documentElement.classList.remove('book-reading');
+  clearTimeout(bookCloseTimer);
+  const hide = () => { bookCloseTimer = 0; reader.hidden = true; reader.classList.remove('is-closing'); $('bookHost').innerHTML = ''; $('bookHost').style.transform = ''; };
+  if (prefersReducedMotion()) hide(); else { reader.classList.add('is-closing'); bookCloseTimer = setTimeout(hide, 350); }
   $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
   bookFinishTurn(); bookBarDone(true); BR.reveal = false;
   clearTimeout(bookSettleTimer); bookSettleTimer = 0;
   if (bookMarkPending.size) void bookMarksFlush();
   $('bookMarksList').hidden = true; $('bookMarksBtn').setAttribute('aria-expanded', 'false');
   BR.mark = null; reader.classList.remove('marking'); $('bookMarkTools').hidden = true; $('bookMarkBtn').setAttribute('aria-pressed', 'false');
-  $('bookHost').innerHTML = ''; $('bookHost').style.transform = '';
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
 }
