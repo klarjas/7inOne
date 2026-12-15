@@ -16681,3 +16681,9 @@ html body #view-category .book-read-btn:active{background:var(--theme-accent-sof
 .book-an-photo span{display:grid;gap:2px}
 .book-an-photo b{font-size:16px;font-weight:500}
 .book-an-photo em{font-style:normal}
+
+/* ===== «សៀវភៅ» page: no count line («សៀវភៅទាំងអស់ N ក្បាល») and no post button; posting is in «ប្រកាស» ===== */
+html body #view-category.is-books-page #categoryResultCount{display:none}
+@media (min-width:1024px){html body #view-category.is-books-page #categoryResultsBar{display:none}}
+@media (min-width:561px){html body #listingTypeModal .listing-type-grid:has(> [data-create-kind="book"]:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}}
+html body #listingTypeModal .listing-type-option[hidden]{display:none}
