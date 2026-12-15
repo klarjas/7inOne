@@ -1916,6 +1916,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). Keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布完成前请勿关闭此面板。" },
   // «សៀវភៅ» popular authors & books, author picker
   "សៀវភៅ PDF (Admin ប៉ុណ្ណោះ)": { en: "PDF book (Admin only)", 'zh-CN': "PDF 书籍（仅限管理员）" },
+  "អ្នកនិពន្ធទាំងអស់": { en: "All authors", 'zh-CN': "全部作者" },
   "អ្នកនិពន្ធពេញនិយម": { en: "Popular authors", 'zh-CN': "热门作者" },
   "សៀវភៅពេញនិយម": { en: "Popular books", 'zh-CN': "热门书籍" },
   "ប្ដូរ": { en: "Change", 'zh-CN': "更换" },
@@ -17933,6 +17934,27 @@ function libToggleSave(id) {
 // Left column: «ប្រភេទ» (ទាំងអស់ + every book category) and «សៀវភៅរបស់ខ្ញុំ» (ប្រវត្តិអាន · សៀវភៅរក្សាទុក).
 // «ប្រវត្តិអាន» uses the key «recent» (not «history», which is the «ប្រវត្តិសាស្ត្រ» book category).
 const bookHistory = () => { const P = bookProgress(); return library.list.filter(b => P[b.id] && bookLangs(b).length).sort((a, c) => (P[c.id].at || 0) - (P[a.id].at || 0)); };
+// «អ្នកនិពន្ធ» dropdown in the left column: photo + name for every author (A→Z) with their number of books;
+// same filter as the authors row. A list of buttons (a native <select> cannot show photos).
+function booksAuthorSelectHtml(books) {
+  const map = new Map();
+  for (const b of books) {
+    const key = bookAuthorKey(b); if (!key || !bookLangs(b).length) continue;
+    const a = map.get(key) || { key, name: b.author, photo: '', n: 0 };
+    a.n += 1; if (!a.photo && b.author_photo_url) a.photo = b.author_photo_url; map.set(key, a);
+  }
+  const list = [...map.values()].sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  if (!list.length) return '';
+  const sel = state.booksPage.author || '', cur = list.find(a => a.key === sel);
+  const allIcon = '<span class="book-ap-ph is-all"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17.5 19a5 5 0 0 0-2-4"/></svg></span>';
+  const opt = (key, ph, label, n) => '<button type="button" class="book-ap-opt" role="option" aria-selected="' + (key === sel) + '" data-books-author-pick="' + esc(key) + '">' + ph + '<span class="books-author-name" data-user-content>' + esc(label) + '</span>' + (n === null ? '' : '<small>' + n + '</small>') + '</button>';
+  return '<h3 class="books-side-author">' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + '</h3><div class="books-author-dd">' +
+    '<button type="button" class="books-author-btn" data-books-author-toggle aria-haspopup="listbox" aria-expanded="false">' +
+    (cur ? '<span class="book-ap-ph">' + bookAuthorPhotoHtml(cur.name, cur.photo) + '</span><span class="books-author-name" data-user-content>' + esc(cur.name) + '</span>' : allIcon + '<span class="books-author-name">' + esc(marketplaceUiText('អ្នកនិពន្ធទាំងអស់')) + '</span>') +
+    '<svg class="books-author-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>' +
+    '<div class="books-author-menu" role="listbox" hidden>' + opt('', allIcon, marketplaceUiText('អ្នកនិពន្ធទាំងអស់'), null) +
+    list.map(a => opt(a.key, '<span class="book-ap-ph">' + bookAuthorPhotoHtml(a.name, a.photo) + '</span>', a.name, a.n)).join('') + '</div></div>';
+}
 function renderBooksSidebar() {
   const sub = $('categorySubFilter'); if (!sub || !state.booksPage) return;
   const saved = bookSavedIds(), cat = state.booksPage.cat;
@@ -17943,6 +17965,7 @@ function renderBooksSidebar() {
   };
   const html = '<h3>ប្រភេទ</h3>' + row('all', 'ទាំងអស់', books.length) +
     Object.keys(BOOK_CATEGORIES).map(key => row(key, BOOK_CATEGORIES[key], books.filter(b => (b.category || 'other') === key).length)).join('') +
+    booksAuthorSelectHtml(books) +
     '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
     row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
     row('saved', 'សៀវភៅរក្សាទុក', books.filter(b => saved.includes(b.id)).length);
@@ -18010,7 +18033,7 @@ function renderBooksGrid() {
   if (library.loaded && cat === 'all' && !library.q.trim()) head += booksRowsHtml();
   if (author) {
     const name = library.list.find(b => bookAuthorKey(b) === author)?.author || '';
-    head += '<div class="books-filter-note"><span>' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + '៖ <b data-user-content>' + esc(name) + '</b></span><button type="button" data-books-author="">' + esc(marketplaceUiText('មើលទាំងអស់')) + '</button></div>';
+    head += '<div class="books-filter-note"><span>' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + (String(window.SiteI18n?.locale || 'km').startsWith('km') ? '៖ ' : ': ') + '<b data-user-content>' + esc(name) + '</b></span><button type="button" data-books-author="">' + esc(marketplaceUiText('មើលទាំងអស់')) + '</button></div>';
   }
   let html;
   // while the list loads: skeleton covers (as many as last time, 6–18), never a «កំពុងផ្ទុក…» line
@@ -18965,6 +18988,20 @@ function bindBookDrawer() {
 }
 
 function bindBooksPage() {
+  // «អ្នកនិពន្ធ» dropdown: open / close, pick (closes the «តម្រង» drawer on a phone)
+  const authorMenuClose = () => document.querySelectorAll('.books-author-menu:not([hidden])').forEach(m => { m.hidden = true; m.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
+  $('view-category')?.addEventListener('click', e => {
+    if (!state.booksPage) return;
+    const toggle = e.target.closest('[data-books-author-toggle]');
+    if (toggle) { const menu = toggle.nextElementSibling, open = menu.hidden; authorMenuClose(); menu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); return; }
+    const pick = e.target.closest('[data-books-author-pick]');
+    if (pick) {
+      authorMenuClose(); state.booksPage.author = pick.dataset.booksAuthorPick; renderBooksGrid();
+      if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer();
+    }
+  });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.books-author-dd')) authorMenuClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.books-author-menu:not([hidden])')) { e.stopPropagation(); authorMenuClose(); } }, true);
   $('categoryShowMore')?.addEventListener('click', () => {
     if (!state.booksPage) return;
     state.booksPage.pages = (state.booksPage.pages || 1) + 1; renderBooksGrid();

@@ -16705,3 +16705,18 @@ html body #view-category .books-row-block.is-skeleton .books-au .book-sk-line{wi
 html body #view-category .books-row-block.is-skeleton .books-pop .book-cover{background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));box-shadow:none;animation:bookPulse 1.2s ease-in-out infinite alternate}
 html body #view-category .books-row-block.is-skeleton .books-pop .book-sk-line{width:80%;margin-top:8px}
 html body #view-category :is(.books-row-block,.book-card).is-skeleton .book-sk-line{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));animation:bookPulse 1.2s ease-in-out infinite alternate}
+
+/* ===== «សៀវភៅ» left column: «អ្នកនិពន្ធ» dropdown ===== */
+html body #view-category.is-books-page #categorySubFilter .books-side-author{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
+html body #view-category.is-books-page .books-author-dd{position:relative;margin:2px 0 6px}
+html body #view-category.is-books-page .books-author-btn{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 10px 0 6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+html body #view-category.is-books-page .books-author-btn:hover{color:var(--theme-accent)}
+html body #view-category.is-books-page .books-author-btn .book-ap-ph,html body #view-category.is-books-page .books-author-menu .book-ap-ph{flex:0 0 auto;width:34px;height:34px;font-size:13px}
+html body #view-category.is-books-page .books-author-name{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #view-category.is-books-page .books-author-chev{flex:0 0 auto;color:var(--theme-muted);transition:transform .2s ease}
+html body #view-category.is-books-page .books-author-btn[aria-expanded="true"] .books-author-chev{transform:rotate(180deg)}
+html body #view-category.is-books-page .books-author-menu{position:absolute;top:50px;right:0;left:0;z-index:30;max-height:320px;overflow:auto;padding:6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);box-shadow:0 12px 28px rgba(15,25,40,.18);overscroll-behavior:contain}
+html body #view-category.is-books-page .books-author-menu[hidden]{display:none}
+html body #view-category.is-books-page .books-author-menu .book-ap-opt[aria-selected="true"]{color:var(--theme-accent);background:var(--theme-accent-soft)}
+html body #view-category.is-books-page .book-ap-ph.is-all{color:var(--theme-accent)}
+@media (prefers-reduced-motion:reduce){html body #view-category.is-books-page .books-author-chev{transition:none}}
