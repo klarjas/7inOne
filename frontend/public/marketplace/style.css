@@ -16568,8 +16568,10 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-wait-note{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:#6b563f;font-size:13px;opacity:.85}
 @keyframes bookWaitShine{from{background-position:130% 0,center}to{background-position:-30% 0,center}}
 .book-sheet canvas{z-index:1}
-.book-sheet canvas.is-fade{animation:bookPageIn .25s ease}
-@keyframes bookPageIn{from{opacity:0}}
+/* a page that had to load: its text appears softly from top to bottom over the waiting page (decision 2026-12-16) */
+.book-sheet canvas.is-fade{-webkit-mask-image:linear-gradient(to bottom,#000 40%,transparent 60%);mask-image:linear-gradient(to bottom,#000 40%,transparent 60%);-webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:bookPageIn .8s cubic-bezier(.3,.6,.3,1) both}
+@keyframes bookPageIn{from{opacity:.35;-webkit-mask-position:0 100%;mask-position:0 100%}to{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}}
+@media (prefers-reduced-motion:reduce){.book-sheet canvas.is-fade{-webkit-mask-image:none;mask-image:none;animation:none}}
 .book-sheet canvas.is-magic{-webkit-mask-image:linear-gradient(110deg,#000 42%,transparent 58%);mask-image:linear-gradient(110deg,#000 42%,transparent 58%);-webkit-mask-size:280% 100%;mask-size:280% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;filter:blur(8px) brightness(1.35);animation:bookMagic 1.25s cubic-bezier(.45,0,.2,1) forwards}
 @keyframes bookMagic{60%{filter:blur(1px) brightness(1.12)}to{-webkit-mask-position:0 0;mask-position:0 0;filter:none}}
 .book-sheet .book-glint{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,250,235,.55) 50%,transparent 60%) 100% 0/280% 100%;mix-blend-mode:screen;animation:bookGlint 1.25s cubic-bezier(.45,0,.2,1) forwards}

@@ -18522,7 +18522,7 @@ function bookPutCanvas(sheet, c, how) {
   if (c.classList.contains('is-magic')) {
     sheet.insertAdjacentHTML('beforeend', '<i class="book-glint" aria-hidden="true"></i>');
     setTimeout(() => { if (wait.parentNode !== sheet) return; wait.remove(); sheet.querySelector('.book-glint')?.remove(); c.classList.remove('is-magic'); }, 1400);
-  } else setTimeout(() => { if (wait.parentNode === sheet) wait.remove(); }, c.classList.contains('is-fade') ? 300 : 0);
+  } else setTimeout(() => { if (wait.parentNode === sheet) wait.remove(); c.classList.remove('is-fade'); }, c.classList.contains('is-fade') ? 850 : 0);
 }
 // What a turning leaf shows for a page: a copy of its drawing, or (not drawn yet) a copy of its waiting page.
 function bookTurnFace(c) {
