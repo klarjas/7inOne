@@ -1933,6 +1933,13 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កម្រិតច្បាស់": { en: "Strength", 'zh-CN': "浓度" },
   "សូមចូលគណនីដើម្បីហាយឡាយ": { en: "Sign in to highlight", 'zh-CN': "请登录后再高亮" },
   "ហាយឡាយរបស់ខ្ញុំ": { en: "My highlights", 'zh-CN': "我的高亮" },
+  "ក្របក្នុងសៀវភៅ": { en: "Covers inside the book", 'zh-CN': "书内封面" },
+  "ធីក ពេល PDF គ្មានក្រប — រូបនឹងបង្ហាញជាក្របពេលអាន": { en: "Tick when the PDF has no cover — the picture shows as the cover while reading", 'zh-CN': "PDF 没有封面时勾选——阅读时以图片作为封面" },
+  "ក្របមុខ": { en: "Front cover", 'zh-CN': "封面" },
+  "ក្របក្រោយ": { en: "Back cover", 'zh-CN': "封底" },
+  "រើសរូប": { en: "Choose picture", 'zh-CN': "选择图片" },
+  "គ្មានរូប": { en: "No picture", 'zh-CN': "无图片" },
+  "ក្របមុខ៖ បើមិនរើសរូប ប្រើរូបក្របខាងលើ · ក្របក្រោយ៖ ត្រូវរើសរូប": { en: "Front: without a picture, the cover above is used · Back: a picture is needed", 'zh-CN': "封面：未选图片时使用上方封面 · 封底：需要选择图片" },
   "មិនអាចរក្សាទុកហាយឡាយបានទេ។": { en: "Could not save the highlights.", 'zh-CN': "无法保存高亮。" },
   "មិនអាចផ្ទុកហាយឡាយបានទេ។": { en: "Could not load the highlights.", 'zh-CN': "无法加载高亮。" },
   "ទំព័រនេះមានហាយឡាយច្រើនពេកហើយ": { en: "This page has too many highlights", 'zh-CN': "此页高亮过多" },
@@ -18203,13 +18210,42 @@ function bookOpenDoc(book, ver, fresh) {
 function bookStartPage(book, lang) {
   const v = bookVersion(book, lang), p = bookProgress()[book.id];
   if (!v || !p || !(p.pct < 0.995)) return 0;
-  const n = p.lang === lang && Number.isInteger(p.page) ? p.page : Math.round((Number(p.pct) || 0) * (v.pages - 1));
-  return Math.max(0, Math.min(v.pages - 1, n));
+  const total = bookLay(book, v.pages).total;
+  const n = p.lang === lang && Number.isInteger(p.page) ? p.page : Math.round((Number(p.pct) || 0) * (total - 1));
+  return Math.max(0, Math.min(total - 1, n));
+}
+// Covers inside the book (decision 2026-12-16): when the Admin ticks «ក្របមុខ» / «ក្របក្រោយ», the reader adds a
+// front cover picture before the PDF pages and a back cover picture after them. Reader pages:
+// [front] + PDF pages + [one plain page, only so the back cover stands alone on PC] + [back].
+// Highlights and the contents list keep PDF page numbers; bookPdfIndex() turns a reader page into one.
+const bookFrontUrl = b => (b?.front_cover ? b.front_image_url || b.cover_url || '' : '');
+const bookBackUrl = b => (b?.back_cover ? b.back_image_url || '' : '');
+function bookLay(book = BR.book, pdfPages = BR.doc?.numPages || BR.ver?.pages || 0) {
+  const F = bookFrontUrl(book) ? 1 : 0, back = bookBackUrl(book) ? 1 : 0;
+  const blank = back && (F + pdfPages + 1) % 2 === 1 ? 1 : 0;
+  return { F, P: pdfPages, blank, back, total: F + pdfPages + blank + back };
+}
+function bookPageKind(n) {
+  const L = bookLay();
+  if (n < L.F) return 'front';
+  if (n < L.F + L.P) return 'pdf';
+  return L.back && n === L.total - 1 ? 'back' : 'blank';
+}
+const bookPdfIndex = n => n - bookLay().F;
+const bookImages = new Map();   // cover picture URL → loaded image
+function bookLoadImage(url) {
+  if (!bookImages.has(url)) {
+    const p = new Promise((res, rej) => { const img = new Image(); img.decoding = 'async'; img.onload = () => res(img); img.onerror = rej; img.src = url; });
+    p.catch(() => bookImages.delete(url));
+    bookImages.set(url, p);
+    if (bookImages.size > 8) bookImages.delete(bookImages.keys().next().value);
+  }
+  return bookImages.get(url);
 }
 function bookWarm(book, lang) { const v = bookVersion(book, lang); if (v) void bookOpenDoc(book, v).catch(() => {}); }
 // Two pages on PC (cover alone, then 1–2, 3–4 …); one page on a phone.
 const bookTwo = () => !bookIsPhone() && BR.spread === 'double';
-const bookCount = () => BR.doc?.numPages || BR.ver?.pages || 0;
+const bookCount = () => bookLay().total;
 const bookNorm = i => { i = Math.max(0, Math.min(bookCount() - 1, Number(i) || 0)); return bookTwo() && i > 0 && i % 2 === 0 ? i - 1 : i; };
 const bookView = i => (bookTwo() ? (i === 0 ? [0] : [i, i + 1].filter(n => n < bookCount())) : [i]);
 const bookNextOf = i => (bookTwo() ? (i === 0 ? 1 : i + 2) : i + 1);
@@ -18231,10 +18267,19 @@ const BOOK_PAPER = { old: '#e9d3a6', aged: '#f3e6c9', white: '#fdfbf6' };
 const bookPaperKey = () => (BOOK_PAPER[$('bookReader')?.dataset.paper] ? $('bookReader').dataset.paper : 'white');
 function bookPageCanvas(n, cssW) {
   const px = Math.min(3200, Math.round(cssW * bookDpr()));
-  const paper = bookPaperKey(), key = n + ':' + px + ':' + paper;
+  const paper = bookPaperKey(), kind = bookPageKind(n), key = n + ':' + px + ':' + paper + ':' + kind;
   if (!BR.cache.has(key)) {
     const doc = BR.doc;
-    const p = doc.getPage(n + 1).then(async page => {
+    // a cover picture (fills the page) or the plain page before the back cover
+    const p = kind !== 'pdf' ? (async () => {
+      const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * (Number(BR.ver?.ratio) || 1.414));
+      const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = BOOK_PAPER[paper]; ctx.fillRect(0, 0, c.width, c.height);
+      if (kind === 'blank') return c;
+      const img = await bookLoadImage(kind === 'front' ? bookFrontUrl(BR.book) : bookBackUrl(BR.book));
+      const sc = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
+      ctx.drawImage(img, (c.width - img.naturalWidth * sc) / 2, (c.height - img.naturalHeight * sc) / 2, img.naturalWidth * sc, img.naturalHeight * sc);
+      return c;
+    })() : doc.getPage(bookPdfIndex(n) + 1).then(async page => {
       const base = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: px / base.width });
       const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
@@ -18279,6 +18324,7 @@ function bookSnapSave() {
   }, 800);
 }
 function bookWaitHtml(n) {
+  if (BR.book && ['back', 'blank'].includes(bookPageKind(n))) return '<span class="book-wait" aria-hidden="true"></span>';
   if (n === 0) return '<span class="book-wait is-cover" aria-hidden="true"><span class="book-wait-note">' + esc(marketplaceUiText('សូមរង់ចាំបន្តិច…')) + '</span></span>';
   const snap = bookSnapFor(n);
   // the page last seen (blurred), else soft lines of text on paper
@@ -18297,10 +18343,12 @@ function bookMakeSpread(ns) {
 // loaded when a book opens, saved page by page a moment after drawing (GET/PUT /api/library/books/:id/highlights).
 const BOOK_MARK_COLORS = { yellow: '#ffd400', green: '#4cd07d', pink: '#ff6fb5' };
 const BOOK_MARK_MAX = 200, BOOK_MARK_NUMBERS = 600;   // per page / per stroke (the server checks the same)
-function bookMarksFor(n) { return BR.marks?.[BR.lang]?.[n] || []; }
+function bookMarksFor(n) { return bookPageKind(n) === 'pdf' ? BR.marks?.[BR.lang]?.[bookPdfIndex(n)] || [] : []; }
 const bookMarkPending = new Map();   // 'bookId|lang|page' → strokes
 let bookMarkTimer = 0, bookMarkWarned = false;
 function bookMarksSave(n, list) {
+  if (bookPageKind(n) !== 'pdf') return;
+  n = bookPdfIndex(n);
   BR.marks = BR.marks || {}; BR.marks[BR.lang] = BR.marks[BR.lang] || {};
   if (list.length) BR.marks[BR.lang][n] = list; else delete BR.marks[BR.lang][n];
   bookMarkPending.set(BR.book.id + '|' + BR.lang + '|' + n, list);
@@ -18333,7 +18381,8 @@ function bookMarksRenderList() {
   const pages = Object.entries(BR.marks?.[BR.lang] || {}).filter(([, l]) => l.length).sort((a, b) => a[0] - b[0]);
   box.hidden = !pages.length;
   $('bookMarksCount').textContent = pages.length ? String(pages.length) : '';
-  $('bookMarksList').innerHTML = pages.map(([n, l]) => '<li><button type="button" data-book-page="' + Number(n) + '"><i class="book-mk-dot is-' + esc(l[l.length - 1].c) + '"></i>' + esc(marketplaceUiText('ទំព័រ ' + (Number(n) + 1) + ' · ហាយឡាយ ' + l.length)) + '</button></li>').join('');
+  const F = bookLay().F;
+  $('bookMarksList').innerHTML = pages.map(([n, l]) => '<li><button type="button" data-book-page="' + (Number(n) + F) + '"><i class="book-mk-dot is-' + esc(l[l.length - 1].c) + '"></i>' + esc(marketplaceUiText('ទំព័រ ' + (Number(n) + 1) + ' · ហាយឡាយ ' + l.length)) + '</button></li>').join('');
 }
 function bookMarksSvg(list) {
   const h = 1000 * (Number(BR.ver?.ratio) || 1.414);
@@ -18542,7 +18591,8 @@ function bookRenderLangs() {
 function bookRenderToc() {
   const list = BR.ver.toc || [];
   $('bookReaderTocBtn').closest('.book-toc').hidden = !list.length;
-  $('bookReaderToc').innerHTML = list.map(c => '<li><button type="button" data-book-page="' + Number(c.p) + '" data-user-content>' + esc(c.t) + '</button></li>').join('');
+  const F = bookLay().F;
+  $('bookReaderToc').innerHTML = list.map(c => '<li><button type="button" data-book-page="' + (Number(c.p) + F) + '" data-user-content>' + esc(c.t) + '</button></li>').join('');
 }
 async function bookLoadVersion(lang, start) {
   const token = ++BR.token;
@@ -18823,6 +18873,7 @@ function bindBookReader() {
     if (!BR.mark || !BR.doc || pts.size || e.isPrimary === false) return;
     const sheet = e.target.closest('.book-spread:not(.is-leaving) .book-sheet[data-n]'); if (!sheet) return;
     e.stopImmediatePropagation(); e.preventDefault();
+    if (bookPageKind(Number(sheet.dataset.n)) !== 'pdf') return;   // no highlights on the covers
     stage.setPointerCapture?.(e.pointerId);
     if (BR.mark !== 'erase' && bookMarksFor(Number(sheet.dataset.n)).length >= BOOK_MARK_MAX) { toast('ទំព័រនេះមានហាយឡាយច្រើនពេកហើយ', 'warning'); return; }
     pen = { id: e.pointerId, sheet, m: BR.mark === 'erase' ? null : { c: BR.mark, o: BR.markLevel || 40, p: penAt(e, sheet).map(v => +v.toFixed(4)) } };
@@ -19120,6 +19171,8 @@ async function openBookDrawer(id) {
     authorPhoto: book?.author_photo_url || '', category: book?.category || 'other', origCategory: book?.category || 'other',
     color_index: book ? Number(book.color_index) || 0 : Math.floor(Math.random() * BOOK_COLORS.length),
     coverUrl: book?.cover_url || '', coverFile: null, autoCover: null, clearCover: false, vendor_id: book?.shop?.id || '',
+    frontOn: Boolean(book?.front_cover), origFrontOn: Boolean(book?.front_cover), frontUrl: book?.front_image_url || '', frontFile: null, frontPreview: '',
+    backOn: Boolean(book?.back_cover), origBackOn: Boolean(book?.back_cover), backUrl: book?.back_image_url || '', backFile: null, backPreview: '',
     slots: {}, removed: new Set(), busy: false
   };
   BOOK_LANGS.forEach(l => {
@@ -19168,7 +19221,19 @@ function bookDraftPreview() {
   const cover = bookDraft.coverFile ? bookDraft.coverPreview : (bookDraft.clearCover ? '' : (bookDraft.coverUrl || bookDraft.autoCoverPreview || ''));
   return { id: bookDraft.id || 'new', author: bookDraft.author, color_index: bookDraft.color_index, cover_url: cover, versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—', format: 'pdf', pages: 1 }] };
 }
-function renderBookDrawerCover() { $('bookCoverPreview').innerHTML = bookCoverHtml(bookDraftPreview()); }
+function renderBookDrawerCover() { $('bookCoverPreview').innerHTML = bookCoverHtml(bookDraftPreview()); renderBookInnerCovers(); }
+// «ក្របក្នុងសៀវភៅ»: a tick and a picture for the front and the back cover inside the book
+function renderBookInnerCovers() {
+  const d = bookDraft; if (!d) return;
+  const front = d.frontPreview || d.frontUrl || bookDraftPreview().cover_url || '', back = d.backPreview || d.backUrl || '';
+  const ph = url => (url ? '<img src="' + esc(url) + '" alt="">' : '<span>' + esc(marketplaceUiText('គ្មានរូប')) + '</span>');
+  $('bookFrontOn').checked = d.frontOn; $('bookBackOn').checked = d.backOn;
+  $('bookFrontPreview').innerHTML = ph(front); $('bookBackPreview').innerHTML = ph(back);
+  $('bookFrontPreview').closest('.book-ic-row').classList.toggle('is-off', !d.frontOn);
+  $('bookBackPreview').closest('.book-ic-row').classList.toggle('is-off', !d.backOn);
+  $('bookBackPreview').closest('.book-ic-row').classList.toggle('is-missing', d.backOn && !back);
+  $('bookFrontPreview').closest('.book-ic-row').classList.toggle('is-missing', d.frontOn && !front);
+}
 function renderBookDrawer() {
   if (!bookDraft) return;
   $('bookDrawerTitle').textContent = bookDraft.id ? 'កែសៀវភៅ' : 'ផុសសៀវភៅថ្មី';
@@ -19196,7 +19261,8 @@ function renderBookDrawer() {
 function bookSyncSave() {
   if (!bookDraft) return;
   const filled = BOOK_LANGS.filter(l => bookDraft.slots[l]);
-  const ok = !bookDraft.busy && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
+  const backReady = (!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url));
+  const ok = !bookDraft.busy && backReady && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
     const s = bookDraft.slots[l];
     return String(s.title || '').trim() && (!s.detected || s.detected === l || s.confirm);
   });
@@ -19287,6 +19353,17 @@ async function bookUploadPdf(bookId, lang, slot, say, onPct) {
   });
   return res?.data || null;
 }
+function bookInnerCoverForm(form, d, isNew) {
+  if (isNew || d.frontOn !== d.origFrontOn) form.append('front_cover', String(d.frontOn));
+  if (isNew || d.backOn !== d.origBackOn) form.append('back_cover', String(d.backOn));
+  if (d.frontFile) form.append('front_image', d.frontFile, 'front.jpg');
+  if (d.backFile) form.append('back_image', d.backFile, 'back.jpg');
+}
+function bookInnerCoverSaved(d) {
+  d.origFrontOn = d.frontOn; d.origBackOn = d.backOn;
+  if (d.frontFile) { d.frontFile = null; d.frontUrl = d.frontPreview; }
+  if (d.backFile) { d.backFile = null; d.backUrl = d.backPreview; }
+}
 async function saveBookDraft() {
   const d = bookDraft; if (!d || $('bookDrawerSave').disabled) return;
   const status = $('bookDrawerStatus');
@@ -19313,13 +19390,15 @@ async function saveBookDraft() {
       if (d.authorId) form.append('author_id', d.authorId);
       const cover = d.coverFile || d.autoCover;
       if (cover) form.append('cover', cover, 'cover.jpg');
+      bookInnerCoverForm(form, d, true);
       const res = await api('/api/admin/library/books', { method: 'POST', body: form, silent: true });
       d.id = res?.data?.id; if (!d.id) throw new Error('មិនអាចបង្កើតសៀវភៅបានទេ។');
       progress(0, langsToSend[0]);
       // the new book (draft) appears in the list, so its cover can show the %
       void loadLibraryBooks(true).then(() => renderBooksGrid()).catch(() => {});
       d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category;
-    } else if (author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl)) {
+      bookInnerCoverSaved(d);
+    } else if (author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl) || d.frontOn !== d.origFrontOn || d.backOn !== d.origBackOn || d.frontFile || d.backFile) {
       say('កំពុងរក្សាទុក…');
       const form = new FormData();
       form.append('author', author); form.append('category', category);
@@ -19327,8 +19406,10 @@ async function saveBookDraft() {
       const cover = d.coverFile || (!d.coverUrl && !d.clearCover ? d.autoCover : null);
       if (cover) form.append('cover', cover, 'cover.jpg');
       else if (d.clearCover) form.append('clear_cover', 'true');
+      bookInnerCoverForm(form, d, false);
       await api('/api/admin/library/books/' + encodeURIComponent(d.id), { method: 'PATCH', body: form, silent: true });
       d.coverFile = null; d.autoCover = null; d.clearCover = false; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category;
+      bookInnerCoverSaved(d);
     }
     for (const lang of [...d.removed]) {
       await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'DELETE', silent: true });
@@ -19432,6 +19513,27 @@ function bindBookDrawer() {
     img.onerror = () => { URL.revokeObjectURL(url); toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); };
     img.src = url;
   });
+  const pickInner = (which, file) => {
+    if (!file || !bookDraft) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 20 * 1024 * 1024) { toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); return; }
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const W = Math.min(1400, img.width), H = Math.round(W * img.height / img.width);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(img, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      c.toBlob(blob => {
+        if (!blob || !bookDraft) return;
+        bookDraft[which + 'File'] = blob; bookDraft[which + 'Preview'] = c.toDataURL('image/jpeg', 0.6); bookDraft[which + 'On'] = true;
+        renderBookInnerCovers(); bookSyncSave();
+      }, 'image/jpeg', 0.9);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('សូមប្រើ JPG / PNG / WEBP មិនលើស 20MB។', 'error'); };
+    img.src = url;
+  };
+  $('bookFrontInput').addEventListener('change', e => { const f = e.target.files?.[0]; e.target.value = ''; pickInner('front', f); });
+  $('bookBackInput').addEventListener('change', e => { const f = e.target.files?.[0]; e.target.value = ''; pickInner('back', f); });
+  $('bookFrontOn').addEventListener('change', e => { if (!bookDraft) return; bookDraft.frontOn = e.target.checked; renderBookInnerCovers(); bookSyncSave(); });
+  $('bookBackOn').addEventListener('change', e => { if (!bookDraft) return; bookDraft.backOn = e.target.checked; renderBookInnerCovers(); bookSyncSave(); });
   $('bookCoverClear').addEventListener('click', () => { if (!bookDraft) return; bookDraft.coverFile = null; bookDraft.autoCover = null; bookDraft.autoCoverPreview = ''; bookDraft.clearCover = Boolean(bookDraft.coverUrl); bookDraft.coverUrl = ''; renderBookDrawerCover(); });
 }
 
