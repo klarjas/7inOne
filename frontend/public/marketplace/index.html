@@ -1767,8 +1767,8 @@
     </section>
   </div>
   <!-- «សៀវភៅ» reader: only the book on screen; the bars appear on tap / mouse move -->
-  <div class="lib-pick" id="libPick" aria-hidden="true"><div class="lib-pick-card" id="libPickCard" role="dialog" aria-modal="true" aria-label="សៀវភៅ"></div></div>
   <section class="book-reader" id="bookReader" aria-label="អានសៀវភៅ" aria-hidden="true" hidden>
+    <button type="button" class="book-back" id="bookReaderBack" aria-label="ត្រឡប់ក្រោយ" title="ត្រឡប់ក្រោយ"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <button type="button" class="book-peek" id="bookReaderPeek" aria-label="បង្ហាញការកំណត់" title="បង្ហាញការកំណត់"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <div class="book-reader-bar">
       <button type="button" class="book-ib" id="bookReaderClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>បិទ</span></button>
@@ -1804,7 +1804,14 @@
       <div class="book-field"><span>ក្របសៀវភៅ</span>
         <div class="book-cover-edit"><div id="bookCoverPreview"></div><div class="book-cover-btns"><label class="book-ghost"><input type="file" id="bookCoverInput" accept="image/jpeg,image/png,image/webp" hidden><span>ជ្រើសរូបក្រប</span></label><button type="button" class="book-ghost" id="bookCoverClear">ប្រើពណ៌ស្វ័យប្រវត្តិ</button></div></div>
         <small>JPG / PNG / WEBP · អាចកែពេលក្រោយបាន</small></div>
-      <label class="book-field"><span>អ្នកនិពន្ធ</span><input id="bookAuthor" class="book-input" maxlength="120"></label>
+      <div class="book-field"><span>អ្នកនិពន្ធ</span><small>ស្វែងរកអ្នកនិពន្ធដែលមានស្រាប់ ឬបង្កើតថ្មី (ឈ្មោះ + រូប)</small>
+        <div class="book-ap" id="bookAuthorPick"></div>
+        <div class="book-an" id="bookAuthorNew" hidden>
+          <div class="book-an-row"><label class="book-an-photo" id="bookAuthorNewPhoto"><input type="file" id="bookAuthorNewFile" accept="image/jpeg,image/png,image/webp" hidden><span><b aria-hidden="true">＋</b><em>រូបអ្នកនិពន្ធ</em></span></label>
+            <input id="bookAuthorNewName" class="book-input" maxlength="120" placeholder="ឈ្មោះអ្នកនិពន្ធ"></div>
+          <small>JPG / PNG / WEBP · រូបផ្ញើទៅ Telegram ដូចរូបក្រប</small>
+          <div class="book-an-acts"><button type="button" class="book-ghost" id="bookAuthorNewCancel">បោះបង់</button><button type="button" class="books-post" id="bookAuthorNewSave">បង្កើតអ្នកនិពន្ធ</button></div>
+        </div></div>
       <label class="book-field"><span>ប្រភេទ (ស្លាកលើធ្នើ)</span><select id="bookCategory" class="book-input" data-native-select></select></label>
       <div class="book-field"><span>ឯកសារ PDF តាមភាសា <em>*</em></span>
         <small>សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។</small>

@@ -16164,7 +16164,7 @@ html body #view-category .book-card{position:relative;display:grid;align-content
 html body #view-category .book-open{display:grid;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 html body #view-category .book-open:disabled{cursor:default;opacity:.6}
 html body #view-category .book-open:hover .book-cover{transform:translateY(-5px)}
-html body #view-category .book-card-title{display:-webkit-box;overflow:hidden;color:var(--theme-heading);font-size:15px;font-weight:500;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+html body #view-category .book-card-title{display:block;overflow:hidden;color:var(--theme-heading);font-size:15px;font-weight:500;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
 html body #view-category .book-card-meta{color:var(--theme-muted);font-size:13px}
 html body #view-category .book-card-meta b{color:var(--theme-accent);font-weight:500}
 html body #view-category .book-edit{position:absolute;top:8px;right:8px;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
@@ -16179,8 +16179,9 @@ html body #view-category .book-card.is-skeleton .book-card-title{width:70%;borde
 .book-cover b{overflow-wrap:anywhere;font-size:17px;font-weight:600;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.25)}
 .book-cover small{font-size:12px;opacity:.9}
 .book-cover > i{position:absolute;top:12px;left:20px;z-index:1;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.22);font-size:11px;font-style:normal;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.book-cover-progress{position:absolute;right:0;bottom:0;left:8px;z-index:1;height:4px;background:rgba(255,255,255,.3)}
-.book-cover-progress i{display:block;height:100%;background:#fff}
+.book-cover-progress{position:absolute;right:8px;bottom:8px;left:12px;z-index:2;height:6px;border-radius:99px;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.book-cover-progress i{position:absolute;top:0;bottom:0;left:0;border-radius:99px;background:linear-gradient(90deg,#7dd3fc,#60a5fa 55%,#a78bfa);box-shadow:0 0 8px rgba(125,211,252,.8)}
+.book-cover-progress i::after{content:"";position:absolute;top:50%;right:-1px;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(96,165,250,.55),0 0 8px rgba(125,211,252,.9)}
 .book-cover.is-big{width:100%;height:100%;aspect-ratio:auto;padding:16% 12% 10% 16%}
 .book-cover.is-big.has-img{padding:0}
 .book-cover.is-big b{font-size:calc(var(--book-pw) * .085)}
@@ -16329,21 +16330,6 @@ html body #view-category .book-save:hover{color:#ffe2a8}
 html body #view-category .book-save + .book-open,html body #view-category .book-edit ~ .book-save{right:8px}
 html body #view-category .book-edit{right:56px}
 /* the book you tapped: a sheet (phone) / small dialog (PC) */
-.lib-pick{position:fixed;inset:0;z-index:950;display:grid;place-items:center;padding:16px;background:rgba(20,12,5,.55);opacity:0;pointer-events:none;transition:opacity .2s}
-.lib-pick.on{opacity:1;pointer-events:auto}
-.lib-pick-card{display:flex;gap:20px;width:min(580px,100%);padding:20px;border-radius:18px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 20px 50px rgba(0,0,0,.35);transform:translateY(14px) scale(.97);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.lib-pick.on .lib-pick-card{transform:none}
-.lib-pick-card .book-cover{flex:none;width:150px}
-.lib-pick-info{display:grid;flex:1;align-content:start;gap:8px;min-width:0}
-.lib-pick-info h3{margin:0;color:var(--theme-heading);font-size:20px;font-weight:600;line-height:1.3}
-.lib-pick-cat{color:var(--theme-accent);font-size:12px;letter-spacing:.04em}
-.lib-pick-by,.lib-pick-langs{margin:0;color:var(--theme-muted);font-size:14px}
-.lib-pick-langs b{color:var(--theme-accent);font-weight:500}
-.lib-pick-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.lib-pick .book-bar{height:4px;overflow:hidden;border-radius:2px;background:color-mix(in srgb,var(--theme-muted) 20%,transparent)}
-.lib-pick .book-bar i{display:block;height:100%;background:var(--theme-accent)}
-@media (max-width:700px){.lib-pick{place-items:end stretch;padding:0}.lib-pick-card{width:100%;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}.lib-pick-card .book-cover{width:104px}}
-@media (prefers-reduced-motion:reduce){.lib-pick,.lib-pick-card{transition:none}}
 
 /* ===== Account home (app style): coloured header, shortcuts, «ការបញ្ជាទិញរបស់ខ្ញុំ», «សេវាកម្មរបស់ខ្ញុំ», «សម្រាប់អ្នក» ===== */
 html[data-theme="colorful"]{--acc2-band:linear-gradient(135deg,#1d4ed8 0%,#2563eb 45%,#4f8df7 100%)}
@@ -16620,3 +16606,79 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-reader .book-ib.book-zl{width:auto;min-width:54px;padding:0 8px;font-size:13px;font-variant-numeric:tabular-nums}
 .book-reader .book-ib.book-zl:disabled{opacity:.55;cursor:default}
 @media (prefers-reduced-motion:reduce){.book-sheet .book-wait,.book-sheet canvas.is-magic,.book-sheet .book-glint{animation:none}.book-sheet .book-glint{display:none}}
+
+/* ===== «សៀវភៅ» page: popular authors & books, cards open the book at once (no sheet), author picker, reader back button ===== */
+html body #view-category .books-row-block{grid-column:1/-1;min-width:0;padding:14px 16px 16px;border-radius:14px;background:var(--theme-surface)}
+html body #view-category .books-row-title{margin:0 0 12px;color:var(--theme-heading);font-size:16px;font-weight:600}
+html body #view-category .books-row{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+html body #view-category .books-row::-webkit-scrollbar{display:none}
+html body #view-category .books-au{flex:0 0 auto;width:96px;padding:8px 4px;border:0;border-radius:12px;background:none;color:var(--theme-text);font:inherit;text-align:center;cursor:pointer;scroll-snap-align:start}
+html body #view-category .books-au:hover .books-au-name{color:var(--theme-accent)}
+html body #view-category .books-au[aria-pressed="true"]{background:var(--theme-accent-soft)}
+.books-au-ph,.book-ap-ph{display:grid;place-items:center;overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--theme-accent) 14%,var(--theme-surface));color:var(--theme-accent)}
+.books-au-ph img,.book-ap-ph img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.books-au-ini{font-size:20px;font-weight:600}
+html body #view-category .books-au-ph{width:64px;height:64px;margin:0 auto 6px;box-shadow:0 0 0 2px var(--theme-surface),0 0 0 3px var(--theme-border)}
+html body #view-category .books-au[aria-pressed="true"] .books-au-ph{box-shadow:0 0 0 2px var(--theme-surface),0 0 0 4px var(--theme-accent)}
+html body #view-category .books-au-name{display:block;overflow:hidden;font-size:12.5px;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
+html body #view-category .books-au small{display:block;color:var(--theme-muted);font-size:11.5px}
+html body #view-category .books-pop{position:relative;flex:0 0 auto;width:118px;padding:0;border:0;background:none;color:var(--theme-text);font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start}
+html body #view-category .books-pop .book-cover{padding:30px 9px 10px 13px}
+html body #view-category .books-pop .book-cover b{font-size:13px}
+html body #view-category .books-pop .book-cover > i{display:none}
+html body #view-category .books-pop-rank{position:absolute;bottom:44px;left:-2px;z-index:2;color:var(--theme-surface);font-size:34px;font-weight:700;line-height:1;-webkit-text-stroke:1.5px var(--theme-accent);text-shadow:0 2px 6px rgba(0,0,0,.15)}
+html body #view-category .books-pop-title{display:block;overflow:hidden;margin-top:8px;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+html body #view-category .books-pop:hover .books-pop-title{color:var(--theme-accent)}
+html body #view-category .books-pop-reads{display:flex;align-items:center;gap:4px;color:var(--theme-muted);font-size:11.5px}
+html body #view-category .books-filter-note{grid-column:1/-1;display:flex;align-items:center;gap:12px;color:var(--theme-muted);font-size:14px}
+html body #view-category .books-filter-note b{color:var(--theme-heading);font-weight:600}
+html body #view-category .books-filter-note button{padding:0;border:0;background:none;color:var(--theme-accent);font:inherit;cursor:pointer}
+/* card: category + «អាន» under the title */
+html body #view-category .book-card-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+html body #view-category .book-card-cat{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #view-category .book-read-btn{flex:0 0 auto;height:30px;padding:0 12px;border:1px solid var(--theme-accent);border-radius:8px;background:none;color:var(--theme-accent);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+html body #view-category .book-read-btn:active{background:var(--theme-accent-soft)}
+@media (max-width:640px){
+  html body #view-category .books-row-block{padding:12px 10px 14px;border-radius:12px}
+  html body #view-category .books-au{width:78px}
+  html body #view-category .books-au-ph{width:56px;height:56px}
+  html body #view-category .books-pop{width:100px}
+  html body #view-category .book-card-meta{flex-direction:column;align-items:stretch}
+  html body #view-category .book-read-btn{width:100%}
+}
+/* post drawer: choose or create the author */
+.book-ap{position:relative}
+.book-ap-search{position:relative}
+.book-ap-search svg{position:absolute;top:13px;left:12px;color:var(--theme-muted);pointer-events:none}
+.book-ap-search .book-input{width:100%;padding-left:38px}
+.book-ap-list{position:absolute;top:48px;right:0;left:0;z-index:5;max-height:280px;overflow:auto;padding:6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);box-shadow:0 12px 28px rgba(15,25,40,.16)}
+.book-ap-list[hidden]{display:none}
+.book-ap-opt{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:9px;background:none;color:var(--theme-text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.book-ap-opt:hover,.book-ap-opt:focus-visible{color:var(--theme-accent)}
+.book-ap-opt .book-ap-ph{flex:0 0 auto;width:34px;height:34px;font-size:13px}
+.book-ap-opt small{margin-left:auto;color:var(--theme-muted);font-size:12px}
+.book-ap-opt.is-new .book-ap-ph{border:1.5px dashed var(--theme-accent);background:none}
+.book-ap-sel{display:flex;align-items:center;gap:12px;padding:8px 10px;border:1px solid var(--theme-border);border-radius:12px}
+.book-ap-sel .book-ap-ph{flex:0 0 auto;width:44px;height:44px;font-size:16px}
+.book-ap-who{display:grid;min-width:0}
+.book-ap-who b{overflow:hidden;color:var(--theme-heading);font-size:14.5px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+.book-ap-who small{color:var(--theme-muted);font-size:12px}
+.book-ap-change{margin-left:auto;padding:6px;border:0;background:none;color:var(--theme-muted);font:inherit;font-size:13px;cursor:pointer}
+.book-ap-change:hover{color:var(--theme-accent)}
+.book-an{margin-top:10px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--theme-accent) 6%,var(--theme-surface))}
+.book-an[hidden]{display:none}
+.book-an-row{display:flex;align-items:center;gap:14px}
+.book-an-row .book-input{flex:1;min-width:0}
+.book-an-photo{position:relative;display:grid;flex:0 0 auto;place-items:center;width:72px;height:72px;overflow:hidden;border:1.5px dashed var(--theme-accent);border-radius:50%;color:var(--theme-accent);font-size:11px;line-height:1.3;text-align:center;cursor:pointer}
+.book-an-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.book-an-photo.has-img span{opacity:0}
+.book-an small{display:block;margin-top:6px;color:var(--theme-muted);font-size:12px}
+.book-an-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+/* reader: see-through back button, always at the top left (the bar has its own while it shows) */
+.book-back{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:21;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(20,12,5,.3);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;transition:opacity .25s ease}
+.book-back:hover{color:#ffe2b8}
+.book-reader.ui .book-back{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.book-back{transition:none}}
+.book-an-photo span{display:grid;gap:2px}
+.book-an-photo b{font-size:16px;font-weight:500}
+.book-an-photo em{font-style:normal}
