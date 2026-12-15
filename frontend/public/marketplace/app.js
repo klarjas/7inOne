@@ -18098,36 +18098,43 @@ function bookCloneCanvas(c) {
 }
 // The page turn: a leaf turns around the spine and shows the next page on its back (one page: it lifts away);
 // cover ↔ inside: the cover swings open (or shut) while the book slides to the middle.
+// The new pages lie ready underneath (same shadows and spine as after the turn), so nothing jumps when the leaf lands;
+// the old pages stay on screen until the leaf is ready.
 let bookTurnEnd = null;
 function bookFinishTurn() { const f = bookTurnEnd; bookTurnEnd = null; f?.(); }
-function bookTurnAnim(spread, oldC, n1, dir, filled) {
-  const host = $('bookHost'), pw = BR.S.pw, ph = BR.S.ph, n2 = spread.children.length;
+function bookTurnAnim(spread, old, dir, filled) {
+  const host = $('bookHost'), pw = BR.S.pw, ph = BR.S.ph, n1 = old.children.length, n2 = spread.children.length, cover = n1 !== n2;
+  const oldC = [...old.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas'));
   let overlay = null, timer = 0;
-  const end = () => { clearTimeout(timer); overlay?.remove(); spread.classList.remove('is-turning'); };
-  spread.classList.add('is-turning'); bookTurnEnd = end;
+  // the old pages, where they were on screen (the book is wider or narrower now when the cover opens or shuts)
+  old.classList.add('is-leaving'); old.style.left = (cover ? (n1 < n2 ? pw / 2 : -pw / 2) : 0) + 'px';
+  host.appendChild(old);
+  if (cover) spread.classList.add('is-turning');
+  const end = () => { clearTimeout(timer); overlay?.remove(); old.remove(); spread.classList.remove('is-turning'); };
+  bookTurnEnd = end;
   Promise.race([filled, new Promise(res => setTimeout(res, 350))]).then(() => {
     if (bookTurnEnd !== end) return;
     const newC = [...spread.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas'));
-    const page = (c, left) => { const d = document.createElement('div'); d.className = 'book-sheet book-under'; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookCloneCanvas(c); if (k) d.appendChild(k); return d; };
+    const page = (c, left, side) => { const d = document.createElement('div'); d.className = 'book-sheet book-under ' + side; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookCloneCanvas(c); if (k) d.appendChild(k); return d; };
     const face = (c, cls) => { const f = document.createElement('div'); f.className = 'book-face ' + cls; const k = bookCloneCanvas(c); if (k) f.appendChild(k); f.insertAdjacentHTML('beforeend', '<i class="book-shade"></i>'); return f; };
-    overlay = document.createElement('div'); overlay.className = 'book-turn';
+    overlay = document.createElement('div'); overlay.className = 'book-turn' + (cover ? ' is-cover' : n2 === 1 ? ' is-single' : '');
     const leaf = document.createElement('div'); leaf.className = 'book-leaf'; leaf.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px';
     let from = 0, to = 0, x0 = 0, x1 = 0, left = 0, ms = 660;
-    if (n1 !== n2) {
+    if (cover) {
       left = pw; ms = 760; x0 = -pw / 2;
-      if (dir > 0) { overlay.append(page(newC[1], pw)); leaf.append(face(oldC[0], 'front is-cover'), face(newC[0], 'back')); to = -180; }
-      else { overlay.append(page(oldC[1], pw)); leaf.append(face(newC[0], 'front is-cover'), face(oldC[0], 'back')); from = -180; x1 = -pw; }
+      if (dir > 0) { overlay.append(page(newC[1], pw, 'is-right')); leaf.append(face(oldC[0], 'front is-cover'), face(newC[0], 'back')); to = -180; }
+      else { overlay.append(page(oldC[1], pw, 'is-right')); leaf.append(face(newC[0], 'front is-cover'), face(oldC[0], 'back')); from = -180; x1 = -pw; }
     } else if (n2 === 2) {
       left = pw;
-      if (dir > 0) { overlay.append(page(oldC[0], 0), page(newC[1], pw)); leaf.append(face(oldC[1], 'front'), face(newC[0], 'back')); to = -180; }
-      else { overlay.append(page(newC[0], 0), page(oldC[1], pw)); leaf.append(face(newC[1], 'front'), face(oldC[0], 'back')); from = -180; }
-    } else if (dir > 0) { overlay.append(page(newC[0], 0)); leaf.append(face(oldC[0], 'front')); to = -100; }
-    else { overlay.append(page(oldC[0], 0)); leaf.append(face(newC[0], 'front')); from = -100; }
+      if (dir > 0) { overlay.append(page(oldC[0], 0, 'is-left')); leaf.append(face(oldC[1], 'front'), face(newC[0], 'back')); to = -180; }
+      else { overlay.append(page(oldC[1], pw, 'is-right')); leaf.append(face(newC[1], 'front'), face(oldC[0], 'back')); from = -180; }
+    } else if (dir > 0) { leaf.append(face(oldC[0], 'front')); to = -100; }
+    else { overlay.append(page(oldC[0], 0, '')); leaf.append(face(newC[0], 'front')); from = -100; }
     leaf.style.left = left + 'px';
     overlay.appendChild(leaf);
     overlay.style.transform = 'translateX(' + x0 + 'px)'; leaf.style.transform = 'rotateY(' + from + 'deg)';
     overlay.style.setProperty('--book-turn-ms', ms + 'ms');
-    host.appendChild(overlay); void overlay.offsetWidth;
+    host.appendChild(overlay); old.remove(); void overlay.offsetWidth;
     overlay.classList.add('go');
     overlay.style.transform = 'translateX(' + x1 + 'px)'; leaf.style.transform = 'rotateY(' + to + 'deg)';
     timer = setTimeout(() => { if (bookTurnEnd === end) bookTurnEnd = null; end(); }, ms + 40);
@@ -18146,20 +18153,21 @@ async function bookShow(i, dir = 0) {
   const keep = !dir && old && old.dataset.key === ns.join(',') && old.dataset.w === String(S.pw);
   const spread = keep ? old : bookMakeSpread(ns);
   const turn = Boolean(dir && old && !prefersReducedMotion());
-  const oldC = turn ? [...old.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas')) : null, n1 = old ? old.children.length : 0;
-  if (!keep) { old?.remove(); host.appendChild(spread); }
+  if (!keep) { if (!turn) old?.remove(); host.insertBefore(spread, host.firstChild); }
   bookApplyZoom();
   bookUpdateNav(); bookSaveProgress(); requestAnimationFrame(bookPlaceArrows);
-  const how = BR.reveal ? 'magic' : 'fade'; BR.reveal = false;
+  const magic = BR.reveal; BR.reveal = false;
+  const t0 = performance.now();
   const filled = Promise.all(ns.map(async n => {
     try {
       const c = await bookPageCanvas(n, S.pw);
       if (token !== BR.token || BR.idx !== i) return;
       const sheet = spread.querySelector('[data-n="' + n + '"]'); if (!sheet) return;
-      bookPutCanvas(sheet, c, spread.classList.contains('is-turning') ? '' : how);
+      // a page that was ready (drawn ahead) appears at once; only a page that had to load fades in
+      bookPutCanvas(sheet, c, magic ? 'magic' : spread.classList.contains('is-turning') || performance.now() - t0 < 90 ? '' : 'fade');
     } catch (error) { if (token === BR.token) toast('មិនអាចផ្ទុកទំព័រសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); }
   }));
-  if (turn) bookTurnAnim(spread, oldC, n1, dir, filled);
+  if (turn) bookTurnAnim(spread, old, dir, filled);
   await filled;
   if (token !== BR.token || BR.idx !== i) return;
   bookBarDone();
@@ -18216,7 +18224,7 @@ function bookResetZoom() { BR.z = 1; $('bookStage')?.classList.remove('can-move'
 // zoomed in: draw the shown pages again at the zoomed size, so the text stays sharp
 async function bookSharpen() {
   const i = BR.idx, w = BR.S.pw * BR.z;
-  for (const sheet of $('bookHost').querySelectorAll('.book-sheet')) {
+  for (const sheet of $('bookHost').querySelectorAll('.book-spread:not(.is-leaving) .book-sheet[data-n]')) {
     const n = Number(sheet.dataset.n), cur = sheet.querySelector('canvas');
     if (cur && cur.width >= Math.min(3200, w * bookDpr()) * 0.95) continue;
     try {
