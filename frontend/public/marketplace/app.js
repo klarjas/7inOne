@@ -18466,14 +18466,25 @@ const bookFullOn = () => Boolean(document.fullscreenElement || document.webkitFu
 function bookFullscreen(on) {
   try {
     const r = $('bookReader');
-    if (on && !bookFullOn() && bookFullCan()) { const p = r.requestFullscreen ? r.requestFullscreen({ navigationUI: 'hide' }) : r.webkitRequestFullscreen?.(); p?.catch?.(() => {}); }
+    if (on && !bookFullOn() && bookFullCan()) { const p = r.requestFullscreen ? r.requestFullscreen({ navigationUI: 'hide' }) : r.webkitRequestFullscreen?.(); p?.catch?.(() => {}); return true; }
     else if (!on && bookFullOn()) { const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen?.(); p?.catch?.(() => {}); }
   } catch {}
+  return false;
+}
+// While the screen grows into full screen (or back), the book is hidden softly; once the size is final it is
+// measured once and fades in, so it never jumps from the old size to the new one.
+let bookSettleTimer = 0;
+function bookSettle(ms) {
+  const reader = $('bookReader'); if (!reader) return;
+  clearTimeout(bookSettleTimer);
+  reader.classList.add('is-settling');
+  bookSettleTimer = setTimeout(() => { if (BR.book) bookRelayout(); requestAnimationFrame(() => reader.classList.remove('is-settling')); }, ms);
 }
 async function openBook(id) {
   const book = library.list.find(b => b.id === id);
   if (!book || !bookLangs(book).length) return;
-  bookFullscreen(true);   // still inside the tap on «អាន», which browsers require
+  const going = bookFullscreen(true);   // still inside the tap on «អាន», which browsers require
+  if (going) bookSettle(700);
   BR.book = book; BR.doc = null; BR.cache.clear();
   bookCountRead(book);
   const reader = $('bookReader');
@@ -18496,6 +18507,7 @@ function closeBook() {
   document.documentElement.classList.remove('book-reading');
   $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
   bookFinishTurn(); bookBarDone(true); BR.reveal = false;
+  clearTimeout(bookSettleTimer); reader.classList.remove('is-settling');
   $('bookHost').innerHTML = ''; $('bookHost').style.transform = '';
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
@@ -18580,7 +18592,7 @@ function bindBookReader() {
   $('bookReaderFull').addEventListener('click', e => { e.stopPropagation(); bookFullscreen(!bookFullOn()); });
   const fullSync = () => { const on = bookFullOn(), b = $('bookReaderFull'); b.classList.toggle('is-on', on); const t = marketplaceUiText(on ? 'ចេញពីពេញអេក្រង់' : 'ពេញអេក្រង់'); b.title = t; b.setAttribute('aria-label', t); };
   // full screen on/off: measure the book again at once (the window resize wait would show it at the old size first)
-  const fullChange = () => { fullSync(); if (BR.book) { requestAnimationFrame(() => requestAnimationFrame(bookRelayout)); setTimeout(bookRelayout, 350); } };
+  const fullChange = () => { fullSync(); if (BR.book) bookSettle(380); };
   document.addEventListener('fullscreenchange', fullChange); document.addEventListener('webkitfullscreenchange', fullChange);
   $('bookReaderSpread').addEventListener('click', e => {
     const b = e.target.closest('[data-sp]'); if (!b || b.dataset.sp === BR.spread) return;
