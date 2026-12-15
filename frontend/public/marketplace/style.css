@@ -16705,3 +16705,9 @@ html body #view-category .books-row-block.is-skeleton .books-au .book-sk-line{wi
 html body #view-category .books-row-block.is-skeleton .books-pop .book-cover{background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));box-shadow:none;animation:bookPulse 1.2s ease-in-out infinite alternate}
 html body #view-category .books-row-block.is-skeleton .books-pop .book-sk-line{width:80%;margin-top:8px}
 html body #view-category :is(.books-row-block,.book-card).is-skeleton .book-sk-line{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));animation:bookPulse 1.2s ease-in-out infinite alternate}
+
+/* ===== «សៀវភៅ» left column: «អ្នកនិពន្ធ» dropdown ===== */
+html body #view-category.is-books-page .books-author-pick{display:block;margin:2px 0 6px}
+html body #view-category.is-books-page .books-author-select{width:100%;height:40px;padding:0 10px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-surface);color:var(--theme-text);font:inherit;font-size:14px;cursor:pointer}
+html body #view-category.is-books-page .books-author-select:focus-visible{outline:2px solid color-mix(in srgb,var(--theme-accent) 45%,transparent);outline-offset:1px}
+html body #view-category.is-books-page #categorySubFilter .books-side-author{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}

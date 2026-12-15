@@ -1916,6 +1916,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). Keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布完成前请勿关闭此面板。" },
   // «សៀវភៅ» popular authors & books, author picker
   "សៀវភៅ PDF (Admin ប៉ុណ្ណោះ)": { en: "PDF book (Admin only)", 'zh-CN': "PDF 书籍（仅限管理员）" },
+  "អ្នកនិពន្ធទាំងអស់": { en: "All authors", 'zh-CN': "全部作者" },
   "អ្នកនិពន្ធពេញនិយម": { en: "Popular authors", 'zh-CN': "热门作者" },
   "សៀវភៅពេញនិយម": { en: "Popular books", 'zh-CN': "热门书籍" },
   "ប្ដូរ": { en: "Change", 'zh-CN': "更换" },
@@ -17933,6 +17934,18 @@ function libToggleSave(id) {
 // Left column: «ប្រភេទ» (ទាំងអស់ + every book category) and «សៀវភៅរបស់ខ្ញុំ» (ប្រវត្តិអាន · សៀវភៅរក្សាទុក).
 // «ប្រវត្តិអាន» uses the key «recent» (not «history», which is the «ប្រវត្តិសាស្ត្រ» book category).
 const bookHistory = () => { const P = bookProgress(); return library.list.filter(b => P[b.id] && bookLangs(b).length).sort((a, c) => (P[c.id].at || 0) - (P[a.id].at || 0)); };
+// «អ្នកនិពន្ធ» dropdown in the left column: every author (A→Z) with their number of books; same filter as the authors row
+function booksAuthorSelectHtml(books) {
+  const map = new Map();
+  for (const b of books) { const key = bookAuthorKey(b); if (!key || !bookLangs(b).length) continue; const a = map.get(key) || { key, name: b.author, n: 0 }; a.n += 1; map.set(key, a); }
+  const list = [...map.values()].sort((x, y) => String(x.name).localeCompare(String(y.name)));
+  if (!list.length) return '';
+  const sel = state.booksPage.author || '';
+  return '<h3 class="books-side-author">' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + '</h3><label class="books-author-pick"><span class="sr-only">' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + '</span>' +
+    '<select class="books-author-select" data-books-author-select data-native-select data-user-content>' +
+    '<option value=""' + (sel ? '' : ' selected') + '>' + esc(marketplaceUiText('អ្នកនិពន្ធទាំងអស់')) + '</option>' +
+    list.map(a => '<option value="' + esc(a.key) + '"' + (a.key === sel ? ' selected' : '') + '>' + esc(a.name) + ' (' + a.n + ')</option>').join('') + '</select></label>';
+}
 function renderBooksSidebar() {
   const sub = $('categorySubFilter'); if (!sub || !state.booksPage) return;
   const saved = bookSavedIds(), cat = state.booksPage.cat;
@@ -17943,6 +17956,7 @@ function renderBooksSidebar() {
   };
   const html = '<h3>ប្រភេទ</h3>' + row('all', 'ទាំងអស់', books.length) +
     Object.keys(BOOK_CATEGORIES).map(key => row(key, BOOK_CATEGORIES[key], books.filter(b => (b.category || 'other') === key).length)).join('') +
+    booksAuthorSelectHtml(books) +
     '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
     row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
     row('saved', 'សៀវភៅរក្សាទុក', books.filter(b => saved.includes(b.id)).length);
@@ -18010,7 +18024,7 @@ function renderBooksGrid() {
   if (library.loaded && cat === 'all' && !library.q.trim()) head += booksRowsHtml();
   if (author) {
     const name = library.list.find(b => bookAuthorKey(b) === author)?.author || '';
-    head += '<div class="books-filter-note"><span>' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + '៖ <b data-user-content>' + esc(name) + '</b></span><button type="button" data-books-author="">' + esc(marketplaceUiText('មើលទាំងអស់')) + '</button></div>';
+    head += '<div class="books-filter-note"><span>' + esc(marketplaceUiText('អ្នកនិពន្ធ')) + (String(window.SiteI18n?.locale || 'km').startsWith('km') ? '៖ ' : ': ') + '<b data-user-content>' + esc(name) + '</b></span><button type="button" data-books-author="">' + esc(marketplaceUiText('មើលទាំងអស់')) + '</button></div>';
   }
   let html;
   // while the list loads: skeleton covers (as many as last time, 6–18), never a «កំពុងផ្ទុក…» line
@@ -18965,6 +18979,11 @@ function bindBookDrawer() {
 }
 
 function bindBooksPage() {
+  $('view-category')?.addEventListener('change', e => {
+    const sel = e.target.closest?.('[data-books-author-select]'); if (!sel || !state.booksPage) return;
+    state.booksPage.author = sel.value; renderBooksGrid();
+    if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer();
+  });
   $('categoryShowMore')?.addEventListener('click', () => {
     if (!state.booksPage) return;
     state.booksPage.pages = (state.booksPage.pages || 1) + 1; renderBooksGrid();
