@@ -18164,10 +18164,39 @@ function bookPageCanvas(n, cssW) {
   return BR.cache.get(key);
 }
 // A page that is still loading: the cover shows the stand-in Khmer book (Angkor Wat drawing), other pages soft paper.
+// A book read before: a small picture of the pages last shown is kept in this browser (last 6 books, ~20 KB a page),
+// so coming back shows those pages softly blurred at once, and they turn sharp when the real page is drawn.
+const BOOK_SNAP_BOOKS = 6;
+function bookSnapFor(n) {
+  const snap = BR.book && bookStore.get('snap', {})[BR.book.id];
+  return snap && snap.lang === BR.lang && snap.pages ? snap.pages[n] || '' : '';
+}
+let bookSnapTimer = 0;
+function bookSnapSave() {
+  clearTimeout(bookSnapTimer);
+  bookSnapTimer = setTimeout(() => {
+    try {
+      if (!BR.book) return;
+      const pages = {};
+      for (const sheet of $('bookHost').querySelectorAll('.book-spread:not(.is-leaving) .book-sheet[data-n]')) {
+        const c = sheet.querySelector('canvas'); if (!c || !c.width) continue;
+        const k = document.createElement('canvas'); k.width = 240; k.height = Math.round(240 * c.height / c.width);
+        k.getContext('2d').drawImage(c, 0, 0, k.width, k.height);
+        pages[sheet.dataset.n] = k.toDataURL('image/jpeg', 0.6);
+      }
+      if (!Object.keys(pages).length) return;
+      const all = bookStore.get('snap', {});
+      all[BR.book.id] = { lang: BR.lang, pages, at: Date.now() };
+      const keep = Object.entries(all).sort((a, b) => b[1].at - a[1].at).slice(0, BOOK_SNAP_BOOKS);
+      bookStore.set('snap', Object.fromEntries(keep));
+    } catch {}
+  }, 800);
+}
 function bookWaitHtml(n) {
-  return n === 0
-    ? '<span class="book-wait is-cover" aria-hidden="true"><span class="book-wait-note">' + esc(marketplaceUiText('សូមរង់ចាំបន្តិច…')) + '</span></span>'
-    : '<span class="book-wait" aria-hidden="true"></span>';
+  if (n === 0) return '<span class="book-wait is-cover" aria-hidden="true"><span class="book-wait-note">' + esc(marketplaceUiText('សូមរង់ចាំបន្តិច…')) + '</span></span>';
+  const snap = bookSnapFor(n);
+  // the page last seen (blurred), else soft lines of text on paper
+  return snap ? '<span class="book-wait has-snap" aria-hidden="true"><img src="' + snap + '" alt=""></span>' : '<span class="book-wait is-lines" aria-hidden="true"></span>';
 }
 function bookMakeSpread(ns) {
   const S = BR.S, spread = document.createElement('div');
@@ -18269,6 +18298,7 @@ async function bookShow(i, dir = 0) {
   await filled;
   if (token !== BR.token || BR.idx !== i) return;
   bookBarDone();
+  bookSnapSave();
   // draw what comes next (and the page before) ahead of time
   const ahead = [bookNextOf(i), bookNextOf(bookNextOf(i)), bookPrevOf(i)].flatMap(bookView.bind(null)).filter(n => n >= 0 && n < bookCount());
   for (const n of ahead) { if (token !== BR.token) return; try { await bookPageCanvas(n, S.pw); } catch {} }
