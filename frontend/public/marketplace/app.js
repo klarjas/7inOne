@@ -18161,7 +18161,8 @@ const bookView = i => (bookTwo() ? (i === 0 ? [0] : [i, i + 1].filter(n => n < b
 const bookNextOf = i => (bookTwo() ? (i === 0 ? 1 : i + 2) : i + 1);
 const bookPrevOf = i => (bookTwo() ? (i <= 1 ? 0 : i - 2) : i - 1);
 function bookSize() {
-  const r = $('bookStage').getBoundingClientRect();
+  // the stage's own size (not its on-screen box, which is scaled while the book glides to a new size)
+  const st = $('bookStage'), r = { width: st.clientWidth, height: st.clientHeight };
   const ratio = Number(BR.ver?.ratio) || 1.414, two = bookTwo();
   const H = r.height - (bookIsPhone() ? 24 : 28);
   let ph = H, pw = ph / ratio;
@@ -18379,7 +18380,7 @@ function bookZoomLabel() { const b = $('bookZoomLevel'); if (b) { b.textContent 
 function bookApplyZoom(anim) {
   const host = $('bookHost'), spread = host.querySelector('.book-spread'), stage = $('bookStage');
   if (!spread) return;
-  const r = stage.getBoundingClientRect(), w = spread.offsetWidth * BR.z, h = spread.offsetHeight * BR.z;
+  const r = { width: stage.clientWidth, height: stage.clientHeight }, w = spread.offsetWidth * BR.z, h = spread.offsetHeight * BR.z;
   BR.tx = w <= r.width ? (r.width - w) / 2 : Math.max(r.width - w, Math.min(0, BR.tx));
   BR.ty = h <= r.height ? (r.height - h) / 2 : Math.max(r.height - h, Math.min(0, BR.ty));
   host.classList.toggle('anim', Boolean(anim));
@@ -18471,14 +18472,28 @@ function bookFullscreen(on) {
   } catch {}
   return false;
 }
-// While the screen grows into full screen (or back), the book is hidden softly; once the size is final it is
-// measured once and fades in, so it never jumps from the old size to the new one.
+// While the screen grows into full screen (or back), the book stays where it is; once the size is final it is
+// measured once and glides (grows or shrinks) to its new place, so it never jumps.
 let bookSettleTimer = 0;
 function bookSettle(ms) {
-  const reader = $('bookReader'); if (!reader) return;
   clearTimeout(bookSettleTimer);
-  reader.classList.add('is-settling');
-  bookSettleTimer = setTimeout(() => { if (BR.book) bookRelayout(); requestAnimationFrame(() => reader.classList.remove('is-settling')); }, ms);
+  bookSettleTimer = setTimeout(() => { bookSettleTimer = 0; if (BR.book) bookGlideRelayout(); }, ms);
+}
+function bookGlideRelayout() {
+  const stage = $('bookStage'), before = $('bookHost').querySelector('.book-spread')?.getBoundingClientRect();
+  bookRelayout();
+  const after = $('bookHost').querySelector('.book-spread')?.getBoundingClientRect();
+  if (!before || !after || !after.height || prefersReducedMotion()) return;
+  const s = before.height / after.height, dx = before.left + before.width / 2 - (after.left + after.width / 2), dy = before.top + before.height / 2 - (after.top + after.height / 2);
+  if (Math.abs(s - 1) < 0.01 && Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+  const sr = stage.getBoundingClientRect();
+  stage.style.transition = 'none';
+  stage.style.transformOrigin = (after.left + after.width / 2 - sr.left) + 'px ' + (after.top + after.height / 2 - sr.top) + 'px';
+  stage.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')';
+  void stage.offsetWidth;
+  stage.style.transition = 'transform .38s cubic-bezier(.3,.7,.2,1)';
+  stage.style.transform = '';
+  setTimeout(() => { stage.style.transition = ''; stage.style.transformOrigin = ''; }, 420);
 }
 async function openBook(id) {
   const book = library.list.find(b => b.id === id);
@@ -18507,7 +18522,7 @@ function closeBook() {
   document.documentElement.classList.remove('book-reading');
   $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
   bookFinishTurn(); bookBarDone(true); BR.reveal = false;
-  clearTimeout(bookSettleTimer); reader.classList.remove('is-settling');
+  clearTimeout(bookSettleTimer); bookSettleTimer = 0;
   $('bookHost').innerHTML = ''; $('bookHost').style.transform = '';
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
@@ -18684,7 +18699,7 @@ function bindBookReader() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       // Ignore tiny height changes (phone address bar showing/hiding).
-      if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 80) return;
+      if (bookSettleTimer || Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - lastH) < 80) return;
       lastW = window.innerWidth; lastH = window.innerHeight; bookRelayout();
     }, 220);
   });

@@ -16796,12 +16796,11 @@ html body #view-category .books-row.is-popular .books-pop-reads svg{flex:0 0 aut
 .book-reader:fullscreen{width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.book-full{transition:none}}
 @media (max-width:640px){.book-paper-seg button{min-width:26px;padding:0 4px}.book-paper-dot{width:14px;height:14px}}
-/* Books reader opening (decision 2026-12-15): the reader fades in; while full screen is turning on/off the book is
-   hidden softly and fades in at its final size. The page behind takes the desk colour, so no white or black strip
-   shows while the screen is still growing. */
-html.book-reading,html.book-reading body{background-color:#4a3020}
+/* Books reader opening (decision 2026-12-15): the reader fades in; when full screen turns on/off the book stays shown
+   and glides to its new size and place once the screen has its final size. The page behind (and the full-screen
+   backdrop) take the desk colour, so no white or black strip shows while the screen is still growing. */
+html[data-theme].book-reading,html[data-theme].book-reading body{background-color:#4a3020}
+.book-reader::backdrop{background-color:#4a3020}
 .book-reader:not([hidden]){animation:bookReaderIn .3s ease both}
 @keyframes bookReaderIn{from{opacity:0}to{opacity:1}}
-.book-reader .book-stage{transition:opacity .35s ease}
-.book-reader.is-settling .book-stage{opacity:0;transition:none}
-@media (prefers-reduced-motion:reduce){.book-reader:not([hidden]){animation:none}.book-reader .book-stage{transition:none}}
+@media (prefers-reduced-motion:reduce){.book-reader:not([hidden]){animation:none}}
