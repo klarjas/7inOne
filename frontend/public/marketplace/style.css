@@ -16599,9 +16599,18 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-face.back .book-shade{background:linear-gradient(to right,rgba(0,0,0,.3),transparent 50%)}
 @keyframes bookShade{50%{opacity:1}}
 /* thin line at the top while loading */
-.book-bar{position:absolute;top:0;left:0;right:0;z-index:30;height:3px;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.book-bar{position:absolute;top:0;left:0;right:0;z-index:30;height:3px;opacity:0;pointer-events:none;transition:opacity .35s ease}
 .book-bar.on{opacity:1}
-.book-bar i{display:block;height:100%;width:calc(var(--p,0) * 100%);background:var(--theme-accent);box-shadow:0 0 8px color-mix(in srgb,var(--theme-accent) 70%,transparent);transition:width .25s ease}
+/* «ផ្កាយដុះកន្ទុយ»: glowing line, bright pulsing head, small stars (`.book-bar-spark`) falling behind; golden flash when done */
+.book-bar i{position:absolute;top:0;left:0;display:block;height:3px;width:calc(var(--p,0) * 100%);border-radius:0 3px 3px 0;background:linear-gradient(90deg,rgba(125,211,252,0),#7dd3fc 30%,#a78bfa 70%,#fde68a);box-shadow:0 0 6px rgba(167,139,250,.9),0 0 14px rgba(125,211,252,.6);transition:width .35s cubic-bezier(.3,.7,.3,1)}
+.book-bar i::after{content:"";position:absolute;top:50%;right:-6px;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:radial-gradient(circle,#fff 0 22%,rgba(253,230,138,.9) 35%,rgba(167,139,250,.35) 60%,transparent 72%);animation:bookBarPulse 1s ease-in-out infinite}
+@keyframes bookBarPulse{50%{transform:scale(1.35)}}
+.book-bar-spark{position:absolute;top:1px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fde68a,0 0 10px #a78bfa;animation:bookBarFall var(--d,900ms) ease-out forwards}
+@keyframes bookBarFall{to{transform:translate(var(--x,-20px),var(--y,26px)) scale(.2);opacity:0}}
+.book-bar-flash{position:absolute;top:0;right:0;left:0;height:40px;background:radial-gradient(60% 100% at 50% 0,rgba(253,230,138,.45),rgba(167,139,250,.15) 45%,transparent 70%);opacity:0}
+.book-bar.done .book-bar-flash{animation:bookBarFlash .7s ease-out forwards}
+@keyframes bookBarFlash{30%{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.book-bar i{transition:none}.book-bar i::after,.book-bar.done .book-bar-flash{animation:none}}
 /* zoom level (tap = back to 100%) */
 .book-reader .book-ib.book-zl{width:auto;min-width:54px;padding:0 8px;font-size:13px;font-variant-numeric:tabular-nums}
 .book-reader .book-ib.book-zl:disabled{opacity:.55;cursor:default}
