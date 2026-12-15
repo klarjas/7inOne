@@ -345,20 +345,21 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | `PRODUCT_SHEET_SECTIONS.reviews` in `app.js` | Still `.product-trust-reviews-grid` (class unchanged after moving it into the panel), so the 641–760px «ការវាយតម្លៃពីអ្នកទិញ» sheet keeps working |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1440 / 1280, 900, phone 390; Colorful / Dark; panel scroll to reviews; EN / 中文 switch |
 
-### Library («បណ្ណាល័យ», #library) — function and feature records
+### Books («សៀវភៅ», #category/books) — function and feature records
+
+Decision (2026-12-15): books live inside the normal category page (no separate library page, no 3D). `#library` links redirect to `#category/books`.
 
 | Location | Purpose; caller / route; related files and tests |
 |---|---|
-| `frontend/public/marketplace/index.html` — `#view-books` (`#lib`, `#libWorld`, `#libList`, `#libPick`), `#bookReader`, `#bookDrawer` | Library page (3D room + HUD + list/saved overlay + glass book panel), the real-book reader and the Admin post/edit drawer |
-| `frontend/public/marketplace/app.js` — `openBooksPage()`, `libraryPause()` | Route `#library` (old `#category/books` redirects); reached from Home tile `[data-home-books]`, category chip `[data-category-books]` and the category drawer; `showView('books')`; `hashchange` and boot route handling |
-| `app.js` — `LIB3D` (`enter`, `refresh`, `floatBook`, `readAtTable`, `leaveTable`, `walkTo`, `syncRibbons`) | three.js room built from `library.list`: lobby, checkout counter + staff, reading tables, shelves by category (signs), visitors; W S A D / scroll / drag controls; loads `vendor/three/three.min.js` on demand |
-| `app.js` — `renderBooksGrid()`, `libOpenPick()`, `libClosePick()`, `libToggleSave()`, `BOOK_CATEGORIES` | List of covers («បញ្ជី» / «បានទុក»), resume button, glass panel (Read / Save / Edit / Close); saved books in localStorage `phsar:books:saved` |
+| `frontend/public/marketplace/index.html` — `#libPick` (book sheet), `#bookReader`, `#bookDrawer` | The sheet for a tapped book, the real-book reader and the Admin post/edit drawer. The results use the category page (`#categoryViewMount`: breadcrumb, chips, `#categorySubFilter`, `#productGrid`) |
+| `frontend/public/marketplace/app.js` — `openBooksPage()`, `leaveBooksPage()`, `booksPageOn()`, `state.booksPage` (`{ cat }`) | Route `#category/books` (and old `#library`); reached from Home tile `[data-home-books]`, category chip `[data-category-books]` and the category drawer; like `openJobsPage()`: `#view-category.is-books-page`, `showView('category')`. `leaveBooksPage()` runs from `openCategoryPage()`, `openJobsPage()` and `showView()` (other views) |
+| `app.js` — `renderBooksGrid()`, `renderBooksSidebar()`, `renderProducts()` (early branch), `libOpenPick()`, `libClosePick()`, `libToggleSave()`, `BOOK_CATEGORIES` | Covers in `#productGrid` (`.books-grid.is-books`), «អានបន្ត» row, Admin «ផុសសៀវភៅ»; left «ប្រភេទ» = ទាំងអស់ · បានទុក · book categories (`[data-books-cat]`, phone «តម្រង» drawer); count «N ក្បាល»; sheet with Back guard (Read / Save / Edit / Close); saved books `phsar:books:saved`. Sidebar/grid write only when the markup changed |
 | `app.js` — `loadLibraryBooks()`, `openBook()`, `closeBook()`, `bookOpenAt()`, `fetchBookChunk()` | Book list API and the page-flip reader (lazy chapter chunks, themes, 1/2 pages, copy block, progress `phsar:books:progress`); page-flip from `vendor/page-flip/` |
 | `app.js` — `openBookDrawer()`, `saveBookDraft()`, `deleteBookDraft()` | Admin shops only: cover, author, category, one Word file per language (km/en/zh) |
-| `frontend/public/marketplace/style.css` — blocks ««បណ្ណាល័យ» library (#library)» and «Library page: the 3D room…» at the end | Covers, reader, drawer, 3D page HUD, list and glass panel |
+| `frontend/public/marketplace/style.css` — blocks ««សៀវភៅ» books (#category/books)…» and ««សៀវភៅ» results inside the category page» at the end | Covers, sheet, reader, drawer; category-page grid 6/5/4/3 columns (PC → phone), hides sort / view toggle / «ស្ថានភាព» on the books page |
 | `backend/library.js` — `registerLibraryRoutes()`, `docxToChapters()`, `buildChunks()` | `/api/library/books`, `/api/library/books/:id/:lang/chunks/:n`, `/api/admin/library/*`; Word → chapters (mammoth) → gzip chunks in the Telegram storage channel; registered in `backend/server.js` |
 | `supabase/migrations/20261214100000_library_books.sql` | `library_books` (incl. `category`) and `library_book_versions` |
-| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, SwiftShader WebGL): PC 1280×800, phone 390×844; Colorful / Dark; float / save / read at table / reader / list / back; EN / 中文 switch |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1366, phone 390; Colorful / Dark; Home tile → books, «ប្រលោមលោក» / «បានទុក», sheet + Back, «អាន» → reader + Back, other category / jobs chip and Back, direct `#library`; EN / 中文 switch |
 
 ### Account home («គណនី», app style) — function and feature records
 
