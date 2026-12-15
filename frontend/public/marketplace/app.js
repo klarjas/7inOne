@@ -18277,9 +18277,10 @@ function bookTurnAnim(spread, old, dir, filled) {
     const face = (c, cls) => { const f = document.createElement('div'); f.className = 'book-face ' + cls; const k = bookCloneCanvas(c); if (k) f.appendChild(k); f.insertAdjacentHTML('beforeend', '<i class="book-shade"></i>'); return f; };
     overlay = document.createElement('div'); overlay.className = 'book-turn' + (cover ? ' is-cover' : n2 === 1 ? ' is-single' : '');
     const leaf = document.createElement('div'); leaf.className = 'book-leaf'; leaf.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px';
-    let from = 0, to = 0, x0 = 0, x1 = 0, left = 0, ms = 660;
+    // like a real page (decision 2026-12-15): lifted slowly, faster through the middle, laid down gently
+    let from = 0, to = 0, x0 = 0, x1 = 0, left = 0, ms = 1000;
     if (cover) {
-      left = pw; ms = 760; x0 = -pw / 2;
+      left = pw; ms = 1150; x0 = -pw / 2;
       if (dir > 0) { overlay.append(page(newC[1], pw, 'is-right')); leaf.append(face(oldC[0], 'front is-cover'), face(newC[0], 'back')); to = -180; }
       else { overlay.append(page(oldC[1], pw, 'is-right')); leaf.append(face(newC[0], 'front is-cover'), face(oldC[0], 'back')); from = -180; x1 = -pw; }
     } else if (n2 === 2) {
