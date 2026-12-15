@@ -9,7 +9,12 @@
 
 export const LIBRARY_LANGS = ['km', 'en', 'zh'];
 export const LIBRARY_CATEGORIES = ['novel', 'story', 'kids', 'education', 'history', 'business', 'technology', 'culture', 'other'];
-const cleanCategory = value => (LIBRARY_CATEGORIES.includes(String(value || '')) ? String(value) : 'other');
+// Built-in categories (used until the library_categories table exists; also its first rows, see migration 20261216120000)
+const BUILTIN_CATEGORIES = [
+  ['novel', 'ប្រលោមលោក', 'Novels', '小说'], ['story', 'រឿងខ្លី', 'Short stories', '短篇故事'], ['kids', 'កុមារ', 'Children', '儿童'],
+  ['education', 'អប់រំ', 'Education', '教育'], ['history', 'ប្រវត្តិសាស្ត្រ', 'History', '历史'], ['business', 'ធុរកិច្ច', 'Business', '商业'],
+  ['technology', 'បច្ចេកវិទ្យា', 'Technology', '科技'], ['culture', 'សាសនា និងវប្បធម៌', 'Religion & culture', '宗教与文化'], ['other', 'ផ្សេងៗ', 'Other', '其他']
+].map(([key, name_km, name_en, name_zh], i) => ({ key, name_km, name_en, name_zh, sort: key === 'other' ? 1000 : (i + 1) * 10 }));
 const COVER_MAX_BYTES = 10 * 1024 * 1024;
 // New books are posted in parts of 2 MB, so a page needs only a small download from Telegram; books posted
 // before (parts up to 18 MB) are still read as they are.
@@ -112,6 +117,71 @@ export function registerLibraryRoutes(app, deps) {
       versions: sortVersions((b.library_book_versions || []).filter(v => includeDrafts || isPdf(v))).map(publicVersion)
     })).filter(b => includeDrafts || b.versions.length);
   }
+
+  const adminOnly = [authenticate, requireAdmin];
+  // ---------- categories («ប្រភេទ», decision 2026-12-16): the Admin adds, renames and removes them ----------
+  let catCache = null, catAt = 0, catTable = true;
+  async function loadCategories(fresh = false) {
+    if (!fresh && catCache && Date.now() - catAt < 60000) return catCache;
+    let list = BUILTIN_CATEGORIES;
+    const { data, error } = await supabase.from('library_categories').select('key,name_km,name_en,name_zh,sort').order('sort', { ascending: true }).order('created_at', { ascending: true });
+    catTable = !error;
+    if (!error && Array.isArray(data) && data.length) list = data;
+    if (!list.some(c => c.key === 'other')) list = [...list, BUILTIN_CATEGORIES.at(-1)];
+    catCache = list; catAt = Date.now();
+    return list;
+  }
+  const cleanCategory = async value => {
+    const key = String(value || '');
+    return (await loadCategories()).some(c => c.key === key) ? key : 'other';
+  };
+  const catNames = body => {
+    const name_km = clean(body?.name_km, 60), name_en = clean(body?.name_en, 60), name_zh = clean(body?.name_zh, 60);
+    if (!name_km) throw Object.assign(new Error('សូមដាក់ឈ្មោះប្រភេទជាភាសាខ្មែរ។'), { status: 400 });
+    return { name_km, name_en: name_en || null, name_zh: name_zh || null };
+  };
+  const needTable = res => { if (catTable) return false; fail(res, 503, 'សូម run SQL ប្រភេទសៀវភៅជាមុនសិន។'); return true; };
+  app.get('/api/library/categories', async (_req, res) => {
+    try { res.set('Cache-Control', 'public, max-age=60'); return res.json({ data: await loadCategories() }); }
+    catch (error) { console.error('Library categories failed:', error.message); return res.json({ data: BUILTIN_CATEGORIES }); }
+  });
+  app.post('/api/admin/library/categories', ...adminOnly, async (req, res) => {
+    try {
+      const list = await loadCategories(true); if (needTable(res)) return undefined;
+      if (list.length >= 60) return fail(res, 400, 'ប្រភេទច្រើនពេកហើយ។');
+      const names = catNames(req.body);
+      if (list.some(c => c.name_km === names.name_km)) return fail(res, 409, 'មានប្រភេទឈ្មោះនេះរួចហើយ។');
+      const key = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const sort = Math.max(0, ...list.filter(c => c.key !== 'other').map(c => Number(c.sort) || 0)) + 10;
+      const { error } = await supabase.from('library_categories').insert({ key, ...names, sort });
+      if (error) throw error;
+      return res.status(201).json({ data: await loadCategories(true) });
+    } catch (error) { return fail(res, error.status || 500, error.status ? error.message : 'មិនអាចបន្ថែមប្រភេទបានទេ។'); }
+  });
+  app.patch('/api/admin/library/categories/:key', ...adminOnly, async (req, res) => {
+    try {
+      const key = clean(req.params.key, 40), list = await loadCategories(true); if (needTable(res)) return undefined;
+      if (!list.some(c => c.key === key)) return fail(res, 404, 'រកមិនឃើញប្រភេទ។');
+      const names = catNames(req.body);
+      if (list.some(c => c.key !== key && c.name_km === names.name_km)) return fail(res, 409, 'មានប្រភេទឈ្មោះនេះរួចហើយ។');
+      const { error } = await supabase.from('library_categories').update({ ...names, updated_at: new Date().toISOString() }).eq('key', key);
+      if (error) throw error;
+      return res.json({ data: await loadCategories(true) });
+    } catch (error) { return fail(res, error.status || 500, error.status ? error.message : 'មិនអាចកែប្រភេទបានទេ។'); }
+  });
+  // removing a category moves its books to «ផ្សេងៗ» («other» itself cannot be removed)
+  app.delete('/api/admin/library/categories/:key', ...adminOnly, async (req, res) => {
+    try {
+      const key = clean(req.params.key, 40), list = await loadCategories(true); if (needTable(res)) return undefined;
+      if (key === 'other') return fail(res, 400, 'មិនអាចលុប «ផ្សេងៗ» បានទេ។');
+      if (!list.some(c => c.key === key)) return fail(res, 404, 'រកមិនឃើញប្រភេទ។');
+      const { error: moveError } = await supabase.from('library_books').update({ category: 'other' }).eq('category', key);
+      if (moveError) throw moveError;
+      const { error } = await supabase.from('library_categories').delete().eq('key', key);
+      if (error) throw error;
+      return res.json({ data: await loadCategories(true) });
+    } catch (error) { return fail(res, 500, 'មិនអាចលុបប្រភេទបានទេ។'); }
+  });
 
   // ---------- public ----------
   app.get('/api/library/books', async (_req, res) => {
@@ -301,7 +371,6 @@ export function registerLibraryRoutes(app, deps) {
   });
 
   // ---------- Admin shops only ----------
-  const adminOnly = [authenticate, requireAdmin];
 
   app.get('/api/admin/library/shops', ...adminOnly, async (_req, res) => {
     try { return res.json({ data: await adminShopIds() }); }
@@ -414,7 +483,7 @@ export function registerLibraryRoutes(app, deps) {
         vendor_id: vendorId,
         author: clean(req.body.author, 120),
         ...(req.body.author_id ? await authorFields(req.body.author_id) : {}),
-        category: cleanCategory(req.body.category),
+        category: await cleanCategory(req.body.category),
         color_index: Math.max(0, Math.min(11, Number(req.body.color_index) || 0)),
         status: 'draft',
         created_by: req.user.id,
@@ -436,7 +505,7 @@ export function registerLibraryRoutes(app, deps) {
       const patch = { updated_at: new Date().toISOString() };
       if (req.body.author !== undefined) patch.author = clean(req.body.author, 120);
       if (req.body.author_id !== undefined) Object.assign(patch, await authorFields(req.body.author_id));
-      if (req.body.category !== undefined) patch.category = cleanCategory(req.body.category);
+      if (req.body.category !== undefined) patch.category = await cleanCategory(req.body.category);
       if (req.body.color_index !== undefined) patch.color_index = Math.max(0, Math.min(11, Number(req.body.color_index) || 0));
       if (req.body.clear_cover === 'true') { patch.cover_file_id = null; patch.cover_message_id = null; }
       const cover = await saveCover(fileOf(req, 'cover'));

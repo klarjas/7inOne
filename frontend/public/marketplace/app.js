@@ -1934,6 +1934,23 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សូមចូលគណនីដើម្បីហាយឡាយ": { en: "Sign in to highlight", 'zh-CN': "请登录后再高亮" },
   "ហាយឡាយរបស់ខ្ញុំ": { en: "My highlights", 'zh-CN': "我的高亮" },
   "ក្របក្នុងសៀវភៅ": { en: "Covers inside the book", 'zh-CN': "书内封面" },
+  "កែប្រភេទ": { en: "Edit categories", 'zh-CN': "编辑分类" },
+  "ប្រភេទសៀវភៅ": { en: "Book categories", 'zh-CN': "图书分类" },
+  "ឈ្មោះ (ខ្មែរ)": { en: "Name (Khmer)", 'zh-CN': "名称（高棉语）" },
+  "បន្ថែមប្រភេទ": { en: "Add category", 'zh-CN': "添加分类" },
+  "លុបប្រភេទ": { en: "Delete category", 'zh-CN': "删除分类" },
+  "សៀវភៅក្នុងប្រភេទនេះនឹងផ្លាស់ទៅ «ផ្សេងៗ»។": { en: "Books in this category will move to «Other».", 'zh-CN': "此分类中的图书将移至「其他」。" },
+  "បានលុបប្រភេទ": { en: "Category deleted", 'zh-CN': "分类已删除" },
+  "បានបន្ថែមប្រភេទ": { en: "Category added", 'zh-CN': "分类已添加" },
+  "សូមដាក់ឈ្មោះប្រភេទជាភាសាខ្មែរ។": { en: "Please give the category a Khmer name.", 'zh-CN': "请填写分类的高棉语名称。" },
+  "មានប្រភេទឈ្មោះនេះរួចហើយ។": { en: "A category with this name already exists.", 'zh-CN': "已有同名分类。" },
+  "មិនអាចបន្ថែមប្រភេទបានទេ។": { en: "Could not add the category.", 'zh-CN': "无法添加分类。" },
+  "មិនអាចកែប្រភេទបានទេ។": { en: "Could not edit the category.", 'zh-CN': "无法编辑分类。" },
+  "មិនអាចលុបប្រភេទបានទេ។": { en: "Could not delete the category.", 'zh-CN': "无法删除分类。" },
+  "មិនអាចលុប «ផ្សេងៗ» បានទេ។": { en: "«Other» cannot be deleted.", 'zh-CN': "无法删除「其他」。" },
+  "សូម run SQL ប្រភេទសៀវភៅជាមុនសិន។": { en: "Please run the book categories SQL first.", 'zh-CN': "请先运行图书分类 SQL。" },
+  "ប្រភេទច្រើនពេកហើយ។": { en: "Too many categories.", 'zh-CN': "分类过多。" },
+  "រកមិនឃើញប្រភេទ។": { en: "Category not found.", 'zh-CN': "未找到分类。" },
   "ធីក ពេល PDF គ្មានក្រប — រូបនឹងបង្ហាញជាក្របពេលអាន": { en: "Tick when the PDF has no cover — the picture shows as the cover while reading", 'zh-CN': "PDF 没有封面时勾选——阅读时以图片作为封面" },
   "ក្របមុខ": { en: "Front cover", 'zh-CN': "封面" },
   "ក្របក្រោយ": { en: "Back cover", 'zh-CN': "封底" },
@@ -17892,7 +17909,7 @@ async function loadLibraryBooks(force = false) {
   if (library.loading && !force) return library.loading;
   library.loading = (async () => {
     const admin = isAdmin();
-    const res = await api(admin ? '/api/admin/library/books' : '/api/library/books', { silent: true });
+    const [res] = await Promise.all([api(admin ? '/api/admin/library/books' : '/api/library/books', { silent: true }), loadBookCategories()]);
     library.list = Array.isArray(res?.data) ? res.data : [];
     library.loaded = true;
     try { bookStore.set('lastCount', library.list.length); } catch {}
@@ -17906,7 +17923,22 @@ async function loadLibraryBooks(force = false) {
 // left «ប្រភេទ» list (phone: «តម្រង» drawer) and results area — the results are book covers.
 // Tap a book: a small sheet (cover, languages, «អាន», «ទុក»); «អាន» opens the real-book reader.
 const BOOK_CATEGORIES = { novel: 'ប្រលោមលោក', story: 'រឿងខ្លី', kids: 'កុមារ', education: 'អប់រំ', history: 'ប្រវត្តិសាស្ត្រ', business: 'ធុរកិច្ច', technology: 'បច្ចេកវិទ្យា', culture: 'សាសនា និងវប្បធម៌', other: 'ផ្សេងៗ' };
-const bookCategoryLabel = key => marketplaceUiText(BOOK_CATEGORIES[key] || BOOK_CATEGORIES.other);
+// Categories come from the server (the Admin adds, renames and removes them, decision 2026-12-16); the list above
+// is used until they have loaded. A name shows in the site language when the Admin gave one, else in Khmer.
+function bookCats() {
+  if (library.cats?.length) return library.cats;
+  return Object.keys(BOOK_CATEGORIES).map(key => ({ key, name_km: BOOK_CATEGORIES[key] }));
+}
+function bookCategoryLabel(key) {
+  const c = bookCats().find(x => x.key === key) || bookCats().find(x => x.key === 'other') || { name_km: BOOK_CATEGORIES.other };
+  const loc = String(window.SiteI18n?.locale || 'km');
+  if (loc.startsWith('en') && c.name_en) return c.name_en;
+  if (loc.startsWith('zh') && c.name_zh) return c.name_zh;
+  return marketplaceUiText(c.name_km);
+}
+async function loadBookCategories() {
+  try { const res = await api('/api/library/categories', { silent: true }); if (Array.isArray(res?.data) && res.data.length) library.cats = res.data; } catch {}
+}
 const bookSavedIds = () => bookStore.get('saved', []);
 const booksPageOn = () => Boolean(state.booksPage) && document.querySelector('.view.active')?.id === 'view-category';
 
@@ -17990,13 +18022,15 @@ function renderBooksSidebar() {
   const sub = $('categorySubFilter'); if (!sub || !state.booksPage) return;
   const saved = bookSavedIds(), cat = state.booksPage.cat;
   const books = library.list.filter(libMatches);
-  const row = (key, label, n) => {
+  const row = (key, label, n, own) => {
     const on = cat === key;
-    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
+    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '"><span' + (own ? ' data-user-content' : '') + '>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
   };
   const authors = booksAuthorSelectHtml(books);
-  const html = authors + '<h3' + (authors ? ' class="books-side-cat"' : '') + '>ប្រភេទ</h3>' + row('all', 'ទាំងអស់', books.length) +
-    Object.keys(BOOK_CATEGORIES).map(key => row(key, BOOK_CATEGORIES[key], books.filter(b => (b.category || 'other') === key).length)).join('') +
+  // Admin: «កែ» next to the heading opens the categories editor
+  const edit = isAdmin() ? '<button type="button" class="books-cat-edit" data-books-cats-edit aria-label="' + esc(marketplaceUiText('កែប្រភេទ')) + '" title="' + esc(marketplaceUiText('កែប្រភេទ')) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' : '';
+  const html = authors + '<h3 class="books-cat-head' + (authors ? ' books-side-cat' : '') + '"><span>ប្រភេទ</span>' + edit + '</h3>' + row('all', 'ទាំងអស់', books.length) +
+    bookCats().map(c => row(c.key, bookCategoryLabel(c.key), books.filter(b => (b.category || 'other') === c.key).length, true)).join('') +
     '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
     row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
     row('saved', 'សៀវភៅរក្សាទុក', books.filter(b => saved.includes(b.id)).length);
@@ -18046,6 +18080,60 @@ function booksRowsHtml() {
         '<span class="books-pop-reads"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>' + esc(bookReadsLabel(b.read_count)) + '</span></button>').join('') + '</div></section>';
   }
   return html;
+}
+// «កែប្រភេទ» (Admin, decision 2026-12-16): add, rename (Khmer, and English / 中文 if wanted) and remove categories.
+// Removing one moves its books to «ផ្សេងៗ», which cannot be removed.
+let bookCatEditing = '';
+function renderBookCats() {
+  const body = $('bookCatsBody'); if (!body) return;
+  const counts = {}; library.list.forEach(b => { const k = b.category || 'other'; counts[k] = (counts[k] || 0) + 1; });
+  const form = c => '<form class="book-cat-form" data-book-cat-form="' + esc(c?.key || '') + '">' +
+    '<input name="name_km" class="book-input" maxlength="60" required placeholder="' + esc(marketplaceUiText('ឈ្មោះ (ខ្មែរ)')) + '" value="' + esc(c?.name_km || '') + '">' +
+    '<div class="book-cat-tr"><input name="name_en" class="book-input" maxlength="60" placeholder="English" value="' + esc(c?.name_en || '') + '"><input name="name_zh" class="book-input" maxlength="60" placeholder="中文" value="' + esc(c?.name_zh || '') + '"></div>' +
+    '<div class="book-cat-acts"><button type="button" class="book-ghost" data-book-cat-cancel>' + esc(marketplaceUiText('បោះបង់')) + '</button><button type="submit" class="books-post">' + esc(marketplaceUiText(c ? 'រក្សាទុក' : 'បន្ថែម')) + '</button></div></form>';
+  body.innerHTML = '<ul class="book-cat-list">' + bookCats().map(c => bookCatEditing === c.key ? '<li class="is-editing">' + form(c) + '</li>' :
+    '<li><span class="book-cat-name"><b data-user-content>' + esc(c.name_km) + '</b>' + (c.name_en || c.name_zh ? '<small data-user-content>' + esc([c.name_en, c.name_zh].filter(Boolean).join(' · ')) + '</small>' : '') + '</span>' +
+    '<em>' + esc(marketplaceUiText((counts[c.key] || 0) + ' ក្បាល')) + '</em>' +
+    '<button type="button" class="book-cat-ic" data-book-cat-edit="' + esc(c.key) + '" aria-label="' + esc(marketplaceUiText('កែ')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' +
+    (c.key === 'other' ? '<span class="book-cat-ic" aria-hidden="true"></span>' : '<button type="button" class="book-cat-ic is-danger" data-book-cat-del="' + esc(c.key) + '" aria-label="' + esc(marketplaceUiText('លុប')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>') + '</li>').join('') + '</ul>' +
+    (bookCatEditing === 'new' ? '<div class="book-cat-new">' + form(null) + '</div>' : '<button type="button" class="book-cat-add" data-book-cat-add>＋ ' + esc(marketplaceUiText('បន្ថែមប្រភេទ')) + '</button>');
+  body.querySelector('.book-cat-form input')?.focus();
+}
+function openBookCats() { bookCatEditing = ''; renderBookCats(); openModal('bookCatsDrawer'); }
+function bookCatsChanged(list) {
+  if (Array.isArray(list)) library.cats = list;
+  if (state.booksPage && library.cats && !library.cats.some(c => c.key === state.booksPage.cat) && !['all', 'recent', 'saved'].includes(state.booksPage.cat)) state.booksPage.cat = 'all';
+  renderBookCats(); renderBooksGrid();
+}
+function bindBookCats() {
+  const drawer = $('bookCatsDrawer'); if (!drawer || drawer.dataset.bound) return;
+  drawer.dataset.bound = '1';
+  drawer.addEventListener('click', async e => {
+    if (e.target === drawer || e.target.closest('[data-close-book-cats]')) { closeModal('bookCatsDrawer'); return; }
+    if (e.target.closest('[data-book-cat-add]')) { bookCatEditing = 'new'; renderBookCats(); return; }
+    if (e.target.closest('[data-book-cat-cancel]')) { bookCatEditing = ''; renderBookCats(); return; }
+    const ed = e.target.closest('[data-book-cat-edit]'); if (ed) { bookCatEditing = ed.dataset.bookCatEdit; renderBookCats(); return; }
+    const del = e.target.closest('[data-book-cat-del]');
+    if (del) {
+      if (!(await appDialog({ mode: 'confirm', title: 'លុបប្រភេទ', message: 'សៀវភៅក្នុងប្រភេទនេះនឹងផ្លាស់ទៅ «ផ្សេងៗ»។', confirmLabel: 'លុប', danger: true }))) return;
+      try {
+        const res = await api('/api/admin/library/categories/' + encodeURIComponent(del.dataset.bookCatDel), { method: 'DELETE' });
+        library.list.forEach(b => { if (b.category === del.dataset.bookCatDel) b.category = 'other'; });
+        bookCatsChanged(res?.data); toast('បានលុបប្រភេទ', 'success');
+      } catch (error) { toast(error.message, 'error'); }
+    }
+  });
+  drawer.addEventListener('submit', async e => {
+    const f = e.target.closest('[data-book-cat-form]'); if (!f) return;
+    e.preventDefault();
+    const key = f.dataset.bookCatForm, body = JSON.stringify({ name_km: f.name_km.value, name_en: f.name_en.value, name_zh: f.name_zh.value });
+    try {
+      const res = key ? await api('/api/admin/library/categories/' + encodeURIComponent(key), { method: 'PATCH', body })
+        : await api('/api/admin/library/categories', { method: 'POST', body });
+      bookCatEditing = ''; bookCatsChanged(res?.data); toast(key ? 'បានរក្សាទុក' : 'បានបន្ថែមប្រភេទ', 'success');
+    } catch (error) { toast(error.message, 'error'); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) closeModal('bookCatsDrawer'); });
 }
 // «មើលទាំងអស់» opens every popular author / book in a drawer (decision 2026-12-15): from the right on PC,
 // from the bottom on a phone. Tapping an author shows that author's books; tapping a book opens it.
@@ -19182,7 +19270,7 @@ async function openBookDrawer(id) {
   $('bookAuthorNew').hidden = true; bookAuthorNewReset();
   renderBookAuthorPick();
   void loadBookAuthors().then(() => { if (bookDraft) renderBookAuthorPick(); });
-  $('bookCategory').innerHTML = Object.keys(BOOK_CATEGORIES).map(k => '<option value="' + k + '">' + esc(bookCategoryLabel(k)) + '</option>').join('');
+  $('bookCategory').innerHTML = bookCats().map(c => '<option value="' + esc(c.key) + '">' + esc(bookCategoryLabel(c.key)) + '</option>').join('');
   $('bookCategory').value = bookDraft.category;
   $('bookDrawerStatus').textContent = '';
   const shopSel = $('bookShop');
@@ -19569,6 +19657,7 @@ function bindBooksPage() {
     if (cat) { state.booksPage.cat = cat.dataset.booksCat; state.booksPage.author = ''; renderBooksGrid(); if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer(); return; }
     const save = t.closest('[data-book-save]'); if (save) { libToggleSave(save.dataset.bookSave); return; }
     const edit = t.closest('[data-book-edit]'); if (edit) { void openBookDrawer(edit.dataset.bookEdit); return; }
+    if (t.closest('[data-books-cats-edit]')) { openBookCats(); return; }
     const rowAll = t.closest('[data-books-row-all]');
     if (rowAll) { openBooksAll(rowAll.dataset.booksRowAll); return; }
     const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
@@ -19582,6 +19671,7 @@ function bindBooksPage() {
   bindBookReader();
   bindBookDrawer();
   bindBooksAllDrawer();
+  bindBookCats();
 }
 bindBooksPage();
 
