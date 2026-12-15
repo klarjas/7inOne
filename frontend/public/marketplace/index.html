@@ -1774,23 +1774,16 @@
       <button type="button" class="book-ib" id="bookReaderClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>បិទ</span></button>
       <b id="bookReaderTitle" data-user-content></b>
       <div class="book-seg" id="bookReaderLangs" role="group" aria-label="ភាសាសៀវភៅ"></div>
-      <div class="book-themes" id="bookReaderThemes" role="group" aria-label="ពណ៌ផ្ទៃអាន">
-        <button type="button" data-rt="sepia" aria-pressed="true" title="ពណ៌ក្រដាសចាស់" aria-label="ពណ៌ក្រដាសចាស់"></button>
-        <button type="button" data-rt="paper" aria-pressed="false" title="ក្រដាសស" aria-label="ក្រដាសស"></button>
-        <button type="button" data-rt="green" aria-pressed="false" title="បៃតងការពារភ្នែក" aria-label="បៃតងការពារភ្នែក"></button>
-        <button type="button" data-rt="night" aria-pressed="false" title="យប់" aria-label="យប់"></button>
-      </div>
       <div class="book-seg" id="bookReaderSpread" role="group" aria-label="របៀបបង្ហាញ">
         <button type="button" data-sp="single" aria-pressed="false" title="១ សន្លឹក" aria-label="១ សន្លឹក"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="1.5"/></svg></button>
         <button type="button" data-sp="double" aria-pressed="true" title="២ សន្លឹក" aria-label="២ សន្លឹក"><svg width="22" height="18" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M15 6c-3-2-7-2-11-1v15c4-1 8-1 11 1 3-2 7-2 11-1V5c-4-1-8-1-11 1z"/><path d="M15 6v15"/></svg></button>
       </div>
-      <button type="button" class="book-ib" id="bookReaderSmaller" aria-label="បន្ថយអក្សរ" title="បន្ថយអក្សរ">A−</button>
-      <button type="button" class="book-ib" id="bookReaderBigger" aria-label="ពង្រីកអក្សរ" title="ពង្រីកអក្សរ">A+</button>
       <div class="book-toc"><button type="button" class="book-ib" id="bookReaderTocBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>មាតិកា</span></button><ul id="bookReaderToc" data-user-content hidden></ul></div>
     </div>
     <div class="book-stage" id="bookStage" data-user-content><div class="book-host" id="bookHost"></div></div>
+    <button type="button" class="book-arrow is-prev" id="bookArrowPrev" aria-label="ទំព័រមុន" title="ទំព័រមុន"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="book-arrow is-next" id="bookArrowNext" aria-label="ទំព័របន្ទាប់" title="ទំព័របន្ទាប់"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <p class="book-loading" id="bookLoading" hidden>កំពុងផ្ទុក…</p>
-    <div class="book-measure" id="bookMeasure" aria-hidden="true" data-user-content></div>
     <div class="book-reader-nav">
       <button type="button" class="book-ib" id="bookPrev" aria-label="ទំព័រមុន" title="ទំព័រមុន"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <input type="range" id="bookSlider" min="0" max="1000" value="0" aria-label="ទីតាំងក្នុងសៀវភៅ">
@@ -1810,8 +1803,8 @@
         <small>JPG / PNG / WEBP · អាចកែពេលក្រោយបាន</small></div>
       <label class="book-field"><span>អ្នកនិពន្ធ</span><input id="bookAuthor" class="book-input" maxlength="120"></label>
       <label class="book-field"><span>ប្រភេទ (ស្លាកលើធ្នើ)</span><select id="bookCategory" class="book-input" data-native-select></select></label>
-      <div class="book-field"><span>ឯកសារ Word តាមភាសា <em>*</em></span>
-        <small>សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ឯកសារ .docx មួយក្នុងប្លុកនីមួយៗ (Heading = ជំពូក · អតិបរមា 20MB)។</small>
+      <div class="book-field"><span>ឯកសារ PDF តាមភាសា <em>*</em></span>
+        <small>សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ។ ពេលផុស browser នេះបំប្លែងទំព័រជារូប (ប្រើ Chrome ឬ Edge) — កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។</small>
         <div class="book-slots" id="bookSlots"></div></div>
       <p class="book-drawer-status" id="bookDrawerStatus" role="status"></p>
     </div>
