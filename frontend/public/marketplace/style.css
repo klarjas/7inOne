@@ -16720,3 +16720,7 @@ html body #view-category.is-books-page .books-author-menu[hidden]{display:none}
 html body #view-category.is-books-page .books-author-menu .book-ap-opt[aria-selected="true"]{color:var(--theme-accent);background:var(--theme-accent-soft)}
 html body #view-category.is-books-page .book-ap-ph.is-all{color:var(--theme-accent)}
 @media (prefers-reduced-motion:reduce){html body #view-category.is-books-page .books-author-chev{transition:none}}
+
+/* «អ្នកនិពន្ធ» chosen in the post drawer: ✏️ edit next to «ប្ដូរ» */
+.book-ap-sel .book-ap-change[data-ap-edit]{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px}
+.book-ap-sel .book-ap-change[data-ap-edit] + .book-ap-change{margin-left:0}

@@ -1916,6 +1916,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ កុំបិទផ្ទាំងនេះ រហូតដល់ផុសរួច។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). Keep this panel open until posting finishes.", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布完成前请勿关闭此面板。" },
   // «សៀវភៅ» popular authors & books, author picker
   "សៀវភៅ PDF (Admin ប៉ុណ្ណោះ)": { en: "PDF book (Admin only)", 'zh-CN': "PDF 书籍（仅限管理员）" },
+  "កែអ្នកនិពន្ធ": { en: "Edit author", 'zh-CN': "编辑作者" },
+  "មានអ្នកនិពន្ធឈ្មោះនេះរួចហើយ។": { en: "An author with this name already exists.", 'zh-CN': "已有同名作者。" },
   "អ្នកនិពន្ធទាំងអស់": { en: "All authors", 'zh-CN': "全部作者" },
   "អ្នកនិពន្ធពេញនិយម": { en: "Popular authors", 'zh-CN': "热门作者" },
   "សៀវភៅពេញនិយម": { en: "Popular books", 'zh-CN': "热门书籍" },
@@ -18614,6 +18616,7 @@ function renderBookAuthorPick(q = null, open = false) {
   const box = $('bookAuthorPick'), d = bookDraft; if (!box || !d) return;
   if (q === null && (d.authorId || d.author)) {
     box.innerHTML = '<div class="book-ap-sel"><span class="book-ap-ph">' + bookAuthorPhotoHtml(d.author, d.authorPhoto) + '</span><span class="book-ap-who"><b data-user-content>' + esc(d.author) + '</b><small>' + esc(marketplaceUiText(bookAuthorBooks(d.authorId, d.author) + ' ក្បាល')) + '</small></span>' +
+      (d.authorId ? '<button type="button" class="book-ap-change" data-ap-edit aria-label="' + esc(marketplaceUiText('កែអ្នកនិពន្ធ')) + '" title="' + esc(marketplaceUiText('កែអ្នកនិពន្ធ')) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' : '') +
       '<button type="button" class="book-ap-change" data-ap-change>' + esc(marketplaceUiText('ប្ដូរ')) + '</button></div>';
     return;
   }
@@ -18628,7 +18631,8 @@ function renderBookAuthorPick(q = null, open = false) {
 }
 function bookAuthorNewReset() {
   if (!bookDraft) return;
-  bookDraft.newAuthorPhoto = null;
+  bookDraft.newAuthorPhoto = null; bookDraft.editAuthorId = '';
+  const save = $('bookAuthorNewSave'); if (save) save.textContent = marketplaceUiText('បង្កើតអ្នកនិពន្ធ');
   const ph = $('bookAuthorNewPhoto'); if (ph) { ph.querySelector('img')?.remove(); ph.classList.remove('has-img'); }
   const n = $('bookAuthorNewName'); if (n) n.value = '';
 }
@@ -18656,7 +18660,15 @@ function bindBookAuthorPick() {
       $('bookAuthorList').hidden = true; form.hidden = false; bookAuthorNewReset();
       $('bookAuthorNewName').value = typed; $('bookAuthorNewName').focus(); return;
     }
-    if (e.target.closest('[data-ap-change]')) { renderBookAuthorPick('', true); $('bookAuthorSearch').focus(); }
+    if (e.target.closest('[data-ap-change]')) { form.hidden = true; bookAuthorNewReset(); renderBookAuthorPick('', true); $('bookAuthorSearch').focus(); return; }
+    // ✏️ edit the chosen author: same small form, filled in (new photo and / or name)
+    if (e.target.closest('[data-ap-edit]') && d.authorId) {
+      bookAuthorNewReset(); d.editAuthorId = d.authorId; form.hidden = false;
+      $('bookAuthorNewName').value = d.author;
+      if (d.authorPhoto) { const ph = $('bookAuthorNewPhoto'); ph.insertAdjacentHTML('afterbegin', '<img src="' + esc(d.authorPhoto) + '" alt="">'); ph.classList.add('has-img'); }
+      $('bookAuthorNewSave').textContent = marketplaceUiText('រក្សាទុក');
+      $('bookAuthorNewName').focus();
+    }
   });
   $('bookAuthorNewFile').addEventListener('change', e => {
     const file = e.target.files?.[0]; e.target.value = '';
@@ -18686,10 +18698,18 @@ function bindBookAuthorPick() {
     if (!name) { $('bookAuthorNewName').focus(); toast('សូមវាយឈ្មោះអ្នកនិពន្ធ។', 'warning'); return; }
     const fd = new FormData(); fd.append('name', name);
     if (d.newAuthorPhoto) fd.append('photo', d.newAuthorPhoto, 'author.jpg');
+    const editId = d.editAuthorId;
     try {
-      const res = await api('/api/admin/library/authors', { method: 'POST', body: fd });
+      const res = editId
+        ? await api('/api/admin/library/authors/' + encodeURIComponent(editId), { method: 'PATCH', body: fd })
+        : await api('/api/admin/library/authors', { method: 'POST', body: fd });
       const a = res?.data; if (!a?.id) throw new Error('មិនអាចរក្សាទុកអ្នកនិពន្ធបានទេ។');
       library.authors = [...(library.authors || []).filter(x => x.id !== a.id), a].sort((x, y) => x.name.localeCompare(y.name));
+      if (editId) {
+        // every book of this author shows the new name / photo at once
+        library.list.forEach(b => { if (b.author_id === a.id) { b.author = a.name; b.author_photo_url = a.photo_url || null; } });
+        renderBooksGrid(); toast('បានរក្សាទុក');
+      }
       if (bookDraft !== d) return;
       d.authorId = a.id; d.author = a.name; d.authorPhoto = a.photo_url || '';
       form.hidden = true; bookAuthorNewReset(); renderBookAuthorPick(); renderBookDrawerCover(); bookSyncSave();

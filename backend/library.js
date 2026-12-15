@@ -251,6 +251,35 @@ export function registerLibraryRoutes(app, deps) {
       return fail(res, 400, error.message || 'មិនអាចរក្សាទុកអ្នកនិពន្ធបានទេ។');
     }
   });
+  // Edit an author: new name and / or new photo (every book of the author shows it at once).
+  app.patch('/api/admin/library/authors/:id', ...adminOnly, upload.single('photo'), async (req, res) => {
+    try {
+      const id = clean(req.params.id, 64);
+      const { data: author, error: findError } = await supabase.from('library_authors').select('id,name,photo_file_id').eq('id', id).maybeSingle();
+      if (findError) throw findError;
+      if (!author) return fail(res, 404, 'រកមិនឃើញអ្នកនិពន្ធ។');
+      const patch = { updated_at: new Date().toISOString() };
+      if (req.body.name !== undefined) {
+        const name = clean(req.body.name, 120).replace(/\s+/g, ' ').trim();
+        if (!name) return fail(res, 400, 'សូមវាយឈ្មោះអ្នកនិពន្ធ។');
+        if (name.toLowerCase() !== String(author.name).trim().toLowerCase()) {
+          const { data: same, error: sameError } = await supabase.from('library_authors').select('id').ilike('name', name.replace(/[\\%_]/g, m => '\\' + m)).limit(1);
+          if (sameError) throw sameError;
+          if (same?.length && same[0].id !== id) return fail(res, 409, 'មានអ្នកនិពន្ធឈ្មោះនេះរួចហើយ។');
+        }
+        patch.name = name;
+      }
+      if (req.file) { const photo = await uploadToTelegram(req.file, COVER_MAX_BYTES); patch.photo_file_id = photo.fileId; patch.photo_message_id = photo.messageId; }
+      const { data, error } = await supabase.from('library_authors').update(patch).eq('id', id).select('id,name,photo_file_id').single();
+      if (error) throw error;
+      // keep the books' own author text (search, old readers) the same as the author's name
+      if (patch.name) { const { error: bookError } = await supabase.from('library_books').update({ author: patch.name }).eq('author_id', id); if (bookError) throw bookError; }
+      return res.json({ data: publicAuthor(data) });
+    } catch (error) {
+      console.error('Library author edit failed:', error.message);
+      return fail(res, 400, error.message || 'មិនអាចរក្សាទុកអ្នកនិពន្ធបានទេ។');
+    }
+  });
   async function authorFields(authorId) {
     const id = clean(authorId, 64);
     if (!id) return { author_id: null };
