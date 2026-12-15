@@ -2474,7 +2474,7 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^⚠ អត្ថបទហាក់ដូចជា «(.+)» មិនមែន «(.+)» ទេ។$/, (m, l) => { const n = x => (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[x] || x; return l === 'en' ? `⚠ The text looks like “${n(m[1])}”, not “${n(m[2])}”.` : `⚠ 文本看起来是“${n(m[1])}”，不是“${n(m[2])}”。`; }],
   [/^ទំព័រ (\d+)\/(\d+)$/, (m, l) => l === 'en' ? `Page ${m[1]}/${m[2]}` : `第 ${m[1]}/${m[2]} 页`],
   [/^✓ (\d+) ទំព័រ$/, (m, l) => l === 'en' ? `✓ ${m[1]} pages` : `✓ ${m[1]} 页`],
-  [/^កំពុងផុស (.+) · ទំព័រ (\d+)\/(\d+)$/, (m, l) => { const n = (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[m[1]] || m[1]; return l === 'en' ? `Posting ${n} · page ${m[2]}/${m[3]}` : `正在发布${n} · 第 ${m[2]}/${m[3]} 页`; }],
+  [/^កំពុងផុស (.+) · ទំព័រ (\d+)\/(\d+)(?: · (\d+)%)?(?: · នៅសល់ ~(\d+) នាទី)?$/, (m, l) => { const n = (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[m[1]] || m[1]; const pct = m[4] != null ? ' · ' + m[4] + '%' : ''; return l === 'en' ? `Posting ${n} · page ${m[2]}/${m[3]}${pct}${m[5] ? ` · about ${m[5]} min left` : ''}` : `正在发布${n} · 第 ${m[2]}/${m[3]} 页${pct}${m[5] ? ` · 约剩 ${m[5]} 分钟` : ''}`; }],
   [/^ទំព័រមិនគ្រប់ \(([slt])\)។$/, (m, l) => l === 'en' ? `Some pages are missing (${m[1]}).` : `页面不完整（${m[1]}）。`],
   [/^មិនអាចផុសទំព័របានទេ៖ (.+)$/, (m, l) => l === 'en' ? `Couldn't upload the pages: ${m[1]}` : `无法上传页面：${m[1]}`],
   [/^មិនអាចរក្សាទុកសៀវភៅបានទេ៖ (.+)$/, (m, l) => l === 'en' ? `Couldn't save the book: ${m[1]}` : `无法保存书籍：${m[1]}`],
@@ -18358,7 +18358,9 @@ async function bookRenderPdfPage(doc, n, width) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
   const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  // «print» intent: pdf.js then does not wait for animation frames, which browsers stop in a hidden tab
+  // (posting keeps going while the Admin looks at another tab or window).
+  await page.render({ canvasContext: ctx, viewport: vp, intent: 'print' }).promise;
   page.cleanup();
   return { canvas, ratio: base.height / base.width };
 }
@@ -18401,6 +18403,7 @@ async function openBookDrawer(id) {
   bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; closeBookDrawer(); });
   void loadPdfJs().catch(() => {});
 }
+window.addEventListener('beforeunload', e => { if (bookDraft?.busy) { e.preventDefault(); e.returnValue = ''; } });
 function closeBookDrawer() {
   if (bookDraft?.busy) return;
   const drawer = $('bookDrawer');
@@ -18512,10 +18515,12 @@ async function bookUploadPdf(bookId, lang, slot, say) {
   const bundles = { s: [], l: [], t: [] };
   const open = { s: null, l: null, t: null };
   // First bundle small (the first pages open fast), then bigger ones (fewer Telegram messages).
-  const limits = kind => kind === 't' ? { pages: 64, bytes: 1 << 20 } : (bundles[kind].length === 0 ? { pages: 4, bytes: 6 << 20 } : { pages: 16, bytes: (kind === 'l' ? 12 : 6) << 20 });
-  const sendBundle = async kind => {
-    const b = open[kind]; if (!b || !b.blobs.length) return;
-    open[kind] = null;
+  const sent = { s: 0, l: 0, t: 0 };
+  const limits = kind => kind === 't' ? { pages: 64, bytes: 1 << 20 } : (sent[kind] === 0 ? { pages: 4, bytes: 6 << 20 } : { pages: 16, bytes: (kind === 'l' ? 12 : 6) << 20 });
+  // Uploads run one after another in the background while the next pages are being converted
+  // (at most 2 bundles waiting, so memory stays small).
+  let chain = Promise.resolve(), waiting = 0, failed = null;
+  const upload = async (kind, b) => {
     const off = [0]; b.blobs.forEach(x => off.push(off[off.length - 1] + x.size));
     const form = new FormData();
     form.append('kind', kind); form.append('from', String(b.from)); form.append('off', JSON.stringify(off));
@@ -18524,9 +18529,21 @@ async function bookUploadPdf(bookId, lang, slot, say) {
     const d = res?.data; if (!d?.file_id) throw new Error('មិនអាចផុសទំព័របានទេ។');
     bundles[kind].push({ from: d.from, count: d.count, file_id: d.file_id, message_id: d.message_id, off: d.off });
   };
+  const sendBundle = async kind => {
+    const b = open[kind]; if (!b || !b.blobs.length) return;
+    open[kind] = null; sent[kind] += 1;
+    waiting += 1;
+    chain = chain.then(() => (failed ? null : upload(kind, b))).catch(error => { failed = failed || error; }).finally(() => { waiting -= 1; });
+    while (waiting > 2 && !failed) await Promise.race([chain, new Promise(r => setTimeout(r, 250))]);
+    if (failed) throw failed;
+  };
+  const t0 = Date.now();
   try {
     for (let n = 0; n < count; n += 1) {
-      say('កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ទំព័រ ' + (n + 1) + '/' + count);
+      if (failed) throw failed;
+      const pct = Math.floor(n / count * 100), spent = (Date.now() - t0) / 1000;
+      const left = n >= 3 ? Math.max(1, Math.ceil(spent / n * (count - n) / 60)) : 0;
+      say('កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ទំព័រ ' + (n + 1) + '/' + count + ' · ' + pct + '%' + (left ? ' · នៅសល់ ~' + left + ' នាទី' : ''));
       const { canvas } = await bookRenderPdfPage(doc, n, BOOK_SIZES.l.w);
       for (const kind of ['l', 's', 't']) {
         const src = kind === 'l' ? canvas : scaledCanvas(canvas, BOOK_SIZES[kind].w);
@@ -18540,6 +18557,9 @@ async function bookUploadPdf(bookId, lang, slot, say) {
       canvas.width = canvas.height = 0;
     }
     for (const kind of ['l', 's', 't']) await sendBundle(kind);
+    say('កំពុងផុស ' + BOOK_LANG_NAME[lang] + ' · ទំព័រ ' + count + '/' + count + ' · 100%');
+    await chain;
+    if (failed) throw failed;
   } finally {
     try { await doc.destroy(); } catch {}
   }
