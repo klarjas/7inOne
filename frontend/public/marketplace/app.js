@@ -18993,7 +18993,9 @@ function bindBooksPage() {
   $('view-category')?.addEventListener('click', e => {
     if (!state.booksPage) return;
     const toggle = e.target.closest('[data-books-author-toggle]');
-    if (toggle) { const menu = toggle.nextElementSibling, open = menu.hidden; authorMenuClose(); menu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); if (open) menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }); return; }
+    if (toggle) { const menu = toggle.nextElementSibling, open = menu.hidden; authorMenuClose(); menu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); if (open) { const on = menu.querySelector('[aria-selected="true"]'); if (on) menu.scrollTop = on.offsetTop - menu.clientHeight / 2; // the left column (phone: the «តម្រង» drawer) scrolls on its own: bring the whole list into it, above the drawer's footer
+        const box = menu.closest('aside'); if (box) { const foot = box.querySelector('.filter-drawer-foot'), fr = foot && foot.offsetParent ? foot.getBoundingClientRect() : null;
+          const limit = Math.min(box.getBoundingClientRect().bottom, fr && fr.height ? fr.top : Infinity), mb = menu.getBoundingClientRect().bottom; if (mb > limit) box.scrollTop += mb - limit + 8; } } return; }
     const pick = e.target.closest('[data-books-author-pick]');
     if (pick) {
       authorMenuClose(); state.booksPage.author = pick.dataset.booksAuthorPick; renderBooksGrid();
