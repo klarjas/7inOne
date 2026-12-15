@@ -16578,7 +16578,7 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-spread.is-turning{visibility:hidden}
 .book-reader .book-stage .book-host{perspective:2400px}
 .book-turn{position:absolute;left:0;top:0;z-index:4;transform-style:preserve-3d;pointer-events:none}
-.book-turn.go{transition:transform var(--book-turn-ms,660ms) cubic-bezier(.45,.05,.25,1)}
+.book-turn.go{transition:transform var(--book-turn-ms,1000ms) cubic-bezier(.6,.04,.3,1)}
 .book-spread.is-leaving{position:absolute;top:0;z-index:3}
 .book-turn .book-under{position:absolute;top:0;overflow:hidden;transform:translateZ(-2px)}
 .book-turn.is-cover .book-under{box-shadow:0 18px 34px rgba(10,5,0,.45),0 4px 10px rgba(10,5,0,.3)}
@@ -16586,7 +16586,7 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-turn .book-under.is-left::after{background:linear-gradient(to left,rgba(60,40,20,.34) 0,rgba(60,40,20,.16) 1.6%,rgba(60,40,20,.06) 5%,rgba(255,255,255,.1) 8%,transparent 14%),linear-gradient(to right,rgba(60,40,20,.08),transparent 3%)}
 .book-turn .book-under.is-right::after{background:linear-gradient(to right,rgba(60,40,20,.34) 0,rgba(60,40,20,.16) 1.6%,rgba(60,40,20,.06) 5%,rgba(255,255,255,.1) 8%,transparent 14%),linear-gradient(to left,rgba(60,40,20,.08),transparent 3%)}
 .book-leaf{position:absolute;top:0;transform-origin:left center;transform-style:preserve-3d}
-.book-turn.go .book-leaf{transition:transform var(--book-turn-ms,660ms) cubic-bezier(.45,.05,.25,1)}
+.book-turn.go .book-leaf{transition:transform var(--book-turn-ms,1000ms) cubic-bezier(.6,.04,.3,1)}
 .book-face{position:absolute;inset:0;overflow:hidden;background:#fff;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .book-face canvas{position:absolute;inset:0;width:100%;height:100%}
 .book-face.back{transform:rotateY(180deg)}
@@ -16594,7 +16594,7 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-face.back::after{background:linear-gradient(to left,rgba(60,40,20,.34) 0,rgba(60,40,20,.16) 1.6%,rgba(60,40,20,.06) 5%,rgba(255,255,255,.1) 8%,transparent 14%),linear-gradient(to right,rgba(60,40,20,.08),transparent 3%)}
 .book-turn.is-single .book-face::after{display:none}
 .book-face.front.is-cover::after{background:linear-gradient(to right,rgba(0,0,0,.18),transparent 4%)}
-.book-shade{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;animation:bookShade var(--book-turn-ms,660ms) ease}
+.book-shade{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;animation:bookShade var(--book-turn-ms,1000ms) ease}
 .book-face.front .book-shade{background:linear-gradient(to left,rgba(0,0,0,.35),rgba(0,0,0,.05) 60%,transparent)}
 .book-face.back .book-shade{background:linear-gradient(to right,rgba(0,0,0,.3),transparent 50%)}
 @keyframes bookShade{50%{opacity:1}}
