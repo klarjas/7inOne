@@ -16687,3 +16687,21 @@ html body #view-category.is-books-page #categoryResultCount{display:none}
 @media (min-width:1024px){html body #view-category.is-books-page #categoryResultsBar{display:none}}
 @media (min-width:561px){html body #listingTypeModal .listing-type-grid:has(> [data-create-kind="book"]:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}}
 html body #listingTypeModal .listing-type-option[hidden]{display:none}
+
+/* ===== «សៀវភៅ» page: skeleton covers while the list loads; a cover photo shimmers until it has loaded ===== */
+html body #view-category .book-card.is-skeleton{pointer-events:none}
+html body #view-category .book-card.is-skeleton .book-card-title{height:1.35em}
+html body #view-category .book-card.is-skeleton .book-sk-line{display:block;width:45%;height:12px;border-radius:6px;background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));animation:bookPulse 1.2s ease-in-out infinite alternate}
+html body #view-category :is(.book-cover.has-img,.books-au-ph:has(> img)){background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--theme-surface) 55%,transparent) 50%,transparent 65%) 0 0/250% 100%,color-mix(in srgb,var(--theme-muted) 16%,var(--theme-surface));animation:bookCoverShine 1.4s ease-in-out infinite}
+html body #view-category :is(.book-cover.has-img,.books-au-ph) > img{opacity:0;transition:opacity .3s ease}
+html body #view-category :is(.book-cover.has-img,.books-au-ph) > img.is-loaded{opacity:1}
+html body #view-category :is(.book-cover.has-img,.books-au-ph):has(> img.is-loaded){animation:none;background:none}
+@keyframes bookCoverShine{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 0}}
+@media (prefers-reduced-motion:reduce){html body #view-category :is(.book-cover.has-img,.books-au-ph:has(> img)){animation:none}html body #view-category :is(.book-cover.has-img,.books-au-ph) > img{transition:none}}
+html body #view-category .books-row-block.is-skeleton{pointer-events:none}
+html body #view-category .books-row-block.is-skeleton > .book-sk-line{width:140px;height:16px;margin:2px 0 12px}
+html body #view-category .books-row-block.is-skeleton .books-au-ph{box-shadow:none;animation:bookPulse 1.2s ease-in-out infinite alternate}
+html body #view-category .books-row-block.is-skeleton .books-au .book-sk-line{width:60%;margin:0 auto}
+html body #view-category .books-row-block.is-skeleton .books-pop .book-cover{background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));box-shadow:none;animation:bookPulse 1.2s ease-in-out infinite alternate}
+html body #view-category .books-row-block.is-skeleton .books-pop .book-sk-line{width:80%;margin-top:8px}
+html body #view-category :is(.books-row-block,.book-card).is-skeleton .book-sk-line{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));animation:bookPulse 1.2s ease-in-out infinite alternate}
