@@ -1924,6 +1924,18 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ពណ៌សៀវភៅចាស់": { en: "Old book", 'zh-CN': "旧书色" },
   "ពណ៌ស្ទើរចាស់": { en: "Slightly aged", 'zh-CN': "微旧色" },
   "ពណ៌សស្រាលៗ": { en: "Soft white", 'zh-CN': "柔白色" },
+  "ហាយឡាយ": { en: "Highlight", 'zh-CN': "高亮" },
+  "ពណ៌លឿង": { en: "Yellow", 'zh-CN': "黄色" },
+  "ពណ៌បៃតង": { en: "Green", 'zh-CN': "绿色" },
+  "ពណ៌ផ្កាឈូក": { en: "Pink", 'zh-CN': "粉色" },
+  "ជ័រលុប": { en: "Eraser", 'zh-CN': "橡皮擦" },
+  "បិទហាយឡាយ": { en: "Done", 'zh-CN': "完成" },
+  "កម្រិតច្បាស់": { en: "Strength", 'zh-CN': "浓度" },
+  "សូមចូលគណនីដើម្បីហាយឡាយ": { en: "Sign in to highlight", 'zh-CN': "请登录后再高亮" },
+  "ហាយឡាយរបស់ខ្ញុំ": { en: "My highlights", 'zh-CN': "我的高亮" },
+  "មិនអាចរក្សាទុកហាយឡាយបានទេ។": { en: "Could not save the highlights.", 'zh-CN': "无法保存高亮。" },
+  "មិនអាចផ្ទុកហាយឡាយបានទេ។": { en: "Could not load the highlights.", 'zh-CN': "无法加载高亮。" },
+  "ទំព័រនេះមានហាយឡាយច្រើនពេកហើយ": { en: "This page has too many highlights", 'zh-CN': "此页高亮过多" },
   "ចេញពីពេញអេក្រង់": { en: "Exit full screen", 'zh-CN': "退出全屏" },
   "កែអ្នកនិពន្ធ": { en: "Edit author", 'zh-CN': "编辑作者" },
   "មានអ្នកនិពន្ធឈ្មោះនេះរួចហើយ។": { en: "An author with this name already exists.", 'zh-CN': "已有同名作者。" },
@@ -2512,6 +2524,7 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
   [/^✓ រកឃើញ (\d+) ជំពូក · ប្រហែល ([\d,]+) ពាក្យ$/, (m, l) => l === 'en' ? `✓ Found ${m[1]} chapters · about ${m[2]} words` : `✓ 找到 ${m[1]} 章 · 约 ${m[2]} 字词`],
   [/^⚠ អត្ថបទហាក់ដូចជា «(.+)» មិនមែន «(.+)» ទេ។$/, (m, l) => { const n = x => (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[x] || x; return l === 'en' ? `⚠ The text looks like “${n(m[1])}”, not “${n(m[2])}”.` : `⚠ 文本看起来是“${n(m[1])}”，不是“${n(m[2])}”。`; }],
   [/^ទំព័រ (\d+)\/(\d+)$/, (m, l) => l === 'en' ? `Page ${m[1]}/${m[2]}` : `第 ${m[1]}/${m[2]} 页`],
+  [/^ទំព័រ (\d+) · ហាយឡាយ (\d+)$/, (m, l) => l === 'en' ? `Page ${m[1]} · ${m[2]} highlight${m[2] === '1' ? '' : 's'}` : `第 ${m[1]} 页 · ${m[2]} 处高亮`],
   [/^✓ (\d+) ទំព័រ$/, (m, l) => l === 'en' ? `✓ ${m[1]} pages` : `✓ ${m[1]} 页`],
   [/^កំពុងផុស (.+) · ទំព័រ (\d+)\/(\d+)$/, (m, l) => { const n = (l === 'en' ? { 'ខ្មែរ': 'Khmer' } : { 'ខ្មែរ': '高棉语', English: '英语' })[m[1]] || m[1]; return l === 'en' ? `Posting ${n} · page ${m[2]}/${m[3]}` : `正在发布${n} · 第 ${m[2]}/${m[3]} 页`; }],
   [/^ទំព័រមិនគ្រប់ \(([slt])\)។$/, (m, l) => l === 'en' ? `Some pages are missing (${m[1]}).` : `页面不完整（${m[1]}）。`],
@@ -18234,8 +18247,68 @@ function bookMakeSpread(ns) {
   const S = BR.S, spread = document.createElement('div');
   spread.className = 'book-spread' + (ns.length === 2 ? ' is-two' : '');
   spread.dataset.key = ns.join(','); spread.dataset.w = String(S.pw);
-  ns.forEach(n => { const d = document.createElement('div'); d.className = 'book-sheet'; d.dataset.n = n; d.style.width = S.pw + 'px'; d.style.height = S.ph + 'px'; d.innerHTML = bookWaitHtml(n); spread.appendChild(d); });
+  ns.forEach(n => { const d = document.createElement('div'); d.className = 'book-sheet'; d.dataset.n = n; d.style.width = S.pw + 'px'; d.style.height = S.ph + 'px'; d.innerHTML = bookWaitHtml(n); bookMarksPaint(d); spread.appendChild(d); });
   return spread;
+}
+// Highlighter: the reader drags over lines to mark them, like a marker pen on paper. Pages are pictures
+// (scanned books have no words to select), so a mark is a stroke kept with the page, in page units (0–1),
+// and stays with the page when it is zoomed or the screen changes. Kept with the reader's account (signed in only):
+// loaded when a book opens, saved page by page a moment after drawing (GET/PUT /api/library/books/:id/highlights).
+const BOOK_MARK_COLORS = { yellow: '#ffd400', green: '#4cd07d', pink: '#ff6fb5' };
+const BOOK_MARK_MAX = 200, BOOK_MARK_NUMBERS = 600;   // per page / per stroke (the server checks the same)
+function bookMarksFor(n) { return BR.marks?.[BR.lang]?.[n] || []; }
+const bookMarkPending = new Map();   // 'bookId|lang|page' → strokes
+let bookMarkTimer = 0, bookMarkWarned = false;
+function bookMarksSave(n, list) {
+  BR.marks = BR.marks || {}; BR.marks[BR.lang] = BR.marks[BR.lang] || {};
+  if (list.length) BR.marks[BR.lang][n] = list; else delete BR.marks[BR.lang][n];
+  bookMarkPending.set(BR.book.id + '|' + BR.lang + '|' + n, list);
+  clearTimeout(bookMarkTimer); bookMarkTimer = setTimeout(bookMarksFlush, 700);
+  bookMarksRenderList();
+}
+async function bookMarksFlush() {
+  clearTimeout(bookMarkTimer);
+  const jobs = [...bookMarkPending.entries()]; bookMarkPending.clear();
+  for (const [key, strokes] of jobs) {
+    const [id, lang, page] = key.split('|');
+    try { await api('/api/library/books/' + encodeURIComponent(id) + '/highlights/' + lang + '/' + page, { method: 'PUT', body: JSON.stringify({ strokes }), silent: true }); }
+    catch (error) { if (!bookMarkWarned) { bookMarkWarned = true; toast('មិនអាចរក្សាទុកហាយឡាយបានទេ។', 'error'); } }
+  }
+}
+async function bookMarksLoad() {
+  const book = BR.book; BR.marks = {}; bookMarksRenderList();
+  if (!book || !state.session) return;
+  try {
+    const res = await api('/api/library/books/' + encodeURIComponent(book.id) + '/highlights', { silent: true });
+    if (BR.book !== book) return;
+    BR.marks = res?.data || {};
+    $('bookHost').querySelectorAll('.book-spread .book-sheet[data-n]').forEach(sheet => bookMarksPaint(sheet));
+    bookMarksRenderList();
+  } catch { if (BR.book === book) toast('មិនអាចផ្ទុកហាយឡាយបានទេ។', 'error'); }
+}
+// «ហាយឡាយរបស់ខ្ញុំ»: the pages of this book (this language) that have highlights; a tap goes there.
+function bookMarksRenderList() {
+  const box = $('bookMarksMenu'); if (!box) return;
+  const pages = Object.entries(BR.marks?.[BR.lang] || {}).filter(([, l]) => l.length).sort((a, b) => a[0] - b[0]);
+  box.hidden = !pages.length;
+  $('bookMarksCount').textContent = pages.length ? String(pages.length) : '';
+  $('bookMarksList').innerHTML = pages.map(([n, l]) => '<li><button type="button" data-book-page="' + Number(n) + '"><i class="book-mk-dot is-' + esc(l[l.length - 1].c) + '"></i>' + esc(marketplaceUiText('ទំព័រ ' + (Number(n) + 1) + ' · ហាយឡាយ ' + l.length)) + '</button></li>').join('');
+}
+function bookMarksSvg(list) {
+  const h = 1000 * (Number(BR.ver?.ratio) || 1.414);
+  // one group per colour and strength, so strokes that cross do not get darker
+  const keys = [...new Set(list.map(m => m.c + '|' + (m.o || 40)))];
+  const groups = keys.map(k => {
+    const [c, o] = k.split('|');
+    const lines = list.filter(m => m.c + '|' + (m.o || 40) === k).map(m => '<polyline points="' + m.p.map((v, i) => (i % 2 ? v * h : v * 1000).toFixed(1)).join(' ') + '"/>').join('');
+    return '<g stroke="' + (BOOK_MARK_COLORS[c] || BOOK_MARK_COLORS.yellow) + '" opacity="' + (Number(o) / 100) + '">' + lines + '</g>';
+  }).join('');
+  return '<svg class="book-marks" viewBox="0 0 1000 ' + h.toFixed(0) + '" preserveAspectRatio="none" aria-hidden="true">' + groups + '</svg>';
+}
+function bookMarksPaint(sheet, extra) {
+  sheet.querySelector('.book-marks')?.remove();
+  const list = bookMarksFor(Number(sheet.dataset.n)).concat(extra ? [extra] : []);
+  if (list.length) sheet.insertAdjacentHTML('beforeend', bookMarksSvg(list));
 }
 // Put a drawn page into its sheet. how: 'magic' (the cover appears little by little, with light passing over it), 'fade' or '' (at once).
 function bookPutCanvas(sheet, c, how) {
@@ -18278,8 +18351,8 @@ function bookTurnAnim(spread, old, dir, filled) {
     clearTimeout(slow);
     if (bookTurnEnd !== end) return;
     const newC = [...spread.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas'));
-    const page = (c, left, side) => { const d = document.createElement('div'); d.className = 'book-sheet book-under ' + side; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookCloneCanvas(c); if (k) d.appendChild(k); return d; };
-    const face = (c, cls) => { const f = document.createElement('div'); f.className = 'book-face ' + cls; const k = bookCloneCanvas(c); if (k) f.appendChild(k); f.insertAdjacentHTML('beforeend', '<i class="book-shade"></i>'); return f; };
+    const page = (c, left, side) => { const d = document.createElement('div'); d.className = 'book-sheet book-under ' + side; d.style.cssText = 'left:' + left + 'px;width:' + pw + 'px;height:' + ph + 'px'; const k = bookCloneCanvas(c); if (k) d.appendChild(k); const m = c?.parentElement?.querySelector('.book-marks'); if (m) d.appendChild(m.cloneNode(true)); return d; };
+    const face = (c, cls) => { const f = document.createElement('div'); f.className = 'book-face ' + cls; const k = bookCloneCanvas(c); if (k) f.appendChild(k); const m = c?.parentElement?.querySelector('.book-marks'); if (m) f.appendChild(m.cloneNode(true)); f.insertAdjacentHTML('beforeend', '<i class="book-shade"></i>'); return f; };
     overlay = document.createElement('div'); overlay.className = 'book-turn' + (cover ? ' is-cover' : n2 === 1 ? ' is-single' : '');
     const leaf = document.createElement('div'); leaf.className = 'book-leaf'; leaf.style.cssText = 'width:' + pw + 'px;height:' + ph + 'px';
     // like a real page (decision 2026-12-15): lifted slowly, faster through the middle, laid down gently
@@ -18451,7 +18524,7 @@ async function bookLoadVersion(lang, start) {
   const token = ++BR.token;
   BR.lang = lang; BR.ver = bookVersion(BR.book, lang);
   $('bookReaderTitle').textContent = BR.ver.title;
-  bookRenderLangs(); bookRenderToc();
+  bookRenderLangs(); bookRenderToc(); bookMarksRenderList();
   bookBarStart();
   let doc;
   // one quiet retry (a server waking up, a slow Telegram download) before telling the reader
@@ -18508,6 +18581,7 @@ async function openBook(id) {
   if (going) bookSettle(700);
   BR.book = book; BR.doc = null; BR.cache.clear();
   bookCountRead(book);
+  void bookMarksLoad();
   const reader = $('bookReader');
   reader.hidden = false; reader.setAttribute('aria-hidden', 'false');
   document.documentElement.classList.add('book-reading');
@@ -18529,6 +18603,9 @@ function closeBook() {
   $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
   bookFinishTurn(); bookBarDone(true); BR.reveal = false;
   clearTimeout(bookSettleTimer); bookSettleTimer = 0;
+  if (bookMarkPending.size) void bookMarksFlush();
+  $('bookMarksList').hidden = true; $('bookMarksBtn').setAttribute('aria-expanded', 'false');
+  BR.mark = null; reader.classList.remove('marking'); $('bookMarkTools').hidden = true; $('bookMarkBtn').setAttribute('aria-pressed', 'false');
   $('bookHost').innerHTML = ''; $('bookHost').style.transform = '';
   const release = BR.release; BR.release = null; release?.();
   renderBooksGrid();
@@ -18569,6 +18646,7 @@ function bookPlaceArrows() {
 // A tap shows a small see-through button; tapping it opens the full controls.
 function bookPeek(ms = 2400) {
   const r = $('bookReader');
+  if (BR.mark) return;
   if (r.classList.contains('ui')) { bookShowUI(); return; }
   r.classList.add('peek');
   clearTimeout(bookUiTimer);
@@ -18576,15 +18654,16 @@ function bookPeek(ms = 2400) {
 }
 function bookShowUI(ms = 2800) {
   const r = $('bookReader');
+  if (BR.mark) return;
   r.classList.remove('peek');
   r.classList.add('ui');
   clearTimeout(bookUiTimer);
   bookUiTimer = setTimeout(() => {
-    if (!$('bookReaderToc').hidden || document.activeElement?.id === 'bookSlider') return bookShowUI();
+    if (!$('bookReaderToc').hidden || !$('bookMarksList').hidden || document.activeElement?.id === 'bookSlider') return bookShowUI();
     r.classList.remove('ui');
   }, ms);
 }
-function bookHideUI() { clearTimeout(bookUiTimer); $('bookReader').classList.remove('ui', 'peek'); $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false'); }
+function bookHideUI() { clearTimeout(bookUiTimer); $('bookReader').classList.remove('ui', 'peek'); $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false'); $('bookMarksList').hidden = true; $('bookMarksBtn').setAttribute('aria-expanded', 'false'); }
 function bookTapToggle() { if ($('bookReader').classList.contains('ui')) bookHideUI(); else bookPeek(); }
 
 function bindBookReader() {
@@ -18628,6 +18707,15 @@ function bindBookReader() {
     const toc = $('bookReaderToc'); toc.hidden = !toc.hidden;
     $('bookReaderTocBtn').setAttribute('aria-expanded', String(!toc.hidden)); bookShowUI(6000);
   });
+  $('bookMarksBtn').addEventListener('click', () => {
+    const list = $('bookMarksList'); list.hidden = !list.hidden;
+    $('bookMarksBtn').setAttribute('aria-expanded', String(!list.hidden)); bookShowUI(6000);
+  });
+  $('bookMarksList').addEventListener('click', e => {
+    const b = e.target.closest('[data-book-page]'); if (!b) return;
+    $('bookMarksList').hidden = true; $('bookMarksBtn').setAttribute('aria-expanded', 'false');
+    bookGoTo(b.dataset.bookPage);
+  });
   $('bookReaderToc').addEventListener('click', e => {
     const b = e.target.closest('[data-book-page]'); if (!b) return;
     $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
@@ -18658,6 +18746,61 @@ function bindBookReader() {
   // two fingers zoom; mouse wheel zooms at the pointer; double tap / double click zooms in or out; one tap shows the controls.
   const stage = $('bookStage'), pts = new Map();
   let gesture = null, lastTap = 0, tapTimer = 0;
+  // highlighter on: one finger / the mouse draws on the page (two fingers still zoom)
+  const markSet = on => {
+    // highlights are kept with the reader's account, so they need to sign in first
+    if (on && !state.session) { toast('សូមចូលគណនីដើម្បីហាយឡាយ', 'warning'); bookFullscreen(false); openAuth(); return; }
+    BR.mark = on ? (BR.markColor || 'yellow') : null;
+    reader.classList.toggle('marking', Boolean(on)); $('bookMarkTools').hidden = !on;
+    $('bookMarkBtn').setAttribute('aria-pressed', String(Boolean(on)));
+    if (on) bookHideUI();
+  };
+  $('bookMarkBtn').addEventListener('click', () => markSet(!BR.mark));
+  $('bookMarkDone').addEventListener('click', () => markSet(false));
+  $('bookMarkTools').addEventListener('click', e => {
+    const b = e.target.closest('[data-mk]'); if (!b) return;
+    BR.mark = b.dataset.mk; if (b.dataset.mk !== 'erase') BR.markColor = b.dataset.mk;
+    $('bookMarkTools').querySelectorAll('[data-mk]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  });
+  const level = $('bookMarkLevel');
+  const levelShow = () => { BR.markLevel = Number(level.value); $('bookMarkTools').style.setProperty('--mk-level', String(BR.markLevel / 100)); $('bookMarkTools').style.setProperty('--mk-color', BOOK_MARK_COLORS[BR.markColor || 'yellow']); };
+  level.value = String(bookStore.get('markLevel', 40)); levelShow();
+  level.addEventListener('input', () => { bookStore.set('markLevel', Number(level.value)); levelShow(); });
+  $('bookMarkTools').addEventListener('click', () => levelShow());
+  let pen = null;
+  const penAt = (e, sheet) => { const r = sheet.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  const erase = (e, sheet) => {
+    const [x, y] = penAt(e, sheet), n = Number(sheet.dataset.n), list = bookMarksFor(n);
+    const keep = list.filter(m => { for (let i = 0; i < m.p.length; i += 2) if (Math.abs(m.p[i] - x) < 0.025 && Math.abs(m.p[i + 1] - y) < 0.02) return false; return true; });
+    if (keep.length !== list.length) { bookMarksSave(n, keep); bookMarksPaint(sheet); }
+  };
+  stage.addEventListener('pointerdown', e => {
+    if (!BR.mark || !BR.doc || pts.size || e.isPrimary === false) return;
+    const sheet = e.target.closest('.book-spread:not(.is-leaving) .book-sheet[data-n]'); if (!sheet) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    stage.setPointerCapture?.(e.pointerId);
+    if (BR.mark !== 'erase' && bookMarksFor(Number(sheet.dataset.n)).length >= BOOK_MARK_MAX) { toast('ទំព័រនេះមានហាយឡាយច្រើនពេកហើយ', 'warning'); return; }
+    pen = { id: e.pointerId, sheet, m: BR.mark === 'erase' ? null : { c: BR.mark, o: BR.markLevel || 40, p: penAt(e, sheet).map(v => +v.toFixed(4)) } };
+    if (pen.m) bookMarksPaint(sheet, pen.m); else erase(e, sheet);
+  }, true);
+  stage.addEventListener('pointermove', e => {
+    if (!pen || e.pointerId !== pen.id) return;
+    e.stopImmediatePropagation();
+    if (!pen.m) { erase(e, pen.sheet); return; }
+    const [x, y] = penAt(e, pen.sheet), p = pen.m.p;
+    if (p.length >= BOOK_MARK_NUMBERS || Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 0.004) return;
+    p.push(+x.toFixed(4), +y.toFixed(4)); bookMarksPaint(pen.sheet, pen.m);
+  }, true);
+  const penEnd = e => {
+    if (!pen || e.pointerId !== pen.id) return;
+    e.stopImmediatePropagation();
+    const { sheet, m } = pen; pen = null;
+    if (!m) return;
+    if (m.p.length === 2) m.p.push(Math.min(1, m.p[0] + 0.01), m.p[1]);   // a tap makes a small dot-mark
+    const n = Number(sheet.dataset.n); bookMarksSave(n, bookMarksFor(n).concat([m])); bookMarksPaint(sheet);
+  };
+  stage.addEventListener('pointerup', penEnd, true);
+  stage.addEventListener('pointercancel', penEnd, true);
   stage.addEventListener('pointerdown', e => {
     if (!BR.doc || e.target.closest('button')) return;
     stage.setPointerCapture?.(e.pointerId);

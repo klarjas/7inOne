@@ -210,6 +210,63 @@ export function registerLibraryRoutes(app, deps) {
   app.head('/api/library/books/:id/:lang/pdf', (req, res) => sendPdf(req, res, true));
   app.get('/api/library/books/:id/:lang/pdf', (req, res) => sendPdf(req, res, false));
 
+  // ---------- highlights: each signed-in reader's own marker strokes, by book, language and page ----------
+  // A stroke is { c: colour, o: strength 20–75, p: [x, y, x, y, …] } in page units (0–1). Only the reader sees them.
+  const MARK_COLORS = ['yellow', 'green', 'pink'];
+  const MARK_STROKES = 200, MARK_NUMBERS = 600;   // one page stays well under the 1 MB request limit
+  const cleanStrokes = list => {
+    if (!Array.isArray(list) || list.length > MARK_STROKES) return null;
+    const out = [];
+    for (const m of list) {
+      if (!m || !MARK_COLORS.includes(m.c) || !Array.isArray(m.p) || m.p.length < 2 || m.p.length > MARK_NUMBERS || m.p.length % 2) return null;
+      const o = Math.round(Number(m.o) || 40);
+      if (o < 20 || o > 75) return null;
+      const p = m.p.map(Number);
+      if (p.some(v => !Number.isFinite(v) || v < 0 || v > 1)) return null;
+      out.push({ c: m.c, o, p: p.map(v => Math.round(v * 10000) / 10000) });
+    }
+    return out;
+  };
+  const markParams = req => {
+    const id = clean(req.params.id, 64), lang = String(req.params.lang || ''), page = Number(req.params.page);
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !LIBRARY_LANGS.includes(lang) || !Number.isInteger(page) || page < 0 || page >= MAX_PAGES) return null;
+    return { id, lang, page };
+  };
+  app.get('/api/library/books/:id/highlights', authenticate, async (req, res) => {
+    const id = clean(req.params.id, 64);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'Invalid book.');
+    try {
+      const { data, error } = await supabase.from('library_highlights').select('lang,page,strokes').eq('user_id', req.user.id).eq('book_id', id).limit(MAX_PAGES);
+      if (error) throw error;
+      const out = {};
+      for (const row of data || []) (out[row.lang] = out[row.lang] || {})[row.page] = row.strokes || [];
+      res.set('Cache-Control', 'no-store');
+      return res.json({ data: out });
+    } catch (error) {
+      console.error('Library highlights load failed:', error.message);
+      return fail(res, 500, 'មិនអាចផ្ទុកហាយឡាយបានទេ។');
+    }
+  });
+  app.put('/api/library/books/:id/highlights/:lang/:page', authenticate, async (req, res) => {
+    const at = markParams(req);
+    if (!at) return fail(res, 400, 'Invalid page.');
+    const strokes = cleanStrokes(req.body?.strokes);
+    if (!strokes) return fail(res, 400, 'Invalid highlights.');
+    try {
+      const { data: book } = await supabase.from('library_books').select('id,status').eq('id', at.id).maybeSingle();
+      if (book?.status !== 'published') return fail(res, 404, 'Book not found.');
+      const key = { user_id: req.user.id, book_id: at.id, lang: at.lang, page: at.page };
+      const { error } = strokes.length
+        ? await supabase.from('library_highlights').upsert({ ...key, strokes, updated_at: new Date().toISOString() }, { onConflict: 'user_id,book_id,lang,page' })
+        : await supabase.from('library_highlights').delete().eq('user_id', key.user_id).eq('book_id', key.book_id).eq('lang', key.lang).eq('page', key.page);
+      if (error) throw error;
+      return res.json({ data: { saved: strokes.length } });
+    } catch (error) {
+      console.error('Library highlights save failed:', error.message);
+      return fail(res, 500, 'មិនអាចរក្សាទុកហាយឡាយបានទេ។');
+    }
+  });
+
   // ---------- Admin shops only ----------
   const adminOnly = [authenticate, requireAdmin];
 
