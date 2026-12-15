@@ -1920,6 +1920,11 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំពុងផុស…": { en: "Posting…", 'zh-CN': "正在发布…" },
   "សូមរង់ចាំ ការផុសមុននៅមិនទាន់ចប់។": { en: "Please wait, the previous posting has not finished.", 'zh-CN': "请稍候，上一次发布尚未完成。" },
   "សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ ពេលកំពុងផុស ចុច «បង្រួមចុះ» ដើម្បីធ្វើការងារផ្សេង — % បង្ហាញលើក្របសៀវភៅ (កុំបិទ ឬ reload ទំព័រ)។": { en: "A book can have 1 to 3 languages. Put one PDF in each box (up to 200MB). While posting, tap «Minimize» to do other work — the % shows on the book's cover (do not close or reload the page).", 'zh-CN': "一本书可有 1 到 3 种语言。每个栏位放一个 PDF（不超过 200MB）。发布时可点「最小化」去做其他事——进度百分比显示在书的封面上（请勿关闭或刷新页面）。" },
+  "ពណ៌ក្រដាស": { en: "Paper colour", 'zh-CN': "纸张颜色" },
+  "ពណ៌សៀវភៅចាស់": { en: "Old book", 'zh-CN': "旧书色" },
+  "ពណ៌ស្ទើរចាស់": { en: "Slightly aged", 'zh-CN': "微旧色" },
+  "ពណ៌សស្រាលៗ": { en: "Soft white", 'zh-CN': "柔白色" },
+  "ចេញពីពេញអេក្រង់": { en: "Exit full screen", 'zh-CN': "退出全屏" },
   "កែអ្នកនិពន្ធ": { en: "Edit author", 'zh-CN': "编辑作者" },
   "មានអ្នកនិពន្ធឈ្មោះនេះរួចហើយ។": { en: "An author with this name already exists.", 'zh-CN': "已有同名作者。" },
   "អ្នកនិពន្ធទាំងអស់": { en: "All authors", 'zh-CN': "全部作者" },
@@ -18449,9 +18454,19 @@ function bookSetLang(lang) {
   void bookLoadVersion(lang, BR.idx === 0 ? 0 : Math.round(frac * (pages - 1)));
 }
 
+const bookFullCan = () => Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+const bookFullOn = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+function bookFullscreen(on) {
+  try {
+    const r = $('bookReader');
+    if (on && !bookFullOn() && bookFullCan()) { const p = r.requestFullscreen ? r.requestFullscreen({ navigationUI: 'hide' }) : r.webkitRequestFullscreen?.(); p?.catch?.(() => {}); }
+    else if (!on && bookFullOn()) { const p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen?.(); p?.catch?.(() => {}); }
+  } catch {}
+}
 async function openBook(id) {
   const book = library.list.find(b => b.id === id);
   if (!book || !bookLangs(book).length) return;
+  bookFullscreen(true);   // still inside the tap on «អាន», which browsers require
   BR.book = book; BR.doc = null; BR.cache.clear();
   bookCountRead(book);
   const reader = $('bookReader');
@@ -18466,6 +18481,7 @@ async function openBook(id) {
   await bookLoadVersion(lang, start);
 }
 function closeBook() {
+  bookFullscreen(false);
   BR.token += 1;
   BR.book = null; BR.doc = null; BR.cache.clear(); bookResetZoom();
   const reader = $('bookReader');
@@ -18529,6 +18545,15 @@ function bindBookReader() {
     const chosen = bookStore.get('chosen', {}); chosen[BR.book.id] = b.dataset.bookLang; bookStore.set('chosen', chosen);
     bookSetLang(b.dataset.bookLang);
   });
+  // «ពណ៌ក្រដាស»: old book / half old / soft white — a tint laid over the pages (text stays dark)
+  const paper = p => { $('bookReader').dataset.paper = p; document.querySelectorAll('#bookReaderPaper [data-paper]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paper === p))); };
+  paper(['old', 'aged', 'white'].includes(bookStore.get('paper', 'white')) ? bookStore.get('paper', 'white') : 'white');
+  $('bookReaderPaper').addEventListener('click', e => { const b = e.target.closest('[data-paper]'); if (!b) return; bookStore.set('paper', b.dataset.paper); paper(b.dataset.paper); bookShowUI(4000); });
+  // full screen (no address bar): on when a book opens, ⛶ switches; browsers that cannot (iPhone) hide the button
+  $('bookReaderFull').hidden = !bookFullCan();
+  $('bookReaderFull').addEventListener('click', e => { e.stopPropagation(); bookFullscreen(!bookFullOn()); });
+  const fullSync = () => { const on = bookFullOn(), b = $('bookReaderFull'); b.classList.toggle('is-on', on); const t = marketplaceUiText(on ? 'ចេញពីពេញអេក្រង់' : 'ពេញអេក្រង់'); b.title = t; b.setAttribute('aria-label', t); };
+  document.addEventListener('fullscreenchange', fullSync); document.addEventListener('webkitfullscreenchange', fullSync);
   $('bookReaderSpread').addEventListener('click', e => {
     const b = e.target.closest('[data-sp]'); if (!b || b.dataset.sp === BR.spread) return;
     BR.spread = b.dataset.sp; bookStore.set('spread', BR.spread); bookRelayout();
@@ -18612,7 +18637,7 @@ function bindBookReader() {
     if (reader.classList.contains('ui')) bookShowUI(); else bookPeek();
   });
   $('bookReaderPeek').addEventListener('click', () => bookShowUI(4000));
-  reader.addEventListener('focusin', e => { if (BR.book && !e.target.closest('.book-arrow, .book-back')) bookShowUI(4000); });
+  reader.addEventListener('focusin', e => { if (BR.book && !e.target.closest('.book-arrow, .book-back, .book-full')) bookShowUI(4000); });
   let resizeTimer = 0, lastW = window.innerWidth, lastH = window.innerHeight;
   window.addEventListener('resize', () => {
     if (!BR.book) return;
