@@ -18392,11 +18392,8 @@ function bookTurnAnim(spread, old, dir, filled) {
   const end = () => { clearTimeout(timer); overlay?.remove(); old.remove(); spread.classList.remove('is-turning'); };
   bookTurnEnd = end;
   // The leaf turns at once (decision 2026-12-15, owner: waiting before the turn felt stuck). A page not drawn yet
-  // shows as soft lines of text (or the blurred page last seen), never blank paper, and the real page fades in
-  // when ready; meanwhile the comet line shows at the top.
-  let ready = false; const idx = BR.idx;
-  const slow = setTimeout(() => { if (!ready && BR.book && BR.idx === idx) bookBarStart(); }, 300);
-  filled.then(() => { ready = true; clearTimeout(slow); }, () => { ready = true; clearTimeout(slow); });
+  // shows as its skeleton (soft lines of text with a quick shine, or the blurred page last seen), never blank paper,
+  // and the real page fades in when ready.
   Promise.race([filled, new Promise(res => setTimeout(res, 80))]).then(() => {
     if (bookTurnEnd !== end) return;
     // a sheet without its drawing yet stands in for it (its waiting page is copied)
@@ -18464,7 +18461,6 @@ async function bookShow(i, dir = 0) {
   if (turn) bookTurnAnim(spread, old, dir, filled);
   await filled;
   if (token !== BR.token || BR.idx !== i) return;
-  bookBarDone();
   bookSnapSave();
   // draw what comes next (and the page before) ahead of time
   // the very next pages (both ways) at once, then one more spread forward
@@ -18472,36 +18468,6 @@ async function bookShow(i, dir = 0) {
   await Promise.all(near.map(n => bookPageCanvas(n, S.pw).catch(() => {})));
   const more = bookView(bookNextOf(bookNextOf(i))).filter(n => n >= 0 && n < bookCount());
   for (const n of more) { if (token !== BR.token || BR.idx !== i) return; try { await bookPageCanvas(n, S.pw); } catch {} }
-}
-// thin line at the top while the book loads
-let bookBarTimer = 0;
-// «ផ្កាយដុះកន្ទុយ» (decision 2026-12-15): a glowing line with a bright head, small stars falling behind it;
-// when done it runs to the end and a soft golden light flashes along the top.
-let bookBarSparks = 0, bookBarOff = 0;
-function bookBarSpark() {
-  const bar = $('bookBar'); if (!bar?.classList.contains('on') || bar.classList.contains('done')) return;
-  const head = bar.firstElementChild.getBoundingClientRect().width;
-  const s = document.createElement('b'); s.className = 'book-bar-spark';
-  const size = 2 + Math.random() * 3;
-  s.style.cssText = 'left:' + (head - 4 - Math.random() * 18) + 'px;width:' + size + 'px;height:' + size + 'px;--x:' + (-10 - Math.random() * 40) + 'px;--y:' + (10 + Math.random() * 26) + 'px;--d:' + (600 + Math.random() * 700) + 'ms';
-  bar.appendChild(s); setTimeout(() => s.remove(), 1400);
-}
-function bookBarStart() {
-  const bar = $('bookBar'); if (!bar) return;
-  clearInterval(bookBarTimer); clearInterval(bookBarSparks); clearTimeout(bookBarOff);
-  bar.querySelectorAll('.book-bar-spark').forEach(s => s.remove());
-  bar.classList.remove('done');
-  let p = 0.08; bar.style.setProperty('--p', String(p)); bar.classList.add('on');
-  bookBarTimer = setInterval(() => { p += (0.9 - p) * 0.08; bar.style.setProperty('--p', p.toFixed(3)); }, 200);
-  if (!prefersReducedMotion()) bookBarSparks = setInterval(bookBarSpark, 80);
-}
-function bookBarDone(off) {
-  const bar = $('bookBar'); clearInterval(bookBarTimer);
-  if (!bar || !bar.classList.contains('on')) { clearInterval(bookBarSparks); return; }
-  if (off) { clearInterval(bookBarSparks); bar.classList.remove('on', 'done'); return; }
-  bar.style.setProperty('--p', '1'); bar.classList.add('done');
-  clearTimeout(bookBarOff);
-  bookBarOff = setTimeout(() => { clearInterval(bookBarSparks); bar.classList.remove('on', 'done'); }, 750);
 }
 const bookTurn = dir => {
   if (!BR.doc) return;
@@ -18583,11 +18549,10 @@ async function bookLoadVersion(lang, start) {
   BR.lang = lang; BR.ver = bookVersion(BR.book, lang);
   $('bookReaderTitle').textContent = BR.ver.title;
   bookRenderLangs(); bookRenderToc(); bookMarksRenderList();
-  bookBarStart();
   let doc;
   // one quiet retry (a server waking up, a slow Telegram download) before telling the reader
   try { doc = await bookOpenDoc(BR.book, BR.ver).catch(async () => { await new Promise(r => setTimeout(r, 1500)); if (token !== BR.token) throw new Error('closed'); return bookOpenDoc(BR.book, BR.ver, Date.now().toString(36)); }); }
-  catch (error) { if (token === BR.token) { bookBarDone(true); toast('មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); closeBook(); } return; }
+  catch (error) { if (token === BR.token) { toast('មិនអាចផ្ទុកសៀវភៅបានទេ។ សូមព្យាយាមម្ដងទៀត។', 'error'); closeBook(); } return; }
   if (token !== BR.token) return;
   BR.doc = doc; bookLayout();
   await bookShow(start, 0);
@@ -18665,7 +18630,7 @@ function closeBook() {
   const hide = () => { bookCloseTimer = 0; reader.hidden = true; reader.classList.remove('is-closing'); $('bookHost').innerHTML = ''; $('bookHost').style.transform = ''; };
   if (prefersReducedMotion()) hide(); else { reader.classList.add('is-closing'); bookCloseTimer = setTimeout(hide, 350); }
   $('bookReaderToc').hidden = true; $('bookReaderTocBtn').setAttribute('aria-expanded', 'false');
-  bookFinishTurn(); bookBarDone(true); BR.reveal = false;
+  bookFinishTurn(); BR.reveal = false;
   clearTimeout(bookSettleTimer); bookSettleTimer = 0;
   if (bookMarkPending.size) void bookMarksFlush();
   $('bookMarksList').hidden = true; $('bookMarksBtn').setAttribute('aria-expanded', 'false');
