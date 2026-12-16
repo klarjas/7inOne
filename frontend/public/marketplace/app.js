@@ -18419,7 +18419,7 @@ const bookDocs = new Map();
 function bookOpenDoc(book, ver, fresh) {
   const url = bookPdfUrl(book, ver, fresh);
   if (!bookDocs.has(url)) {
-    const p = loadPdfJs().then(pdfjs => pdfjs.getDocument({ url, disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144, worker: window.phsarPdfWorker || undefined }).promise);
+    const p = loadPdfJs().then(pdfjs => pdfjs.getDocument({ url, httpHeaders: state.session?.access_token ? { Authorization: 'Bearer ' + state.session.access_token } : {}, disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144, worker: window.phsarPdfWorker || undefined }).promise);
     p.catch(() => bookDocs.delete(url));
     bookDocs.set(url, p);
     for (const [k, v] of bookDocs) {
@@ -19417,7 +19417,7 @@ async function openBookDrawer(id) {
   if (!isAdmin()) return;
   const book = id ? library.list.find(b => b.id === id) : null;
   bookDraft = {
-    id: book?.id || null, author: book?.author || '', origAuthor: book?.author || '', authorId: book?.author_id || '', origAuthorId: book?.author_id || '',
+    id: book?.id || null, accessType: book?.access_type || 'free', originalPrice: book?.original_price == null ? '' : String(book.original_price), salePrice: book?.sale_price == null ? '' : String(book.sale_price), origAccessType: book?.access_type || 'free', origOriginalPrice: book?.original_price == null ? '' : String(book.original_price), origSalePrice: book?.sale_price == null ? '' : String(book.sale_price), author: book?.author || '', origAuthor: book?.author || '', authorId: book?.author_id || '', origAuthorId: book?.author_id || '',
     authorPhoto: book?.author_photo_url || '', category: book?.category || 'other', origCategory: book?.category || 'other',
     color_index: book ? Number(book.color_index) || 0 : Math.floor(Math.random() * BOOK_COLORS.length),
     coverUrl: book?.cover_url || '', coverFile: null, autoCover: null, clearCover: false, vendor_id: book?.shop?.id || '',
@@ -19434,6 +19434,10 @@ async function openBookDrawer(id) {
   void loadBookAuthors().then(() => { if (bookDraft) renderBookAuthorPick(); });
   $('bookCategory').innerHTML = bookCats().map(c => '<option value="' + esc(c.key) + '">' + esc(bookCategoryLabel(c.key)) + '</option>').join('');
   $('bookCategory').value = bookDraft.category;
+  $('bookAccessType').value = bookDraft.accessType;
+  $('bookOriginalPrice').value = bookDraft.originalPrice;
+  $('bookSalePrice').value = bookDraft.salePrice;
+  $('bookPaidPriceFields').hidden = bookDraft.accessType !== 'paid';
   $('bookDrawerStatus').textContent = '';
   const shopSel = $('bookShop');
   shopSel.disabled = Boolean(book);
@@ -19512,7 +19516,8 @@ function bookSyncSave() {
   if (!bookDraft) return;
   const filled = BOOK_LANGS.filter(l => bookDraft.slots[l]);
   const backReady = (!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url));
-  const ok = !bookDraft.busy && backReady && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
+  const priceOk = bookDraft.accessType !== 'paid' || (Number.isFinite(Number(bookDraft.salePrice)) && bookDraft.salePrice !== '' && Number(bookDraft.salePrice) >= 0 && (bookDraft.originalPrice === '' || (Number.isFinite(Number(bookDraft.originalPrice)) && Number(bookDraft.originalPrice) >= Number(bookDraft.salePrice))));
+  const ok = !bookDraft.busy && priceOk && backReady && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
     const s = bookDraft.slots[l];
     return String(s.title || '').trim() && (!s.detected || s.detected === l || s.confirm);
   });
@@ -19636,7 +19641,7 @@ async function saveBookDraft() {
     if (!d.id) {
       say('កំពុងបង្កើតសៀវភៅ…');
       const form = new FormData();
-      form.append('vendor_id', d.vendor_id); form.append('author', author); form.append('color_index', String(d.color_index)); form.append('category', category);
+      form.append('vendor_id', d.vendor_id); form.append('access_type', d.accessType); form.append('original_price', d.originalPrice); form.append('sale_price', d.salePrice); form.append('author', author); form.append('color_index', String(d.color_index)); form.append('category', category);
       if (d.authorId) form.append('author_id', d.authorId);
       const cover = d.coverFile || d.autoCover;
       if (cover) form.append('cover', cover, 'cover.jpg');
@@ -19646,12 +19651,12 @@ async function saveBookDraft() {
       progress(0, langsToSend[0]);
       // the new book (draft) appears in the list, so its cover can show the %
       void loadLibraryBooks(true).then(() => renderBooksGrid()).catch(() => {});
-      d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category;
+      d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category; d.origAccessType = d.accessType; d.origOriginalPrice = d.originalPrice; d.origSalePrice = d.salePrice;
       bookInnerCoverSaved(d);
-    } else if (author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl) || d.frontOn !== d.origFrontOn || d.backOn !== d.origBackOn || d.frontFile || d.backFile) {
+    } else if (d.accessType !== d.origAccessType || d.originalPrice !== d.origOriginalPrice || d.salePrice !== d.origSalePrice || author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl) || d.frontOn !== d.origFrontOn || d.backOn !== d.origBackOn || d.frontFile || d.backFile) {
       say('កំពុងរក្សាទុក…');
       const form = new FormData();
-      form.append('author', author); form.append('category', category);
+      form.append('access_type', d.accessType); form.append('original_price', d.originalPrice); form.append('sale_price', d.salePrice); form.append('author', author); form.append('category', category);
       if (d.authorId !== d.origAuthorId) form.append('author_id', d.authorId || '');
       const cover = d.coverFile || (!d.coverUrl && !d.clearCover ? d.autoCover : null);
       if (cover) form.append('cover', cover, 'cover.jpg');
@@ -19717,6 +19722,9 @@ function bindBookDrawer() {
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
   $('bookShop').addEventListener('change', e => { if (bookDraft) { bookDraft.vendor_id = e.target.value; bookSyncSave(); } });
+  $('bookAccessType').addEventListener('change', e => { if (!bookDraft) return; bookDraft.accessType = e.target.value; $('bookPaidPriceFields').hidden = e.target.value !== 'paid'; bookSyncSave(); });
+  ['bookOriginalPrice','bookSalePrice'].forEach(id => $(id).addEventListener('input', e => { if (!bookDraft) return; bookDraft[id === 'bookOriginalPrice' ? 'originalPrice' : 'salePrice'] = e.target.value; bookSyncSave(); }));
+  $('bookPaymentAdminOpen')?.addEventListener('click', () => { void openLibraryPaymentAdmin(); });
   bindBookAuthorPick();
   const slots = $('bookSlots');
   slots.addEventListener('change', e => {
@@ -19785,6 +19793,877 @@ function bindBookDrawer() {
   $('bookFrontOn').addEventListener('change', e => { if (!bookDraft) return; bookDraft.frontOn = e.target.checked; renderBookInnerCovers(); bookSyncSave(); });
   $('bookBackOn').addEventListener('change', e => { if (!bookDraft) return; bookDraft.backOn = e.target.checked; renderBookInnerCovers(); bookSyncSave(); });
   $('bookCoverClear').addEventListener('click', () => { if (!bookDraft) return; bookDraft.coverFile = null; bookDraft.autoCover = null; bookDraft.autoCoverPreview = ''; bookDraft.clearCover = Boolean(bookDraft.coverUrl); bookDraft.coverUrl = ''; renderBookDrawerCover(); });
+}
+
+
+/* ---------------- paid book access and KHQR payment drawers ---------------- */
+let libraryPaymentBook = null, libraryPaymentSettings = null, libraryPaymentType = 'book', libraryAccessCache = null;
+async function loadLibraryMyAccess(force = false) {
+  if (!state.session?.user?.id) { libraryAccessCache = null; return null; }
+  if (!force && libraryAccessCache?.userId === state.session.user.id) return libraryAccessCache.data;
+  const result = await api('/api/library/my-access', { silent: true });
+  libraryAccessCache = { userId: state.session.user.id, data: result?.data || {} };
+  return libraryAccessCache.data;
+}
+function libraryBookAllowed(book, access) {
+  if (!book || book.access_type !== 'paid') return true;
+  if (!access || access.userId !== state.session?.user?.id) return false;
+  const data = access.data || {};
+  if (data.membership?.expires_at && Date.parse(data.membership.expires_at) > Date.now()) return true;
+  return (data.books || []).some(x => x.book_id === book.id);
+}
+function libraryPaymentAmount() {
+  if (!libraryPaymentSettings) return 0;
+  if (libraryPaymentType === 'membership') return Number(libraryPaymentSettings.monthly_price || 0) * Number($('libraryMembershipMonths')?.value || 1);
+  return Number(libraryPaymentBook?.sale_price || 0);
+}
+function renderLibraryPaymentAmount() {
+  const amount = libraryPaymentAmount();
+  $('libraryPaymentAmount').textContent = amount > 0 ? '
+  // «អ្នកនិពន្ធ» dropdown: open / close, pick (closes the «តម្រង» drawer on a phone)
+  const authorMenuClose = () => document.querySelectorAll('.books-author-menu:not([hidden])').forEach(m => { m.hidden = true; m.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
+  $('view-category')?.addEventListener('click', e => {
+    if (!state.booksPage) return;
+    const toggle = e.target.closest('[data-books-author-toggle]');
+    if (toggle) { const menu = toggle.nextElementSibling, open = menu.hidden; authorMenuClose(); menu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); if (open) { const on = menu.querySelector('[aria-selected="true"]'); if (on) menu.scrollTop = on.offsetTop - menu.clientHeight / 2; // the left column (phone: the «តម្រង» drawer) scrolls on its own: bring the whole list into it, above the drawer's footer
+        const box = menu.closest('aside'); if (box) { const foot = box.querySelector('.filter-drawer-foot'), fr = foot && foot.offsetParent ? foot.getBoundingClientRect() : null;
+          const limit = Math.min(box.getBoundingClientRect().bottom, fr && fr.height ? fr.top : Infinity), mb = menu.getBoundingClientRect().bottom; if (mb > limit) box.scrollTop += mb - limit + 8; } } return; }
+    const pick = e.target.closest('[data-books-author-pick]');
+    if (pick) {
+      authorMenuClose(); state.booksPage.author = pick.dataset.booksAuthorPick; renderBooksGrid();
+      if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer();
+    }
+  });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.books-author-dd')) authorMenuClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.books-author-menu:not([hidden])')) { e.stopPropagation(); authorMenuClose(); } }, true);
+  $('categoryShowMore')?.addEventListener('click', () => {
+    if (!state.booksPage) return;
+    state.booksPage.pages = (state.booksPage.pages || 1) + 1; renderBooksGrid();
+  });
+  const coverDone = e => { const img = e.target; if (img?.matches?.('.book-cover.has-img > img, .books-au-ph > img')) img.classList.add('is-loaded'); };
+  $('productGrid')?.addEventListener('load', coverDone, true);
+  $('productGrid')?.addEventListener('error', coverDone, true);
+  // covers, «ប្រភេទសៀវភៅ» list and «អានបន្ត» inside the category page
+  $('view-category')?.addEventListener('click', e => {
+    if (!state.booksPage) return;
+    const t = e.target;
+    const cat = t.closest('[data-books-cat]');
+    if (cat) { state.booksPage.cat = cat.dataset.booksCat; state.booksPage.author = ''; renderBooksGrid(); if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer(); return; }
+    const save = t.closest('[data-book-save]'); if (save) { libToggleSave(save.dataset.bookSave); return; }
+    const edit = t.closest('[data-book-edit]'); if (edit) { void openBookDrawer(edit.dataset.bookEdit); return; }
+    if (t.closest('[data-books-cats-edit]')) { openBookCats(); return; }
+    const rowAll = t.closest('[data-books-row-all]');
+    if (rowAll) { openBooksAll(rowAll.dataset.booksRowAll); return; }
+    const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
+    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void requestLibraryBookOpen(openBtn.dataset.bookOpen); return; }
+    const resume = t.closest('[data-book-resume]'); if (resume) { void requestLibraryBookOpen(resume.dataset.bookResume); return; }
+  });
+  $('view-category')?.addEventListener('pointerdown', e => {
+    const id = state.booksPage && e.target.closest?.('[data-book-open]')?.dataset.bookOpen;
+    const book = id && library.list.find(b => b.id === id); if (book && book.access_type !== 'paid') bookWarm(book, bookPickLang(book));
+  });
+  bindBookReader();
+  bindBookDrawer();
+  bindLibraryPaymentDrawers();
+  bindBooksAllDrawer();
+  bindBookCats();
+}
+bindBooksPage();
+
+async function boot() {
+  renderMarketplaceTaxonomyNavigation();
+  initCategoryStripMouseDrag();
+  initIcons();
+  initHomeTopCarousel();
+  // The whole top of the home page stays one skeleton (banner, titles, categories, lists) until its
+  // data is in, so real and placeholder content never show mixed. Never longer than 10 s.
+  const homeReady = () => $('view-home')?.classList.remove('home-loading');
+  void Promise.allSettled([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]).then(homeReady);
+  setTimeout(homeReady, 10000);
+  $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob, { sourceElement: row }); });
+  bindEvents();
+  startSitePresence();
+
+  const bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
+  let initialCategory = '';
+  let initialCategorySubroute = 'all';
+  try {
+    initialCategory = bootRouteParts[0] === 'category' ? decodeURIComponent(bootRouteParts[1] || '') : '';
+    initialCategorySubroute = bootRouteParts[0] === 'category' && bootRouteParts[2] ? decodeURIComponent(bootRouteParts[2]) : 'all';
+  } catch (routeError) {
+    console.warn('Invalid category route encoding:', routeError);
+  }
+  const isLibraryRoute = bootRouteParts[0] === 'library' || (bootRouteParts[0] === 'category' && bootRouteParts[1] === 'books');
+  const initialView = isLibraryRoute ? 'category' : ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
+  const initialProductId = document.documentElement.dataset.initialProductId || '';
+  const initialListingType = document.documentElement.dataset.initialListingType || '';
+  const initialListingId = document.documentElement.dataset.initialListingId || '';
+  const initialStoreId = document.documentElement.dataset.initialStoreId || '';
+
+  // Activate the requested route immediately; data and auth restoration continue in the background.
+  void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
+  if (bootRouteParts[0] === 'systems') { history.replaceState(null, '', '#category/systems'); openCategoryPage('systems', 'all', { fromHistory: true, preserveScroll: true }); }
+  document.documentElement.classList.remove('route-restoring');
+  if (window.__7inoneRouteRestoreSafetyTimer) {
+    window.clearTimeout(window.__7inoneRouteRestoreSafetyTimer);
+    window.__7inoneRouteRestoreSafetyTimer = null;
+  }
+
+  try {
+    let cfg = {};
+    try {
+      const configController = new AbortController();
+      const configTimeoutId = window.setTimeout(() => configController.abort(), 8000);
+      let configResponse;
+      try {
+        configResponse = await fetch('/api/config', {
+          cache: 'no-store',
+          signal: configController.signal
+        });
+      } finally {
+        window.clearTimeout(configTimeoutId);
+      }
+      if (!configResponse.ok) throw new Error(`Config request failed (${configResponse.status})`);
+      cfg = await configResponse.json();
+      state.maintenanceMode = cfg.maintenanceMode === true;
+      state.maintenanceMessage = String(cfg.maintenanceMessage || DEFAULT_MAINTENANCE_MSG);
+      state.telegramBotUsername = String(cfg.telegramBotUsername || '').replace(/^@/, '').trim();
+      applySiteBranding(cfg);
+      // Not awaited: waiting for the splash/logo images only kept the splash up longer,
+      // since it is hidden right below. The images still load (warm cache for next visit).
+      void renderAppSplashScreen();
+      renderHomeTaxonomyTiles();
+      refreshMainCategoryChips();
+      mountTelegramLoginWidget();
+    } catch (configError) {
+      console.error('Could not load marketplace config:', configError);
+      toast('មិនអាចទាញការកំណត់ប្រព័ន្ធបានទេ៖ ' + configError.message, 'warning');
+    }
+    $('appSplashScreen')?.classList.add('is-hidden');
+
+    if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase?.createClient) {
+      state.supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      state.supabase.auth.onAuthStateChange((event, session) => {
+        const revision = ++state.authRevision;
+        const sessionSnapshot = session || null;
+        const previousUserId = state.session?.user?.id || null;
+        const nextUserId = sessionSnapshot?.user?.id || null;
+        state.session = sessionSnapshot;
+        if (previousUserId !== nextUserId) {
+          window.clearTimeout(bookProgressTimer);
+          bookProgressTimer = 0;
+          library.progress = {};
+          library.progressUserId = null;
+          library.progressLoading = null;
+          if (state.booksPage) renderBooksGrid();
+        }
+        const isGoogleOAuthSignIn = event === 'SIGNED_IN' && (() => {
+          try {
+            const pending = sessionStorage.getItem('7inone.googleOAuthPending') === '1';
+            if (pending) sessionStorage.removeItem('7inone.googleOAuthPending');
+            return pending;
+          } catch {
+            return false;
+          }
+        })();
+
+        if (!sessionSnapshot) {
+          state.me = null;
+          syncHeader();
+          return;
+        }
+
+        // Supabase invokes this for initial restore, account switches and token refresh.
+        // Defer API work until the callback returns; discard stale account responses.
+        Promise.resolve().then(async () => {
+          if (revision !== state.authRevision) return;
+          try {
+            await loadIdentity(sessionSnapshot, revision);
+          } catch (error) {
+            if (revision === state.authRevision) {
+              console.warn('Auth state changed but profile could not be loaded:', error.message);
+            }
+          }
+          if (revision !== state.authRevision) return;
+          void bookProgressLoad();
+          syncHeader();
+          void syncVendorPresence();
+          if (isGoogleOAuthSignIn) {
+            closeModal('authModal');
+            toast('បានចូលគណនីតាម Google ជោគជ័យ!');
+            void Promise.all([loadSaved(), loadOrders(), loadUnifiedSellerChatInbox()])
+              .catch(error => console.warn('Could not load Google account data:', error.message));
+          }
+        });
+      });
+    } else {
+      console.warn('Supabase public configuration is missing; account login is unavailable.');
+    }
+
+    await refreshSession();
+    await bookProgressLoad();
+    state.routeAccessReady = true;
+
+    // Always load the public storefront even if session restoration or profile lookup fails.
+    const tasks = isLibraryRoute
+      ? (openBooksPage({ fromHistory: true }), [loadJobs()])
+      : bootRouteParts[0] === 'systems'
+      ? [loadJobs()]
+      : bootRouteParts[0] === 'category'
+        ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
+        : [loadProducts(), loadJobs()];
+    if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
+      tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true }));
+    } else if (!initialCategory && initialView === 'product' && initialProductId) {
+      tasks.push(openProduct(initialProductId, { preserveScroll: true }));
+    } else if (!initialCategory && initialView === 'store' && initialStoreId) {
+      tasks.push(openStorefront(initialStoreId, { preserveScroll: true }));
+    } else if (!initialCategory && !isLibraryRoute) {
+      tasks.push(showView(initialView, { preserveScroll: true }));
+    }
+
+    if (state.session) {
+      tasks.push(Promise.all([loadSaved(), loadOrders(), loadUnifiedSellerChatInbox()]).catch((error) => {
+        console.warn('Could not restore some account data:', error.message);
+      }));
+    }
+
+    await Promise.allSettled(tasks);
+    document.documentElement.classList.add('document-refresh-ready');
+    document.documentElement.classList.remove('route-restoring');
+  } catch (err) {
+    console.error('Boot error:', err);
+    document.documentElement.classList.add('document-refresh-ready');
+    document.documentElement.classList.remove('route-restoring');
+    applyMaintenanceUI();
+    toast('មិនអាចភ្ជាប់ប្រព័ន្ធបានទេ៖ ' + err.message, 'error');
+    // Last-resort public product load: do not leave the homepage empty after a session error.
+    void loadProducts();
+  }
+}
+
+void boot();
+initCart();
+initProductImageSaveContextMenu();
+
+// Modern dropdown for sort and filter selects. The native <select> stays (hidden) as the source of
+// truth, so existing "change" handlers keep working. PC: a small list under the button.
+// Phone: a bottom sheet with large rows.
+// Every single-choice select on the site, except the two that already have their own picker
+// (header category, language). Add data-native-select to keep a browser select.
+const MODERN_SELECT_TARGETS = 'select:not([multiple]):not(#searchCategory):not(#siteLanguageSelect):not([data-native-select])';
+let modernSelectOpen = null;
+function modernSelectLabel(select) { return select.selectedOptions[0]?.textContent?.trim() || select.options[0]?.textContent?.trim() || ''; }
+function syncModernSelect(select) {
+  const trigger = select?._modernTrigger;
+  if (!trigger) return;
+  trigger.querySelector('.modern-select-value').textContent = modernSelectLabel(select);
+  trigger.disabled = select.disabled;
+  // Mirror the select's own classes (field, hidden, sizes…) so it looks and hides the same way.
+  const keep = ['is-invalid'].filter(name => trigger.classList.contains(name) && !(select.value || !select.required));
+  trigger.className = ['modern-select-trigger', ...[...select.classList].filter(name => name !== 'modern-select-native'), ...keep, !select.value ? 'is-placeholder' : ''].filter(Boolean).join(' ');
+  trigger.hidden = select.hidden;
+  trigger.style.display = select.style.display === 'none' ? 'none' : '';
+}
+function closeModernSelect({ focus = false } = {}) {
+  if (!modernSelectOpen) return;
+  const { select, menu, backdrop } = modernSelectOpen;
+  modernSelectOpen = null;
+  menu.remove(); backdrop?.remove();
+  document.documentElement.classList.remove('modern-select-sheet-open');
+  select._modernTrigger?.setAttribute('aria-expanded', 'false');
+  if (focus) select._modernTrigger?.focus();
+}
+// Keep the PC list attached to its button (also while the page or a modal scrolls).
+function positionModernMenu(trigger, menu) {
+  const rect = trigger.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight) { closeModernSelect(); return; }
+  const width = Math.max(rect.width, 200);
+  menu.style.minWidth = width + 'px';
+  menu.style.left = Math.max(8, rect.left + width > window.innerWidth - 8 ? rect.right - width : rect.left) + 'px';
+  const below = window.innerHeight - rect.bottom;
+  if (below < Math.min(menu.offsetHeight, 300) + 12 && rect.top > below) { menu.style.top = ''; menu.style.bottom = (window.innerHeight - rect.top + 6) + 'px'; }
+  else { menu.style.bottom = ''; menu.style.top = (rect.bottom + 6) + 'px'; }
+}
+function openModernSelect(select) {
+  closeModernSelect();
+  const trigger = select._modernTrigger;
+  const sheet = window.matchMedia('(max-width: 640px)').matches;
+  const title = select.getAttribute('aria-label') || select.closest('label')?.querySelector('.label')?.textContent?.replace('*', '').trim() || '';
+  const menu = document.createElement('div');
+  menu.className = 'modern-select-menu' + (sheet ? ' is-sheet' : '');
+  menu.setAttribute('role', 'listbox');
+  if (title) menu.setAttribute('aria-label', title);
+  menu.innerHTML = (sheet ? '<div class="modern-select-sheet-head"><span class="modern-select-handle" aria-hidden="true"></span>' + (title ? '<b>' + esc(title) + '</b>' : '') + '</div>' : '') +
+    '<div class="modern-select-options">' + [...select.options].map((option, index) =>
+      '<button type="button" class="modern-select-option' + (option.selected && option.value ? ' is-selected' : '') + (!option.value ? ' is-placeholder' : '') + '" role="option" aria-selected="' + option.selected + '" data-index="' + index + '"' + (option.disabled ? ' disabled' : '') + '><span>' + esc(option.textContent.trim()) + '</span>' + ic('check', 16) + '</button>'
+    ).join('') + '</div>';
+  let backdrop = null;
+  if (sheet) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'modern-select-backdrop';
+    backdrop.addEventListener('click', () => closeModernSelect());
+    document.body.append(backdrop);
+    document.documentElement.classList.add('modern-select-sheet-open');
+  }
+  document.body.append(menu);
+  if (!sheet) positionModernMenu(trigger, menu);
+  trigger.setAttribute('aria-expanded', 'true');
+  modernSelectOpen = { select, menu, backdrop };
+  const current = menu.querySelector('.modern-select-option.is-selected') || menu.querySelector('.modern-select-option:not([disabled])');
+  current?.scrollIntoView({ block: 'nearest' });
+  current?.focus({ preventScroll: true });
+  menu.addEventListener('click', event => {
+    const option = event.target.closest('.modern-select-option');
+    if (!option || option.disabled) return;
+    const index = Number(option.dataset.index);
+    closeModernSelect({ focus: !sheet });
+    if (select.selectedIndex !== index) {
+      select.selectedIndex = index;
+      syncModernSelect(select);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  menu.addEventListener('keydown', event => {
+    const items = [...menu.querySelectorAll('.modern-select-option:not([disabled])')];
+    const at = items.indexOf(document.activeElement);
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeModernSelect({ focus: true }); }
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[Math.max(0, Math.min(items.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus(); }
+    else if (event.key === 'Tab') closeModernSelect();
+  });
+}
+function upgradeSelect(select) {
+  if (!select || select._modernTrigger || select.multiple) return;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'modern-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  if (select.getAttribute('aria-label')) trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+  trigger.innerHTML = '<span class="modern-select-value"></span>' + ic('chevronDown', 16);
+  select._modernTrigger = trigger;
+  select.classList.add('modern-select-native');
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  select.after(trigger);
+  // Code sets .value / .selectedIndex directly in places; keep the button text in step.
+  ['value', 'selectedIndex'].forEach(prop => {
+    const base = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+    Object.defineProperty(select, prop, { configurable: true, get() { return base.get.call(this); }, set(v) { base.set.call(this, v); syncModernSelect(this); } });
+  });
+  select.addEventListener('change', () => syncModernSelect(select));
+  // A label click or code calling select.focus() lands on the button instead.
+  select.addEventListener('focus', () => trigger.focus());
+  // The hidden select cannot show the browser's "please select" bubble, so mark the button and say so.
+  select.addEventListener('invalid', event => {
+    event.preventDefault();
+    trigger.classList.add('is-invalid');
+    // When a text field above is also empty, the browser points at that one first; just mark this button.
+    if (select.form && select.form.querySelector(':invalid') !== select) return;
+    if (document.documentElement.dataset.selectInvalidShown) return;
+    document.documentElement.dataset.selectInvalidShown = '1';
+    setTimeout(() => delete document.documentElement.dataset.selectInvalidShown, 600);
+    trigger.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    trigger.focus({ preventScroll: true });
+    const label = select.closest('label')?.querySelector('.label')?.textContent?.replace('*', '').trim() || select.getAttribute('aria-label') || '';
+    toast(label ? 'សូមជ្រើសរើស ' + label : 'សូមជ្រើសរើសជម្រើសមួយ', 'error');
+  });
+  select.form?.addEventListener('reset', () => setTimeout(() => syncModernSelect(select), 0));
+  new MutationObserver(() => syncModernSelect(select)).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'class', 'hidden', 'style', 'required'] });
+  trigger.addEventListener('click', () => (modernSelectOpen?.select === select ? closeModernSelect() : openModernSelect(select)));
+  trigger.addEventListener('keydown', event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); openModernSelect(select); } });
+  syncModernSelect(select);
+}
+function upgradeSelectsIn(root) {
+  if (!root?.querySelectorAll) return;
+  if (root.matches?.(MODERN_SELECT_TARGETS)) upgradeSelect(root);
+  root.querySelectorAll(MODERN_SELECT_TARGETS).forEach(upgradeSelect);
+}
+upgradeSelectsIn(document);
+new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if (node.nodeType === 1) upgradeSelectsIn(node); })))
+  .observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('pointerdown', event => {
+  if (modernSelectOpen && !event.target.closest('.modern-select-menu, .modern-select-trigger, .modern-select-backdrop')) closeModernSelect();
+}, true);
+window.addEventListener('resize', () => closeModernSelect());
+document.addEventListener('scroll', event => { if (modernSelectOpen && !modernSelectOpen.menu.classList.contains('is-sheet') && !modernSelectOpen.menu.contains(event.target)) positionModernMenu(modernSelectOpen.select._modernTrigger, modernSelectOpen.menu); }, true);
+ + amount.toFixed(2) : '—';
+}
+function setLibraryPaymentType(type) {
+  libraryPaymentType = type === 'membership' ? 'membership' : 'book';
+  document.querySelectorAll('[data-library-payment-type]').forEach(el => {
+    const selected = el.dataset.libraryPaymentType === libraryPaymentType;
+    el.classList.toggle('is-selected', selected); el.setAttribute('aria-pressed', String(selected));
+  });
+  $('libraryMembershipMonthsWrap').hidden = libraryPaymentType !== 'membership';
+  renderLibraryPaymentAmount();
+}
+async function requestLibraryBookOpen(id) {
+  const book = library.list.find(b => b.id === id);
+  if (!book) return;
+  if (book.access_type !== 'paid') { void openBook(id); return; }
+  try {
+    const access = await loadLibraryMyAccess(true);
+    if (libraryBookAllowed(book, { userId: state.session?.user?.id, data: access })) { void openBook(id); return; }
+  } catch {}
+  void openLibraryPaymentDrawer(book);
+}
+async function openLibraryPaymentDrawer(book) {
+  libraryPaymentBook = book;
+  libraryPaymentSettings = null;
+  $('libraryPaymentStatus').textContent = '';
+  $('libraryPaymentReceipt').value = '';
+  $('libraryPaymentBook').innerHTML = '<b>' + esc(bookTitle(book)) + '</b><small>' + esc(book.author || '') + '</small>';
+  setLibraryPaymentType('book');
+  const drawer = $('libraryPaymentDrawer'); drawer.classList.add('is-open'); drawer.setAttribute('aria-hidden','false');
+  try {
+    const result = await api('/api/library/payment-settings', { silent: true });
+    libraryPaymentSettings = result?.data || null;
+    if (!libraryPaymentSettings?.khqr_url) throw new Error('Admin មិនទាន់ដាក់ KHQR ទេ។');
+    $('libraryPaymentQr').innerHTML = '<img src="' + esc(libraryPaymentSettings.khqr_url) + '" alt="KHQR" loading="eager"><b>' + esc(libraryPaymentSettings.khqr_recipient_name || '') + '</b><small>KHQR version ' + esc(String(libraryPaymentSettings.khqr_version || '')) + '</small>';
+    renderLibraryPaymentAmount();
+  } catch (error) {
+    $('libraryPaymentQr').textContent = error.message || 'មិនអាចផ្ទុក KHQR បានទេ។';
+  }
+}
+function closeLibraryPaymentDrawer() {
+  $('libraryPaymentDrawer')?.classList.remove('is-open');
+  $('libraryPaymentDrawer')?.setAttribute('aria-hidden','true');
+  libraryPaymentBook = null;
+}
+async function submitLibraryPayment() {
+  const status = $('libraryPaymentStatus'), file = $('libraryPaymentReceipt').files?.[0];
+  if (!state.session?.user?.id) { status.textContent = 'សូមចូលគណនី Phsar ជាមុនសិន។'; return; }
+  if (!libraryPaymentSettings?.khqr_url) { status.textContent = 'KHQR មិនទាន់រួចរាល់ទេ។'; return; }
+  if (!file) { status.textContent = 'សូមជ្រើសរើសបង្កាន់ដៃបង់ប្រាក់។'; return; }
+  if (file.size > 20 * 1024 * 1024) { status.textContent = 'ឯកសារមិនអាចលើស 20MB។'; return; }
+  const form = new FormData();
+  form.append('payment_type', libraryPaymentType);
+  if (libraryPaymentType === 'membership') form.append('months', $('libraryMembershipMonths').value);
+  else form.append('book_id', libraryPaymentBook.id);
+  form.append('receipt', file);
+  const btn = $('libraryPaymentSubmit'); btn.disabled = true; status.textContent = 'កំពុងដាក់ស្នើ…';
+  try {
+    const result = await api('/api/library/payment-requests', { method: 'POST', body: form, silent: true });
+    status.textContent = 'បានដាក់ស្នើលេខ ' + (result?.data?.id || '') + '។ រង់ចាំ Admin ផ្ទៀងផ្ទាត់ការទទួលប្រាក់។';
+    $('libraryPaymentReceipt').value = '';
+  } catch (error) { status.textContent = error.message || 'មិនអាចដាក់ស្នើបានទេ។'; }
+  finally { btn.disabled = false; }
+}
+async function openLibraryPaymentAdmin() {
+  if (!isAdmin()) return;
+  $('libraryPaymentAdminDrawer').classList.add('is-open');
+  $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','false');
+  try {
+    const result = await api('/api/admin/library/payment-settings', { silent: true });
+    const d = result?.data || {};
+    $('libraryMonthlyPrice').value = d.monthly_price ?? 3;
+    $('libraryKhqrRecipient').value = d.khqr_recipient_name || '';
+    $('libraryKhqrCurrent').innerHTML = d.khqr_file_id ? '<small>KHQR កំពុងប្រើ · Version ' + esc(String(d.khqr_version)) + '</small>' : '<small>មិនទាន់មាន KHQR</small>';
+    await reloadLibraryPaymentRequests();
+  } catch (error) { $('libraryPaymentRequests').textContent = error.message || 'មិនអាចផ្ទុកបានទេ។'; }
+}
+async function reloadLibraryPaymentRequests() {
+  const root = $('libraryPaymentRequests');
+  try {
+    const result = await api('/api/admin/library/payment-requests', { silent: true });
+    const rows = result?.data || [];
+    root.innerHTML = rows.length ? rows.map(row => '<article class="library-payment-request" data-payment-request="' + esc(row.id) + '"><b>' + esc(row.user?.display_name || row.user?.email || row.user_id) + '</b><small>' + esc(row.user?.email || '') + ' · ' + esc(row.payment_type === 'membership' ? 'សមាជិកភាព ' + row.months + ' ខែ' : 'ទិញសៀវភៅ') + ' · 
+  // «អ្នកនិពន្ធ» dropdown: open / close, pick (closes the «តម្រង» drawer on a phone)
+  const authorMenuClose = () => document.querySelectorAll('.books-author-menu:not([hidden])').forEach(m => { m.hidden = true; m.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
+  $('view-category')?.addEventListener('click', e => {
+    if (!state.booksPage) return;
+    const toggle = e.target.closest('[data-books-author-toggle]');
+    if (toggle) { const menu = toggle.nextElementSibling, open = menu.hidden; authorMenuClose(); menu.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); if (open) { const on = menu.querySelector('[aria-selected="true"]'); if (on) menu.scrollTop = on.offsetTop - menu.clientHeight / 2; // the left column (phone: the «តម្រង» drawer) scrolls on its own: bring the whole list into it, above the drawer's footer
+        const box = menu.closest('aside'); if (box) { const foot = box.querySelector('.filter-drawer-foot'), fr = foot && foot.offsetParent ? foot.getBoundingClientRect() : null;
+          const limit = Math.min(box.getBoundingClientRect().bottom, fr && fr.height ? fr.top : Infinity), mb = menu.getBoundingClientRect().bottom; if (mb > limit) box.scrollTop += mb - limit + 8; } } return; }
+    const pick = e.target.closest('[data-books-author-pick]');
+    if (pick) {
+      authorMenuClose(); state.booksPage.author = pick.dataset.booksAuthorPick; renderBooksGrid();
+      if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer();
+    }
+  });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest?.('.books-author-dd')) authorMenuClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.books-author-menu:not([hidden])')) { e.stopPropagation(); authorMenuClose(); } }, true);
+  $('categoryShowMore')?.addEventListener('click', () => {
+    if (!state.booksPage) return;
+    state.booksPage.pages = (state.booksPage.pages || 1) + 1; renderBooksGrid();
+  });
+  const coverDone = e => { const img = e.target; if (img?.matches?.('.book-cover.has-img > img, .books-au-ph > img')) img.classList.add('is-loaded'); };
+  $('productGrid')?.addEventListener('load', coverDone, true);
+  $('productGrid')?.addEventListener('error', coverDone, true);
+  // covers, «ប្រភេទសៀវភៅ» list and «អានបន្ត» inside the category page
+  $('view-category')?.addEventListener('click', e => {
+    if (!state.booksPage) return;
+    const t = e.target;
+    const cat = t.closest('[data-books-cat]');
+    if (cat) { state.booksPage.cat = cat.dataset.booksCat; state.booksPage.author = ''; renderBooksGrid(); if (typeof closeCategoryFilterDrawer === 'function' && window.matchMedia('(max-width: 1023px)').matches) closeCategoryFilterDrawer(); return; }
+    const save = t.closest('[data-book-save]'); if (save) { libToggleSave(save.dataset.bookSave); return; }
+    const edit = t.closest('[data-book-edit]'); if (edit) { void openBookDrawer(edit.dataset.bookEdit); return; }
+    if (t.closest('[data-books-cats-edit]')) { openBookCats(); return; }
+    const rowAll = t.closest('[data-books-row-all]');
+    if (rowAll) { openBooksAll(rowAll.dataset.booksRowAll); return; }
+    const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
+    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void openBook(openBtn.dataset.bookOpen); return; }
+    const resume = t.closest('[data-book-resume]'); if (resume) { void openBook(resume.dataset.bookResume); return; }
+  });
+  $('view-category')?.addEventListener('pointerdown', e => {
+    const id = state.booksPage && e.target.closest?.('[data-book-open]')?.dataset.bookOpen;
+    const book = id && library.list.find(b => b.id === id); if (book) bookWarm(book, bookPickLang(book));
+  });
+  bindBookReader();
+  bindBookDrawer();
+  bindBooksAllDrawer();
+  bindBookCats();
+}
+bindBooksPage();
+
+async function boot() {
+  renderMarketplaceTaxonomyNavigation();
+  initCategoryStripMouseDrag();
+  initIcons();
+  initHomeTopCarousel();
+  // The whole top of the home page stays one skeleton (banner, titles, categories, lists) until its
+  // data is in, so real and placeholder content never show mixed. Never longer than 10 s.
+  const homeReady = () => $('view-home')?.classList.remove('home-loading');
+  void Promise.allSettled([loadHomeJobs(), loadHomeProperties(), loadHomeHighlights()]).then(homeReady);
+  setTimeout(homeReady, 10000);
+  $('homeJobsList')?.addEventListener('click', e => { const row = e.target.closest('[data-home-job]'); if (row) void openMarketplaceListing('job', row.dataset.homeJob, { sourceElement: row }); });
+  bindEvents();
+  startSitePresence();
+
+  const bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
+  let initialCategory = '';
+  let initialCategorySubroute = 'all';
+  try {
+    initialCategory = bootRouteParts[0] === 'category' ? decodeURIComponent(bootRouteParts[1] || '') : '';
+    initialCategorySubroute = bootRouteParts[0] === 'category' && bootRouteParts[2] ? decodeURIComponent(bootRouteParts[2]) : 'all';
+  } catch (routeError) {
+    console.warn('Invalid category route encoding:', routeError);
+  }
+  const isLibraryRoute = bootRouteParts[0] === 'library' || (bootRouteParts[0] === 'category' && bootRouteParts[1] === 'books');
+  const initialView = isLibraryRoute ? 'category' : ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
+  const initialProductId = document.documentElement.dataset.initialProductId || '';
+  const initialListingType = document.documentElement.dataset.initialListingType || '';
+  const initialListingId = document.documentElement.dataset.initialListingId || '';
+  const initialStoreId = document.documentElement.dataset.initialStoreId || '';
+
+  // Activate the requested route immediately; data and auth restoration continue in the background.
+  void showView(initialView, { optimistic: true, deferLoad: true, preserveScroll: true, fromHistory: true });
+  if (bootRouteParts[0] === 'systems') { history.replaceState(null, '', '#category/systems'); openCategoryPage('systems', 'all', { fromHistory: true, preserveScroll: true }); }
+  document.documentElement.classList.remove('route-restoring');
+  if (window.__7inoneRouteRestoreSafetyTimer) {
+    window.clearTimeout(window.__7inoneRouteRestoreSafetyTimer);
+    window.__7inoneRouteRestoreSafetyTimer = null;
+  }
+
+  try {
+    let cfg = {};
+    try {
+      const configController = new AbortController();
+      const configTimeoutId = window.setTimeout(() => configController.abort(), 8000);
+      let configResponse;
+      try {
+        configResponse = await fetch('/api/config', {
+          cache: 'no-store',
+          signal: configController.signal
+        });
+      } finally {
+        window.clearTimeout(configTimeoutId);
+      }
+      if (!configResponse.ok) throw new Error(`Config request failed (${configResponse.status})`);
+      cfg = await configResponse.json();
+      state.maintenanceMode = cfg.maintenanceMode === true;
+      state.maintenanceMessage = String(cfg.maintenanceMessage || DEFAULT_MAINTENANCE_MSG);
+      state.telegramBotUsername = String(cfg.telegramBotUsername || '').replace(/^@/, '').trim();
+      applySiteBranding(cfg);
+      // Not awaited: waiting for the splash/logo images only kept the splash up longer,
+      // since it is hidden right below. The images still load (warm cache for next visit).
+      void renderAppSplashScreen();
+      renderHomeTaxonomyTiles();
+      refreshMainCategoryChips();
+      mountTelegramLoginWidget();
+    } catch (configError) {
+      console.error('Could not load marketplace config:', configError);
+      toast('មិនអាចទាញការកំណត់ប្រព័ន្ធបានទេ៖ ' + configError.message, 'warning');
+    }
+    $('appSplashScreen')?.classList.add('is-hidden');
+
+    if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase?.createClient) {
+      state.supabase = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      state.supabase.auth.onAuthStateChange((event, session) => {
+        const revision = ++state.authRevision;
+        const sessionSnapshot = session || null;
+        const previousUserId = state.session?.user?.id || null;
+        const nextUserId = sessionSnapshot?.user?.id || null;
+        state.session = sessionSnapshot;
+        if (previousUserId !== nextUserId) {
+          window.clearTimeout(bookProgressTimer);
+          bookProgressTimer = 0;
+          library.progress = {};
+          library.progressUserId = null;
+          library.progressLoading = null;
+          if (state.booksPage) renderBooksGrid();
+        }
+        const isGoogleOAuthSignIn = event === 'SIGNED_IN' && (() => {
+          try {
+            const pending = sessionStorage.getItem('7inone.googleOAuthPending') === '1';
+            if (pending) sessionStorage.removeItem('7inone.googleOAuthPending');
+            return pending;
+          } catch {
+            return false;
+          }
+        })();
+
+        if (!sessionSnapshot) {
+          state.me = null;
+          syncHeader();
+          return;
+        }
+
+        // Supabase invokes this for initial restore, account switches and token refresh.
+        // Defer API work until the callback returns; discard stale account responses.
+        Promise.resolve().then(async () => {
+          if (revision !== state.authRevision) return;
+          try {
+            await loadIdentity(sessionSnapshot, revision);
+          } catch (error) {
+            if (revision === state.authRevision) {
+              console.warn('Auth state changed but profile could not be loaded:', error.message);
+            }
+          }
+          if (revision !== state.authRevision) return;
+          void bookProgressLoad();
+          syncHeader();
+          void syncVendorPresence();
+          if (isGoogleOAuthSignIn) {
+            closeModal('authModal');
+            toast('បានចូលគណនីតាម Google ជោគជ័យ!');
+            void Promise.all([loadSaved(), loadOrders(), loadUnifiedSellerChatInbox()])
+              .catch(error => console.warn('Could not load Google account data:', error.message));
+          }
+        });
+      });
+    } else {
+      console.warn('Supabase public configuration is missing; account login is unavailable.');
+    }
+
+    await refreshSession();
+    await bookProgressLoad();
+    state.routeAccessReady = true;
+
+    // Always load the public storefront even if session restoration or profile lookup fails.
+    const tasks = isLibraryRoute
+      ? (openBooksPage({ fromHistory: true }), [loadJobs()])
+      : bootRouteParts[0] === 'systems'
+      ? [loadJobs()]
+      : bootRouteParts[0] === 'category'
+        ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
+        : [loadProducts(), loadJobs()];
+    if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
+      tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true }));
+    } else if (!initialCategory && initialView === 'product' && initialProductId) {
+      tasks.push(openProduct(initialProductId, { preserveScroll: true }));
+    } else if (!initialCategory && initialView === 'store' && initialStoreId) {
+      tasks.push(openStorefront(initialStoreId, { preserveScroll: true }));
+    } else if (!initialCategory && !isLibraryRoute) {
+      tasks.push(showView(initialView, { preserveScroll: true }));
+    }
+
+    if (state.session) {
+      tasks.push(Promise.all([loadSaved(), loadOrders(), loadUnifiedSellerChatInbox()]).catch((error) => {
+        console.warn('Could not restore some account data:', error.message);
+      }));
+    }
+
+    await Promise.allSettled(tasks);
+    document.documentElement.classList.add('document-refresh-ready');
+    document.documentElement.classList.remove('route-restoring');
+  } catch (err) {
+    console.error('Boot error:', err);
+    document.documentElement.classList.add('document-refresh-ready');
+    document.documentElement.classList.remove('route-restoring');
+    applyMaintenanceUI();
+    toast('មិនអាចភ្ជាប់ប្រព័ន្ធបានទេ៖ ' + err.message, 'error');
+    // Last-resort public product load: do not leave the homepage empty after a session error.
+    void loadProducts();
+  }
+}
+
+void boot();
+initCart();
+initProductImageSaveContextMenu();
+
+// Modern dropdown for sort and filter selects. The native <select> stays (hidden) as the source of
+// truth, so existing "change" handlers keep working. PC: a small list under the button.
+// Phone: a bottom sheet with large rows.
+// Every single-choice select on the site, except the two that already have their own picker
+// (header category, language). Add data-native-select to keep a browser select.
+const MODERN_SELECT_TARGETS = 'select:not([multiple]):not(#searchCategory):not(#siteLanguageSelect):not([data-native-select])';
+let modernSelectOpen = null;
+function modernSelectLabel(select) { return select.selectedOptions[0]?.textContent?.trim() || select.options[0]?.textContent?.trim() || ''; }
+function syncModernSelect(select) {
+  const trigger = select?._modernTrigger;
+  if (!trigger) return;
+  trigger.querySelector('.modern-select-value').textContent = modernSelectLabel(select);
+  trigger.disabled = select.disabled;
+  // Mirror the select's own classes (field, hidden, sizes…) so it looks and hides the same way.
+  const keep = ['is-invalid'].filter(name => trigger.classList.contains(name) && !(select.value || !select.required));
+  trigger.className = ['modern-select-trigger', ...[...select.classList].filter(name => name !== 'modern-select-native'), ...keep, !select.value ? 'is-placeholder' : ''].filter(Boolean).join(' ');
+  trigger.hidden = select.hidden;
+  trigger.style.display = select.style.display === 'none' ? 'none' : '';
+}
+function closeModernSelect({ focus = false } = {}) {
+  if (!modernSelectOpen) return;
+  const { select, menu, backdrop } = modernSelectOpen;
+  modernSelectOpen = null;
+  menu.remove(); backdrop?.remove();
+  document.documentElement.classList.remove('modern-select-sheet-open');
+  select._modernTrigger?.setAttribute('aria-expanded', 'false');
+  if (focus) select._modernTrigger?.focus();
+}
+// Keep the PC list attached to its button (also while the page or a modal scrolls).
+function positionModernMenu(trigger, menu) {
+  const rect = trigger.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight) { closeModernSelect(); return; }
+  const width = Math.max(rect.width, 200);
+  menu.style.minWidth = width + 'px';
+  menu.style.left = Math.max(8, rect.left + width > window.innerWidth - 8 ? rect.right - width : rect.left) + 'px';
+  const below = window.innerHeight - rect.bottom;
+  if (below < Math.min(menu.offsetHeight, 300) + 12 && rect.top > below) { menu.style.top = ''; menu.style.bottom = (window.innerHeight - rect.top + 6) + 'px'; }
+  else { menu.style.bottom = ''; menu.style.top = (rect.bottom + 6) + 'px'; }
+}
+function openModernSelect(select) {
+  closeModernSelect();
+  const trigger = select._modernTrigger;
+  const sheet = window.matchMedia('(max-width: 640px)').matches;
+  const title = select.getAttribute('aria-label') || select.closest('label')?.querySelector('.label')?.textContent?.replace('*', '').trim() || '';
+  const menu = document.createElement('div');
+  menu.className = 'modern-select-menu' + (sheet ? ' is-sheet' : '');
+  menu.setAttribute('role', 'listbox');
+  if (title) menu.setAttribute('aria-label', title);
+  menu.innerHTML = (sheet ? '<div class="modern-select-sheet-head"><span class="modern-select-handle" aria-hidden="true"></span>' + (title ? '<b>' + esc(title) + '</b>' : '') + '</div>' : '') +
+    '<div class="modern-select-options">' + [...select.options].map((option, index) =>
+      '<button type="button" class="modern-select-option' + (option.selected && option.value ? ' is-selected' : '') + (!option.value ? ' is-placeholder' : '') + '" role="option" aria-selected="' + option.selected + '" data-index="' + index + '"' + (option.disabled ? ' disabled' : '') + '><span>' + esc(option.textContent.trim()) + '</span>' + ic('check', 16) + '</button>'
+    ).join('') + '</div>';
+  let backdrop = null;
+  if (sheet) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'modern-select-backdrop';
+    backdrop.addEventListener('click', () => closeModernSelect());
+    document.body.append(backdrop);
+    document.documentElement.classList.add('modern-select-sheet-open');
+  }
+  document.body.append(menu);
+  if (!sheet) positionModernMenu(trigger, menu);
+  trigger.setAttribute('aria-expanded', 'true');
+  modernSelectOpen = { select, menu, backdrop };
+  const current = menu.querySelector('.modern-select-option.is-selected') || menu.querySelector('.modern-select-option:not([disabled])');
+  current?.scrollIntoView({ block: 'nearest' });
+  current?.focus({ preventScroll: true });
+  menu.addEventListener('click', event => {
+    const option = event.target.closest('.modern-select-option');
+    if (!option || option.disabled) return;
+    const index = Number(option.dataset.index);
+    closeModernSelect({ focus: !sheet });
+    if (select.selectedIndex !== index) {
+      select.selectedIndex = index;
+      syncModernSelect(select);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+  menu.addEventListener('keydown', event => {
+    const items = [...menu.querySelectorAll('.modern-select-option:not([disabled])')];
+    const at = items.indexOf(document.activeElement);
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeModernSelect({ focus: true }); }
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[Math.max(0, Math.min(items.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus(); }
+    else if (event.key === 'Tab') closeModernSelect();
+  });
+}
+function upgradeSelect(select) {
+  if (!select || select._modernTrigger || select.multiple) return;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'modern-select-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  if (select.getAttribute('aria-label')) trigger.setAttribute('aria-label', select.getAttribute('aria-label'));
+  trigger.innerHTML = '<span class="modern-select-value"></span>' + ic('chevronDown', 16);
+  select._modernTrigger = trigger;
+  select.classList.add('modern-select-native');
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  select.after(trigger);
+  // Code sets .value / .selectedIndex directly in places; keep the button text in step.
+  ['value', 'selectedIndex'].forEach(prop => {
+    const base = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
+    Object.defineProperty(select, prop, { configurable: true, get() { return base.get.call(this); }, set(v) { base.set.call(this, v); syncModernSelect(this); } });
+  });
+  select.addEventListener('change', () => syncModernSelect(select));
+  // A label click or code calling select.focus() lands on the button instead.
+  select.addEventListener('focus', () => trigger.focus());
+  // The hidden select cannot show the browser's "please select" bubble, so mark the button and say so.
+  select.addEventListener('invalid', event => {
+    event.preventDefault();
+    trigger.classList.add('is-invalid');
+    // When a text field above is also empty, the browser points at that one first; just mark this button.
+    if (select.form && select.form.querySelector(':invalid') !== select) return;
+    if (document.documentElement.dataset.selectInvalidShown) return;
+    document.documentElement.dataset.selectInvalidShown = '1';
+    setTimeout(() => delete document.documentElement.dataset.selectInvalidShown, 600);
+    trigger.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    trigger.focus({ preventScroll: true });
+    const label = select.closest('label')?.querySelector('.label')?.textContent?.replace('*', '').trim() || select.getAttribute('aria-label') || '';
+    toast(label ? 'សូមជ្រើសរើស ' + label : 'សូមជ្រើសរើសជម្រើសមួយ', 'error');
+  });
+  select.form?.addEventListener('reset', () => setTimeout(() => syncModernSelect(select), 0));
+  new MutationObserver(() => syncModernSelect(select)).observe(select, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'class', 'hidden', 'style', 'required'] });
+  trigger.addEventListener('click', () => (modernSelectOpen?.select === select ? closeModernSelect() : openModernSelect(select)));
+  trigger.addEventListener('keydown', event => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); openModernSelect(select); } });
+  syncModernSelect(select);
+}
+function upgradeSelectsIn(root) {
+  if (!root?.querySelectorAll) return;
+  if (root.matches?.(MODERN_SELECT_TARGETS)) upgradeSelect(root);
+  root.querySelectorAll(MODERN_SELECT_TARGETS).forEach(upgradeSelect);
+}
+upgradeSelectsIn(document);
+new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => { if (node.nodeType === 1) upgradeSelectsIn(node); })))
+  .observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('pointerdown', event => {
+  if (modernSelectOpen && !event.target.closest('.modern-select-menu, .modern-select-trigger, .modern-select-backdrop')) closeModernSelect();
+}, true);
+window.addEventListener('resize', () => closeModernSelect());
+document.addEventListener('scroll', event => { if (modernSelectOpen && !modernSelectOpen.menu.classList.contains('is-sheet') && !modernSelectOpen.menu.contains(event.target)) positionModernMenu(modernSelectOpen.select._modernTrigger, modernSelectOpen.menu); }, true);
+ + Number(row.amount).toFixed(2) + '</small><small>សំណើ ' + esc(row.created_at || '') + ' · KHQR v' + esc(String(row.khqr_version)) + '</small><a href="' + esc(row.receipt_url) + '" target="_blank" rel="noopener">បើកបង្កាន់ដៃ</a><small>SHA-256: ' + esc(row.receipt_sha256) + '</small><b class="library-payment-status">' + esc(row.status) + '</b>' + (row.status === 'pending' ? '<div><button type="button" data-payment-approve="' + esc(row.id) + '">អនុម័ត</button><button type="button" data-payment-reject="' + esc(row.id) + '">បដិសេធ</button></div>' : '') + '</article>').join('') : '<p>មិនទាន់មានសំណើទូទាត់ទេ។</p>';
+  } catch (error) { root.textContent = error.message || 'មិនអាចផ្ទុកសំណើទូទាត់បានទេ។'; }
+}
+function bindLibraryPaymentDrawers() {
+  $('libraryPaymentClose')?.addEventListener('click', closeLibraryPaymentDrawer);
+  $('libraryPaymentDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentDrawer')) closeLibraryPaymentDrawer(); });
+  $('libraryPaymentAdminClose')?.addEventListener('click', () => { $('libraryPaymentAdminDrawer').classList.remove('is-open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); });
+  $('libraryPaymentAdminDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentAdminDrawer')) { $('libraryPaymentAdminDrawer').classList.remove('is-open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); } });
+  document.querySelectorAll('[data-library-payment-type]').forEach(el => el.addEventListener('click', () => setLibraryPaymentType(el.dataset.libraryPaymentType)));
+  $('libraryMembershipMonths')?.addEventListener('change', renderLibraryPaymentAmount);
+  $('libraryPaymentSubmit')?.addEventListener('click', () => void submitLibraryPayment());
+  $('libraryPaymentChat')?.addEventListener('click', () => { $('supportChatLauncher')?.click(); });
+  $('libraryPaymentReload')?.addEventListener('click', () => void reloadLibraryPaymentRequests());
+  $('libraryPaymentSettingsForm')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = new FormData(); form.append('monthly_price', $('libraryMonthlyPrice').value); form.append('khqr_recipient_name', $('libraryKhqrRecipient').value);
+    const file = $('libraryKhqrFile').files?.[0]; if (file) form.append('khqr', file);
+    try { await api('/api/admin/library/payment-settings', { method: 'PUT', body: form, silent: true }); toast('បានរក្សាទុក KHQR និងតម្លៃសមាជិកភាព'); $('libraryKhqrFile').value = ''; }
+    catch (error) { toast(error.message || 'មិនអាចរក្សាទុកបានទេ។', 'error'); }
+  });
+  $('libraryPaymentRequests')?.addEventListener('click', async e => {
+    const approve = e.target.closest('[data-payment-approve]'), reject = e.target.closest('[data-payment-reject]');
+    const id = approve?.dataset.paymentApprove || reject?.dataset.paymentReject; if (!id) return;
+    if (approve && !window.confirm('តើបានផ្ទៀងផ្ទាត់ថាប្រាក់ចូលគណនីពិតប្រាកដហើយឬនៅ?')) return;
+    try {
+      await api('/api/admin/library/payment-requests/' + encodeURIComponent(id) + (approve ? '/approve' : '/reject'), { method: 'POST', body: JSON.stringify(reject ? { note: 'Rejected by Admin' } : {}), silent: true });
+      await reloadLibraryPaymentRequests(); toast(approve ? 'បានអនុម័តសំណើ' : 'បានបដិសេធសំណើ');
+    } catch (error) { toast(error.message || 'មិនអាចដំណើរការសំណើបានទេ។', 'error'); }
+  });
 }
 
 function bindBooksPage() {
