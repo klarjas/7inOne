@@ -17076,7 +17076,7 @@ html body #view-category .books-cat-head{display:flex;align-items:center;justify
 
 
 /* Library Admin — chat-style two-column drawer (Phase 1). */
-html body .admin-chat-drawer{align-items:center;justify-content:flex-end;padding:20px}
+html body .admin-chat-drawer{z-index:10030;align-items:center;justify-content:flex-end;padding:20px}
 html body .admin-chat-drawer .admin-chat-panel{display:flex;flex-direction:column;width:min(1120px,calc(100vw - 40px));max-width:none;height:min(820px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);margin:0;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-page);color:var(--theme-text);box-shadow:0 18px 60px rgba(0,0,0,.28);overflow:hidden;transform:translateX(22px);opacity:0;transition:transform .22s ease,opacity .22s ease}
 html body .admin-chat-drawer.open .admin-chat-panel{transform:none;opacity:1}
 html body .admin-chat-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:14px;min-height:66px;padding:12px 18px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
@@ -17110,7 +17110,7 @@ html body .admin-chat-detail-mount{display:flex;flex:1;min-width:0;min-height:0;
 html body #adminLibraryPaymentPanel{display:flex;flex:1;min-width:0;min-height:0}
 html body .admin-chat-detail-content{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;padding:26px;overflow:auto}
 html body .admin-chat-detail-placeholder,html body .admin-chat-future-panel{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;color:var(--theme-muted);text-align:center}
-html body .admin-chat-detail-placeholder b,html body .admin-chat-future-panel h3{margin:0;color:var(--theme-heading);font-size:15px;font-weight:600}
+html body .admin-chat-future-panel[hidden],html body #libraryAdminKhqrPanel[hidden],html body #libraryPaymentDetail[hidden],html body #libraryAdminDetailEmpty[hidden]{display:none}\nhtml body .admin-chat-detail-placeholder b,html body .admin-chat-future-panel h3{margin:0;color:var(--theme-heading);font-size:15px;font-weight:600}
 html body .admin-chat-detail-placeholder small,html body .admin-chat-future-panel p{max-width:360px;margin:0;color:var(--theme-muted);font-size:12px;line-height:1.6}
 html body .admin-chat-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--theme-border)}
 html body .admin-chat-detail-head h3{margin:5px 0 3px;color:var(--theme-heading);font-size:18px;font-weight:600}
