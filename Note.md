@@ -42,6 +42,14 @@
 
 ## 4. UI/UX and preview requirements
 
+### Protected book-reading experience
+- **Strictly prohibited:** Do not change, redesign, restructure, or alter the existing book-reading experience without the owner's explicit prior authorization for that specific change.
+- This protection covers the reading layout, page structure, page-turn/flip interaction and animation, PDF rendering, reading controls, navigation, typography, and all other reader UI/UX behavior.
+- This restriction applies even when the proposed change is intended as a bug fix, performance improvement, loading-state improvement, skeleton update, or visual enhancement.
+- Authorization to modify another Library feature does not imply authorization to change the book-reading experience.
+- If a bug or issue is found inside the reader, report the issue and proposed fix first. Do not modify the reader until the owner explicitly approves it.
+- When an approved change is limited to another Library feature, preserve the existing reading experience and verify that its behavior remains unchanged.
+
 ### Preserve the approved design
 - Do not invent a new visual direction when the owner has already approved one. Preserve existing page structure and change only the requested area.
 - The owner prefers clean, restrained interfaces: subtle surfaces, thin dividers, limited borders, moderate font weights, and no unnecessary heavy/solid color blocks.
