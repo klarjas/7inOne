@@ -734,6 +734,7 @@ export function registerLibraryRoutes(app, deps) {
       if (req.body.status === 'hidden') patch.status = 'hidden';
       const { error } = await supabase.from('library_books').update(patch).eq('id', id);
       if (error) throw error;
+      LIBRARY_LANGS.forEach(lang => dropVersion(id, lang));
       if (Object.keys(patch).some(k => k.startsWith('front_cover') || k.startsWith('back_cover'))) innerCoverOffAt = 0;   // the columns exist
       const [book] = await loadBooks({ includeDrafts: true, id });
       return res.json({ data: book || null });
