@@ -5462,11 +5462,11 @@ function mainCategoryChipsHtml(active) {
     ? '<span class="home-category-image"><img src="' + esc(images[id]) + '" alt="" loading="lazy"></span>'
     : '<span class="home-category-image">' + (icon || '▦') + '</span>';
   return pickBtn + order.map(id => {
-    if (id === 'books') { const on = active === 'books'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.books ? ' has-image' : '') + '" data-category-books aria-pressed="' + on + '">' + chipVisual('books', ic('book', 17)) + '<span>សៀវភៅ</span></button>'; }
-    if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.jobs ? ' has-image' : '') + '" data-category-jobs aria-pressed="' + on + '">' + chipVisual('jobs', ic('briefcase', 17)) + '<span>ការងារ</span></button>'; }
+    if (id === 'books') { const on = active === 'books'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.books ? ' has-image' : '') + '" data-category-books aria-pressed="' + on + '">' + chipVisual('books', ic('book', 17)) + '<span class="home-category-name">សៀវភៅ</span></button>'; }
+    if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.jobs ? ' has-image' : '') + '" data-category-jobs aria-pressed="' + on + '">' + chipVisual('jobs', ic('briefcase', 17)) + '<span class="home-category-name">ការងារ</span></button>'; }
     const m = MARKETPLACE_TAXONOMY[id]; if (!m) return '';
     const on = id === active;
-    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(m.label_km || m.title) + '</span></button>';
+    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span class="home-category-name">' + esc(m.label_km || m.title) + '</span></button>';
   }).join('');
 }
 // Re-draw the main category chips only when category photos change (config load / admin edit).
