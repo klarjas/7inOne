@@ -265,6 +265,22 @@
       if (root) root.textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។');
     }
   }
+  function syncLibraryAdminDrawerPanels() {
+    const drawer = $id('adminDrawer');
+    if (!drawer) return;
+    const phone = window.matchMedia('(max-width:760px)').matches;
+    const detailOpen = drawer.classList.contains('is-detail-open');
+    const list = drawer.querySelector('.admin-chat-list-col');
+    const detail = drawer.querySelector('.admin-chat-detail-col');
+    if (list) {
+      list.inert = phone && detailOpen;
+      list.setAttribute('aria-hidden', String(phone && detailOpen));
+    }
+    if (detail) {
+      detail.inert = phone && !detailOpen;
+      detail.setAttribute('aria-hidden', String(phone && !detailOpen));
+    }
+  }
   function setLibraryAdminTab(tab) {
     libraryAdminTab = ['requests', 'books', 'users', 'khqr'].includes(tab) ? tab : 'requests';
     document.querySelectorAll('[data-library-admin-tab]').forEach(button => {
@@ -281,6 +297,7 @@
     if ($id('libraryAdminUsersPanel')) $id('libraryAdminUsersPanel').hidden = libraryAdminTab !== 'users';
     if ($id('libraryAdminKhqrPanel')) $id('libraryAdminKhqrPanel').hidden = libraryAdminTab !== 'khqr';
     $id('adminDrawer')?.classList.toggle('is-detail-open', libraryAdminTab !== 'requests' || Boolean(selectedPaymentRequestId));
+    syncLibraryAdminDrawerPanels();
     if (isRequests) { renderPaymentRequestList(); renderPaymentRequestDetail(); }
   }
   let libraryAdminPanelPlaceholder = null;
@@ -317,6 +334,7 @@
     drawer.inert = false;
     setLibraryAdminTab('requests');
     drawer.classList.remove('is-detail-open');
+    syncLibraryAdminDrawerPanels();
     setDrawer(drawer, true);
     libraryAdminDrawerBackRelease?.();
     libraryAdminDrawerBackRelease = overlayBackGuard(() => closeLibraryAdminSettingsDrawer());
@@ -327,6 +345,7 @@
   function returnLibraryAdminToList() {
     setLibraryAdminTab('requests');
     $id('adminDrawer')?.classList.remove('is-detail-open');
+    syncLibraryAdminDrawerPanels();
   }
   async function openPaymentAdmin() {
     if (!isAdmin()) return;
