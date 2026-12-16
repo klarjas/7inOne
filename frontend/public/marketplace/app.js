@@ -19540,6 +19540,7 @@ async function openBookDrawer(id) {
   $('bookCategory').innerHTML = bookCats().map(c => '<option value="' + esc(c.key) + '">' + esc(bookCategoryLabel(c.key)) + '</option>').join('');
   $('bookCategory').value = bookDraft.category;
   $('bookAccessType').value = bookDraft.accessType;
+  syncBookAccessOptions();
   $('bookOriginalPrice').value = bookDraft.originalPrice;
   $('bookSalePrice').value = bookDraft.salePrice;
   $('bookPaidPriceFields').hidden = bookDraft.accessType !== 'paid';
@@ -19616,6 +19617,14 @@ function renderBookDrawer() {
       '</div>';
   }).join('');
   bookSyncSave();
+}
+function syncBookAccessOptions() {
+  const selected = $('bookAccessType')?.value === 'paid' ? 'paid' : 'free';
+  document.querySelectorAll('[data-book-access-pick]').forEach(button => {
+    const active = button.dataset.bookAccessPick === selected;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
 }
 function bookSyncSave() {
   if (!bookDraft) return;
@@ -19839,7 +19848,15 @@ function bindBookDrawer() {
   ['bookDrawerClose', 'bookDrawerCancel', 'bookDrawerScrim'].forEach(id => $(id)?.addEventListener('click', () => closeBookDrawer()));
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
-  $('bookAccessType')?.addEventListener('change', e => { if (!bookDraft) return; bookDraft.accessType = e.target.value; $('bookPaidPriceFields').hidden = e.target.value !== 'paid'; bookSyncSave(); });
+  $('bookAccessType')?.addEventListener('change', e => { if (!bookDraft) return; bookDraft.accessType = e.target.value === 'paid' ? 'paid' : 'free'; $('bookPaidPriceFields').hidden = bookDraft.accessType !== 'paid'; syncBookAccessOptions(); bookSyncSave(); });
+  document.querySelector('.book-access-options')?.addEventListener('click', e => {
+    const option = e.target.closest('[data-book-access-pick]');
+    if (!option || !bookDraft) return;
+    const select = $('bookAccessType');
+    if (!select) return;
+    select.value = option.dataset.bookAccessPick === 'paid' ? 'paid' : 'free';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   ['bookOriginalPrice', 'bookSalePrice'].forEach(id => $(id)?.addEventListener('input', () => bookSyncSave()));
   $('bookShop').addEventListener('change', e => { if (bookDraft) { bookDraft.vendor_id = e.target.value; bookSyncSave(); } });
   bindBookAuthorPick();
