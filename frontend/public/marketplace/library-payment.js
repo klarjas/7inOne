@@ -426,6 +426,7 @@
     if (document.documentElement.dataset.libraryPaymentBound === '1') return;
     document.documentElement.dataset.libraryPaymentBound = '1';
     translateUi();
+    window.addEventListener('resize', syncLibraryAdminDrawerPanels, { passive: true });
     $id('bookAccessAdminOpen')?.addEventListener('click', openLibraryAdminSettingsDrawer);
     $id('libraryAdminSettingsBack')?.addEventListener('click', returnLibraryAdminToList);
     $id('libraryAdminSettingsClose')?.addEventListener('click', closeLibraryAdminSettingsDrawer);
