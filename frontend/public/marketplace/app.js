@@ -5756,6 +5756,7 @@ function openJobsPage(category = 'all', options = {}) {
   const sep = $('categoryPageBreadcrumbSeparator'); if (sep) sep.hidden = cat === 'all';
   const tiles = $('categorySubcategoryTiles'); if (tiles) { tiles.innerHTML = mainCategoryChipsHtml('jobs'); tiles.hidden = false; }
   const resultsBar = $('categoryResultsBar'); if (resultsBar) resultsBar.hidden = false;
+  const paymentHistoryButton = $('libraryPaymentHistoryOpen'); if (paymentHistoryButton) paymentHistoryButton.hidden = false;
   renderJobsSidebar();
   void showView('category', { fromHistory: true, preserveScroll: options.preserveScroll === true });
   const route = jobsRoute(cat);
@@ -18186,6 +18187,7 @@ function openBooksPage(options = {}) {
 function leaveBooksPage() {
   if (!state.booksPage) return;
   state.booksPage = null;
+  const paymentHistoryButton = $('libraryPaymentHistoryOpen'); if (paymentHistoryButton) paymentHistoryButton.hidden = true;
   $('view-category')?.classList.remove('is-books-page');
   const grid = $('productGrid');
   if (grid) { grid.classList.remove('books-grid', 'is-books'); grid.innerHTML = ''; delete grid.dataset.html; }
