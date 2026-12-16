@@ -270,7 +270,7 @@ export function registerLibraryRoutes(app, deps) {
       const version = await publishedPdfVersion(id, lang);
       if (!version) return fail(res, 404, 'Book not found.');
       if (version.access_type === 'paid') {
-        const token = req.headers.authorization?.replace(/^Bearer\\s+/i, '');
+        const token = req.headers.authorization?.replace(/^Bearer\s+/i, '');
         if (!token) return fail(res, 401, 'សូមចូលគណនីដើម្បីអានសៀវភៅនេះ។');
         const { data: authData, error: authError } = await supabase.auth.getUser(token);
         if (authError || !authData?.user) return fail(res, 401, 'សម័យចូលគណនីមិនត្រឹមត្រូវទេ។');
