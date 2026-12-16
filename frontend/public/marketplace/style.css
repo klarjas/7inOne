@@ -6725,7 +6725,8 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 #view-home .store-filter-radio input[type="radio"]:focus-visible {
   outline: 2px solid rgba(102, 192, 244, .45);
   outline-offset: 2px;
-}\n
+}
+
 
 /* Hide the right-rail promotion slot until an enabled banner is available. */
 #homeJobsRail .jobs-promo-slot[hidden] {
@@ -17111,7 +17112,8 @@ html body .admin-chat-detail-mount{display:flex;flex:1;min-width:0;min-height:0;
 html body #adminLibraryPaymentPanel{display:flex;flex:1;min-width:0;min-height:0}
 html body .admin-chat-detail-content{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;padding:26px;overflow:auto}
 html body .admin-chat-detail-placeholder,html body .admin-chat-future-panel{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;color:var(--theme-muted);text-align:center}
-html body .admin-chat-future-panel[hidden],html body #libraryAdminKhqrPanel[hidden],html body #libraryPaymentDetail[hidden],html body #libraryAdminDetailEmpty[hidden]{display:none}\nhtml body .admin-chat-detail-placeholder b,html body .admin-chat-future-panel h3{margin:0;color:var(--theme-heading);font-size:15px;font-weight:600}
+html body .admin-chat-future-panel[hidden],html body #libraryAdminKhqrPanel[hidden],html body #libraryPaymentDetail[hidden],html body #libraryAdminDetailEmpty[hidden]{display:none}
+html body .admin-chat-detail-placeholder b,html body .admin-chat-future-panel h3{margin:0;color:var(--theme-heading);font-size:15px;font-weight:600}
 html body .admin-chat-detail-placeholder small,html body .admin-chat-future-panel p{max-width:360px;margin:0;color:var(--theme-muted);font-size:12px;line-height:1.6}
 html body .admin-chat-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--theme-border)}
 html body .admin-chat-detail-head h3{margin:5px 0 3px;color:var(--theme-heading);font-size:18px;font-weight:600}
