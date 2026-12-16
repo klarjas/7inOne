@@ -1895,6 +1895,26 @@
       </div>
     </section>
   </div>
+
+  <div class="modal cart-drawer library-support-chat-drawer" id="libraryPaymentChatDrawer" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentChatTitle">
+      <header class="cart-head">
+        <h2 id="libraryPaymentChatTitle">ឆាតជាមួយ Admin</h2>
+        <div class="library-support-chat-head-actions">
+          <button type="button" id="libraryPaymentChatReload" aria-label="ផ្ទុកឡើងវិញ">↻</button>
+          <button type="button" class="cart-close" id="libraryPaymentChatClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button>
+        </div>
+      </header>
+      <div class="library-support-chat-body">
+        <div id="libraryPaymentChatMessages" class="library-support-chat-messages" aria-live="polite"></div>
+        <form id="libraryPaymentChatForm" class="library-support-chat-form">
+          <textarea id="libraryPaymentChatInput" rows="2" maxlength="4000" placeholder="សរសេរសារអំពីការទូទាត់ KHQR…"></textarea>
+          <button type="submit" id="libraryPaymentChatSend">ផ្ញើសារ</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
   <button type="button" class="book-upload-pill" id="bookUploadPill" hidden><span class="book-upload-pill-ic" aria-hidden="true"></span><span>កំពុងផុស…</span><b>0%</b></button>
 
   <!-- Floating Chat Launcher -->
