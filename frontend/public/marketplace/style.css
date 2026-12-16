@@ -17028,3 +17028,20 @@ html body #view-category .books-cat-head{display:flex;align-items:center;justify
 .library-payment-request [data-payment-approve] { color:#16803c; }
 .library-payment-request [data-payment-reject] { color:#c2410c; }
 .library-payment-status { text-transform:uppercase; font-size:10px; }
+
+
+/* Library payment support chat drawer */
+.library-support-chat-drawer .cart-panel { max-width:min(480px,100vw); }
+.library-support-chat-head-actions { display:flex; align-items:center; gap:12px; }
+.library-support-chat-head-actions > button:first-child { color:var(--brand); font-size:20px; line-height:1; }
+.library-support-chat-body { display:flex; flex-direction:column; gap:12px; padding:14px; min-height:0; height:100%; overflow:hidden; }
+.library-support-chat-messages { display:flex; flex:1; flex-direction:column; gap:10px; overflow:auto; min-height:160px; }
+.library-support-chat-message { display:grid; gap:4px; max-width:88%; padding:9px 11px; border-radius:12px; background:var(--theme-surface-2,var(--theme-surface)); font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+.library-support-chat-message.is-user { align-self:flex-end; background:color-mix(in srgb,var(--brand) 12%,var(--theme-surface)); }
+.library-support-chat-message.is-admin { align-self:flex-start; }
+.library-support-chat-message small { color:var(--muted); font-size:9px; }
+.library-support-chat-empty { color:var(--muted); font-size:11px; text-align:center; padding:20px 8px; }
+.library-support-chat-form { display:grid; grid-template-columns:1fr auto; align-items:end; gap:8px; padding-top:10px; border-top:1px solid var(--line); }
+.library-support-chat-form textarea { min-height:42px; max-height:120px; resize:vertical; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--theme-bg); color:var(--theme-text); font:inherit; font-size:12px; }
+.library-support-chat-form button { padding:10px 14px; border-radius:999px; background:var(--brand); color:#fff; font-size:11px; font-weight:700; }
+.library-support-chat-form button:disabled { opacity:.55; }
