@@ -335,6 +335,61 @@ export function registerLibraryRoutes(app, deps) {
     if (!/^[0-9a-f-]{36}$/i.test(id) || !LIBRARY_LANGS.includes(lang) || !Number.isInteger(page) || page < 0 || page >= MAX_PAGES) return null;
     return { id, lang, page };
   };
+  // Reading position belongs to the signed-in account, not this browser/device.
+  app.get('/api/library/progress', authenticate, async (req, res) => {
+    try {
+      const { data, error } = await supabase.from('library_reading_progress')
+        .select('book_id,lang,page,pct,updated_at')
+        .eq('user_id', req.user.id)
+        .order('updated_at', { ascending: false })
+        .limit(2000);
+      if (error) throw error;
+      res.set('Cache-Control', 'no-store');
+      return res.json({ data: data || [] });
+    } catch (error) {
+      console.error('Library reading progress load failed:', error.message);
+      return fail(res, 503, 'Reading progress is temporarily unavailable.');
+    }
+  });
+
+  app.put('/api/library/books/:id/progress', authenticate, async (req, res) => {
+    const id = clean(req.params.id, 64);
+    const lang = String(req.body?.lang || '');
+    const page = Number(req.body?.page);
+    const pct = Number(req.body?.pct);
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !LIBRARY_LANGS.includes(lang) ||
+        !Number.isInteger(page) || page < 0 || page >= MAX_PAGES ||
+        !Number.isFinite(pct) || pct < 0 || pct > 1) {
+      return fail(res, 400, 'Invalid reading position.');
+    }
+    try {
+      const { data: book, error: bookError } = await supabase.from('library_books')
+        .select('id,status').eq('id', id).maybeSingle();
+      if (bookError) throw bookError;
+      if (book?.status !== 'published') return fail(res, 404, 'Book not found.');
+
+      const { data: version, error: versionError } = await supabase.from('library_book_versions')
+        .select('page_count').eq('book_id', id).eq('lang', lang).eq('format', 'pdf').maybeSingle();
+      if (versionError) throw versionError;
+      if (!version || page > Number(version.page_count || 0) + 2) return fail(res, 400, 'Invalid reading page.');
+
+      const { error } = await supabase.from('library_reading_progress').upsert({
+        user_id: req.user.id,
+        book_id: id,
+        lang,
+        page,
+        pct: Math.round(pct * 10000) / 10000,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,book_id' });
+      if (error) throw error;
+      res.set('Cache-Control', 'no-store');
+      return res.json({ data: { saved: true } });
+    } catch (error) {
+      console.error('Library reading progress save failed:', error.message);
+      return fail(res, 503, 'Reading progress could not be saved.');
+    }
+  });
+
   app.get('/api/library/books/:id/highlights', authenticate, async (req, res) => {
     const id = clean(req.params.id, 64);
     if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'Invalid book.');
