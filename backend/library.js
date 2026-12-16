@@ -721,7 +721,7 @@ export function registerLibraryRoutes(app, deps) {
         const accessType = req.body.access_type === 'paid' ? 'paid' : 'free';
         const originalPrice = req.body.original_price === '' || req.body.original_price == null ? null : Number(req.body.original_price);
         const salePrice = req.body.sale_price === '' || req.body.sale_price == null ? null : Number(req.body.sale_price);
-        if (accessType === 'paid' && (!Number.isFinite(salePrice) || salePrice < 0 || (originalPrice != null && (!Number.isFinite(originalPrice) || originalPrice < salePrice)))) return fail(res, 400, 'តម្លៃសៀវភៅមិនត្រឹមត្រូវ។');
+        if (accessType === 'paid' && (!Number.isFinite(salePrice) || salePrice <= 0 || (originalPrice != null && (!Number.isFinite(originalPrice) || originalPrice < salePrice)))) return fail(res, 400, 'តម្លៃសៀវភៅមិនត្រឹមត្រូវ។');
         Object.assign(patch, { access_type: accessType, original_price: accessType === 'paid' ? originalPrice : null, sale_price: accessType === 'paid' ? salePrice : null });
       }
       if (req.body.author !== undefined) patch.author = clean(req.body.author, 120);
