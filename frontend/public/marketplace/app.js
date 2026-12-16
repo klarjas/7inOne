@@ -23315,7 +23315,7 @@ function bindLibraryPaymentDrawers() {
   $('libraryPaymentClose')?.addEventListener('click', closeLibraryPaymentDrawer);
   $('libraryPaymentDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentDrawer')) closeLibraryPaymentDrawer(); });
   $('libraryPaymentAdminClose')?.addEventListener('click', () => { $('libraryPaymentAdminDrawer').classList.remove('open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); });
-  $('libraryPaymentAdminDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentAdminDrawer')) { $('libraryPaymentAdminDrawer').classList.remove('is-open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); } });
+  $('libraryPaymentAdminDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentAdminDrawer')) { $('libraryPaymentAdminDrawer').classList.remove('open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); } });
   document.querySelectorAll('[data-library-payment-type]').forEach(el => el.addEventListener('click', () => setLibraryPaymentType(el.dataset.libraryPaymentType)));
   $('libraryMembershipMonths')?.addEventListener('change', renderLibraryPaymentAmount);
   $('libraryPaymentSubmit')?.addEventListener('click', () => void submitLibraryPayment());
