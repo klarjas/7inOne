@@ -4407,15 +4407,27 @@ async function copyProductCode(button) {
   }catch{toast('មិនអាចចម្លងលេខសម្គាល់ទំនិញបានទេ។','error')}
 }
 
-// Handle marketplace card image states without inline HTML event attributes.
+// Handle book skeletons and marketplace card image states without inline HTML event attributes.
 document.addEventListener('load', (event) => {
   const image = event.target;
+  if (image instanceof HTMLImageElement && image.matches('.book-cover.has-img > img, .books-au-ph > img, .book-ap-ph > img')) {
+    image.classList.add('is-loaded');
+    image.parentElement?.classList.add('is-loaded');
+    image.parentElement?.classList.remove('is-failed');
+    return;
+  }
   if (!(image instanceof HTMLImageElement) || !image.matches('.cd-main, .cd-secondary')) return;
   image.parentElement?.classList.add('is-loaded');
 }, true);
 
 document.addEventListener('error', (event) => {
   const image = event.target;
+  if (image instanceof HTMLImageElement && image.matches('.book-cover.has-img > img, .books-au-ph > img, .book-ap-ph > img')) {
+    image.classList.remove('is-loaded');
+    image.parentElement?.classList.remove('is-loaded');
+    image.parentElement?.classList.add('is-failed');
+    return;
+  }
   if (!(image instanceof HTMLImageElement) || !image.matches('.cd-main, .cd-secondary')) return;
   // The image server can be busy when a whole page of cards loads at once:
   // try again 3 times (after 2s, 5s, 10s) before giving up, then show a picture icon.
@@ -18232,9 +18244,23 @@ function booksRowsFit() {
 }
 let booksFitTimer = 0;
 window.addEventListener('resize', () => { clearTimeout(booksFitTimer); booksFitTimer = setTimeout(() => { if (state.booksPage) booksRowsFit(); }, 150); });
-// A cover photo shows a soft shimmer until the real picture has loaded, then fades in.
+// Keep real book images covered by a skeleton until the browser confirms they are decoded.
+function bookSetImageState(img) {
+  if (!(img instanceof HTMLImageElement) || !img.matches('.book-cover.has-img > img, .books-au-ph > img, .book-ap-ph > img')) return;
+  const wrap = img.parentElement;
+  if (!wrap) return;
+  if (img.complete && img.naturalWidth > 0) {
+    img.classList.add('is-loaded');
+    wrap.classList.add('is-loaded');
+    wrap.classList.remove('is-failed');
+  } else if (img.complete && img.naturalWidth === 0) {
+    img.classList.remove('is-loaded');
+    wrap.classList.remove('is-loaded');
+    wrap.classList.add('is-failed');
+  }
+}
 function bookMarkLoadedCovers(root) {
-  root.querySelectorAll('.book-cover.has-img > img:not(.is-loaded), .books-au-ph > img:not(.is-loaded)').forEach(img => { if (img.complete && img.naturalWidth) img.classList.add('is-loaded'); });
+  root.querySelectorAll('.book-cover.has-img > img, .books-au-ph > img, .book-ap-ph > img').forEach(bookSetImageState);
 }
 // Under the title (decision 2026-12-16, «A»): when it was posted, pages, readers — small icons and numbers on one line.
 function bookAgo(iso) {
