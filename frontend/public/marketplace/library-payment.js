@@ -66,6 +66,8 @@
     if (prices[0]) prices[0].textContent = tx('តម្លៃដើម (USD)');
     if (prices[1]) prices[1].textContent = tx('តម្លៃលក់ (USD) *');
     if ($id('bookOriginalPrice')) $id('bookOriginalPrice').placeholder = tx('មិនចាំបាច់');
+    if (paymentRequestsCache?.length) renderPaymentRequestList();
+    if (selectedPaymentRequestId) renderPaymentRequestDetail();
   }
   function setDrawer(el, open) {
     if (!el) return;
