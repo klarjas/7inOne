@@ -16691,6 +16691,10 @@ html body .book-cover.has-img::before{content:"";position:absolute;inset:0;z-ind
 html body .book-cover.has-img > img,
 html body .books-au-ph > img,
 html body .book-ap-ph > img{opacity:0;transition:opacity .24s ease}
+/* Stop the loading shimmer as soon as the real image has painted. */
+html body .book-cover.has-img.is-loaded::before,
+html body .books-au-ph.is-loaded:has(> img),
+html body .book-ap-ph.is-loaded:has(> img){animation:none}
 html body .book-cover.has-img.is-loaded > img,
 html body .books-au-ph.is-loaded > img,
 html body .book-ap-ph.is-loaded > img{opacity:1}
