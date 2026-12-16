@@ -19795,6 +19795,113 @@ function bindBookDrawer() {
   $('bookCoverClear').addEventListener('click', () => { if (!bookDraft) return; bookDraft.coverFile = null; bookDraft.autoCover = null; bookDraft.autoCoverPreview = ''; bookDraft.clearCover = Boolean(bookDraft.coverUrl); bookDraft.coverUrl = ''; renderBookDrawerCover(); });
 }
 
+/* ---------------- paid book access and KHQR payment drawers ---------------- */
+let libraryPaymentBook = null, libraryPaymentSettings = null, libraryPaymentType = 'book', libraryAccessCache = null;
+async function loadLibraryMyAccess(force = false) {
+  const userId = state.session?.user?.id || null;
+  if (!userId) { libraryAccessCache = null; return null; }
+  if (!force && libraryAccessCache?.userId === userId) return libraryAccessCache.data;
+  const result = await api('/api/library/my-access', { silent: true });
+  libraryAccessCache = { userId, data: result?.data || {} };
+  return libraryAccessCache.data;
+}
+function libraryBookAllowed(book, access) {
+  if (!book || book.access_type !== 'paid') return true;
+  if (access?.membership?.expires_at && Date.parse(access.membership.expires_at) > Date.now()) return true;
+  return (access?.books || []).some(item => item.book_id === book.id);
+}
+function libraryPaymentAmount() {
+  if (!libraryPaymentSettings) return 0;
+  return libraryPaymentType === 'membership' ? Number(libraryPaymentSettings.monthly_price || 0) * Number($('libraryMembershipMonths')?.value || 1) : Number(libraryPaymentBook?.sale_price || 0);
+}
+function renderLibraryPaymentAmount() { const amount = libraryPaymentAmount(); $('libraryPaymentAmount').textContent = amount > 0 ? '$' + amount.toFixed(2) : '—'; }
+function setLibraryPaymentType(type) {
+  libraryPaymentType = type === 'membership' ? 'membership' : 'book';
+  document.querySelectorAll('[data-library-payment-type]').forEach(el => { const selected = el.dataset.libraryPaymentType === libraryPaymentType; el.classList.toggle('is-selected', selected); el.setAttribute('aria-pressed', String(selected)); });
+  $('libraryMembershipMonthsWrap').hidden = libraryPaymentType !== 'membership';
+  renderLibraryPaymentAmount();
+}
+async function requestLibraryBookOpen(id) {
+  const book = library.list.find(item => item.id === id); if (!book) return;
+  if (book.access_type !== 'paid') { void openBook(id); return; }
+  try { const access = await loadLibraryMyAccess(true); if (libraryBookAllowed(book, access)) { void openBook(id); return; } }
+  catch (error) { console.warn('Could not verify paid book access:', error.message); }
+  void openLibraryPaymentDrawer(book);
+}
+async function openLibraryPaymentDrawer(book) {
+  libraryPaymentBook = book; libraryPaymentSettings = null;
+  $('libraryPaymentStatus').textContent = ''; $('libraryPaymentReceipt').value = '';
+  $('libraryPaymentBook').innerHTML = '<b>' + esc(bookTitle(book)) + '</b><small>' + esc(book.author || '') + '</small>';
+  $('libraryPaymentQr').textContent = marketplaceUiText('កំពុងផ្ទុក KHQR…');
+  setLibraryPaymentType('book');
+  const drawer = $('libraryPaymentDrawer'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+  try {
+    const result = await api('/api/library/payment-settings', { silent: true }); libraryPaymentSettings = result?.data || null;
+    if (!libraryPaymentSettings?.khqr_url) throw new Error('Admin មិនទាន់ដាក់ KHQR ទេ។');
+    $('libraryPaymentQr').innerHTML = '<img src="' + esc(libraryPaymentSettings.khqr_url) + '" alt="KHQR" loading="eager"><b>' + esc(libraryPaymentSettings.khqr_recipient_name || '') + '</b><small>KHQR v' + esc(String(libraryPaymentSettings.khqr_version || '')) + '</small>';
+    renderLibraryPaymentAmount();
+  } catch (error) { $('libraryPaymentQr').textContent = marketplaceUiText(error.message || 'មិនអាចផ្ទុក KHQR បានទេ។'); }
+}
+function closeLibraryPaymentDrawer() { $('libraryPaymentDrawer')?.classList.remove('open'); $('libraryPaymentDrawer')?.setAttribute('aria-hidden', 'true'); libraryPaymentBook = null; }
+async function submitLibraryPayment() {
+  const status = $('libraryPaymentStatus'), file = $('libraryPaymentReceipt').files?.[0];
+  if (!state.session?.user?.id) { status.textContent = marketplaceUiText('សូមចូលគណនី Phsar ជាមុនសិន។'); openAuth(); return; }
+  if (!libraryPaymentSettings?.khqr_url) { status.textContent = marketplaceUiText('KHQR មិនទាន់រួចរាល់ទេ។'); return; }
+  if (!file) { status.textContent = marketplaceUiText('សូមជ្រើសរើសបង្កាន់ដៃបង់ប្រាក់។'); return; }
+  if (file.size > 20 * 1024 * 1024) { status.textContent = marketplaceUiText('ឯកសារមិនអាចលើស 20MB។'); return; }
+  const form = new FormData(); form.append('payment_type', libraryPaymentType); form.append('khqr_version', String(libraryPaymentSettings.khqr_version)); form.append('expected_amount', libraryPaymentAmount().toFixed(2));
+  if (libraryPaymentType === 'membership') form.append('months', $('libraryMembershipMonths').value);
+  else if (libraryPaymentBook?.id) form.append('book_id', libraryPaymentBook.id);
+  else { status.textContent = marketplaceUiText('សូមជ្រើសសៀវភៅម្តងទៀត។'); return; }
+  form.append('receipt', file); const button = $('libraryPaymentSubmit'), busy = uxBusy(button); status.textContent = marketplaceUiText('កំពុងដាក់ស្នើ…'); let ok = false;
+  try { const result = await api('/api/library/payment-requests', { method: 'POST', body: form, silent: true }); status.textContent = marketplaceUiText('បានដាក់ស្នើបង្កាន់ដៃ។ រង់ចាំ Admin ផ្ទៀងផ្ទាត់ការទទួលប្រាក់។') + (result?.data?.id ? ' #' + result.data.id : ''); $('libraryPaymentReceipt').value = ''; libraryAccessCache = null; ok = true; }
+  catch (error) { status.textContent = marketplaceUiText(error.message || 'មិនអាចដាក់ស្នើបានទេ។'); }
+  finally { uxDone(busy, ok); }
+}
+async function openLibraryPaymentAdmin() {
+  if (!isAdmin()) return; const drawer = $('libraryPaymentAdminDrawer'); drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+  $('libraryPaymentRequests').textContent = marketplaceUiText('កំពុងផ្ទុក…');
+  try {
+    const result = await api('/api/admin/library/payment-settings', { silent: true }), data = result?.data || {};
+    $('libraryMonthlyPrice').value = data.monthly_price ?? 3; $('libraryKhqrRecipient').value = data.khqr_recipient_name || '';
+    $('libraryKhqrCurrent').innerHTML = data.khqr_url ? '<img src="' + esc(data.khqr_url) + '" alt="KHQR"><b>' + esc(data.khqr_recipient_name || '') + '</b><small>KHQR v' + esc(String(data.khqr_version || '')) + '</small>' : '<small>មិនទាន់មាន KHQR</small>';
+    await reloadLibraryPaymentRequests();
+  } catch (error) { $('libraryPaymentRequests').textContent = marketplaceUiText(error.message || 'មិនអាចផ្ទុកបានទេ។'); }
+}
+async function reloadLibraryPaymentRequests() {
+  const root = $('libraryPaymentRequests');
+  try {
+    const result = await api('/api/admin/library/payment-requests', { silent: true }), rows = result?.data || [];
+    root.innerHTML = rows.length ? rows.map(row => {
+      const kind = row.payment_type === 'membership' ? 'សមាជិកភាព ' + row.months + ' ខែ' : 'ទិញសៀវភៅ';
+      const label = row.status === 'approved' ? 'បានអនុម័ត' : row.status === 'rejected' ? 'បានបដិសេធ' : 'កំពុងរង់ចាំ';
+      return '<article class="library-payment-request"><b>' + esc(row.user?.display_name || row.user?.email || row.user_id) + '</b><small>' + esc(row.user?.email || '') + '</small><small>' + esc(kind) + ' · $' + Number(row.amount || 0).toFixed(2) + '</small><small>KHQR v' + esc(String(row.khqr_version)) + ' · ' + esc(fmtDate(row.created_at)) + '</small><a href="' + esc(row.receipt_url) + '" target="_blank" rel="noopener">បើកបង្កាន់ដៃ</a><small>SHA-256: ' + esc(row.receipt_sha256 || '') + '</small><b>' + esc(label) + '</b>' + (row.status === 'pending' ? '<div><button type="button" data-payment-approve="' + esc(row.id) + '">អនុម័ត</button><button type="button" data-payment-reject="' + esc(row.id) + '">បដិសេធ</button></div>' : '') + '</article>';
+    }).join('') : '<p>មិនទាន់មានសំណើទូទាត់ទេ។</p>';
+  } catch (error) { root.textContent = error.message || 'មិនអាចផ្ទុកសំណើទូទាត់បានទេ។'; }
+}
+function bindLibraryPaymentDrawers() {
+  $('libraryPaymentClose')?.addEventListener('click', closeLibraryPaymentDrawer);
+  $('libraryPaymentDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentDrawer')) closeLibraryPaymentDrawer(); });
+  $('libraryPaymentAdminClose')?.addEventListener('click', () => { $('libraryPaymentAdminDrawer')?.classList.remove('open'); $('libraryPaymentAdminDrawer')?.setAttribute('aria-hidden', 'true'); });
+  $('libraryPaymentAdminDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentAdminDrawer')) { $('libraryPaymentAdminDrawer').classList.remove('open'); $('libraryPaymentAdminDrawer')?.setAttribute('aria-hidden', 'true'); } });
+  document.querySelectorAll('[data-library-payment-type]').forEach(el => el.addEventListener('click', () => setLibraryPaymentType(el.dataset.libraryPaymentType)));
+  $('libraryMembershipMonths')?.addEventListener('change', renderLibraryPaymentAmount); $('libraryPaymentSubmit')?.addEventListener('click', () => void submitLibraryPayment());
+  $('libraryPaymentChat')?.addEventListener('click', () => $('supportChatLauncher')?.click()); $('libraryPaymentReload')?.addEventListener('click', () => void reloadLibraryPaymentRequests());
+  $('libraryPaymentSettingsForm')?.addEventListener('submit', async e => {
+    e.preventDefault(); const form = new FormData(); form.append('monthly_price', $('libraryMonthlyPrice').value); form.append('khqr_recipient_name', $('libraryKhqrRecipient').value);
+    const file = $('libraryKhqrFile').files?.[0]; if (file) form.append('khqr', file); const button = e.currentTarget.querySelector('[type="submit"]'), busy = uxBusy(button); let ok = false;
+    try { const result = await api('/api/admin/library/payment-settings', { method: 'PUT', body: form, silent: true }); $('libraryKhqrFile').value = ''; toast('បានរក្សាទុក KHQR និងតម្លៃសមាជិកភាព'); ok = true; await openLibraryPaymentAdmin(); }
+    catch (error) { toast(error.message || 'មិនអាចរក្សាទុកបានទេ។', 'error'); } finally { uxDone(busy, ok); }
+  });
+  $('libraryPaymentRequests')?.addEventListener('click', async e => {
+    const approve = e.target.closest('[data-payment-approve]'), reject = e.target.closest('[data-payment-reject]'), id = approve?.dataset.paymentApprove || reject?.dataset.paymentReject; if (!id) return;
+    if (approve && !window.confirm('តើបានផ្ទៀងផ្ទាត់ថាប្រាក់ចូលគណនីពិតប្រាកដហើយឬនៅ?')) return;
+    const note = reject ? (window.prompt('បញ្ចូលមូលហេតុបដិសេធ') || '') : '', button = approve || reject, busy = uxBusy(button); let ok = false;
+    try { await api('/api/admin/library/payment-requests/' + encodeURIComponent(id) + (approve ? '/approve' : '/reject'), { method: 'POST', body: JSON.stringify(reject ? { note } : {}), silent: true }); await reloadLibraryPaymentRequests(); toast(approve ? 'បានអនុម័តសំណើ' : 'បានបដិសេធសំណើ'); ok = true; }
+    catch (error) { toast(error.message || 'មិនអាចដំណើរការសំណើបានទេ។', 'error'); } finally { uxDone(busy, ok); }
+  });
+}
+
 function bindBooksPage() {
   // «អ្នកនិពន្ធ» dropdown: open / close, pick (closes the «តម្រង» drawer on a phone)
   const authorMenuClose = () => document.querySelectorAll('.books-author-menu:not([hidden])').forEach(m => { m.hidden = true; m.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
