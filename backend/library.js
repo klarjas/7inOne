@@ -338,7 +338,7 @@ export function registerLibraryRoutes(app, deps) {
     } catch (error) { return fail(res, 503, 'មិនទាន់កំណត់ KHQR សម្រាប់ការទូទាត់ទេ។'); }
   });
   app.get('/api/admin/library/payment-settings', ...adminOnly, async (_req, res) => {
-    try { return res.json({ data: await paymentSettings() }); }
+    try { const settings = await paymentSettings(); return res.json({ data: { ...settings, khqr_url: settings.khqr_file_id ? mediaProxyUrl(settings.khqr_file_id, 'image/webp') : null } }); }
     catch (error) { return fail(res, 503, 'មិនអាចផ្ទុកការកំណត់ទូទាត់បានទេ។'); }
   });
   app.put('/api/admin/library/payment-settings', ...adminOnly, upload.single('khqr'), async (req, res) => {
@@ -382,6 +382,7 @@ export function registerLibraryRoutes(app, deps) {
       if (!b?.length || b.length > 20 * 1024 * 1024 || !(isPdfReceipt || isImageReceipt)) return fail(res, 400, 'សូមដាក់បង្កាន់ដៃជា JPG, PNG, WEBP ឬ PDF មិនលើស 20MB។');
       const settings = await paymentSettings();
       if (!settings.khqr_file_id || !settings.khqr_version) return fail(res, 503, 'Admin មិនទាន់កំណត់ KHQR ទេ។');
+      if (Number(req.body?.khqr_version) !== Number(settings.khqr_version)) return fail(res, 409, 'KHQR ត្រូវបាន Admin ប្តូរថ្មី។ សូមផ្ទុក KHQR ឡើងវិញ ហើយពិនិត្យឈ្មោះអ្នកទទួលម្ដងទៀត។');
       let amount = Number(settings.monthly_price) * months;
       if (paymentType === 'book') {
         const { data: book, error } = await supabase.from('library_books').select('id,status,access_type,sale_price').eq('id', bookId).maybeSingle();
@@ -392,8 +393,10 @@ export function registerLibraryRoutes(app, deps) {
         if (has) return fail(res, 409, 'គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។');
         amount = Number(book.sale_price);
       }
-      const stored = await uploadToTelegram(file, 20 * 1024 * 1024);
       const receiptHash = createHash('sha256').update(b).digest('hex');
+      const { data: duplicate } = await supabase.from('library_payment_requests').select('id').eq('receipt_sha256', receiptHash).maybeSingle();
+      if (duplicate) return fail(res, 409, 'បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។');
+      const stored = await uploadToTelegram(file, 20 * 1024 * 1024);
       const row = { user_id: req.user.id, payment_type: paymentType, months, book_id: bookId, amount, khqr_version: settings.khqr_version, receipt_file_id: stored.fileId, receipt_message_id: stored.messageId, receipt_sha256: receiptHash };
       const { data, error } = await supabase.from('library_payment_requests').insert(row).select('id,status,amount,payment_type,months,book_id,created_at').single();
       if (error?.code === '23505') return fail(res, 409, 'បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។');
