@@ -1270,20 +1270,30 @@
             </section>
             <section class="admin-section-panel" data-admin-panel="library-payments" hidden>
               <section id="adminLibraryPaymentPanel">
-                <div class="library-payment-admin-page-head"><h2 id="libraryPaymentAdminTitle">KHQR និងការទូទាត់សៀវភៅ</h2></div>
-                <div class="library-payment-body library-payment-admin-page">
-                  <form id="libraryPaymentSettingsForm" class="library-payment-admin-form">
-                    <h3>ការកំណត់ KHQR</h3>
-                    <label><span class="label">តម្លៃសមាជិកភាព ១ ខែ (USD)</span><input class="field" id="libraryMonthlyPrice" type="number" min="0.01" step="0.01" required></label>
-                    <label><span class="label">ឈ្មោះអ្នកទទួល KHQR</span><input class="field" id="libraryKhqrRecipient" maxlength="120" required></label>
-                    <label><span class="label">រូប KHQR សកម្ម</span><input class="field" id="libraryKhqrFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
-                    <div id="libraryKhqrCurrent" class="library-payment-qr"></div>
-                    <button class="library-payment-submit" type="submit">រក្សាទុកការកំណត់</button>
-                  </form>
-                  <div class="library-payment-review">
-                    <div class="library-payment-review-head"><h3>សំណើទូទាត់</h3><button type="button" id="libraryPaymentReload">ផ្ទុកឡើងវិញ</button></div>
-                    <div id="libraryPaymentRequests" aria-live="polite">កំពុងផ្ទុក…</div>
+                <div class="admin-chat-detail-content">
+                  <div class="admin-chat-detail-placeholder" id="libraryAdminDetailEmpty">
+                    <span data-icon="receipt" data-icon-size="28"></span>
+                    <b>ជ្រើសរើសសំណើទូទាត់</b>
+                    <small>ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។</small>
                   </div>
+                  <div id="libraryPaymentDetail" hidden></div>
+                  <section class="admin-chat-future-panel" id="libraryAdminBooksPanel" hidden>
+                    <span data-icon="book-open" data-icon-size="28"></span><h3>គ្រប់គ្រងសៀវភៅ</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>
+                  </section>
+                  <section class="admin-chat-future-panel" id="libraryAdminUsersPanel" hidden>
+                    <span data-icon="users" data-icon-size="28"></span><h3>អ្នកប្រើប្រាស់</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>
+                  </section>
+                  <section id="libraryAdminKhqrPanel" hidden>
+                    <div class="library-payment-admin-page-head"><h2 id="libraryPaymentAdminTitle">កំណត់ KHQR និងការទូទាត់</h2></div>
+                    <form id="libraryPaymentSettingsForm" class="library-payment-admin-form">
+                      <h3>ការកំណត់ KHQR</h3>
+                      <label><span class="label">តម្លៃសមាជិកភាព ១ ខែ (USD)</span><input class="field" id="libraryMonthlyPrice" type="number" min="0.01" step="0.01" required></label>
+                      <label><span class="label">ឈ្មោះអ្នកទទួល KHQR</span><input class="field" id="libraryKhqrRecipient" maxlength="120" required></label>
+                      <label><span class="label">រូប KHQR សកម្ម</span><input class="field" id="libraryKhqrFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                      <div id="libraryKhqrCurrent" class="library-payment-qr"></div>
+                      <button class="library-payment-submit" type="submit">រក្សាទុកការកំណត់</button>
+                    </form>
+                  </section>
                   <p id="libraryPaymentAdminStatus" role="status" aria-live="polite"></p>
                 </div>
               </section>
@@ -1884,13 +1894,30 @@
   </aside>
 
 
-  <div class="modal cart-drawer library-admin-settings-drawer" id="libraryAdminSettingsDrawer" aria-hidden="true" inert>
-    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryAdminSettingsTitle">
-      <header class="cart-head">
-        <h2 id="libraryAdminSettingsTitle">កំណត់ KHQR និងការទូទាត់</h2>
-        <button type="button" class="cart-close" id="libraryAdminSettingsBack" aria-label="ត្រឡប់ក្រោយ">← ត្រឡប់ក្រោយ</button>
+  <div class="modal cart-drawer library-admin-settings-drawer admin-chat-drawer" id="adminDrawer" aria-hidden="true" inert>
+    <section class="cart-panel admin-chat-panel" role="dialog" aria-modal="true" aria-labelledby="libraryAdminSettingsTitle">
+      <header class="admin-chat-head">
+        <div class="admin-chat-heading"><span data-icon="shield" data-icon-size="18"></span><div><h2 id="libraryAdminSettingsTitle">គ្រប់គ្រងបណ្ណាល័យ</h2></div></div>
+        <div class="admin-chat-head-actions">
+          <button type="button" class="admin-chat-back" id="libraryAdminSettingsBack" aria-label="ត្រឡប់ទៅបញ្ជី">← បញ្ជី</button>
+          <button type="button" class="cart-close" id="libraryAdminSettingsClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button>
+        </div>
       </header>
-      <div class="library-payment-body" id="libraryAdminSettingsMount"></div>
+      <div class="admin-chat-layout">
+        <aside class="admin-chat-list-col" aria-label="ម៉ឺនុយគ្រប់គ្រងបណ្ណាល័យ">
+          <nav class="admin-chat-tabs" aria-label="ផ្នែកបណ្ណាល័យ">
+            <button type="button" class="admin-chat-tab is-active" data-library-admin-tab="requests"><span data-icon="receipt" data-icon-size="17"></span><span>សំណើទូទាត់</span></button>
+            <button type="button" class="admin-chat-tab" data-library-admin-tab="books"><span data-icon="book-open" data-icon-size="17"></span><span>សៀវភៅ</span></button>
+            <button type="button" class="admin-chat-tab" data-library-admin-tab="users"><span data-icon="users" data-icon-size="17"></span><span>អ្នកប្រើប្រាស់</span></button>
+            <button type="button" class="admin-chat-tab" data-library-admin-tab="khqr"><span data-icon="qr-code" data-icon-size="17"></span><span>កំណត់ KHQR</span></button>
+          </nav>
+          <label class="admin-chat-search" id="libraryAdminSearchWrap"><span data-icon="search" data-icon-size="17"></span><input id="libraryAdminSearch" type="search" autocomplete="off" placeholder="ស្វែងរកសំណើទូទាត់..." aria-label="ស្វែងរកសំណើទូទាត់"></label>
+          <div class="admin-chat-list" id="libraryPaymentRequests" aria-live="polite"><p class="admin-chat-empty">កំពុងផ្ទុកសំណើទូទាត់…</p></div>
+        </aside>
+        <section class="admin-chat-detail-col" aria-label="ព័ត៌មានលម្អិត">
+          <div class="admin-chat-detail-mount" id="libraryAdminSettingsMount"></div>
+        </section>
+      </div>
     </section>
   </div>
   <div class="modal cart-drawer library-payment-drawer" id="libraryPaymentDrawer" aria-hidden="true">

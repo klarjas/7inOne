@@ -177,6 +177,19 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类型", en: "All types" },
   "Free": { 'zh-CN': "免费", en: "Free" },
   "Pay": { 'zh-CN': "付费", en: "Paid" },
+  "គ្រប់គ្រងបណ្ណាល័យ": { km: "គ្រប់គ្រងបណ្ណាល័យ", 'zh-CN': "图书馆管理", en: "Library management" },
+  "កំណត់ KHQR": { km: "កំណត់ KHQR", 'zh-CN': "KHQR 设置", en: "KHQR settings" },
+  "ស្វែងរកសំណើទូទាត់...": { km: "ស្វែងរកសំណើទូទាត់...", 'zh-CN': "搜索付款申请…", en: "Search payment requests…" },
+  "ជ្រើសរើសសំណើទូទាត់": { km: "ជ្រើសរើសសំណើទូទាត់", 'zh-CN': "选择一项付款申请", en: "Select a payment request" },
+  "ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។": { km: "ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។", 'zh-CN': "从左侧列表中选择一项以查看详情。", en: "Select an item from the list on the left to view its details." },
+  "ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។": { km: "ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។", 'zh-CN': "此部分将在下一阶段实施。", en: "This section will be implemented in the next phase." },
+  "គ្រប់គ្រងសៀវភៅ": { km: "គ្រប់គ្រងសៀវភៅ", 'zh-CN': "书籍管理", en: "Book management" },
+  "ចំនួនទឹកប្រាក់": { km: "ចំនួនទឹកប្រាក់", 'zh-CN': "金额", en: "Amount" },
+  "កាលបរិច្ឆេទ": { km: "កាលបរិច្ឆេទ", 'zh-CN': "日期", en: "Date" },
+  "មិនមានលទ្ធផលស្វែងរកទេ។": { km: "មិនមានលទ្ធផលស្វែងរកទេ។", 'zh-CN': "没有找到搜索结果。", en: "No matching results." },
+  "ម៉ឺនុយគ្រប់គ្រងបណ្ណាល័យ": { km: "ម៉ឺនុយគ្រប់គ្រងបណ្ណាល័យ", 'zh-CN': "图书馆管理菜单", en: "Library administration menu" },
+  "ផ្នែកបណ្ណាល័យ": { km: "ផ្នែកបណ្ណាល័យ", 'zh-CN': "图书馆部分", en: "Library sections" },
+  "ត្រឡប់ទៅបញ្ជី": { km: "ត្រឡប់ទៅបញ្ជី", 'zh-CN': "返回列表", en: "Back to list" },
   // «ស្តុក» page
   "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存…", en: "Saving…" },
   "កំពុងបង្កើត...": { 'zh-CN': "正在创建…", en: "Creating…" },
@@ -12551,6 +12564,11 @@ function switchAdminPanel(key) {
 document.addEventListener('click', event => {
   const go = event.target.closest?.('#view-admin [data-admin-go]');
   if (!go) return;
+  if (go.dataset.adminGo === 'library-payments') {
+    if (isAdmin()) window.openLibraryAdminSettingsDrawer?.(go);
+    if (isAdmin() && state.adminLoadedFor !== state.session?.user?.id) void renderAdmin();
+    return;
+  }
   switchAdminPanel(go.dataset.adminGo);
   if (isAdmin() && state.adminLoadedFor !== state.session?.user?.id) void renderAdmin();
 });

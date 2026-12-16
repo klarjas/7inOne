@@ -10,9 +10,19 @@
     if ($id('libraryPaymentHistoryTitle')) $id('libraryPaymentHistoryTitle').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentHistoryDrawerTitle')) $id('libraryPaymentHistoryDrawerTitle').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentHistoryOpen')) $id('libraryPaymentHistoryOpen').textContent = tx('ប្រវត្តិបង់ប្រាក់');
-    if ($id('libraryPaymentAdminTitle')) $id('libraryPaymentAdminTitle').textContent = tx('KHQR និងការទូទាត់សៀវភៅ');
-    if ($id('libraryAdminSettingsTitle')) $id('libraryAdminSettingsTitle').textContent = tx('កំណត់ KHQR និងការទូទាត់');
-    if ($id('libraryAdminSettingsBack')) $id('libraryAdminSettingsBack').textContent = '← ' + tx('ត្រឡប់ទៅការកំណត់សៀវភៅ');
+    if ($id('libraryPaymentAdminTitle')) $id('libraryPaymentAdminTitle').textContent = tx('កំណត់ KHQR');
+    if ($id('libraryAdminSettingsTitle')) $id('libraryAdminSettingsTitle').textContent = tx('គ្រប់គ្រងបណ្ណាល័យ');
+    if ($id('libraryAdminSettingsBack')) { $id('libraryAdminSettingsBack').textContent = '← ' + tx('បញ្ជី'); $id('libraryAdminSettingsBack').setAttribute('aria-label', tx('ត្រឡប់ទៅបញ្ជី')); }
+    if ($id('libraryAdminSettingsClose')) $id('libraryAdminSettingsClose').setAttribute('aria-label', tx('បិទ'));
+    document.querySelector('.admin-chat-list-col')?.setAttribute('aria-label', tx('ម៉ឺនុយគ្រប់គ្រងបណ្ណាល័យ'));
+    document.querySelector('.admin-chat-tabs')?.setAttribute('aria-label', tx('ផ្នែកបណ្ណាល័យ'));
+    document.querySelector('.admin-chat-detail-col')?.setAttribute('aria-label', tx('ព័ត៌មានលម្អិត'));
+    $id('libraryAdminSearch')?.setAttribute('aria-label', tx('ស្វែងរកសំណើទូទាត់...'));
+    document.querySelectorAll('[data-library-admin-tab]').forEach(button => { const label = button.querySelector('span:last-child'); if (label) label.textContent = tx(({requests:'សំណើទូទាត់',books:'សៀវភៅ',users:'អ្នកប្រើប្រាស់',khqr:'កំណត់ KHQR'})[button.dataset.libraryAdminTab]); });
+    if ($id('libraryAdminSearch')) $id('libraryAdminSearch').placeholder = tx('ស្វែងរកសំណើទូទាត់...');
+    if ($id('libraryAdminDetailEmpty')) { $id('libraryAdminDetailEmpty').querySelector('b').textContent = tx('ជ្រើសរើសសំណើទូទាត់'); $id('libraryAdminDetailEmpty').querySelector('small').textContent = tx('ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។'); }
+    if ($id('libraryAdminBooksPanel')) { $id('libraryAdminBooksPanel').querySelector('h3').textContent = tx('គ្រប់គ្រងសៀវភៅ'); $id('libraryAdminBooksPanel').querySelector('p').textContent = tx('ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។'); }
+    if ($id('libraryAdminUsersPanel')) { $id('libraryAdminUsersPanel').querySelector('h3').textContent = tx('អ្នកប្រើប្រាស់'); $id('libraryAdminUsersPanel').querySelector('p').textContent = tx('ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។'); }
     if ($id('bookAccessAdminOpen')) $id('bookAccessAdminOpen').textContent = '⚙️ ' + tx('កំណត់ KHQR និងការទូទាត់');
     document.querySelectorAll('[data-book-access-pick="free"]').forEach(el => { el.textContent = tx('Free · អានឥតគិតថ្លៃ'); });
     document.querySelectorAll('[data-book-access-pick="paid"]').forEach(el => { el.textContent = tx('Paid · ត្រូវបង់ប្រាក់'); });
@@ -56,11 +66,14 @@
     if (prices[0]) prices[0].textContent = tx('តម្លៃដើម (USD)');
     if (prices[1]) prices[1].textContent = tx('តម្លៃលក់ (USD) *');
     if ($id('bookOriginalPrice')) $id('bookOriginalPrice').placeholder = tx('មិនចាំបាច់');
+    if (paymentRequestsCache?.length) renderPaymentRequestList();
+    if (selectedPaymentRequestId) renderPaymentRequestDetail();
   }
   function setDrawer(el, open) {
     if (!el) return;
     el.classList.toggle('open', open);
     el.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
   }
   function amountDue() {
     if (!paymentSettings) return 0;
@@ -194,31 +207,104 @@
       status.textContent = tx(error.message || 'មិនអាចដាក់ស្នើបានទេ។');
     } finally { button.disabled = false; }
   }
+  let paymentRequestsCache = [];
+  let selectedPaymentRequestId = null;
+  let libraryAdminTab = 'requests';
+  function paymentRequestLabel(row) {
+    return row.payment_type === 'membership'
+      ? tx('សមាជិកភាព') + ' ' + row.months + ' ' + tx('ខែ')
+      : tx('ទិញសៀវភៅ') + (row.book_title ? ' · ' + row.book_title : '');
+  }
+  function renderPaymentRequestDetail() {
+    const root = $id('libraryPaymentDetail');
+    const empty = $id('libraryAdminDetailEmpty');
+    if (!root) return;
+    const row = paymentRequestsCache.find(item => String(item.id) === String(selectedPaymentRequestId));
+    if (!row) {
+      root.hidden = true;
+      if (empty) empty.hidden = false;
+      root.innerHTML = '';
+      return;
+    }
+    if (empty) empty.hidden = true;
+    root.hidden = false;
+    const status = { pending: tx('កំពុងរង់ចាំ'), approved: tx('បានអនុម័ត'), rejected: tx('បានបដិសេធ') }[row.status] || row.status;
+    root.innerHTML = '<div class="admin-chat-detail-head"><div><small>' + esc(tx('ព័ត៌មានលម្អិត')) + '</small><h3>' + esc(row.user?.display_name || row.user?.email || row.user_id) + '</h3><p>' + esc(row.user?.email || '') + '</p></div><span class="library-payment-status is-' + esc(row.status) + '">' + esc(status) + '</span></div>' +
+      '<dl class="admin-chat-detail-info"><div><dt>' + esc(tx('ប្រភេទ')) + '</dt><dd>' + esc(paymentRequestLabel(row)) + '</dd></div><div><dt>' + esc(tx('ចំនួនទឹកប្រាក់')) + '</dt><dd>$' + Number(row.amount || 0).toFixed(2) + ' USD</dd></div><div><dt>' + esc(tx('កាលបរិច្ឆេទ')) + '</dt><dd>' + esc(row.created_at || '—') + '</dd></div><div><dt>KHQR</dt><dd>v' + esc(String(row.khqr_version || '—')) + '</dd></div><div><dt>SHA-256</dt><dd class="admin-chat-hash">' + esc(row.receipt_sha256 || '—') + '</dd></div></dl>' +
+      (row.receipt_url ? '<a class="admin-chat-receipt" href="' + esc(row.receipt_url) + '" target="_blank" rel="noopener">' + esc(tx('បើកបង្កាន់ដៃ')) + '</a>' : '') +
+      (row.status === 'pending' ? '<div class="admin-chat-detail-actions"><button type="button" data-payment-approve="' + esc(row.id) + '">' + esc(tx('អនុម័ត')) + '</button><button type="button" data-payment-reject="' + esc(row.id) + '">' + esc(tx('បដិសេធ')) + '</button></div>' : '');
+  }
+  function renderPaymentRequestList() {
+    const root = $id('libraryPaymentRequests');
+    if (!root) return;
+    const query = String($id('libraryAdminSearch')?.value || '').trim().toLocaleLowerCase();
+    const rows = paymentRequestsCache.filter(row => {
+      const haystack = [row.user?.display_name, row.user?.email, row.user_id, row.book_title, paymentRequestLabel(row), row.status].join(' ').toLocaleLowerCase();
+      return !query || haystack.includes(query);
+    });
+    root.innerHTML = rows.length ? rows.map(row => {
+      const active = String(row.id) === String(selectedPaymentRequestId);
+      const status = { pending: tx('កំពុងរង់ចាំ'), approved: tx('បានអនុម័ត'), rejected: tx('បានបដិសេធ') }[row.status] || row.status;
+      return '<button type="button" class="admin-chat-request' + (active ? ' is-active' : '') + '" data-payment-select="' + esc(row.id) + '" aria-pressed="' + String(active) + '">' +
+        '<span class="admin-chat-request-main"><b>' + esc(row.user?.display_name || row.user?.email || row.user_id) + '</b><small>' + esc(paymentRequestLabel(row)) + '</small><small>' + esc(row.created_at || '') + '</small></span>' +
+        '<span class="admin-chat-request-meta"><b>$' + Number(row.amount || 0).toFixed(2) + '</b><small class="library-payment-status is-' + esc(row.status) + '">' + esc(status) + '</small></span></button>';
+    }).join('') : '<p class="admin-chat-empty">' + esc(tx(query ? 'មិនមានលទ្ធផលស្វែងរកទេ។' : 'មិនទាន់មានសំណើទូទាត់ទេ។')) + '</p>';
+  }
   async function reloadPaymentRequests() {
     const root = $id('libraryPaymentRequests');
+    if (root) root.textContent = tx('កំពុងផ្ទុក…');
     try {
       const result = await api('/api/admin/library/payment-requests', { silent: true });
-      const rows = result?.data || [];
-      root.innerHTML = rows.length ? rows.map(row => {
-        const label = row.payment_type === 'membership'
-          ? tx('សមាជិកភាព') + ' ' + row.months + ' ' + tx('ខែ')
-          : tx('ទិញសៀវភៅ') + (row.book_title ? ' · ' + row.book_title : '');
-        return '<article class="library-payment-request" data-payment-request="' + esc(row.id) + '">' + +
-          '<b>' + esc(row.user?.display_name || row.user?.email || row.user_id) + '</b>' +
-          '<small>' + esc(row.user?.email || '') + ' · ' + esc(label) + ' · $' + Number(row.amount).toFixed(2) + '</small>' +
-          '<small>' + esc(row.created_at || '') + ' · KHQR v' + esc(String(row.khqr_version)) + '</small>' +
-          '<a href="' + esc(row.receipt_url) + '" target="_blank" rel="noopener">' + esc(tx('បើកបង្កាន់ដៃ')) + '</a>' +
-          '<small>SHA-256: ' + esc(row.receipt_sha256) + '</small>' +
-          '<b class="library-payment-status">' + esc(row.status) + '</b>' +
-          (row.status === 'pending' ? '<div><button type="button" data-payment-approve="' + esc(row.id) + '">' + esc(tx('អនុម័ត')) + '</button><button type="button" data-payment-reject="' + esc(row.id) + '">' + esc(tx('បដិសេធ')) + '</button></div>' : '') +
-          '</article>';
-      }).join('') : '<p>' + esc(tx('មិនទាន់មានសំណើទូទាត់ទេ។')) + '</p>';
-    } catch (error) { root.textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។'); }
+      paymentRequestsCache = result?.data || [];
+      if (!paymentRequestsCache.some(row => String(row.id) === String(selectedPaymentRequestId))) {
+        selectedPaymentRequestId = paymentRequestsCache.find(row => row.status === 'pending')?.id || paymentRequestsCache[0]?.id || null;
+      }
+      renderPaymentRequestList();
+      renderPaymentRequestDetail();
+    } catch (error) {
+      if (root) root.textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។');
+    }
+  }
+  function syncLibraryAdminDrawerPanels() {
+    const drawer = $id('adminDrawer');
+    if (!drawer) return;
+    const phone = window.matchMedia('(max-width:760px)').matches;
+    const detailOpen = drawer.classList.contains('is-detail-open');
+    const list = drawer.querySelector('.admin-chat-list-col');
+    const detail = drawer.querySelector('.admin-chat-detail-col');
+    if (list) {
+      list.inert = phone && detailOpen;
+      list.setAttribute('aria-hidden', String(phone && detailOpen));
+    }
+    if (detail) {
+      detail.inert = phone && !detailOpen;
+      detail.setAttribute('aria-hidden', String(phone && !detailOpen));
+    }
+  }
+  function setLibraryAdminTab(tab) {
+    libraryAdminTab = ['requests', 'books', 'users', 'khqr'].includes(tab) ? tab : 'requests';
+    document.querySelectorAll('[data-library-admin-tab]').forEach(button => {
+      const active = button.dataset.libraryAdminTab === libraryAdminTab;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const isRequests = libraryAdminTab === 'requests';
+    if ($id('libraryPaymentRequests')) $id('libraryPaymentRequests').hidden = !isRequests;
+    if ($id('libraryAdminSearchWrap')) $id('libraryAdminSearchWrap').hidden = !isRequests;
+    if ($id('libraryAdminDetailEmpty')) $id('libraryAdminDetailEmpty').hidden = !isRequests || Boolean(selectedPaymentRequestId);
+    if ($id('libraryPaymentDetail')) $id('libraryPaymentDetail').hidden = !isRequests || !selectedPaymentRequestId;
+    if ($id('libraryAdminBooksPanel')) $id('libraryAdminBooksPanel').hidden = libraryAdminTab !== 'books';
+    if ($id('libraryAdminUsersPanel')) $id('libraryAdminUsersPanel').hidden = libraryAdminTab !== 'users';
+    if ($id('libraryAdminKhqrPanel')) $id('libraryAdminKhqrPanel').hidden = libraryAdminTab !== 'khqr';
+    $id('adminDrawer')?.classList.toggle('is-detail-open', libraryAdminTab !== 'requests' || Boolean(selectedPaymentRequestId));
+    syncLibraryAdminDrawerPanels();
+    if (isRequests) { renderPaymentRequestList(); renderPaymentRequestDetail(); }
   }
   let libraryAdminPanelPlaceholder = null;
   let libraryAdminDrawerBackRelease = null;
+  let libraryAdminOpener = null;
   function closeLibraryAdminSettingsDrawer() {
-    const drawer = $id('libraryAdminSettingsDrawer');
+    const drawer = $id('adminDrawer');
     setDrawer(drawer, false);
     if (drawer) drawer.inert = true;
     const panel = $id('adminLibraryPaymentPanel');
@@ -229,24 +315,37 @@
     const release = libraryAdminDrawerBackRelease;
     libraryAdminDrawerBackRelease = null;
     release?.();
-    $id('bookAccessAdminOpen')?.focus();
+    if (typeof syncBodyScrollLock === 'function') syncBodyScrollLock();
+    libraryAdminOpener?.focus?.({ preventScroll: true });
+    libraryAdminOpener = null;
   }
-  function openLibraryAdminSettingsDrawer() {
+  function openLibraryAdminSettingsDrawer(opener) {
     if (!isAdmin()) return;
     const panel = $id('adminLibraryPaymentPanel');
     const mount = $id('libraryAdminSettingsMount');
-    const drawer = $id('libraryAdminSettingsDrawer');
+    const drawer = $id('adminDrawer');
     if (!panel || !mount || !drawer) return;
+    libraryAdminOpener = opener?.currentTarget || opener || document.activeElement;
     if (panel.parentNode !== mount) {
       libraryAdminPanelPlaceholder = document.createComment('library-admin-panel-position');
       panel.parentNode.insertBefore(libraryAdminPanelPlaceholder, panel);
       mount.appendChild(panel);
     }
     drawer.inert = false;
+    setLibraryAdminTab('requests');
+    drawer.classList.remove('is-detail-open');
+    syncLibraryAdminDrawerPanels();
     setDrawer(drawer, true);
+    libraryAdminDrawerBackRelease?.();
     libraryAdminDrawerBackRelease = overlayBackGuard(() => closeLibraryAdminSettingsDrawer());
     translateUi();
     void openPaymentAdmin();
+  }
+  window.openLibraryAdminSettingsDrawer = openLibraryAdminSettingsDrawer;
+  function returnLibraryAdminToList() {
+    setLibraryAdminTab('requests');
+    $id('adminDrawer')?.classList.remove('is-detail-open');
+    syncLibraryAdminDrawerPanels();
   }
   async function openPaymentAdmin() {
     if (!isAdmin()) return;
@@ -327,9 +426,23 @@
     if (document.documentElement.dataset.libraryPaymentBound === '1') return;
     document.documentElement.dataset.libraryPaymentBound = '1';
     translateUi();
+    window.addEventListener('resize', syncLibraryAdminDrawerPanels, { passive: true });
     $id('bookAccessAdminOpen')?.addEventListener('click', openLibraryAdminSettingsDrawer);
-    $id('libraryAdminSettingsBack')?.addEventListener('click', closeLibraryAdminSettingsDrawer);
-    $id('libraryAdminSettingsDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryAdminSettingsDrawer')) closeLibraryAdminSettingsDrawer(); });
+    $id('libraryAdminSettingsBack')?.addEventListener('click', returnLibraryAdminToList);
+    $id('libraryAdminSettingsClose')?.addEventListener('click', closeLibraryAdminSettingsDrawer);
+    $id('adminDrawer')?.addEventListener('click', e => { if (e.target === $id('adminDrawer')) closeLibraryAdminSettingsDrawer(); });
+    document.querySelectorAll('[data-library-admin-tab]').forEach(button => button.addEventListener('click', () => {
+      setLibraryAdminTab(button.dataset.libraryAdminTab);
+      if (button.dataset.libraryAdminTab === 'khqr') void openPaymentAdmin();
+    }));
+    $id('libraryAdminSearch')?.addEventListener('input', renderPaymentRequestList);
+    $id('libraryPaymentRequests')?.addEventListener('click', event => {
+      const row = event.target.closest('[data-payment-select]');
+      if (!row) return;
+      selectedPaymentRequestId = row.dataset.paymentSelect;
+      setLibraryAdminTab('requests');
+      $id('adminDrawer')?.classList.add('is-detail-open');
+    });
     $id('libraryPaymentHistoryOpen')?.addEventListener('click', openPaymentHistory);
     $id('libraryPaymentHistoryClose')?.addEventListener('click', () => setDrawer($id('libraryPaymentHistoryDrawer'), false));
     $id('libraryPaymentHistoryDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryPaymentHistoryDrawer')) setDrawer($id('libraryPaymentHistoryDrawer'), false); });
@@ -361,7 +474,7 @@
       } catch (error) { toast(tx(error.message || 'មិនអាចរក្សាទុកបានទេ។'), 'error'); }
       finally { button.disabled = false; }
     });
-    $id('libraryPaymentRequests')?.addEventListener('click', async e => {
+    $id('libraryPaymentDetail')?.addEventListener('click', async e => {
       const approve = e.target.closest('[data-payment-approve]'), reject = e.target.closest('[data-payment-reject]');
       const id = approve?.dataset.paymentApprove || reject?.dataset.paymentReject;
       if (!id) return;
@@ -399,7 +512,7 @@
     }, true);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        if ($id('libraryAdminSettingsDrawer')?.classList.contains('open')) closeLibraryAdminSettingsDrawer();
+        if ($id('adminDrawer')?.classList.contains('open')) closeLibraryAdminSettingsDrawer();
         if ($id('libraryPaymentDrawer')?.classList.contains('open')) closePaymentDrawer();
         if ($id('libraryPaymentHistoryDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentHistoryDrawer'), false);
         if ($id('libraryPaymentChatDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentChatDrawer'), false);

@@ -17073,3 +17073,84 @@ html body #view-category .books-cat-head{display:flex;align-items:center;justify
 .library-payment-history-drawer .cart-panel { max-width:min(480px,100vw); }
 .library-payment-history-drawer .library-payment-body { max-height:calc(100% - 58px); }
 #libraryPaymentHistoryOpen { white-space:nowrap; }
+
+
+/* Library Admin — chat-style two-column drawer (Phase 1). */
+html body .admin-chat-drawer{z-index:10030;align-items:center;justify-content:flex-end;padding:20px}
+html body .admin-chat-drawer .admin-chat-panel{display:flex;flex-direction:column;width:min(1120px,calc(100vw - 40px));max-width:none;height:min(820px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);margin:0;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-page);color:var(--theme-text);box-shadow:0 18px 60px rgba(0,0,0,.28);overflow:hidden;transform:translateX(22px);opacity:0;transition:transform .22s ease,opacity .22s ease}
+html body .admin-chat-drawer.open .admin-chat-panel{transform:none;opacity:1}
+html body .admin-chat-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:14px;min-height:66px;padding:12px 18px;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
+html body .admin-chat-heading{display:flex;align-items:center;gap:11px;min-width:0;color:var(--theme-accent)}
+html body .admin-chat-heading h2{margin:0;color:var(--theme-heading);font-size:15px;font-weight:600}
+html body .admin-chat-heading small{display:block;margin-top:2px;color:var(--theme-muted);font-size:11px}
+html body .admin-chat-head-actions{display:flex;align-items:center;gap:10px}
+html body .admin-chat-back{display:none;min-height:38px;padding:0 10px;border:1px solid var(--theme-border);border-radius:10px;background:transparent;color:var(--theme-text);font-size:12px}
+html body .admin-chat-head .cart-close{position:static;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--theme-border);border-radius:10px;background:transparent;color:var(--theme-muted)}
+html body .admin-chat-layout{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);flex:1;min-height:0}
+html body .admin-chat-list-col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--theme-border);background:var(--theme-surface)}
+html body .admin-chat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:12px;border-bottom:1px solid var(--theme-border)}
+html body .admin-chat-tab{display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:0 9px;border:0;border-radius:9px;background:transparent;color:var(--theme-muted);font-size:12px;text-align:left}
+html body .admin-chat-tab:hover{color:var(--theme-accent)}
+html body .admin-chat-tab.is-active{background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
+html body .admin-chat-search{display:flex;align-items:center;gap:8px;min-height:40px;margin:12px 12px 8px;padding:0 11px;border:1px solid var(--theme-border);border-radius:10px;background:var(--theme-page);color:var(--theme-muted)}
+html body .admin-chat-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--theme-text);font:inherit;font-size:12px}
+html body .admin-chat-list{flex:1;min-height:0;overflow:auto;padding:0 10px 12px;overscroll-behavior:contain}
+html body .admin-chat-list[hidden],html body .admin-chat-search[hidden]{display:none}
+html body .admin-chat-request{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;padding:12px 9px;border:0;border-bottom:1px solid var(--theme-border);border-radius:0;background:transparent;color:var(--theme-text);text-align:left;cursor:pointer}
+html body .admin-chat-request:hover{color:var(--theme-accent)}
+html body .admin-chat-request.is-active{border-left:2px solid var(--theme-accent);padding-left:7px;color:var(--theme-accent)}
+html body .admin-chat-request-main,html body .admin-chat-request-meta{display:grid;gap:4px;min-width:0}
+html body .admin-chat-request-main{flex:1}
+html body .admin-chat-request-main b{overflow:hidden;color:var(--theme-heading);font-size:12.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+html body .admin-chat-request-main small,html body .admin-chat-request-meta small{overflow:hidden;color:var(--theme-muted);font-size:10.5px;text-overflow:ellipsis;white-space:nowrap}
+html body .admin-chat-request-meta{flex:none;text-align:right}
+html body .admin-chat-request-meta b{color:var(--theme-heading);font-size:12px;font-weight:600}
+html body .admin-chat-empty{padding:22px 10px;color:var(--theme-muted);font-size:12px;text-align:center}
+html body .admin-chat-detail-col{display:flex;min-width:0;min-height:0;overflow:hidden;background:var(--theme-page)}
+html body .admin-chat-detail-mount{display:flex;flex:1;min-width:0;min-height:0;overflow:hidden}
+html body #adminLibraryPaymentPanel{display:flex;flex:1;min-width:0;min-height:0}
+html body .admin-chat-detail-content{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;padding:26px;overflow:auto}
+html body .admin-chat-detail-placeholder,html body .admin-chat-future-panel{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;color:var(--theme-muted);text-align:center}
+html body .admin-chat-future-panel[hidden],html body #libraryAdminKhqrPanel[hidden],html body #libraryPaymentDetail[hidden],html body #libraryAdminDetailEmpty[hidden]{display:none}
+html body .admin-chat-detail-placeholder b,html body .admin-chat-future-panel h3{margin:0;color:var(--theme-heading);font-size:15px;font-weight:600}
+html body .admin-chat-detail-placeholder small,html body .admin-chat-future-panel p{max-width:360px;margin:0;color:var(--theme-muted);font-size:12px;line-height:1.6}
+html body .admin-chat-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--theme-border)}
+html body .admin-chat-detail-head h3{margin:5px 0 3px;color:var(--theme-heading);font-size:18px;font-weight:600}
+html body .admin-chat-detail-head p,html body .admin-chat-detail-head small{margin:0;color:var(--theme-muted);font-size:12px}
+html body .admin-chat-detail-info{display:grid;gap:0;margin:16px 0}
+html body .admin-chat-detail-info>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--theme-border);font-size:12px}
+html body .admin-chat-detail-info dt{color:var(--theme-muted)}
+html body .admin-chat-detail-info dd{min-width:0;margin:0;color:var(--theme-text);overflow-wrap:anywhere}
+html body .admin-chat-hash{font-family:ui-monospace,monospace;font-size:10px}
+html body .admin-chat-receipt{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:40px;padding:0 14px;border:1px solid var(--theme-accent);border-radius:10px;color:var(--theme-accent);font-size:12px;font-weight:600;text-decoration:none}
+html body .admin-chat-detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+html body .admin-chat-detail-actions button{min-height:44px;padding:0 16px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-size:12px;font-weight:600}
+html body .admin-chat-detail-actions button[data-payment-reject]{border-color:var(--theme-danger,#e11d48);color:var(--theme-danger,#e11d48)}
+html body #libraryAdminKhqrPanel{width:min(560px,100%);margin:auto}
+html body #libraryAdminKhqrPanel .library-payment-admin-form{padding:0;border:0}
+html body #libraryAdminKhqrPanel .library-payment-admin-form h3{color:var(--theme-heading);font-size:16px;font-weight:600}
+html body #libraryAdminKhqrPanel .library-payment-submit{min-height:44px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-size:13px;font-weight:600}
+html body #libraryAdminKhqrPanel .library-payment-qr{border-color:var(--theme-border);background:var(--theme-surface)}
+@media(max-width:760px){
+  html body .admin-chat-drawer{align-items:stretch;justify-content:stretch;padding:0}
+  html body .admin-chat-drawer .admin-chat-panel{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;transform:translateX(14px)}
+  html body .admin-chat-head{min-height:60px;padding:calc(9px + env(safe-area-inset-top)) 13px 9px}
+  html body .admin-chat-back{display:inline-flex;align-items:center}
+  html body .admin-chat-layout{display:block;position:relative;height:100%}
+  html body .admin-chat-list-col{height:100%;border-right:0;transition:transform .22s ease,opacity .22s ease}
+  html body .admin-chat-detail-col{position:absolute;inset:0;z-index:2;display:flex;height:100%;transform:translateX(100%);opacity:0;pointer-events:none;transition:transform .22s ease,opacity .22s ease}
+  html body .admin-chat-drawer.is-detail-open .admin-chat-list-col{transform:translateX(-18px);opacity:0;pointer-events:none}
+  html body .admin-chat-drawer.is-detail-open .admin-chat-detail-col{transform:none;opacity:1;pointer-events:auto}
+  html body .admin-chat-back{display:none}
+  html body .admin-chat-drawer.is-detail-open .admin-chat-back{display:inline-flex}
+  html body .admin-chat-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:8px 5px}
+  html body .admin-chat-tab{flex-direction:column;justify-content:center;gap:4px;min-height:54px;padding:4px 2px;font-size:10px;text-align:center}
+  html body .admin-chat-tab svg{width:18px;height:18px}
+  html body .admin-chat-search{min-height:44px;margin:10px 12px}
+  html body .admin-chat-list{padding:0 12px calc(12px + env(safe-area-inset-bottom))}
+  html body .admin-chat-detail-content{padding:18px 15px calc(18px + env(safe-area-inset-bottom))}
+  html body .admin-chat-detail-info>div{grid-template-columns:105px minmax(0,1fr)}
+  html body .admin-chat-detail-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));margin:20px -15px calc(-18px - env(safe-area-inset-bottom));padding:12px 15px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body .admin-chat-detail-actions button{flex:1}
+}
+@media(prefers-reduced-motion:reduce){html body .admin-chat-drawer .admin-chat-panel{transition:none}}
