@@ -20262,7 +20262,7 @@ async function openLibraryPaymentAdmin() {
     const d = result?.data || {};
     $('libraryMonthlyPrice').value = d.monthly_price ?? 3;
     $('libraryKhqrRecipient').value = d.khqr_recipient_name || '';
-    $('libraryKhqrCurrent').innerHTML = d.khqr_file_id ? '<small>KHQR កំពុងប្រើ · Version ' + esc(String(d.khqr_version)) + '</small>' : '<small>មិនទាន់មាន KHQR</small>';
+    $('libraryKhqrCurrent').innerHTML = d.khqr_url ? '<img src="' + esc(d.khqr_url) + '" alt="KHQR សកម្ម"><b>' + esc(d.khqr_recipient_name || '') + '</b><small>KHQR កំពុងប្រើ · Version ' + esc(String(d.khqr_version)) + '</small>' : '<small>មិនទាន់មាន KHQR</small>';
     await reloadLibraryPaymentRequests();
   } catch (error) { $('libraryPaymentRequests').textContent = error.message || 'មិនអាចផ្ទុកបានទេ។'; }
 }
@@ -20645,7 +20645,7 @@ function bindLibraryPaymentDrawers() {
   $('libraryPaymentClose')?.addEventListener('click', closeLibraryPaymentDrawer);
   $('libraryPaymentDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentDrawer')) closeLibraryPaymentDrawer(); });
   $('libraryPaymentAdminClose')?.addEventListener('click', () => { $('libraryPaymentAdminDrawer').classList.remove('open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); });
-  $('libraryPaymentAdminDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentAdminDrawer')) { $('libraryPaymentAdminDrawer').classList.remove('is-open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); } });
+  $('libraryPaymentAdminDrawer')?.addEventListener('click', e => { if (e.target === $('libraryPaymentAdminDrawer')) { $('libraryPaymentAdminDrawer').classList.remove('open'); $('libraryPaymentAdminDrawer').setAttribute('aria-hidden','true'); } });
   document.querySelectorAll('[data-library-payment-type]').forEach(el => el.addEventListener('click', () => setLibraryPaymentType(el.dataset.libraryPaymentType)));
   $('libraryMembershipMonths')?.addEventListener('change', renderLibraryPaymentAmount);
   $('libraryPaymentSubmit')?.addEventListener('click', () => void submitLibraryPayment());
