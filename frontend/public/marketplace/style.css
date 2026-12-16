@@ -16912,3 +16912,76 @@ html body #view-category .books-cat-head{display:flex;align-items:center;justify
 .book-cat-new{margin-top:10px;padding:10px;border:1px dashed var(--theme-border);border-radius:12px}
 .book-cat-add{width:100%;margin-top:10px;padding:10px;border:1px dashed var(--theme-border);border-radius:12px;background:transparent;color:var(--theme-accent);font:inherit;font-size:14px;cursor:pointer;transition:color .15s ease,border-color .15s ease}
 .book-cat-add:hover{border-color:var(--theme-accent)}
+
+
+/* Phone Category page: keep the main category picker as a horizontal swipe rail.
+   The separate #categoryDrawer grid remains unchanged. */
+@media (max-width:700px){
+  html body #view-category #categoryViewMount #categorySubcategoryTiles.category-subcategory-chips{
+    display:flex;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;
+    scrollbar-width:none;
+    margin:0 0 12px;
+    padding:4px 1px 8px;
+  }
+  html body #view-category #categoryViewMount #categorySubcategoryTiles.category-subcategory-chips::-webkit-scrollbar{display:none}
+  html body #view-category #categoryViewMount #categorySubcategoryTiles .category-subcategory-tile{
+    display:inline-flex;
+    flex:0 0 auto;
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    width:auto;
+    min-width:max-content;
+    min-height:38px;
+    height:38px;
+    padding:0 13px;
+    border:1px solid var(--theme-border);
+    border-radius:10px;
+    background:var(--theme-surface);
+    color:var(--theme-text);
+    font-size:12px;
+    white-space:nowrap;
+    scroll-snap-align:start;
+  }
+  html body #view-category #categoryViewMount #categorySubcategoryTiles .category-subcategory-icon{
+    display:inline-flex;
+    flex:0 0 auto;
+    align-items:center;
+    justify-content:center;
+    width:auto;
+    height:auto;
+    min-height:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+  }
+  html body #view-category #categoryViewMount #categorySubcategoryTiles .category-subcategory-icon svg{width:17px;height:17px}
+  html body #view-category #categoryViewMount #categorySubcategoryTiles .category-subcategory-icon.has-image img{
+    display:block;
+    width:20px;
+    height:20px;
+    border-radius:5px;
+    object-fit:cover;
+  }
+  html body #view-category #categoryViewMount #categorySubcategoryTiles .category-subcategory-tile.active{
+    border-color:#239653;
+    background:rgba(34,160,88,.20);
+    color:var(--theme-accent);
+  }
+  html[data-theme="dark"] body #view-category #categoryViewMount #categorySubcategoryTiles .category-subcategory-tile{
+    background:rgba(75,190,125,.12);
+    border-color:rgba(75,190,125,.24);
+    color:#8bd5a8;
+  }
+}
