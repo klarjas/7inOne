@@ -536,3 +536,46 @@ html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.ac
 html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.category-view-all .category-subcategory-icon{background:var(--theme-surface-raised);color:var(--theme-accent)}
 html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.category-view-all{color:var(--theme-accent)}
 html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.category-view-all:hover{color:var(--theme-accent-strong)}
+
+
+/* Phone category toolbar: keep only the Category and Filter icon controls. */
+@media (max-width: 700px) {
+  #view-category .category-subcategory-chips {
+    display: none;
+  }
+  #view-category .category-toolbar {
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  #view-category .category-result-count,
+  #view-category .category-sort,
+  #view-category .category-view-toggle {
+    display: none;
+  }
+  #view-category .category-results-controls {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  #view-category .category-filter-toggle,
+  #view-category .category-drawer-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    padding: 0;
+    gap: 0;
+    border-radius: 10px;
+  }
+  #view-category .category-filter-toggle > span:not([data-icon]),
+  #view-category .category-drawer-toggle > span:not([data-icon]) {
+    display: none;
+  }
+  #view-category .category-filter-toggle [data-icon],
+  #view-category .category-drawer-toggle [data-icon] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
