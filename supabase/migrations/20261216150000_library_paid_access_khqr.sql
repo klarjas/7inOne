@@ -29,6 +29,10 @@ insert into public.library_payment_settings(id) values (1) on conflict (id) do n
 
 create table if not exists public.library_payment_settings_audit (
   id bigint generated always as identity primary key,
+  previous_monthly_price numeric(12,2),
+  previous_khqr_file_id text,
+  previous_khqr_recipient_name text,
+  previous_khqr_version integer,
   monthly_price numeric(12,2) not null,
   khqr_file_id text,
   khqr_recipient_name text not null default '',
@@ -63,6 +67,7 @@ create table if not exists public.library_payment_requests (
   khqr_version integer not null,
   receipt_file_id text not null,
   receipt_message_id text,
+  receipt_mime_type text not null default 'application/octet-stream',
   receipt_sha256 text not null unique,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   reviewed_by uuid references auth.users(id) on delete set null,
