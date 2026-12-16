@@ -19,7 +19,9 @@
     $id('libraryAdminSearch')?.setAttribute('aria-label', tx('ស្វែងរកសំណើទូទាត់...'));
     document.querySelectorAll('[data-library-admin-tab]').forEach(button => { const label = button.querySelector('span:last-child'); if (label) label.textContent = tx(({requests:'សំណើទូទាត់',books:'សៀវភៅ',users:'អ្នកប្រើប្រាស់',khqr:'កំណត់ KHQR'})[button.dataset.libraryAdminTab]); });
     if ($id('libraryAdminSearch')) $id('libraryAdminSearch').placeholder = tx('ស្វែងរកសំណើទូទាត់...');
-    if ($id('libraryAdminDetailEmpty')) $id('libraryAdminDetailEmpty').querySelector('b').textContent = tx('ជ្រើសរើសសំណើទូទាត់');
+    if ($id('libraryAdminDetailEmpty')) { $id('libraryAdminDetailEmpty').querySelector('b').textContent = tx('ជ្រើសរើសសំណើទូទាត់'); $id('libraryAdminDetailEmpty').querySelector('small').textContent = tx('ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។'); }
+    if ($id('libraryAdminBooksPanel')) { $id('libraryAdminBooksPanel').querySelector('h3').textContent = tx('គ្រប់គ្រងសៀវភៅ'); $id('libraryAdminBooksPanel').querySelector('p').textContent = tx('ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។'); }
+    if ($id('libraryAdminUsersPanel')) { $id('libraryAdminUsersPanel').querySelector('h3').textContent = tx('អ្នកប្រើប្រាស់'); $id('libraryAdminUsersPanel').querySelector('p').textContent = tx('ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។'); }
     if ($id('bookAccessAdminOpen')) $id('bookAccessAdminOpen').textContent = '⚙️ ' + tx('កំណត់ KHQR និងការទូទាត់');
     document.querySelectorAll('[data-book-access-pick="free"]').forEach(el => { el.textContent = tx('Free · អានឥតគិតថ្លៃ'); });
     document.querySelectorAll('[data-book-access-pick="paid"]').forEach(el => { el.textContent = tx('Paid · ត្រូវបង់ប្រាក់'); });
