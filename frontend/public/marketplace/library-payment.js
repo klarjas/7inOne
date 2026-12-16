@@ -11,6 +11,8 @@
     if ($id('libraryPaymentHistoryDrawerTitle')) $id('libraryPaymentHistoryDrawerTitle').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentHistoryOpen')) $id('libraryPaymentHistoryOpen').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentAdminTitle')) $id('libraryPaymentAdminTitle').textContent = tx('KHQR និងការទូទាត់សៀវភៅ');
+    document.querySelectorAll('.admin-library-payment-label').forEach(el => { el.textContent = tx('គ្រប់គ្រង KHQR និងការទូទាត់'); });
+    if (state.adminPanel === 'library-payments' && $id('adminPageTitle')) $id('adminPageTitle').textContent = tx('KHQR និងការទូទាត់សៀវភៅ');
     const options = document.querySelectorAll('[data-library-payment-type]');
     if (options[0]) options[0].innerHTML = '<b>' + esc(tx('ទិញសៀវភៅនេះ')) + '</b><small>' + esc(tx('បង់ម្ដង អានបានជារៀងរហូត')) + '</small>';
     if (options[1]) options[1].innerHTML = '<b>' + esc(tx('សមាជិកភាពប្រចាំខែ')) + '</b><small>' + esc(tx('អានសៀវភៅ Paid ទាំងអស់ដែលមានក្នុងគម្រោង')) + '</small>';
@@ -49,7 +51,6 @@
     if (prices[0]) prices[0].textContent = tx('តម្លៃដើម (USD)');
     if (prices[1]) prices[1].textContent = tx('តម្លៃលក់ (USD) *');
     if ($id('bookOriginalPrice')) $id('bookOriginalPrice').placeholder = tx('មិនចាំបាច់');
-    if ($id('bookPaymentAdminOpen')) $id('bookPaymentAdminOpen').textContent = tx('គ្រប់គ្រង KHQR និងការទូទាត់');
   }
   function setDrawer(el, open) {
     if (!el) return;
@@ -204,7 +205,8 @@
   }
   async function openPaymentAdmin() {
     if (!isAdmin()) return;
-    setDrawer($id('libraryPaymentAdminDrawer'), true);
+    const status = $id('libraryPaymentAdminStatus');
+    if (status) status.textContent = tx('កំពុងផ្ទុក…');
     $id('libraryKhqrCurrent').textContent = tx('កំពុងផ្ទុក KHQR…');
     try {
       const result = await api('/api/admin/library/payment-settings', { silent: true });
@@ -215,8 +217,13 @@
         ? '<img src="' + esc(settings.khqr_url) + '" alt="KHQR"><b>' + esc(settings.khqr_recipient_name || '') + '</b><small>' + esc(tx('KHQR កំពុងប្រើ')) + ' · v' + esc(String(settings.khqr_version)) + '</small>'
         : '<small>' + esc(tx('មិនទាន់មាន KHQR')) + '</small>';
       await reloadPaymentRequests();
-    } catch (error) { $id('libraryPaymentRequests').textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។'); }
+      if (status) status.textContent = '';
+    } catch (error) {
+      if (status) status.textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។');
+      else $id('libraryPaymentRequests').textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។');
+    }
   }
+  window.loadLibraryPaymentAdminPanel = openPaymentAdmin;
   async function loadSupportChat() {
     if (!state.session?.user?.id) {
       $id('libraryPaymentChatMessages').textContent = tx('សូមចូលគណនី Phsar ជាមុនសិន។');
@@ -280,8 +287,6 @@
     $id('libraryPaymentHistoryDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryPaymentHistoryDrawer')) setDrawer($id('libraryPaymentHistoryDrawer'), false); });
     $id('libraryPaymentClose')?.addEventListener('click', closePaymentDrawer);
     $id('libraryPaymentDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryPaymentDrawer')) closePaymentDrawer(); });
-    $id('libraryPaymentAdminClose')?.addEventListener('click', () => setDrawer($id('libraryPaymentAdminDrawer'), false));
-    $id('libraryPaymentAdminDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryPaymentAdminDrawer')) setDrawer($id('libraryPaymentAdminDrawer'), false); });
     document.querySelectorAll('[data-library-payment-type]').forEach(el => el.addEventListener('click', () => setPaymentType(el.dataset.libraryPaymentType)));
     $id('libraryMembershipMonths')?.addEventListener('change', renderAmount);
     $id('libraryPaymentSubmit')?.addEventListener('click', () => void submitPayment());
@@ -291,7 +296,6 @@
     $id('libraryPaymentChatDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryPaymentChatDrawer')) setDrawer($id('libraryPaymentChatDrawer'), false); });
     $id('libraryPaymentChatForm')?.addEventListener('submit', sendSupportChatMessage);
     $id('libraryPaymentReload')?.addEventListener('click', () => void reloadPaymentRequests());
-    $id('bookPaymentAdminOpen')?.addEventListener('click', () => void openPaymentAdmin());
     $id('libraryPaymentSettingsForm')?.addEventListener('submit', async e => {
       e.preventDefault();
       const form = new FormData();
@@ -349,7 +353,6 @@
       if (e.key === 'Escape') {
         if ($id('libraryPaymentDrawer')?.classList.contains('open')) closePaymentDrawer();
         if ($id('libraryPaymentHistoryDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentHistoryDrawer'), false);
-        if ($id('libraryPaymentAdminDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentAdminDrawer'), false);
         if ($id('libraryPaymentChatDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentChatDrawer'), false);
       }
     });

@@ -12530,7 +12530,7 @@ function bindImageWatermarkControls() {
 }
 
 // ===== Admin page: one section at a time (sidebar on PC, icon tabs on phone) =====
-const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន្ធ', moderation: 'ពិនិត្យការផុស', applications: 'ពាក្យស្នើសុំអ្នកលក់', shop: 'ហាងផ្លូវការ', brand: 'Brand & បដា', safety: 'ការណែនាំសុវត្ថិភាព', watermark: 'Watermark រូបភាព' };
+const ADMIN_PANEL_TITLES = { system: 'ស្ថានភាពប្រព័ន្ធ', moderation: 'ពិនិត្យការផុស', applications: 'ពាក្យស្នើសុំអ្នកលក់', shop: 'ហាងផ្លូវការ', brand: 'Brand & បដា', safety: 'ការណែនាំសុវត្ថិភាព', watermark: 'Watermark រូបភាព', 'library-payments': 'KHQR និងការទូទាត់សៀវភៅ' };
 function switchAdminPanel(key) {
   if (!ADMIN_PANEL_TITLES[key]) key = 'system';
   state.adminPanel = key;
@@ -12542,8 +12542,9 @@ function switchAdminPanel(key) {
     panel.classList.toggle('is-active', show);
   });
   document.querySelectorAll('#view-admin [data-admin-go]').forEach(b => b.classList.toggle('is-active', b.dataset.adminGo === key));
-  const title = $('adminPageTitle'); if (title) title.textContent = ADMIN_PANEL_TITLES[key];
+  const title = $('adminPageTitle'); if (title) title.textContent = key === 'library-payments' ? marketplaceUiText('KHQR និងការទូទាត់សៀវភៅ') : ADMIN_PANEL_TITLES[key];
   document.querySelector('#view-admin .ad-tabs [data-admin-go="' + key + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  if (key === 'library-payments' && state.adminLoadedFor === state.session?.user?.id) window.loadLibraryPaymentAdminPanel?.();
   if (key === 'moderation' && !state.modLoaded) void renderModeration();
   if (key === 'applications' && state.adminVendors && !$('adminApplications')?.children.length) renderAdminApplications();
 }
