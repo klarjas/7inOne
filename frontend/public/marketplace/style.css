@@ -16989,6 +16989,16 @@ html body #view-category .books-cat-head{display:flex;align-items:center;justify
 
 /* Library paid access / KHQR drawers */
 .book-pricing-fields { gap: 9px; }
+.book-access-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.book-access-option { min-height:42px; padding:9px 12px; border:1px solid var(--theme-border); border-radius:10px; background:transparent; color:var(--theme-text); font-size:12px; font-weight:700; text-align:center; cursor:pointer; }
+.book-access-option.is-active { border-color:var(--brand); background:color-mix(in srgb,var(--brand) 10%,transparent); color:var(--theme-heading); }
+.book-access-native { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.book-access-admin-open { align-self:flex-start; padding:7px 0; color:var(--brand); font-size:11px; font-weight:700; text-align:left; }
+.library-admin-settings-drawer .cart-panel { max-width:min(520px,100vw); }
+.library-admin-settings-drawer #libraryAdminSettingsMount { min-height:0; flex:1; overflow:auto; }
+.library-admin-settings-drawer #adminLibraryPaymentPanel { display:block; }
+.library-admin-settings-drawer #adminLibraryPaymentPanel .library-payment-body.library-payment-admin-page { padding:0; overflow:visible; }
+
 .book-price-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .book-price-row[hidden] { display:none; }
 .book-price-row label { display:grid; gap:5px; min-width:0; }
