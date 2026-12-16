@@ -356,7 +356,7 @@ export function registerLibraryRoutes(app, deps) {
         if (!valid) return fail(res, 400, 'KHQR ត្រូវជារូប JPG, PNG ឬ WEBP។');
         stored = await uploadToTelegram(req.file, COVER_MAX_BYTES);
       }
-      const patch = { monthly_price: monthlyPrice, khqr_recipient_name: recipient, updated_by: req.user.id, updated_at: new Date().toISOString(), khqr_version: previous.khqr_version + (stored ? 1 : 0) };
+      const patch = { monthly_price: monthlyPrice, khqr_recipient_name: recipient, updated_by: req.user.id, updated_at: new Date().toISOString(), khqr_version: previous.khqr_version + (stored || recipient !== previous.khqr_recipient_name ? 1 : 0) };
       if (stored) Object.assign(patch, { khqr_file_id: stored.fileId, khqr_message_id: stored.messageId });
       const { data, error } = await supabase.from('library_payment_settings').update(patch).eq('id', 1).select('*').single();
       if (error) throw error;
@@ -393,6 +393,8 @@ export function registerLibraryRoutes(app, deps) {
         if (has) return fail(res, 409, 'គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។');
         amount = Number(book.sale_price);
       }
+      const expectedAmount = Number(req.body.expected_amount);
+      if (!Number.isFinite(expectedAmount) || Math.round(expectedAmount * 100) !== Math.round(amount * 100)) return fail(res, 409, 'តម្លៃបានផ្លាស់ប្តូរ។ សូមផ្ទុកព័ត៌មានទូទាត់ឡើងវិញ ហើយពិនិត្យចំនួនប្រាក់ម្ដងទៀត។');
       const receiptHash = createHash('sha256').update(b).digest('hex');
       const { data: duplicate } = await supabase.from('library_payment_requests').select('id').eq('receipt_sha256', receiptHash).maybeSingle();
       if (duplicate) return fail(res, 409, 'បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។');
