@@ -84,6 +84,10 @@ create index if not exists library_payment_requests_status_created_idx
   on public.library_payment_requests(status, created_at desc);
 create index if not exists library_payment_requests_user_created_idx
   on public.library_payment_requests(user_id, created_at desc);
+-- A buyer may have only one unresolved purchase request for the same paid book.
+create unique index if not exists library_payment_requests_one_pending_book_idx
+  on public.library_payment_requests(user_id, book_id)
+  where payment_type = 'book' and status = 'pending';
 
 alter table public.library_books enable row level security;
 alter table public.library_payment_settings enable row level security;
@@ -137,6 +141,54 @@ end;
 $body$;
 revoke all on function public.library_add_calendar_months(timestamptz, integer) from public, anon, authenticated;
 grant execute on function public.library_add_calendar_months(timestamptz, integer) to service_role;
+
+-- Update the active KHQR settings and append the audit record in one transaction.
+create or replace function public.library_update_payment_settings(
+  p_monthly_price numeric,
+  p_khqr_file_id text,
+  p_khqr_message_id text,
+  p_khqr_recipient_name text,
+  p_khqr_version integer,
+  p_updated_by uuid
+)
+returns jsonb
+language plpgsql security definer
+set search_path = public
+as $
+declare
+  v_previous public.library_payment_settings%rowtype;
+  v_updated public.library_payment_settings%rowtype;
+begin
+  select * into v_previous
+    from public.library_payment_settings
+    where id = 1
+    for update;
+  if not found then raise exception 'PAYMENT_SETTINGS_NOT_FOUND'; end if;
+
+  update public.library_payment_settings
+    set monthly_price = p_monthly_price,
+        khqr_file_id = coalesce(p_khqr_file_id, v_previous.khqr_file_id),
+        khqr_message_id = coalesce(p_khqr_message_id, v_previous.khqr_message_id),
+        khqr_recipient_name = p_khqr_recipient_name,
+        khqr_version = p_khqr_version,
+        updated_by = p_updated_by,
+        updated_at = now()
+    where id = 1
+    returning * into v_updated;
+
+  insert into public.library_payment_settings_audit(
+    previous_monthly_price, previous_khqr_file_id, previous_khqr_recipient_name, previous_khqr_version,
+    monthly_price, khqr_file_id, khqr_recipient_name, khqr_version, changed_by
+  ) values (
+    v_previous.monthly_price, v_previous.khqr_file_id, v_previous.khqr_recipient_name, v_previous.khqr_version,
+    v_updated.monthly_price, v_updated.khqr_file_id, v_updated.khqr_recipient_name, v_updated.khqr_version, p_updated_by
+  );
+
+  return to_jsonb(v_updated);
+end;
+$;
+revoke all on function public.library_update_payment_settings(numeric, text, text, text, integer, uuid) from public, anon, authenticated;
+grant execute on function public.library_update_payment_settings(numeric, text, text, text, integer, uuid) to service_role;
 
 create or replace function public.library_approve_payment(p_request uuid, p_admin uuid)
 returns jsonb
