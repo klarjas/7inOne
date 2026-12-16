@@ -19663,7 +19663,7 @@ async function saveBookDraft() {
       else if (d.clearCover) form.append('clear_cover', 'true');
       bookInnerCoverForm(form, d, false);
       await api('/api/admin/library/books/' + encodeURIComponent(d.id), { method: 'PATCH', body: form, silent: true });
-      d.coverFile = null; d.autoCover = null; d.clearCover = false; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category;
+      d.coverFile = null; d.autoCover = null; d.clearCover = false; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category; d.origAccessType = d.accessType; d.origOriginalPrice = d.originalPrice; d.origSalePrice = d.salePrice;
       bookInnerCoverSaved(d);
     }
     for (const lang of [...d.removed]) {
@@ -20304,12 +20304,12 @@ async function reloadLibraryPaymentRequests() {
     const rowAll = t.closest('[data-books-row-all]');
     if (rowAll) { openBooksAll(rowAll.dataset.booksRowAll); return; }
     const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
-    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void openBook(openBtn.dataset.bookOpen); return; }
-    const resume = t.closest('[data-book-resume]'); if (resume) { void openBook(resume.dataset.bookResume); return; }
+    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void requestLibraryBookOpen(openBtn.dataset.bookOpen); return; }
+    const resume = t.closest('[data-book-resume]'); if (resume) { void requestLibraryBookOpen(resume.dataset.bookResume); return; }
   });
   $('view-category')?.addEventListener('pointerdown', e => {
     const id = state.booksPage && e.target.closest?.('[data-book-open]')?.dataset.bookOpen;
-    const book = id && library.list.find(b => b.id === id); if (book) bookWarm(book, bookPickLang(book));
+    const book = id && library.list.find(b => b.id === id); if (book && book.access_type !== 'paid') bookWarm(book, bookPickLang(book));
   });
   bindBookReader();
   bindBookDrawer();
