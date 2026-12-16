@@ -449,6 +449,7 @@ export function registerLibraryRoutes(app, deps) {
         const msg = String(error.message || '');
         if (msg.includes('PAYMENT_ALREADY_REVIEWED')) return fail(res, 409, 'សំណើនេះត្រូវបានពិនិត្យរួចហើយ។');
         if (msg.includes('PAYMENT_NOT_FOUND')) return fail(res, 404, 'រកមិនឃើញសំណើទូទាត់។');
+        if (msg.includes('BOOK_ALREADY_OWNED')) return fail(res, 409, 'គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។');
         throw error;
       }
       return res.json({ data });
