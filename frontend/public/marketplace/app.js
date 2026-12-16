@@ -20002,6 +20002,20 @@ async function boot() {
   } catch (routeError) {
     console.warn('Invalid category route encoding:', routeError);
   }
+  // `all` is a global filter, never a parent category. Older/stale sessions can
+  // restore #category/all (or another deleted category) after login; send those
+  // invalid parent routes home instead of calling openCategoryPage('all', 'all').
+  const isKnownCategoryRoute = initialCategory === 'jobs' || initialCategory === 'books' || Boolean(MARKETPLACE_TAXONOMY[initialCategory]);
+  if (bootRouteParts[0] === 'category' && !isKnownCategoryRoute) {
+    initialCategory = '';
+    initialCategorySubroute = 'all';
+    bootRouteParts.splice(0, bootRouteParts.length, 'home');
+    document.documentElement.dataset.initialCategory = '';
+    document.documentElement.dataset.initialView = 'home';
+    document.documentElement.dataset.refreshView = 'home';
+    document.documentElement.dataset.refreshCategory = '';
+    history.replaceState(null, '', '#home');
+  }
   const isLibraryRoute = bootRouteParts[0] === 'library' || (bootRouteParts[0] === 'category' && bootRouteParts[1] === 'books');
   const initialView = isLibraryRoute ? 'category' : ['category', 'systems'].includes(bootRouteParts[0]) ? 'category' : (document.documentElement.dataset.initialView || 'home');
   const initialProductId = document.documentElement.dataset.initialProductId || '';

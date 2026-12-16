@@ -179,6 +179,15 @@
         try { return decodeURIComponent(val); } catch (e) { return val; }
       };
       var categoryId = hashView === 'category' ? decodeRouteId(parts[1] || '') : '';
+      // `all` is the global listing filter, not a valid parent category route.
+      // Normalize stale #category/all (or an empty category route) before the first paint.
+      if (hashView === 'category' && (!categoryId || categoryId === 'all')) {
+        rawHash = 'home';
+        parts = ['home'];
+        hashView = 'home';
+        categoryId = '';
+        window.history.replaceState(null, '', '#home');
+      }
       var listingType = hashView === 'product' && ['job', 'real_estate'].includes(parts[1]) ? parts[1] : '';
       var listingId = listingType ? decodeRouteId(parts[2] || '') : '';
       var productId = hashView === 'product' && !listingType ? decodeRouteId(parts.slice(1).join('/')) : '';
