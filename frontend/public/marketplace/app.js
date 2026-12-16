@@ -5459,8 +5459,8 @@ function mainCategoryChipsHtml(active) {
   // Show the photo the admin set for each category (same as home tiles); the icon is the fallback.
   const images = state.siteBranding?.categoryImages || {};
   const chipVisual = (id, icon) => images[id]
-    ? '<span class="category-subcategory-icon has-image"><img src="' + esc(images[id]) + '" alt="" loading="lazy"></span>'
-    : (icon ? '<span class="category-subcategory-icon">' + icon + '</span>' : '');
+    ? '<span class="home-category-image"><img src="' + esc(images[id]) + '" alt="" loading="lazy"></span>'
+    : '<span class="home-category-image">' + (icon || '▦') + '</span>';
   return pickBtn + order.map(id => {
     if (id === 'books') { const on = active === 'books'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.books ? ' has-image' : '') + '" data-category-books aria-pressed="' + on + '">' + chipVisual('books', ic('book', 17)) + '<span>សៀវភៅ</span></button>'; }
     if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.jobs ? ' has-image' : '') + '" data-category-jobs aria-pressed="' + on + '">' + chipVisual('jobs', ic('briefcase', 17)) + '<span>ការងារ</span></button>'; }
