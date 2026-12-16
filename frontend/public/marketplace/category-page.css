@@ -608,10 +608,10 @@ html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.ca
   }
   #view-category .category-filter-toggle{
     display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;
-    height:40px;padding:0 11px;border:1px solid #e6bd22;border-radius:9px;
-    background:rgba(250,204,21,.22);color:#805f00;font-size:12px;font-weight:600;white-space:nowrap;
+    width:auto;min-width:0;height:40px;padding:0 8px;border:0;border-radius:9px;
+    background:transparent;color:var(--theme-text);font-size:12px;font-weight:600;white-space:nowrap;
   }
-  html[data-theme="dark"] #view-category .category-filter-toggle{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.5);color:#f4d56b}
+  html[data-theme="dark"] #view-category .category-filter-toggle{background:transparent;color:var(--theme-text)}
   #view-category .category-filter-toggle b{background:var(--theme-accent);color:#fff}
   #view-category .category-drawer-toggle,#view-category .category-sort,#view-category .category-view-toggle{display:none}
   #view-category .amazon-filter-sidebar .condition-filter-group{display:none}
