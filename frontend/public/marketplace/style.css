@@ -9625,14 +9625,7 @@ html body #supportChatLauncher svg{color:var(--theme-accent,#2563eb)!important;s
 html body #sellerChatModal .seller-chat-header-icon.hidden,
 html body #sellerChatModal #sellerChatBack.hidden{display:none!important}
 
-/* ===== Category page: light chips, light condition segment, themed price filter ===== */
-html[data-theme] body #view-category .category-subcategory-tile{background:var(--theme-surface)!important;border:1px solid var(--theme-border)!important;color:var(--theme-text)!important;font-weight:500!important;box-shadow:none!important}
-html[data-theme] body #view-category .category-subcategory-tile span{font-weight:500}
-html[data-theme] body #view-category .category-subcategory-tile:hover{color:var(--theme-accent)!important}
-html[data-theme] body #view-category .category-subcategory-tile.active{background:var(--theme-accent-soft)!important;border-color:color-mix(in srgb,var(--theme-accent) 30%,transparent)!important;color:var(--theme-accent)!important;font-weight:600!important}
-html[data-theme] body #view-category .category-subcategory-tile.active .category-subcategory-icon,
-html[data-theme] body #view-category .category-subcategory-tile.active .chip-count{color:var(--theme-accent)!important}
-html[data-theme] body #view-category .category-subcategory-tile .chip-count{font-weight:500!important}
+/* Category-page subcategory tile presentation is owned by category-page.css. */
 /* condition: plain text, soft selected pill */
 html[data-theme] body #view-category .condition-segment .store-filter-radio{font-weight:500!important;color:var(--theme-muted)!important;background:transparent!important;box-shadow:none!important;border:0!important}
 html[data-theme] body #view-category .condition-segment .store-filter-radio:has(input:checked){background:var(--theme-surface)!important;color:var(--theme-accent)!important;font-weight:600!important;box-shadow:0 1px 2px rgba(15,23,42,.06)!important}
@@ -10909,8 +10902,8 @@ html body #view-category #productGrid.job-std-list .job-std-row.job-std-row:nth-
 
 /* Category chips + sidebar subcategories: no background. Active = accent text
    (chips: thin accent border; sidebar: thin accent bar on the left). */
-html[data-theme] body .category-subcategory-tile.active:not(#x),
-html[data-theme] body .category-subcategory-tile[aria-pressed="true"]:not(#x){background:transparent!important;border-color:var(--theme-accent)!important;color:var(--theme-accent)!important;box-shadow:none!important}
+html[data-theme] body .category-subcategory-tile.active:not(#x):not(#view-category .category-subcategory-tile),
+html[data-theme] body .category-subcategory-tile[aria-pressed="true"]:not(#x):not(#view-category .category-subcategory-tile){background:transparent!important;border-color:var(--theme-accent)!important;color:var(--theme-accent)!important;box-shadow:none!important}
 html[data-theme] body .store-filter-link{position:relative}
 html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
 html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x)::before{content:"";position:absolute;left:0;top:50%;width:3px;height:60%;transform:translateY(-50%);border-radius:3px;background:var(--theme-accent)}
