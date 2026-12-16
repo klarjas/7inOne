@@ -132,6 +132,13 @@
     try {
       const access = await loadMyAccess(true);
       if (hasAccess(book, access)) { void openBook(id); return; }
+      const pendingRequest = (access?.payments || []).some(row =>
+        row.payment_type === 'book' && row.book_id === book.id && row.status === 'pending'
+      );
+      if (pendingRequest) {
+        toast(tx('កំពុងរង់ចាំការពិនិត្យ'), 'warning');
+        return;
+      }
     } catch {}
     void openPaymentDrawer(book);
   }
