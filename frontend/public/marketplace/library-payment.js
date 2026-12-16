@@ -23,6 +23,9 @@
     if (receiptLabel) receiptLabel.textContent = tx('បង្ហោះបង្កាន់ដៃ (JPG / PNG / WEBP / PDF · មិនលើស 20MB)');
     if ($id('libraryPaymentSubmit')) $id('libraryPaymentSubmit').textContent = tx('ខ្ញុំបានបង់ប្រាក់ · ដាក់ស្នើបង្កាន់ដៃ');
     if ($id('libraryPaymentChat')) $id('libraryPaymentChat').innerHTML = '<span data-icon="chat" data-icon-size="17"></span> ' + esc(tx('ឆាតសួរ Admin អំពី KHQR'));
+    if ($id('libraryPaymentChatTitle')) $id('libraryPaymentChatTitle').textContent = tx('ឆាតជាមួយ Admin');
+    if ($id('libraryPaymentChatInput')) $id('libraryPaymentChatInput').placeholder = tx('សរសេរសារអំពីការទូទាត់ KHQR…');
+    if ($id('libraryPaymentChatSend')) $id('libraryPaymentChatSend').textContent = tx('ផ្ញើសារ');
     const settingsHeading = document.querySelector('#libraryPaymentSettingsForm h3');
     if (settingsHeading) settingsHeading.textContent = tx('ការកំណត់ KHQR');
     const labels = document.querySelectorAll('#libraryPaymentSettingsForm label .label');
@@ -178,6 +181,60 @@
       await reloadPaymentRequests();
     } catch (error) { $id('libraryPaymentRequests').textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។'); }
   }
+  async function loadSupportChat() {
+    if (!state.session?.user?.id) {
+      $id('libraryPaymentChatMessages').textContent = tx('សូមចូលគណនី Phsar ជាមុនសិន។');
+      return;
+    }
+    const root = $id('libraryPaymentChatMessages');
+    root.innerHTML = '<p class="library-support-chat-empty">' + esc(tx('កំពុងផ្ទុក…')) + '</p>';
+    try {
+      const result = await api('/api/chat', { silent: true });
+      const messages = result?.data?.messages || [];
+      root.innerHTML = messages.length ? messages.map(message => {
+        const mine = message.sender_role !== 'admin';
+        return '<article class="library-support-chat-message ' + (mine ? 'is-user' : 'is-admin') + '">' +
+          '<span>' + esc(message.body || '') + '</span><small>' + esc(mine ? 'អ្នក' : 'Admin') + ' · ' + esc(message.created_at || '') + '</small></article>';
+      }).join('') : '<p class="library-support-chat-empty">' + esc(tx('មិនទាន់មានសារទេ។')) + '</p>';
+      root.scrollTop = root.scrollHeight;
+    } catch (error) {
+      root.textContent = tx(error.message || 'មិនអាចផ្ទុកប្រវត្តិឆាតបានទេ។');
+    }
+  }
+  async function openSupportChat() {
+    if (!state.session?.user?.id) {
+      toast(tx('សូមចូលគណនី Phsar ជាមុនសិន។'), 'warning');
+      return;
+    }
+    setDrawer($id('libraryPaymentChatDrawer'), true);
+    translateUi();
+    await loadSupportChat();
+    const input = $id('libraryPaymentChatInput');
+    if (input && !input.value.trim() && selectedBook) {
+      input.value = 'ខ្ញុំចង់សួរអំពីការទូទាត់ KHQR សម្រាប់សៀវភៅ «' + bookTitle(selectedBook) + '»។';
+    }
+    input?.focus();
+  }
+  async function sendSupportChatMessage(event) {
+    event.preventDefault();
+    const input = $id('libraryPaymentChatInput');
+    const body = String(input?.value || '').trim();
+    if (!body) return;
+    const button = $id('libraryPaymentChatSend');
+    button.disabled = true;
+    button.textContent = tx('កំពុងផ្ញើ…');
+    try {
+      await api('/api/chat/messages', { method: 'POST', body: JSON.stringify({ body }), silent: true });
+      input.value = '';
+      await loadSupportChat();
+      toast(tx('ផ្ញើសារបានជោគជ័យ។'));
+    } catch (error) {
+      toast(tx(error.message || 'មិនអាចផ្ញើសារបានទេ។'), 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = tx('ផ្ញើសារ');
+    }
+  }
   function bind() {
     if (document.documentElement.dataset.libraryPaymentBound === '1') return;
     document.documentElement.dataset.libraryPaymentBound = '1';
@@ -189,7 +246,11 @@
     document.querySelectorAll('[data-library-payment-type]').forEach(el => el.addEventListener('click', () => setPaymentType(el.dataset.libraryPaymentType)));
     $id('libraryMembershipMonths')?.addEventListener('change', renderAmount);
     $id('libraryPaymentSubmit')?.addEventListener('click', () => void submitPayment());
-    $id('libraryPaymentChat')?.addEventListener('click', () => $id('supportChatLauncher')?.click());
+    $id('libraryPaymentChat')?.addEventListener('click', () => void openSupportChat());
+    $id('libraryPaymentChatClose')?.addEventListener('click', () => setDrawer($id('libraryPaymentChatDrawer'), false));
+    $id('libraryPaymentChatReload')?.addEventListener('click', () => void loadSupportChat());
+    $id('libraryPaymentChatDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryPaymentChatDrawer')) setDrawer($id('libraryPaymentChatDrawer'), false); });
+    $id('libraryPaymentChatForm')?.addEventListener('submit', sendSupportChatMessage);
     $id('libraryPaymentReload')?.addEventListener('click', () => void reloadPaymentRequests());
     $id('bookPaymentAdminOpen')?.addEventListener('click', () => void openPaymentAdmin());
     $id('libraryPaymentSettingsForm')?.addEventListener('submit', async e => {
@@ -246,6 +307,7 @@
       if (e.key === 'Escape') {
         if ($id('libraryPaymentDrawer')?.classList.contains('open')) closePaymentDrawer();
         if ($id('libraryPaymentAdminDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentAdminDrawer'), false);
+        if ($id('libraryPaymentChatDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentChatDrawer'), false);
       }
     });
     new MutationObserver(() => translateUi()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-locale'] });
