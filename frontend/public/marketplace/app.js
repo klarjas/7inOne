@@ -5023,7 +5023,7 @@ function renderProducts() {
     }
     if (item.listing_type === 'product' && state.activePriceType !== 'all') {
       const rawPrice = String(item.price_label ?? item.display_price ?? item.price ?? '').replace(/,/g, '');
-      const parsedPrice = rawPrice.match(/-?\\d+(?:\\.\\d+)?/);
+      const parsedPrice = rawPrice.match(/-?\d+(?:\.\d+)?/);
       const amount = parsedPrice ? Number(parsedPrice[0]) : null;
       const isFree = /free|ឥតគិតថ្លៃ/i.test(rawPrice) || amount === 0;
       if (amount === null && !/free|ឥតគិតថ្លៃ/i.test(rawPrice)) return false;
@@ -5837,7 +5837,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  state.jobsPage=null; $('view-category')?.classList.remove('is-jobs-page'); const crumbReset=$('categoryPageBreadcrumb'); if(crumbReset) delete crumbReset.dataset.jobsCrumb;
  state.categoryUnsortedOnly=false; state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.activeLocationDistrict=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
  state.activeCategory=category; state.activeSubcategory=selected.value;
-  state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
+  state.activeCondition='all'; state.categoryStatus='all'; state.activePriceType='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
  if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
  const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
