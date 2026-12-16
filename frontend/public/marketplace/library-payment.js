@@ -299,7 +299,7 @@
     const mount = $id('libraryAdminSettingsMount');
     const drawer = $id('adminDrawer');
     if (!panel || !mount || !drawer) return;
-    libraryAdminOpener = opener || document.activeElement;
+    libraryAdminOpener = opener?.currentTarget || opener || document.activeElement;
     if (panel.parentNode !== mount) {
       libraryAdminPanelPlaceholder = document.createComment('library-admin-panel-position');
       panel.parentNode.insertBefore(libraryAdminPanelPlaceholder, panel);
@@ -307,6 +307,7 @@
     }
     drawer.inert = false;
     setLibraryAdminTab('requests');
+    drawer.classList.remove('is-detail-open');
     setDrawer(drawer, true);
     libraryAdminDrawerBackRelease?.();
     libraryAdminDrawerBackRelease = overlayBackGuard(() => closeLibraryAdminSettingsDrawer());
@@ -315,6 +316,7 @@
   }
   window.openLibraryAdminSettingsDrawer = openLibraryAdminSettingsDrawer;
   function returnLibraryAdminToList() {
+    setLibraryAdminTab('requests');
     $id('adminDrawer')?.classList.remove('is-detail-open');
   }
   async function openPaymentAdmin() {
