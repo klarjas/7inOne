@@ -12,7 +12,11 @@
     if ($id('libraryPaymentHistoryOpen')) $id('libraryPaymentHistoryOpen').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentAdminTitle')) $id('libraryPaymentAdminTitle').textContent = tx('កំណត់ KHQR');
     if ($id('libraryAdminSettingsTitle')) $id('libraryAdminSettingsTitle').textContent = tx('គ្រប់គ្រងបណ្ណាល័យ');
-    if ($id('libraryAdminSettingsBack')) $id('libraryAdminSettingsBack').textContent = '← ' + tx('បញ្ជី');
+    if ($id('libraryAdminSettingsBack')) { $id('libraryAdminSettingsBack').textContent = '← ' + tx('បញ្ជី'); $id('libraryAdminSettingsBack').setAttribute('aria-label', tx('ត្រឡប់ទៅបញ្ជី')); }
+    if ($id('libraryAdminSettingsClose')) $id('libraryAdminSettingsClose').setAttribute('aria-label', tx('បិទ'));
+    document.querySelector('.admin-chat-list-col')?.setAttribute('aria-label', tx('ម៉ឺនុយគ្រប់គ្រងបណ្ណាល័យ'));
+    document.querySelector('.admin-chat-tabs')?.setAttribute('aria-label', tx('ផ្នែកបណ្ណាល័យ'));
+    $id('libraryAdminSearch')?.setAttribute('aria-label', tx('ស្វែងរកសំណើទូទាត់...'));
     document.querySelectorAll('[data-library-admin-tab]').forEach(button => { const label = button.querySelector('span:last-child'); if (label) label.textContent = tx(({requests:'សំណើទូទាត់',books:'សៀវភៅ',users:'អ្នកប្រើប្រាស់',khqr:'កំណត់ KHQR'})[button.dataset.libraryAdminTab]); });
     if ($id('libraryAdminSearch')) $id('libraryAdminSearch').placeholder = tx('ស្វែងរកសំណើទូទាត់...');
     if ($id('libraryAdminDetailEmpty')) $id('libraryAdminDetailEmpty').querySelector('b').textContent = tx('ជ្រើសរើសសំណើទូទាត់');
