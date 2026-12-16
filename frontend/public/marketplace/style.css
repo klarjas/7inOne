@@ -17106,7 +17106,7 @@ html body .admin-chat-request-meta{flex:none;text-align:right}
 html body .admin-chat-request-meta b{color:var(--theme-heading);font-size:12px;font-weight:600}
 html body .admin-chat-empty{padding:22px 10px;color:var(--theme-muted);font-size:12px;text-align:center}
 html body .admin-chat-detail-col{display:flex;min-width:0;min-height:0;overflow:hidden;background:var(--theme-page)}
-html body .admin-chat-detail-mount{display:flex;flex:1;min-width:0;min-height:0;overflow:auto}
+html body .admin-chat-detail-mount{display:flex;flex:1;min-width:0;min-height:0;overflow:hidden}
 html body #adminLibraryPaymentPanel{display:flex;flex:1;min-width:0;min-height:0}
 html body .admin-chat-detail-content{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;padding:26px;overflow:auto}
 html body .admin-chat-detail-placeholder,html body .admin-chat-future-panel{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;color:var(--theme-muted);text-align:center}
