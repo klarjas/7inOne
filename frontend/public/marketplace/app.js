@@ -17877,7 +17877,7 @@ const BOOK_LANGS = ['km', 'en', 'zh'];
 const BOOK_LANG_SHORT = { km: 'ខ្មែរ', en: 'EN', zh: '中文' };
 const BOOK_LANG_NAME = { km: 'ខ្មែរ', en: 'English', zh: '中文' };
 const BOOK_COLORS = [['#0f766e', '#115e59'], ['#1e3a8a', '#1d4ed8'], ['#9a3412', '#c2410c'], ['#3730a3', '#4f46e5'], ['#831843', '#be185d'], ['#365314', '#4d7c0f'], ['#7c2d12', '#b45309'], ['#134e4a', '#0e7490'], ['#4c1d95', '#7c3aed'], ['#1f2937', '#4b5563'], ['#7f1d1d', '#b91c1c'], ['#164e63', '#0369a1']];
-const library = { list: [], loaded: false, loading: null, q: '', shops: null };
+const library = { list: [], loaded: false, loading: null, q: '', shops: null, progress: {}, progressUserId: null, progressLoading: null };
 const bookStore = {
   get(key, fallback) { try { const v = localStorage.getItem('phsar:books:' + key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem('phsar:books:' + key, JSON.stringify(value)); } catch {} }
@@ -17897,7 +17897,46 @@ function bookPickLang(book) {
   return langs.includes(site) ? site : langs[0];
 }
 const bookTitle = book => (bookVersion(book, bookPickLang(book)) || book.versions?.[0] || {}).title || '—';
-const bookProgress = () => bookStore.get('progress', {});
+async function bookProgressLoad() {
+  const userId = state.session?.user?.id || null;
+  if (!userId) {
+    library.progress = {};
+    library.progressUserId = null;
+    return library.progress;
+  }
+  if (library.progressUserId === userId) return library.progress;
+  if (library.progressLoading?.userId === userId) return library.progressLoading.promise;
+
+  const task = (async () => {
+    const res = await api('/api/library/progress', { silent: true });
+    if (state.session?.user?.id !== userId) return {};
+    const progress = {};
+    for (const row of Array.isArray(res?.data) ? res.data : []) {
+      if (!row?.book_id) continue;
+      progress[row.book_id] = {
+        lang: row.lang,
+        page: Number(row.page) || 0,
+        pct: Number(row.pct) || 0,
+        at: Date.parse(row.updated_at) || 0
+      };
+    }
+    library.progress = progress;
+    library.progressUserId = userId;
+    if (state.booksPage) renderBooksGrid();
+    return progress;
+  })().catch(error => {
+    console.warn('Could not load account reading progress:', error.message);
+    return library.progress;
+  }).finally(() => {
+    if (library.progressLoading?.promise === task) library.progressLoading = null;
+  });
+  library.progressLoading = { userId, promise: task };
+  return task;
+}
+const bookProgress = () => {
+  const userId = state.session?.user?.id || null;
+  return userId && library.progressUserId === userId ? library.progress : {};
+};
 const bookColors = book => BOOK_COLORS[(Number(book?.color_index) || 0) % BOOK_COLORS.length];
 
 function bookCoverHtml(book, { extra = '', title, big = false } = {}) {
@@ -18675,11 +18714,35 @@ async function bookSharpen() {
     } catch {}
   }
 }
+let bookProgressTimer = 0;
 function bookSaveProgress() {
-  if (!BR.book || !BR.doc) return;
-  const P = bookProgress(), count = bookCount(), i = BR.idx;
-  P[BR.book.id] = { lang: BR.lang, page: i, pct: count > 1 ? Math.round(i / (count - 1) * 1000) / 1000 : 1, at: Date.now() };
-  bookStore.set('progress', P);
+  const userId = state.session?.user?.id || null;
+  if (!userId || !BR.book || !BR.doc) return;
+  const count = bookCount(), i = BR.idx;
+  const progress = {
+    lang: BR.lang,
+    page: i,
+    pct: count > 1 ? Math.round(i / (count - 1) * 1000) / 1000 : 1,
+    at: Date.now()
+  };
+  library.progress = { ...bookProgress(), [BR.book.id]: progress };
+  library.progressUserId = userId;
+
+  window.clearTimeout(bookProgressTimer);
+  const bookId = BR.book.id;
+  bookProgressTimer = window.setTimeout(async () => {
+    bookProgressTimer = 0;
+    if (state.session?.user?.id !== userId) return;
+    try {
+      await api('/api/library/books/' + encodeURIComponent(bookId) + '/progress', {
+        method: 'PUT',
+        body: JSON.stringify({ lang: progress.lang, page: progress.page, pct: progress.pct }),
+        silent: true
+      });
+    } catch (error) {
+      if (state.session?.user?.id === userId) console.warn('Could not save account reading progress:', error.message);
+    }
+  }, 500);
 }
 function bookUpdateNav() {
   const count = bookCount(), i = BR.idx, ns = bookView(i);
@@ -18764,6 +18827,8 @@ async function openBook(id) {
   const going = bookFullscreen(true);   // still inside the tap on «អាន», which browsers require
   if (going) bookSettle(700);
   BR.book = book; BR.doc = null; BR.cache.clear();
+  await bookProgressLoad();
+  if (BR.book !== book) return;
   bookCountRead(book);
   void bookMarksLoad();
   const reader = $('bookReader');
@@ -19774,7 +19839,16 @@ async function boot() {
       state.supabase.auth.onAuthStateChange((event, session) => {
         const revision = ++state.authRevision;
         const sessionSnapshot = session || null;
+        const previousUserId = state.session?.user?.id || null;
+        const nextUserId = sessionSnapshot?.user?.id || null;
         state.session = sessionSnapshot;
+        if (previousUserId !== nextUserId) {
+          window.clearTimeout(bookProgressTimer);
+          bookProgressTimer = 0;
+          library.progress = {};
+          library.progressUserId = null;
+          library.progressLoading = null;
+        }
         const isGoogleOAuthSignIn = event === 'SIGNED_IN' && (() => {
           try {
             const pending = sessionStorage.getItem('7inone.googleOAuthPending') === '1';
@@ -19803,6 +19877,7 @@ async function boot() {
             }
           }
           if (revision !== state.authRevision) return;
+          void bookProgressLoad();
           syncHeader();
           void syncVendorPresence();
           if (isGoogleOAuthSignIn) {
@@ -19818,6 +19893,7 @@ async function boot() {
     }
 
     await refreshSession();
+    await bookProgressLoad();
     state.routeAccessReady = true;
 
     // Always load the public storefront even if session restoration or profile lookup fails.
