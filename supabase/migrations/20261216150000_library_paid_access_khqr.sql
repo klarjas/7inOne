@@ -154,7 +154,7 @@ create or replace function public.library_update_payment_settings(
 returns jsonb
 language plpgsql security definer
 set search_path = public
-as $
+as $settings$
 declare
   v_previous public.library_payment_settings%rowtype;
   v_updated public.library_payment_settings%rowtype;
@@ -186,9 +186,9 @@ begin
 
   return to_jsonb(v_updated);
 end;
-$;
+$settings$;
 revoke all on function public.library_update_payment_settings(numeric, text, text, text, boolean, uuid) from public, anon, authenticated;
-grant execute on function public.library_update_payment_settings(numeric, text, text, text, integer, uuid) to service_role;
+grant execute on function public.library_update_payment_settings(numeric, text, text, text, boolean, uuid) to service_role;
 
 create or replace function public.library_approve_payment(p_request uuid, p_admin uuid)
 returns jsonb
