@@ -20240,6 +20240,7 @@ async function submitLibraryPayment() {
   const form = new FormData();
   form.append('payment_type', libraryPaymentType);
   form.append('khqr_version', String(libraryPaymentSettings.khqr_version));
+  form.append('expected_amount', libraryPaymentAmount().toFixed(2));
   if (libraryPaymentType === 'membership') form.append('months', $('libraryMembershipMonths').value);
   else form.append('book_id', libraryPaymentBook.id);
   form.append('receipt', file);
