@@ -118,7 +118,7 @@ create or replace function public.library_add_calendar_months(p_start timestampt
 returns timestamptz
 language plpgsql immutable
 set search_path = public
-as $
+as $body$
 declare
   v_local timestamp;
   v_month_start timestamp;
@@ -134,7 +134,7 @@ begin
     + (v_local - date_trunc('day', v_local));
   return v_target at time zone 'Asia/Phnom_Penh';
 end;
-$;
+$body$;
 revoke all on function public.library_add_calendar_months(timestamptz, integer) from public, anon, authenticated;
 grant execute on function public.library_add_calendar_months(timestamptz, integer) to service_role;
 
