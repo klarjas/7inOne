@@ -17056,3 +17056,7 @@ html body #view-category .books-cat-head{display:flex;align-items:center;justify
 .library-payment-status.is-pending { color:var(--muted); }
 .library-payment-status.is-approved { color:#16803c; }
 .library-payment-status.is-rejected { color:#c2410c; }
+
+.library-payment-history-drawer .cart-panel { max-width:min(480px,100vw); }
+.library-payment-history-drawer .library-payment-body { max-height:calc(100% - 58px); }
+#libraryPaymentHistoryOpen { white-space:nowrap; }
