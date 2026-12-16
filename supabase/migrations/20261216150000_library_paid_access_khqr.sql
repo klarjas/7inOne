@@ -74,7 +74,7 @@ create table if not exists public.library_payment_requests (
   reviewed_at timestamptz,
   rejection_note text,
   created_at timestamptz not null default now(),
-  check (
+  constraint library_payment_requests_payment_shape_check check (
     (payment_type = 'membership' and book_id is null and months is not null and months in (1,2,3))
     or
     (payment_type = 'book' and book_id is not null and months is null)
@@ -129,7 +129,7 @@ declare
   v_last_day integer;
   v_target timestamp;
 begin
-  if p_months not between 1 and 3 then raise exception 'INVALID_MEMBERSHIP_MONTHS'; end if;
+  if p_months is null or p_months not between 1 and 3 then raise exception 'INVALID_MEMBERSHIP_MONTHS'; end if;
   v_local := p_start at time zone 'Asia/Phnom_Penh';
   v_month_start := date_trunc('month', v_local) + make_interval(months => p_months);
   v_last_day := extract(day from (v_month_start + interval '1 month - 1 day'))::integer;
