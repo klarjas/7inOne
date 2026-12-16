@@ -392,6 +392,7 @@
     }, true);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if ($id('libraryAdminSettingsDrawer')?.classList.contains('open')) closeLibraryAdminSettingsDrawer();
         if ($id('libraryPaymentDrawer')?.classList.contains('open')) closePaymentDrawer();
         if ($id('libraryPaymentHistoryDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentHistoryDrawer'), false);
         if ($id('libraryPaymentChatDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentChatDrawer'), false);
