@@ -356,12 +356,16 @@ export function registerLibraryRoutes(app, deps) {
         if (!valid) return fail(res, 400, 'KHQR ត្រូវជារូប JPG, PNG ឬ WEBP។');
         stored = await uploadToTelegram(req.file, COVER_MAX_BYTES);
       }
-      const patch = { monthly_price: monthlyPrice, khqr_recipient_name: recipient, updated_by: req.user.id, updated_at: new Date().toISOString(), khqr_version: previous.khqr_version + (stored || recipient !== previous.khqr_recipient_name ? 1 : 0) };
-      if (stored) Object.assign(patch, { khqr_file_id: stored.fileId, khqr_message_id: stored.messageId });
-      const { data, error } = await supabase.from('library_payment_settings').update(patch).eq('id', 1).select('*').single();
+      const nextVersion = Number(previous.khqr_version) + (stored || recipient !== previous.khqr_recipient_name ? 1 : 0);
+      const { data, error } = await supabase.rpc('library_update_payment_settings', {
+        p_monthly_price: monthlyPrice,
+        p_khqr_file_id: stored?.fileId || null,
+        p_khqr_message_id: stored?.messageId || null,
+        p_khqr_recipient_name: recipient,
+        p_khqr_version: nextVersion,
+        p_updated_by: req.user.id
+      });
       if (error) throw error;
-      const { error: auditError } = await supabase.from('library_payment_settings_audit').insert({ previous_monthly_price: previous.monthly_price, previous_khqr_file_id: previous.khqr_file_id, previous_khqr_recipient_name: previous.khqr_recipient_name, previous_khqr_version: previous.khqr_version, monthly_price: data.monthly_price, khqr_file_id: data.khqr_file_id, khqr_recipient_name: data.khqr_recipient_name, khqr_version: data.khqr_version, changed_by: req.user.id });
-      if (auditError) throw auditError;
       return res.json({ data });
     } catch (error) { console.error('Library payment settings failed:', error.message); return fail(res, 400, 'មិនអាចរក្សាទុកការកំណត់ទូទាត់បានទេ។'); }
   });
@@ -391,6 +395,10 @@ export function registerLibraryRoutes(app, deps) {
         const { data: has, error: accessError } = await supabase.rpc('library_has_book_access', { p_user: req.user.id, p_book: bookId });
         if (accessError) throw accessError;
         if (has) return fail(res, 409, 'គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។');
+        const { data: pendingBook, error: pendingError } = await supabase.from('library_payment_requests')
+          .select('id').eq('user_id', req.user.id).eq('book_id', bookId).eq('payment_type', 'book').eq('status', 'pending').maybeSingle();
+        if (pendingError) throw pendingError;
+        if (pendingBook) return fail(res, 409, 'មានសំណើទិញសៀវភៅនេះកំពុងរង់ចាំ Admin ពិនិត្យរួចហើយ។');
         amount = Number(book.sale_price);
       }
       const expectedAmount = Number(req.body.expected_amount);
@@ -413,11 +421,22 @@ export function registerLibraryRoutes(app, deps) {
       const [{ data: membership, error: memberError }, { data: entitlements, error: entitlementError }, { data: requests, error: requestError }] = await Promise.all([
         supabase.from('library_memberships').select('starts_at,expires_at').eq('user_id', req.user.id).maybeSingle(),
         supabase.from('library_book_entitlements').select('book_id,granted_at').eq('user_id', req.user.id).limit(1000),
-        supabase.from('library_payment_requests').select('id,payment_type,book_id,months,amount,status,created_at').eq('user_id', req.user.id).order('created_at', { ascending: false }).limit(50)
+        supabase.from('library_payment_requests').select('id,payment_type,book_id,months,amount,status,created_at,rejection_note').eq('user_id', req.user.id).order('created_at', { ascending: false }).limit(50)
       ]);
       if (memberError || entitlementError || requestError) throw memberError || entitlementError || requestError;
+      const bookIds = [...new Set((requests || []).map(row => row.book_id).filter(Boolean))];
+      const { data: paymentBooks, error: paymentBooksError } = bookIds.length
+        ? await supabase.from('library_books').select('id,library_book_versions(title,lang)').in('id', bookIds)
+        : { data: [], error: null };
+      if (paymentBooksError) throw paymentBooksError;
+      const titles = new Map((paymentBooks || []).map(book => {
+        const versions = book.library_book_versions || [];
+        const preferred = versions.find(version => version.lang === 'km') || versions[0];
+        return [book.id, preferred?.title || ''];
+      }));
+      const payments = (requests || []).map(row => ({ ...row, book_title: row.book_id ? (titles.get(row.book_id) || '') : null }));
       res.set('Cache-Control', 'no-store');
-      return res.json({ data: { membership: membership || null, books: entitlements || [], payments: requests || [] } });
+      return res.json({ data: { membership: membership || null, books: entitlements || [], payments } });
     } catch (error) { return fail(res, 503, 'មិនអាចផ្ទុកសិទ្ធិអានបានទេ។'); }
   });
 
@@ -428,14 +447,21 @@ export function registerLibraryRoutes(app, deps) {
         .order('created_at', { ascending: false }).limit(300);
       if (error) throw error;
       const ids = [...new Set((rows || []).map(x => x.user_id))];
-      const { data: profiles, error: profileError } = ids.length
-        ? await supabase.from('profiles').select('id,display_name').in('id', ids)
-        : { data: [], error: null };
-      if (profileError) throw profileError;
+      const bookIds = [...new Set((rows || []).map(x => x.book_id).filter(Boolean))];
+      const [{ data: profiles, error: profileError }, { data: books, error: booksError }] = await Promise.all([
+        ids.length ? supabase.from('profiles').select('id,display_name').in('id', ids) : Promise.resolve({ data: [], error: null }),
+        bookIds.length ? supabase.from('library_books').select('id,library_book_versions(title,lang)').in('id', bookIds) : Promise.resolve({ data: [], error: null })
+      ]);
+      if (profileError || booksError) throw profileError || booksError;
       const users = new Map((profiles || []).map(p => [p.id, p]));
+      const titles = new Map((books || []).map(book => {
+        const versions = book.library_book_versions || [];
+        const preferred = versions.find(version => version.lang === 'km') || versions[0];
+        return [book.id, preferred?.title || ''];
+      }));
       const data = await Promise.all((rows || []).map(async row => {
         const auth = await supabase.auth.admin.getUserById(row.user_id);
-        return { ...row, receipt_url: mediaProxyUrl(row.receipt_file_id, row.receipt_mime_type || 'application/octet-stream'), user: { id: row.user_id, display_name: users.get(row.user_id)?.display_name || '', email: auth.data?.user?.email || '' } };
+        return { ...row, book_title: row.book_id ? (titles.get(row.book_id) || '') : null, receipt_url: mediaProxyUrl(row.receipt_file_id, row.receipt_mime_type || 'application/octet-stream'), user: { id: row.user_id, display_name: users.get(row.user_id)?.display_name || '', email: auth.data?.user?.email || '' } };
       }));
       return res.json({ data });
     } catch (error) { console.error('Library payment list failed:', error.message); return fail(res, 503, 'មិនអាចផ្ទុកសំណើទូទាត់បានទេ។'); }
@@ -457,8 +483,9 @@ export function registerLibraryRoutes(app, deps) {
     } catch (error) { console.error('Library payment approval failed:', error.message); return fail(res, 400, 'មិនអាចអនុម័តការទូទាត់បានទេ។'); }
   });
   app.post('/api/admin/library/payment-requests/:id/reject', ...adminOnly, async (req, res) => {
-    const id = clean(req.params.id, 64), note = clean(req.body?.note, 300);
+    const id = clean(req.params.id, 64), note = clean(req.body?.note, 300).trim();
     if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'សំណើមិនត្រឹមត្រូវ។');
+    if (!note) return fail(res, 400, 'សូមបញ្ចូលមូលហេតុនៃការបដិសេធ។');
     try {
       const { data, error } = await supabase.from('library_payment_requests').update({ status: 'rejected', reviewed_by: req.user.id, reviewed_at: new Date().toISOString(), rejection_note: note || null }).eq('id', id).eq('status', 'pending').select('id,status').maybeSingle();
       if (error) throw error;
