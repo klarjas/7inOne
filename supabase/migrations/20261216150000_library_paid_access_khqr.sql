@@ -109,6 +109,26 @@ $$;
 revoke all on function public.library_has_book_access(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.library_has_book_access(uuid, uuid) to service_role;
 
+create or replace function public.library_add_calendar_months(p_start timestamptz, p_months integer)
+returns timestamptz
+language plpgsql immutable
+set search_path = public
+as $
+declare
+begin
+  if p_months not between 1 and 3 then raise exception 'INVALID_MEMBERSHIP_MONTHS'; end if;
+  v_local := p_start at time zone 'Asia/Phnom_Penh';
+  v_month_start := date_trunc('month', v_local) + make_interval(months => p_months);
+  v_last_day := extract(day from (v_month_start + interval '1 month - 1 day'))::integer;
+  v_target := v_month_start
+    + make_interval(days => least(extract(day from v_local)::integer, v_last_day) - 1)
+    + (v_local - date_trunc('day', v_local));
+  return v_target at time zone 'Asia/Phnom_Penh';
+end;
+$;
+revoke all on function public.library_add_calendar_months(timestamptz, integer) from public, anon, authenticated;
+grant execute on function public.library_add_calendar_months(timestamptz, integer) to service_role;
+
 create or replace function public.library_approve_payment(p_request uuid, p_admin uuid)
 returns jsonb
 language plpgsql security definer
@@ -147,13 +167,7 @@ begin
     end if;
 
     -- Calendar-month addition in Cambodia local time, clamped to the target month's last day.
-    v_local := v_start at time zone 'Asia/Phnom_Penh';
-    v_month_start := date_trunc('month', v_local) + make_interval(months => v_req.months);
-    v_last_day := extract(day from (v_month_start + interval '1 month - 1 day'))::integer;
-    v_target := v_month_start
-      + make_interval(days => least(extract(day from v_local)::integer, v_last_day) - 1)
-      + (v_local - date_trunc('day', v_local));
-    v_expiry := v_target at time zone 'Asia/Phnom_Penh';
+    v_expiry := public.library_add_calendar_months(v_start, v_req.months);
 
     insert into public.library_memberships(user_id, starts_at, expires_at, updated_at)
       values (v_req.user_id, v_start, v_expiry, v_now)
