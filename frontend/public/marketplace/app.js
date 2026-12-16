@@ -5018,7 +5018,7 @@ function renderProducts() {
     if (item.listing_type === 'product' && state.activeCondition !== 'all') {
       const condition = String(item.condition || '').toLowerCase();
       const isNew = condition.includes('new') || condition.includes('ថ្មី');
-      const isUsed = condition.includes('used') || condition.includes('old') || condition.includes('second') || condition.includes('មួយទឹក') || condition.includes('ប្រើរួច');
+      const isUsed = condition.includes('used') || condition.includes('old') || condition.includes('ចាស់') || condition.includes('second') || condition.includes('មួយទឹក') || condition.includes('ប្រើរួច');
       if (!(state.activeCondition === 'new' ? isNew : isUsed)) return false;
     }
     if (item.listing_type === 'product' && state.activePriceType !== 'all') {
@@ -15499,6 +15499,8 @@ function bindEvents() {
     input.addEventListener('change', () => {
       if (!input.checked) return;
       state.activeCondition = input.value || 'all';
+      state.categoryStatus = state.activeCondition;
+      const statusSelect = $('categoryStatusSelect'); if (statusSelect) statusSelect.value = state.categoryStatus;
       renderProducts();
     });
   });
