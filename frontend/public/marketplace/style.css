@@ -16990,10 +16990,13 @@ html body #view-category .books-cat-head{display:flex;align-items:center;justify
 /* Library paid access / KHQR drawers */
 .book-pricing-fields { gap: 9px; }
 .book-price-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.book-price-row[hidden] { display:none; }
 .book-price-row label { display:grid; gap:5px; min-width:0; }
 .book-price-row small { color:var(--muted); font-size:10px; }
-.library-payment-drawer .cart-panel,
-.library-payment-admin-drawer .cart-panel { max-width: min(480px, 100vw); }
+.library-payment-drawer .cart-panel { max-width: min(480px, 100vw); }
+.library-payment-admin-page { padding:0; overflow:visible; }
+.library-payment-admin-page-head { margin-bottom:14px; }
+.library-payment-admin-page-head h2 { font-size:16px; font-weight:700; }
 .library-payment-body { display:grid; gap:16px; padding:18px; overflow:auto; }
 .library-payment-book { display:grid; gap:4px; }
 .library-payment-book b { font-size:15px; }
