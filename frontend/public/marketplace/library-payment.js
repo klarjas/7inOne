@@ -107,9 +107,19 @@
         const label = row.payment_type === 'membership'
           ? tx('សមាជិកភាព') + ' ' + row.months + ' ' + tx('ខែ')
           : (row.book_title || tx('ទិញសៀវភៅ'));
-        return '<article class="library-payment-history-item">' +
-          '<b>' + esc(label) + '</b>' +
-          '<small>
+        return [
+          '<article class="library-payment-history-item">',
+          '<b>' + esc(label) + '</b>',
+          '<small>$' + Number(row.amount).toFixed(2) + ' · ' + esc(row.created_at || '') + '</small>',
+          '<span class="library-payment-status is-' + esc(row.status) + '">' + esc(statusLabels[row.status] || row.status) + '</span>',
+          row.status === 'rejected' && row.rejection_note ? '<small class="library-payment-rejection-note">' + esc(tx('មូលហេតុ៖')) + ' ' + esc(row.rejection_note) + '</small>' : '',
+          '</article>'
+        ].join('');
+      }).join('') : '<p class="library-payment-history-empty">' + esc(tx('មិនទាន់មានប្រវត្តិបង់ប្រាក់ទេ។')) + '</p>';
+    } catch (error) {
+      root.textContent = tx(error.message || 'មិនអាចផ្ទុកប្រវត្តិបង់ប្រាក់បានទេ។');
+    }
+  }
   async function requestBookOpen(id) {
     const book = library.list.find(item => item.id === id);
     if (!book) return;
