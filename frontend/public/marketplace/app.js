@@ -168,6 +168,8 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Could not load demo card settings.": { km: "មិនអាចទាញយកព័ត៌មានកាត Demo បានទេ។", 'zh-CN': "无法加载 Demo 卡片设置。", en: "Could not load demo card settings." },
   "Demo card settings are unavailable.": { km: "ព័ត៌មានកាត Demo មិនអាចប្រើបានទេ។", 'zh-CN': "Demo 卡片设置暂不可用。", en: "Demo card settings are unavailable." },
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类别", en: "All categories" },
+  "ប្រភេទ": { 'zh-CN': "类别", en: "Categories" },
+  "មើលទាំងអស់": { 'zh-CN': "查看全部", en: "View all" },
   // «ស្តុក» page
   "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存…", en: "Saving…" },
   "កំពុងបង្កើត...": { 'zh-CN': "正在创建…", en: "Creating…" },
@@ -5464,22 +5466,24 @@ function renderCategoryNotFound(category, subcategory='') {
 // Top row of main categories (shared by category pages and the jobs page).
 function mainCategoryChipsHtml(active) {
   const order = ['computers', 'computer_accessories', 'phones', 'systems', 'jobs', 'books', 'vehicles', 'property', 'fashion', 'furniture'];
-  // Phone: one button with the current category opens every category as photos (side panel like the cart).
-  const pick = active === 'jobs' ? { label: 'ការងារ', key: 'jobs', icon: ic('briefcase', 18) } : active === 'books' ? { label: 'សៀវភៅ', key: 'books', icon: ic('book', 18) } : { label: MARKETPLACE_TAXONOMY[active]?.label_km || MARKETPLACE_TAXONOMY[active]?.title || '', key: active, icon: MARKETPLACE_TAXONOMY[active]?.icon || '' };
-  const pickImage = state.siteBranding?.categoryImages?.[pick.key];
-  const pickBtn = '<button type="button" class="cat-pick" data-cat-drawer aria-haspopup="dialog"><span class="cat-pick-img">' + (pickImage ? '<img src="' + esc(pickImage) + '" alt="">' : pick.icon) + '</span><b>' + esc(pick.label) + '</b><span class="cat-pick-all">' + ic('grid', 18) + '</span></button>';
-  // Show the photo the admin set for each category (same as home tiles); the icon is the fallback.
+  // Keep the category strip compact; always retain the currently selected category.
+  const visibleOrder = order.slice(0, 6);
+  if (order.includes(active) && !visibleOrder.includes(active)) visibleOrder[visibleOrder.length - 1] = active;
   const images = state.siteBranding?.categoryImages || {};
   const chipVisual = (id, icon) => images[id]
     ? '<span class="category-subcategory-icon has-image"><img src="' + esc(images[id]) + '" alt="" loading="lazy"></span>'
     : (icon ? '<span class="category-subcategory-icon">' + icon + '</span>' : '');
-  return pickBtn + order.map(id => {
+  const tiles = visibleOrder.map(id => {
     if (id === 'books') { const on = active === 'books'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.books ? ' has-image' : '') + '" data-category-books aria-pressed="' + on + '">' + chipVisual('books', ic('book', 17)) + '<span>សៀវភៅ</span></button>'; }
     if (id === 'jobs') { const on = active === 'jobs'; return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images.jobs ? ' has-image' : '') + '" data-category-jobs aria-pressed="' + on + '">' + chipVisual('jobs', ic('briefcase', 17)) + '<span>ការងារ</span></button>'; }
     const m = MARKETPLACE_TAXONOMY[id]; if (!m) return '';
     const on = id === active;
-    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(m.label_km || m.title) + '</span></button>';
+    return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(marketplaceUiText(m.label_km || m.title)) + '</span></button>';
   }).join('');
+  const viewAll = order.length > visibleOrder.length
+    ? '<button type="button" class="category-subcategory-tile category-main-tile category-view-all" data-cat-drawer aria-haspopup="dialog" aria-label="' + esc(marketplaceUiText('មើលទាំងអស់')) + '"><span class="category-subcategory-icon">' + ic('grid', 24) + '</span><span>' + esc(marketplaceUiText('មើលទាំងអស់')) + '</span></button>'
+    : '';
+  return tiles + viewAll;
 }
 // Re-draw the main category chips only when category photos change (config load / admin edit).
 function refreshMainCategoryChips() {
