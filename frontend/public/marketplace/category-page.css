@@ -582,16 +582,21 @@ html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.ca
 
 
 /* Phone-only Category controls: swipeable green category rail + compact filters. */
-@media (max-width:640px){
+@media (max-width:700px){
   #view-category .category-subcategory-chips{
     display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 12px;padding:4px 1px 8px;
     overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
   }
   #view-category .category-subcategory-chips .category-subcategory-tile{
-    flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid rgba(22,128,69,.22);
-    border-radius:10px;background:rgba(34,160,88,.10);color:#16713f;
-    scroll-snap-align:start;
+    display:inline-flex;flex-direction:row;align-items:center;gap:7px;flex:0 0 auto;
+    min-height:38px;padding:0 13px;border:1px solid rgba(22,128,69,.22);
+    border-radius:10px;background:rgba(34,160,88,.10);color:#16713f;scroll-snap-align:start;
   }
+  #view-category .category-subcategory-chips .category-subcategory-tile .category-subcategory-icon{
+    display:inline-flex;flex:0 0 auto;width:auto;height:auto;min-height:0;border:0;
+    border-radius:0;background:none;color:inherit;font-size:0;
+  }
+  #view-category .category-subcategory-chips .category-subcategory-tile .category-subcategory-icon svg{width:17px;height:17px}
   html[data-theme="dark"] #view-category .category-subcategory-chips .category-subcategory-tile{
     background:rgba(75,190,125,.12);border-color:rgba(75,190,125,.24);color:#8bd5a8;
   }
@@ -612,6 +617,8 @@ html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.ca
     background:transparent;color:var(--theme-text);font-size:12px;font-weight:600;white-space:nowrap;
   }
   html[data-theme="dark"] #view-category .category-filter-toggle{background:transparent;color:var(--theme-text)}
+  #view-category .category-filter-toggle > span:not([data-icon]){display:inline}
+  #view-category .category-filter-toggle [data-icon]{display:inline-flex;width:15px;height:15px}
   #view-category .category-filter-toggle b{background:var(--theme-accent);color:#fff}
   #view-category .category-drawer-toggle,#view-category .category-sort,#view-category .category-view-toggle{display:none}
   #view-category .amazon-filter-sidebar .condition-filter-group{display:none}
