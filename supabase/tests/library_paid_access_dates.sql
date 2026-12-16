@@ -2,6 +2,24 @@
 -- Verifies calendar months, Cambodia UTC+7 conversion, month-end clamping and leap years.
 do $$
 begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.library_payment_requests'::regclass
+      and conname = 'library_payment_requests_payment_shape_check'
+      and pg_get_constraintdef(oid) ilike '%months IS NOT NULL%'
+  ) then
+    raise exception 'Membership payment months must be NOT NULL';
+  end if;
+
+  begin
+    perform public.library_add_calendar_months('2026-12-16 00:00:00+00'::timestamptz, null);
+    raise exception 'NULL membership months were accepted';
+  exception
+    when others then
+      if sqlerrm <> 'INVALID_MEMBERSHIP_MONTHS' then raise; end if;
+  end;
+
   if public.library_add_calendar_months('2026-12-16 00:00:00+00'::timestamptz, 1) <> '2027-01-16 00:00:00+00'::timestamptz then raise exception 'Dec 16 + 1 month failed'; end if;
   if public.library_add_calendar_months('2026-12-16 00:00:00+00'::timestamptz, 2) <> '2027-02-16 00:00:00+00'::timestamptz then raise exception 'Dec 16 + 2 months failed'; end if;
   if public.library_add_calendar_months('2026-12-16 00:00:00+00'::timestamptz, 3) <> '2027-03-16 00:00:00+00'::timestamptz then raise exception 'Dec 16 + 3 months failed'; end if;
