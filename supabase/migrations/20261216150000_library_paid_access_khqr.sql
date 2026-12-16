@@ -129,6 +129,9 @@ begin
   if v_req.status <> 'pending' then raise exception 'PAYMENT_ALREADY_REVIEWED'; end if;
 
   if v_req.payment_type = 'book' then
+    if exists (select 1 from public.library_book_entitlements where user_id = v_req.user_id and book_id = v_req.book_id) then
+      raise exception 'BOOK_ALREADY_OWNED';
+    end if;
     if not exists (select 1 from public.library_books where id = v_req.book_id and status = 'published' and access_type = 'paid') then
       raise exception 'BOOK_NOT_PAYABLE';
     end if;
