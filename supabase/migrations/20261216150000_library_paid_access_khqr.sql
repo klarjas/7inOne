@@ -120,6 +120,10 @@ language plpgsql immutable
 set search_path = public
 as $
 declare
+  v_local timestamp;
+  v_month_start timestamp;
+  v_last_day integer;
+  v_target timestamp;
 begin
   if p_months not between 1 and 3 then raise exception 'INVALID_MEMBERSHIP_MONTHS'; end if;
   v_local := p_start at time zone 'Asia/Phnom_Penh';
