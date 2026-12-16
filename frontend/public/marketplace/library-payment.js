@@ -215,6 +215,41 @@
       ? tx('សមាជិកភាព') + ' ' + row.months + ' ' + tx('ខែ')
       : tx('ទិញសៀវភៅ') + (row.book_title ? ' · ' + row.book_title : '');
   }
+  let receiptPreviewBackRelease = null;
+  function closePaymentReceiptPreview() {
+    const overlay = document.querySelector('.library-receipt-preview');
+    if (!overlay) return;
+    const release = receiptPreviewBackRelease;
+    receiptPreviewBackRelease = null;
+    release?.();
+    overlay.remove();
+    syncBodyScrollLock();
+  }
+  function openPaymentReceiptPreview(url) {
+    if (!url) return;
+    closePaymentReceiptPreview();
+    const overlay = document.createElement('div');
+    overlay.className = 'seller-chat-image-preview library-receipt-preview';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', tx('បើកបង្កាន់ដៃ'));
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'seller-chat-image-preview-close';
+    close.setAttribute('aria-label', tx('បិទ'));
+    close.textContent = '×';
+    const image = document.createElement('img');
+    image.src = url;
+    image.alt = tx('បើកបង្កាន់ដៃ');
+    overlay.append(close, image);
+    overlay.addEventListener('click', event => {
+      if (event.target === overlay || event.target === close) closePaymentReceiptPreview();
+    });
+    document.body.append(overlay);
+    syncBodyScrollLock();
+    receiptPreviewBackRelease = overlayBackGuard(closePaymentReceiptPreview);
+    close.focus({ preventScroll: true });
+  }
   function renderPaymentRequestDetail() {
     const root = $id('libraryPaymentDetail');
     const empty = $id('libraryAdminDetailEmpty');
@@ -231,7 +266,7 @@
     const status = { pending: tx('កំពុងរង់ចាំ'), approved: tx('បានអនុម័ត'), rejected: tx('បានបដិសេធ') }[row.status] || row.status;
     root.innerHTML = '<div class="admin-chat-detail-head"><div><small>' + esc(tx('ព័ត៌មានលម្អិត')) + '</small><h3>' + esc(row.user?.display_name || row.user?.email || row.user_id) + '</h3><p>' + esc(row.user?.email || '') + '</p></div><span class="library-payment-status is-' + esc(row.status) + '">' + esc(status) + '</span></div>' +
       '<dl class="admin-chat-detail-info"><div><dt>' + esc(tx('ប្រភេទ')) + '</dt><dd>' + esc(paymentRequestLabel(row)) + '</dd></div><div><dt>' + esc(tx('ចំនួនទឹកប្រាក់')) + '</dt><dd>$' + Number(row.amount || 0).toFixed(2) + ' USD</dd></div><div><dt>' + esc(tx('កាលបរិច្ឆេទ')) + '</dt><dd>' + esc(row.created_at || '—') + '</dd></div><div><dt>KHQR</dt><dd>v' + esc(String(row.khqr_version || '—')) + '</dd></div><div><dt>SHA-256</dt><dd class="admin-chat-hash">' + esc(row.receipt_sha256 || '—') + '</dd></div></dl>' +
-      (row.receipt_url ? '<a class="admin-chat-receipt" href="' + esc(row.receipt_url) + '" target="_blank" rel="noopener">' + esc(tx('បើកបង្កាន់ដៃ')) + '</a>' : '') +
+      (row.receipt_url ? '<button type="button" class="admin-chat-receipt" data-payment-receipt-preview="' + esc(row.receipt_url) + '">' + esc(tx('បើកបង្កាន់ដៃ')) + '</button>' : '') +
       (row.status === 'pending' ? '<div class="admin-chat-detail-actions"><button type="button" data-payment-approve="' + esc(row.id) + '">' + esc(tx('អនុម័ត')) + '</button><button type="button" data-payment-reject="' + esc(row.id) + '">' + esc(tx('បដិសេធ')) + '</button></div>' : '');
   }
   function renderPaymentRequestList() {
@@ -475,6 +510,12 @@
       finally { button.disabled = false; }
     });
     $id('libraryPaymentDetail')?.addEventListener('click', async e => {
+      const receipt = e.target.closest('[data-payment-receipt-preview]');
+      if (receipt) {
+        e.preventDefault();
+        openPaymentReceiptPreview(receipt.dataset.paymentReceiptPreview);
+        return;
+      }
       const approve = e.target.closest('[data-payment-approve]'), reject = e.target.closest('[data-payment-reject]');
       const id = approve?.dataset.paymentApprove || reject?.dataset.paymentReject;
       if (!id) return;
@@ -512,6 +553,7 @@
     }, true);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if (document.querySelector('.library-receipt-preview')) { closePaymentReceiptPreview(); return; }
         if ($id('adminDrawer')?.classList.contains('open')) closeLibraryAdminSettingsDrawer();
         if ($id('libraryPaymentDrawer')?.classList.contains('open')) closePaymentDrawer();
         if ($id('libraryPaymentHistoryDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentHistoryDrawer'), false);
