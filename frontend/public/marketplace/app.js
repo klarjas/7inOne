@@ -20705,8 +20705,8 @@ function bindBooksPage() {
     const rowAll = t.closest('[data-books-row-all]');
     if (rowAll) { openBooksAll(rowAll.dataset.booksRowAll); return; }
     const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
-    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void openBook(openBtn.dataset.bookOpen); return; }
-    const resume = t.closest('[data-book-resume]'); if (resume) { void openBook(resume.dataset.bookResume); return; }
+    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void requestLibraryBookOpen(openBtn.dataset.bookOpen); return; }
+    const resume = t.closest('[data-book-resume]'); if (resume) { void requestLibraryBookOpen(resume.dataset.bookResume); return; }
   });
   $('view-category')?.addEventListener('pointerdown', e => {
     const id = state.booksPage && e.target.closest?.('[data-book-open]')?.dataset.bookOpen;
@@ -23375,8 +23375,8 @@ function bindBooksPage() {
     const rowAll = t.closest('[data-books-row-all]');
     if (rowAll) { openBooksAll(rowAll.dataset.booksRowAll); return; }
     const au = t.closest('[data-books-author]'); if (au) { const k = au.dataset.booksAuthor; state.booksPage.author = state.booksPage.author === k ? '' : k; renderBooksGrid(); return; }
-    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void openBook(openBtn.dataset.bookOpen); return; }
-    const resume = t.closest('[data-book-resume]'); if (resume) { void openBook(resume.dataset.bookResume); return; }
+    const openBtn = t.closest('[data-book-open]'); if (openBtn && !openBtn.disabled) { void requestLibraryBookOpen(openBtn.dataset.bookOpen); return; }
+    const resume = t.closest('[data-book-resume]'); if (resume) { void requestLibraryBookOpen(resume.dataset.bookResume); return; }
   });
   $('view-category')?.addEventListener('pointerdown', e => {
     const id = state.booksPage && e.target.closest?.('[data-book-open]')?.dataset.bookOpen;
