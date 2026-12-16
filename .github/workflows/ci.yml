@@ -20,6 +20,8 @@ jobs:
         run: npm install
       - name: Check backend syntax
         run: npm run check
+      - name: Scan Marketplace translations
+        run: npm run translation:scan
       - name: Build storefront
         run: npm run build
       - name: Install screenshot browser
