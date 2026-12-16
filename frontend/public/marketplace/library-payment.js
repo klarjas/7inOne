@@ -11,7 +11,7 @@
     if ($id('libraryPaymentHistoryDrawerTitle')) $id('libraryPaymentHistoryDrawerTitle').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentHistoryOpen')) $id('libraryPaymentHistoryOpen').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentAdminTitle')) $id('libraryPaymentAdminTitle').textContent = tx('កំណត់ KHQR');
-    if ($id('libraryAdminSettingsTitle')) $id('libraryAdminSettingsTitle').textContent = tx('គ្រប់គ្រងបណ្ណាល័យ');
+    if ($id('libraryAdminSettingsTitle')) $id('libraryAdminSettingsTitle').textContent = 'Admin';
     if ($id('libraryAdminSettingsBack')) { $id('libraryAdminSettingsBack').textContent = '← ' + tx('បញ្ជី'); $id('libraryAdminSettingsBack').setAttribute('aria-label', tx('ត្រឡប់ទៅបញ្ជី')); }
     if ($id('libraryAdminSettingsClose')) $id('libraryAdminSettingsClose').setAttribute('aria-label', tx('បិទ'));
     document.querySelector('.admin-chat-list-col')?.setAttribute('aria-label', tx('ម៉ឺនុយគ្រប់គ្រងបណ្ណាល័យ'));
@@ -268,17 +268,16 @@
   function syncLibraryAdminDrawerPanels() {
     const drawer = $id('adminDrawer');
     if (!drawer) return;
-    const phone = window.matchMedia('(max-width:760px)').matches;
     const detailOpen = drawer.classList.contains('is-detail-open');
     const list = drawer.querySelector('.admin-chat-list-col');
     const detail = drawer.querySelector('.admin-chat-detail-col');
     if (list) {
-      list.inert = phone && detailOpen;
-      list.setAttribute('aria-hidden', String(phone && detailOpen));
+      list.inert = detailOpen;
+      list.setAttribute('aria-hidden', String(detailOpen));
     }
     if (detail) {
-      detail.inert = phone && !detailOpen;
-      detail.setAttribute('aria-hidden', String(phone && !detailOpen));
+      detail.inert = !detailOpen;
+      detail.setAttribute('aria-hidden', String(!detailOpen));
     }
   }
   function setLibraryAdminTab(tab) {
@@ -332,6 +331,7 @@
       mount.appendChild(panel);
     }
     drawer.inert = false;
+    selectedPaymentRequestId = null;
     setLibraryAdminTab('requests');
     drawer.classList.remove('is-detail-open');
     syncLibraryAdminDrawerPanels();
