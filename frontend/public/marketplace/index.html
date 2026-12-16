@@ -1081,6 +1081,8 @@
             <button type="button" class="ad-nav" data-admin-go="brand"><span data-icon="image" data-icon-size="17"></span><span>Brand &amp; បដា</span></button>
             <button type="button" class="ad-nav" data-admin-go="safety"><span data-icon="shield" data-icon-size="17"></span><span>ការណែនាំសុវត្ថិភាព</span></button>
             <button type="button" class="ad-nav" data-admin-go="watermark"><span data-icon="download" data-icon-size="17"></span><span>Watermark រូបភាព</span></button>
+            <p class="ad-grp">បណ្ណាល័យ</p>
+            <button type="button" class="ad-nav" data-admin-go="library-payments"><span data-icon="credit-card" data-icon-size="17"></span><span class="admin-library-payment-label">គ្រប់គ្រង KHQR និងការទូទាត់</span></button>
             <p class="ad-grp">ផលិតផល</p>
           </aside>
           <div class="ad-main">
@@ -1093,6 +1095,7 @@
               <button type="button" class="ad-tab" data-admin-go="brand"><span data-icon="image" data-icon-size="17"></span><span>បដា</span></button>
               <button type="button" class="ad-tab" data-admin-go="safety"><span data-icon="shield" data-icon-size="17"></span><span>សុវត្ថិភាព</span></button>
               <button type="button" class="ad-tab" data-admin-go="watermark"><span data-icon="download" data-icon-size="17"></span><span>Watermark</span></button>
+              <button type="button" class="ad-tab" data-admin-go="library-payments"><span data-icon="credit-card" data-icon-size="17"></span><span class="admin-library-payment-label">គ្រប់គ្រង KHQR និងការទូទាត់</span></button>
             </nav>
             <header class="ad-bar"><h1 id="adminPageTitle">ស្ថានភាពប្រព័ន្ធ</h1></header>
             <section class="admin-section-panel" data-admin-panel="system" hidden>
@@ -1264,6 +1267,26 @@
           </div>
         </div>
 
+            </section>
+            <section class="admin-section-panel" data-admin-panel="library-payments" hidden>
+              <section id="adminLibraryPaymentPanel">
+                <div class="library-payment-admin-page-head"><h2 id="libraryPaymentAdminTitle">KHQR និងការទូទាត់សៀវភៅ</h2></div>
+                <div class="library-payment-body library-payment-admin-page">
+                  <form id="libraryPaymentSettingsForm" class="library-payment-admin-form">
+                    <h3>ការកំណត់ KHQR</h3>
+                    <label><span class="label">តម្លៃសមាជិកភាព ១ ខែ (USD)</span><input class="field" id="libraryMonthlyPrice" type="number" min="0.01" step="0.01" required></label>
+                    <label><span class="label">ឈ្មោះអ្នកទទួល KHQR</span><input class="field" id="libraryKhqrRecipient" maxlength="120" required></label>
+                    <label><span class="label">រូប KHQR សកម្ម</span><input class="field" id="libraryKhqrFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+                    <div id="libraryKhqrCurrent" class="library-payment-qr"></div>
+                    <button class="library-payment-submit" type="submit">រក្សាទុកការកំណត់</button>
+                  </form>
+                  <div class="library-payment-review">
+                    <div class="library-payment-review-head"><h3>សំណើទូទាត់</h3><button type="button" id="libraryPaymentReload">ផ្ទុកឡើងវិញ</button></div>
+                    <div id="libraryPaymentRequests" aria-live="polite">កំពុងផ្ទុក…</div>
+                  </div>
+                  <p id="libraryPaymentAdminStatus" role="status" aria-live="polite"></p>
+                </div>
+              </section>
             </section>
             <section class="admin-section-panel" data-admin-panel="watermark" hidden>
         <section class="mb-6" id="adminImageWatermarkPanel">
@@ -1847,7 +1870,6 @@
           <label><small>តម្លៃលក់ (USD) *</small><input class="book-input" id="bookSalePrice" type="number" min="0" step="0.01" placeholder="0.00"></label>
         </div>
       </section>
-      <button type="button" class="book-ghost" id="bookPaymentAdminOpen">គ្រប់គ្រង KHQR និងការទូទាត់</button>
       <div class="book-field"><span>ឯកសារ PDF តាមភាសា <em>*</em></span>
         <small>សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ ពេលកំពុងផុស ចុច «បង្រួមចុះ» ដើម្បីធ្វើការងារផ្សេង — % បង្ហាញលើក្របសៀវភៅ (កុំបិទ ឬ reload ទំព័រ)។</small>
         <div class="book-slots" id="bookSlots"></div></div>
@@ -1887,26 +1909,6 @@
       <div class="library-payment-body"><div id="libraryPaymentHistoryStandalone" aria-live="polite"><p>កំពុងផ្ទុកប្រវត្តិបង់ប្រាក់…</p></div></div>
     </section>
   </div>
-  <div class="modal cart-drawer library-payment-admin-drawer" id="libraryPaymentAdminDrawer" aria-hidden="true">
-    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentAdminTitle">
-      <header class="cart-head"><h2 id="libraryPaymentAdminTitle">KHQR និងការទូទាត់សៀវភៅ</h2><button type="button" class="cart-close" id="libraryPaymentAdminClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
-      <div class="library-payment-body">
-        <form id="libraryPaymentSettingsForm" class="library-payment-admin-form">
-          <h3>ការកំណត់ KHQR</h3>
-          <label><span class="label">តម្លៃសមាជិកភាព ១ ខែ (USD)</span><input class="field" id="libraryMonthlyPrice" type="number" min="0.01" step="0.01" required></label>
-          <label><span class="label">ឈ្មោះអ្នកទទួល KHQR</span><input class="field" id="libraryKhqrRecipient" maxlength="120" required></label>
-          <label><span class="label">រូប KHQR សកម្ម</span><input class="field" id="libraryKhqrFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
-          <div id="libraryKhqrCurrent" class="library-payment-qr"></div>
-          <button class="library-payment-submit" type="submit">រក្សាទុកការកំណត់</button>
-        </form>
-        <div class="library-payment-review">
-          <div class="library-payment-review-head"><h3>សំណើទូទាត់</h3><button type="button" id="libraryPaymentReload">ផ្ទុកឡើងវិញ</button></div>
-          <div id="libraryPaymentRequests">កំពុងផ្ទុក…</div>
-        </div>
-      </div>
-    </section>
-  </div>
-
   <div class="modal cart-drawer library-support-chat-drawer" id="libraryPaymentChatDrawer" aria-hidden="true">
     <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentChatTitle">
       <header class="cart-head">
