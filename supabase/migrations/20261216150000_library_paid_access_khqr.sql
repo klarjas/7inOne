@@ -75,7 +75,7 @@ create table if not exists public.library_payment_requests (
   rejection_note text,
   created_at timestamptz not null default now(),
   check (
-    (payment_type = 'membership' and book_id is null and months in (1,2,3))
+    (payment_type = 'membership' and book_id is null and months is not null and months in (1,2,3))
     or
     (payment_type = 'book' and book_id is not null and months is null)
   )
@@ -220,7 +220,15 @@ begin
       values (v_req.user_id, v_req.book_id, v_req.id)
       on conflict (user_id, book_id) do nothing;
   else
-    select expires_at into v_expiry from public.library_memberships where user_id = v_req.user_id for update;
+    -- Serialize all membership approvals for this account, including the first purchase
+    -- when no library_memberships row exists yet.
+    perform 1 from auth.users where id = v_req.user_id for update;
+    if not found then raise exception 'PAYMENT_USER_NOT_FOUND'; end if;
+
+    select expires_at into v_expiry
+      from public.library_memberships
+      where user_id = v_req.user_id
+      for update;
     if v_expiry is not null and v_expiry > v_now then
       v_start := v_expiry;
     else
