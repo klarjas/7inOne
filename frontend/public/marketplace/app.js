@@ -19848,6 +19848,7 @@ async function boot() {
           library.progress = {};
           library.progressUserId = null;
           library.progressLoading = null;
+          if (state.booksPage) renderBooksGrid();
         }
         const isGoogleOAuthSignIn = event === 'SIGNED_IN' && (() => {
           try {
