@@ -17164,11 +17164,12 @@ html body .admin-chat-drawer{
   justify-content:flex-end;
   padding:0;
   background:rgba(15,20,30,.45);
+  visibility:hidden;
   opacity:0;
   pointer-events:none;
-  transition:opacity .25s;
+  transition:opacity .25s,visibility 0s linear .3s;
 }
-html body .admin-chat-drawer.open{opacity:1;pointer-events:auto}
+html body .admin-chat-drawer.open{visibility:visible;opacity:1;pointer-events:auto;transition-delay:0s}
 html body .admin-chat-drawer .admin-chat-panel{
   display:flex;
   flex-direction:column;
