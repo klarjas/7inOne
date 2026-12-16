@@ -7,6 +7,8 @@
 // of the file that the pages being read need. URLs carry the version revision and never change, so browsers
 // and this server cache them. Older Word (text) versions stay in the database, hidden from readers.
 
+import { createHash } from 'node:crypto';
+
 export const LIBRARY_LANGS = ['km', 'en', 'zh'];
 export const LIBRARY_CATEGORIES = ['novel', 'story', 'kids', 'education', 'history', 'business', 'technology', 'culture', 'other'];
 // Built-in categories (used until the library_categories table exists; also its first rows, see migration 20261216120000)
@@ -92,7 +94,7 @@ export function registerLibraryRoutes(app, deps) {
   async function loadBooks({ includeDrafts = false, id = null } = {}) {
     const run = cols => {
       let query = supabase.from('library_books')
-        .select('id,vendor_id,author,author_id,read_count,category,cover_file_id,color_index,status,created_at,updated_at' + cols + ',vendors(id,store_name,public_shop_id),library_authors(id,name,photo_file_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
+        .select('id,vendor_id,author,author_id,read_count,category,cover_file_id,color_index,status,access_type,original_price,sale_price,created_at,updated_at' + cols + ',vendors(id,store_name,public_shop_id),library_authors(id,name,photo_file_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
         .order('updated_at', { ascending: false }).limit(500);
       query = includeDrafts ? query.neq('status', 'hidden') : query.eq('status', 'published');
       if (id) query = query.eq('id', id);
@@ -107,7 +109,7 @@ export function registerLibraryRoutes(app, deps) {
     }
     if (error) throw error;
     return (data || []).map(b => ({
-      id: b.id, author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
+      id: b.id, access_type: b.access_type || 'free', original_price: b.original_price == null ? null : Number(b.original_price), sale_price: b.sale_price == null ? null : Number(b.sale_price), author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
       author_id: b.author_id || null, author_photo_url: authorPhotoUrl(b.library_authors), read_count: Number(b.read_count) || 0,
       cover_url: coverUrl(b), created_at: b.created_at, updated_at: b.updated_at,
       front_cover: Boolean(b.front_cover), front_image_url: b.front_cover_file_id ? mediaProxyUrl(b.front_cover_file_id, 'image/webp') : null,
@@ -222,11 +224,11 @@ export function registerLibraryRoutes(app, deps) {
   async function publishedPdfVersion(id, lang) {
     const key = id + ':' + lang, hit = versionCache.get(key);
     if (hit && Date.now() - hit.at < VERSION_TTL_MS) return hit.row;
-    const { data: book } = await supabase.from('library_books').select('id,status').eq('id', id).maybeSingle();
+    const { data: book } = await supabase.from('library_books').select('id,status,access_type').eq('id', id).maybeSingle();
     let row = null;
     if (book?.status === 'published') {
       const { data } = await supabase.from('library_book_versions').select('format,pdf_parts,pdf_bytes,revision').eq('book_id', id).eq('lang', lang).maybeSingle();
-      if (isPdf(data)) row = data;
+      if (isPdf(data)) row = { ...data, access_type: book.access_type || 'free' };
     }
     versionCache.set(key, { row, at: Date.now() });
     if (versionCache.size > 500) versionCache.delete(versionCache.keys().next().value);
@@ -267,6 +269,15 @@ export function registerLibraryRoutes(app, deps) {
     try {
       const version = await publishedPdfVersion(id, lang);
       if (!version) return fail(res, 404, 'Book not found.');
+      if (version.access_type === 'paid') {
+        const token = req.headers.authorization?.replace(/^Bearer\s+/i, '');
+        if (!token) return fail(res, 401, 'សូមចូលគណនីដើម្បីអានសៀវភៅនេះ។');
+        const { data: authData, error: authError } = await supabase.auth.getUser(token);
+        if (authError || !authData?.user) return fail(res, 401, 'សម័យចូលគណនីមិនត្រឹមត្រូវទេ។');
+        const { data: allowed, error: accessError } = await supabase.rpc('library_has_book_access', { p_user: authData.user.id, p_book: id });
+        if (accessError) throw accessError;
+        if (!allowed) return fail(res, 403, 'សៀវភៅនេះត្រូវការសមាជិកភាព ឬការទិញសៀវភៅជាមុនសិន។');
+      }
       const total = Number(version.pdf_bytes);
       let start = 0, end = total - 1, partial = false;
       const range = String(req.headers.range || '');
@@ -278,7 +289,7 @@ export function registerLibraryRoutes(app, deps) {
         partial = true;
       }
       // The URL carries ?r=<revision>; a replaced book gets a new revision, so this response never goes stale.
-      res.set('Cache-Control', 'public, max-age=31536000, immutable');
+      res.set('Cache-Control', version.access_type === 'paid' ? 'private, no-store' : 'public, max-age=31536000, immutable');
       res.set('Content-Type', 'application/pdf');
       res.set('Accept-Ranges', 'bytes');
       res.set('X-Content-Type-Options', 'nosniff');
@@ -312,6 +323,175 @@ export function registerLibraryRoutes(app, deps) {
   };
   app.head('/api/library/books/:id/:lang/pdf', (req, res) => sendPdf(req, res, true));
   app.get('/api/library/books/:id/:lang/pdf', (req, res) => sendPdf(req, res, false));
+
+  // ---------- KHQR settings, payment requests and access entitlements ----------
+  const paymentSettings = async () => {
+    const { data, error } = await supabase.from('library_payment_settings').select('monthly_price,khqr_file_id,khqr_recipient_name,khqr_version,updated_at').eq('id', 1).single();
+    if (error) throw error;
+    return data;
+  };
+  app.get('/api/library/payment-settings', async (_req, res) => {
+    try {
+      const settings = await paymentSettings();
+      res.set('Cache-Control', 'no-store');
+      return res.json({ data: { monthly_price: Number(settings.monthly_price), khqr_url: settings.khqr_file_id ? mediaProxyUrl(settings.khqr_file_id, 'image/webp') : null, khqr_recipient_name: settings.khqr_recipient_name, khqr_version: settings.khqr_version } });
+    } catch (error) { return fail(res, 503, 'មិនទាន់កំណត់ KHQR សម្រាប់ការទូទាត់ទេ។'); }
+  });
+  app.get('/api/admin/library/payment-settings', ...adminOnly, async (_req, res) => {
+    try { const settings = await paymentSettings(); return res.json({ data: { ...settings, khqr_url: settings.khqr_file_id ? mediaProxyUrl(settings.khqr_file_id, 'image/webp') : null } }); }
+    catch (error) { return fail(res, 503, 'មិនអាចផ្ទុកការកំណត់ទូទាត់បានទេ។'); }
+  });
+  app.put('/api/admin/library/payment-settings', ...adminOnly, upload.single('khqr'), async (req, res) => {
+    try {
+      const monthlyPrice = Number(req.body.monthly_price);
+      const recipient = clean(req.body.khqr_recipient_name, 120).trim();
+      if (!Number.isFinite(monthlyPrice) || monthlyPrice <= 0 || monthlyPrice > 100000 || !recipient) return fail(res, 400, 'សូមបញ្ចូលតម្លៃសមាជិកភាព និងឈ្មោះអ្នកទទួល KHQR។');
+      const previous = await paymentSettings();
+      let stored = null;
+      if (req.file) {
+        const b = req.file.buffer;
+        const valid = (b?.[0] === 0xff && b?.[1] === 0xd8 && b?.[2] === 0xff)
+          || (b?.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])))
+          || (b?.length >= 12 && b.toString('ascii',0,4) === 'RIFF' && b.toString('ascii',8,12) === 'WEBP');
+        if (!valid) return fail(res, 400, 'KHQR ត្រូវជារូប JPG, PNG ឬ WEBP។');
+        stored = await uploadToTelegram(req.file, COVER_MAX_BYTES);
+      }
+      const { data, error } = await supabase.rpc('library_update_payment_settings', {
+        p_monthly_price: monthlyPrice,
+        p_khqr_file_id: stored?.fileId || null,
+        p_khqr_message_id: stored?.messageId || null,
+        p_khqr_recipient_name: recipient,
+        p_qr_changed: Boolean(stored || recipient !== previous.khqr_recipient_name),
+        p_updated_by: req.user.id
+      });
+      if (error) throw error;
+      return res.json({ data });
+    } catch (error) { console.error('Library payment settings failed:', error.message); return fail(res, 400, 'មិនអាចរក្សាទុកការកំណត់ទូទាត់បានទេ។'); }
+  });
+
+  app.post('/api/library/payment-requests', authenticate, upload.single('receipt'), async (req, res) => {
+    try {
+      const paymentType = req.body.payment_type === 'membership' ? 'membership' : 'book';
+      const months = paymentType === 'membership' ? Number(req.body.months) : null;
+      const bookId = paymentType === 'book' ? clean(req.body.book_id, 64) : null;
+      if (paymentType === 'membership' && ![1,2,3].includes(months)) return fail(res, 400, 'សូមជ្រើសរយៈពេលសមាជិកភាព។');
+      if (paymentType === 'book' && !/^[0-9a-f-]{36}$/i.test(bookId || '')) return fail(res, 400, 'សៀវភៅមិនត្រឹមត្រូវ។');
+      const file = req.file;
+      const b = file?.buffer;
+      const isPdfReceipt = b?.length >= 5 && b.toString('ascii',0,5) === '%PDF-';
+      const isImageReceipt = b && ((b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)
+        || (b.length >= 8 && b.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])))
+        || (b.length >= 12 && b.toString('ascii',0,4) === 'RIFF' && b.toString('ascii',8,12) === 'WEBP'));
+      if (!b?.length || b.length > 20 * 1024 * 1024 || !(isPdfReceipt || isImageReceipt)) return fail(res, 400, 'សូមដាក់បង្កាន់ដៃជា JPG, PNG, WEBP ឬ PDF មិនលើស 20MB។');
+      const settings = await paymentSettings();
+      if (!settings.khqr_file_id || !settings.khqr_version) return fail(res, 503, 'Admin មិនទាន់កំណត់ KHQR ទេ។');
+      if (Number(req.body?.khqr_version) !== Number(settings.khqr_version)) return fail(res, 409, 'KHQR ត្រូវបាន Admin ប្តូរថ្មី។ សូមផ្ទុក KHQR ឡើងវិញ ហើយពិនិត្យឈ្មោះអ្នកទទួលម្ដងទៀត។');
+      let amount = Number(settings.monthly_price) * months;
+      if (paymentType === 'book') {
+        const { data: book, error } = await supabase.from('library_books').select('id,status,access_type,sale_price').eq('id', bookId).maybeSingle();
+        if (error) throw error;
+        if (!book || book.status !== 'published' || book.access_type !== 'paid') return fail(res, 404, 'រកមិនឃើញសៀវភៅដែលត្រូវទិញ។');
+        const { data: has, error: accessError } = await supabase.rpc('library_has_book_access', { p_user: req.user.id, p_book: bookId });
+        if (accessError) throw accessError;
+        if (has) return fail(res, 409, 'គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។');
+        const { data: pendingBook, error: pendingError } = await supabase.from('library_payment_requests')
+          .select('id').eq('user_id', req.user.id).eq('book_id', bookId).eq('payment_type', 'book').eq('status', 'pending').maybeSingle();
+        if (pendingError) throw pendingError;
+        if (pendingBook) return fail(res, 409, 'មានសំណើទិញសៀវភៅនេះកំពុងរង់ចាំ Admin ពិនិត្យរួចហើយ។');
+        amount = Number(book.sale_price);
+      }
+      const expectedAmount = Number(req.body.expected_amount);
+      if (!Number.isFinite(expectedAmount) || Math.round(expectedAmount * 100) !== Math.round(amount * 100)) return fail(res, 409, 'តម្លៃបានផ្លាស់ប្តូរ។ សូមផ្ទុកព័ត៌មានទូទាត់ឡើងវិញ ហើយពិនិត្យចំនួនប្រាក់ម្ដងទៀត។');
+      const receiptHash = createHash('sha256').update(b).digest('hex');
+      const { data: duplicate } = await supabase.from('library_payment_requests').select('id').eq('receipt_sha256', receiptHash).maybeSingle();
+      if (duplicate) return fail(res, 409, 'បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។');
+      const stored = await uploadToTelegram(file, 20 * 1024 * 1024);
+      const receiptMime = isPdfReceipt ? 'application/pdf' : b[0] === 0xff ? 'image/jpeg' : b[0] === 0x89 ? 'image/png' : 'image/webp';
+      const row = { user_id: req.user.id, payment_type: paymentType, months, book_id: bookId, amount, khqr_version: settings.khqr_version, receipt_file_id: stored.fileId, receipt_message_id: stored.messageId, receipt_mime_type: receiptMime, receipt_sha256: receiptHash };
+      const { data, error } = await supabase.from('library_payment_requests').insert(row).select('id,status,amount,payment_type,months,book_id,created_at').single();
+      if (error?.code === '23505') return fail(res, 409, 'បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។');
+      if (error) throw error;
+      return res.status(201).json({ data });
+    } catch (error) { console.error('Library payment request failed:', error.message); return fail(res, 400, 'មិនអាចដាក់សំណើទូទាត់បានទេ។'); }
+  });
+
+  app.get('/api/library/my-access', authenticate, async (req, res) => {
+    try {
+      const [{ data: membership, error: memberError }, { data: entitlements, error: entitlementError }, { data: requests, error: requestError }] = await Promise.all([
+        supabase.from('library_memberships').select('starts_at,expires_at').eq('user_id', req.user.id).maybeSingle(),
+        supabase.from('library_book_entitlements').select('book_id,granted_at').eq('user_id', req.user.id).limit(1000),
+        supabase.from('library_payment_requests').select('id,payment_type,book_id,months,amount,status,created_at,rejection_note').eq('user_id', req.user.id).order('created_at', { ascending: false }).limit(50)
+      ]);
+      if (memberError || entitlementError || requestError) throw memberError || entitlementError || requestError;
+      const bookIds = [...new Set((requests || []).map(row => row.book_id).filter(Boolean))];
+      const { data: paymentBooks, error: paymentBooksError } = bookIds.length
+        ? await supabase.from('library_books').select('id,library_book_versions(title,lang)').in('id', bookIds)
+        : { data: [], error: null };
+      if (paymentBooksError) throw paymentBooksError;
+      const titles = new Map((paymentBooks || []).map(book => {
+        const versions = book.library_book_versions || [];
+        const preferred = versions.find(version => version.lang === 'km') || versions[0];
+        return [book.id, preferred?.title || ''];
+      }));
+      const payments = (requests || []).map(row => ({ ...row, book_title: row.book_id ? (titles.get(row.book_id) || '') : null }));
+      res.set('Cache-Control', 'no-store');
+      return res.json({ data: { membership: membership || null, books: entitlements || [], payments } });
+    } catch (error) { return fail(res, 503, 'មិនអាចផ្ទុកសិទ្ធិអានបានទេ។'); }
+  });
+
+  app.get('/api/admin/library/payment-requests', ...adminOnly, async (_req, res) => {
+    try {
+      const { data: rows, error } = await supabase.from('library_payment_requests')
+        .select('id,user_id,book_id,payment_type,months,amount,khqr_version,receipt_file_id,receipt_mime_type,receipt_sha256,status,created_at,reviewed_at,rejection_note')
+        .order('created_at', { ascending: false }).limit(300);
+      if (error) throw error;
+      const ids = [...new Set((rows || []).map(x => x.user_id))];
+      const bookIds = [...new Set((rows || []).map(x => x.book_id).filter(Boolean))];
+      const [{ data: profiles, error: profileError }, { data: books, error: booksError }] = await Promise.all([
+        ids.length ? supabase.from('profiles').select('id,display_name').in('id', ids) : Promise.resolve({ data: [], error: null }),
+        bookIds.length ? supabase.from('library_books').select('id,library_book_versions(title,lang)').in('id', bookIds) : Promise.resolve({ data: [], error: null })
+      ]);
+      if (profileError || booksError) throw profileError || booksError;
+      const users = new Map((profiles || []).map(p => [p.id, p]));
+      const titles = new Map((books || []).map(book => {
+        const versions = book.library_book_versions || [];
+        const preferred = versions.find(version => version.lang === 'km') || versions[0];
+        return [book.id, preferred?.title || ''];
+      }));
+      const data = await Promise.all((rows || []).map(async row => {
+        const auth = await supabase.auth.admin.getUserById(row.user_id);
+        return { ...row, book_title: row.book_id ? (titles.get(row.book_id) || '') : null, receipt_url: mediaProxyUrl(row.receipt_file_id, row.receipt_mime_type || 'application/octet-stream'), user: { id: row.user_id, display_name: users.get(row.user_id)?.display_name || '', email: auth.data?.user?.email || '' } };
+      }));
+      return res.json({ data });
+    } catch (error) { console.error('Library payment list failed:', error.message); return fail(res, 503, 'មិនអាចផ្ទុកសំណើទូទាត់បានទេ។'); }
+  });
+
+  app.post('/api/admin/library/payment-requests/:id/approve', ...adminOnly, async (req, res) => {
+    const id = clean(req.params.id, 64);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'សំណើមិនត្រឹមត្រូវ។');
+    try {
+      const { data, error } = await supabase.rpc('library_approve_payment', { p_request: id, p_admin: req.user.id });
+      if (error) {
+        const msg = String(error.message || '');
+        if (msg.includes('PAYMENT_ALREADY_REVIEWED')) return fail(res, 409, 'សំណើនេះត្រូវបានពិនិត្យរួចហើយ។');
+        if (msg.includes('PAYMENT_NOT_FOUND')) return fail(res, 404, 'រកមិនឃើញសំណើទូទាត់។');
+        if (msg.includes('BOOK_ALREADY_OWNED')) return fail(res, 409, 'គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។');
+        throw error;
+      }
+      return res.json({ data });
+    } catch (error) { console.error('Library payment approval failed:', error.message); return fail(res, 400, 'មិនអាចអនុម័តការទូទាត់បានទេ។'); }
+  });
+  app.post('/api/admin/library/payment-requests/:id/reject', ...adminOnly, async (req, res) => {
+    const id = clean(req.params.id, 64), note = clean(req.body?.note, 300).trim();
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'សំណើមិនត្រឹមត្រូវ។');
+    if (!note) return fail(res, 400, 'សូមបញ្ចូលមូលហេតុនៃការបដិសេធ។');
+    try {
+      const { data, error } = await supabase.from('library_payment_requests').update({ status: 'rejected', reviewed_by: req.user.id, reviewed_at: new Date().toISOString(), rejection_note: note || null }).eq('id', id).eq('status', 'pending').select('id,status').maybeSingle();
+      if (error) throw error;
+      if (!data) return fail(res, 409, 'សំណើនេះត្រូវបានពិនិត្យរួចហើយ ឬមិនមានទេ។');
+      return res.json({ data });
+    } catch (error) { return fail(res, 400, 'មិនអាចបដិសេធសំណើបានទេ។'); }
+  });
 
   // ---------- highlights: each signed-in reader's own marker strokes, by book, language and page ----------
   // A stroke is { c: colour, o: strength 20–75, p: [x, y, x, y, …] } in page units (0–1). Only the reader sees them.
@@ -534,7 +714,12 @@ export function registerLibraryRoutes(app, deps) {
       if (!shops.some(s => s.id === vendorId)) return fail(res, 403, 'មានតែហាងរបស់ Admin ទេដែលអាចផុសសៀវភៅ។');
       const cover = await saveCover(fileOf(req, 'cover'));
       const inner = await innerCoverPatch(req);
+      const accessType = req.body.access_type === 'paid' ? 'paid' : 'free';
+      const originalPrice = req.body.original_price === '' || req.body.original_price == null ? null : Number(req.body.original_price);
+      const salePrice = req.body.sale_price === '' || req.body.sale_price == null ? null : Number(req.body.sale_price);
+      if (accessType === 'paid' && (!Number.isFinite(salePrice) || salePrice <= 0 || (originalPrice != null && (!Number.isFinite(originalPrice) || originalPrice < salePrice)))) return fail(res, 400, 'តម្លៃសៀវភៅមិនត្រឹមត្រូវ។');
       const row = {
+        access_type: accessType, original_price: accessType === 'paid' ? originalPrice : null, sale_price: accessType === 'paid' ? salePrice : null,
         vendor_id: vendorId,
         author: clean(req.body.author, 120),
         ...(req.body.author_id ? await authorFields(req.body.author_id) : {}),
@@ -558,6 +743,13 @@ export function registerLibraryRoutes(app, deps) {
     try {
       const id = clean(req.params.id, 64);
       const patch = { updated_at: new Date().toISOString() };
+      if (req.body.access_type !== undefined) {
+        const accessType = req.body.access_type === 'paid' ? 'paid' : 'free';
+        const originalPrice = req.body.original_price === '' || req.body.original_price == null ? null : Number(req.body.original_price);
+        const salePrice = req.body.sale_price === '' || req.body.sale_price == null ? null : Number(req.body.sale_price);
+        if (accessType === 'paid' && (!Number.isFinite(salePrice) || salePrice <= 0 || (originalPrice != null && (!Number.isFinite(originalPrice) || originalPrice < salePrice)))) return fail(res, 400, 'តម្លៃសៀវភៅមិនត្រឹមត្រូវ។');
+        Object.assign(patch, { access_type: accessType, original_price: accessType === 'paid' ? originalPrice : null, sale_price: accessType === 'paid' ? salePrice : null });
+      }
       if (req.body.author !== undefined) patch.author = clean(req.body.author, 120);
       if (req.body.author_id !== undefined) Object.assign(patch, await authorFields(req.body.author_id));
       if (req.body.category !== undefined) patch.category = await cleanCategory(req.body.category);
@@ -569,6 +761,7 @@ export function registerLibraryRoutes(app, deps) {
       if (req.body.status === 'hidden') patch.status = 'hidden';
       const { error } = await supabase.from('library_books').update(patch).eq('id', id);
       if (error) throw error;
+      LIBRARY_LANGS.forEach(lang => dropVersion(id, lang));
       if (Object.keys(patch).some(k => k.startsWith('front_cover') || k.startsWith('back_cover'))) innerCoverOffAt = 0;   // the columns exist
       const [book] = await loadBooks({ includeDrafts: true, id });
       return res.json({ data: book || null });

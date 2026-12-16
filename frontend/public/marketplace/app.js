@@ -876,9 +876,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ការពិពណ៌នាហាង": { 'zh-CN': "店铺描述", en: "Shop description" },
   "មិនទាន់មានរូបសញ្ញា": { 'zh-CN': "尚无 Logo", en: "No logo yet" },
   "មិនទាន់មានគម្រប": { 'zh-CN': "尚无封面", en: "No cover yet" },
-  "កំពុងរង់ចាំ": { 'zh-CN': "待处理", en: "Pending" },
-  "បានអនុម័ត": { 'zh-CN': "已批准", en: "Approved" },
-  "បានបដិសេធ": { 'zh-CN': "已拒绝", en: "Rejected" },
+  "កំពុងរង់ចាំ": { km: "កំពុងរង់ចាំ", 'zh-CN': "待处理", en: "Pending" },
+  "បានអនុម័ត": { km: "បានអនុម័ត", 'zh-CN': "已批准", en: "Approved" },
+  "បានបដិសេធ": { km: "បានបដិសេធ", 'zh-CN': "已拒绝", en: "Rejected" },
   "ពាក្យស្នើសុំអ្នកលក់": { 'zh-CN': "卖家申请", en: "Seller applications" },
   "សូមស្វាគមន៍មកកាន់ 7inOne": { 'zh-CN': "欢迎来到 7inOne", en: "Welcome to 7inOne" },
   "បង្កើតគណនី": { 'zh-CN': "创建账户", en: "Create account" },
@@ -2037,6 +2037,108 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សៀវភៅវែងពេក។": { en: "The book is too long.", 'zh-CN': "书籍过长。" },
   "សូមបញ្ចូលចំណងជើង។": { en: "Please enter a title.", 'zh-CN': "请输入标题。" },
   "Book not found.": { km: "រកមិនឃើញសៀវភៅនេះទេ។", 'zh-CN': "未找到这本书。", en: "Book not found." },
+
+  "សិទ្ធិចូលអាន": { km: "សិទ្ធិចូលអាន", en: "Access", 'zh-CN': "访问权限" },
+  "Free · អានឥតគិតថ្លៃ": { km: "Free · អានឥតគិតថ្លៃ", en: "Free · Read at no cost", 'zh-CN': "免费 · 无需付费阅读" },
+  "Paid · ត្រូវបង់ប្រាក់": { km: "Paid · ត្រូវបង់ប្រាក់", en: "Paid · Payment required", 'zh-CN': "付费 · 需要付款" },
+  "តម្លៃដើម (USD)": { km: "តម្លៃដើម (USD)", en: "Original price (USD)", 'zh-CN': "原价（美元）" },
+  "តម្លៃលក់ (USD) *": { km: "តម្លៃលក់ (USD) *", en: "Sale price (USD) *", 'zh-CN': "售价（美元）*" },
+  "មិនចាំបាច់": { km: "មិនចាំបាច់", en: "Optional", 'zh-CN': "选填" },
+  "គ្រប់គ្រង KHQR និងការទូទាត់": { km: "គ្រប់គ្រង KHQR និងការទូទាត់", en: "Manage KHQR and payments", 'zh-CN': "管理 KHQR 和付款" },
+  "សិទ្ធិអានសៀវភៅ": { km: "សិទ្ធិអានសៀវភៅ", en: "Book access", 'zh-CN': "图书阅读权限" },
+  "ទិញសៀវភៅនេះ": { km: "ទិញសៀវភៅនេះ", en: "Buy this book", 'zh-CN': "购买此书" },
+  "បង់ម្ដង អានបានជារៀងរហូត": { km: "បង់ម្ដង អានបានជារៀងរហូត", en: "Pay once, keep access permanently", 'zh-CN': "一次付款，永久阅读" },
+  "សមាជិកភាពប្រចាំខែ": { km: "សមាជិកភាពប្រចាំខែ", en: "Monthly membership", 'zh-CN': "月度会员" },
+  "អានសៀវភៅ Paid ទាំងអស់ដែលមានក្នុងគម្រោង": { km: "អានសៀវភៅ Paid ទាំងអស់ដែលមានក្នុងគម្រោង", en: "Read all paid books included in the plan", 'zh-CN': "阅读会员计划内的所有付费书籍" },
+  "រយៈពេលសមាជិកភាព": { km: "រយៈពេលសមាជិកភាព", en: "Membership duration", 'zh-CN': "会员期限" },
+  "១ ខែ": { km: "១ ខែ", en: "1 month", 'zh-CN': "1 个月" },
+  "២ ខែ": { km: "២ ខែ", en: "2 months", 'zh-CN': "2 个月" },
+  "៣ ខែ": { km: "៣ ខែ", en: "3 months", 'zh-CN': "3 个月" },
+  "ចំនួនត្រូវបង់": { km: "ចំនួនត្រូវបង់", en: "Amount due", 'zh-CN': "应付金额" },
+  "កំពុងផ្ទុក KHQR…": { km: "កំពុងផ្ទុក KHQR…", en: "Loading KHQR…", 'zh-CN': "正在加载 KHQR…" },
+  "សូមពិនិត្យឈ្មោះអ្នកទទួល KHQR នៅក្នុងកម្មវិធីធនាគារមុនបង់ប្រាក់។ រូបបង្កាន់ដៃតែមួយមុខមិនមែនជាភស្តុតាងថាប្រាក់បានចូលគណនីទេ។": { km: "សូមពិនិត្យឈ្មោះអ្នកទទួល KHQR នៅក្នុងកម្មវិធីធនាគារមុនបង់ប្រាក់។ រូបបង្កាន់ដៃតែមួយមុខមិនមែនជាភស្តុតាងថាប្រាក់បានចូលគណនីទេ។", en: "Check the KHQR recipient name in your banking app before paying. A receipt image alone does not prove the funds reached the account.", 'zh-CN': "付款前请在银行应用中核对 KHQR 收款人姓名。仅凭收据图片不能证明款项已到账。" },
+  "បង្ហោះបង្កាន់ដៃ (JPG / PNG / WEBP / PDF · មិនលើស 20MB)": { km: "បង្ហោះបង្កាន់ដៃ (JPG / PNG / WEBP / PDF · មិនលើស 20MB)", en: "Upload receipt (JPG / PNG / WEBP / PDF · max 20MB)", 'zh-CN': "上传付款凭证（JPG / PNG / WEBP / PDF · 最大 20MB）" },
+  "ខ្ញុំបានបង់ប្រាក់ · ដាក់ស្នើបង្កាន់ដៃ": { km: "ខ្ញុំបានបង់ប្រាក់ · ដាក់ស្នើបង្កាន់ដៃ", en: "I have paid · Submit receipt", 'zh-CN': "我已付款 · 提交凭证" },
+  "ឆាតសួរ Admin អំពី KHQR": { km: "ឆាតសួរ Admin អំពី KHQR", en: "Chat with Admin about KHQR", 'zh-CN': "联系管理员咨询 KHQR" },
+  "KHQR និងការទូទាត់សៀវភៅ": { km: "KHQR និងការទូទាត់សៀវភៅ", en: "KHQR and book payments", 'zh-CN': "KHQR 和图书付款" },
+  "ការកំណត់ KHQR": { km: "ការកំណត់ KHQR", en: "KHQR settings", 'zh-CN': "KHQR 设置" },
+  "តម្លៃសមាជិកភាព ១ ខែ (USD)": { km: "តម្លៃសមាជិកភាព ១ ខែ (USD)", en: "One-month membership price (USD)", 'zh-CN': "一个月会员价格（美元）" },
+  "ឈ្មោះអ្នកទទួល KHQR": { km: "ឈ្មោះអ្នកទទួល KHQR", en: "KHQR recipient name", 'zh-CN': "KHQR 收款人姓名" },
+  "រូប KHQR សកម្ម": { km: "រូប KHQR សកម្ម", en: "Active KHQR image", 'zh-CN': "当前 KHQR 图片" },
+  "រក្សាទុកការកំណត់": { km: "រក្សាទុកការកំណត់", en: "Save settings", 'zh-CN': "保存设置" },
+  "សំណើទូទាត់": { km: "សំណើទូទាត់", en: "Payment requests", 'zh-CN': "付款申请" },
+  "ផ្ទុកឡើងវិញ": { km: "ផ្ទុកឡើងវិញ", en: "Refresh", 'zh-CN': "刷新" },
+  "បើកបង្កាន់ដៃ": { km: "បើកបង្កាន់ដៃ", en: "Open receipt", 'zh-CN': "打开凭证" },
+  "អនុម័ត": { km: "អនុម័ត", en: "Approve", 'zh-CN': "批准" },
+  "បដិសេធ": { km: "បដិសេធ", en: "Reject", 'zh-CN': "拒绝" },
+  "បានរក្សាទុក KHQR និងតម្លៃសមាជិកភាព": { km: "បានរក្សាទុក KHQR និងតម្លៃសមាជិកភាព", en: "KHQR and membership price saved", 'zh-CN': "KHQR 和会员价格已保存" },
+  "សូមចូលគណនី Phsar ជាមុនសិន។": { km: "សូមចូលគណនី Phsar ជាមុនសិន។", en: "Please sign in to your Phsar account first.", 'zh-CN': "请先登录您的 Phsar 账户。" },
+  "KHQR មិនទាន់រួចរាល់ទេ។": { km: "KHQR មិនទាន់រួចរាល់ទេ។", en: "KHQR is not ready yet.", 'zh-CN': "KHQR 尚未准备就绪。" },
+  "សូមជ្រើសរើសបង្កាន់ដៃបង់ប្រាក់។": { km: "សូមជ្រើសរើសបង្កាន់ដៃបង់ប្រាក់។", en: "Please select a payment receipt.", 'zh-CN': "请选择付款凭证。" },
+  "ឯកសារមិនអាចលើស 20MB។": { km: "ឯកសារមិនអាចលើស 20MB។", en: "The file cannot exceed 20MB.", 'zh-CN': "文件不能超过 20MB。" },
+  "កំពុងដាក់ស្នើ…": { km: "កំពុងដាក់ស្នើ…", en: "Submitting…", 'zh-CN': "正在提交…" },
+  "បានដាក់ស្នើលេខ": { km: "បានដាក់ស្នើលេខ", en: "Submitted request", 'zh-CN': "已提交申请" },
+  "រង់ចាំ Admin ផ្ទៀងផ្ទាត់ការទទួលប្រាក់។": { km: "រង់ចាំ Admin ផ្ទៀងផ្ទាត់ការទទួលប្រាក់។", en: "Waiting for Admin to verify that the payment was received.", 'zh-CN': "等待管理员核实收款情况。" },
+  "មិនអាចដាក់ស្នើបានទេ។": { km: "មិនអាចដាក់ស្នើបានទេ។", en: "Could not submit the request.", 'zh-CN': "无法提交申请。" },
+  "តើបានផ្ទៀងផ្ទាត់ថាប្រាក់ចូលគណនីពិតប្រាកដហើយឬនៅ?": { km: "តើបានផ្ទៀងផ្ទាត់ថាប្រាក់ចូលគណនីពិតប្រាកដហើយឬនៅ?", en: "Have you verified that the money was actually received in the account?", 'zh-CN': "您是否已确认款项确实到账？" },
+  "បានអនុម័តសំណើ": { km: "បានអនុម័តសំណើ", en: "Request approved", 'zh-CN': "申请已批准" },
+  "បានបដិសេធសំណើ": { km: "បានបដិសេធសំណើ", en: "Request rejected", 'zh-CN': "申请已拒绝" },
+  "មិនអាចដំណើរការសំណើបានទេ។": { km: "មិនអាចដំណើរការសំណើបានទេ។", en: "Could not process the request.", 'zh-CN': "无法处理该申请。" },
+  "មិនទាន់មាន KHQR": { km: "មិនទាន់មាន KHQR", en: "No KHQR configured yet", 'zh-CN': "尚未设置 KHQR" },
+  "មិនទាន់មានសំណើទូទាត់ទេ។": { km: "មិនទាន់មានសំណើទូទាត់ទេ។", en: "There are no payment requests yet.", 'zh-CN': "暂无付款申请。" },
+  "សមាជិកភាព": { km: "សមាជិកភាព", en: "Membership", 'zh-CN': "会员" },
+  "ទិញសៀវភៅ": { km: "ទិញសៀវភៅ", en: "Book purchase", 'zh-CN': "购买图书" },
+  "KHQR កំពុងប្រើ": { km: "KHQR កំពុងប្រើ", en: "Active KHQR", 'zh-CN': "当前 KHQR" },
+  "ខែ": { km: "ខែ", en: "month(s)", 'zh-CN': "个月" },
+
+  "សូមជ្រើសសៀវភៅម្តងទៀត។": { km: "សូមជ្រើសសៀវភៅម្តងទៀត។", 'zh-CN': "请重新选择图书。", en: "Please select the book again." },
+  "បានដាក់ស្នើបង្កាន់ដៃ។ រង់ចាំ Admin ផ្ទៀងផ្ទាត់ការទទួលប្រាក់។": { km: "បានដាក់ស្នើបង្កាន់ដៃ។ រង់ចាំ Admin ផ្ទៀងផ្ទាត់ការទទួលប្រាក់។", 'zh-CN': "收据已提交，等待管理员核实款项到账。", en: "Receipt submitted. Waiting for Admin to verify that payment was received." },
+  "KHQR កំណែ": { km: "KHQR កំណែ", 'zh-CN': "KHQR 版本", en: "KHQR version" },
+  "មិនអាចផ្ទុក KHQR បានទេ។": { km: "មិនអាចផ្ទុក KHQR បានទេ។", 'zh-CN': "无法加载 KHQR。", en: "Could not load KHQR." },
+  "បញ្ចូលមូលហេតុបដិសេធ": { km: "បញ្ចូលមូលហេតុបដិសេធ", 'zh-CN': "输入拒绝原因", en: "Enter a rejection reason" },
+  "Admin មិនទាន់ដាក់ KHQR ទេ។": { km: "Admin មិនទាន់ដាក់ KHQR ទេ។", 'zh-CN': "管理员尚未设置 KHQR。", en: "Admin has not set a KHQR yet." },
+  "សូមជ្រើសរយៈពេលសមាជិកភាព។": { km: "សូមជ្រើសរយៈពេលសមាជិកភាព។", 'zh-CN': "请选择会员期限。", en: "Please choose a membership duration." },
+  "សៀវភៅមិនត្រឹមត្រូវ។": { km: "សៀវភៅមិនត្រឹមត្រូវ។", 'zh-CN': "图书无效。", en: "Invalid book." },
+  "រកមិនឃើញសៀវភៅដែលត្រូវទិញ។": { km: "រកមិនឃើញសៀវភៅដែលត្រូវទិញ។", 'zh-CN': "未找到要购买的图书。", en: "The book to purchase was not found." },
+  "សូមដាក់បង្កាន់ដៃជា JPG, PNG, WEBP ឬ PDF មិនលើស 20MB។": { km: "សូមដាក់បង្កាន់ដៃជា JPG, PNG, WEBP ឬ PDF មិនលើស 20MB។", 'zh-CN': "请上传不超过 20MB 的 JPG、PNG、WEBP 或 PDF 收据。", en: "Upload a JPG, PNG, WEBP or PDF receipt up to 20MB." },
+  "KHQR ត្រូវបាន Admin ប្តូរថ្មី។ សូមផ្ទុក KHQR ឡើងវិញ ហើយពិនិត្យឈ្មោះអ្នកទទួលម្ដងទៀត។": { km: "KHQR ត្រូវបាន Admin ប្តូរថ្មី។ សូមផ្ទុក KHQR ឡើងវិញ ហើយពិនិត្យឈ្មោះអ្នកទទួលម្ដងទៀត។", 'zh-CN': "管理员已更换 KHQR。请重新加载并再次核对收款人姓名。", en: "Admin has changed the KHQR. Reload it and verify the recipient name again." },
+  "តម្លៃបានផ្លាស់ប្តូរ។ សូមផ្ទុកព័ត៌មានទូទាត់ឡើងវិញ ហើយពិនិត្យចំនួនប្រាក់ម្ដងទៀត។": { km: "តម្លៃបានផ្លាស់ប្តូរ។ សូមផ្ទុកព័ត៌មានទូទាត់ឡើងវិញ ហើយពិនិត្យចំនួនប្រាក់ម្ដងទៀត។", 'zh-CN': "价格已变更。请重新加载付款信息并再次核对金额。", en: "The price has changed. Reload payment details and check the amount again." },
+  "បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។": { km: "បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។", 'zh-CN': "此收据已提交过。", en: "This receipt has already been submitted." },
+  "គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។": { km: "គណនីនេះមានសិទ្ធិអានសៀវភៅនេះរួចហើយ។", 'zh-CN': "此账户已拥有本书的阅读权限。", en: "This account already has access to the book." },
+  "មិនអាចផ្ទុកបានទេ។": { km: "មិនអាចផ្ទុកបានទេ។", 'zh-CN': "无法加载信息。", en: "Could not load the information." },
+  "សូមចូលគណនីដើម្បីអានសៀវភៅនេះ។": { km: "សូមចូលគណនីដើម្បីអានសៀវភៅនេះ។", 'zh-CN': "请登录后阅读此书。", en: "Please sign in to read this book." },
+  "សម័យចូលគណនីមិនត្រឹមត្រូវទេ។": { km: "សម័យចូលគណនីមិនត្រឹមត្រូវទេ។", 'zh-CN': "登录会话无效。", en: "Your sign-in session is invalid." },
+  "សៀវភៅនេះត្រូវការសមាជិកភាព ឬការទិញសៀវភៅជាមុនសិន។": { km: "សៀវភៅនេះត្រូវការសមាជិកភាព ឬការទិញសៀវភៅជាមុនសិន។", 'zh-CN': "阅读此书需要会员资格或单独购买。", en: "This book requires a membership or an individual purchase." },
+  "តម្លៃសៀវភៅមិនត្រឹមត្រូវ។": { km: "តម្លៃសៀវភៅមិនត្រឹមត្រូវ។", 'zh-CN': "图书价格无效。", en: "The book price is invalid." },
+  "សូមបញ្ចូលតម្លៃសមាជិកភាព និងឈ្មោះអ្នកទទួល KHQR។": { km: "សូមបញ្ចូលតម្លៃសមាជិកភាព និងឈ្មោះអ្នកទទួល KHQR។", 'zh-CN': "请输入会员价格和 KHQR 收款人姓名。", en: "Enter the membership price and KHQR recipient name." },
+  "មិនអាចផ្ទុកសំណើទូទាត់បានទេ។": { km: "មិនអាចផ្ទុកសំណើទូទាត់បានទេ។", 'zh-CN': "无法加载付款申请。", en: "Could not load payment requests." },
+  "មិនអាចផ្ទុកសិទ្ធិអានបានទេ។": { km: "មិនអាចផ្ទុកសិទ្ធិអានបានទេ។", 'zh-CN': "无法加载阅读权限。", en: "Could not load reading access." },
+  "មិនអាចដាក់សំណើទូទាត់បានទេ។": { km: "មិនអាចដាក់សំណើទូទាត់បានទេ។", 'zh-CN': "无法提交付款申请。", en: "Could not submit the payment request." },
+  "សំណើនេះត្រូវបានពិនិត្យរួចហើយ។": { km: "សំណើនេះត្រូវបានពិនិត្យរួចហើយ។", 'zh-CN': "此申请已审核。", en: "This request has already been reviewed." },
+  "រកមិនឃើញសំណើទូទាត់។": { km: "រកមិនឃើញសំណើទូទាត់។", 'zh-CN': "未找到付款申请。", en: "Payment request not found." },
+  "មិនអាចអនុម័តការទូទាត់បានទេ។": { km: "មិនអាចអនុម័តការទូទាត់បានទេ។", 'zh-CN': "无法批准付款。", en: "Could not approve the payment." },
+  "មិនអាចបដិសេធសំណើបានទេ។": { km: "មិនអាចបដិសេធសំណើបានទេ។", 'zh-CN': "无法拒绝申请。", en: "Could not reject the request." },
+  "សំណើមិនត្រឹមត្រូវ។": { km: "សំណើមិនត្រឹមត្រូវ។", 'zh-CN': "申请无效。", en: "Invalid request." },
+
+  "ឆាតជាមួយ Admin": { km: "ឆាតជាមួយ Admin", en: "Chat with Admin", 'zh-CN': "联系管理员" },
+  "សរសេរសារអំពីការទូទាត់ KHQR…": { km: "សរសេរសារអំពីការទូទាត់ KHQR…", en: "Ask a question about KHQR payment…", 'zh-CN': "咨询 KHQR 付款问题…" },
+  "ផ្ញើសារ": { km: "ផ្ញើសារ", en: "Send message", 'zh-CN': "发送消息" },
+  "កំពុងផ្ញើ…": { km: "កំពុងផ្ញើ…", en: "Sending…", 'zh-CN': "正在发送…" },
+  "មិនទាន់មានសារទេ។": { km: "មិនទាន់មានសារទេ។", en: "No messages yet.", 'zh-CN': "暂无消息。" },
+  "មិនអាចផ្ទុកប្រវត្តិឆាតបានទេ។": { km: "មិនអាចផ្ទុកប្រវត្តិឆាតបានទេ។", en: "Could not load chat history.", 'zh-CN': "无法加载聊天记录。" },
+  "មិនអាចផ្ញើសារបានទេ។": { km: "មិនអាចផ្ញើសារបានទេ។", en: "Could not send the message.", 'zh-CN': "无法发送消息。" },
+  "ផ្ញើសារបានជោគជ័យ។": { km: "ផ្ញើសារបានជោគជ័យ។", en: "Message sent.", 'zh-CN': "消息已发送。" },
+
+  "ប្រវត្តិបង់ប្រាក់": { km: "ប្រវត្តិបង់ប្រាក់", en: "Payment history", 'zh-CN': "付款记录" },
+  "កំពុងផ្ទុកប្រវត្តិបង់ប្រាក់…": { km: "កំពុងផ្ទុកប្រវត្តិបង់ប្រាក់…", en: "Loading payment history…", 'zh-CN': "正在加载付款记录…" },
+  "សូមចូលគណនី Phsar ដើម្បីមើលប្រវត្តិបង់ប្រាក់។": { km: "សូមចូលគណនី Phsar ដើម្បីមើលប្រវត្តិបង់ប្រាក់។", en: "Sign in to Phsar to view your payment history.", 'zh-CN': "请登录 Phsar 查看付款记录。" },
+  "មូលហេតុ៖": { km: "មូលហេតុ៖", en: "Reason:", 'zh-CN': "原因：" },
+  "មិនទាន់មានប្រវត្តិបង់ប្រាក់ទេ។": { km: "មិនទាន់មានប្រវត្តិបង់ប្រាក់ទេ។", en: "No payment history yet.", 'zh-CN': "暂无付款记录。" },
+  "មិនអាចផ្ទុកប្រវត្តិបង់ប្រាក់បានទេ។": { km: "មិនអាចផ្ទុកប្រវត្តិបង់ប្រាក់បានទេ។", en: "Could not load payment history.", 'zh-CN': "无法加载付款记录。" },
+  "សូមបញ្ចូលមូលហេតុនៃការបដិសេធ។": { km: "សូមបញ្ចូលមូលហេតុនៃការបដិសេធ។", en: "Enter a reason for rejecting this request.", 'zh-CN': "请输入拒绝此申请的原因。" },
+  "មូលហេតុបដិសេធមិនអាចទទេបានទេ។": { km: "មូលហេតុបដិសេធមិនអាចទទេបានទេ។", en: "A rejection reason is required.", 'zh-CN': "必须填写拒绝原因。" },
+  "មានសំណើទិញសៀវភៅនេះកំពុងរង់ចាំ Admin ពិនិត្យរួចហើយ។": { km: "មានសំណើទិញសៀវភៅនេះកំពុងរង់ចាំ Admin ពិនិត្យរួចហើយ។", en: "A purchase request for this book is already awaiting Admin review.", 'zh-CN': "此书的购买申请已提交，正在等待管理员审核。" },
+
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
@@ -5651,6 +5753,7 @@ function openJobsPage(category = 'all', options = {}) {
   const sep = $('categoryPageBreadcrumbSeparator'); if (sep) sep.hidden = cat === 'all';
   const tiles = $('categorySubcategoryTiles'); if (tiles) { tiles.innerHTML = mainCategoryChipsHtml('jobs'); tiles.hidden = false; }
   const resultsBar = $('categoryResultsBar'); if (resultsBar) resultsBar.hidden = false;
+  const paymentHistoryButton = $('libraryPaymentHistoryOpen'); if (paymentHistoryButton) paymentHistoryButton.hidden = false;
   renderJobsSidebar();
   void showView('category', { fromHistory: true, preserveScroll: options.preserveScroll === true });
   const route = jobsRoute(cat);
@@ -18081,6 +18184,7 @@ function openBooksPage(options = {}) {
 function leaveBooksPage() {
   if (!state.booksPage) return;
   state.booksPage = null;
+  const paymentHistoryButton = $('libraryPaymentHistoryOpen'); if (paymentHistoryButton) paymentHistoryButton.hidden = true;
   $('view-category')?.classList.remove('is-books-page');
   const grid = $('productGrid');
   if (grid) { grid.classList.remove('books-grid', 'is-books'); grid.innerHTML = ''; delete grid.dataset.html; }
@@ -19417,7 +19521,7 @@ async function openBookDrawer(id) {
   if (!isAdmin()) return;
   const book = id ? library.list.find(b => b.id === id) : null;
   bookDraft = {
-    id: book?.id || null, author: book?.author || '', origAuthor: book?.author || '', authorId: book?.author_id || '', origAuthorId: book?.author_id || '',
+    id: book?.id || null, accessType: book?.access_type || 'free', origAccessType: book?.access_type || 'free', originalPrice: book?.original_price == null ? '' : String(book.original_price), origOriginalPrice: book?.original_price == null ? '' : String(book.original_price), salePrice: book?.sale_price == null ? '' : String(book.sale_price), origSalePrice: book?.sale_price == null ? '' : String(book.sale_price), author: book?.author || '', origAuthor: book?.author || '', authorId: book?.author_id || '', origAuthorId: book?.author_id || '',
     authorPhoto: book?.author_photo_url || '', category: book?.category || 'other', origCategory: book?.category || 'other',
     color_index: book ? Number(book.color_index) || 0 : Math.floor(Math.random() * BOOK_COLORS.length),
     coverUrl: book?.cover_url || '', coverFile: null, autoCover: null, clearCover: false, vendor_id: book?.shop?.id || '',
@@ -19434,6 +19538,10 @@ async function openBookDrawer(id) {
   void loadBookAuthors().then(() => { if (bookDraft) renderBookAuthorPick(); });
   $('bookCategory').innerHTML = bookCats().map(c => '<option value="' + esc(c.key) + '">' + esc(bookCategoryLabel(c.key)) + '</option>').join('');
   $('bookCategory').value = bookDraft.category;
+  $('bookAccessType').value = bookDraft.accessType;
+  $('bookOriginalPrice').value = bookDraft.originalPrice;
+  $('bookSalePrice').value = bookDraft.salePrice;
+  $('bookPaidPriceFields').hidden = bookDraft.accessType !== 'paid';
   $('bookDrawerStatus').textContent = '';
   const shopSel = $('bookShop');
   shopSel.disabled = Boolean(book);
@@ -19511,8 +19619,13 @@ function renderBookDrawer() {
 function bookSyncSave() {
   if (!bookDraft) return;
   const filled = BOOK_LANGS.filter(l => bookDraft.slots[l]);
+  bookDraft.accessType = $('bookAccessType')?.value || bookDraft.accessType || 'free';
+  bookDraft.originalPrice = String($('bookOriginalPrice')?.value || '').trim();
+  bookDraft.salePrice = String($('bookSalePrice')?.value || '').trim();
+  const salePrice = Number(bookDraft.salePrice), originalPrice = bookDraft.originalPrice === '' ? null : Number(bookDraft.originalPrice);
+  const priceValid = bookDraft.accessType !== 'paid' || (Number.isFinite(salePrice) && salePrice > 0 && (originalPrice == null || (Number.isFinite(originalPrice) && originalPrice >= salePrice)));
   const backReady = (!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url));
-  const ok = !bookDraft.busy && backReady && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
+  const ok = !bookDraft.busy && priceValid && backReady && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
     const s = bookDraft.slots[l];
     return String(s.title || '').trim() && (!s.detected || s.detected === l || s.confirm);
   });
@@ -19616,6 +19729,13 @@ function bookInnerCoverSaved(d) {
 }
 async function saveBookDraft() {
   const d = bookDraft; if (!d || $('bookDrawerSave').disabled) return;
+  d.accessType = $('bookAccessType')?.value || 'free';
+  d.originalPrice = String($('bookOriginalPrice')?.value || '').trim();
+  d.salePrice = String($('bookSalePrice')?.value || '').trim();
+  if (d.accessType === 'paid') {
+    const sale = Number(d.salePrice), original = d.originalPrice === '' ? null : Number(d.originalPrice);
+    if (!Number.isFinite(sale) || sale <= 0 || (original != null && (!Number.isFinite(original) || original < sale))) { toast('សូមពិនិត្យតម្លៃសៀវភៅ Paid។', 'error'); return; }
+  }
   const status = $('bookDrawerStatus');
   const say = text => { status.textContent = marketplaceUiText(text); };
   d.busy = true; bookSyncSave(); bookDrawerBusyUi(true);
@@ -19637,6 +19757,7 @@ async function saveBookDraft() {
       say('កំពុងបង្កើតសៀវភៅ…');
       const form = new FormData();
       form.append('vendor_id', d.vendor_id); form.append('author', author); form.append('color_index', String(d.color_index)); form.append('category', category);
+      form.append('access_type', d.accessType); form.append('original_price', d.accessType === 'paid' ? d.originalPrice : ''); form.append('sale_price', d.accessType === 'paid' ? d.salePrice : '');
       if (d.authorId) form.append('author_id', d.authorId);
       const cover = d.coverFile || d.autoCover;
       if (cover) form.append('cover', cover, 'cover.jpg');
@@ -19646,19 +19767,20 @@ async function saveBookDraft() {
       progress(0, langsToSend[0]);
       // the new book (draft) appears in the list, so its cover can show the %
       void loadLibraryBooks(true).then(() => renderBooksGrid()).catch(() => {});
-      d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category;
+      d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category; d.origAccessType = d.accessType; d.origOriginalPrice = d.originalPrice; d.origSalePrice = d.salePrice;
       bookInnerCoverSaved(d);
-    } else if (author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl) || d.frontOn !== d.origFrontOn || d.backOn !== d.origBackOn || d.frontFile || d.backFile) {
+    } else if (author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.accessType !== d.origAccessType || d.originalPrice !== d.origOriginalPrice || d.salePrice !== d.origSalePrice || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl) || d.frontOn !== d.origFrontOn || d.backOn !== d.origBackOn || d.frontFile || d.backFile) {
       say('កំពុងរក្សាទុក…');
       const form = new FormData();
       form.append('author', author); form.append('category', category);
+      form.append('access_type', d.accessType); form.append('original_price', d.accessType === 'paid' ? d.originalPrice : ''); form.append('sale_price', d.accessType === 'paid' ? d.salePrice : '');
       if (d.authorId !== d.origAuthorId) form.append('author_id', d.authorId || '');
       const cover = d.coverFile || (!d.coverUrl && !d.clearCover ? d.autoCover : null);
       if (cover) form.append('cover', cover, 'cover.jpg');
       else if (d.clearCover) form.append('clear_cover', 'true');
       bookInnerCoverForm(form, d, false);
       await api('/api/admin/library/books/' + encodeURIComponent(d.id), { method: 'PATCH', body: form, silent: true });
-      d.coverFile = null; d.autoCover = null; d.clearCover = false; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category;
+      d.coverFile = null; d.autoCover = null; d.clearCover = false; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category; d.origAccessType = d.accessType; d.origOriginalPrice = d.originalPrice; d.origSalePrice = d.salePrice;
       bookInnerCoverSaved(d);
     }
     for (const lang of [...d.removed]) {
@@ -19716,6 +19838,8 @@ function bindBookDrawer() {
   ['bookDrawerClose', 'bookDrawerCancel', 'bookDrawerScrim'].forEach(id => $(id)?.addEventListener('click', () => closeBookDrawer()));
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
+  $('bookAccessType')?.addEventListener('change', e => { if (!bookDraft) return; bookDraft.accessType = e.target.value; $('bookPaidPriceFields').hidden = e.target.value !== 'paid'; bookSyncSave(); });
+  ['bookOriginalPrice', 'bookSalePrice'].forEach(id => $(id)?.addEventListener('input', () => bookSyncSave()));
   $('bookShop').addEventListener('change', e => { if (bookDraft) { bookDraft.vendor_id = e.target.value; bookSyncSave(); } });
   bindBookAuthorPick();
   const slots = $('bookSlots');

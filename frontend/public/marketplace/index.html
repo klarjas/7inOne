@@ -543,6 +543,7 @@
           <div class="category-results-bar category-toolbar" id="categoryResultsBar" hidden>
             <p class="category-result-count" id="categoryResultCount"></p>
             <div class="category-results-controls">
+              <button type="button" id="libraryPaymentHistoryOpen" class="category-filter-toggle" hidden><span data-icon="receipt" data-icon-size="15"></span><span>ប្រវត្តិបង់ប្រាក់</span></button>
               <label class="category-quick-filter category-status-filter"><span class="sr-only">ស្ថានភាព</span><select id="categoryStatusSelect" aria-label="ស្ថានភាព"><option value="all">ទាំងអស់</option><option value="new">ថ្មី</option><option value="used">ចាស់</option><option value="recent">ទើបមកដល់</option></select></label>
               <label class="category-quick-filter category-price-type-filter"><span class="sr-only">ប្រភេទ</span><select id="categoryPriceTypeSelect" aria-label="ប្រភេទ"><option value="all">ប្រភេទទាំងអស់</option><option value="free">Free</option><option value="paid">Pay</option></select></label>
               <button type="button" id="categoryFilterToggle" class="category-filter-toggle" aria-expanded="false"><span data-icon="sliders" data-icon-size="15"></span><span>តម្រង</span><b id="categoryFilterBadge" hidden></b></button>
@@ -1838,6 +1839,15 @@
           <div class="book-an-acts"><button type="button" class="book-ghost" id="bookAuthorNewCancel">បោះបង់</button><button type="button" class="books-post" id="bookAuthorNewSave">បង្កើតអ្នកនិពន្ធ</button></div>
         </div></div>
       <label class="book-field"><span>ប្រភេទ (ស្លាកលើធ្នើ)</span><select id="bookCategory" class="book-input" data-native-select></select></label>
+      <section class="book-field book-pricing-fields">
+        <span>សិទ្ធិចូលអាន</span>
+        <select id="bookAccessType" class="book-input"><option value="free">Free · អានឥតគិតថ្លៃ</option><option value="paid">Paid · ត្រូវបង់ប្រាក់</option></select>
+        <div class="book-price-row" id="bookPaidPriceFields" hidden>
+          <label><small>តម្លៃដើម (USD)</small><input class="book-input" id="bookOriginalPrice" type="number" min="0" step="0.01" placeholder="មិនចាំបាច់"></label>
+          <label><small>តម្លៃលក់ (USD) *</small><input class="book-input" id="bookSalePrice" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        </div>
+      </section>
+      <button type="button" class="book-ghost" id="bookPaymentAdminOpen">គ្រប់គ្រង KHQR និងការទូទាត់</button>
       <div class="book-field"><span>ឯកសារ PDF តាមភាសា <em>*</em></span>
         <small>សៀវភៅមួយ អាចមាន ១ ដល់ ៣ ភាសា។ ដាក់ PDF មួយក្នុងប្លុកនីមួយៗ (មិនលើស 200MB)។ ពេលកំពុងផុស ចុច «បង្រួមចុះ» ដើម្បីធ្វើការងារផ្សេង — % បង្ហាញលើក្របសៀវភៅ (កុំបិទ ឬ reload ទំព័រ)។</small>
         <div class="book-slots" id="bookSlots"></div></div>
@@ -1845,6 +1855,76 @@
     </div>
     <div class="book-drawer-foot"><button type="button" class="book-delete" id="bookDrawerDelete" hidden>លុបសៀវភៅ</button><button type="button" class="book-ghost" id="bookDrawerCancel">បោះបង់</button><button type="button" class="book-ghost" id="bookDrawerMinimize" hidden>បង្រួមចុះ</button><button type="button" class="books-post" id="bookDrawerSave" disabled><span id="bookDrawerSaveLabel">ផុសសៀវភៅ</span></button></div>
   </aside>
+
+
+  <div class="modal cart-drawer library-payment-drawer" id="libraryPaymentDrawer" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentTitle">
+      <header class="cart-head"><h2 id="libraryPaymentTitle">សិទ្ធិអានសៀវភៅ</h2><button type="button" class="cart-close" id="libraryPaymentClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
+      <div class="library-payment-body">
+        <div id="libraryPaymentBook" class="library-payment-book"></div>
+        <div class="library-payment-options">
+          <button type="button" class="library-payment-option is-selected" data-library-payment-type="book"><b>ទិញសៀវភៅនេះ</b><small>បង់ម្ដង អានបានជារៀងរហូត</small></button>
+          <button type="button" class="library-payment-option" data-library-payment-type="membership"><b>សមាជិកភាពប្រចាំខែ</b><small>អានសៀវភៅ Paid ទាំងអស់ដែលមានក្នុងគម្រោង</small></button>
+        </div>
+        <label id="libraryMembershipMonthsWrap" hidden><span class="label">រយៈពេលសមាជិកភាព</span><select class="field" id="libraryMembershipMonths"><option value="1">១ ខែ</option><option value="2">២ ខែ</option><option value="3">៣ ខែ</option></select></label>
+        <div class="library-payment-amount"><span>ចំនួនត្រូវបង់</span><b id="libraryPaymentAmount">—</b></div>
+        <div class="library-payment-qr" id="libraryPaymentQr"><p>កំពុងផ្ទុក KHQR…</p></div>
+        <p class="library-payment-warning">សូមពិនិត្យឈ្មោះអ្នកទទួល KHQR នៅក្នុងកម្មវិធីធនាគារមុនបង់ប្រាក់។ រូបបង្កាន់ដៃតែមួយមុខមិនមែនជាភស្តុតាងថាប្រាក់បានចូលគណនីទេ។</p>
+        <label class="library-payment-receipt"><span>បង្ហោះបង្កាន់ដៃ (JPG / PNG / WEBP / PDF · មិនលើស 20MB)</span><input type="file" id="libraryPaymentReceipt" accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"></label>
+        <button type="button" class="library-payment-submit" id="libraryPaymentSubmit">ខ្ញុំបានបង់ប្រាក់ · ដាក់ស្នើបង្កាន់ដៃ</button>
+        <button type="button" class="library-payment-chat" id="libraryPaymentChat"><span data-icon="chat" data-icon-size="17"></span> ឆាតសួរ Admin អំពី KHQR</button>
+        <p id="libraryPaymentStatus" role="status" aria-live="polite"></p>
+        <section class="library-payment-history" aria-labelledby="libraryPaymentHistoryTitle">
+          <h3 id="libraryPaymentHistoryTitle">ប្រវត្តិបង់ប្រាក់</h3>
+          <div id="libraryPaymentHistory" aria-live="polite"><p>កំពុងផ្ទុកប្រវត្តិបង់ប្រាក់…</p></div>
+        </section>
+      </div>
+    </section>
+  </div>
+  <div class="modal cart-drawer library-payment-history-drawer" id="libraryPaymentHistoryDrawer" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentHistoryDrawerTitle">
+      <header class="cart-head"><h2 id="libraryPaymentHistoryDrawerTitle">ប្រវត្តិបង់ប្រាក់</h2><button type="button" class="cart-close" id="libraryPaymentHistoryClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
+      <div class="library-payment-body"><div id="libraryPaymentHistoryStandalone" aria-live="polite"><p>កំពុងផ្ទុកប្រវត្តិបង់ប្រាក់…</p></div></div>
+    </section>
+  </div>
+  <div class="modal cart-drawer library-payment-admin-drawer" id="libraryPaymentAdminDrawer" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentAdminTitle">
+      <header class="cart-head"><h2 id="libraryPaymentAdminTitle">KHQR និងការទូទាត់សៀវភៅ</h2><button type="button" class="cart-close" id="libraryPaymentAdminClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
+      <div class="library-payment-body">
+        <form id="libraryPaymentSettingsForm" class="library-payment-admin-form">
+          <h3>ការកំណត់ KHQR</h3>
+          <label><span class="label">តម្លៃសមាជិកភាព ១ ខែ (USD)</span><input class="field" id="libraryMonthlyPrice" type="number" min="0.01" step="0.01" required></label>
+          <label><span class="label">ឈ្មោះអ្នកទទួល KHQR</span><input class="field" id="libraryKhqrRecipient" maxlength="120" required></label>
+          <label><span class="label">រូប KHQR សកម្ម</span><input class="field" id="libraryKhqrFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <div id="libraryKhqrCurrent" class="library-payment-qr"></div>
+          <button class="library-payment-submit" type="submit">រក្សាទុកការកំណត់</button>
+        </form>
+        <div class="library-payment-review">
+          <div class="library-payment-review-head"><h3>សំណើទូទាត់</h3><button type="button" id="libraryPaymentReload">ផ្ទុកឡើងវិញ</button></div>
+          <div id="libraryPaymentRequests">កំពុងផ្ទុក…</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal cart-drawer library-support-chat-drawer" id="libraryPaymentChatDrawer" aria-hidden="true">
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentChatTitle">
+      <header class="cart-head">
+        <h2 id="libraryPaymentChatTitle">ឆាតជាមួយ Admin</h2>
+        <div class="library-support-chat-head-actions">
+          <button type="button" id="libraryPaymentChatReload" aria-label="ផ្ទុកឡើងវិញ">↻</button>
+          <button type="button" class="cart-close" id="libraryPaymentChatClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button>
+        </div>
+      </header>
+      <div class="library-support-chat-body">
+        <div id="libraryPaymentChatMessages" class="library-support-chat-messages" aria-live="polite"></div>
+        <form id="libraryPaymentChatForm" class="library-support-chat-form">
+          <textarea id="libraryPaymentChatInput" rows="2" maxlength="4000" placeholder="សរសេរសារអំពីការទូទាត់ KHQR…"></textarea>
+          <button type="submit" id="libraryPaymentChatSend">ផ្ញើសារ</button>
+        </form>
+      </div>
+    </section>
+  </div>
 
   <button type="button" class="book-upload-pill" id="bookUploadPill" hidden><span class="book-upload-pill-ic" aria-hidden="true"></span><span>កំពុងផុស…</span><b>0%</b></button>
 
@@ -1942,6 +2022,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" crossorigin="anonymous"></script>
   <script src="./i18n.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./library-payment.js" defer></script>
   <script src="./pwa-install.js" defer></script>
   </body>
 </html>
