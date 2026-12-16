@@ -360,7 +360,7 @@ export function registerLibraryRoutes(app, deps) {
       if (stored) Object.assign(patch, { khqr_file_id: stored.fileId, khqr_message_id: stored.messageId });
       const { data, error } = await supabase.from('library_payment_settings').update(patch).eq('id', 1).select('*').single();
       if (error) throw error;
-      const { error: auditError } = await supabase.from('library_payment_settings_audit').insert({ monthly_price: data.monthly_price, khqr_file_id: data.khqr_file_id, khqr_recipient_name: data.khqr_recipient_name, khqr_version: data.khqr_version, changed_by: req.user.id });
+      const { error: auditError } = await supabase.from('library_payment_settings_audit').insert({ previous_monthly_price: previous.monthly_price, previous_khqr_file_id: previous.khqr_file_id, previous_khqr_recipient_name: previous.khqr_recipient_name, previous_khqr_version: previous.khqr_version, monthly_price: data.monthly_price, khqr_file_id: data.khqr_file_id, khqr_recipient_name: data.khqr_recipient_name, khqr_version: data.khqr_version, changed_by: req.user.id });
       if (auditError) throw auditError;
       return res.json({ data });
     } catch (error) { console.error('Library payment settings failed:', error.message); return fail(res, 400, 'មិនអាចរក្សាទុកការកំណត់ទូទាត់បានទេ។'); }
@@ -399,7 +399,8 @@ export function registerLibraryRoutes(app, deps) {
       const { data: duplicate } = await supabase.from('library_payment_requests').select('id').eq('receipt_sha256', receiptHash).maybeSingle();
       if (duplicate) return fail(res, 409, 'បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។');
       const stored = await uploadToTelegram(file, 20 * 1024 * 1024);
-      const row = { user_id: req.user.id, payment_type: paymentType, months, book_id: bookId, amount, khqr_version: settings.khqr_version, receipt_file_id: stored.fileId, receipt_message_id: stored.messageId, receipt_sha256: receiptHash };
+      const receiptMime = isPdfReceipt ? 'application/pdf' : b[0] === 0xff ? 'image/jpeg' : b[0] === 0x89 ? 'image/png' : 'image/webp';
+      const row = { user_id: req.user.id, payment_type: paymentType, months, book_id: bookId, amount, khqr_version: settings.khqr_version, receipt_file_id: stored.fileId, receipt_message_id: stored.messageId, receipt_mime_type: receiptMime, receipt_sha256: receiptHash };
       const { data, error } = await supabase.from('library_payment_requests').insert(row).select('id,status,amount,payment_type,months,book_id,created_at').single();
       if (error?.code === '23505') return fail(res, 409, 'បង្កាន់ដៃនេះត្រូវបានដាក់ស្នើរួចហើយ។');
       if (error) throw error;
@@ -423,7 +424,7 @@ export function registerLibraryRoutes(app, deps) {
   app.get('/api/admin/library/payment-requests', ...adminOnly, async (_req, res) => {
     try {
       const { data: rows, error } = await supabase.from('library_payment_requests')
-        .select('id,user_id,book_id,payment_type,months,amount,khqr_version,receipt_file_id,receipt_sha256,status,created_at,reviewed_at,rejection_note')
+        .select('id,user_id,book_id,payment_type,months,amount,khqr_version,receipt_file_id,receipt_mime_type,receipt_sha256,status,created_at,reviewed_at,rejection_note')
         .order('created_at', { ascending: false }).limit(300);
       if (error) throw error;
       const ids = [...new Set((rows || []).map(x => x.user_id))];
@@ -434,7 +435,7 @@ export function registerLibraryRoutes(app, deps) {
       const users = new Map((profiles || []).map(p => [p.id, p]));
       const data = await Promise.all((rows || []).map(async row => {
         const auth = await supabase.auth.admin.getUserById(row.user_id);
-        return { ...row, receipt_url: mediaProxyUrl(row.receipt_file_id, 'application/octet-stream'), user: { id: row.user_id, display_name: users.get(row.user_id)?.display_name || '', email: auth.data?.user?.email || '' } };
+        return { ...row, receipt_url: mediaProxyUrl(row.receipt_file_id, row.receipt_mime_type || 'application/octet-stream'), user: { id: row.user_id, display_name: users.get(row.user_id)?.display_name || '', email: auth.data?.user?.email || '' } };
       }));
       return res.json({ data });
     } catch (error) { console.error('Library payment list failed:', error.message); return fail(res, 503, 'មិនអាចផ្ទុកសំណើទូទាត់បានទេ។'); }
@@ -690,7 +691,7 @@ export function registerLibraryRoutes(app, deps) {
       const accessType = req.body.access_type === 'paid' ? 'paid' : 'free';
       const originalPrice = req.body.original_price === '' || req.body.original_price == null ? null : Number(req.body.original_price);
       const salePrice = req.body.sale_price === '' || req.body.sale_price == null ? null : Number(req.body.sale_price);
-      if (accessType === 'paid' && (!Number.isFinite(salePrice) || salePrice < 0 || (originalPrice != null && (!Number.isFinite(originalPrice) || originalPrice < salePrice)))) return fail(res, 400, 'តម្លៃសៀវភៅមិនត្រឹមត្រូវ។');
+      if (accessType === 'paid' && (!Number.isFinite(salePrice) || salePrice <= 0 || (originalPrice != null && (!Number.isFinite(originalPrice) || originalPrice < salePrice)))) return fail(res, 400, 'តម្លៃសៀវភៅមិនត្រឹមត្រូវ។');
       const row = {
         access_type: accessType, original_price: accessType === 'paid' ? originalPrice : null, sale_price: accessType === 'paid' ? salePrice : null,
         vendor_id: vendorId,
