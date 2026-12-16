@@ -158,7 +158,7 @@ begin
     insert into public.library_memberships(user_id, starts_at, expires_at, updated_at)
       values (v_req.user_id, v_start, v_expiry, v_now)
       on conflict (user_id) do update
-        set expires_at = excluded.expires_at, updated_at = excluded.updated_at;
+        set starts_at = excluded.starts_at, expires_at = excluded.expires_at, updated_at = excluded.updated_at;
   end if;
 
   update public.library_payment_requests
