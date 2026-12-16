@@ -11,6 +11,11 @@
     if ($id('libraryPaymentHistoryDrawerTitle')) $id('libraryPaymentHistoryDrawerTitle').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentHistoryOpen')) $id('libraryPaymentHistoryOpen').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentAdminTitle')) $id('libraryPaymentAdminTitle').textContent = tx('KHQR និងការទូទាត់សៀវភៅ');
+    if ($id('libraryAdminSettingsTitle')) $id('libraryAdminSettingsTitle').textContent = tx('កំណត់ KHQR និងការទូទាត់');
+    if ($id('libraryAdminSettingsBack')) $id('libraryAdminSettingsBack').textContent = '← ' + tx('ត្រឡប់ទៅការកំណត់សៀវភៅ');
+    if ($id('bookAccessAdminOpen')) $id('bookAccessAdminOpen').textContent = '⚙️ ' + tx('កំណត់ KHQR និងការទូទាត់');
+    document.querySelectorAll('[data-book-access-pick="free"]').forEach(el => { el.textContent = tx('Free · អានឥតគិតថ្លៃ'); });
+    document.querySelectorAll('[data-book-access-pick="paid"]').forEach(el => { el.textContent = tx('Paid · ត្រូវបង់ប្រាក់'); });
     document.querySelectorAll('.admin-library-payment-label').forEach(el => { el.textContent = tx('គ្រប់គ្រង KHQR និងការទូទាត់'); });
     if (state.adminPanel === 'library-payments' && $id('adminPageTitle')) $id('adminPageTitle').textContent = tx('KHQR និងការទូទាត់សៀវភៅ');
     const options = document.querySelectorAll('[data-library-payment-type]');
@@ -203,6 +208,39 @@
       }).join('') : '<p>' + esc(tx('មិនទាន់មានសំណើទូទាត់ទេ។')) + '</p>';
     } catch (error) { root.textContent = error.message || tx('មិនអាចដំណើរការសំណើបានទេ។'); }
   }
+  let libraryAdminPanelPlaceholder = null;
+  let libraryAdminDrawerBackRelease = null;
+  function closeLibraryAdminSettingsDrawer() {
+    const drawer = $id('libraryAdminSettingsDrawer');
+    setDrawer(drawer, false);
+    if (drawer) drawer.inert = true;
+    const panel = $id('adminLibraryPaymentPanel');
+    if (panel && libraryAdminPanelPlaceholder?.parentNode) {
+      libraryAdminPanelPlaceholder.parentNode.replaceChild(panel, libraryAdminPanelPlaceholder);
+    }
+    libraryAdminPanelPlaceholder = null;
+    const release = libraryAdminDrawerBackRelease;
+    libraryAdminDrawerBackRelease = null;
+    release?.();
+    $id('bookAccessAdminOpen')?.focus();
+  }
+  function openLibraryAdminSettingsDrawer() {
+    if (!isAdmin()) return;
+    const panel = $id('adminLibraryPaymentPanel');
+    const mount = $id('libraryAdminSettingsMount');
+    const drawer = $id('libraryAdminSettingsDrawer');
+    if (!panel || !mount || !drawer) return;
+    if (panel.parentNode !== mount) {
+      libraryAdminPanelPlaceholder = document.createComment('library-admin-panel-position');
+      panel.parentNode.insertBefore(libraryAdminPanelPlaceholder, panel);
+      mount.appendChild(panel);
+    }
+    drawer.inert = false;
+    setDrawer(drawer, true);
+    libraryAdminDrawerBackRelease = overlayBackGuard(() => closeLibraryAdminSettingsDrawer());
+    translateUi();
+    void openPaymentAdmin();
+  }
   async function openPaymentAdmin() {
     if (!isAdmin()) return;
     const status = $id('libraryPaymentAdminStatus');
@@ -282,6 +320,9 @@
     if (document.documentElement.dataset.libraryPaymentBound === '1') return;
     document.documentElement.dataset.libraryPaymentBound = '1';
     translateUi();
+    $id('bookAccessAdminOpen')?.addEventListener('click', openLibraryAdminSettingsDrawer);
+    $id('libraryAdminSettingsBack')?.addEventListener('click', closeLibraryAdminSettingsDrawer);
+    $id('libraryAdminSettingsDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryAdminSettingsDrawer')) closeLibraryAdminSettingsDrawer(); });
     $id('libraryPaymentHistoryOpen')?.addEventListener('click', openPaymentHistory);
     $id('libraryPaymentHistoryClose')?.addEventListener('click', () => setDrawer($id('libraryPaymentHistoryDrawer'), false));
     $id('libraryPaymentHistoryDrawer')?.addEventListener('click', e => { if (e.target === $id('libraryPaymentHistoryDrawer')) setDrawer($id('libraryPaymentHistoryDrawer'), false); });
@@ -351,6 +392,7 @@
     }, true);
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if ($id('libraryAdminSettingsDrawer')?.classList.contains('open')) closeLibraryAdminSettingsDrawer();
         if ($id('libraryPaymentDrawer')?.classList.contains('open')) closePaymentDrawer();
         if ($id('libraryPaymentHistoryDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentHistoryDrawer'), false);
         if ($id('libraryPaymentChatDrawer')?.classList.contains('open')) setDrawer($id('libraryPaymentChatDrawer'), false);
