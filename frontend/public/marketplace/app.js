@@ -170,6 +170,13 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类别", en: "All categories" },
   "ប្រភេទ": { 'zh-CN': "类别", en: "Categories" },
   "មើលទាំងអស់": { 'zh-CN': "查看全部", en: "View all" },
+  "ស្ថានភាព": { 'zh-CN': "状态", en: "Condition" },
+  "ថ្មី": { 'zh-CN': "全新", en: "New" },
+  "ចាស់": { 'zh-CN': "二手", en: "Used" },
+  "ទើបមកដល់": { 'zh-CN': "最新到货", en: "Just arrived" },
+  "ប្រភេទទាំងអស់": { 'zh-CN': "所有类型", en: "All types" },
+  "Free": { 'zh-CN': "免费", en: "Free" },
+  "Pay": { 'zh-CN': "付费", en: "Paid" },
   // «ស្តុក» page
   "កំពុងរក្សាទុក...": { 'zh-CN': "正在保存…", en: "Saving…" },
   "កំពុងបង្កើត...": { 'zh-CN': "正在创建…", en: "Creating…" },
@@ -2701,6 +2708,8 @@ const state = {
   activeCategory: 'all',
   activeListingType: 'all',
   activeCondition: 'all',
+  categoryStatus: 'all',
+  activePriceType: 'all',
   marketplaceSort: 'newest',
   searchTerm: '',
   currentProduct: null,
@@ -4957,7 +4966,8 @@ function renderCategoryActiveFilters(resultCount) {
   if (!root) return;
   const tags = [];
   Object.entries(state.activeSpecFilters || {}).forEach(([key, values]) => (values || []).forEach(value => tags.push({ type: 'spec', key, value, label: value })));
-  if (state.activeCondition && state.activeCondition !== 'all') tags.push({ type: 'condition', label: state.activeCondition === 'new' ? 'ថ្មី' : 'មួយទឹក / ប្រើរួច' });
+  if (state.activeCondition && state.activeCondition !== 'all') tags.push({ type: 'condition', label: state.activeCondition === 'new' ? 'ថ្មី' : 'ចាស់' });
+  if (state.activePriceType && state.activePriceType !== 'all') tags.push({ type: 'price-type', label: state.activePriceType === 'free' ? 'Free' : 'Pay' });
   if (state.activeLocation) tags.push({ type: 'location', label: provinceLabel(state.activeLocation) + (state.activeLocationDistrict ? ' · ' + state.activeLocationDistrict : '') });
   if (state.specPriceMin || state.specPriceMax) tags.push({ type: 'price', label: '$' + (state.specPriceMin || '0') + ' – ' + (state.specPriceMax ? '$' + state.specPriceMax : '…') });
   const badge = $('categoryFilterBadge');
@@ -4984,9 +4994,12 @@ function removeCategoryFilter(button) {
   }
   if (type === 'condition' || type === 'all') {
     state.activeCondition = 'all';
+    state.categoryStatus = 'all';
     const allCondition = document.querySelector('[data-condition-filter][value="all"]');
     if (allCondition) allCondition.checked = true;
+    const statusSelect = $('categoryStatusSelect'); if (statusSelect) statusSelect.value = 'all';
   }
+  if (type === 'price-type' || type === 'all') { state.activePriceType = 'all'; const priceTypeSelect = $('categoryPriceTypeSelect'); if (priceTypeSelect) priceTypeSelect.value = 'all'; }
   if (type === 'location' || type === 'all') { state.activeLocation = ''; state.activeLocationDistrict = ''; }
   if (type === 'price' || type === 'all') {
     state.specPriceMin = ''; state.specPriceMax = '';
@@ -5005,8 +5018,16 @@ function renderProducts() {
     if (item.listing_type === 'product' && state.activeCondition !== 'all') {
       const condition = String(item.condition || '').toLowerCase();
       const isNew = condition.includes('new') || condition.includes('ថ្មី');
-      const isUsed = condition.includes('used') || condition.includes('second') || condition.includes('មួយទឹក') || condition.includes('ប្រើរួច');
+      const isUsed = condition.includes('used') || condition.includes('old') || condition.includes('ចាស់') || condition.includes('second') || condition.includes('មួយទឹក') || condition.includes('ប្រើរួច');
       if (!(state.activeCondition === 'new' ? isNew : isUsed)) return false;
+    }
+    if (item.listing_type === 'product' && state.activePriceType !== 'all') {
+      const rawPrice = String(item.price_label ?? item.display_price ?? item.price ?? '').replace(/,/g, '');
+      const parsedPrice = rawPrice.match(/-?\d+(?:\.\d+)?/);
+      const amount = parsedPrice ? Number(parsedPrice[0]) : null;
+      const isFree = /free|ឥតគិតថ្លៃ/i.test(rawPrice) || amount === 0;
+      if (amount === null && !/free|ឥតគិតថ្លៃ/i.test(rawPrice)) return false;
+      if (state.activePriceType === 'free' ? !isFree : isFree || amount === null || amount <= 0) return false;
     }
     if (item.listing_type !== 'job' && state.activeLocation) {
       const loc = listingProvinceDistrict(item);
@@ -5037,7 +5058,7 @@ function renderProducts() {
   const posDemoQuery = String(state.searchTerm || '').trim().toLocaleLowerCase();
   const posDemoMatchesSearch = !posDemoQuery || ['pos', 'ប្រព័ន្ធ pos', 'pos 系统', 'khmerpos', 'khmer pos', 'khmerpos demo']
     .some(term => term.includes(posDemoQuery) || posDemoQuery.includes(term));
-  const hasActiveProductFilters = state.activeCondition !== 'all' ||
+  const hasActiveProductFilters = state.activeCondition !== 'all' || state.activePriceType !== 'all' ||
     Boolean(state.activeLocation || state.activeLocationDistrict || state.specPriceMin !== '' || state.specPriceMax !== '') ||
     Boolean(state.categoryUnsortedOnly) || Object.values(state.activeSpecFilters || {}).some(values => values?.length);
   if (!state.jobsPage && state.activeCategory === 'systems' &&
@@ -5083,7 +5104,7 @@ function renderProducts() {
   // Category pages show the results in pages of CATEGORY_PAGE_SIZE with a "show more" button.
   const inCategoryView = document.querySelector('.view.active')?.id === 'view-category';
   // New filters/sort/route start again at the first 20.
-  const filterSignature = [state.productsWantedKey, inCategoryView, JSON.stringify(state.jobsPage || null), Boolean(state.categoryUnsortedOnly), state.activeCondition, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.activeLocationDistrict, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
+  const filterSignature = [state.productsWantedKey, inCategoryView, JSON.stringify(state.jobsPage || null), Boolean(state.categoryUnsortedOnly), state.activeCondition, state.activePriceType, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.activeLocationDistrict, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
   if (filterSignature !== state.productFilterSignature) {
     state.productFilterSignature = filterSignature;
     state.categoryVisibleCount = PRODUCT_PAGE_SIZE;
@@ -5793,6 +5814,8 @@ function renderCategoryPage(category) {
  const resultsBar=$('categoryResultsBar'); if(resultsBar) resultsBar.hidden=false;
  const resultsTitle=$('categoryResultsTitle'); if(resultsTitle) resultsTitle.textContent=selected.value==='all'?(meta.label_km||meta.title):selected.label;
  const sortSelect=$('categorySortSelect'); if(sortSelect) sortSelect.value=state.marketplaceSort||'newest';
+ const statusSelect=$('categoryStatusSelect'); if(statusSelect) statusSelect.value=state.categoryStatus||'all';
+ const priceTypeSelect=$('categoryPriceTypeSelect'); if(priceTypeSelect) priceTypeSelect.value=state.activePriceType||'all';
  updateMarketplaceCategoryHeading();
  document.querySelectorAll('[data-category]').forEach(button=>{
    const sameCategory=button.dataset.category===category;
@@ -5814,7 +5837,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  state.jobsPage=null; $('view-category')?.classList.remove('is-jobs-page'); const crumbReset=$('categoryPageBreadcrumb'); if(crumbReset) delete crumbReset.dataset.jobsCrumb;
  state.categoryUnsortedOnly=false; state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.activeLocationDistrict=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
  state.activeCategory=category; state.activeSubcategory=selected.value;
-  state.activeCondition='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
+  state.activeCondition='all'; state.categoryStatus='all'; state.activePriceType='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
  if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
  const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
@@ -15317,11 +15340,16 @@ function bindEvents() {
     document.querySelectorAll('[data-price-filter]').forEach(input => { input.value = ''; });
     const allCondition=document.querySelector('[data-condition-filter][value="all"]');
     if(allCondition) allCondition.checked=true;
+    state.activeCondition = 'all'; state.categoryStatus = 'all'; state.activePriceType = 'all';
+    if ($('categoryStatusSelect')) $('categoryStatusSelect').value = 'all';
+    if ($('categoryPriceTypeSelect')) $('categoryPriceTypeSelect').value = 'all';
     if(state.activeCategory && state.activeCategory!=='all') openCategoryPage(state.activeCategory,'all');
   });
   $('clearFilters').addEventListener('click', () => {
     state.searchTerm = '';
     state.activeCondition = 'all';
+    state.categoryStatus = 'all';
+    state.activePriceType = 'all';
     state.activeSpecFilters = {};
     state.activeSubcategory = 'all';
     state.activeDetailType = 'all';
@@ -15346,6 +15374,20 @@ function bindEvents() {
     if (categorySortSelect) categorySortSelect.value = state.marketplaceSort;
   };
   syncMarketplaceSortState();
+  $('categoryStatusSelect')?.addEventListener('change', (event) => {
+    const value = event.target.value;
+    if (!['all', 'new', 'used', 'recent'].includes(value)) return;
+    state.categoryStatus = value;
+    state.activeCondition = value === 'new' || value === 'used' ? value : 'all';
+    if (value === 'recent') { state.marketplaceSort = 'newest'; syncMarketplaceSortState(); }
+    renderProducts();
+  });
+  $('categoryPriceTypeSelect')?.addEventListener('change', (event) => {
+    const value = event.target.value;
+    if (!['all', 'free', 'paid'].includes(value)) return;
+    state.activePriceType = value;
+    renderProducts();
+  });
   $('categorySortSelect')?.addEventListener('change', (event) => {
     const sortValue = event.target.value;
     if (!['low', 'high', 'newest'].includes(sortValue)) return;
@@ -15457,6 +15499,8 @@ function bindEvents() {
     input.addEventListener('change', () => {
       if (!input.checked) return;
       state.activeCondition = input.value || 'all';
+      state.categoryStatus = state.activeCondition;
+      const statusSelect = $('categoryStatusSelect'); if (statusSelect) statusSelect.value = state.categoryStatus;
       renderProducts();
     });
   });
