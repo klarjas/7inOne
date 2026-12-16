@@ -17097,7 +17097,8 @@ html body .admin-chat-search input{width:100%;min-width:0;border:0;outline:0;bac
 html body .admin-chat-list{flex:1;min-height:0;overflow:auto;padding:0 10px 12px;overscroll-behavior:contain}
 html body .admin-chat-list[hidden],html body .admin-chat-search[hidden]{display:none}
 html body .admin-chat-request{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;padding:12px 9px;border:0;border-bottom:1px solid var(--theme-border);border-radius:0;background:transparent;color:var(--theme-text);text-align:left;cursor:pointer}
-html body .admin-chat-request:hover{color:var(--theme-accent)}\nhtml body .admin-chat-request.is-active{border-left:2px solid var(--theme-accent);padding-left:7px;color:var(--theme-accent)}
+html body .admin-chat-request:hover{color:var(--theme-accent)}
+html body .admin-chat-request.is-active{border-left:2px solid var(--theme-accent);padding-left:7px;color:var(--theme-accent)}
 html body .admin-chat-request-main,html body .admin-chat-request-meta{display:grid;gap:4px;min-width:0}
 html body .admin-chat-request-main{flex:1}
 html body .admin-chat-request-main b{overflow:hidden;color:var(--theme-heading);font-size:12.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
