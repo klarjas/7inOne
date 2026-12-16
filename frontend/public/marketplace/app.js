@@ -2129,6 +2129,19 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចផ្ញើសារបានទេ។": { km: "មិនអាចផ្ញើសារបានទេ។", en: "Could not send the message.", 'zh-CN': "无法发送消息。" },
   "ផ្ញើសារបានជោគជ័យ។": { km: "ផ្ញើសារបានជោគជ័យ។", en: "Message sent.", 'zh-CN': "消息已发送。" },
 
+  "ប្រវត្តិបង់ប្រាក់": { km: "ប្រវត្តិបង់ប្រាក់", en: "Payment history", 'zh-CN': "付款记录" },
+  "កំពុងផ្ទុកប្រវត្តិបង់ប្រាក់…": { km: "កំពុងផ្ទុកប្រវត្តិបង់ប្រាក់…", en: "Loading payment history…", 'zh-CN': "正在加载付款记录…" },
+  "សូមចូលគណនី Phsar ដើម្បីមើលប្រវត្តិបង់ប្រាក់។": { km: "សូមចូលគណនី Phsar ដើម្បីមើលប្រវត្តិបង់ប្រាក់។", en: "Sign in to Phsar to view your payment history.", 'zh-CN': "请登录 Phsar 查看付款记录。" },
+  "កំពុងរង់ចាំ": { km: "កំពុងរង់ចាំ", en: "Pending", 'zh-CN': "待审核" },
+  "បានអនុម័ត": { km: "បានអនុម័ត", en: "Approved", 'zh-CN': "已批准" },
+  "បានបដិសេធ": { km: "បានបដិសេធ", en: "Rejected", 'zh-CN': "已拒绝" },
+  "មូលហេតុ៖": { km: "មូលហេតុ៖", en: "Reason:", 'zh-CN': "原因：" },
+  "មិនទាន់មានប្រវត្តិបង់ប្រាក់ទេ។": { km: "មិនទាន់មានប្រវត្តិបង់ប្រាក់ទេ។", en: "No payment history yet.", 'zh-CN': "暂无付款记录。" },
+  "មិនអាចផ្ទុកប្រវត្តិបង់ប្រាក់បានទេ។": { km: "មិនអាចផ្ទុកប្រវត្តិបង់ប្រាក់បានទេ។", en: "Could not load payment history.", 'zh-CN': "无法加载付款记录。" },
+  "សូមបញ្ចូលមូលហេតុនៃការបដិសេធ។": { km: "សូមបញ្ចូលមូលហេតុនៃការបដិសេធ។", en: "Enter a reason for rejecting this request.", 'zh-CN': "请输入拒绝此申请的原因。" },
+  "មូលហេតុបដិសេធមិនអាចទទេបានទេ។": { km: "មូលហេតុបដិសេធមិនអាចទទេបានទេ។", en: "A rejection reason is required.", 'zh-CN': "必须填写拒绝原因。" },
+  "មានសំណើទិញសៀវភៅនេះកំពុងរង់ចាំ Admin ពិនិត្យរួចហើយ។": { km: "មានសំណើទិញសៀវភៅនេះកំពុងរង់ចាំ Admin ពិនិត្យរួចហើយ។", en: "A purchase request for this book is already awaiting Admin review.", 'zh-CN': "此书的购买申请已提交，正在等待管理员审核。" },
+
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
