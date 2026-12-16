@@ -18277,7 +18277,7 @@ function bindBooksAllDrawer() {
   });
   drawer.addEventListener('pointerdown', e => {
     const id = e.target.closest?.('[data-books-all-open]')?.dataset.booksAllOpen;
-    const b = id && library.list.find(x => x.id === id); if (b) bookWarm(b, bookPickLang(b));
+    const b = id && library.list.find(x => x.id === id); if (b && b.access_type !== 'paid') bookWarm(b, bookPickLang(b));
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) closeModal('booksAllDrawer'); });
 }
@@ -20239,6 +20239,7 @@ async function submitLibraryPayment() {
   if (file.size > 20 * 1024 * 1024) { status.textContent = 'ឯកសារមិនអាចលើស 20MB។'; return; }
   const form = new FormData();
   form.append('payment_type', libraryPaymentType);
+  form.append('khqr_version', String(libraryPaymentSettings.khqr_version));
   if (libraryPaymentType === 'membership') form.append('months', $('libraryMembershipMonths').value);
   else form.append('book_id', libraryPaymentBook.id);
   form.append('receipt', file);
