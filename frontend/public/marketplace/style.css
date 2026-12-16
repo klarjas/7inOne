@@ -6725,8 +6725,7 @@ html[data-theme="dark"] #authModal .auth-tab.active {
 #view-home .store-filter-radio input[type="radio"]:focus-visible {
   outline: 2px solid rgba(102, 192, 244, .45);
   outline-offset: 2px;
-}
-
+}\n
 
 /* Hide the right-rail promotion slot until an enabled banner is available. */
 #homeJobsRail .jobs-promo-slot[hidden] {
