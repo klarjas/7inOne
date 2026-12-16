@@ -11,7 +11,7 @@ alter table public.library_books
   check (
     (access_type = 'free' and original_price is null and sale_price is null)
     or
-    (access_type = 'paid' and sale_price is not null and sale_price >= 0
+    (access_type = 'paid' and sale_price is not null and sale_price > 0
       and (original_price is null or original_price >= sale_price))
   ) not valid;
 
