@@ -7,6 +7,7 @@
 
   function translateUi() {
     if ($id('libraryPaymentTitle')) $id('libraryPaymentTitle').textContent = tx('សិទ្ធិអានសៀវភៅ');
+    if ($id('libraryPaymentHistoryTitle')) $id('libraryPaymentHistoryTitle').textContent = tx('ប្រវត្តិបង់ប្រាក់');
     if ($id('libraryPaymentAdminTitle')) $id('libraryPaymentAdminTitle').textContent = tx('KHQR និងការទូទាត់សៀវភៅ');
     const options = document.querySelectorAll('[data-library-payment-type]');
     if (options[0]) options[0].innerHTML = '<b>' + esc(tx('ទិញសៀវភៅនេះ')) + '</b><small>' + esc(tx('បង់ម្ដង អានបានជារៀងរហូត')) + '</small>';
