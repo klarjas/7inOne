@@ -543,8 +543,10 @@
           <div class="category-results-bar category-toolbar" id="categoryResultsBar" hidden>
             <p class="category-result-count" id="categoryResultCount"></p>
             <div class="category-results-controls">
-              <button type="button" id="categoryDrawerToggle" class="category-filter-toggle category-drawer-toggle" data-cat-drawer aria-haspopup="dialog" aria-label="ប្រភេទ"><span data-icon="grid" data-icon-size="15"></span><span>ប្រភេទ</span></button>
+              <label class="category-quick-filter category-status-filter"><span class="sr-only">ស្ថានភាព</span><select id="categoryStatusSelect" aria-label="ស្ថានភាព"><option value="all">ទាំងអស់</option><option value="new">ថ្មី</option><option value="used">ចាស់</option><option value="recent">ទើបមកដល់</option></select></label>
+              <label class="category-quick-filter category-price-type-filter"><span class="sr-only">ប្រភេទ</span><select id="categoryPriceTypeSelect" aria-label="ប្រភេទ"><option value="all">ប្រភេទទាំងអស់</option><option value="free">Free</option><option value="paid">Pay</option></select></label>
               <button type="button" id="categoryFilterToggle" class="category-filter-toggle" aria-expanded="false"><span data-icon="sliders" data-icon-size="15"></span><span>តម្រង</span><b id="categoryFilterBadge" hidden></b></button>
+              <button type="button" id="categoryDrawerToggle" class="category-filter-toggle category-drawer-toggle" data-cat-drawer aria-haspopup="dialog" aria-label="ប្រភេទ"><span data-icon="grid" data-icon-size="15"></span><span>ប្រភេទ</span></button>
               <label class="category-sort"><span class="sr-only">តម្រៀប</span><select id="categorySortSelect" aria-label="តម្រៀប"><option value="newest">ថ្មីបំផុត</option><option value="low">តម្លៃទាបទៅខ្ពស់</option><option value="high">តម្លៃខ្ពស់ទៅទាប</option></select></label>
               <span class="category-view-toggle" role="group" aria-label="របៀបបង្ហាញ"><button type="button" class="is-active" data-category-grid-mode="grid" aria-pressed="true" aria-label="បង្ហាញជាក្រឡា"><span data-icon="grid" data-icon-size="16"></span></button><button type="button" data-category-grid-mode="list" aria-pressed="false" aria-label="បង្ហាញជាបញ្ជី"><span data-icon="file" data-icon-size="16"></span></button></span>
             </div>
