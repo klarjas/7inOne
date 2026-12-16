@@ -1864,7 +1864,12 @@
       <label class="book-field"><span>ប្រភេទ (ស្លាកលើធ្នើ)</span><select id="bookCategory" class="book-input" data-native-select></select></label>
       <section class="book-field book-pricing-fields">
         <span>សិទ្ធិចូលអាន</span>
-        <select id="bookAccessType" class="book-input"><option value="free">Free · អានឥតគិតថ្លៃ</option><option value="paid">Paid · ត្រូវបង់ប្រាក់</option></select>
+        <div class="book-access-options" role="group" aria-label="សិទ្ធិចូលអាន">
+          <button type="button" class="book-access-option is-active" data-book-access-pick="free" aria-pressed="true">Free · អានឥតគិតថ្លៃ</button>
+          <button type="button" class="book-access-option" data-book-access-pick="paid" aria-pressed="false">Paid · ត្រូវបង់ប្រាក់</button>
+        </div>
+        <select id="bookAccessType" class="book-input book-access-native" aria-hidden="true" tabindex="-1" hidden><option value="free">Free · អានឥតគិតថ្លៃ</option><option value="paid">Paid · ត្រូវបង់ប្រាក់</option></select>
+        <button type="button" class="book-access-admin-open" id="bookAccessAdminOpen">⚙️ កំណត់ KHQR និងការទូទាត់</button>
         <div class="book-price-row" id="bookPaidPriceFields" hidden>
           <label><small>តម្លៃដើម (USD)</small><input class="book-input" id="bookOriginalPrice" type="number" min="0" step="0.01" placeholder="មិនចាំបាច់"></label>
           <label><small>តម្លៃលក់ (USD) *</small><input class="book-input" id="bookSalePrice" type="number" min="0" step="0.01" placeholder="0.00"></label>
@@ -1879,6 +1884,15 @@
   </aside>
 
 
+  <div class="modal cart-drawer library-admin-settings-drawer" id="libraryAdminSettingsDrawer" aria-hidden="true" inert>
+    <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryAdminSettingsTitle">
+      <header class="cart-head">
+        <h2 id="libraryAdminSettingsTitle">កំណត់ KHQR និងការទូទាត់</h2>
+        <button type="button" class="cart-close" id="libraryAdminSettingsBack" aria-label="ត្រឡប់ក្រោយ">← ត្រឡប់ក្រោយ</button>
+      </header>
+      <div class="library-payment-body" id="libraryAdminSettingsMount"></div>
+    </section>
+  </div>
   <div class="modal cart-drawer library-payment-drawer" id="libraryPaymentDrawer" aria-hidden="true">
     <section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="libraryPaymentTitle">
       <header class="cart-head"><h2 id="libraryPaymentTitle">សិទ្ធិអានសៀវភៅ</h2><button type="button" class="cart-close" id="libraryPaymentClose" aria-label="បិទ"><span data-icon="x" data-icon-size="18"></span></button></header>
