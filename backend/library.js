@@ -356,13 +356,12 @@ export function registerLibraryRoutes(app, deps) {
         if (!valid) return fail(res, 400, 'KHQR ត្រូវជារូប JPG, PNG ឬ WEBP។');
         stored = await uploadToTelegram(req.file, COVER_MAX_BYTES);
       }
-      const nextVersion = Number(previous.khqr_version) + (stored || recipient !== previous.khqr_recipient_name ? 1 : 0);
       const { data, error } = await supabase.rpc('library_update_payment_settings', {
         p_monthly_price: monthlyPrice,
         p_khqr_file_id: stored?.fileId || null,
         p_khqr_message_id: stored?.messageId || null,
         p_khqr_recipient_name: recipient,
-        p_khqr_version: nextVersion,
+        p_qr_changed: Boolean(stored || recipient !== previous.khqr_recipient_name),
         p_updated_by: req.user.id
       });
       if (error) throw error;
