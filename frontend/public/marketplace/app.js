@@ -12544,7 +12544,7 @@ function switchAdminPanel(key) {
   document.querySelectorAll('#view-admin [data-admin-go]').forEach(b => b.classList.toggle('is-active', b.dataset.adminGo === key));
   const title = $('adminPageTitle'); if (title) title.textContent = key === 'library-payments' ? marketplaceUiText('KHQR និងការទូទាត់សៀវភៅ') : ADMIN_PANEL_TITLES[key];
   document.querySelector('#view-admin .ad-tabs [data-admin-go="' + key + '"]')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-  if (key === 'library-payments') window.loadLibraryPaymentAdminPanel?.();
+  if (key === 'library-payments' && state.adminLoadedFor === state.session?.user?.id) window.loadLibraryPaymentAdminPanel?.();
   if (key === 'moderation' && !state.modLoaded) void renderModeration();
   if (key === 'applications' && state.adminVendors && !$('adminApplications')?.children.length) renderAdminApplications();
 }
