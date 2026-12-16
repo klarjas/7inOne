@@ -148,7 +148,7 @@ create or replace function public.library_update_payment_settings(
   p_khqr_file_id text,
   p_khqr_message_id text,
   p_khqr_recipient_name text,
-  p_khqr_version integer,
+  p_qr_changed boolean,
   p_updated_by uuid
 )
 returns jsonb
@@ -170,7 +170,7 @@ begin
         khqr_file_id = coalesce(p_khqr_file_id, v_previous.khqr_file_id),
         khqr_message_id = coalesce(p_khqr_message_id, v_previous.khqr_message_id),
         khqr_recipient_name = p_khqr_recipient_name,
-        khqr_version = p_khqr_version,
+        khqr_version = v_previous.khqr_version + case when p_qr_changed or p_khqr_file_id is not null or p_khqr_recipient_name is distinct from v_previous.khqr_recipient_name then 1 else 0 end,
         updated_by = p_updated_by,
         updated_at = now()
     where id = 1
@@ -187,7 +187,7 @@ begin
   return to_jsonb(v_updated);
 end;
 $;
-revoke all on function public.library_update_payment_settings(numeric, text, text, text, integer, uuid) from public, anon, authenticated;
+revoke all on function public.library_update_payment_settings(numeric, text, text, text, boolean, uuid) from public, anon, authenticated;
 grant execute on function public.library_update_payment_settings(numeric, text, text, text, integer, uuid) to service_role;
 
 create or replace function public.library_approve_payment(p_request uuid, p_admin uuid)
