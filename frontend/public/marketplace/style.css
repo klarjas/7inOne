@@ -17225,7 +17225,7 @@ html body .admin-chat-back{
   font-size:13px;
 }
 html body .admin-chat-drawer.is-detail-open .admin-chat-back{display:inline-flex;align-items:center}
-html body .admin-chat-layout{display:flex;flex:1;min-height:0;overflow:hidden}
+html body .admin-chat-layout{position:relative;display:flex;flex:1;min-height:0;overflow:hidden}
 html body .admin-chat-list-col{
   display:flex;
   flex:1;
