@@ -2119,6 +2119,16 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "មិនអាចអនុម័តការទូទាត់បានទេ។": { km: "មិនអាចអនុម័តការទូទាត់បានទេ។", 'zh-CN': "无法批准付款。", en: "Could not approve the payment." },
   "មិនអាចបដិសេធសំណើបានទេ។": { km: "មិនអាចបដិសេធសំណើបានទេ។", 'zh-CN': "无法拒绝申请。", en: "Could not reject the request." },
   "សំណើមិនត្រឹមត្រូវ។": { km: "សំណើមិនត្រឹមត្រូវ។", 'zh-CN': "申请无效。", en: "Invalid request." },
+
+  "ឆាតជាមួយ Admin": { km: "ឆាតជាមួយ Admin", en: "Chat with Admin", 'zh-CN': "联系管理员" },
+  "សរសេរសារអំពីការទូទាត់ KHQR…": { km: "សរសេរសារអំពីការទូទាត់ KHQR…", en: "Ask a question about KHQR payment…", 'zh-CN': "咨询 KHQR 付款问题…" },
+  "ផ្ញើសារ": { km: "ផ្ញើសារ", en: "Send message", 'zh-CN': "发送消息" },
+  "កំពុងផ្ញើ…": { km: "កំពុងផ្ញើ…", en: "Sending…", 'zh-CN': "正在发送…" },
+  "មិនទាន់មានសារទេ។": { km: "មិនទាន់មានសារទេ។", en: "No messages yet.", 'zh-CN': "暂无消息。" },
+  "មិនអាចផ្ទុកប្រវត្តិឆាតបានទេ។": { km: "មិនអាចផ្ទុកប្រវត្តិឆាតបានទេ។", en: "Could not load chat history.", 'zh-CN': "无法加载聊天记录。" },
+  "មិនអាចផ្ញើសារបានទេ។": { km: "មិនអាចផ្ញើសារបានទេ។", en: "Could not send the message.", 'zh-CN': "无法发送消息。" },
+  "ផ្ញើសារបានជោគជ័យ។": { km: "ផ្ញើសារបានជោគជ័យ។", en: "Message sent.", 'zh-CN': "消息已发送。" },
+
 });
 // Register the full Marketplace runtime dictionary with the shared locale gate.
 // This ensures setLanguage() cannot switch to a partially translated locale.
