@@ -183,6 +183,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ជ្រើសរើសសំណើទូទាត់": { km: "ជ្រើសរើសសំណើទូទាត់", 'zh-CN': "选择一项付款申请", en: "Select a payment request" },
   "ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។": { km: "ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។", 'zh-CN': "从左侧列表中选择一项以查看详情。", en: "Select an item from the list on the left to view its details." },
   "ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។": { km: "ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។", 'zh-CN': "此部分将在下一阶段实施。", en: "This section will be implemented in the next phase." },
+  "គ្រប់គ្រងសៀវភៅ": { km: "គ្រប់គ្រងសៀវភៅ", 'zh-CN': "书籍管理", en: "Book management" },
   "ចំនួនទឹកប្រាក់": { km: "ចំនួនទឹកប្រាក់", 'zh-CN': "金额", en: "Amount" },
   "កាលបរិច្ឆេទ": { km: "កាលបរិច្ឆេទ", 'zh-CN': "日期", en: "Date" },
   "មិនមានលទ្ធផលស្វែងរកទេ។": { km: "មិនមានលទ្ធផលស្វែងរកទេ។", 'zh-CN': "没有找到搜索结果。", en: "No matching results." },
