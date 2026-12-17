@@ -129,6 +129,7 @@
   const marketplaceCatalogs = {
     km: {
     "ស្ថានភាព": "ស្ថានភាព",
+    "ប្រភេទតម្លៃ": "ប្រភេទតម្លៃ",
     "ថ្មី": "ថ្មី",
     "ចាស់": "ចាស់",
     "ទើបមកដល់": "ទើបមកដល់",
@@ -214,6 +215,7 @@
     },
     'zh-CN': {
     "ស្ថានភាព": "状态",
+    "ប្រភេទតម្លៃ": "价格类型",
     "ថ្មី": "全新",
     "ចាស់": "二手",
     "ទើបមកដល់": "最新到货",
@@ -299,6 +301,7 @@
     },
     en: {
     "ស្ថានភាព": "Condition",
+    "ប្រភេទតម្លៃ": "Price type",
     "ថ្មី": "New",
     "ចាស់": "Used",
     "ទើបមកដល់": "Just arrived",
@@ -387,7 +390,7 @@
   marketplaceKeys.push("7INONE MARKETPLACE","Discover something you’ll love.","Explore trusted shops and great finds.","NEW ARRIVALS","Find your next favorite thing.","Browse new products from local sellers.","7INONE PICKS","Good finds. One marketplace.","Shop across categories in one place.");
   marketplaceKeys.push("Marketplace highlights","Featured banners","Featured promotion placeholder","New arrivals placeholder","Special offers placeholder","Previous banner","Next banner","Banner 1","Banner 2","Banner 3","Shop new arrivals placeholder","Featured deals placeholder","EXPLORE MORE","New arrivals","Featured finds");
   marketplaceKeys.push("ប្រព័ន្ធសម្រាប់លក់","ផលិតផលឌីជីថល","ជ្រើសរើសប្រព័ន្ធអាជីវកម្មដែលអ្នកត្រូវការ។","ប្រព័ន្ធ POS","ប្រព័ន្ធ Website","ប្រព័ន្ធគ្រប់គ្រងស្តុក","ប្រព័ន្ធភោជនីយដ្ឋាន","ប្រព័ន្ធកក់សេវាកម្ម","ប្រព័ន្ធគិតលុយ និងគ្រប់គ្រងការលក់សម្រាប់ហាង។","បង្កើត Website សម្រាប់អាជីវកម្ម និងហាងរបស់អ្នក។","គ្រប់គ្រងទំនិញ ចំនួនស្តុក និងប្រវត្តិចេញចូល។","គ្រប់គ្រងតុ ការកុម្ម៉ង់ និងការទូទាត់។","គ្រប់គ្រងការកក់ និងកាលវិភាគសេវាកម្ម។","អាចប្រើបាន","កំពុងរៀបចំ","នឹងមានក្នុងពេលឆាប់ៗ","មើលព័ត៌មាន","សាកល្បង Demo");
-  marketplaceKeys.push("ស្ថានភាព","ថ្មី","ចាស់","ទើបមកដល់","Free","Pay");
+  marketplaceKeys.push("ស្ថានភាព","ប្រភេទតម្លៃ","ថ្មី","ចាស់","ទើបមកដល់","Free","Pay");
   registerRequiredKeys(marketplaceKeys);
   Object.keys(marketplaceCatalogs).forEach((locale) => registerCatalog(locale, marketplaceCatalogs[locale]));
 
