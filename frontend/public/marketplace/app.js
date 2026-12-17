@@ -4992,6 +4992,7 @@ function renderCategoryTypeTree(root) {
     if (!count && !on) return '';
     return '<button type="button" class="category-type-link' + (on ? ' active' : '') + '" data-category-type="' + esc(type) + '" aria-pressed="' + on + '"><span>' + esc(type) + '</span><small>' + count + '</small></button>';
   }).join('') + (untyped ? '<button type="button" class="category-type-link is-other' + (state.activeDetailType === CATEGORY_OTHER ? ' active' : '') + '" data-category-type="' + CATEGORY_OTHER + '" aria-pressed="' + (state.activeDetailType === CATEGORY_OTHER) + '"><span>ផ្សេងៗ</span><small>' + untyped + '</small></button>' : '');
+  if (!tree.innerHTML) return;
   anchor.after(tree);
 }
 
