@@ -3620,6 +3620,8 @@ function restoreCategoryLayoutToHome() {
 const ROUTE_STATE_SNAPSHOT_KEY = 'ecomstore.routeStateSnapshot';
 function readRouteStateSnapshot(routeHash = window.location.hash) {
   try {
+    const navigation = performance.getEntriesByType?.('navigation')?.[0];
+    if (navigation && navigation.type !== 'reload') return null;
     const snapshot = JSON.parse(sessionStorage.getItem(ROUTE_STATE_SNAPSHOT_KEY) || 'null');
     const route = String(routeHash || '#home').replace(/^#/, '');
     return snapshot && snapshot.version === 1 && snapshot.route === route ? snapshot : null;
