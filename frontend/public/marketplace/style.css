@@ -17286,3 +17286,21 @@ html body .admin-chat-detail-actions{padding-top:18px}
   html body .admin-chat-drawer,
   html body .admin-chat-drawer .admin-chat-panel{transition:none}
 }
+
+/* Library book cards: give original flat cover images a subtle physical page edge. */
+html body #view-category.is-books-page #productGrid.books-grid.is-books .book-card > .book-open > .book-cover.has-img{
+  box-shadow:
+    1px 0 0 rgba(255,255,255,.9),
+    3px 1px 0 #e9e4da,
+    5px 2px 0 #d4cec3,
+    0 12px 22px rgba(20,30,50,.22);
+}
+@media (max-width:640px){
+  html body #view-category.is-books-page #productGrid.books-grid.is-books .book-card > .book-open > .book-cover.has-img{
+    box-shadow:
+      1px 0 0 rgba(255,255,255,.9),
+      2px 1px 0 #e9e4da,
+      3px 2px 0 #d4cec3,
+      0 8px 15px rgba(20,30,50,.2);
+  }
+}
