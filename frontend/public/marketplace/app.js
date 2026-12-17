@@ -4989,7 +4989,8 @@ function renderCategoryTypeTree(root) {
   tree.innerHTML = types.map(type => {
     const count = counts.get(type) || 0;
     const on = state.activeDetailType === type;
-    return '<button type="button" class="category-type-link' + (on ? ' active' : '') + (count ? '' : ' is-empty') + '" data-category-type="' + esc(type) + '" aria-pressed="' + on + '"><span>' + esc(type) + '</span><small>' + count + '</small></button>';
+    if (!count && !on) return '';
+    return '<button type="button" class="category-type-link' + (on ? ' active' : '') + '" data-category-type="' + esc(type) + '" aria-pressed="' + on + '"><span>' + esc(type) + '</span><small>' + count + '</small></button>';
   }).join('') + (untyped ? '<button type="button" class="category-type-link is-other' + (state.activeDetailType === CATEGORY_OTHER ? ' active' : '') + '" data-category-type="' + CATEGORY_OTHER + '" aria-pressed="' + (state.activeDetailType === CATEGORY_OTHER) + '"><span>ផ្សេងៗ</span><small>' + untyped + '</small></button>' : '');
   anchor.after(tree);
 }
@@ -5021,8 +5022,11 @@ function updateMarketplaceSubcategoryCounts() {
     chipRoot.querySelectorAll('[data-chip-count]').forEach(badge => {
       const value = badge.dataset.chipCount;
       const count = value === 'all' ? inCategory : (counts.get(state.activeCategory + '::' + value) || 0);
+      const link = badge.closest('[data-category-sub]');
+      const active = value === state.activeSubcategory;
       badge.textContent = count.toLocaleString('km-KH');
-      badge.closest('[data-category-sub]')?.classList.toggle('is-empty', count === 0 && value !== 'all');
+      link?.classList.toggle('is-empty', count === 0 && value !== 'all' && !active);
+      if (link) link.hidden = value !== 'all' && count === 0 && !active;
     });
   }
   document.querySelectorAll('[data-category-sub]').forEach(input => {
@@ -5112,9 +5116,11 @@ function removeCategoryFilter(button) {
     state.categoryStatus = 'all';
     const allCondition = document.querySelector('[data-condition-filter][value="all"]');
     if (allCondition) allCondition.checked = true;
-    const statusSelect = $('categoryStatusSelect'); if (statusSelect) statusSelect.value = 'all';
   }
-  if (type === 'price-type' || type === 'all') { state.activePriceType = 'all'; const priceTypeSelect = $('categoryPriceTypeSelect'); if (priceTypeSelect) priceTypeSelect.value = 'all'; }
+  if (type === 'price-type' || type === 'all') {
+    state.activePriceType = 'all';
+    document.querySelectorAll('[data-price-type-filter]').forEach(input => { input.checked = input.value === 'all'; });
+  }
   if (type === 'location' || type === 'all') { state.activeLocation = ''; state.activeLocationDistrict = ''; }
   if (type === 'price' || type === 'all') {
     state.specPriceMin = ''; state.specPriceMax = '';
@@ -5930,8 +5936,7 @@ function renderCategoryPage(category) {
  const resultsBar=$('categoryResultsBar'); if(resultsBar) resultsBar.hidden=false;
  const resultsTitle=$('categoryResultsTitle'); if(resultsTitle) resultsTitle.textContent=selected.value==='all'?(meta.label_km||meta.title):selected.label;
  const sortSelect=$('categorySortSelect'); if(sortSelect) sortSelect.value=state.marketplaceSort||'newest';
- const statusSelect=$('categoryStatusSelect'); if(statusSelect) statusSelect.value=state.categoryStatus||'all';
- const priceTypeSelect=$('categoryPriceTypeSelect'); if(priceTypeSelect) priceTypeSelect.value=state.activePriceType||'all';
+ document.querySelectorAll('[data-price-type-filter]').forEach(input => { input.checked = input.value === (state.activePriceType || 'all'); });
  updateMarketplaceCategoryHeading();
  document.querySelectorAll('[data-category]').forEach(button=>{
    const sameCategory=button.dataset.category===category;
@@ -15463,8 +15468,7 @@ function bindEvents() {
     const allCondition=document.querySelector('[data-condition-filter][value="all"]');
     if(allCondition) allCondition.checked=true;
     state.activeCondition = 'all'; state.categoryStatus = 'all'; state.activePriceType = 'all';
-    if ($('categoryStatusSelect')) $('categoryStatusSelect').value = 'all';
-    if ($('categoryPriceTypeSelect')) $('categoryPriceTypeSelect').value = 'all';
+    document.querySelectorAll('[data-price-type-filter]').forEach(input => { input.checked = input.value === 'all'; });
     if(state.activeCategory && state.activeCategory!=='all') openCategoryPage(state.activeCategory,'all');
   });
   $('clearFilters').addEventListener('click', () => {
@@ -15472,6 +15476,7 @@ function bindEvents() {
     state.activeCondition = 'all';
     state.categoryStatus = 'all';
     state.activePriceType = 'all';
+    document.querySelectorAll('[data-price-type-filter]').forEach(input => { input.checked = input.value === 'all'; });
     state.activeSpecFilters = {};
     state.activeSubcategory = 'all';
     state.activeDetailType = 'all';
@@ -15496,20 +15501,11 @@ function bindEvents() {
     if (categorySortSelect) categorySortSelect.value = state.marketplaceSort;
   };
   syncMarketplaceSortState();
-  $('categoryStatusSelect')?.addEventListener('change', (event) => {
-    const value = event.target.value;
-    if (!['all', 'new', 'used', 'recent'].includes(value)) return;
-    state.categoryStatus = value;
-    state.activeCondition = value === 'new' || value === 'used' ? value : 'all';
-    if (value === 'recent') { state.marketplaceSort = 'newest'; syncMarketplaceSortState(); }
+  document.querySelectorAll('[data-price-type-filter]').forEach(input => input.addEventListener('change', () => {
+    if (!input.checked || !['all', 'free', 'paid'].includes(input.value)) return;
+    state.activePriceType = input.value;
     renderProducts();
-  });
-  $('categoryPriceTypeSelect')?.addEventListener('change', (event) => {
-    const value = event.target.value;
-    if (!['all', 'free', 'paid'].includes(value)) return;
-    state.activePriceType = value;
-    renderProducts();
-  });
+  }));
   $('categorySortSelect')?.addEventListener('change', (event) => {
     const sortValue = event.target.value;
     if (!['low', 'high', 'newest'].includes(sortValue)) return;
@@ -15622,7 +15618,6 @@ function bindEvents() {
       if (!input.checked) return;
       state.activeCondition = input.value || 'all';
       state.categoryStatus = state.activeCondition;
-      const statusSelect = $('categoryStatusSelect'); if (statusSelect) statusSelect.value = state.categoryStatus;
       renderProducts();
     });
   });
