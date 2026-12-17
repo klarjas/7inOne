@@ -2795,6 +2795,7 @@ const state = {
   activeLocation: '',
   activeLocationDistrict: '',
   categoryVisibleCount: 20,
+  restoreCategoryVisibleCount: false,
   categoryGridMode: 'grid',
   supabase: null,
   session: null,
@@ -3711,6 +3712,11 @@ document.addEventListener('input', event => {
 }, true);
 document.addEventListener('change', event => {
   if (event.target?.closest?.('#view-category')) saveRouteStateSnapshot();
+}, true);
+document.addEventListener('click', event => {
+  if (!event.target?.closest?.('#view-category')) return;
+  if (state.scrollSaveTimer) clearTimeout(state.scrollSaveTimer);
+  state.scrollSaveTimer = setTimeout(() => { state.scrollSaveTimer = null; saveRouteStateSnapshot(); }, 100);
 }, true);
 function showView(name, options = {}) {
   const previousView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
@@ -5322,7 +5328,7 @@ function renderProducts() {
   const filterSignature = [state.productsWantedKey, inCategoryView, JSON.stringify(state.jobsPage || null), Boolean(state.categoryUnsortedOnly), state.activeCondition, state.activePriceType, state.activeSubcategory, state.activeDetailType, JSON.stringify(state.activeSpecFilters || {}), state.activeLocation, state.activeLocationDistrict, state.specPriceMin, state.specPriceMax, state.marketplaceSort].join('|');
   if (filterSignature !== state.productFilterSignature) {
     state.productFilterSignature = filterSignature;
-    state.categoryVisibleCount = PRODUCT_PAGE_SIZE;
+    if (!state.restoreCategoryVisibleCount) state.categoryVisibleCount = PRODUCT_PAGE_SIZE;
   }
   const visibleList = list.slice(0, state.categoryVisibleCount || PRODUCT_PAGE_SIZE);
   state.productListTotal = list.length;
@@ -6054,6 +6060,7 @@ function openCategoryPage(category, subcategory='all', options={}) {
  state.activeCategory=category; state.activeSubcategory=selected.value;
   state.activeCondition='all'; state.categoryStatus='all'; state.activePriceType='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
  const restoredCategoryState = restoreCategoryRouteState(options.restoreSnapshot, category, selected.value);
+ state.restoreCategoryVisibleCount = restoredCategoryState;
  if($('searchInput')) $('searchInput').value=state.searchTerm; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
  const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
@@ -6065,8 +6072,12 @@ function openCategoryPage(category, subcategory='all', options={}) {
  else if(String(window.location.hash||'').replace(/^#/,'')!==canonicalRoute) history.replaceState(null,'','#'+canonicalRoute);
  const categoryLoad = loadProducts();
  if (restoredCategoryState && options.restoreSnapshot) {
-   Promise.resolve(categoryLoad).then(() => restoreRouteScroll(options.restoreSnapshot));
- }
+   Promise.resolve(categoryLoad).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+     state.restoreCategoryVisibleCount = false;
+     renderProducts();
+     restoreRouteScroll(options.restoreSnapshot);
+   })));
+ } else state.restoreCategoryVisibleCount = false;
 }
 function leaveCategoryPage(options={}) {
  if(!options.fromHistory) window.location.hash='home';
