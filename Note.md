@@ -316,6 +316,9 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 
 ### Category Page — exact location
 
+- Category results toolbar keeps Sort and Grid/List controls; condition and Free/Paid filters live in the left sidebar. On phones, the sidebar remains available through its Filter drawer trigger.
+- Sidebar subcategory and detailed-type choices with a zero count are hidden unless that choice is currently active; an active choice remains visible so it can be cleared.
+
 1. Structure/mounts: frontend/public/marketplace/index.html — search marketplaceCategoryPage, view-category and categoryViewMount.
 2. Main behavior: frontend/public/marketplace/app.js — renderCategoryPage() and openCategoryPage(). Related functions: leaveCategoryPage(), renderProducts(), loadProducts() and taxonomy/filter renderers.
 3. Category styling: frontend/public/marketplace/category-page.css.
