@@ -623,3 +623,24 @@ html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.ca
   #view-category .category-drawer-toggle,#view-category .category-sort,#view-category .category-view-toggle{display:none}
   #view-category .amazon-filter-sidebar .condition-filter-group{display:none}
 }
+
+
+/* Category sidebar price-type filter and compact toolbar controls. */
+#view-category .category-price-type-filter{display:block;padding:14px 0;border-top:1px solid var(--theme-border)}
+#view-category .category-price-type-filter > h3{margin:0 0 10px;color:var(--theme-muted);font-size:12px;font-weight:700}
+#view-category .category-price-type-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border-radius:12px;background:var(--theme-surface-raised)}
+#view-category .category-price-type-options .store-filter-radio{position:relative;justify-content:center;min-height:32px;padding:6px 4px;border:0;border-radius:9px;color:var(--theme-muted);font-size:12px;font-weight:600;text-align:center;line-height:1.2}
+#view-category .category-price-type-options .store-filter-radio input{position:absolute;opacity:0;pointer-events:none}
+#view-category .category-price-type-options .store-filter-radio:has(input:checked){background:var(--theme-surface);color:var(--theme-accent);box-shadow:0 1px 3px rgba(15,23,42,.08)}
+#view-category .category-price-type-options .store-filter-radio:has(input:focus-visible){outline:2px solid var(--theme-accent);outline-offset:2px}
+
+@media(max-width:700px){
+  #view-category .category-result-count{display:none}
+  #view-category .category-results-controls{justify-content:flex-end;gap:7px}
+  #view-category .category-sort{display:inline-flex;flex:0 1 auto}
+  #view-category .category-sort select{width:auto;max-width:132px;height:38px;min-width:0;padding:0 24px 0 9px;font-size:12px}
+  #view-category .category-view-toggle{display:inline-flex;flex:0 0 auto}
+  #view-category .category-filter-toggle{display:inline-flex}
+  #view-category .category-drawer-toggle{display:none}
+  #view-category .amazon-filter-sidebar .condition-filter-group{display:block}
+}
