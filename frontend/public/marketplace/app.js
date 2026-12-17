@@ -6075,8 +6075,8 @@ function openCategoryPage(category, subcategory='all', options={}) {
  const categoryLoad = loadProducts();
  if (restoredCategoryState && options.restoreSnapshot) {
    Promise.resolve(categoryLoad).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-     state.restoreCategoryVisibleCount = false;
      renderProducts();
+     state.restoreCategoryVisibleCount = false;
      restoreRouteScroll(options.restoreSnapshot);
    })));
  } else state.restoreCategoryVisibleCount = false;
