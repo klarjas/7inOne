@@ -5710,8 +5710,9 @@ function renderCategoryNotFound(category, subcategory='') {
 // Top row of main categories (shared by category pages and the jobs page).
 function mainCategoryChipsHtml(active) {
   const order = ['computers', 'computer_accessories', 'phones', 'systems', 'jobs', 'books', 'vehicles', 'property', 'fashion', 'furniture'];
-  // Keep the category strip compact; always retain the currently selected category.
-  const visibleOrder = order.slice(0, 6);
+  // Show all current main categories; add the overflow link only when the list grows beyond the layout limit.
+  const maxVisible = 10;
+  const visibleOrder = order.slice(0, maxVisible);
   if (order.includes(active) && !visibleOrder.includes(active)) visibleOrder[visibleOrder.length - 1] = active;
   const images = state.siteBranding?.categoryImages || {};
   const chipVisual = (id, icon) => images[id]
@@ -5724,7 +5725,7 @@ function mainCategoryChipsHtml(active) {
     const on = id === active;
     return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(marketplaceUiText(m.label_km || m.title)) + '</span></button>';
   }).join('');
-  const viewAll = order.length > visibleOrder.length
+  const viewAll = order.length > maxVisible
     ? '<a href="#categoryDrawer" class="category-view-all" data-cat-drawer aria-haspopup="dialog" aria-label="' + esc(marketplaceUiText('មើលទាំងអស់')) + '">' + esc(marketplaceUiText('មើលទាំងអស់')) + '</a>'
     : '';
   return tiles + viewAll;
