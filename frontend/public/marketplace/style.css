@@ -16726,20 +16726,13 @@ html body #view-category .books-row-block.is-skeleton .books-pop .book-cover{bac
 html body #view-category .books-row-block.is-skeleton .books-pop .book-sk-line{width:80%;margin-top:8px}
 html body #view-category :is(.books-row-block,.book-card).is-skeleton .book-sk-line{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));animation:bookPulse 1.2s ease-in-out infinite alternate}
 
-/* ===== «សៀវភៅ» left column: «អ្នកនិពន្ធ» dropdown ===== */
-html body #view-category.is-books-page #categorySubFilter .books-side-author{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
-html body #view-category.is-books-page .books-author-dd{position:relative;flex-shrink:0;margin:2px 0 6px}
-html body #view-category.is-books-page .books-author-btn{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 10px 0 6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+/* ===== «សៀវភៅ» left column: «អ្នកនិពន្ធទាំងអស់» opens the existing authors Drawer ===== */
+html body #view-category.is-books-page .books-author-btn{display:flex;align-items:center;gap:10px;width:100%;height:46px;margin:2px 0 6px;padding:0 10px 0 6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 html body #view-category.is-books-page .books-author-btn:hover{color:var(--theme-accent)}
-html body #view-category.is-books-page .books-author-btn .book-ap-ph,html body #view-category.is-books-page .books-author-menu .book-ap-ph{flex:0 0 auto;width:34px;height:34px;font-size:13px}
+html body #view-category.is-books-page .books-author-btn .book-ap-ph{flex:0 0 auto;width:34px;height:34px;font-size:13px}
 html body #view-category.is-books-page .books-author-name{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-html body #view-category.is-books-page .books-author-chev{flex:0 0 auto;color:var(--theme-muted);transition:transform .2s ease}
-html body #view-category.is-books-page .books-author-btn[aria-expanded="true"] .books-author-chev{transform:rotate(180deg)}
-html body #view-category.is-books-page .books-author-menu{max-height:min(320px,50vh);margin-top:6px;overflow-y:auto;padding:6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-html body #view-category.is-books-page .books-author-menu[hidden]{display:none}
-html body #view-category.is-books-page .books-author-menu .book-ap-opt[aria-selected="true"]{color:var(--theme-accent);background:var(--theme-accent-soft)}
+html body #view-category.is-books-page .books-author-chev{flex:0 0 auto;color:var(--theme-muted)}
 html body #view-category.is-books-page .book-ap-ph.is-all{color:var(--theme-accent)}
-@media (prefers-reduced-motion:reduce){html body #view-category.is-books-page .books-author-chev{transition:none}}
 
 /* «អ្នកនិពន្ធ» chosen in the post drawer: ✏️ edit next to «ប្ដូរ» */
 .book-ap-sel .book-ap-change[data-ap-edit]{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:8px}
