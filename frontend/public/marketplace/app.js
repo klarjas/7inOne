@@ -5725,7 +5725,7 @@ function mainCategoryChipsHtml(active) {
     return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(marketplaceUiText(m.label_km || m.title)) + '</span></button>';
   }).join('');
   const viewAll = order.length > visibleOrder.length
-    ? '<a href="#categoryDrawer" class="category-view-all" data-cat-drawer aria-haspopup="dialog" aria-label="' + esc(marketplaceUiText('ទាំងអស់')) + '">' + esc(marketplaceUiText('ទាំងអស់')) + '</a>'
+    ? '<a href="#categoryDrawer" class="category-view-all" data-cat-drawer aria-haspopup="dialog" aria-label="' + esc(marketplaceUiText('មើលទាំងអស់')) + '">' + esc(marketplaceUiText('មើលទាំងអស់')) + '</a>'
     : '';
   return tiles + viewAll;
 }
