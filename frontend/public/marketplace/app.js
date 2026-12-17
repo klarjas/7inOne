@@ -5725,7 +5725,7 @@ function mainCategoryChipsHtml(active) {
     return '<button type="button" class="category-subcategory-tile category-main-tile' + (on ? ' active' : '') + (images[id] ? ' has-image' : '') + '" data-category="' + esc(id) + '" aria-pressed="' + on + '">' + chipVisual(id, m.icon) + '<span>' + esc(marketplaceUiText(m.label_km || m.title)) + '</span></button>';
   }).join('');
   const viewAll = order.length > visibleOrder.length
-    ? '<button type="button" class="category-subcategory-tile category-main-tile category-view-all" data-cat-drawer aria-haspopup="dialog" aria-label="' + esc(marketplaceUiText('មើលទាំងអស់')) + '"><span class="category-subcategory-icon">' + ic('grid', 24) + '</span><span>' + esc(marketplaceUiText('មើលទាំងអស់')) + '</span></button>'
+    ? '<a href="#categoryDrawer" class="category-view-all" data-cat-drawer aria-haspopup="dialog" aria-label="' + esc(marketplaceUiText('ទាំងអស់')) + '">' + esc(marketplaceUiText('ទាំងអស់')) + '</a>'
     : '';
   return tiles + viewAll;
 }
@@ -5797,7 +5797,7 @@ function closeCategoryDrawer() {
 }
 document.addEventListener('click', event => {
   const t = event.target;
-  if (t.closest?.('[data-cat-drawer]')) { openCategoryDrawer(); return; }
+  if (t.closest?.('[data-cat-drawer]')) { event.preventDefault(); openCategoryDrawer(); return; }
   const drawer = $('categoryDrawer');
   if (!drawer || !drawer.contains(t)) return;
   if (t === drawer || t.closest('[data-close-cat-drawer]')) { closeCategoryDrawer(); return; }
