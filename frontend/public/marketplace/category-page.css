@@ -646,3 +646,48 @@ html[data-theme] #view-category #categoryViewMount .category-subcategory-tile.ca
 }
 
 #view-category #categorySubFilter [data-category-sub][hidden]{display:none}
+
+
+/* Main category rail: the overflow item is a plain text link, not an icon tile or button. */
+html[data-theme] #view-category #categoryViewMount .category-subcategory-chips .category-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  justify-self: center;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-theme] #view-category #categoryViewMount .category-subcategory-chips .category-view-all:hover {
+  background: transparent;
+  color: var(--theme-accent);
+}
+html[data-theme] #view-category #categoryViewMount .category-subcategory-chips .category-view-all:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  html[data-theme] #view-category #categoryViewMount .category-subcategory-chips .category-view-all {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-self: center;
+    justify-self: auto;
+    min-height: 38px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
