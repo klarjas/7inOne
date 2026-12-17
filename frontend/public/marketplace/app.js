@@ -3616,9 +3616,102 @@ function restoreCategoryLayoutToHome() {
   state.activeSubcategory = 'all';
 }
 
+const ROUTE_STATE_SNAPSHOT_KEY = 'ecomstore.routeStateSnapshot';
+function readRouteStateSnapshot(routeHash = window.location.hash) {
+  try {
+    const snapshot = JSON.parse(sessionStorage.getItem(ROUTE_STATE_SNAPSHOT_KEY) || 'null');
+    const route = String(routeHash || '#home').replace(/^#/, '');
+    return snapshot && snapshot.version === 1 && snapshot.route === route ? snapshot : null;
+  } catch { return null; }
+}
+function saveRouteStateSnapshot() {
+  try {
+    const route = String(window.location.hash || '#home').replace(/^#/, '');
+    const view = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || 'home';
+    const snapshot = {
+      version: 1, route, view, scrollY: Math.max(0, Math.round(window.scrollY || 0)),
+      savedAt: Date.now()
+    };
+    if (view === 'category' && !state.booksPage && !state.jobsPage) {
+      snapshot.category = {
+        activeCategory: state.activeCategory,
+        activeSubcategory: state.activeSubcategory,
+        activeListingType: state.activeListingType,
+        activeCondition: state.activeCondition,
+        categoryStatus: state.categoryStatus,
+        activePriceType: state.activePriceType,
+        marketplaceSort: state.marketplaceSort,
+        searchTerm: state.searchTerm,
+        activeSpecFilters: state.activeSpecFilters || {},
+        activeDetailType: state.activeDetailType,
+        specPriceMin: state.specPriceMin,
+        specPriceMax: state.specPriceMax,
+        activeLocation: state.activeLocation,
+        activeLocationDistrict: state.activeLocationDistrict,
+        categoryVisibleCount: state.categoryVisibleCount,
+        categoryGridMode: state.categoryGridMode
+      };
+    }
+    sessionStorage.setItem(ROUTE_STATE_SNAPSHOT_KEY, JSON.stringify(snapshot));
+  } catch {}
+}
+function restoreRouteScroll(snapshot) {
+  if (!snapshot || !Number.isFinite(Number(snapshot.scrollY))) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    window.scrollTo({ top: Math.max(0, Number(snapshot.scrollY)), behavior: 'instant' });
+  }));
+}
+function restoreCategoryRouteState(snapshot, category, subcategory) {
+  const saved = snapshot?.category;
+  if (!saved || saved.activeCategory !== category || (saved.activeSubcategory || 'all') !== subcategory) return false;
+  const allowedSorts = ['newest', 'low', 'high'];
+  state.activeListingType = ['all', 'product', 'job', 'real_estate'].includes(saved.activeListingType) ? saved.activeListingType : 'product';
+  state.activeCondition = saved.activeCondition || 'all';
+  state.categoryStatus = saved.categoryStatus || 'all';
+  state.activePriceType = saved.activePriceType || 'all';
+  state.marketplaceSort = allowedSorts.includes(saved.marketplaceSort) ? saved.marketplaceSort : 'newest';
+  state.searchTerm = String(saved.searchTerm || '');
+  state.activeSpecFilters = saved.activeSpecFilters && typeof saved.activeSpecFilters === 'object' && !Array.isArray(saved.activeSpecFilters) ? saved.activeSpecFilters : {};
+  state.activeDetailType = saved.activeDetailType || 'all';
+  state.specPriceMin = String(saved.specPriceMin || '');
+  state.specPriceMax = String(saved.specPriceMax || '');
+  state.activeLocation = String(saved.activeLocation || '');
+  state.activeLocationDistrict = String(saved.activeLocationDistrict || '');
+  state.categoryVisibleCount = Math.max(CATEGORY_PAGE_SIZE, Math.min(5000, Number(saved.categoryVisibleCount) || CATEGORY_PAGE_SIZE));
+  state.categoryGridMode = saved.categoryGridMode === 'list' ? 'list' : 'grid';
+  if ($('searchInput')) $('searchInput').value = state.searchTerm;
+  document.querySelectorAll('[data-condition-filter]').forEach(input => { input.checked = input.value === state.activeCondition; });
+  document.querySelectorAll('[data-price-type-filter]').forEach(input => { input.checked = input.value === state.activePriceType; });
+  document.querySelectorAll('[data-spec-filter]').forEach(input => {
+    input.checked = (state.activeSpecFilters[input.dataset.key] || []).includes(input.value);
+  });
+  document.querySelectorAll('[data-price-filter]').forEach(input => {
+    if (input.dataset.priceFilter === 'min') input.value = state.specPriceMin;
+    if (input.dataset.priceFilter === 'max') input.value = state.specPriceMax;
+  });
+  if ($('categorySortSelect')) $('categorySortSelect').value = state.marketplaceSort;
+  return true;
+}
 const viewScroll = {};
 // The app puts the scroll back itself (in showView); the browser doing it a moment later made the page blink.
 try { history.scrollRestoration = 'manual'; } catch {}
+window.addEventListener('scroll', () => {
+  if (state.scrollSaveTimer) clearTimeout(state.scrollSaveTimer);
+  state.scrollSaveTimer = setTimeout(() => {
+    state.scrollSaveTimer = null;
+    saveRouteStateSnapshot();
+  }, 140);
+}, { passive: true });
+window.addEventListener('pagehide', saveRouteStateSnapshot);
+document.addEventListener('input', event => {
+  if (event.target?.closest?.('#view-category')) {
+    if (state.scrollSaveTimer) clearTimeout(state.scrollSaveTimer);
+    state.scrollSaveTimer = setTimeout(() => { state.scrollSaveTimer = null; saveRouteStateSnapshot(); }, 120);
+  }
+}, true);
+document.addEventListener('change', event => {
+  if (event.target?.closest?.('#view-category')) saveRouteStateSnapshot();
+}, true);
 function showView(name, options = {}) {
   const previousView = document.querySelector('.view.active')?.id?.replace(/^view-/, '') || '';
   if (name !== 'product') closeProductSheet();
@@ -5960,7 +6053,8 @@ function openCategoryPage(category, subcategory='all', options={}) {
  state.categoryUnsortedOnly=false; state.activeSpecFilters={}; state.activeDetailType='all'; state.specPriceMin=''; state.specPriceMax=''; state.activeLocation=''; state.activeLocationDistrict=''; state.categoryVisibleCount=CATEGORY_PAGE_SIZE;
  state.activeCategory=category; state.activeSubcategory=selected.value;
   state.activeCondition='all'; state.categoryStatus='all'; state.activePriceType='all'; state.activeListingType=category==='property'?'real_estate':'product'; state.searchTerm='';
- if($('searchInput')) $('searchInput').value=''; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
+ const restoredCategoryState = restoreCategoryRouteState(options.restoreSnapshot, category, selected.value);
+ if($('searchInput')) $('searchInput').value=state.searchTerm; if($('searchCategory')) $('searchCategory').value=category; syncSearchCategoryPicker();
  const root=$('marketplaceCategoryPage'); const mount=$('categoryViewMount');
  const layout=document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
  if(root && layout && mount){ mount.append(root,layout); root.hidden=false; layout.hidden=false; }
@@ -5969,7 +6063,10 @@ function openCategoryPage(category, subcategory='all', options={}) {
  const canonicalRoute=categoryRoute(category,selected.value);
  if(!options.fromHistory) window.location.hash=canonicalRoute;
  else if(String(window.location.hash||'').replace(/^#/,'')!==canonicalRoute) history.replaceState(null,'','#'+canonicalRoute);
- void loadProducts();
+ const categoryLoad = loadProducts();
+ if (restoredCategoryState && options.restoreSnapshot) {
+   Promise.resolve(categoryLoad).then(() => restoreRouteScroll(options.restoreSnapshot));
+ }
 }
 function leaveCategoryPage(options={}) {
  if(!options.fromHistory) window.location.hash='home';
@@ -6728,6 +6825,7 @@ async function openMarketplaceListing(type, id, options = {}) {
     state.currentProduct = item;
     state.detailHydratedKey = detailKey;
     renderProductDetail();
+    if (options.restoreScrollY != null) restoreRouteScroll({ scrollY: options.restoreScrollY });
   };
   // "Similar" lists come from recentJobs / recentProperties; until the refresh lands, use what the page already has.
   const similarKey = type === 'job' ? 'recentJobs' : 'recentProperties';
@@ -6879,6 +6977,7 @@ async function openProduct(id, options = {}) {
     productDetailMemory.set(productId, { product: merged, vendor: state.currentVendor });
     while (productDetailMemory.size > 40) productDetailMemory.delete(productDetailMemory.keys().next().value);
     if (!unchanged) renderProductDetail();
+    if (options.restoreScrollY != null) restoreRouteScroll({ scrollY: options.restoreScrollY });
     // When the order history arrives and makes this buyer able to review the seller, show the form.
     ordersLoad?.then(() => {
       if (!isCurrent() || state.detailHydratedKey !== detailKey) return;
@@ -19994,6 +20093,7 @@ async function boot() {
   startSitePresence();
 
   const bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
+  const initialRouteSnapshot = readRouteStateSnapshot(window.location.hash);
   let initialCategory = '';
   let initialCategorySubroute = 'all';
   try {
@@ -20119,12 +20219,12 @@ async function boot() {
       : bootRouteParts[0] === 'systems'
       ? [loadJobs()]
       : bootRouteParts[0] === 'category'
-        ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true }), [loadJobs()])
+        ? (openCategoryPage(initialCategory || '__missing__', initialCategorySubroute, { fromHistory: true, preserveScroll: true, restoreSnapshot: initialRouteSnapshot }), [loadJobs()])
         : [loadProducts(), loadJobs()];
     if (!initialCategory && initialView === 'product' && initialListingType && initialListingId) {
-      tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true }));
+      tasks.push(openMarketplaceListing(initialListingType, initialListingId, { preserveScroll: true, restoreScrollY: initialRouteSnapshot?.scrollY }));
     } else if (!initialCategory && initialView === 'product' && initialProductId) {
-      tasks.push(openProduct(initialProductId, { preserveScroll: true }));
+      tasks.push(openProduct(initialProductId, { preserveScroll: true, restoreScrollY: initialRouteSnapshot?.scrollY }));
     } else if (!initialCategory && initialView === 'store' && initialStoreId) {
       tasks.push(openStorefront(initialStoreId, { preserveScroll: true }));
     } else if (!initialCategory && !isLibraryRoute) {
