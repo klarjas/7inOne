@@ -177,6 +177,55 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ប្រភេទទាំងអស់": { 'zh-CN': "所有类型", en: "All types" },
   "Free": { 'zh-CN': "免费", en: "Free" },
   "Pay": { 'zh-CN': "付费", en: "Paid" },
+
+  "សៀវភៅជាសំឡេង": { km: "សៀវភៅជាសំឡេង", 'zh-CN': "有声书", en: "Audiobook" },
+  "សៀវភៅ PDF": { km: "សៀវភៅ PDF", 'zh-CN': "PDF 书籍", en: "PDF book" },
+  "ចំណងជើងសៀវភៅ": { km: "ចំណងជើងសៀវភៅ", 'zh-CN': "书名", en: "Book title" },
+  "បន្ថែម Part": { km: "បន្ថែម Part", 'zh-CN': "添加章节", en: "Add part" },
+  "Part 01": { km: "Part 01", 'zh-CN': "第 01 部分", en: "Part 01" },
+  "ដាក់តំណ YouTube": { km: "ដាក់តំណ YouTube", 'zh-CN': "粘贴 YouTube 链接", en: "Paste YouTube link" },
+  "បញ្ចូលឈ្មោះ Part": { km: "បញ្ចូលឈ្មោះ Part", 'zh-CN': "输入章节名称", en: "Enter part title" },
+  "បន្តស្តាប់": { km: "បន្តស្តាប់", 'zh-CN': "继续收听", en: "Resume listening" },
+  "មិនទាន់មានទីតាំងស្តាប់": { km: "មិនទាន់មានទីតាំងស្តាប់", 'zh-CN': "暂无收听进度", en: "No listening progress yet" },
+  "Part មុន": { km: "Part មុន", 'zh-CN': "上一部分", en: "Previous part" },
+  "Part បន្ទាប់": { km: "Part បន្ទាប់", 'zh-CN': "下一部分", en: "Next part" },
+  "បន្ថយ 15 វិនាទី": { km: "បន្ថយ 15 វិនាទី", 'zh-CN': "后退 15 秒", en: "Back 15 seconds" },
+  "ទៅមុខ 15 វិនាទី": { km: "ទៅមុខ 15 វិនាទី", 'zh-CN': "前进 15 秒", en: "Forward 15 seconds" },
+  "ល្បឿន": { km: "ល្បឿន", 'zh-CN': "播放速度", en: "Speed" },
+  "សំឡេង": { km: "សំឡេង", 'zh-CN': "音量", en: "Volume" },
+  "កំពុងរក្សាទុកទីតាំងស្តាប់": { km: "កំពុងរក្សាទុកទីតាំងស្តាប់", 'zh-CN': "正在保存收听进度", en: "Saving listening progress" },
+  "សូមចូលគណនីដើម្បីស្តាប់សៀវភៅ Paid។": { km: "សូមចូលគណនីដើម្បីស្តាប់សៀវភៅ Paid។", 'zh-CN': "请登录账号以收听付费有声书。", en: "Please sign in to listen to paid audiobooks." },
+  "សៀវភៅនេះមិនមាន Part ទេ។": { km: "សៀវភៅនេះមិនមាន Part ទេ។", 'zh-CN': "这本书还没有章节。", en: "This book has no parts yet." },
+  "មិនអាចចាក់ YouTube បានទេ។": { km: "មិនអាចចាក់ YouTube បានទេ។", 'zh-CN': "无法播放 YouTube。", en: "Could not play YouTube." },
+
+  "សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។": { km: "សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។", 'zh-CN': "请购买收听权限，或登录拥有权限的账号。", en: "Purchase listening access or sign in with an entitled account." },
+  "សូមបញ្ចូលចំណងជើង និង Part យ៉ាងហោចណាស់ ១។": { km: "សូមបញ្ចូលចំណងជើង និង Part យ៉ាងហោចណាស់ ១។", 'zh-CN': "请输入书名并至少添加一个章节。", en: "Enter a title and add at least one part." },
+  "តំណ YouTube ឬឈ្មោះ Part មិនត្រឹមត្រូវ។": { km: "តំណ YouTube ឬឈ្មោះ Part មិនត្រឹមត្រូវ។", 'zh-CN': "YouTube 链接或章节名称无效。", en: "The YouTube link or part title is invalid." },
+  "មិនអាចរក្សាទុកសៀវភៅសំឡេងបានទេ។": { km: "មិនអាចរក្សាទុកសៀវភៅសំឡេងបានទេ។", 'zh-CN': "无法保存有声书。", en: "Could not save the audiobook." },
+  "មិនអាចផ្ទុកទីតាំងស្តាប់បានទេ។": { km: "មិនអាចផ្ទុកទីតាំងស្តាប់បានទេ។", 'zh-CN': "无法加载收听进度。", en: "Could not load listening progress." },
+  "មិនអាចរក្សាទុកទីតាំងស្តាប់បានទេ។": { km: "មិនអាចរក្សាទុកទីតាំងស្តាប់បានទេ។", 'zh-CN': "无法保存收听进度。", en: "Could not save listening progress." },
+  "Invalid listening position.": { km: "ទីតាំងស្តាប់មិនត្រឹមត្រូវទេ។", 'zh-CN': "收听位置无效。", en: "Invalid listening position." },
+  "Invalid audiobook part.": { km: "Part សៀវភៅសំឡេងមិនត្រឹមត្រូវទេ។", 'zh-CN': "有声书章节无效。", en: "Invalid audiobook part." },
+  "Invalid book.": { km: "សៀវភៅមិនត្រឹមត្រូវទេ។", 'zh-CN': "书籍无效。", en: "Invalid book." },
+  "សៀវភៅសំឡេង": { km: "សៀវភៅសំឡេង", 'zh-CN': "有声书", en: "Audiobook" },
+  "បញ្ជី Part · តាមលំដាប់ស្តាប់": { km: "បញ្ជី Part · តាមលំដាប់ស្តាប់", 'zh-CN': "章节列表 · 按播放顺序", en: "Parts · Listening order" },
+  "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ": { km: "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ", 'zh-CN': "为每个章节添加一个 YouTube 链接", en: "Add one YouTube link for each part" },
+  "កំពុងស្តាប់": { km: "កំពុងស្តាប់", 'zh-CN': "正在收听", en: "Now playing" },
+  "ជ្រើសរើសដើម្បីស្តាប់": { km: "ជ្រើសរើសដើម្បីស្តាប់", 'zh-CN': "选择章节开始收听", en: "Select a part to listen" },
+  "ផ្អាក": { km: "ផ្អាក", 'zh-CN': "暂停", en: "Pause" },
+  "ស្តាប់": { km: "ស្តាប់", 'zh-CN': "播放", en: "Play" },
+  "បិទ": { km: "បិទ", 'zh-CN': "关闭", en: "Close" },
+  "Part មុន": { km: "Part មុន", 'zh-CN': "上一部分", en: "Previous part" },
+  "Part បន្ទាប់": { km: "Part បន្ទាប់", 'zh-CN': "下一部分", en: "Next part" },
+
+  "កំពុងរក្សាទុកសៀវភៅសំឡេង…": { km: "កំពុងរក្សាទុកសៀវភៅសំឡេង…", 'zh-CN': "正在保存有声书…", en: "Saving audiobook…" },
+  "មិនអាចផ្ទុកបញ្ជី Part បានទេ។": { km: "មិនអាចផ្ទុកបញ្ជី Part បានទេ។", 'zh-CN': "无法加载章节列表。", en: "Could not load audiobook parts." },
+  "បញ្ជី Part": { km: "បញ្ជី Part", 'zh-CN': "章节列表", en: "Parts" },
+  "ប្រភេទសៀវភៅ": { km: "ប្រភេទសៀវភៅ", 'zh-CN': "书籍类型", en: "Book type" },
+  "បញ្ជី Part · តាមលំដាប់ស្តាប់": { km: "បញ្ជី Part · តាមលំដាប់ស្តាប់", 'zh-CN': "章节列表 · 按播放顺序", en: "Parts · Listening order" },
+  "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ": { km: "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ", 'zh-CN': "为每个章节添加一个 YouTube 链接", en: "Add one YouTube link for each part" },
+  "កំពុងស្តាប់": { km: "កំពុងស្តាប់", 'zh-CN': "正在收听", en: "Now playing" },
+  "ទីតាំងស្តាប់": { km: "ទីតាំងស្តាប់", 'zh-CN': "收听位置", en: "Listening position" },
   "គ្រប់គ្រងបណ្ណាល័យ": { km: "គ្រប់គ្រងបណ្ណាល័យ", 'zh-CN': "图书馆管理", en: "Library management" },
   "កំណត់ KHQR": { km: "កំណត់ KHQR", 'zh-CN': "KHQR 设置", en: "KHQR settings" },
   "ស្វែងរកសំណើទូទាត់...": { km: "ស្វែងរកសំណើទូទាត់...", 'zh-CN': "搜索付款申请…", en: "Search payment requests…" },
@@ -18176,7 +18225,7 @@ const bookStore = {
 const bookSiteLang = () => { const l = window.SiteI18n?.locale || 'km'; return l === 'zh-CN' ? 'zh' : (l === 'en' ? 'en' : 'km'); };
 // Readers get PDF versions only (older Word versions are listed for Admin, to be replaced).
 const bookIsPdf = v => v?.format === 'pdf' && Number(v.pages) > 0;
-const bookLangs = book => (book?.versions || []).filter(bookIsPdf).map(v => v.lang).filter(l => BOOK_LANGS.includes(l));
+const bookLangs = book => book?.content_type === 'audiobook' ? ['km'] : (book?.versions || []).filter(bookIsPdf).map(v => v.lang).filter(l => BOOK_LANGS.includes(l));
 const bookVersion = (book, lang) => (book?.versions || []).find(v => v.lang === lang && bookIsPdf(v)) || null;
 const bookRawVersion = (book, lang) => (book?.versions || []).find(v => v.lang === lang) || null;
 // Which language to show: one picked inside this book, else the site language, else the book's first language.
@@ -18232,7 +18281,7 @@ const bookColors = book => BOOK_COLORS[(Number(book?.color_index) || 0) % BOOK_C
 
 function bookCoverHtml(book, { extra = '', title, big = false } = {}) {
   const [c1, c2] = bookColors(book);
-  const langs = bookLangs(book).map(l => BOOK_LANG_SHORT[l]).join(' · ');
+  const langs = book?.content_type === 'audiobook' ? marketplaceUiText('សៀវភៅជាសំឡេង') : bookLangs(book).map(l => BOOK_LANG_SHORT[l]).join(' · ');
   const name = title ?? bookTitle(book);
   if (book.cover_url) {
     return '<div class="book-cover has-img' + (big ? ' is-big' : '') + '"><img src="' + esc(book.cover_url) + '" alt="" loading="lazy" decoding="async" draggable="false">' + (langs ? '<i data-user-content>' + esc(langs) + '</i>' : '') + extra + '</div>';
@@ -18353,6 +18402,7 @@ function renderBooksSidebar() {
   // Admin: «កែ» next to the heading opens the categories editor
   const edit = isAdmin() ? '<button type="button" class="books-cat-edit" data-books-cats-edit aria-label="' + esc(marketplaceUiText('កែប្រភេទ')) + '" title="' + esc(marketplaceUiText('កែប្រភេទ')) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' : '';
   const html = authors + '<h3 class="books-cat-head' + (authors ? ' books-side-cat' : '') + '"><span>ប្រភេទ</span>' + edit + '</h3>' + row('all', 'ទាំងអស់', books.length) +
+    row('audiobook', 'សៀវភៅជាសំឡេង', books.filter(b => b.content_type === 'audiobook').length, true) +
     bookCats().map(c => row(c.key, bookCategoryLabel(c.key), books.filter(b => (b.category || 'other') === c.key).length, true)).join('') +
     '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
     row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
@@ -18425,7 +18475,7 @@ function renderBookCats() {
 function openBookCats() { bookCatEditing = ''; renderBookCats(); openModal('bookCatsDrawer'); }
 function bookCatsChanged(list) {
   if (Array.isArray(list)) library.cats = list;
-  if (state.booksPage && library.cats && !library.cats.some(c => c.key === state.booksPage.cat) && !['all', 'recent', 'saved'].includes(state.booksPage.cat)) state.booksPage.cat = 'all';
+  if (state.booksPage && library.cats && !library.cats.some(c => c.key === state.booksPage.cat) && !['all', 'recent', 'saved', 'audiobook'].includes(state.booksPage.cat)) state.booksPage.cat = 'all';
   renderBookCats(); renderBooksGrid();
 }
 function bindBookCats() {
@@ -18557,7 +18607,7 @@ function renderBooksGrid() {
   const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin(), cat = state.booksPage.cat, author = state.booksPage.author || '';
   const listKey = cat + '|' + author + '|' + library.q.trim();
   if (state.booksPage.listKey !== listKey) { state.booksPage.listKey = listKey; state.booksPage.pages = 1; }
-  const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (cat === 'all' || cat === 'recent' || (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat)));
+  const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (cat === 'all' || cat === 'recent' || (cat === 'audiobook' ? b.content_type === 'audiobook' : (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat))));
   const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   let head = '';
   // posting a book: «ប្រកាស» → «សៀវភៅ» (Admin), see openListingTypeChooser()
@@ -19114,9 +19164,179 @@ function bookGlideRelayout() {
   stage.style.transform = '';
   setTimeout(() => { stage.style.transition = ''; stage.style.transformOrigin = ''; }, 420);
 }
+
+/* ---------------- Audiobook player: YouTube IFrame API + account-synced progress ---------------- */
+function loadAudiobookYoutube() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (audioYoutubePromise) return audioYoutubePromise;
+  audioYoutubePromise = new Promise((resolve, reject) => {
+    const previous = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { try { previous?.(); } catch {} resolve(window.YT); };
+    let script = document.querySelector('script[data-audiobook-youtube]');
+    if (!script) { script = document.createElement('script'); script.src = 'https://www.youtube.com/iframe_api'; script.dataset.audiobookYoutube = '1'; script.onerror = () => { audioYoutubePromise = null; reject(new Error('youtube')); }; document.head.appendChild(script); }
+    setTimeout(() => { if (!window.YT?.Player) { audioYoutubePromise = null; reject(new Error('youtube')); } }, 15000);
+  });
+  return audioYoutubePromise;
+}
+const audioFmt = value => {
+  const n = Math.max(0, Math.floor(Number(value) || 0));
+  return Math.floor(n / 3600) ? [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(x => String(x).padStart(2, '0')).join(':') : [Math.floor(n / 60), n % 60].map(x => String(x).padStart(2, '0')).join(':');
+};
+function audioProgressLocal(bookId, partId, seconds) {
+  const all = bookStore.get('audioProgress', {});
+  all[bookId] = { part_id: partId, position_seconds: Math.max(0, Math.floor(seconds || 0)), updated_at: new Date().toISOString() };
+  bookStore.set('audioProgress', all);
+}
+async function audioSaveProgress() {
+  const a = audioPlayerState; if (!a?.book || !a.parts[a.index]) return;
+  if (a.savePromise) return a.savePromise;
+  const part = a.parts[a.index], seconds = Math.max(0, Math.floor(a.player?.getCurrentTime?.() || a.position || 0));
+  audioProgressLocal(a.book.id, part.id, seconds);
+  if (!state.session?.user?.id) return;
+  const task = (async () => {
+    try { await api('/api/library/books/' + encodeURIComponent(a.book.id) + '/audiobook-progress', { method: 'PUT', body: JSON.stringify({ part_id: part.id, position_seconds: seconds }), silent: true }); }
+    catch (error) { console.warn('Audiobook progress sync failed:', error.message); }
+  })();
+  a.savePromise = task;
+  try { await task; } finally { if (a.savePromise === task) a.savePromise = null; }
+}
+const audioPartLabel = n => marketplaceUiText('Part 01').replace('01', String(n).padStart(2, '0'));
+function audioRenderPartList() {
+  const a = audioPlayerState, list = $('audiobookPartList'); if (!a || !list) return;
+  list.innerHTML = a.parts.map((p, i) =>
+    '<button type="button" class="audiobook-part-row' + (i === a.index ? ' is-active' : '') + '" data-audio-play-part="' + i + '">' +
+      '<span class="audiobook-part-number">' + String(i + 1).padStart(2, '0') + '</span><span class="audiobook-part-copy"><b>' + esc(p.title || ('Part ' + String(i + 1).padStart(2, '0'))) + '</b><small>' + esc(audioPartLabel(i + 1)) + '</small></span>' +
+      (i === a.index ? '<span class="audiobook-part-playing" aria-label="Playing">♪</span>' : '<span class="audiobook-part-play">▶</span>') +
+    '</button>'
+  ).join('');
+}
+function audioUpdateControls() {
+  const a = audioPlayerState; if (!a) return;
+  const current = a.player?.getCurrentTime?.() || a.position || 0, duration = a.player?.getDuration?.() || 0;
+  const seek = $('audiobookSeek'), currentEl = $('audiobookCurrentTime'), durationEl = $('audiobookDuration');
+  if (seek) { seek.max = String(Math.max(1, Math.floor(duration))); if (!a.seeking) seek.value = String(Math.floor(current)); }
+  if (currentEl) currentEl.textContent = audioFmt(current);
+  if (durationEl) durationEl.textContent = audioFmt(duration);
+  $('audiobookPlay')?.setAttribute('aria-label', a.playing ? marketplaceUiText('ផ្អាក') : marketplaceUiText('ស្តាប់'));
+  $('audiobookPrev') && ($('audiobookPrev').disabled = a.index <= 0);
+  $('audiobookNext') && ($('audiobookNext').disabled = a.index >= a.parts.length - 1);
+  const playIcon = $('audiobookPlayIcon'); if (playIcon) playIcon.innerHTML = a.playing ? '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>' : '<path d="m8 5 11 7-11 7z"/>';
+  const title = $('audiobookNowTitle'); if (title) title.textContent = a.parts[a.index]?.title || ('Part ' + String(a.index + 1).padStart(2, '0'));
+  audioRenderPartList();
+}
+async function audioLoadPart(index, startSeconds = 0) {
+  const a = audioPlayerState; if (!a || index < 0 || index >= a.parts.length) return;
+  if (a.player?.getCurrentTime) await audioSaveProgress();
+  if (audioPlayerState !== a) return;
+  a.index = index; a.position = startSeconds; a.playing = false; a.seeking = false;
+  const part = a.parts[index];
+  if (a.ready) a.player.loadVideoById({ videoId: part.youtube_video_id, startSeconds: Math.max(0, Number(startSeconds) || 0) });
+  audioUpdateControls();
+}
+async function openAudiobook(book) {
+  if (book.access_type === 'paid' && !state.session?.user?.id) { toast(marketplaceUiText('សូមចូលគណនីដើម្បីស្តាប់សៀវភៅ Paid។'), 'warning'); return; }
+  let parts = (book.audiobook_parts || []).slice().sort((x, y) => Number(x.part_number) - Number(y.part_number));
+  if (book.access_type === 'paid') {
+    try {
+      const response = await api('/api/library/books/' + encodeURIComponent(book.id) + '/audiobook', { silent: true });
+      parts = (Array.isArray(response?.data) ? response.data : []).sort((x, y) => Number(x.part_number) - Number(y.part_number));
+    } catch (error) { toast(error.message || marketplaceUiText('សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។'), 'warning'); return; }
+  }
+  if (!parts.length) { toast(marketplaceUiText('សៀវភៅនេះមិនមាន Part ទេ។'), 'warning'); return; }
+  bookCountRead(book);
+  const drawer = $('audiobookPlayerDrawer');
+  audioPlayerState = { book, parts, index: 0, player: null, ready: false, playing: false, position: 0, seeking: false, release: null, saveTimer: 0 };
+  $('audiobookPlayerTitle').textContent = bookTitle(book);
+  $('audiobookPlayerAuthor').textContent = book.author || '';
+  $('audiobookPlayerStatus').textContent = '';
+  let saved = bookStore.get('audioProgress', {})[book.id] || null;
+  if (state.session?.user?.id) {
+    try {
+      const res = await api('/api/library/books/' + encodeURIComponent(book.id) + '/audiobook-progress', { silent: true });
+      if (res?.data) saved = res.data;
+    } catch (error) {
+      if (book.access_type === 'paid') { toast(error.message, 'warning'); audioPlayerState = null; return; }
+    }
+  }
+  if (!audioPlayerState || audioPlayerState.book !== book) return;
+  const savedIndex = saved ? parts.findIndex(p => p.id === saved.part_id) : -1;
+  audioPlayerState.index = savedIndex >= 0 ? savedIndex : 0;
+  audioPlayerState.position = saved ? Number(saved.position_seconds) || 0 : 0;
+  $('audiobookPlayerStatus').textContent = saved ? marketplaceUiText('បន្តស្តាប់') + ' · ' + (parts[audioPlayerState.index].title || ('Part ' + String(audioPlayerState.index + 1).padStart(2, '0'))) + ' · ' + audioFmt(audioPlayerState.position) : marketplaceUiText('មិនទាន់មានទីតាំងស្តាប់');
+  drawer.hidden = false; drawer.setAttribute('aria-hidden', 'false'); drawer.classList.add('is-open');
+  document.documentElement.classList.add('audiobook-player-open');
+  audioPlayerState.release = overlayBackGuard(closeAudiobook);
+  $('audiobookYoutubeHost').innerHTML = '';
+  try {
+    const YT = await loadAudiobookYoutube();
+    if (!audioPlayerState || audioPlayerState.book !== book) return;
+    const initialAudioIndex = audioPlayerState.index;
+    audioPlayerState.player = new YT.Player('audiobookYoutubeHost', {
+      width: '100%', height: '200', videoId: parts[audioPlayerState.index].youtube_video_id,
+      playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: event => {
+          const a = audioPlayerState; if (!a || a.book !== book) return;
+          a.ready = true;
+          event.target.setVolume(Number($('audiobookVolume')?.value || 80));
+          if (a.index !== initialAudioIndex) event.target.loadVideoById({ videoId: a.parts[a.index].youtube_video_id, startSeconds: a.position || 0 });
+          else if (a.position > 0) event.target.seekTo(a.position, true);
+          audioUpdateControls();
+          a.saveTimer = setInterval(() => { if (audioPlayerState?.playing) { audioUpdateControls(); void audioSaveProgress(); } }, 10000);
+        },
+        onStateChange: event => {
+          const a = audioPlayerState; if (!a || a.book !== book) return;
+          a.playing = event.data === YT.PlayerState.PLAYING;
+          if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) void audioSaveProgress();
+          if (event.data === YT.PlayerState.ENDED && a.index < a.parts.length - 1) void audioLoadPart(a.index + 1, 0);
+          audioUpdateControls();
+        },
+        onError: () => { const el = $('audiobookPlayerStatus'); if (el) el.textContent = marketplaceUiText('មិនអាចចាក់ YouTube បានទេ។'); }
+      }
+    });
+    audioUpdateControls();
+  } catch { toast(marketplaceUiText('មិនអាចចាក់ YouTube បានទេ។'), 'error'); }
+}
+async function closeAudiobook() {
+  const a = audioPlayerState; if (!a || a.closing) return;
+  a.closing = true;
+  await audioSaveProgress();
+  clearInterval(a.saveTimer); a.player?.destroy?.();
+  audioPlayerState = null;
+  const drawer = $('audiobookPlayerDrawer');
+  drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true');
+  await new Promise(resolve => setTimeout(resolve, prefersReducedMotion() ? 0 : 280));
+  drawer.hidden = true;
+  $('audiobookYoutubeHost').innerHTML = '';
+  document.documentElement.classList.remove('audiobook-player-open');
+  const release = a.release; a.release = null; release?.();
+}
+function bindAudiobookPlayer() {
+  const drawer = $('audiobookPlayerDrawer'); if (!drawer || drawer.dataset.bound) return;
+  drawer.dataset.bound = '1';
+  drawer.addEventListener('click', event => {
+    if (event.target === drawer) { void closeAudiobook(); return; }
+    const target = event.target.closest('button');
+    if (!target) return;
+    if (target.matches('[data-audio-close]')) { void closeAudiobook(); return; }
+    const a = audioPlayerState; if (!a) return;
+    if (target.matches('[data-audio-play-part]')) { audioLoadPart(Number(target.dataset.audioPlayPart), 0); return; }
+    if (target.id === 'audiobookPlay') { if (a.playing) a.player?.pauseVideo(); else a.player?.playVideo(); return; }
+    if (target.id === 'audiobookPrev') { audioLoadPart(Math.max(0, a.index - 1), 0); return; }
+    if (target.id === 'audiobookNext') { audioLoadPart(Math.min(a.parts.length - 1, a.index + 1), 0); return; }
+    if (target.id === 'audiobookBack15') { a.player?.seekTo(Math.max(0, (a.player?.getCurrentTime?.() || 0) - 15), true); return; }
+    if (target.id === 'audiobookForward15') { a.player?.seekTo((a.player?.getCurrentTime?.() || 0) + 15, true); return; }
+  });
+  $('audiobookSeek')?.addEventListener('input', event => { if (audioPlayerState) { audioPlayerState.seeking = true; $('audiobookCurrentTime').textContent = audioFmt(event.target.value); } });
+  $('audiobookSeek')?.addEventListener('change', event => { if (!audioPlayerState) return; audioPlayerState.player?.seekTo(Number(event.target.value), true); audioPlayerState.seeking = false; void audioSaveProgress(); });
+  $('audiobookSpeed')?.addEventListener('change', event => { const rate = Number(event.target.value); audioPlayerState?.player?.setPlaybackRate(rate); });
+  $('audiobookVolume')?.addEventListener('input', event => { audioPlayerState?.player?.setVolume(Number(event.target.value)); });
+}
+
 async function openBook(id) {
   const book = library.list.find(b => b.id === id);
   if (!book || !bookLangs(book).length) return;
+  if (book.content_type === 'audiobook') { void openAudiobook(book); return; }
   const going = bookFullscreen(true);   // still inside the tap on «អាន», which browsers require
   if (going) bookSettle(700);
   BR.book = book; BR.doc = null; BR.cache.clear();
@@ -19432,6 +19652,7 @@ function bindBookReader() {
 
 /* ---------------- post / edit (Admin shops only): the original PDF, uploaded in parts ---------------- */
 let bookDraft = null, bookDrawerRelease = null, pdfjsScript = null;
+let audioPlayerState = null, audioYoutubePromise = null;
 const BOOK_PDF_MAX_BYTES = 200 * 1024 * 1024;
 const BOOK_MAX_PAGES = 5000;
 const BOOK_PART_BYTES = 2 * 1024 * 1024;   // one Telegram document; small, so a page needs only a small download
@@ -19636,7 +19857,7 @@ async function openBookDrawer(id) {
   if (!isAdmin()) return;
   const book = id ? library.list.find(b => b.id === id) : null;
   bookDraft = {
-    id: book?.id || null, accessType: book?.access_type || 'free', origAccessType: book?.access_type || 'free', originalPrice: book?.original_price == null ? '' : String(book.original_price), origOriginalPrice: book?.original_price == null ? '' : String(book.original_price), salePrice: book?.sale_price == null ? '' : String(book.sale_price), origSalePrice: book?.sale_price == null ? '' : String(book.sale_price), author: book?.author || '', origAuthor: book?.author || '', authorId: book?.author_id || '', origAuthorId: book?.author_id || '',
+    id: book?.id || null, contentType: book?.content_type || 'pdf', origContentType: book?.content_type || 'pdf', audioTitle: book?.content_type === 'audiobook' ? bookTitle(book) : '', audioParts: (book?.audiobook_parts || []).map(p => ({ title: p.title || '', url: p.youtube_url || '' })), accessType: book?.access_type || 'free', origAccessType: book?.access_type || 'free', originalPrice: book?.original_price == null ? '' : String(book.original_price), origOriginalPrice: book?.original_price == null ? '' : String(book.original_price), salePrice: book?.sale_price == null ? '' : String(book.sale_price), origSalePrice: book?.sale_price == null ? '' : String(book.sale_price), author: book?.author || '', origAuthor: book?.author || '', authorId: book?.author_id || '', origAuthorId: book?.author_id || '',
     authorPhoto: book?.author_photo_url || '', category: book?.category || 'other', origCategory: book?.category || 'other',
     color_index: book ? Number(book.color_index) || 0 : Math.floor(Math.random() * BOOK_COLORS.length),
     coverUrl: book?.cover_url || '', coverFile: null, autoCover: null, clearCover: false, vendor_id: book?.shop?.id || '',
@@ -19651,6 +19872,8 @@ async function openBookDrawer(id) {
   $('bookAuthorNew').hidden = true; bookAuthorNewReset();
   renderBookAuthorPick();
   void loadBookAuthors().then(() => { if (bookDraft) renderBookAuthorPick(); });
+  $('bookType').value = bookDraft.contentType;
+  $('bookAudioTitle').value = bookDraft.audioTitle;
   $('bookCategory').innerHTML = bookCats().map(c => '<option value="' + esc(c.key) + '">' + esc(bookCategoryLabel(c.key)) + '</option>').join('');
   $('bookCategory').value = bookDraft.category;
   $('bookAccessType').value = bookDraft.accessType;
@@ -19659,6 +19882,7 @@ async function openBookDrawer(id) {
   $('bookSalePrice').value = bookDraft.salePrice;
   $('bookPaidPriceFields').hidden = bookDraft.accessType !== 'paid';
   $('bookDrawerStatus').textContent = '';
+  $('bookType').disabled = Boolean(book);
   const shopSel = $('bookShop');
   shopSel.disabled = Boolean(book);
   if (book) shopSel.innerHTML = '<option value="' + esc(book.shop?.id || '') + '">' + esc((book.shop?.store_name || '') + ' · ' + (book.shop?.public_shop_id || '')) + '</option>';
@@ -19679,7 +19903,7 @@ async function openBookDrawer(id) {
   drawer.classList.add('is-open'); $('bookDrawerScrim').classList.add('is-open');
   document.documentElement.classList.add('book-drawer-open');
   bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; if (bookDraft?.busy) bookDrawerMinimize(); else closeBookDrawer(); });
-  void loadPdfJs().catch(() => {});
+  if (bookDraft.contentType !== 'audiobook') void loadPdfJs().catch(() => {});
 }
 function closeBookDrawer() {
   if (bookDraft?.busy) { bookDrawerMinimize(); return; }
@@ -19691,9 +19915,11 @@ function closeBookDrawer() {
   const release = bookDrawerRelease; bookDrawerRelease = null; release?.();
 }
 function bookDraftPreview() {
-  const versions = BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title, format: 'pdf', pages: 1 }));
+  const versions = bookDraft.contentType === 'audiobook'
+    ? [{ lang: 'km', title: String(bookDraft.audioTitle || '').trim() || '—', format: 'text', pages: 0 }]
+    : BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title, format: 'pdf', pages: 1 }));
   const cover = bookDraft.coverFile ? bookDraft.coverPreview : (bookDraft.clearCover ? '' : (bookDraft.coverUrl || bookDraft.autoCoverPreview || ''));
-  return { id: bookDraft.id || 'new', author: bookDraft.author, color_index: bookDraft.color_index, cover_url: cover, versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—', format: 'pdf', pages: 1 }] };
+  return { id: bookDraft.id || 'new', content_type: bookDraft.contentType, author: bookDraft.author, color_index: bookDraft.color_index, cover_url: cover, versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—', format: 'pdf', pages: 1 }] };
 }
 function renderBookDrawerCover() { $('bookCoverPreview').innerHTML = bookCoverHtml(bookDraftPreview()); renderBookInnerCovers(); }
 // «ក្របក្នុងសៀវភៅ»: a tick and a picture for the front and the back cover inside the book
@@ -19708,8 +19934,55 @@ function renderBookInnerCovers() {
   $('bookBackPreview').closest('.book-ic-row').classList.toggle('is-missing', d.backOn && !back);
   $('bookFrontPreview').closest('.book-ic-row').classList.toggle('is-missing', d.frontOn && !front);
 }
+
+
+function applyAudiobookTranslations() {
+  const setText = (selector, key) => { const el = document.querySelector(selector); if (el) el.textContent = marketplaceUiText(key); };
+  const setAttr = (selector, attr, key) => { const el = document.querySelector(selector); if (el) el.setAttribute(attr, marketplaceUiText(key)); };
+  const type = $('bookType');
+  if (type) { type.options[0].textContent = marketplaceUiText('សៀវភៅ PDF'); type.options[1].textContent = marketplaceUiText('សៀវភៅជាសំឡេង'); }
+  setText('#bookDrawer label[for="bookAudioTitle"] span', 'ចំណងជើងសៀវភៅ');
+  setText('#bookDrawer label[for="bookType"] span', 'ប្រភេទសៀវភៅ');
+  setAttr('#bookAudioTitle', 'placeholder', 'ចំណងជើងសៀវភៅ');
+  setAttr('#audiobookPlayerDrawer [data-audio-close]', 'aria-label', 'បិទ');
+  setAttr('#audiobookPlayerDrawer [data-audio-close]', 'title', 'បិទ');
+  setAttr('#audiobookPrev', 'aria-label', 'Part មុន'); setAttr('#audiobookPrev', 'title', 'Part មុន');
+  setAttr('#audiobookNext', 'aria-label', 'Part បន្ទាប់'); setAttr('#audiobookNext', 'title', 'Part បន្ទាប់');
+  setAttr('#audiobookBack15', 'aria-label', 'បន្ថយ 15 វិនាទី'); setAttr('#audiobookBack15', 'title', 'បន្ថយ 15 វិនាទី');
+  setAttr('#audiobookForward15', 'aria-label', 'ទៅមុខ 15 វិនាទី'); setAttr('#audiobookForward15', 'title', 'ទៅមុខ 15 វិនាទី');
+  setText('.audiobook-eyebrow', 'សៀវភៅជាសំឡេង');
+  setText('.book-audio-parts-head b', 'បញ្ជី Part · តាមលំដាប់ស្តាប់');
+  setText('.book-audio-parts-head small', 'ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ');
+  setText('.audiobook-playlist-head b', 'បញ្ជី Part');
+  setText('.audiobook-playlist-head small', 'ជ្រើសរើសដើម្បីស្តាប់');
+  setText('.audiobook-extra-controls label:first-child span', 'ល្បឿន');
+  setText('.audiobook-volume span', 'សំឡេង');
+  setAttr('#audiobookSeek', 'aria-label', 'ទីតាំងស្តាប់');
+  setText('.audiobook-now-playing small', 'កំពុងស្តាប់');
+  setAttr('#audiobookPlayerTitle', 'aria-label', 'សៀវភៅជាសំឡេង');
+  if (bookDraft) renderBookAudioParts();
+  if (audioPlayerState) audioUpdateControls();
+}
+window.addEventListener('7inone:locale-change', applyAudiobookTranslations);
+function renderBookAudioParts() {
+  const root = $('bookAudioParts'); if (!root || !bookDraft) return;
+  root.innerHTML = (bookDraft.audioParts || []).map((part, i) =>
+    '<div class="book-audio-part" data-audio-part="' + i + '">' +
+      '<div class="book-audio-part-head"><b>' + esc(audioPartLabel(i + 1)) + '</b>' +
+      '<button type="button" class="book-ghost" data-audio-remove="' + i + '" aria-label="' + esc(marketplaceUiText('ដកចេញ')) + '">' + esc(marketplaceUiText('ដកចេញ')) + '</button></div>' +
+      '<input class="book-input" data-audio-part-title maxlength="160" placeholder="' + esc(marketplaceUiText('បញ្ចូលឈ្មោះ Part')) + '" value="' + esc(part.title || '') + '">' +
+      '<input class="book-input" data-audio-url type="url" inputmode="url" placeholder="' + esc(marketplaceUiText('ដាក់តំណ YouTube')) + '" value="' + esc(part.url || '') + '">' +
+    '</div>'
+  ).join('') + '<button type="button" class="book-audio-add" data-audio-add>＋ ' + esc(marketplaceUiText('បន្ថែម Part')) + '</button>';
+}
 function renderBookDrawer() {
   if (!bookDraft) return;
+  const audio = bookDraft.contentType === 'audiobook';
+  $('bookAudioFields').hidden = !audio;
+  $('bookSlots').closest('.book-field').hidden = audio;
+  document.querySelectorAll('#bookDrawer .book-ic, #bookDrawer .book-ic').forEach(el => { el.closest('.book-field').hidden = audio; });
+  $('bookAudioTitle').value = bookDraft.audioTitle || '';
+  renderBookAudioParts();
   $('bookDrawerTitle').textContent = bookDraft.id ? 'កែសៀវភៅ' : 'ផុសសៀវភៅថ្មី';
   $('bookDrawerSaveLabel').textContent = bookDraft.id ? 'រក្សាទុក' : 'ផុសសៀវភៅ';
   renderBookDrawerCover();
@@ -19748,11 +20021,13 @@ function bookSyncSave() {
   bookDraft.salePrice = String($('bookSalePrice')?.value || '').trim();
   const salePrice = Number(bookDraft.salePrice), originalPrice = bookDraft.originalPrice === '' ? null : Number(bookDraft.originalPrice);
   const priceValid = bookDraft.accessType !== 'paid' || (Number.isFinite(salePrice) && salePrice > 0 && (originalPrice == null || (Number.isFinite(originalPrice) && originalPrice >= salePrice)));
-  const backReady = (!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url));
-  const ok = !bookDraft.busy && priceValid && backReady && (bookDraft.id || bookDraft.vendor_id) && filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
+  const backReady = bookDraft.contentType === 'audiobook' || ((!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url)));
+  const audioReady = String(bookDraft.audioTitle || '').trim().length > 0 && Array.isArray(bookDraft.audioParts) && bookDraft.audioParts.length > 0 && bookDraft.audioParts.every(p => /^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//i.test(String(p.url || '').trim()));
+  const pdfReady = filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
     const s = bookDraft.slots[l];
     return String(s.title || '').trim() && (!s.detected || s.detected === l || s.confirm);
   });
+  const ok = !bookDraft.busy && priceValid && backReady && (bookDraft.id || bookDraft.vendor_id) && (bookDraft.contentType === 'audiobook' ? audioReady : pdfReady);
   $('bookDrawerSave').disabled = !ok;
 }
 // Pick a PDF: check it here (pages, page shape, contents, language) — the pages are turned into images when posting.
@@ -19880,7 +20155,7 @@ async function saveBookDraft() {
     if (!d.id) {
       say('កំពុងបង្កើតសៀវភៅ…');
       const form = new FormData();
-      form.append('vendor_id', d.vendor_id); form.append('author', author); form.append('color_index', String(d.color_index)); form.append('category', category);
+      form.append('vendor_id', d.vendor_id); form.append('content_type', d.contentType); form.append('author', author); form.append('color_index', String(d.color_index)); form.append('category', category);
       form.append('access_type', d.accessType); form.append('original_price', d.accessType === 'paid' ? d.originalPrice : ''); form.append('sale_price', d.accessType === 'paid' ? d.salePrice : '');
       if (d.authorId) form.append('author_id', d.authorId);
       const cover = d.coverFile || d.autoCover;
@@ -19893,10 +20168,10 @@ async function saveBookDraft() {
       void loadLibraryBooks(true).then(() => renderBooksGrid()).catch(() => {});
       d.coverFile = null; d.autoCover = null; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category; d.origAccessType = d.accessType; d.origOriginalPrice = d.originalPrice; d.origSalePrice = d.salePrice;
       bookInnerCoverSaved(d);
-    } else if (author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.accessType !== d.origAccessType || d.originalPrice !== d.origOriginalPrice || d.salePrice !== d.origSalePrice || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl) || d.frontOn !== d.origFrontOn || d.backOn !== d.origBackOn || d.frontFile || d.backFile) {
+    } else if (d.contentType !== d.origContentType || author !== d.origAuthor || d.authorId !== d.origAuthorId || category !== d.origCategory || d.accessType !== d.origAccessType || d.originalPrice !== d.origOriginalPrice || d.salePrice !== d.origSalePrice || d.coverFile || d.clearCover || (d.autoCover && !d.coverUrl) || d.frontOn !== d.origFrontOn || d.backOn !== d.origBackOn || d.frontFile || d.backFile) {
       say('កំពុងរក្សាទុក…');
       const form = new FormData();
-      form.append('author', author); form.append('category', category);
+      form.append('content_type', d.contentType); form.append('author', author); form.append('category', category);
       form.append('access_type', d.accessType); form.append('original_price', d.accessType === 'paid' ? d.originalPrice : ''); form.append('sale_price', d.accessType === 'paid' ? d.salePrice : '');
       if (d.authorId !== d.origAuthorId) form.append('author_id', d.authorId || '');
       const cover = d.coverFile || (!d.coverUrl && !d.clearCover ? d.autoCover : null);
@@ -19907,6 +20182,10 @@ async function saveBookDraft() {
       d.coverFile = null; d.autoCover = null; d.clearCover = false; d.origAuthor = author; d.origAuthorId = d.authorId; d.origCategory = category; d.origAccessType = d.accessType; d.origOriginalPrice = d.originalPrice; d.origSalePrice = d.salePrice;
       bookInnerCoverSaved(d);
     }
+    if (d.contentType === 'audiobook') {
+      say('កំពុងរក្សាទុកសៀវភៅសំឡេង…');
+      await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/audiobook', { method: 'PUT', body: JSON.stringify({ title: d.audioTitle, parts: d.audioParts }), silent: true });
+    } else {
     for (const lang of [...d.removed]) {
       await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'DELETE', silent: true });
       d.removed.delete(lang);
@@ -19923,6 +20202,7 @@ async function saveBookDraft() {
         await api('/api/admin/library/books/' + encodeURIComponent(d.id) + '/versions/' + lang, { method: 'PATCH', body: JSON.stringify({ title }), silent: true });
         s.origTitle = title;
       }
+    }
     }
     ok = true;
   } catch (error) {
@@ -19962,6 +20242,10 @@ function bindBookDrawer() {
   ['bookDrawerClose', 'bookDrawerCancel', 'bookDrawerScrim'].forEach(id => $(id)?.addEventListener('click', () => closeBookDrawer()));
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
+  $('bookType')?.addEventListener('change', e => { if (!bookDraft) return; bookDraft.contentType = e.target.value === 'audiobook' ? 'audiobook' : 'pdf'; renderBookDrawer(); });
+  $('bookAudioTitle')?.addEventListener('input', e => { if (bookDraft) { bookDraft.audioTitle = e.target.value; bookSyncSave(); renderBookDrawerCover(); } });
+  $('bookAudioParts')?.addEventListener('input', e => { const row = e.target.closest('[data-audio-part]'); if (!row || !bookDraft) return; const part = bookDraft.audioParts[Number(row.dataset.audioPart)]; if (!part) return; if (e.target.matches('[data-audio-url]')) part.url = e.target.value; if (e.target.matches('[data-audio-part-title]')) part.title = e.target.value; bookSyncSave(); });
+  $('bookAudioParts')?.addEventListener('click', e => { const add = e.target.closest('[data-audio-add]'); const remove = e.target.closest('[data-audio-remove]'); if (!bookDraft) return; if (add) bookDraft.audioParts.push({ title: '', url: '' }); if (remove) bookDraft.audioParts.splice(Number(remove.dataset.audioRemove), 1); renderBookAudioParts(); bookSyncSave(); });
   $('bookAccessType')?.addEventListener('change', e => { if (!bookDraft) return; bookDraft.accessType = e.target.value === 'paid' ? 'paid' : 'free'; $('bookPaidPriceFields').hidden = bookDraft.accessType !== 'paid'; syncBookAccessOptions(); bookSyncSave(); });
   document.querySelector('.book-access-options')?.addEventListener('click', e => {
     const option = e.target.closest('[data-book-access-pick]');
@@ -20087,6 +20371,8 @@ function bindBooksPage() {
   });
   bindBookReader();
   bindBookDrawer();
+  bindAudiobookPlayer();
+  applyAudiobookTranslations();
   bindBooksAllDrawer();
   bindBookCats();
 }

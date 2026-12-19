@@ -17304,3 +17304,69 @@ html body #view-category.is-books-page #productGrid.books-grid.is-books .book-ca
       0 8px 15px rgba(20,30,50,.2);
   }
 }
+
+
+/* Audiobook upload + compact listening drawer */
+.book-audio-fields{display:grid;gap:12px}
+.book-audio-parts-head,.book-audio-part-head,.audiobook-playlist-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.book-audio-parts-head{flex-wrap:wrap}
+.book-audio-parts-head b,.audiobook-playlist-head b{font-size:12px;font-weight:600;color:var(--theme-text)}
+.book-audio-parts-head small,.audiobook-playlist-head small{font-size:10px;color:var(--theme-muted)}
+.book-audio-parts{display:grid;gap:9px}
+.book-audio-part{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--theme-border)}
+.book-audio-part-head b{font-size:11px;color:var(--theme-accent);font-weight:600}
+.book-audio-add{justify-self:start;min-height:38px;padding:0 12px;border:1px solid var(--theme-accent);border-radius:11px;background:transparent;color:var(--theme-accent);font-size:11px;font-weight:600}
+.audiobook-player-open{overflow:hidden}
+.audiobook-player-scrim{position:fixed;inset:0;z-index:10020;display:flex;justify-content:flex-end;background:rgba(8,14,24,.48);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+.audiobook-player-scrim[hidden]{display:none}
+.audiobook-player-scrim.is-open{opacity:1;visibility:visible}
+.audiobook-player-panel{width:min(100%,470px);height:100%;height:100dvh;overflow:auto;background:var(--theme-surface);color:var(--theme-text);border-left:1px solid var(--theme-border);transform:translateX(24px);transition:transform .28s cubic-bezier(.22,1,.36,1);overscroll-behavior:contain}
+.audiobook-player-scrim.is-open .audiobook-player-panel{transform:translateX(0)}
+.audiobook-player-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 20px 16px;background:var(--theme-surface);border-bottom:1px solid var(--theme-border)}
+.audiobook-player-head h2{margin:4px 0 2px;font-size:17px;line-height:1.55;font-weight:600}
+.audiobook-player-head p{margin:0;color:var(--theme-muted);font-size:11px}
+.audiobook-eyebrow{font-size:9px;letter-spacing:.18em;color:var(--theme-accent);font-weight:700}
+.audiobook-player-head>button{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid var(--theme-border);border-radius:50%;background:transparent;color:var(--theme-muted)}
+.audiobook-player-head>button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.audiobook-player-content{padding:18px 20px 28px}
+.audiobook-now-playing{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.audiobook-wave{height:34px;display:flex;align-items:center;gap:3px;padding:0 10px;border-radius:10px;background:var(--theme-accent-soft);color:var(--theme-accent)}
+.audiobook-wave i{display:block;width:2px;height:9px;border-radius:4px;background:currentColor;opacity:.75}
+.audiobook-wave i:nth-child(2),.audiobook-wave i:nth-child(6){height:17px}
+.audiobook-wave i:nth-child(3),.audiobook-wave i:nth-child(5){height:25px}
+.audiobook-wave i:nth-child(4){height:13px}
+.audiobook-now-playing small{display:block;color:var(--theme-muted);font-size:9px}
+.audiobook-now-playing b{display:block;margin-top:2px;font-size:12px;font-weight:600}
+.audiobook-youtube-host{width:200px;height:112px;margin:0 auto 14px;overflow:hidden;border-radius:10px;background:var(--theme-surface-soft)}
+.audiobook-youtube-host iframe{width:100%;height:100%;border:0}
+.audiobook-timeline input,.audiobook-volume input{width:100%;accent-color:var(--theme-accent)}
+.audiobook-timeline>div{display:flex;justify-content:space-between;margin-top:4px;color:var(--theme-muted);font-size:10px;font-variant-numeric:tabular-nums}
+.audiobook-controls{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,17px);margin:14px 0 18px}
+.audiobook-controls button{position:relative;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--theme-muted)}
+.audiobook-controls button:hover{color:var(--theme-accent)}
+.audiobook-controls button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.audiobook-controls button small{position:absolute;bottom:3px;font-size:7px;font-weight:700}
+.audiobook-controls #audiobookPlay{width:54px;height:54px;border:1px solid var(--theme-accent);color:var(--theme-accent)}
+.audiobook-controls #audiobookPlay svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.audiobook-extra-controls{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;border-top:1px solid var(--theme-border);border-bottom:1px solid var(--theme-border)}
+.audiobook-extra-controls label{display:flex;align-items:center;gap:9px;min-width:0;color:var(--theme-muted);font-size:10px}
+.audiobook-extra-controls select{padding:5px 8px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-control);color:var(--theme-text);font-size:10px}
+.audiobook-volume{flex:1}
+#audiobookPlayerStatus{min-height:16px;margin:8px 0;color:var(--theme-danger);font-size:10px}
+.audiobook-playlist{margin-top:10px}
+.audiobook-playlist-head{margin-bottom:8px}
+#audiobookPartList{display:grid}
+.audiobook-part-row{display:flex;align-items:center;gap:11px;width:100%;padding:11px 2px;border:0;border-bottom:1px solid var(--theme-border);background:transparent;color:var(--theme-text);text-align:left}
+.audiobook-part-number{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:var(--theme-surface-soft);color:var(--theme-muted);font-size:10px;font-weight:600}
+.audiobook-part-copy{display:grid;gap:2px;min-width:0;flex:1}
+.audiobook-part-copy b{overflow:hidden;font-size:11px;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
+.audiobook-part-copy small{color:var(--theme-muted);font-size:9px}
+.audiobook-part-play,.audiobook-part-playing{color:var(--theme-muted);font-size:12px}
+.audiobook-part-row.is-active .audiobook-part-number{background:var(--theme-accent-soft);color:var(--theme-accent)}
+.audiobook-part-row.is-active .audiobook-part-copy b,.audiobook-part-row.is-active .audiobook-part-playing{color:var(--theme-accent)}
+@media(max-width:640px){
+  .audiobook-player-panel{width:100%;border-left:0}
+  .audiobook-player-head{padding:16px 16px 13px}
+  .audiobook-player-content{padding:16px 16px 26px}
+}
+@media(prefers-reduced-motion:reduce){.audiobook-player-scrim,.audiobook-player-panel{transition:none}.audiobook-wave i{animation:none}}

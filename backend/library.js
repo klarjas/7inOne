@@ -94,7 +94,7 @@ export function registerLibraryRoutes(app, deps) {
   async function loadBooks({ includeDrafts = false, id = null } = {}) {
     const run = cols => {
       let query = supabase.from('library_books')
-        .select('id,vendor_id,author,author_id,read_count,category,cover_file_id,color_index,status,access_type,original_price,sale_price,created_at,updated_at' + cols + ',vendors(id,store_name,public_shop_id),library_authors(id,name,photo_file_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at)')
+        .select('id,vendor_id,author,author_id,read_count,category,cover_file_id,color_index,status,content_type,access_type,original_price,sale_price,created_at,updated_at' + cols + ',vendors(id,store_name,public_shop_id),library_authors(id,name,photo_file_id),library_book_versions(lang,title,chapters,format,page_count,page_ratio,pdf_parts,pdf_bytes,revision,updated_at),library_audiobook_parts(id,part_number,title,youtube_url,youtube_video_id)')
         .order('updated_at', { ascending: false }).limit(500);
       query = includeDrafts ? query.neq('status', 'hidden') : query.eq('status', 'published');
       if (id) query = query.eq('id', id);
@@ -109,15 +109,15 @@ export function registerLibraryRoutes(app, deps) {
     }
     if (error) throw error;
     return (data || []).map(b => ({
-      id: b.id, access_type: b.access_type || 'free', original_price: b.original_price == null ? null : Number(b.original_price), sale_price: b.sale_price == null ? null : Number(b.sale_price), author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
+      id: b.id, content_type: b.content_type || 'pdf', audiobook_parts: (includeDrafts || (b.access_type || 'free') === 'free' ? (b.library_audiobook_parts || []) : []).sort((a, z) => a.part_number - z.part_number), access_type: b.access_type || 'free', original_price: b.original_price == null ? null : Number(b.original_price), sale_price: b.sale_price == null ? null : Number(b.sale_price), author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
       author_id: b.author_id || null, author_photo_url: authorPhotoUrl(b.library_authors), read_count: Number(b.read_count) || 0,
       cover_url: coverUrl(b), created_at: b.created_at, updated_at: b.updated_at,
       front_cover: Boolean(b.front_cover), front_image_url: b.front_cover_file_id ? mediaProxyUrl(b.front_cover_file_id, 'image/webp') : null,
       back_cover: Boolean(b.back_cover), back_image_url: b.back_cover_file_id ? mediaProxyUrl(b.back_cover_file_id, 'image/webp') : null,
       shop: b.vendors ? { id: b.vendors.id, store_name: b.vendors.store_name, public_shop_id: b.vendors.public_shop_id } : null,
       // readers see only PDF versions; the Admin list also shows older Word versions (to replace them)
-      versions: sortVersions((b.library_book_versions || []).filter(v => includeDrafts || isPdf(v))).map(publicVersion)
-    })).filter(b => includeDrafts || b.versions.length);
+      versions: sortVersions((b.library_book_versions || []).filter(v => includeDrafts || isPdf(v) || b.content_type === 'audiobook')).map(publicVersion)
+    })).filter(b => includeDrafts || (b.content_type === 'audiobook' ? (b.access_type === 'paid' || b.audiobook_parts.length > 0) : b.versions.length));
   }
 
   const adminOnly = [authenticate, requireAdmin];
@@ -719,6 +719,7 @@ export function registerLibraryRoutes(app, deps) {
       const salePrice = req.body.sale_price === '' || req.body.sale_price == null ? null : Number(req.body.sale_price);
       if (accessType === 'paid' && (!Number.isFinite(salePrice) || salePrice <= 0 || (originalPrice != null && (!Number.isFinite(originalPrice) || originalPrice < salePrice)))) return fail(res, 400, 'តម្លៃសៀវភៅមិនត្រឹមត្រូវ។');
       const row = {
+        content_type: req.body.content_type === 'audiobook' ? 'audiobook' : 'pdf',
         access_type: accessType, original_price: accessType === 'paid' ? originalPrice : null, sale_price: accessType === 'paid' ? salePrice : null,
         vendor_id: vendorId,
         author: clean(req.body.author, 120),
@@ -743,6 +744,7 @@ export function registerLibraryRoutes(app, deps) {
     try {
       const id = clean(req.params.id, 64);
       const patch = { updated_at: new Date().toISOString() };
+      if (req.body.content_type !== undefined) patch.content_type = req.body.content_type === 'audiobook' ? 'audiobook' : 'pdf';
       if (req.body.access_type !== undefined) {
         const accessType = req.body.access_type === 'paid' ? 'paid' : 'free';
         const originalPrice = req.body.original_price === '' || req.body.original_price == null ? null : Number(req.body.original_price);
@@ -860,6 +862,134 @@ export function registerLibraryRoutes(app, deps) {
     if (!count) await supabase.from('library_books').update({ status: 'draft', updated_at: new Date().toISOString() }).eq('id', id);
     const [book] = await loadBooks({ includeDrafts: true, id });
     return res.json({ data: book || null });
+  });
+
+
+  // ---------- Audiobooks: YouTube parts and account-synced listening position ----------
+  const youtubeVideoId = value => {
+    const raw = String(value || '').trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+    try {
+      const u = new URL(raw);
+      if (u.hostname === 'youtu.be' || u.hostname.endsWith('.youtu.be')) return (u.pathname.split('/').filter(Boolean)[0] || '').slice(0, 11);
+      if (u.hostname === 'youtube.com' || u.hostname.endsWith('.youtube.com')) {
+        const id = u.searchParams.get('v') || u.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/)?.[1] || '';
+        return id;
+      }
+    } catch {}
+    return '';
+  };
+
+  app.put('/api/admin/library/books/:id/audiobook', ...adminOnly, async (req, res) => {
+    const id = clean(req.params.id, 64);
+    const title = clean(req.body?.title, 160);
+    const rawParts = Array.isArray(req.body?.parts) ? req.body.parts : [];
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !title || !rawParts.length || rawParts.length > 200) {
+      return fail(res, 400, 'សូមបញ្ចូលចំណងជើង និង Part យ៉ាងហោចណាស់ ១។');
+    }
+    const parts = [];
+    for (let i = 0; i < rawParts.length; i += 1) {
+      const item = rawParts[i] || {};
+      const url = String(item.youtube_url || item.url || '').trim();
+      const videoId = youtubeVideoId(url);
+      const partTitle = clean(item.title || ('Part ' + String(i + 1).padStart(2, '0')), 160);
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId) || !url || url.length > 2048 || !partTitle) return fail(res, 400, 'តំណ YouTube ឬឈ្មោះ Part មិនត្រឹមត្រូវ។');
+      parts.push({ book_id: id, part_number: i + 1, title: partTitle, youtube_url: url, youtube_video_id: videoId });
+    }
+    try {
+      const { data: book, error: bookError } = await supabase.from('library_books').select('id,status').eq('id', id).maybeSingle();
+      if (bookError) throw bookError;
+      if (!book || book.status === 'hidden') return fail(res, 404, 'Book not found.');
+      const { data: previous, error: previousError } = await supabase.from('library_book_versions').select('revision').eq('book_id', id).eq('lang', 'km').maybeSingle();
+      if (previousError) throw previousError;
+      const now = new Date().toISOString();
+      const { error: versionError } = await supabase.from('library_book_versions').upsert({
+        book_id: id, lang: 'km', title, format: 'text', page_count: 0, page_ratio: null,
+        chapters: [], chunks: [], word_count: 0, source_file_id: null, source_message_id: null,
+        revision: (Number(previous?.revision) || 0) + 1, updated_at: now
+      }, { onConflict: 'book_id,lang' });
+      if (versionError) throw versionError;
+      const { error: insertError } = await supabase.from('library_audiobook_parts').upsert(parts, { onConflict: 'book_id,part_number' });
+      if (insertError) throw insertError;
+      const { error: deleteError } = await supabase.from('library_audiobook_parts').delete().eq('book_id', id).gt('part_number', parts.length);
+      if (deleteError) throw deleteError;
+      const { error: updateError } = await supabase.from('library_books').update({ content_type: 'audiobook', status: 'published', updated_at: now }).eq('id', id);
+      if (updateError) throw updateError;
+      const [result] = await loadBooks({ includeDrafts: true, id });
+      return res.json({ data: result || null });
+    } catch (error) {
+      console.error('Audiobook save failed:', error.message);
+      return fail(res, 500, 'មិនអាចរក្សាទុកសៀវភៅសំឡេងបានទេ។');
+    }
+  });
+
+
+  app.get('/api/library/books/:id/audiobook', authenticate, async (req, res) => {
+    const id = clean(req.params.id, 64);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'Invalid book.');
+    try {
+      const { data: access, error: accessError } = await supabase.rpc('library_has_book_access', { p_user: req.user.id, p_book: id });
+      if (accessError) throw accessError;
+      if (!access) return fail(res, 403, 'សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។');
+      const { data: book, error: bookError } = await supabase.from('library_books')
+        .select('id,content_type,status').eq('id', id).maybeSingle();
+      if (bookError) throw bookError;
+      if (!book || book.status !== 'published' || book.content_type !== 'audiobook') return fail(res, 404, 'Book not found.');
+      const { data, error } = await supabase.from('library_audiobook_parts')
+        .select('id,part_number,title,youtube_url,youtube_video_id').eq('book_id', id).order('part_number', { ascending: true });
+      if (error) throw error;
+      res.set('Cache-Control', 'private, no-store');
+      return res.json({ data: data || [] });
+    } catch (error) {
+      console.error('Audiobook parts load failed:', error.message);
+      return fail(res, 503, 'មិនអាចផ្ទុកបញ្ជី Part បានទេ។');
+    }
+  });
+
+  app.get('/api/library/books/:id/audiobook-progress', authenticate, async (req, res) => {
+    const id = clean(req.params.id, 64);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'Invalid book.');
+    try {
+      const { data: access, error: accessError } = await supabase.rpc('library_has_book_access', { p_user: req.user.id, p_book: id });
+      if (accessError) throw accessError;
+      if (!access) return fail(res, 403, 'សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។');
+      const { data, error } = await supabase.from('library_audiobook_progress')
+        .select('book_id,part_id,position_seconds,updated_at').eq('user_id', req.user.id).eq('book_id', id).maybeSingle();
+      if (error) throw error;
+      res.set('Cache-Control', 'no-store');
+      return res.json({ data: data || null });
+    } catch (error) {
+      console.error('Audiobook progress load failed:', error.message);
+      return fail(res, 503, 'មិនអាចផ្ទុកទីតាំងស្តាប់បានទេ។');
+    }
+  });
+
+  app.put('/api/library/books/:id/audiobook-progress', authenticate, async (req, res) => {
+    const id = clean(req.params.id, 64), partId = clean(req.body?.part_id, 64);
+    const position = Number(req.body?.position_seconds);
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[0-9a-f-]{36}$/i.test(partId) ||
+        !Number.isInteger(position) || position < 0 || position > 86400 * 30) {
+      return fail(res, 400, 'Invalid listening position.');
+    }
+    try {
+      const { data: access, error: accessError } = await supabase.rpc('library_has_book_access', { p_user: req.user.id, p_book: id });
+      if (accessError) throw accessError;
+      if (!access) return fail(res, 403, 'សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។');
+      const { data: part, error: partError } = await supabase.from('library_audiobook_parts')
+        .select('id').eq('id', partId).eq('book_id', id).maybeSingle();
+      if (partError) throw partError;
+      if (!part) return fail(res, 400, 'Invalid audiobook part.');
+      const { error } = await supabase.from('library_audiobook_progress').upsert({
+        user_id: req.user.id, book_id: id, part_id: partId,
+        position_seconds: position, updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,book_id' });
+      if (error) throw error;
+      res.set('Cache-Control', 'no-store');
+      return res.json({ data: { saved: true } });
+    } catch (error) {
+      console.error('Audiobook progress save failed:', error.message);
+      return fail(res, 503, 'មិនអាចរក្សាទុកទីតាំងស្តាប់បានទេ។');
+    }
   });
 
   app.delete('/api/admin/library/books/:id', ...adminOnly, async (req, res) => {
