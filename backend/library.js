@@ -117,7 +117,7 @@ export function registerLibraryRoutes(app, deps) {
       shop: b.vendors ? { id: b.vendors.id, store_name: b.vendors.store_name, public_shop_id: b.vendors.public_shop_id } : null,
       // readers see only PDF versions; the Admin list also shows older Word versions (to replace them)
       versions: sortVersions((b.library_book_versions || []).filter(v => includeDrafts || isPdf(v) || b.content_type === 'audiobook')).map(publicVersion)
-    })).filter(b => includeDrafts || (b.content_type === 'audiobook' ? (b.library_audiobook_parts || []).length > 0 : b.versions.length));
+    })).filter(b => includeDrafts || (b.content_type === 'audiobook' ? b.audiobook_parts.length > 0 : b.versions.length));
   }
 
   const adminOnly = [authenticate, requireAdmin];
