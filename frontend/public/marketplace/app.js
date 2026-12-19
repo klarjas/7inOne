@@ -19233,9 +19233,15 @@ async function audioLoadPart(index, startSeconds = 0) {
   audioUpdateControls();
 }
 async function openAudiobook(book) {
-  const parts = (book.audiobook_parts || []).slice().sort((x, y) => Number(x.part_number) - Number(y.part_number));
-  if (!parts.length) { toast(marketplaceUiText('សៀវភៅនេះមិនមាន Part ទេ។'), 'warning'); return; }
   if (book.access_type === 'paid' && !state.session?.user?.id) { toast(marketplaceUiText('សូមចូលគណនីដើម្បីស្តាប់សៀវភៅ Paid។'), 'warning'); return; }
+  let parts = (book.audiobook_parts || []).slice().sort((x, y) => Number(x.part_number) - Number(y.part_number));
+  if (book.access_type === 'paid') {
+    try {
+      const response = await api('/api/library/books/' + encodeURIComponent(book.id) + '/audiobook', { silent: true });
+      parts = (Array.isArray(response?.data) ? response.data : []).sort((x, y) => Number(x.part_number) - Number(y.part_number));
+    } catch (error) { toast(error.message || marketplaceUiText('សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។'), 'warning'); return; }
+  }
+  if (!parts.length) { toast(marketplaceUiText('សៀវភៅនេះមិនមាន Part ទេ។'), 'warning'); return; }
   bookCountRead(book);
   const drawer = $('audiobookPlayerDrawer');
   audioPlayerState = { book, parts, index: 0, player: null, ready: false, playing: false, position: 0, seeking: false, release: null, saveTimer: 0 };
