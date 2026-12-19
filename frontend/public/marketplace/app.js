@@ -19907,7 +19907,9 @@ function closeBookDrawer() {
   const release = bookDrawerRelease; bookDrawerRelease = null; release?.();
 }
 function bookDraftPreview() {
-  const versions = BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title, format: 'pdf', pages: 1 }));
+  const versions = bookDraft.contentType === 'audiobook'
+    ? [{ lang: 'km', title: String(bookDraft.audioTitle || '').trim() || '—', format: 'text', pages: 0 }]
+    : BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title, format: 'pdf', pages: 1 }));
   const cover = bookDraft.coverFile ? bookDraft.coverPreview : (bookDraft.clearCover ? '' : (bookDraft.coverUrl || bookDraft.autoCoverPreview || ''));
   return { id: bookDraft.id || 'new', content_type: bookDraft.contentType, author: bookDraft.author, color_index: bookDraft.color_index, cover_url: cover, versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—', format: 'pdf', pages: 1 }] };
 }
