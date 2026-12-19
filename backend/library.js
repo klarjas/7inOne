@@ -109,7 +109,7 @@ export function registerLibraryRoutes(app, deps) {
     }
     if (error) throw error;
     return (data || []).map(b => ({
-      id: b.id, content_type: b.content_type || 'pdf', audiobook_parts: (b.library_audiobook_parts || []).sort((a, z) => a.part_number - z.part_number), access_type: b.access_type || 'free', original_price: b.original_price == null ? null : Number(b.original_price), sale_price: b.sale_price == null ? null : Number(b.sale_price), author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
+      id: b.id, content_type: b.content_type || 'pdf', audiobook_parts: (includeDrafts || (b.access_type || 'free') === 'free' ? (b.library_audiobook_parts || []) : []).sort((a, z) => a.part_number - z.part_number), access_type: b.access_type || 'free', original_price: b.original_price == null ? null : Number(b.original_price), sale_price: b.sale_price == null ? null : Number(b.sale_price), author: b.library_authors?.name || b.author, category: b.category || 'other', color_index: b.color_index, status: b.status,
       author_id: b.author_id || null, author_photo_url: authorPhotoUrl(b.library_authors), read_count: Number(b.read_count) || 0,
       cover_url: coverUrl(b), created_at: b.created_at, updated_at: b.updated_at,
       front_cover: Boolean(b.front_cover), front_image_url: b.front_cover_file_id ? mediaProxyUrl(b.front_cover_file_id, 'image/webp') : null,
@@ -920,6 +920,29 @@ export function registerLibraryRoutes(app, deps) {
     } catch (error) {
       console.error('Audiobook save failed:', error.message);
       return fail(res, 500, 'មិនអាចរក្សាទុកសៀវភៅសំឡេងបានទេ។');
+    }
+  });
+
+
+  app.get('/api/library/books/:id/audiobook', authenticate, async (req, res) => {
+    const id = clean(req.params.id, 64);
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'Invalid book.');
+    try {
+      const { data: access, error: accessError } = await supabase.rpc('library_has_book_access', { p_user: req.user.id, p_book: id });
+      if (accessError) throw accessError;
+      if (!access) return fail(res, 403, 'សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។');
+      const { data: book, error: bookError } = await supabase.from('library_books')
+        .select('id,content_type,status').eq('id', id).maybeSingle();
+      if (bookError) throw bookError;
+      if (!book || book.status !== 'published' || book.content_type !== 'audiobook') return fail(res, 404, 'Book not found.');
+      const { data, error } = await supabase.from('library_audiobook_parts')
+        .select('id,part_number,title,youtube_url,youtube_video_id').eq('book_id', id).order('part_number', { ascending: true });
+      if (error) throw error;
+      res.set('Cache-Control', 'private, no-store');
+      return res.json({ data: data || [] });
+    } catch (error) {
+      console.error('Audiobook parts load failed:', error.message);
+      return fail(res, 503, 'មិនអាចផ្ទុកបញ្ជី Part បានទេ។');
     }
   });
 
