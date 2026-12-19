@@ -19893,7 +19893,7 @@ async function openBookDrawer(id) {
   drawer.classList.add('is-open'); $('bookDrawerScrim').classList.add('is-open');
   document.documentElement.classList.add('book-drawer-open');
   bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; if (bookDraft?.busy) bookDrawerMinimize(); else closeBookDrawer(); });
-  void loadPdfJs().catch(() => {});
+  if (bookDraft.contentType !== 'audiobook') void loadPdfJs().catch(() => {});
 }
 function closeBookDrawer() {
   if (bookDraft?.busy) { bookDrawerMinimize(); return; }
