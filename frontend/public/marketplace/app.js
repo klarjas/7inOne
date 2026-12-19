@@ -19938,12 +19938,9 @@ function applyAudiobookTranslations() {
   setAttr('#audiobookNext', 'aria-label', 'Part បន្ទាប់'); setAttr('#audiobookNext', 'title', 'Part បន្ទាប់');
   setAttr('#audiobookBack15', 'aria-label', 'បន្ថយ 15 វិនាទី'); setAttr('#audiobookBack15', 'title', 'បន្ថយ 15 វិនាទី');
   setAttr('#audiobookForward15', 'aria-label', 'ទៅមុខ 15 វិនាទី'); setAttr('#audiobookForward15', 'title', 'ទៅមុខ 15 វិនាទី');
-  setText('.book-audio-parts-head b', 'បញ្ជី Part · តាមលំដាប់ស្តាប់');
-  setText('.book-audio-parts-head small', 'ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ');
   setText('.audiobook-eyebrow', 'សៀវភៅជាសំឡេង');
   setText('.book-audio-parts-head b', 'បញ្ជី Part · តាមលំដាប់ស្តាប់');
   setText('.book-audio-parts-head small', 'ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ');
-  setText('.audiobook-now-playing small', 'កំពុងស្តាប់');
   setText('.audiobook-playlist-head b', 'បញ្ជី Part');
   setText('.audiobook-playlist-head small', 'ជ្រើសរើសដើម្បីស្តាប់');
   setText('.audiobook-extra-controls label:first-child span', 'ល្បឿន');
