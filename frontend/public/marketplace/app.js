@@ -19179,12 +19179,16 @@ function audioProgressLocal(bookId, partId, seconds) {
 }
 async function audioSaveProgress() {
   const a = audioPlayerState; if (!a?.book || !a.parts[a.index]) return;
+  if (a.savePromise) return a.savePromise;
   const part = a.parts[a.index], seconds = Math.max(0, Math.floor(a.player?.getCurrentTime?.() || a.position || 0));
   audioProgressLocal(a.book.id, part.id, seconds);
-  if (state.session?.user?.id) {
+  if (!state.session?.user?.id) return;
+  const task = (async () => {
     try { await api('/api/library/books/' + encodeURIComponent(a.book.id) + '/audiobook-progress', { method: 'PUT', body: JSON.stringify({ part_id: part.id, position_seconds: seconds }), silent: true }); }
     catch (error) { console.warn('Audiobook progress sync failed:', error.message); }
-  }
+  })();
+  a.savePromise = task;
+  try { await task; } finally { if (a.savePromise === task) a.savePromise = null; }
 }
 const audioPartLabel = n => marketplaceUiText('Part 01').replace('01', String(n).padStart(2, '0'));
 function audioRenderPartList() {
@@ -19210,9 +19214,10 @@ function audioUpdateControls() {
   const title = $('audiobookNowTitle'); if (title) title.textContent = a.parts[a.index]?.title || ('Part ' + String(a.index + 1).padStart(2, '0'));
   audioRenderPartList();
 }
-function audioLoadPart(index, startSeconds = 0) {
+async function audioLoadPart(index, startSeconds = 0) {
   const a = audioPlayerState; if (!a || index < 0 || index >= a.parts.length) return;
-  if (a.player?.getCurrentTime) void audioSaveProgress();
+  if (a.player?.getCurrentTime) await audioSaveProgress();
+  if (audioPlayerState !== a) return;
   a.index = index; a.position = startSeconds; a.playing = false; a.seeking = false;
   const part = a.parts[index];
   if (a.ready) a.player.loadVideoById({ videoId: part.youtube_video_id, startSeconds: Math.max(0, Number(startSeconds) || 0) });
@@ -19274,7 +19279,8 @@ async function openAudiobook(book) {
   } catch { toast(marketplaceUiText('មិនអាចចាក់ YouTube បានទេ។'), 'error'); }
 }
 async function closeAudiobook() {
-  const a = audioPlayerState; if (!a) return;
+  const a = audioPlayerState; if (!a || a.closing) return;
+  a.closing = true;
   await audioSaveProgress();
   clearInterval(a.saveTimer); a.player?.destroy?.();
   audioPlayerState = null;
