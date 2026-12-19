@@ -19186,11 +19186,12 @@ async function audioSaveProgress() {
     catch (error) { console.warn('Audiobook progress sync failed:', error.message); }
   }
 }
+const audioPartLabel = n => marketplaceUiText('Part 01').replace('01', String(n).padStart(2, '0'));
 function audioRenderPartList() {
   const a = audioPlayerState, list = $('audiobookPartList'); if (!a || !list) return;
   list.innerHTML = a.parts.map((p, i) =>
     '<button type="button" class="audiobook-part-row' + (i === a.index ? ' is-active' : '') + '" data-audio-play-part="' + i + '">' +
-      '<span class="audiobook-part-number">' + String(i + 1).padStart(2, '0') + '</span><span class="audiobook-part-copy"><b>' + esc(p.title || ('Part ' + String(i + 1).padStart(2, '0'))) + '</b><small>' + esc(marketplaceUiText('Part ' + String(i + 1).padStart(2, '0'))) + '</small></span>' +
+      '<span class="audiobook-part-number">' + String(i + 1).padStart(2, '0') + '</span><span class="audiobook-part-copy"><b>' + esc(p.title || ('Part ' + String(i + 1).padStart(2, '0'))) + '</b><small>' + esc(audioPartLabel(i + 1)) + '</small></span>' +
       (i === a.index ? '<span class="audiobook-part-playing" aria-label="Playing">♪</span>' : '<span class="audiobook-part-play">▶</span>') +
     '</button>'
   ).join('');
@@ -19914,6 +19915,12 @@ function applyAudiobookTranslations() {
   const type = $('bookType');
   if (type) { type.options[0].textContent = marketplaceUiText('សៀវភៅ PDF'); type.options[1].textContent = marketplaceUiText('សៀវភៅជាសំឡេង'); }
   setText('#bookDrawer label[for="bookAudioTitle"] span', 'ចំណងជើងសៀវភៅ');
+  setText('#bookDrawer label[for="bookType"] span', 'ប្រភេទសៀវភៅ');
+  setAttr('#bookAudioTitle', 'placeholder', 'ចំណងជើងសៀវភៅ');
+  setAttr('#audiobookPlayerDrawer [data-audio-close]', 'aria-label', 'បិទ');
+  setAttr('#audiobookPlayerDrawer [data-audio-close]', 'title', 'បិទ');
+  setAttr('#audiobookPrev', 'aria-label', 'Part មុន'); setAttr('#audiobookPrev', 'title', 'Part មុន');
+  setAttr('#audiobookNext', 'aria-label', 'Part បន្ទាប់'); setAttr('#audiobookNext', 'title', 'Part បន្ទាប់');
   setText('.book-audio-parts-head b', 'បញ្ជី Part · តាមលំដាប់ស្តាប់');
   setText('.book-audio-parts-head small', 'ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ');
   setText('.audiobook-eyebrow', 'សៀវភៅជាសំឡេង');
@@ -19929,7 +19936,7 @@ function renderBookAudioParts() {
   const root = $('bookAudioParts'); if (!root || !bookDraft) return;
   root.innerHTML = (bookDraft.audioParts || []).map((part, i) =>
     '<div class="book-audio-part" data-audio-part="' + i + '">' +
-      '<div class="book-audio-part-head"><b>' + esc(marketplaceUiText('Part ' + String(i + 1).padStart(2, '0'))) + '</b>' +
+      '<div class="book-audio-part-head"><b>' + esc(audioPartLabel(i + 1)) + '</b>' +
       '<button type="button" class="book-ghost" data-audio-remove="' + i + '" aria-label="' + esc(marketplaceUiText('ដកចេញ')) + '">' + esc(marketplaceUiText('ដកចេញ')) + '</button></div>' +
       '<input class="book-input" data-audio-part-title maxlength="160" placeholder="' + esc(marketplaceUiText('បញ្ចូលឈ្មោះ Part')) + '" value="' + esc(part.title || '') + '">' +
       '<input class="book-input" data-audio-url type="url" inputmode="url" placeholder="' + esc(marketplaceUiText('ដាក់តំណ YouTube')) + '" value="' + esc(part.url || '') + '">' +
