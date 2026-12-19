@@ -218,6 +218,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Part មុន": { km: "Part មុន", 'zh-CN': "上一部分", en: "Previous part" },
   "Part បន្ទាប់": { km: "Part បន្ទាប់", 'zh-CN': "下一部分", en: "Next part" },
 
+  "កំពុងរក្សាទុកសៀវភៅសំឡេង…": { km: "កំពុងរក្សាទុកសៀវភៅសំឡេង…", 'zh-CN': "正在保存有声书…", en: "Saving audiobook…" },
   "ប្រភេទសៀវភៅ": { km: "ប្រភេទសៀវភៅ", 'zh-CN': "书籍类型", en: "Book type" },
   "បញ្ជី Part · តាមលំដាប់ស្តាប់": { km: "បញ្ជី Part · តាមលំដាប់ស្តាប់", 'zh-CN': "章节列表 · 按播放顺序", en: "Parts · Listening order" },
   "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ": { km: "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ", 'zh-CN': "为每个章节添加一个 YouTube 链接", en: "Add one YouTube link for each part" },
