@@ -18400,6 +18400,7 @@ function renderBooksSidebar() {
   // Admin: «កែ» next to the heading opens the categories editor
   const edit = isAdmin() ? '<button type="button" class="books-cat-edit" data-books-cats-edit aria-label="' + esc(marketplaceUiText('កែប្រភេទ')) + '" title="' + esc(marketplaceUiText('កែប្រភេទ')) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' : '';
   const html = authors + '<h3 class="books-cat-head' + (authors ? ' books-side-cat' : '') + '"><span>ប្រភេទ</span>' + edit + '</h3>' + row('all', 'ទាំងអស់', books.length) +
+    row('audiobook', 'សៀវភៅជាសំឡេង', books.filter(b => b.content_type === 'audiobook').length, true) +
     bookCats().map(c => row(c.key, bookCategoryLabel(c.key), books.filter(b => (b.category || 'other') === c.key).length, true)).join('') +
     '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
     row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
@@ -18472,7 +18473,7 @@ function renderBookCats() {
 function openBookCats() { bookCatEditing = ''; renderBookCats(); openModal('bookCatsDrawer'); }
 function bookCatsChanged(list) {
   if (Array.isArray(list)) library.cats = list;
-  if (state.booksPage && library.cats && !library.cats.some(c => c.key === state.booksPage.cat) && !['all', 'recent', 'saved'].includes(state.booksPage.cat)) state.booksPage.cat = 'all';
+  if (state.booksPage && library.cats && !library.cats.some(c => c.key === state.booksPage.cat) && !['all', 'recent', 'saved', 'audiobook'].includes(state.booksPage.cat)) state.booksPage.cat = 'all';
   renderBookCats(); renderBooksGrid();
 }
 function bindBookCats() {
@@ -18604,7 +18605,7 @@ function renderBooksGrid() {
   const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin(), cat = state.booksPage.cat, author = state.booksPage.author || '';
   const listKey = cat + '|' + author + '|' + library.q.trim();
   if (state.booksPage.listKey !== listKey) { state.booksPage.listKey = listKey; state.booksPage.pages = 1; }
-  const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (cat === 'all' || cat === 'recent' || (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat)));
+  const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (cat === 'all' || cat === 'recent' || (cat === 'audiobook' ? b.content_type === 'audiobook' : (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat))));
   const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   let head = '';
   // posting a book: «ប្រកាស» → «សៀវភៅ» (Admin), see openListingTypeChooser()
