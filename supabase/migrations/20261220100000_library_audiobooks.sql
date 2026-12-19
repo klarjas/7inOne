@@ -40,3 +40,5 @@ alter table public.library_audiobook_parts enable row level security;
 alter table public.library_audiobook_progress enable row level security;
 revoke all on public.library_audiobook_parts from anon, authenticated;
 revoke all on public.library_audiobook_progress from anon, authenticated;
+grant all on public.library_audiobook_parts to service_role;
+grant all on public.library_audiobook_progress to service_role;
