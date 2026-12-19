@@ -18252,7 +18252,7 @@ const bookColors = book => BOOK_COLORS[(Number(book?.color_index) || 0) % BOOK_C
 
 function bookCoverHtml(book, { extra = '', title, big = false } = {}) {
   const [c1, c2] = bookColors(book);
-  const langs = bookLangs(book).map(l => BOOK_LANG_SHORT[l]).join(' · ');
+  const langs = book?.content_type === 'audiobook' ? marketplaceUiText('សៀវភៅជាសំឡេង') : bookLangs(book).map(l => BOOK_LANG_SHORT[l]).join(' · ');
   const name = title ?? bookTitle(book);
   if (book.cover_url) {
     return '<div class="book-cover has-img' + (big ? ' is-big' : '') + '"><img src="' + esc(book.cover_url) + '" alt="" loading="lazy" decoding="async" draggable="false">' + (langs ? '<i data-user-content>' + esc(langs) + '</i>' : '') + extra + '</div>';
@@ -19880,6 +19880,24 @@ function renderBookInnerCovers() {
   $('bookFrontPreview').closest('.book-ic-row').classList.toggle('is-missing', d.frontOn && !front);
 }
 
+
+function applyAudiobookTranslations() {
+  const setText = (selector, key) => { const el = document.querySelector(selector); if (el) el.textContent = marketplaceUiText(key); };
+  const setAttr = (selector, attr, key) => { const el = document.querySelector(selector); if (el) el.setAttribute(attr, marketplaceUiText(key)); };
+  const type = $('bookType');
+  if (type) { type.options[0].textContent = marketplaceUiText('សៀវភៅ PDF'); type.options[1].textContent = marketplaceUiText('សៀវភៅជាសំឡេង'); }
+  setText('#bookDrawer label[for="bookAudioTitle"] span', 'ចំណងជើងសៀវភៅ');
+  setText('.book-audio-parts-head b', 'បញ្ជី Part · តាមលំដាប់ស្តាប់');
+  setText('.book-audio-parts-head small', 'ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ');
+  setText('.audiobook-eyebrow', 'សៀវភៅជាសំឡេង');
+  setText('.audiobook-now-playing small', 'កំពុងស្តាប់');
+  setText('.audiobook-playlist-head b', 'បញ្ជី Part');
+  setText('.audiobook-playlist-head small', 'ជ្រើសរើសដើម្បីស្តាប់');
+  setText('.audiobook-extra-controls label:first-child span', 'ល្បឿន');
+  setText('.audiobook-volume span', 'សំឡេង');
+  setAttr('#audiobookPlayerTitle', 'aria-label', 'សៀវភៅជាសំឡេង');
+}
+window.addEventListener('7inone:locale-change', applyAudiobookTranslations);
 function renderBookAudioParts() {
   const root = $('bookAudioParts'); if (!root || !bookDraft) return;
   root.innerHTML = (bookDraft.audioParts || []).map((part, i) =>
@@ -19938,7 +19956,7 @@ function bookSyncSave() {
   const salePrice = Number(bookDraft.salePrice), originalPrice = bookDraft.originalPrice === '' ? null : Number(bookDraft.originalPrice);
   const priceValid = bookDraft.accessType !== 'paid' || (Number.isFinite(salePrice) && salePrice > 0 && (originalPrice == null || (Number.isFinite(originalPrice) && originalPrice >= salePrice)));
   const backReady = (!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url));
-  const audioReady = String(bookDraft.audioTitle || '').trim().length > 0 && Array.isArray(bookDraft.audioParts) && bookDraft.audioParts.length > 0 && bookDraft.audioParts.every(p => /^https?:\\/\\/(?:www\\.)?(?:youtube\\.com|youtu\\.be)\\//i.test(String(p.url || '').trim()));
+  const audioReady = String(bookDraft.audioTitle || '').trim().length > 0 && Array.isArray(bookDraft.audioParts) && bookDraft.audioParts.length > 0 && bookDraft.audioParts.every(p => /^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//i.test(String(p.url || '').trim()));
   const pdfReady = filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
     const s = bookDraft.slots[l];
     return String(s.title || '').trim() && (!s.detected || s.detected === l || s.confirm);
@@ -20287,6 +20305,8 @@ function bindBooksPage() {
   });
   bindBookReader();
   bindBookDrawer();
+  bindAudiobookPlayer();
+  applyAudiobookTranslations();
   bindBooksAllDrawer();
   bindBookCats();
 }
