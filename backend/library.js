@@ -893,7 +893,7 @@ export function registerLibraryRoutes(app, deps) {
       const url = String(item.youtube_url || item.url || '').trim();
       const videoId = youtubeVideoId(url);
       const partTitle = clean(item.title || ('Part ' + String(i + 1).padStart(2, '0')), 160);
-      if (!videoId || !url || url.length > 2048 || !partTitle) return fail(res, 400, 'តំណ YouTube ឬឈ្មោះ Part មិនត្រឹមត្រូវ។');
+      if (!/^[A-Za-z0-9_-]{11}$/.test(videoId) || !url || url.length > 2048 || !partTitle) return fail(res, 400, 'តំណ YouTube ឬឈ្មោះ Part មិនត្រឹមត្រូវ។');
       parts.push({ book_id: id, part_number: i + 1, title: partTitle, youtube_url: url, youtube_video_id: videoId });
     }
     try {
@@ -909,10 +909,10 @@ export function registerLibraryRoutes(app, deps) {
         revision: (Number(previous?.revision) || 0) + 1, updated_at: now
       }, { onConflict: 'book_id,lang' });
       if (versionError) throw versionError;
-      const { error: deleteError } = await supabase.from('library_audiobook_parts').delete().eq('book_id', id);
-      if (deleteError) throw deleteError;
-      const { error: insertError } = await supabase.from('library_audiobook_parts').insert(parts);
+      const { error: insertError } = await supabase.from('library_audiobook_parts').upsert(parts, { onConflict: 'book_id,part_number' });
       if (insertError) throw insertError;
+      const { error: deleteError } = await supabase.from('library_audiobook_parts').delete().eq('book_id', id).gt('part_number', parts.length);
+      if (deleteError) throw deleteError;
       const { error: updateError } = await supabase.from('library_books').update({ content_type: 'audiobook', status: 'published', updated_at: now }).eq('id', id);
       if (updateError) throw updateError;
       const [result] = await loadBooks({ includeDrafts: true, id });
