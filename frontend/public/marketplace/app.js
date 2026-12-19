@@ -219,6 +219,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Part បន្ទាប់": { km: "Part បន្ទាប់", 'zh-CN': "下一部分", en: "Next part" },
 
   "កំពុងរក្សាទុកសៀវភៅសំឡេង…": { km: "កំពុងរក្សាទុកសៀវភៅសំឡេង…", 'zh-CN': "正在保存有声书…", en: "Saving audiobook…" },
+  "មិនអាចផ្ទុកបញ្ជី Part បានទេ។": { km: "មិនអាចផ្ទុកបញ្ជី Part បានទេ។", 'zh-CN': "无法加载章节列表。", en: "Could not load audiobook parts." },
   "បញ្ជី Part": { km: "បញ្ជី Part", 'zh-CN': "章节列表", en: "Parts" },
   "ប្រភេទសៀវភៅ": { km: "ប្រភេទសៀវភៅ", 'zh-CN': "书籍类型", en: "Book type" },
   "បញ្ជី Part · តាមលំដាប់ស្តាប់": { km: "បញ្ជី Part · តាមលំដាប់ស្តាប់", 'zh-CN': "章节列表 · 按播放顺序", en: "Parts · Listening order" },
