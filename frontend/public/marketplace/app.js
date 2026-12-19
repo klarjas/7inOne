@@ -217,6 +217,12 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "បិទ": { km: "បិទ", 'zh-CN': "关闭", en: "Close" },
   "Part មុន": { km: "Part មុន", 'zh-CN': "上一部分", en: "Previous part" },
   "Part បន្ទាប់": { km: "Part បន្ទាប់", 'zh-CN': "下一部分", en: "Next part" },
+
+  "ប្រភេទសៀវភៅ": { km: "ប្រភេទសៀវភៅ", 'zh-CN': "书籍类型", en: "Book type" },
+  "បញ្ជី Part · តាមលំដាប់ស្តាប់": { km: "បញ្ជី Part · តាមលំដាប់ស្តាប់", 'zh-CN': "章节列表 · 按播放顺序", en: "Parts · Listening order" },
+  "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ": { km: "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ", 'zh-CN': "为每个章节添加一个 YouTube 链接", en: "Add one YouTube link for each part" },
+  "កំពុងស្តាប់": { km: "កំពុងស្តាប់", 'zh-CN': "正在收听", en: "Now playing" },
+  "ទីតាំងស្តាប់": { km: "ទីតាំងស្តាប់", 'zh-CN': "收听位置", en: "Listening position" },
   "គ្រប់គ្រងបណ្ណាល័យ": { km: "គ្រប់គ្រងបណ្ណាល័យ", 'zh-CN': "图书馆管理", en: "Library management" },
   "កំណត់ KHQR": { km: "កំណត់ KHQR", 'zh-CN': "KHQR 设置", en: "KHQR settings" },
   "ស្វែងរកសំណើទូទាត់...": { km: "ស្វែងរកសំណើទូទាត់...", 'zh-CN': "搜索付款申请…", en: "Search payment requests…" },
@@ -19935,12 +19941,18 @@ function applyAudiobookTranslations() {
   setText('.book-audio-parts-head b', 'បញ្ជី Part · តាមលំដាប់ស្តាប់');
   setText('.book-audio-parts-head small', 'ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ');
   setText('.audiobook-eyebrow', 'សៀវភៅជាសំឡេង');
+  setText('.book-audio-parts-head b', 'បញ្ជី Part · តាមលំដាប់ស្តាប់');
+  setText('.book-audio-parts-head small', 'ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ');
   setText('.audiobook-now-playing small', 'កំពុងស្តាប់');
   setText('.audiobook-playlist-head b', 'បញ្ជី Part');
   setText('.audiobook-playlist-head small', 'ជ្រើសរើសដើម្បីស្តាប់');
   setText('.audiobook-extra-controls label:first-child span', 'ល្បឿន');
   setText('.audiobook-volume span', 'សំឡេង');
+  setAttr('#audiobookSeek', 'aria-label', 'ទីតាំងស្តាប់');
+  setText('.audiobook-now-playing small', 'កំពុងស្តាប់');
   setAttr('#audiobookPlayerTitle', 'aria-label', 'សៀវភៅជាសំឡេង');
+  if (bookDraft) renderBookAudioParts();
+  if (audioPlayerState) audioUpdateControls();
 }
 window.addEventListener('7inone:locale-change', applyAudiobookTranslations);
 function renderBookAudioParts() {
