@@ -19227,6 +19227,7 @@ async function openAudiobook(book) {
   const parts = (book.audiobook_parts || []).slice().sort((x, y) => Number(x.part_number) - Number(y.part_number));
   if (!parts.length) { toast(marketplaceUiText('សៀវភៅនេះមិនមាន Part ទេ។'), 'warning'); return; }
   if (book.access_type === 'paid' && !state.session?.user?.id) { toast(marketplaceUiText('សូមចូលគណនីដើម្បីស្តាប់សៀវភៅ Paid។'), 'warning'); return; }
+  bookCountRead(book);
   const drawer = $('audiobookPlayerDrawer');
   audioPlayerState = { book, parts, index: 0, player: null, ready: false, playing: false, position: 0, seeking: false, release: null, saveTimer: 0 };
   $('audiobookPlayerTitle').textContent = bookTitle(book);
@@ -19253,6 +19254,7 @@ async function openAudiobook(book) {
   try {
     const YT = await loadAudiobookYoutube();
     if (!audioPlayerState || audioPlayerState.book !== book) return;
+    const initialAudioIndex = audioPlayerState.index;
     audioPlayerState.player = new YT.Player('audiobookYoutubeHost', {
       width: '100%', height: '200', videoId: parts[audioPlayerState.index].youtube_video_id,
       playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 },
@@ -19261,15 +19263,16 @@ async function openAudiobook(book) {
           const a = audioPlayerState; if (!a || a.book !== book) return;
           a.ready = true;
           event.target.setVolume(Number($('audiobookVolume')?.value || 80));
-          if (a.position > 0) event.target.seekTo(a.position, true);
+          if (a.index !== initialAudioIndex) event.target.loadVideoById({ videoId: a.parts[a.index].youtube_video_id, startSeconds: a.position || 0 });
+          else if (a.position > 0) event.target.seekTo(a.position, true);
           audioUpdateControls();
           a.saveTimer = setInterval(() => { if (audioPlayerState?.playing) { audioUpdateControls(); void audioSaveProgress(); } }, 10000);
         },
         onStateChange: event => {
           const a = audioPlayerState; if (!a || a.book !== book) return;
           a.playing = event.data === YT.PlayerState.PLAYING;
-          if (event.data === YT.PlayerState.PAUSED) void audioSaveProgress();
-          if (event.data === YT.PlayerState.ENDED && a.index < a.parts.length - 1) audioLoadPart(a.index + 1, 0);
+          if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) void audioSaveProgress();
+          if (event.data === YT.PlayerState.ENDED && a.index < a.parts.length - 1) void audioLoadPart(a.index + 1, 0);
           audioUpdateControls();
         },
         onError: () => { const el = $('audiobookPlayerStatus'); if (el) el.textContent = marketplaceUiText('មិនអាចចាក់ YouTube បានទេ។'); }
