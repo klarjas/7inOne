@@ -197,6 +197,26 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "សូមចូលគណនីដើម្បីស្តាប់សៀវភៅ Paid។": { km: "សូមចូលគណនីដើម្បីស្តាប់សៀវភៅ Paid។", 'zh-CN': "请登录账号以收听付费有声书。", en: "Please sign in to listen to paid audiobooks." },
   "សៀវភៅនេះមិនមាន Part ទេ។": { km: "សៀវភៅនេះមិនមាន Part ទេ។", 'zh-CN': "这本书还没有章节。", en: "This book has no parts yet." },
   "មិនអាចចាក់ YouTube បានទេ។": { km: "មិនអាចចាក់ YouTube បានទេ។", 'zh-CN': "无法播放 YouTube。", en: "Could not play YouTube." },
+
+  "សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។": { km: "សូមទិញសិទ្ធិ ឬចូលគណនីដែលមានសិទ្ធិដើម្បីស្តាប់។", 'zh-CN': "请购买收听权限，或登录拥有权限的账号。", en: "Purchase listening access or sign in with an entitled account." },
+  "សូមបញ្ចូលចំណងជើង និង Part យ៉ាងហោចណាស់ ១។": { km: "សូមបញ្ចូលចំណងជើង និង Part យ៉ាងហោចណាស់ ១។", 'zh-CN': "请输入书名并至少添加一个章节。", en: "Enter a title and add at least one part." },
+  "តំណ YouTube ឬឈ្មោះ Part មិនត្រឹមត្រូវ។": { km: "តំណ YouTube ឬឈ្មោះ Part មិនត្រឹមត្រូវ។", 'zh-CN': "YouTube 链接或章节名称无效。", en: "The YouTube link or part title is invalid." },
+  "មិនអាចរក្សាទុកសៀវភៅសំឡេងបានទេ។": { km: "មិនអាចរក្សាទុកសៀវភៅសំឡេងបានទេ។", 'zh-CN': "无法保存有声书。", en: "Could not save the audiobook." },
+  "មិនអាចផ្ទុកទីតាំងស្តាប់បានទេ។": { km: "មិនអាចផ្ទុកទីតាំងស្តាប់បានទេ។", 'zh-CN': "无法加载收听进度。", en: "Could not load listening progress." },
+  "មិនអាចរក្សាទុកទីតាំងស្តាប់បានទេ។": { km: "មិនអាចរក្សាទុកទីតាំងស្តាប់បានទេ។", 'zh-CN': "无法保存收听进度。", en: "Could not save listening progress." },
+  "Invalid listening position.": { km: "ទីតាំងស្តាប់មិនត្រឹមត្រូវទេ។", 'zh-CN': "收听位置无效。", en: "Invalid listening position." },
+  "Invalid audiobook part.": { km: "Part សៀវភៅសំឡេងមិនត្រឹមត្រូវទេ។", 'zh-CN': "有声书章节无效。", en: "Invalid audiobook part." },
+  "Invalid book.": { km: "សៀវភៅមិនត្រឹមត្រូវទេ។", 'zh-CN': "书籍无效。", en: "Invalid book." },
+  "សៀវភៅសំឡេង": { km: "សៀវភៅសំឡេង", 'zh-CN': "有声书", en: "Audiobook" },
+  "បញ្ជី Part · តាមលំដាប់ស្តាប់": { km: "បញ្ជី Part · តាមលំដាប់ស្តាប់", 'zh-CN': "章节列表 · 按播放顺序", en: "Parts · Listening order" },
+  "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ": { km: "ដាក់តំណ YouTube មួយសម្រាប់ Part នីមួយៗ", 'zh-CN': "为每个章节添加一个 YouTube 链接", en: "Add one YouTube link for each part" },
+  "កំពុងស្តាប់": { km: "កំពុងស្តាប់", 'zh-CN': "正在收听", en: "Now playing" },
+  "ជ្រើសរើសដើម្បីស្តាប់": { km: "ជ្រើសរើសដើម្បីស្តាប់", 'zh-CN': "选择章节开始收听", en: "Select a part to listen" },
+  "ផ្អាក": { km: "ផ្អាក", 'zh-CN': "暂停", en: "Pause" },
+  "ស្តាប់": { km: "ស្តាប់", 'zh-CN': "播放", en: "Play" },
+  "បិទ": { km: "បិទ", 'zh-CN': "关闭", en: "Close" },
+  "Part មុន": { km: "Part មុន", 'zh-CN': "上一部分", en: "Previous part" },
+  "Part បន្ទាប់": { km: "Part បន្ទាប់", 'zh-CN': "下一部分", en: "Next part" },
   "គ្រប់គ្រងបណ្ណាល័យ": { km: "គ្រប់គ្រងបណ្ណាល័យ", 'zh-CN': "图书馆管理", en: "Library management" },
   "កំណត់ KHQR": { km: "កំណត់ KHQR", 'zh-CN': "KHQR 设置", en: "KHQR settings" },
   "ស្វែងរកសំណើទូទាត់...": { km: "ស្វែងរកសំណើទូទាត់...", 'zh-CN': "搜索付款申请…", en: "Search payment requests…" },
@@ -19183,6 +19203,8 @@ function audioUpdateControls() {
   if (currentEl) currentEl.textContent = audioFmt(current);
   if (durationEl) durationEl.textContent = audioFmt(duration);
   $('audiobookPlay')?.setAttribute('aria-label', a.playing ? marketplaceUiText('ផ្អាក') : marketplaceUiText('ស្តាប់'));
+  $('audiobookPrev') && ($('audiobookPrev').disabled = a.index <= 0);
+  $('audiobookNext') && ($('audiobookNext').disabled = a.index >= a.parts.length - 1);
   const playIcon = $('audiobookPlayIcon'); if (playIcon) playIcon.innerHTML = a.playing ? '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>' : '<path d="m8 5 11 7-11 7z"/>';
   const title = $('audiobookNowTitle'); if (title) title.textContent = a.parts[a.index]?.title || ('Part ' + String(a.index + 1).padStart(2, '0'));
   audioRenderPartList();
@@ -19217,6 +19239,7 @@ async function openAudiobook(book) {
   const savedIndex = saved ? parts.findIndex(p => p.id === saved.part_id) : -1;
   audioPlayerState.index = savedIndex >= 0 ? savedIndex : 0;
   audioPlayerState.position = saved ? Number(saved.position_seconds) || 0 : 0;
+  $('audiobookPlayerStatus').textContent = saved ? marketplaceUiText('បន្តស្តាប់') + ' · ' + (parts[audioPlayerState.index].title || ('Part ' + String(audioPlayerState.index + 1).padStart(2, '0'))) + ' · ' + audioFmt(audioPlayerState.position) : marketplaceUiText('មិនទាន់មានទីតាំងស្តាប់');
   drawer.hidden = false; drawer.setAttribute('aria-hidden', 'false'); drawer.classList.add('is-open');
   document.documentElement.classList.add('audiobook-player-open');
   audioPlayerState.release = overlayBackGuard(closeAudiobook);
@@ -19231,6 +19254,7 @@ async function openAudiobook(book) {
         onReady: event => {
           const a = audioPlayerState; if (!a || a.book !== book) return;
           a.ready = true;
+          event.target.setVolume(Number($('audiobookVolume')?.value || 80));
           if (a.position > 0) event.target.seekTo(a.position, true);
           audioUpdateControls();
           a.saveTimer = setInterval(() => { if (audioPlayerState?.playing) { audioUpdateControls(); void audioSaveProgress(); } }, 10000);
@@ -19254,7 +19278,9 @@ async function closeAudiobook() {
   clearInterval(a.saveTimer); a.player?.destroy?.();
   audioPlayerState = null;
   const drawer = $('audiobookPlayerDrawer');
-  drawer.classList.remove('is-open'); drawer.hidden = true; drawer.setAttribute('aria-hidden', 'true');
+  drawer.classList.remove('is-open'); drawer.setAttribute('aria-hidden', 'true');
+  await new Promise(resolve => setTimeout(resolve, prefersReducedMotion() ? 0 : 280));
+  drawer.hidden = true;
   $('audiobookYoutubeHost').innerHTML = '';
   document.documentElement.classList.remove('audiobook-player-open');
   const release = a.release; a.release = null; release?.();
@@ -19263,6 +19289,7 @@ function bindAudiobookPlayer() {
   const drawer = $('audiobookPlayerDrawer'); if (!drawer || drawer.dataset.bound) return;
   drawer.dataset.bound = '1';
   drawer.addEventListener('click', event => {
+    if (event.target === drawer) { void closeAudiobook(); return; }
     const target = event.target.closest('button');
     if (!target) return;
     if (target.matches('[data-audio-close]')) { void closeAudiobook(); return; }
@@ -19864,7 +19891,7 @@ function closeBookDrawer() {
 function bookDraftPreview() {
   const versions = BOOK_LANGS.filter(l => bookDraft.slots[l]).map(l => ({ lang: l, title: bookDraft.slots[l].title, format: 'pdf', pages: 1 }));
   const cover = bookDraft.coverFile ? bookDraft.coverPreview : (bookDraft.clearCover ? '' : (bookDraft.coverUrl || bookDraft.autoCoverPreview || ''));
-  return { id: bookDraft.id || 'new', author: bookDraft.author, color_index: bookDraft.color_index, cover_url: cover, versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—', format: 'pdf', pages: 1 }] };
+  return { id: bookDraft.id || 'new', content_type: bookDraft.contentType, author: bookDraft.author, color_index: bookDraft.color_index, cover_url: cover, versions: versions.length ? versions : [{ lang: bookSiteLang(), title: '—', format: 'pdf', pages: 1 }] };
 }
 function renderBookDrawerCover() { $('bookCoverPreview').innerHTML = bookCoverHtml(bookDraftPreview()); renderBookInnerCovers(); }
 // «ក្របក្នុងសៀវភៅ»: a tick and a picture for the front and the back cover inside the book
@@ -19955,7 +19982,7 @@ function bookSyncSave() {
   bookDraft.salePrice = String($('bookSalePrice')?.value || '').trim();
   const salePrice = Number(bookDraft.salePrice), originalPrice = bookDraft.originalPrice === '' ? null : Number(bookDraft.originalPrice);
   const priceValid = bookDraft.accessType !== 'paid' || (Number.isFinite(salePrice) && salePrice > 0 && (originalPrice == null || (Number.isFinite(originalPrice) && originalPrice >= salePrice)));
-  const backReady = (!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url));
+  const backReady = bookDraft.contentType === 'audiobook' || ((!bookDraft.backOn || Boolean(bookDraft.backFile || bookDraft.backUrl)) && (!bookDraft.frontOn || Boolean(bookDraft.frontFile || bookDraft.frontUrl || bookDraftPreview().cover_url)));
   const audioReady = String(bookDraft.audioTitle || '').trim().length > 0 && Array.isArray(bookDraft.audioParts) && bookDraft.audioParts.length > 0 && bookDraft.audioParts.every(p => /^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\//i.test(String(p.url || '').trim()));
   const pdfReady = filled.some(l => bookDraft.slots[l].file || !bookDraft.slots[l].word) && filled.every(l => {
     const s = bookDraft.slots[l];
