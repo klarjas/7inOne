@@ -805,3 +805,18 @@ Do not change a similarly named file until the actual route and call chain prove
 - Remove stale paths only after confirming they no longer exist on the target branch; distinguish legacy routes/assets from active routes.
 - Refresh the repository tree and relevant source files from the target branch before changing this map. Do not rely on this snapshot's file counts or cached paths.
 - Keep this index navigational. Detailed implementation rules and owner approvals remain in Sections 1–12 above.
+
+## 13.16 Audiobooks — YouTube parts and listening progress
+
+**Feature scope:** Audiobooks are a separate Library book type. Existing PDF books and the protected PDF reader remain unchanged.
+
+| Path | Responsibility / entry point |
+|---|---|
+| `frontend/public/marketplace/index.html` — `#bookDrawer`, `#audiobookPlayerDrawer` | Admin book drawer selects PDF or audiobook, accepts a cover and ordered YouTube parts; compact player drawer contains one book's playlist and playback controls. |
+| `frontend/public/marketplace/app.js` — `renderBookAudioParts()`, `saveBookDraft()` | Admin audiobook form and save flow. New audiobooks use `PUT /api/admin/library/books/:id/audiobook`. |
+| `frontend/public/marketplace/app.js` — `openAudiobook()`, `bindAudiobookPlayer()`, `audioSaveProgress()` | Opens the YouTube IFrame API player, navigates ordered parts, and saves/resumes the current part and timestamp. Logged-in progress syncs to the account; signed-out free listening falls back to this browser. |
+| `frontend/public/marketplace/style.css` — audiobook styles at end of file | Scoped upload-part and responsive right-side player drawer styling; uses theme variables. |
+| `backend/library.js` — `registerLibraryRoutes()` audiobook routes | Admin saves validated YouTube parts; authenticated users load/save account progress with the existing `library_has_book_access` entitlement check. |
+| `supabase/migrations/20261220100000_library_audiobooks.sql` | Adds `library_books.content_type`, ordered YouTube part records, and one account-scoped current listening position per book. Owner runs this SQL in Supabase before using the audiobook backend. |
+
+**Operational notes:** YouTube playback requires network access to YouTube and its IFrame API. The cover continues through the existing Telegram upload pipeline. The player drawer intentionally does not display a large book cover or a list of other books. Do not modify the existing PDF reader when extending audiobook behavior.
