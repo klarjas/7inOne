@@ -819,4 +819,6 @@ Do not change a similarly named file until the actual route and call chain prove
 | `backend/library.js` — `registerLibraryRoutes()` audiobook routes | Admin saves validated YouTube parts; authenticated users load/save account progress with the existing `library_has_book_access` entitlement check. |
 | `supabase/migrations/20261220100000_library_audiobooks.sql` | Adds `library_books.content_type`, ordered YouTube part records, and one account-scoped current listening position per book. Owner runs this SQL in Supabase before using the audiobook backend. |
 
+**Access control:** Public book listings include YouTube parts only for free audiobooks. Paid audiobook parts are returned only by the authenticated audiobook endpoint after `library_has_book_access` confirms entitlement; account progress reads/writes use the same check. Keep the part table inaccessible to `anon` and `authenticated` SQL roles.
+
 **Operational notes:** YouTube playback requires network access to YouTube and its IFrame API. The cover continues through the existing Telegram upload pipeline. The player drawer intentionally does not display a large book cover or a list of other books. Do not modify the existing PDF reader when extending audiobook behavior.
