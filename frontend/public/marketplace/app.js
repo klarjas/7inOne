@@ -19272,7 +19272,7 @@ async function openAudiobook(book) {
     if (!audioPlayerState || audioPlayerState.book !== book) return;
     const initialAudioIndex = audioPlayerState.index;
     audioPlayerState.player = new YT.Player('audiobookYoutubeHost', {
-      width: '100%', height: '200', videoId: parts[audioPlayerState.index].youtube_video_id,
+      width: '200', height: '200', videoId: parts[audioPlayerState.index].youtube_video_id,
       playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1, rel: 0, modestbranding: 1 },
       events: {
         onReady: event => {
