@@ -18961,8 +18961,8 @@ function bookSyncSoundBtn() {
   b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-off', !on);
 }
 // Waiting page (decision 2026-12-21, owner): soft, blurred Khmer text on the paper instead of plain grey lines.
-// Made-up filler sentences, never real book text; each page starts at a different sentence.
-const BOOK_WAIT_TEXT = ['សៀវភៅគឺជាមិត្តដ៏ល្អដែលនាំយើងទៅកាន់ពិភពថ្មីៗ', 'រាល់ទំព័រនីមួយៗមានរឿងរ៉ាវ និងចំណេះដឹងដែលកំពុងរង់ចាំអ្នកអាន', 'ការអានរៀងរាល់ថ្ងៃជួយឲ្យគំនិតភ្លឺស្វាង និងចិត្តស្ងប់', 'នៅពេលល្ងាច ខ្យល់បក់រំភើយៗ ពន្លឺថ្ងៃលិចចាំងលើវាលស្រែពណ៌មាស', 'ក្មេងៗអង្គុយស្តាប់លោកតាដំណាលរឿងព្រេងខ្មែរពីបុរាណ', 'ពាក្យសម្តីល្អ ដូចជាផ្កាដែលផ្តល់ក្លិនក្រអូបដល់អ្នកជុំវិញ', 'យើងរៀនពីអតីតកាល ដើម្បីកសាងថ្ងៃអនាគតឲ្យកាន់តែប្រសើរ', 'ទឹកហូរតាមព្រែក ត្រីហែលលេង ហើយបក្សីច្រៀងនៅលើមែកឈើ'];
+// Short Khmer proverbs and educational sayings (owner 2026-12-21), never real book text; each page starts at a different line.
+const BOOK_WAIT_TEXT = ['ចេះមកពីរៀន មានមកពីរក', 'ទឹកតក់ៗ ពេញបំពង់', 'ធ្វើស្រែត្រូវទឹក ធ្វើសឹកត្រូវគ្នា', 'ស្រូវទុំ ឱនក្បាល', 'ចំណេះវិជ្ជាជាទ្រព្យ ដែលចោរលួចមិនបាន', 'កុំខ្លាចដើរយឺត ខ្លាចតែឈប់ដើរ', 'ធ្វើល្អបានល្អ ធ្វើអាក្រក់បានអាក្រក់', 'កុំទុកការងារថ្ងៃនេះ ទៅធ្វើថ្ងៃស្អែក', 'សៀវភៅជាមិត្ត ដែលមិនដែលក្បត់', 'សេចក្ដីព្យាយាម នាំមកនូវជោគជ័យ']
 function bookWaitTextHtml(n) {
   const k = BOOK_WAIT_TEXT.length, start = (Number(n) || 0) * 3 % k;
   let body = '';
