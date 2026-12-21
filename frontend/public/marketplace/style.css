@@ -16558,7 +16558,10 @@ html body #view-category.is-books-page #categorySubFilter .books-side-mine{margi
 .book-sheet .book-wait{position:absolute;inset:0;z-index:0;background:linear-gradient(105deg,transparent 35%,rgba(120,100,70,.07) 50%,transparent 65%) 0 0/250% 100%,var(--book-paper,#fbf8f2);animation:bookWaitShine 1s ease-in-out infinite}
 .book-sheet .book-wait.is-cover{background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%) 0 0/250% 100%,url(img/book-wait.jpg) center/cover no-repeat,#efe6d3;box-shadow:inset 0 0 40px rgba(120,90,50,.35)}
 .book-sheet .book-wait.is-cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6%;background:linear-gradient(to right,rgba(90,60,30,.22),rgba(255,255,255,.18) 70%,rgba(90,60,30,.08))}
-.book-wait-note{position:absolute;left:0;right:0;bottom:5%;text-align:center;color:#6b563f;font-size:13px;opacity:.85}
+.book-wait-note{position:absolute;left:0;right:0;bottom:6%;text-align:center;color:#6b563f;font-size:clamp(18px,2.6vmin,24px);font-weight:600;letter-spacing:.02em;line-height:1.6;background:linear-gradient(90deg,#6b563f 0%,#6b563f 38%,#c99a4b 50%,#6b563f 62%,#6b563f 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:bookWaitNoteShine 2.2s linear infinite,bookWaitFloat 2.2s ease-in-out infinite}
+@keyframes bookWaitNoteShine{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes bookWaitFloat{0%,100%{transform:translateY(0);opacity:.75}50%{transform:translateY(-4px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.book-wait-note{animation:none;-webkit-text-fill-color:#6b563f}}
 @keyframes bookWaitShine{from{background-position:130% 0,center}to{background-position:-30% 0,center}}
 .book-sheet canvas{z-index:1}
 /* a page that had to load: its text appears softly from top to bottom over the waiting page (decision 2026-12-16) */
@@ -17394,3 +17397,14 @@ html body #view-category.is-books-page #productGrid.books-grid.is-books .book-ca
 /* Skeleton book cards (list still loading): the same faint Angkor Wat cover */
 html body #view-category :is(.book-card.is-skeleton,.books-row-block.is-skeleton .books-pop) .book-cover{--book-wait-wash:color-mix(in srgb,var(--theme-surface) 38%,transparent);background:linear-gradient(var(--book-wait-wash),var(--book-wait-wash)),url("img/book-cover-wait.jpg") center/cover no-repeat,color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface))}
 html[data-theme="dark"] body #view-category :is(.book-card.is-skeleton,.books-row-block.is-skeleton .books-pop) .book-cover{--book-wait-wash:color-mix(in srgb,var(--theme-surface) 62%,transparent)}
+/* Reader: 🔊 page-turn sound switch (decision 2026-12-21) */
+#bookSoundBtn .is-mute{display:none}
+#bookSoundBtn.is-off .is-wave{display:none}
+#bookSoundBtn.is-off .is-mute{display:inline}
+#bookSoundBtn.is-off{opacity:.7}
+/* Reader waiting page: blurred Khmer text instead of grey lines (decision 2026-12-21) */
+.book-sheet .book-wait.is-lines::before,.book-face > .book-wait.is-lines::before{content:none}
+.book-wait.is-lines{container-type:size}
+.book-wait-text{position:absolute;top:9%;right:11%;bottom:10%;left:11%;overflow:hidden;color:rgba(70,52,30,.62);font-size:3.15cqw;line-height:1.95;text-align:justify;filter:blur(2.4px);user-select:none;pointer-events:none}
+.book-wait-text b{display:block;width:62%;margin:0 0 1.1em;font-size:1.35em;font-weight:600;line-height:1.4}
+.book-wait-text p{margin:0 0 .9em;text-indent:1.6em}

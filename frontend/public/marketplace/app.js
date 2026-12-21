@@ -1996,6 +1996,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ពណ៌សៀវភៅចាស់": { en: "Old book", 'zh-CN': "旧书色" },
   "ពណ៌ស្ទើរចាស់": { en: "Slightly aged", 'zh-CN': "微旧色" },
   "ពណ៌សស្រាលៗ": { en: "Soft white", 'zh-CN': "柔白色" },
+  "សំឡេងបើកទំព័រ": { en: "Page-turn sound", 'zh-CN': "翻页声音" },
   "ហាយឡាយ": { en: "Highlight", 'zh-CN': "高亮" },
   "ពណ៌លឿង": { en: "Yellow", 'zh-CN': "黄色" },
   "ពណ៌បៃតង": { en: "Green", 'zh-CN': "绿色" },
@@ -18824,7 +18825,7 @@ function bookWaitHtml(n) {
   if (n === 0) return '<span class="book-wait is-cover" aria-hidden="true"><span class="book-wait-note">' + esc(marketplaceUiText('សូមរង់ចាំបន្តិច…')) + '</span></span>';
   const snap = bookSnapFor(n);
   // the page last seen (blurred), else soft lines of text on paper
-  return snap ? '<span class="book-wait has-snap" aria-hidden="true"><img src="' + snap + '" alt=""></span>' : '<span class="book-wait is-lines" aria-hidden="true"></span>';
+  return snap ? '<span class="book-wait has-snap" aria-hidden="true"><img src="' + snap + '" alt=""></span>' : '<span class="book-wait is-lines" aria-hidden="true">' + bookWaitTextHtml(n) + '</span>';
 }
 function bookMakeSpread(ns) {
   const S = BR.S, spread = document.createElement('div');
@@ -18926,6 +18927,54 @@ function bookCloneCanvas(c) {
 // the old pages stay on screen until the leaf is ready.
 let bookTurnEnd = null;
 function bookFinishTurn() { const f = bookTurnEnd; bookTurnEnd = null; f?.(); }
+// Page-turn sound (decision 2026-12-21, owner): made in the browser with Web Audio (no sound file) —
+// a paper rustle while the leaf lifts and a soft «flap» when it lands; heavier for the cover. 🔊 in the bar turns it off (phsar:books:sound).
+let bookAudioCtx = null;
+function bookFlipSound(ms = 1000, cover = false) {
+  if (bookStore.get('sound', 'on') === 'off') return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = bookAudioCtx || (bookAudioCtx = new AC());
+    if (ctx.state === 'suspended') void ctx.resume();
+    const t0 = ctx.currentTime + 0.01, dur = ms / 1000, len = Math.ceil(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    // paper noise: white noise with small random crackles
+    for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.012 ? 2.2 : 0.6);
+    const out = ctx.createGain(); out.gain.value = cover ? 0.5 : 0.38; out.connect(ctx.destination);
+    // 1) the rustle while the page lifts and moves through the air
+    const swish = ctx.createBufferSource(); swish.buffer = buf;
+    const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.Q.value = 0.7;
+    band.frequency.setValueAtTime(cover ? 1400 : 2600, t0); band.frequency.exponentialRampToValueAtTime(cover ? 450 : 700, t0 + dur * 0.6);
+    const g1 = ctx.createGain(); g1.gain.setValueAtTime(0.0001, t0);
+    g1.gain.exponentialRampToValueAtTime(0.55, t0 + dur * 0.12); g1.gain.exponentialRampToValueAtTime(0.25, t0 + dur * 0.38);
+    g1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.62);
+    swish.connect(band).connect(g1).connect(out); swish.start(t0); swish.stop(t0 + dur * 0.65);
+    // 2) the page lands on the others
+    const flap = ctx.createBufferSource(); flap.buffer = buf;
+    const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = cover ? 380 : 650;
+    const tl = t0 + dur * 0.78, g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, tl);
+    g2.gain.exponentialRampToValueAtTime(cover ? 1.1 : 0.7, tl + 0.012); g2.gain.exponentialRampToValueAtTime(0.0001, tl + (cover ? 0.16 : 0.1));
+    flap.connect(low).connect(g2).connect(out); flap.start(tl, 0.1); flap.stop(tl + 0.2);
+  } catch {}
+}
+function bookSyncSoundBtn() {
+  const b = $('bookSoundBtn'); if (!b) return;
+  const on = bookStore.get('sound', 'on') !== 'off';
+  b.setAttribute('aria-pressed', String(on)); b.classList.toggle('is-off', !on);
+}
+// Waiting page (decision 2026-12-21, owner): soft, blurred Khmer text on the paper instead of plain grey lines.
+// Made-up filler sentences, never real book text; each page starts at a different sentence.
+const BOOK_WAIT_TEXT = ['សៀវភៅគឺជាមិត្តដ៏ល្អដែលនាំយើងទៅកាន់ពិភពថ្មីៗ', 'រាល់ទំព័រនីមួយៗមានរឿងរ៉ាវ និងចំណេះដឹងដែលកំពុងរង់ចាំអ្នកអាន', 'ការអានរៀងរាល់ថ្ងៃជួយឲ្យគំនិតភ្លឺស្វាង និងចិត្តស្ងប់', 'នៅពេលល្ងាច ខ្យល់បក់រំភើយៗ ពន្លឺថ្ងៃលិចចាំងលើវាលស្រែពណ៌មាស', 'ក្មេងៗអង្គុយស្តាប់លោកតាដំណាលរឿងព្រេងខ្មែរពីបុរាណ', 'ពាក្យសម្តីល្អ ដូចជាផ្កាដែលផ្តល់ក្លិនក្រអូបដល់អ្នកជុំវិញ', 'យើងរៀនពីអតីតកាល ដើម្បីកសាងថ្ងៃអនាគតឲ្យកាន់តែប្រសើរ', 'ទឹកហូរតាមព្រែក ត្រីហែលលេង ហើយបក្សីច្រៀងនៅលើមែកឈើ'];
+function bookWaitTextHtml(n) {
+  const k = BOOK_WAIT_TEXT.length, start = (Number(n) || 0) * 3 % k;
+  let body = '';
+  for (let p = 0; p < 5; p += 1) {
+    let para = '';
+    for (let i = 0; i < 4 + (p + n) % 3; i += 1) para += BOOK_WAIT_TEXT[(start + p * 2 + i) % k] + '។ ';
+    body += '<p>' + para + '</p>';
+  }
+  return '<span class="book-wait-text"><b>' + BOOK_WAIT_TEXT[(start + 1) % k] + '</b>' + body + '</span>';
+}
 function bookTurnAnim(spread, old, dir, filled) {
   const host = $('bookHost'), pw = BR.S.pw, ph = BR.S.ph, n1 = old.children.length, n2 = spread.children.length, cover = n1 !== n2;
   const oldC = [...old.querySelectorAll('.book-sheet')].map(x => x.querySelector('canvas') || x);
@@ -18972,6 +19021,7 @@ function bookTurnAnim(spread, old, dir, filled) {
     overlay.style.setProperty('--book-turn-ms', ms + 'ms');
     host.appendChild(overlay); old.remove(); void overlay.offsetWidth;
     overlay.classList.add('go');
+    bookFlipSound(ms, cover);
     overlay.style.transform = 'translateX(' + x1 + 'px)'; leaf.style.transform = 'rotateY(' + to + 'deg)';
     timer = setTimeout(() => { if (bookTurnEnd === end) bookTurnEnd = null; end(); }, ms + 40);
   });
@@ -19456,6 +19506,12 @@ function bindBookReader() {
   // «ពណ៌ក្រដាស»: old book / half old / soft white — a tint laid over the pages (text stays dark)
   const paper = p => { $('bookReader').dataset.paper = p; document.querySelectorAll('#bookReaderPaper [data-paper]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paper === p))); };
   paper(['old', 'aged', 'white'].includes(bookStore.get('paper', 'white')) ? bookStore.get('paper', 'white') : 'white');
+  bookSyncSoundBtn();
+  $('bookSoundBtn')?.addEventListener('click', () => {
+    const on = bookStore.get('sound', 'on') === 'off';
+    bookStore.set('sound', on ? 'on' : 'off'); bookSyncSoundBtn(); bookShowUI(4000);
+    if (on) bookFlipSound(600);
+  });
   $('bookReaderPaper').addEventListener('click', e => {
     const b = e.target.closest('[data-paper]'); if (!b || b.dataset.paper === $('bookReader').dataset.paper) return;
     bookStore.set('paper', b.dataset.paper); paper(b.dataset.paper); bookShowUI(4000);
