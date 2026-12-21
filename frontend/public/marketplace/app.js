@@ -19942,7 +19942,9 @@ function applyAudiobookTranslations() {
   const type = $('bookType');
   if (type) { type.options[0].textContent = marketplaceUiText('សៀវភៅ PDF'); type.options[1].textContent = marketplaceUiText('សៀវភៅជាសំឡេង'); }
   setText('#bookDrawer label[for="bookAudioTitle"] span', 'ចំណងជើងសៀវភៅ');
-  setText('#bookDrawer label[for="bookType"] span', 'ប្រភេទសៀវភៅ');
+  setText('#bookDrawer [data-book-type-pick="pdf"] span', 'សៀវភៅ PDF');
+  setText('#bookDrawer [data-book-type-pick="audiobook"] span', 'សៀវភៅជាសំឡេង');
+  setAttr('#bookDrawer .book-type-tabs', 'aria-label', 'ប្រភេទសៀវភៅ');
   setAttr('#bookAudioTitle', 'placeholder', 'ចំណងជើងសៀវភៅ');
   setAttr('#audiobookPlayerDrawer [data-audio-close]', 'aria-label', 'បិទ');
   setAttr('#audiobookPlayerDrawer [data-audio-close]', 'title', 'បិទ');
@@ -19979,6 +19981,12 @@ function renderBookDrawer() {
   if (!bookDraft) return;
   const audio = bookDraft.contentType === 'audiobook';
   $('bookAudioFields').hidden = !audio;
+  const locked = $('bookType').disabled;
+  document.querySelectorAll('#bookDrawer [data-book-type-pick]').forEach(tab => {
+    const on = tab.dataset.bookTypePick === bookDraft.contentType;
+    tab.classList.toggle('is-active', on); tab.setAttribute('aria-selected', String(on));
+    tab.disabled = locked && !on;
+  });
   $('bookSlots').closest('.book-field').hidden = audio;
   document.querySelectorAll('#bookDrawer .book-ic, #bookDrawer .book-ic').forEach(el => { el.closest('.book-field').hidden = audio; });
   $('bookAudioTitle').value = bookDraft.audioTitle || '';
@@ -20242,6 +20250,13 @@ function bindBookDrawer() {
   ['bookDrawerClose', 'bookDrawerCancel', 'bookDrawerScrim'].forEach(id => $(id)?.addEventListener('click', () => closeBookDrawer()));
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
+  document.querySelector('#bookDrawer .book-type-tabs')?.addEventListener('click', e => {
+    const tab = e.target.closest('[data-book-type-pick]'), select = $('bookType');
+    if (!tab || tab.disabled || !select || select.disabled || select.value === tab.dataset.bookTypePick) return;
+    select.value = tab.dataset.bookTypePick;
+    select.dispatchEvent(new Event('change'));
+    uxIn($('bookDrawer').querySelector('.book-drawer-body'));
+  });
   $('bookType')?.addEventListener('change', e => { if (!bookDraft) return; bookDraft.contentType = e.target.value === 'audiobook' ? 'audiobook' : 'pdf'; renderBookDrawer(); });
   $('bookAudioTitle')?.addEventListener('input', e => { if (bookDraft) { bookDraft.audioTitle = e.target.value; bookSyncSave(); renderBookDrawerCover(); } });
   $('bookAudioParts')?.addEventListener('input', e => { const row = e.target.closest('[data-audio-part]'); if (!row || !bookDraft) return; const part = bookDraft.audioParts[Number(row.dataset.audioPart)]; if (!part) return; if (e.target.matches('[data-audio-url]')) part.url = e.target.value; if (e.target.matches('[data-audio-part-title]')) part.title = e.target.value; bookSyncSave(); });

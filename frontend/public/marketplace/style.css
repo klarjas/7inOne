@@ -16272,7 +16272,7 @@ html.book-reading #supportChatLauncher{visibility:hidden}
 .book-x{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--theme-muted);font-size:24px;cursor:pointer}
 .book-x:hover{color:var(--theme-accent)}
 .book-drawer-body{display:grid;flex:1;align-content:start;gap:18px;padding:16px;overflow-y:auto;overscroll-behavior:contain}
-.book-field{display:grid;gap:6px}
+.book-field:not([hidden]){display:grid;gap:6px}
 .book-field > span{color:var(--theme-heading);font-size:14px;font-weight:500}
 .book-field > span em{color:var(--theme-danger);font-style:normal}
 .book-field small{color:var(--theme-muted);font-size:12px}
@@ -17307,7 +17307,7 @@ html body #view-category.is-books-page #productGrid.books-grid.is-books .book-ca
 
 
 /* Audiobook upload + compact listening drawer */
-.book-audio-fields{display:grid;gap:12px}
+.book-audio-fields:not([hidden]){display:grid;gap:12px}
 .book-audio-parts-head,.book-audio-part-head,.audiobook-playlist-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .book-audio-parts-head{flex-wrap:wrap}
 .book-audio-parts-head b,.audiobook-playlist-head b{font-size:12px;font-weight:600;color:var(--theme-text)}
@@ -17370,3 +17370,13 @@ html body #view-category.is-books-page #productGrid.books-grid.is-books .book-ca
   .audiobook-player-content{padding:16px 16px 26px}
 }
 @media(prefers-reduced-motion:reduce){.audiobook-player-scrim,.audiobook-player-panel{transition:none}.audiobook-wave i{animation:none}}
+
+/* «សៀវភៅ» post drawer: PDF | audiobook tabs (segmented control) */
+#bookDrawer .book-type-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--theme-surface-soft)}
+#bookDrawer .book-type-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:var(--theme-muted);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:color .18s ease,background-color .18s ease}
+#bookDrawer .book-type-tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#bookDrawer .book-type-tab:hover{color:var(--theme-accent)}
+#bookDrawer .book-type-tab.is-active{background:var(--theme-surface);color:var(--theme-accent);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+#bookDrawer .book-type-tab:disabled{cursor:default;opacity:.45}
+#bookDrawer .book-type-tab:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#bookDrawer .book-type-tab{transition:none}}
