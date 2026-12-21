@@ -17421,3 +17421,16 @@ html[data-theme="dark"] body #view-category :is(.book-card.is-skeleton,.books-ro
 #adminImageWatermarkPanel.is-off #imageWatermarkPreviewText{pointer-events:none}
 #adminImageWatermarkPanel #imageWatermarkPreviewText:focus-visible{outline:2px dashed var(--theme-accent);outline-offset:4px}
 #adminImageWatermarkPanel .field[aria-invalid="true"]{border-color:var(--theme-danger)}
+/* Header «ប្រភេទ» menu: two columns with a picture per category, like Houtly (decision 2026-12-22) */
+html[data-theme] body > header.hd .search-category-picker .search-category-menu.is-grid{width:min(600px,calc(100vw - 32px));padding:10px 20px;column-gap:28px;row-gap:0}
+html[data-theme] body > header.hd .search-category-picker.is-open .search-category-menu.is-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-theme] body > header.hd .search-category-menu.is-grid button{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;min-height:56px;padding:6px 4px;border-bottom:1px solid var(--theme-border);border-radius:0;font-size:14px;font-weight:500;white-space:normal;color:var(--theme-heading)}
+html[data-theme] body > header.hd .search-category-menu.is-grid button:nth-last-child(2):nth-child(odd),
+html[data-theme] body > header.hd .search-category-menu.is-grid button:last-child{border-bottom:0}
+html[data-theme] body > header.hd .search-category-menu.is-grid button:hover{background:transparent;color:var(--theme-accent)}
+html[data-theme] body > header.hd .search-category-menu.is-grid button.is-selected{background:transparent;color:var(--theme-accent);font-weight:600}
+html[data-theme] body > header.hd .search-category-menu.is-grid button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:8px}
+html[data-theme] body > header.hd .search-category-menu.is-grid .search-category-art{display:grid;place-items:center;width:38px;height:38px;overflow:hidden;border-radius:9px;color:var(--theme-accent);font-size:22px;line-height:1}
+html[data-theme] body > header.hd .search-category-menu.is-grid .search-category-art svg{width:24px;height:24px}
+html[data-theme] body > header.hd .search-category-menu.is-grid .search-category-art img{width:100%;height:100%;object-fit:cover}
+html[data-theme] body > header.hd .search-category-menu.is-grid .search-category-name{overflow:hidden;text-overflow:ellipsis;line-height:1.5}

@@ -10296,11 +10296,18 @@ function enhanceSearchCategoryPicker() {
 
   const menu = picker.querySelector('.search-category-menu');
   if (menu) {
+    // Two-column menu with a picture per category, like Houtly (owner 2026-12-22):
+    // the Admin's category photo when set, otherwise the category's own icon.
+    const images = state.siteBranding?.categoryImages || {};
+    const art = value => {
+      const fallback = value === 'all' ? ic('grid', 22) : value === 'jobs' ? ic('briefcase', 22) : (MARKETPLACE_TAXONOMY[value]?.icon || ic('grid', 22));
+      return '<span class="search-category-art" aria-hidden="true">' + (images[value] ? '<img src="' + esc(images[value]) + '" alt="" loading="lazy">' : fallback) + '</span>';
+    };
+    menu.classList.add('is-grid');
     menu.innerHTML = Array.from(select.options).map((option) =>
       '<button type="button" role="option" data-search-category-value="' + esc(option.value) +
-      '" aria-selected="' + String(option.selected) + '">' +
-      '<span>' + esc(option.textContent.trim()) + '</span><span class="search-category-check">' +
-      (option.selected ? '✓' : '') + '</span></button>'
+      '" aria-selected="' + String(option.selected) + '"' + (option.selected ? ' class="is-selected"' : '') + '>' + art(option.value) +
+      '<span class="search-category-name">' + esc(option.textContent.trim()) + '</span></button>'
     ).join('');
   }
   syncSearchCategoryPicker();
@@ -10401,7 +10408,7 @@ async function uploadCategoryImage(category, file) {
   try {
     const res = await api('/api/admin/category-image', { method: 'POST', body: form });
     state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
-    renderHomeTaxonomyTiles();
+    renderHomeTaxonomyTiles(); enhanceSearchCategoryPicker();
     refreshMainCategoryChips();
     toast('បានប្តូររូបប្រភេទ');
   } catch (error) { toast(error.message || 'មិនអាចប្តូររូបបានទេ។', 'error'); }
@@ -10410,7 +10417,7 @@ async function removeCategoryImage(category) {
   try {
     const res = await api('/api/admin/category-image/' + encodeURIComponent(category), { method: 'DELETE' });
     state.siteBranding = { ...state.siteBranding, categoryImages: res.data || {} };
-    renderHomeTaxonomyTiles();
+    renderHomeTaxonomyTiles(); enhanceSearchCategoryPicker();
     refreshMainCategoryChips();
     toast('បានដករូបចេញ');
   } catch (error) { toast(error.message || 'មិនអាចដករូបបានទេ។', 'error'); }
@@ -20572,7 +20579,7 @@ async function boot() {
       // Not awaited: waiting for the splash/logo images only kept the splash up longer,
       // since it is hidden right below. The images still load (warm cache for next visit).
       void renderAppSplashScreen();
-      renderHomeTaxonomyTiles();
+      renderHomeTaxonomyTiles(); enhanceSearchCategoryPicker();
       refreshMainCategoryChips();
       mountTelegramLoginWidget();
     } catch (configError) {
