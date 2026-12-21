@@ -314,6 +314,12 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | Translations | `MARKETPLACE_UI_MESSAGES` in `app.js`: «ជ្រើសរើសទីតាំង», «ស្រុក/ខណ្ឌ», «រកមិនឃើញ», «លក្ខខណ្ឌ និងអត្ថប្រយោជន៍», «ទំនាក់ទំនង និងតំណ», «វីដេអូ និងផែនទី», «Google Maps តំណ», «YouTube Video តំណ» |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, geo rows): location path → codes, draft restore, job submit payload, EN/中文 switch, Colorful/Dark, phone/PC |
 
+### Admin «Watermark រូបភាព» panel (decision 2026-12-22)
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/index.html` `#adminImageWatermarkPanel` (inside `[data-admin-panel="watermark"]`); `app.js` `bindImageWatermarkControls()`, `syncImageWatermarkPreview()`; `style.css` block «Admin «Watermark រូបភាព»» at the end | Owner: no popup. The settings (on/off, text, size, colour, opacity, drag-to-place preview, «រក្សាទុក Watermark») sit directly in the Admin Watermark panel. The old `#imageWatermarkModal` popup and the «⚙️ កំណត់ Watermark» button are removed; same field ids and the same `PATCH /api/admin/image-watermark`. The preview uses the first product image as its sample, or a dark sample (`.is-sample`) when there is none; it is re-sized by a `ResizeObserver` because the panel is hidden when it is bound. Owner-approved checks (2026-12-22): text required and size 8–96 checked before saving (Khmer toast, `aria-invalid`, focus), save button busy / no double save (`uxBusy`/`uxDone`), «បើក Watermark» off dims and locks the other fields, arrow keys move the watermark (Shift = 5%), leaving the panel with unsaved edits asks first (`imageWatermarkDirty`, `appDialog`). All `appDialog` titles now use `--theme-heading` (was a fixed light colour, unreadable on light themes). Tests: Playwright (mocked `/api/**`) PC/phone, Colorful/Dark, EN — fields show in the panel, preview text follows the field, save sends the PATCH |
+
 ### Category route restore without a #hash (fix 2026-12-21)
 
 | Location | Purpose; caller / route; related files and tests |

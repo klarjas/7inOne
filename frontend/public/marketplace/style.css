@@ -7116,13 +7116,13 @@ html[data-theme="dark"] #view-admin #siteBrandingPanel .bg-white {
   color: var(--theme-accent);
 }
 .app-dialog-heading h2 {
-  color: #F1F5F9;
+  color: var(--theme-heading, var(--theme-text));
   font-size: 15px;
   font-weight: 750;
 }
 .app-dialog-heading p {
   margin-top: 5px;
-  color: #AAB8C7;
+  color: var(--theme-muted, #AAB8C7);
   font-size: 11px;
   line-height: 1.8;
 }
@@ -17408,3 +17408,16 @@ html[data-theme="dark"] body #view-category :is(.book-card.is-skeleton,.books-ro
 .book-wait-text{position:absolute;top:9%;right:11%;bottom:10%;left:11%;overflow:hidden;color:rgba(70,52,30,.62);font-size:3.15cqw;line-height:1.95;text-align:justify;filter:blur(2.4px);user-select:none;pointer-events:none}
 .book-wait-text b{display:block;width:62%;margin:0 0 1.1em;font-size:1.35em;font-weight:600;line-height:1.4}
 .book-wait-text p{margin:0 0 .9em;text-indent:1.6em}
+/* Admin «Watermark រូបភាព»: settings shown directly in the panel, no popup (decision 2026-12-22) */
+#adminImageWatermarkPanel .admin-watermark-dialog{width:100%;max-width:none;max-height:none;min-height:0;overflow:visible;border:1px solid var(--theme-border);border-radius:16px;background:var(--theme-surface);box-shadow:none}
+#adminImageWatermarkPanel .admin-watermark-lead{margin:0;padding:18px 20px 0;color:var(--theme-muted);font-size:12px;line-height:1.6}
+#adminImageWatermarkPanel .admin-watermark-dialog-body{overflow:visible;padding:16px 20px 18px}
+#adminImageWatermarkPanel #imageWatermarkPreview{width:100%;max-width:360px;aspect-ratio:1/1;height:auto}
+@media (max-width:640px){#adminImageWatermarkPanel .admin-watermark-lead{padding:15px 15px 0}#adminImageWatermarkPanel .admin-watermark-dialog-body{padding:14px 15px 16px}#adminImageWatermarkPanel #imageWatermarkPreview{max-width:none}}
+#adminImageWatermarkPanel .admin-watermark-settings-grid{align-items:start}
+#adminImageWatermarkPanel .admin-watermark-settings-grid > .grid{align-content:start}
+#adminImageWatermarkPanel #imageWatermarkPreview.is-sample{background:linear-gradient(135deg,#475569 0%,#1e293b 55%,#0f172a 100%)}
+#adminImageWatermarkPanel.is-off .admin-watermark-settings-grid{opacity:.45}
+#adminImageWatermarkPanel.is-off #imageWatermarkPreviewText{pointer-events:none}
+#adminImageWatermarkPanel #imageWatermarkPreviewText:focus-visible{outline:2px dashed var(--theme-accent);outline-offset:4px}
+#adminImageWatermarkPanel .field[aria-invalid="true"]{border-color:var(--theme-danger)}
