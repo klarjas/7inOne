@@ -17455,4 +17455,62 @@ html body #view-admin .admin-chat-drawer.is-inline .admin-chat-detail-col{positi
   html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .admin-chat-head{display:flex;min-height:48px;padding:6px 10px;justify-content:flex-start}
   html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .admin-chat-heading,
   html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .cart-close{display:none}
+
+/* ===== Account home on PC (≥1024px), decision 2026-12-22 (owner: «រញ៉េរញ៉ៃ»):
+   left = who I am + one menu list (shortcuts, Admin / shop strip, services, logout);
+   right = «ការបញ្ជាទិញរបស់ខ្ញុំ» then «សម្រាប់អ្នក». A section (orders, addresses…) opens on the right, the menu stays. Phone unchanged. */
+@media (min-width:1024px){
+  html body #view-profile .acc2{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:20px;row-gap:14px;align-items:start}
+  html body #view-profile .acc2 .acc2-cols{display:contents}
+  html body #view-profile .acc2 .acc2-band{grid-column:1;grid-row:1;padding:16px 18px 18px;border-radius:18px}
+  html body #view-profile .acc2 .acc2-band::after{display:none}
+  html body #view-profile .acc2 .acc2-band-top{position:relative;top:auto;right:auto;justify-content:flex-end;margin:-4px -6px 2px 0}
+  html body #view-profile .acc2 .acc2-glass{width:36px;height:36px}
+  html body #view-profile .acc2 .acc2-glass svg{width:18px;height:18px}
+  html body #view-profile .acc2 .acc2-glass-dot{top:6px;right:7px}
+  html body #view-profile .acc2 .acc2-who{gap:14px;padding-right:0}
+  html body #view-profile .acc2 .acc-avatar{width:64px;height:64px}
+  html body #view-profile .acc2-who-text #profileHeadingName{font-size:19px}
+  html body #view-profile .acc2-who-text #profileHeadingMeta{font-size:12.5px}
+  html body #view-profile .acc2 .acc2-sheet{grid-column:1;grid-row:2;margin:0;padding:6px;border-radius:18px;box-shadow:none}
+  html body #view-profile .acc2 .acc2-cols > .acc2-card:last-child{grid-column:1;grid-row:3;padding:12px 6px 6px}
+  html body #view-profile .acc2 .acc2-cols > .acc2-card:last-child .acc2-card-head{padding:0 12px}
+  html body #view-profile .acc2 .acc2-cols > .acc2-card:last-child .acc2-card-head h3{color:var(--theme-muted);font-size:13px;font-weight:500}
+  html body #view-profile .acc2 .acc2-cols > .acc2-card:last-child .acc-tg{margin:4px 8px 8px}
+  /* menu rows: icon + name on one line */
+  html body #view-profile .acc2 :is(.acc2-shortcuts,.acc2-services){display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:0}
+  html body #view-profile .acc2 :is(.acc2-shortcuts,.acc2-services) .acc2-sc{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:46px;padding:8px 12px;border-radius:10px;font-size:14px;text-align:left}
+  html body #view-profile .acc2 :is(.acc2-shortcuts,.acc2-services) .acc2-sc[hidden]{display:none}
+  html body #view-profile .acc2 :is(.acc2-shortcuts,.acc2-services) .acc2-sc svg{width:20px;height:20px;flex:none}
+  html body #view-profile .acc2 :is(.acc2-shortcuts,.acc2-services) .acc2-sc:hover{background:var(--theme-accent-soft)}
+  html body #view-profile .acc2 :is(.acc2-shortcuts,.acc2-services) .acc2-badge{position:static;margin-left:auto}
+  html body #view-profile .acc2 .acc2-services .acc2-logout{margin-top:6px;border-top:1px solid var(--theme-border);border-radius:0 0 10px 10px}
+  html body #view-profile .acc2 .acc2-strip{width:100%;margin:6px 0 0;padding:11px 12px}
+  /* right column */
+  html body #view-profile .acc2 .acc2-cols > .acc2-card:first-child{grid-column:2;grid-row:1;padding:16px 20px 12px}
+  html body #view-profile .acc2 .acc2-feed-wrap{grid-column:2;grid-row:2 / -1}
+  html body #view-profile .acc2 .acc2-feed-head{justify-content:flex-start;margin:6px 0 12px}
+  html body #view-profile .acc2 .acc2-feed-head::before{display:none}
+  html body #view-profile .acc2 .acc2-feed{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* a section opens on the right; the left menu stays */
+  html body #view-profile.is-section-open .acc2 :is(.acc2-band,.acc2-sheet){display:block}
+  html body #view-profile.is-section-open .acc2 .acc2-cols{display:contents}
+  html body #view-profile.is-section-open .acc2 .acc2-cols > .acc2-card:first-child,
+  html body #view-profile.is-section-open .acc2 .acc2-feed-wrap{display:none}
+  html body #view-profile.is-section-open .acc2 > .acc-panel{grid-column:2;grid-row:1 / -1;margin:0}
+}
+@media (min-width:1280px){html body #view-profile .acc2 .acc2-feed{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* owner 2026-12-22: on PC the «who I am» card has no coloured background — a plain card like the menu */
+@media (min-width:1024px){
+  html body #view-profile .acc2 .acc2-band{background:var(--theme-surface);color:var(--theme-text)}
+  html body #view-profile .acc2 .acc2-band::before{display:none}
+  html body #view-profile .acc2 .acc2-glass{background:transparent;color:var(--theme-muted);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html body #view-profile .acc2 .acc2-glass:hover{background:var(--theme-accent-soft);color:var(--theme-accent)}
+  html body #view-profile .acc2 .acc2-glass-dot{border-color:var(--theme-surface)}
+  html body #view-profile .acc2 .acc-avatar{border-color:var(--theme-border)}
+  html body #view-profile .acc2-who-text #profileHeadingName{color:var(--theme-heading)}
+  html body #view-profile .acc2-who-text #profileHeadingMeta{color:var(--theme-muted)}
+  html body #view-profile .acc2 .account-role-chip{background:var(--theme-accent-soft);color:var(--theme-accent)}
+  html body #view-profile .acc2-who-text #profileEditBtn{color:var(--theme-accent)}
+  html body #view-profile .acc2-who-text #profileEditBtn:hover{color:var(--theme-heading)}
 }
