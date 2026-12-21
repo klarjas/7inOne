@@ -551,7 +551,7 @@
           <div class="category-results-bar category-toolbar" id="categoryResultsBar" hidden>
             <p class="category-result-count" id="categoryResultCount"></p>
             <div class="category-results-controls">
-              <button type="button" id="libraryPaymentHistoryOpen" class="category-filter-toggle" hidden><span data-icon="receipt" data-icon-size="15"></span><span>ប្រវត្តិបង់ប្រាក់</span></button>
+              <button type="button" id="libraryPaymentHistoryOpen" class="category-filter-toggle" hidden><span data-icon="clipboard" data-icon-size="15"></span><span>ប្រវត្តិបង់ប្រាក់</span></button>
               <button type="button" id="categoryFilterToggle" class="category-filter-toggle" aria-expanded="false"><span data-icon="sliders" data-icon-size="15"></span><span>តម្រង</span><b id="categoryFilterBadge" hidden></b></button>
               <label class="category-sort"><span class="sr-only">តម្រៀប</span><select id="categorySortSelect" aria-label="តម្រៀប"><option value="newest">ថ្មីបំផុត</option><option value="low">តម្លៃទាបទៅខ្ពស់</option><option value="high">តម្លៃខ្ពស់ទៅទាប</option></select></label>
               <span class="category-view-toggle" role="group" aria-label="របៀបបង្ហាញ"><button type="button" class="is-active" data-category-grid-mode="grid" aria-pressed="true" aria-label="បង្ហាញជាក្រឡា"><span data-icon="grid" data-icon-size="16"></span></button><button type="button" data-category-grid-mode="list" aria-pressed="false" aria-label="បង្ហាញជាបញ្ជី"><span data-icon="file" data-icon-size="16"></span></button></span>
@@ -1087,7 +1087,7 @@
             <button type="button" class="ad-nav" data-admin-go="safety"><span data-icon="shield" data-icon-size="17"></span><span>ការណែនាំសុវត្ថិភាព</span></button>
             <button type="button" class="ad-nav" data-admin-go="watermark"><span data-icon="download" data-icon-size="17"></span><span>Watermark រូបភាព</span></button>
             <p class="ad-grp">បណ្ណាល័យ</p>
-            <button type="button" class="ad-nav" data-admin-go="library-payments"><span data-icon="credit-card" data-icon-size="17"></span><span class="admin-library-payment-label">គ្រប់គ្រង KHQR និងការទូទាត់</span></button>
+            <button type="button" class="ad-nav" data-admin-go="library-payments"><span data-icon="wallet" data-icon-size="17"></span><span class="admin-library-payment-label">គ្រប់គ្រង KHQR និងការទូទាត់</span></button>
             <p class="ad-grp">ផលិតផល</p>
           </aside>
           <div class="ad-main">
@@ -1100,7 +1100,7 @@
               <button type="button" class="ad-tab" data-admin-go="brand"><span data-icon="image" data-icon-size="17"></span><span>បដា</span></button>
               <button type="button" class="ad-tab" data-admin-go="safety"><span data-icon="shield" data-icon-size="17"></span><span>សុវត្ថិភាព</span></button>
               <button type="button" class="ad-tab" data-admin-go="watermark"><span data-icon="download" data-icon-size="17"></span><span>Watermark</span></button>
-              <button type="button" class="ad-tab" data-admin-go="library-payments"><span data-icon="credit-card" data-icon-size="17"></span><span class="admin-library-payment-label">គ្រប់គ្រង KHQR និងការទូទាត់</span></button>
+              <button type="button" class="ad-tab" data-admin-go="library-payments"><span data-icon="wallet" data-icon-size="17"></span><span class="admin-library-payment-label">គ្រប់គ្រង KHQR និងការទូទាត់</span></button>
             </nav>
             <header class="ad-bar"><h1 id="adminPageTitle">ស្ថានភាពប្រព័ន្ធ</h1></header>
             <section class="admin-section-panel" data-admin-panel="system" hidden>
@@ -1277,13 +1277,13 @@
               <section id="adminLibraryPaymentPanel">
                 <div class="admin-chat-detail-content">
                   <div class="admin-chat-detail-placeholder" id="libraryAdminDetailEmpty">
-                    <span data-icon="receipt" data-icon-size="28"></span>
+                    <span data-icon="clipboard" data-icon-size="28"></span>
                     <b>ជ្រើសរើសសំណើទូទាត់</b>
                     <small>ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។</small>
                   </div>
                   <div id="libraryPaymentDetail" hidden></div>
                   <section class="admin-chat-future-panel" id="libraryAdminBooksPanel" hidden>
-                    <span data-icon="book-open" data-icon-size="28"></span><h3>គ្រប់គ្រងសៀវភៅ</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>
+                    <span data-icon="book" data-icon-size="28"></span><h3>គ្រប់គ្រងសៀវភៅ</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>
                   </section>
                   <section class="admin-chat-future-panel" id="libraryAdminUsersPanel" hidden>
                     <span data-icon="users" data-icon-size="28"></span><h3>អ្នកប្រើប្រាស់</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>
@@ -1937,10 +1937,10 @@
       <div class="admin-chat-layout">
         <aside class="admin-chat-list-col" aria-label="ម៉ឺនុយគ្រប់គ្រងបណ្ណាល័យ">
           <nav class="admin-chat-tabs" aria-label="ផ្នែកបណ្ណាល័យ">
-            <button type="button" class="admin-chat-tab is-active" data-library-admin-tab="requests"><span data-icon="receipt" data-icon-size="17"></span><span>សំណើទូទាត់</span></button>
-            <button type="button" class="admin-chat-tab" data-library-admin-tab="books"><span data-icon="book-open" data-icon-size="17"></span><span>សៀវភៅ</span></button>
+            <button type="button" class="admin-chat-tab is-active" data-library-admin-tab="requests"><span data-icon="clipboard" data-icon-size="17"></span><span>សំណើទូទាត់</span></button>
+            <button type="button" class="admin-chat-tab" data-library-admin-tab="books"><span data-icon="book" data-icon-size="17"></span><span>សៀវភៅ</span></button>
             <button type="button" class="admin-chat-tab" data-library-admin-tab="users"><span data-icon="users" data-icon-size="17"></span><span>អ្នកប្រើប្រាស់</span></button>
-            <button type="button" class="admin-chat-tab" data-library-admin-tab="khqr"><span data-icon="qr-code" data-icon-size="17"></span><span>កំណត់ KHQR</span></button>
+            <button type="button" class="admin-chat-tab" data-library-admin-tab="khqr"><span data-icon="barcode" data-icon-size="17"></span><span>កំណត់ KHQR</span></button>
           </nav>
           <label class="admin-chat-search" id="libraryAdminSearchWrap"><span data-icon="search" data-icon-size="17"></span><input id="libraryAdminSearch" type="search" autocomplete="off" placeholder="ស្វែងរកសំណើទូទាត់..." aria-label="ស្វែងរកសំណើទូទាត់"></label>
           <div class="admin-chat-list" id="libraryPaymentRequests" aria-live="polite"><p class="admin-chat-empty">កំពុងផ្ទុកសំណើទូទាត់…</p></div>

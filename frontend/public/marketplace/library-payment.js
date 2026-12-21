@@ -262,7 +262,7 @@
       return;
     }
     if (empty) empty.hidden = true;
-    root.hidden = false;
+    root.hidden = libraryAdminTab !== 'requests';
     const status = { pending: tx('កំពុងរង់ចាំ'), approved: tx('បានអនុម័ត'), rejected: tx('បានបដិសេធ') }[row.status] || row.status;
     root.innerHTML = '<div class="admin-chat-detail-head"><div><small>' + esc(tx('ព័ត៌មានលម្អិត')) + '</small><h3>' + esc(row.user?.display_name || row.user?.email || row.user_id) + '</h3><p>' + esc(row.user?.email || '') + '</p></div><span class="library-payment-status is-' + esc(row.status) + '">' + esc(status) + '</span></div>' +
       '<dl class="admin-chat-detail-info"><div><dt>' + esc(tx('ប្រភេទ')) + '</dt><dd>' + esc(paymentRequestLabel(row)) + '</dd></div><div><dt>' + esc(tx('ចំនួនទឹកប្រាក់')) + '</dt><dd>$' + Number(row.amount || 0).toFixed(2) + ' USD</dd></div><div><dt>' + esc(tx('កាលបរិច្ឆេទ')) + '</dt><dd>' + esc(row.created_at || '—') + '</dd></div><div><dt>KHQR</dt><dd>v' + esc(String(row.khqr_version || '—')) + '</dd></div><div><dt>SHA-256</dt><dd class="admin-chat-hash">' + esc(row.receipt_sha256 || '—') + '</dd></div></dl>' +
@@ -317,6 +317,7 @@
   }
   function setLibraryAdminTab(tab) {
     libraryAdminTab = ['requests', 'books', 'users', 'khqr'].includes(tab) ? tab : 'requests';
+    if ($id('adminDrawer')) $id('adminDrawer').dataset.libraryTab = libraryAdminTab;
     document.querySelectorAll('[data-library-admin-tab]').forEach(button => {
       const active = button.dataset.libraryAdminTab === libraryAdminTab;
       button.classList.toggle('is-active', active);
@@ -339,6 +340,7 @@
   let libraryAdminOpener = null;
   function closeLibraryAdminSettingsDrawer() {
     const drawer = $id('adminDrawer');
+    if (drawer?.classList.contains('is-inline')) { returnLibraryAdminToList(); return; }
     setDrawer(drawer, false);
     if (drawer) drawer.inert = true;
     const panel = $id('adminLibraryPaymentPanel');
@@ -375,8 +377,31 @@
   }
   window.mountLibraryKhqrSettings = mountLibraryKhqrSettings;
   window.restoreLibraryKhqrSettings = restoreLibraryKhqrSettings;
+  // Admin page «គ្រប់គ្រង KHQR និងការទូទាត់» (decision 2026-12-22, owner): the Library Admin (requests, books, users, KHQR)
+  // is shown inside the Admin page, not as a drawer. The same #adminDrawer markup is moved into the Admin panel once and
+  // marked .is-inline (no .open, so it never locks page scroll); all its tab / list / detail code keeps working.
+  function showLibraryAdminInline(tab) {
+    if (!isAdmin()) return;
+    restoreLibraryKhqrSettings();
+    const panel = $id('adminLibraryPaymentPanel'), mount = $id('libraryAdminSettingsMount'), drawer = $id('adminDrawer');
+    const section = document.querySelector('#view-admin [data-admin-panel="library-payments"]');
+    if (!panel || !mount || !drawer || !section) return;
+    if (panel.parentNode !== mount) mount.appendChild(panel);
+    if (drawer.parentNode !== section) section.prepend(drawer);
+    drawer.classList.add('is-inline'); drawer.classList.remove('open');
+    drawer.inert = false; drawer.setAttribute('aria-hidden', 'false');
+    drawer.querySelector('.admin-chat-panel')?.removeAttribute('aria-modal');
+    drawer.querySelector('.admin-chat-panel')?.setAttribute('role', 'region');
+    selectedPaymentRequestId = null;
+    drawer.classList.remove('is-detail-open');
+    setLibraryAdminTab(typeof tab === 'string' ? tab : libraryAdminTab || 'requests');
+    translateUi();
+    void openPaymentAdmin();
+  }
+  window.showLibraryAdminInline = showLibraryAdminInline;
   function openLibraryAdminSettingsDrawer(opener, tab) {
     if (!isAdmin()) return;
+    if ($id('adminDrawer')?.classList.contains('is-inline')) { showLibraryAdminInline(tab); return; }
     restoreLibraryKhqrSettings();
     const panel = $id('adminLibraryPaymentPanel');
     const mount = $id('libraryAdminSettingsMount');
