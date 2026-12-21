@@ -2083,6 +2083,16 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "កំពុងអានឯកសារ…": { en: "Reading the file…", 'zh-CN': "正在读取文件…" },
   "កំពុងបង្កើតសៀវភៅ…": { en: "Creating the book…", 'zh-CN': "正在创建书籍…" },
   "កំពុងរក្សាទុក…": { en: "Saving…", 'zh-CN': "正在保存…" },
+  "ទំហំអក្សរ (8–96)": { en: "Font size (8–96)", 'zh-CN': "文字大小（8–96）" },
+  "សូមបញ្ចូលអក្សរ Watermark។": { en: "Please enter the watermark text.", 'zh-CN': "请输入水印文字。" },
+  "ទំហំអក្សរត្រូវនៅចន្លោះ 8 ដល់ 96។": { en: "Font size must be between 8 and 96.", 'zh-CN': "文字大小必须在 8 到 96 之间。" },
+  "Watermark មិនទាន់រក្សាទុក": { en: "Watermark not saved", 'zh-CN': "水印尚未保存" },
+  "ការកែ Watermark នឹងបាត់ បើចាកចេញឥឡូវ។ ចាកចេញដោយមិនរក្សាទុក?": { en: "Your watermark changes will be lost if you leave now. Leave without saving?", 'zh-CN': "现在离开将丢失水印修改。不保存直接离开？" },
+  "ចាកចេញដោយមិនរក្សាទុក": { en: "Leave without saving", 'zh-CN': "不保存离开" },
+  "បានរក្សាទុក Watermark ជោគជ័យ។": { en: "Watermark saved.", 'zh-CN': "水印已保存。" },
+  "មិនអាចរក្សាទុក Watermark បានទេ។": { en: "Could not save the watermark.", 'zh-CN': "无法保存水印。" },
+  "មិនអាចផ្ទុកការកំណត់ Watermark បានទេ។": { en: "Could not load the watermark settings.", 'zh-CN': "无法加载水印设置。" },
+  "Preview · អូស Watermark": { en: "Preview · drag the watermark", 'zh-CN': "预览 · 拖动水印" },
   "បានផុសសៀវភៅ": { en: "Book posted", 'zh-CN': "书籍已发布" },
   "លុបសៀវភៅនេះ? អ្នកអាននឹងមើលមិនឃើញវាទៀតទេ។": { en: "Delete this book? Readers will no longer see it.", 'zh-CN': "删除这本书？读者将无法再看到它。" },
   "បានលុបសៀវភៅ": { en: "Book deleted", 'zh-CN': "书籍已删除" },
@@ -12620,6 +12630,7 @@ async function loadAdminImageWatermark() {
     $('imageWatermarkOpacity').value = Math.round((value.opacity || 0.22) * 100);
     window.imageWatermarkPosition = { x: Number.isFinite(Number(value.x)) ? Number(value.x) : 50, y: Number.isFinite(Number(value.y)) ? Number(value.y) : 50 };
     syncImageWatermarkPreview();
+    imageWatermarkDirty = false;
   } catch (error) { toast(error.message || 'មិនអាចផ្ទុកការកំណត់ Watermark បានទេ។', 'error'); }
 }
 function syncImageWatermarkPreview() {
@@ -12658,29 +12669,64 @@ function syncImageWatermarkPreview() {
   marker.style.opacity = String(opacity / 100);
   if ($('imageWatermarkOpacityValue')) $('imageWatermarkOpacityValue').textContent = opacity + '%';
   if ($('imageWatermarkPosition')) $('imageWatermarkPosition').textContent = 'X: ' + Math.round(position.x) + '% · Y: ' + Math.round(position.y) + '%';
-  marker.style.display = $('imageWatermarkEnabled')?.checked === false ? 'none' : '';
+  const enabled = $('imageWatermarkEnabled')?.checked !== false;
+  marker.style.display = enabled ? '' : 'none';
+  // No product photo yet (Admin opened directly): show a dark sample so the light watermark stays visible.
+  stage.classList.toggle('is-sample', !sampleImage?.getAttribute('src'));
+  // Watermark off: the other fields are dimmed and locked, so it is clear they do nothing.
+  $('adminImageWatermarkPanel')?.classList.toggle('is-off', !enabled);
+  ['imageWatermarkText', 'imageWatermarkFontSize', 'imageWatermarkColor', 'imageWatermarkOpacity'].forEach(id => { const f = $(id); if (f) f.disabled = !enabled; });
+  marker.tabIndex = enabled ? 0 : -1;
+  marker.setAttribute('aria-valuetext', 'X ' + Math.round(position.x) + '%, Y ' + Math.round(position.y) + '%');
 }
+// Unsaved edits in the Admin «Watermark» panel (asked before leaving the panel).
+let imageWatermarkDirty = false;
 function bindImageWatermarkControls() {
   const stage = $('imageWatermarkPreview'), marker = $('imageWatermarkPreviewText');
   if (!stage || !marker || stage.dataset.bound) return;
   stage.dataset.bound = 'true';
   // Settings sit directly in the Admin «Watermark» panel (decision 2026-12-22, owner): no popup.
   syncImageWatermarkPreview();
-  ['imageWatermarkText','imageWatermarkFontSize','imageWatermarkColor','imageWatermarkOpacity','imageWatermarkEnabled'].forEach(id => $(id)?.addEventListener('input', syncImageWatermarkPreview));
+  // The panel is hidden when this runs, so the preview is sized again whenever it gets its real size.
+  if (window.ResizeObserver) new ResizeObserver(() => syncImageWatermarkPreview()).observe(stage);
+  ['imageWatermarkText','imageWatermarkFontSize','imageWatermarkColor','imageWatermarkOpacity','imageWatermarkEnabled'].forEach(id => $(id)?.addEventListener('input', () => { imageWatermarkDirty = true; syncImageWatermarkPreview(); }));
+  $('imageWatermarkEnabled')?.addEventListener('change', () => { imageWatermarkDirty = true; syncImageWatermarkPreview(); });
+  // Arrow keys move the watermark (1% a press, 5% with Shift).
+  marker.addEventListener('keydown', event => {
+    const step = event.shiftKey ? 5 : 1, d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+    if (!d) return;
+    event.preventDefault();
+    const p = window.imageWatermarkPosition || { x: 50, y: 50 };
+    window.imageWatermarkPosition = { x: Math.min(100, Math.max(0, p.x + d[0])), y: Math.min(100, Math.max(0, p.y + d[1])) };
+    imageWatermarkDirty = true; syncImageWatermarkPreview();
+  });
   let dragging = false;
   marker.addEventListener('pointerdown', event => { dragging = true; marker.setPointerCapture(event.pointerId); event.preventDefault(); });
   marker.addEventListener('pointermove', event => {
     if (!dragging) return;
     const rect = stage.getBoundingClientRect();
     window.imageWatermarkPosition = { x: Math.min(100, Math.max(0, (event.clientX - rect.left) / rect.width * 100)), y: Math.min(100, Math.max(0, (event.clientY - rect.top) / rect.height * 100)) };
-    syncImageWatermarkPreview();
+    imageWatermarkDirty = true; syncImageWatermarkPreview();
   });
   ['pointerup','pointercancel','lostpointercapture'].forEach(name => marker.addEventListener(name, () => { dragging = false; }));
-  $('saveImageWatermark')?.addEventListener('click', async () => {
+  $('saveImageWatermark')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (button.classList.contains('ux-busy')) return;
+    const textField = $('imageWatermarkText'), sizeField = $('imageWatermarkFontSize');
+    const text = String(textField?.value || '').trim();
+    const fontSize = Number(sizeField?.value);
+    // Same limits as the server, checked here first so the Admin gets a clear Khmer message.
+    if (!text) { textField?.setAttribute('aria-invalid', 'true'); textField?.focus(); toast('សូមបញ្ចូលអក្សរ Watermark។', 'error'); return; }
+    if (!Number.isFinite(fontSize) || fontSize < 8 || fontSize > 96) { sizeField?.setAttribute('aria-invalid', 'true'); sizeField?.focus(); toast('ទំហំអក្សរត្រូវនៅចន្លោះ 8 ដល់ 96។', 'error'); return; }
+    textField?.removeAttribute('aria-invalid'); sizeField?.removeAttribute('aria-invalid');
     const position = window.imageWatermarkPosition || { x: 50, y: 50 };
-    const payload = { enabled: Boolean($('imageWatermarkEnabled')?.checked), text: $('imageWatermarkText')?.value || 'Phsar', fontSize: Number($('imageWatermarkFontSize')?.value) || 12, color: $('imageWatermarkColor')?.value || '#ffffff', opacity: (Number($('imageWatermarkOpacity')?.value) || 12) / 100, x: position.x, y: position.y };
-    try { await api('/api/admin/image-watermark', { method: 'PATCH', body: JSON.stringify(payload) }); toast('បានរក្សាទុក Watermark ជោគជ័យ។'); }
-    catch (error) { toast(error.message || 'មិនអាចរក្សាទុក Watermark បានទេ។', 'error'); }
+    const opacity = Math.min(50, Math.max(3, Number($('imageWatermarkOpacity')?.value) || 22)) / 100;
+    const payload = { enabled: Boolean($('imageWatermarkEnabled')?.checked), text, fontSize: Math.round(fontSize), color: $('imageWatermarkColor')?.value || '#ffffff', opacity, x: position.x, y: position.y };
+    const busy = uxBusy(button);
+    try {
+      await api('/api/admin/image-watermark', { method: 'PATCH', body: JSON.stringify(payload) });
+      imageWatermarkDirty = false; uxDone(busy, true); toast('បានរក្សាទុក Watermark ជោគជ័យ។');
+    } catch (error) { uxDone(busy, false); toast(error.message || 'មិនអាចរក្សាទុក Watermark បានទេ។', 'error'); }
   });
 }
 
@@ -12706,6 +12752,14 @@ function switchAdminPanel(key) {
 document.addEventListener('click', event => {
   const go = event.target.closest?.('#view-admin [data-admin-go]');
   if (!go) return;
+  if (state.adminPanel === 'watermark' && imageWatermarkDirty && go.dataset.adminGo !== 'watermark') {
+    event.preventDefault();
+    void appDialog({ title: 'Watermark មិនទាន់រក្សាទុក', message: 'ការកែ Watermark នឹងបាត់ បើចាកចេញឥឡូវ។ ចាកចេញដោយមិនរក្សាទុក?', confirmLabel: 'ចាកចេញដោយមិនរក្សាទុក', danger: true }).then(ok => {
+      if (!ok) return;
+      imageWatermarkDirty = false; void loadAdminImageWatermark(); go.click();
+    });
+    return;
+  }
   if (go.dataset.adminGo === 'library-payments') {
     if (isAdmin()) window.openLibraryAdminSettingsDrawer?.(go);
     if (isAdmin() && state.adminLoadedFor !== state.session?.user?.id) void renderAdmin();

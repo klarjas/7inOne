@@ -7116,13 +7116,13 @@ html[data-theme="dark"] #view-admin #siteBrandingPanel .bg-white {
   color: var(--theme-accent);
 }
 .app-dialog-heading h2 {
-  color: #F1F5F9;
+  color: var(--theme-heading, var(--theme-text));
   font-size: 15px;
   font-weight: 750;
 }
 .app-dialog-heading p {
   margin-top: 5px;
-  color: #AAB8C7;
+  color: var(--theme-muted, #AAB8C7);
   font-size: 11px;
   line-height: 1.8;
 }
@@ -17416,3 +17416,8 @@ html[data-theme="dark"] body #view-category :is(.book-card.is-skeleton,.books-ro
 @media (max-width:640px){#adminImageWatermarkPanel .admin-watermark-lead{padding:15px 15px 0}#adminImageWatermarkPanel .admin-watermark-dialog-body{padding:14px 15px 16px}#adminImageWatermarkPanel #imageWatermarkPreview{max-width:none}}
 #adminImageWatermarkPanel .admin-watermark-settings-grid{align-items:start}
 #adminImageWatermarkPanel .admin-watermark-settings-grid > .grid{align-content:start}
+#adminImageWatermarkPanel #imageWatermarkPreview.is-sample{background:linear-gradient(135deg,#475569 0%,#1e293b 55%,#0f172a 100%)}
+#adminImageWatermarkPanel.is-off .admin-watermark-settings-grid{opacity:.45}
+#adminImageWatermarkPanel.is-off #imageWatermarkPreviewText{pointer-events:none}
+#adminImageWatermarkPanel #imageWatermarkPreviewText:focus-visible{outline:2px dashed var(--theme-accent);outline-offset:4px}
+#adminImageWatermarkPanel .field[aria-invalid="true"]{border-color:var(--theme-danger)}
