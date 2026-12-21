@@ -12664,38 +12664,8 @@ function bindImageWatermarkControls() {
   const stage = $('imageWatermarkPreview'), marker = $('imageWatermarkPreviewText');
   if (!stage || !marker || stage.dataset.bound) return;
   stage.dataset.bound = 'true';
-  const modal = $('imageWatermarkModal');
-  // Keep the fixed dialog outside transformed Admin ancestors so its position is viewport-relative.
-  if (modal && modal.parentElement !== document.body) document.body.appendChild(modal);
-  const openButton = $('openImageWatermarkSettings');
-  const closeModal = () => {
-    if (!modal) return;
-    modal.hidden = true;
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('admin-watermark-modal-open');
-    openButton?.focus();
-  };
-  const openModal = () => {
-    if (!modal) return;
-    modal.hidden = false;
-    modal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('admin-watermark-modal-open');
-    syncImageWatermarkPreview();
-    modal.querySelector('.admin-watermark-close')?.focus();
-  };
-  openButton?.addEventListener('click', openModal);
-  modal?.querySelectorAll('[data-close-watermark-modal]').forEach(button => button.addEventListener('click', closeModal));
-  if (!document.body.dataset.watermarkEscapeBound) {
-    document.body.dataset.watermarkEscapeBound = 'true';
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && !$('imageWatermarkModal')?.hidden) {
-        $('imageWatermarkModal').hidden = true;
-        $('imageWatermarkModal').setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('admin-watermark-modal-open');
-        $('openImageWatermarkSettings')?.focus();
-      }
-    });
-  }
+  // Settings sit directly in the Admin «Watermark» panel (decision 2026-12-22, owner): no popup.
+  syncImageWatermarkPreview();
   ['imageWatermarkText','imageWatermarkFontSize','imageWatermarkColor','imageWatermarkOpacity','imageWatermarkEnabled'].forEach(id => $(id)?.addEventListener('input', syncImageWatermarkPreview));
   let dragging = false;
   marker.addEventListener('pointerdown', event => { dragging = true; marker.setPointerCapture(event.pointerId); event.preventDefault(); });
