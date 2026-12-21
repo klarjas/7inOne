@@ -12679,7 +12679,7 @@ function bindImageWatermarkControls() {
   $('saveImageWatermark')?.addEventListener('click', async () => {
     const position = window.imageWatermarkPosition || { x: 50, y: 50 };
     const payload = { enabled: Boolean($('imageWatermarkEnabled')?.checked), text: $('imageWatermarkText')?.value || 'Phsar', fontSize: Number($('imageWatermarkFontSize')?.value) || 12, color: $('imageWatermarkColor')?.value || '#ffffff', opacity: (Number($('imageWatermarkOpacity')?.value) || 12) / 100, x: position.x, y: position.y };
-    try { await api('/api/admin/image-watermark', { method: 'PATCH', body: JSON.stringify(payload) }); toast('បានរក្សាទុក Watermark ជោគជ័យ។'); closeModal(); }
+    try { await api('/api/admin/image-watermark', { method: 'PATCH', body: JSON.stringify(payload) }); toast('បានរក្សាទុក Watermark ជោគជ័យ។'); }
     catch (error) { toast(error.message || 'មិនអាចរក្សាទុក Watermark បានទេ។', 'error'); }
   });
 }
