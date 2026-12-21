@@ -17434,3 +17434,25 @@ html[data-theme] body > header.hd .search-category-menu.is-grid .search-category
 html[data-theme] body > header.hd .search-category-menu.is-grid .search-category-art svg{width:24px;height:24px}
 html[data-theme] body > header.hd .search-category-menu.is-grid .search-category-art img{width:100%;height:100%;object-fit:cover}
 html[data-theme] body > header.hd .search-category-menu.is-grid .search-category-name{overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+/* Admin «គ្រប់គ្រង KHQR និងការទូទាត់» inside the Admin page (decision 2026-12-22): the Library Admin is not a drawer any more */
+html body #view-admin .admin-chat-drawer.is-inline{position:static;inset:auto;z-index:auto;display:block;padding:0;background:none;visibility:visible;opacity:1;pointer-events:auto;transition:none}
+html body #view-admin .admin-chat-drawer.is-inline .admin-chat-panel{width:100%;max-width:none;height:auto;min-height:min(620px,calc(100dvh - 200px));max-height:none;border:1px solid var(--theme-border);border-radius:16px;box-shadow:none;transform:none;transition:none}
+html body #view-admin .admin-chat-drawer.is-inline .admin-chat-head{display:none}
+html body #view-admin .admin-chat-drawer.is-inline .admin-chat-layout{overflow:visible}
+html body #view-admin .admin-chat-drawer.is-inline .admin-chat-detail-col{position:static;transform:none;opacity:1;pointer-events:auto;overflow:visible}
+@media (min-width:1024px){
+  html body #view-admin .admin-chat-drawer.is-inline .admin-chat-layout{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
+  html body #view-admin .admin-chat-drawer.is-inline .admin-chat-list-col,
+  html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .admin-chat-list-col{display:flex;border-right:1px solid var(--theme-border);transform:none;opacity:1;pointer-events:auto}
+  html body #view-admin .admin-chat-drawer.is-inline .admin-chat-detail-col{display:flex;background:var(--theme-page)}
+  /* books / users / KHQR: tabs on top, the page uses the full width */
+  html body #view-admin .admin-chat-drawer.is-inline:not([data-library-tab="requests"]) .admin-chat-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+  html body #view-admin .admin-chat-drawer.is-inline:not([data-library-tab="requests"]) .admin-chat-list-col{border-right:0}
+  html body #view-admin .admin-chat-drawer.is-inline:not([data-library-tab="requests"]) .admin-chat-tabs{width:min(440px,100%)}
+}
+/* phone: list first; a chosen request / tab opens below the tabs with «← បញ្ជី» */
+@media (max-width:1023px){
+  html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .admin-chat-head{display:flex;min-height:48px;padding:6px 10px;justify-content:flex-start}
+  html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .admin-chat-heading,
+  html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .cart-close{display:none}
+}
