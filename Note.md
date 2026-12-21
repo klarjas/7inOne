@@ -320,6 +320,12 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 |---|---|
 | `frontend/public/marketplace/index.html` `#adminImageWatermarkPanel` (inside `[data-admin-panel="watermark"]`); `app.js` `bindImageWatermarkControls()`, `syncImageWatermarkPreview()`; `style.css` block «Admin «Watermark រូបភាព»» at the end | Owner: no popup. The settings (on/off, text, size, colour, opacity, drag-to-place preview, «រក្សាទុក Watermark») sit directly in the Admin Watermark panel. The old `#imageWatermarkModal` popup and the «⚙️ កំណត់ Watermark» button are removed; same field ids and the same `PATCH /api/admin/image-watermark`. The preview uses the first product image as its sample, or a dark sample (`.is-sample`) when there is none; it is re-sized by a `ResizeObserver` because the panel is hidden when it is bound. Owner-approved checks (2026-12-22): text required and size 8–96 checked before saving (Khmer toast, `aria-invalid`, focus), save button busy / no double save (`uxBusy`/`uxDone`), «បើក Watermark» off dims and locks the other fields, arrow keys move the watermark (Shift = 5%), leaving the panel with unsaved edits asks first (`imageWatermarkDirty`, `appDialog`). All `appDialog` titles now use `--theme-heading` (was a fixed light colour, unreadable on light themes). Tests: Playwright (mocked `/api/**`) PC/phone, Colorful/Dark, EN — fields show in the panel, preview text follows the field, save sends the PATCH |
 
+### Header «ប្រភេទ» menu beside search (decision 2026-12-22)
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` `enhanceSearchCategoryPicker()` (menu `.search-category-menu.is-grid`), refreshed from `renderMarketplaceTaxonomyNavigation()` and after category photos change; `style.css` block «Header «ប្រភេទ» menu» at the end | Owner: like Houtly — two columns, each row a picture + name with a line under it. Picture = the Admin category photo (`state.siteBranding.categoryImages`) when set, else the category icon (`MARKETPLACE_TAXONOMY[*].icon`); «ប្រភេទទាំងអស់» grid icon, «ការងារ» briefcase. Selected row in the accent colour (no ✓). Same `#searchCategory` select and behaviour (jobs opens the job listings). Phones still hide this picker. Tests: Playwright PC 1440 / 1024, Colorful/Dark, km/EN/中文 — 10 rows in 2 columns, picking «ទូរស័ព្ទ» opens `#category/phones` |
+
 ### Category route restore without a #hash (fix 2026-12-21)
 
 | Location | Purpose; caller / route; related files and tests |
