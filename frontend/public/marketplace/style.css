@@ -17382,3 +17382,10 @@ html body #view-category.is-books-page #productGrid.books-grid.is-books .book-ca
 @media (prefers-reduced-motion:reduce){#bookDrawer .book-type-tab{transition:none}}
 #bookDrawer .book-type-tab span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:420px){#bookDrawer .book-type-tab{flex-direction:column;gap:3px;font-size:12px;padding:6px 4px}}
+/* «KHQR និងការទូទាត់» tab inside the post drawer: only the tabs + the KHQR form, no post footer */
+#bookDrawer.is-khqr-tab .book-drawer-body > :not(.book-type-tabs):not(#bookKhqrMount),
+#bookDrawer.is-khqr-tab .book-drawer-foot{display:none}
+#bookDrawer #bookKhqrMount:not([hidden]){display:block}
+#bookDrawer #bookKhqrMount .library-payment-admin-form{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#bookDrawer #bookKhqrMount .library-payment-submit{width:100%;min-height:44px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-weight:600;box-shadow:none}
+#bookDrawer #bookKhqrMount .library-payment-submit:active{background:var(--theme-accent-soft)}

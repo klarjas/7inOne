@@ -353,8 +353,31 @@
     libraryAdminOpener?.focus?.({ preventScroll: true });
     libraryAdminOpener = null;
   }
+  // KHQR settings form shown inside the book post drawer's «KHQR និងការទូទាត់» tab (moved there, put back when leaving)
+  let libraryKhqrFormPlaceholder = null;
+  function restoreLibraryKhqrSettings() {
+    const form = $id('libraryPaymentSettingsForm');
+    if (form && libraryKhqrFormPlaceholder?.parentNode) libraryKhqrFormPlaceholder.parentNode.replaceChild(form, libraryKhqrFormPlaceholder);
+    libraryKhqrFormPlaceholder = null;
+  }
+  function mountLibraryKhqrSettings(mount) {
+    const form = $id('libraryPaymentSettingsForm');
+    if (!isAdmin() || !form || !mount) return;
+    if (form.parentNode !== mount) {
+      if (!libraryKhqrFormPlaceholder) {
+        libraryKhqrFormPlaceholder = document.createComment('library-khqr-form-position');
+        form.parentNode.insertBefore(libraryKhqrFormPlaceholder, form);
+      }
+      mount.appendChild(form);
+    }
+    translateUi();
+    void openPaymentAdmin();
+  }
+  window.mountLibraryKhqrSettings = mountLibraryKhqrSettings;
+  window.restoreLibraryKhqrSettings = restoreLibraryKhqrSettings;
   function openLibraryAdminSettingsDrawer(opener, tab) {
     if (!isAdmin()) return;
+    restoreLibraryKhqrSettings();
     const panel = $id('adminLibraryPaymentPanel');
     const mount = $id('libraryAdminSettingsMount');
     const drawer = $id('adminDrawer');
