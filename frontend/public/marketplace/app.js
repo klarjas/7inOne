@@ -180,6 +180,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 
   "សៀវភៅជាសំឡេង": { km: "សៀវភៅជាសំឡេង", 'zh-CN': "有声书", en: "Audiobook" },
   "សៀវភៅ PDF": { km: "សៀវភៅ PDF", 'zh-CN': "PDF 书籍", en: "PDF book" },
+  "KHQR និងការទូទាត់": { km: "KHQR និងការទូទាត់", 'zh-CN': "KHQR 与付款", en: "KHQR & payments" },
   "ចំណងជើងសៀវភៅ": { km: "ចំណងជើងសៀវភៅ", 'zh-CN': "书名", en: "Book title" },
   "បន្ថែម Part": { km: "បន្ថែម Part", 'zh-CN': "添加章节", en: "Add part" },
   "Part 01": { km: "Part 01", 'zh-CN': "第 01 部分", en: "Part 01" },
@@ -19883,6 +19884,7 @@ async function openBookDrawer(id) {
   $('bookPaidPriceFields').hidden = bookDraft.accessType !== 'paid';
   $('bookDrawerStatus').textContent = '';
   $('bookType').disabled = Boolean(book);
+  bookDrawerSetTab('form');
   const shopSel = $('bookShop');
   shopSel.disabled = Boolean(book);
   if (book) shopSel.innerHTML = '<option value="' + esc(book.shop?.id || '') + '">' + esc((book.shop?.store_name || '') + ' · ' + (book.shop?.public_shop_id || '')) + '</option>';
@@ -19905,8 +19907,25 @@ async function openBookDrawer(id) {
   bookDrawerRelease = overlayBackGuard(() => { bookDrawerRelease = null; if (bookDraft?.busy) bookDrawerMinimize(); else closeBookDrawer(); });
   if (bookDraft.contentType !== 'audiobook') void loadPdfJs().catch(() => {});
 }
+// Post drawer tabs: 'form' (PDF / audiobook fields) or 'khqr' (KHQR settings form from library-payment.js)
+let bookDrawerTab = 'form';
+function bookDrawerSetTab(tab) {
+  const drawer = $('bookDrawer'), mount = $('bookKhqrMount'); if (!drawer || !mount) return;
+  const khqr = tab === 'khqr' && isAdmin(), changed = khqr !== (bookDrawerTab === 'khqr');
+  bookDrawerTab = khqr ? 'khqr' : 'form';
+  drawer.classList.toggle('is-khqr-tab', khqr);
+  mount.hidden = !khqr;
+  if (khqr) { if (changed) window.mountLibraryKhqrSettings?.(mount); } else window.restoreLibraryKhqrSettings?.();
+  const k = drawer.querySelector('[data-book-khqr-open]');
+  if (k) { k.classList.toggle('is-active', khqr); k.setAttribute('aria-selected', String(khqr)); }
+  if (!changed) return;
+  if (bookDraft) renderBookDrawer();
+  drawer.querySelector('.book-drawer-body')?.scrollTo?.(0, 0);
+  uxIn(khqr ? mount : drawer.querySelector('.book-drawer-body'));
+}
 function closeBookDrawer() {
   if (bookDraft?.busy) { bookDrawerMinimize(); return; }
+  bookDrawerSetTab('form');
   const drawer = $('bookDrawer');
   drawer.classList.remove('is-open'); $('bookDrawerScrim').classList.remove('is-open');
   drawer.inert = true; drawer.setAttribute('aria-hidden', 'true');
@@ -19945,6 +19964,7 @@ function applyAudiobookTranslations() {
   setText('#bookDrawer [data-book-type-pick="pdf"] span', 'សៀវភៅ PDF');
   setText('#bookDrawer [data-book-type-pick="audiobook"] span', 'សៀវភៅជាសំឡេង');
   setAttr('#bookDrawer .book-type-tabs', 'aria-label', 'ប្រភេទសៀវភៅ');
+  setText('#bookDrawer [data-book-khqr-open] span', 'KHQR និងការទូទាត់');
   setAttr('#bookAudioTitle', 'placeholder', 'ចំណងជើងសៀវភៅ');
   setAttr('#audiobookPlayerDrawer [data-audio-close]', 'aria-label', 'បិទ');
   setAttr('#audiobookPlayerDrawer [data-audio-close]', 'title', 'បិទ');
@@ -19983,7 +20003,7 @@ function renderBookDrawer() {
   $('bookAudioFields').hidden = !audio;
   const locked = $('bookType').disabled;
   document.querySelectorAll('#bookDrawer [data-book-type-pick]').forEach(tab => {
-    const on = tab.dataset.bookTypePick === bookDraft.contentType;
+    const on = bookDrawerTab !== 'khqr' && tab.dataset.bookTypePick === bookDraft.contentType;
     tab.classList.toggle('is-active', on); tab.setAttribute('aria-selected', String(on));
     tab.disabled = locked && !on;
   });
@@ -20251,8 +20271,15 @@ function bindBookDrawer() {
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
   document.querySelector('#bookDrawer .book-type-tabs')?.addEventListener('click', e => {
+    const khqr = e.target.closest('[data-book-khqr-open]');
+    if (khqr) { bookDrawerSetTab('khqr'); return; }
     const tab = e.target.closest('[data-book-type-pick]'), select = $('bookType');
-    if (!tab || tab.disabled || !select || select.disabled || select.value === tab.dataset.bookTypePick) return;
+    if (!tab || tab.disabled || !select) return;
+    if (bookDrawerTab === 'khqr') {
+      bookDrawerSetTab('form');
+      if (select.disabled || select.value === tab.dataset.bookTypePick) return;
+    }
+    if (select.disabled || select.value === tab.dataset.bookTypePick) return;
     select.value = tab.dataset.bookTypePick;
     select.dispatchEvent(new Event('change'));
     uxIn($('bookDrawer').querySelector('.book-drawer-body'));
