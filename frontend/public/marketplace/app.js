@@ -180,6 +180,7 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
 
   "សៀវភៅជាសំឡេង": { km: "សៀវភៅជាសំឡេង", 'zh-CN': "有声书", en: "Audiobook" },
   "សៀវភៅ PDF": { km: "សៀវភៅ PDF", 'zh-CN': "PDF 书籍", en: "PDF book" },
+  "KHQR និងការទូទាត់": { km: "KHQR និងការទូទាត់", 'zh-CN': "KHQR 与付款", en: "KHQR & payments" },
   "ចំណងជើងសៀវភៅ": { km: "ចំណងជើងសៀវភៅ", 'zh-CN': "书名", en: "Book title" },
   "បន្ថែម Part": { km: "បន្ថែម Part", 'zh-CN': "添加章节", en: "Add part" },
   "Part 01": { km: "Part 01", 'zh-CN': "第 01 部分", en: "Part 01" },
@@ -19945,6 +19946,7 @@ function applyAudiobookTranslations() {
   setText('#bookDrawer [data-book-type-pick="pdf"] span', 'សៀវភៅ PDF');
   setText('#bookDrawer [data-book-type-pick="audiobook"] span', 'សៀវភៅជាសំឡេង');
   setAttr('#bookDrawer .book-type-tabs', 'aria-label', 'ប្រភេទសៀវភៅ');
+  setText('#bookDrawer [data-book-khqr-open] span', 'KHQR និងការទូទាត់');
   setAttr('#bookAudioTitle', 'placeholder', 'ចំណងជើងសៀវភៅ');
   setAttr('#audiobookPlayerDrawer [data-audio-close]', 'aria-label', 'បិទ');
   setAttr('#audiobookPlayerDrawer [data-audio-close]', 'title', 'បិទ');
@@ -20251,6 +20253,8 @@ function bindBookDrawer() {
   $('bookDrawerSave').addEventListener('click', () => void saveBookDraft());
   $('bookDrawerDelete').addEventListener('click', () => void deleteBookDraft());
   document.querySelector('#bookDrawer .book-type-tabs')?.addEventListener('click', e => {
+    const khqr = e.target.closest('[data-book-khqr-open]');
+    if (khqr) { window.openLibraryAdminSettingsDrawer?.(khqr, 'khqr'); return; }
     const tab = e.target.closest('[data-book-type-pick]'), select = $('bookType');
     if (!tab || tab.disabled || !select || select.disabled || select.value === tab.dataset.bookTypePick) return;
     select.value = tab.dataset.bookTypePick;

@@ -257,7 +257,7 @@
     const row = paymentRequestsCache.find(item => String(item.id) === String(selectedPaymentRequestId));
     if (!row) {
       root.hidden = true;
-      if (empty) empty.hidden = false;
+      if (empty) empty.hidden = libraryAdminTab !== 'requests';
       root.innerHTML = '';
       return;
     }
@@ -353,7 +353,7 @@
     libraryAdminOpener?.focus?.({ preventScroll: true });
     libraryAdminOpener = null;
   }
-  function openLibraryAdminSettingsDrawer(opener) {
+  function openLibraryAdminSettingsDrawer(opener, tab) {
     if (!isAdmin()) return;
     const panel = $id('adminLibraryPaymentPanel');
     const mount = $id('libraryAdminSettingsMount');
@@ -367,9 +367,8 @@
     }
     drawer.inert = false;
     selectedPaymentRequestId = null;
-    setLibraryAdminTab('requests');
     drawer.classList.remove('is-detail-open');
-    syncLibraryAdminDrawerPanels();
+    setLibraryAdminTab(typeof tab === 'string' ? tab : 'requests');
     setDrawer(drawer, true);
     libraryAdminDrawerBackRelease?.();
     libraryAdminDrawerBackRelease = overlayBackGuard(() => closeLibraryAdminSettingsDrawer());
