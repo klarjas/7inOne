@@ -18927,10 +18927,9 @@ function bookCloneCanvas(c) {
 // the old pages stay on screen until the leaf is ready.
 let bookTurnEnd = null;
 function bookFinishTurn() { const f = bookTurnEnd; bookTurnEnd = null; f?.(); }
-// Page-turn sound (decision 2026-12-21, owner): made in the browser with Web Audio (no sound file) —
-// a paper rustle while the leaf lifts and a soft «flap» when it lands; heavier for the cover. 🔊 in the bar turns it off (phsar:books:sound).
-// Decision 2026-12-21 (later, owner): use the owner's recording `sound/book-page.mp3` (trimmed, louder, mono);
-// the made-in-browser sound below is only a fallback while the file loads or if it cannot be played.
+// Page-turn sound (decision 2026-12-21, owner). 🔊 in the bar turns it off (phsar:books:sound).
+// Decision 2026-12-21 (later, owner): only the owner's recording `sound/book-page.mp3`, at its own level and speed
+// (the louder copy and the made-in-browser sound were «too loud, not natural»).
 let bookAudioCtx = null, bookPageSound = null, bookPageSoundLoading = null;
 function bookAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -18945,37 +18944,15 @@ function bookLoadPageSound() {
     .catch(() => { bookPageSoundLoading = null; return null; });
   return bookPageSoundLoading;
 }
-function bookFlipSound(ms = 1000, cover = false) {
+function bookFlipSound() {
+  // the owner's recording only, as recorded (same speed, same level) — no made-up sound (owner: too loud / not natural)
   if (bookStore.get('sound', 'on') === 'off') return;
   try {
     const ctx = bookAudio(); if (!ctx) return;
     if (ctx.state === 'suspended') void ctx.resume();
-    if (bookPageSound) {
-      const src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = bookPageSound; src.playbackRate.value = cover ? 0.9 : 1; g.gain.value = cover ? 1 : 0.9;
-      src.connect(g).connect(ctx.destination); src.start();
-      return;
-    }
-    void bookLoadPageSound();
-    const t0 = ctx.currentTime + 0.01, dur = ms / 1000, len = Math.ceil(ctx.sampleRate * dur);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    // paper noise: white noise with small random crackles
-    for (let i = 0; i < len; i += 1) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.012 ? 2.2 : 0.6);
-    const out = ctx.createGain(); out.gain.value = cover ? 0.5 : 0.38; out.connect(ctx.destination);
-    // 1) the rustle while the page lifts and moves through the air
-    const swish = ctx.createBufferSource(); swish.buffer = buf;
-    const band = ctx.createBiquadFilter(); band.type = 'bandpass'; band.Q.value = 0.7;
-    band.frequency.setValueAtTime(cover ? 1400 : 2600, t0); band.frequency.exponentialRampToValueAtTime(cover ? 450 : 700, t0 + dur * 0.6);
-    const g1 = ctx.createGain(); g1.gain.setValueAtTime(0.0001, t0);
-    g1.gain.exponentialRampToValueAtTime(0.55, t0 + dur * 0.12); g1.gain.exponentialRampToValueAtTime(0.25, t0 + dur * 0.38);
-    g1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.62);
-    swish.connect(band).connect(g1).connect(out); swish.start(t0); swish.stop(t0 + dur * 0.65);
-    // 2) the page lands on the others
-    const flap = ctx.createBufferSource(); flap.buffer = buf;
-    const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = cover ? 380 : 650;
-    const tl = t0 + dur * 0.78, g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, tl);
-    g2.gain.exponentialRampToValueAtTime(cover ? 1.1 : 0.7, tl + 0.012); g2.gain.exponentialRampToValueAtTime(0.0001, tl + (cover ? 0.16 : 0.1));
-    flap.connect(low).connect(g2).connect(out); flap.start(tl, 0.1); flap.stop(tl + 0.2);
+    if (!bookPageSound) { void bookLoadPageSound(); return; }
+    const src = ctx.createBufferSource(); src.buffer = bookPageSound;
+    src.connect(ctx.destination); src.start();
   } catch {}
 }
 function bookSyncSoundBtn() {
@@ -19042,7 +19019,7 @@ function bookTurnAnim(spread, old, dir, filled) {
     overlay.style.setProperty('--book-turn-ms', ms + 'ms');
     host.appendChild(overlay); old.remove(); void overlay.offsetWidth;
     overlay.classList.add('go');
-    bookFlipSound(ms, cover);
+    bookFlipSound();
     overlay.style.transform = 'translateX(' + x1 + 'px)'; leaf.style.transform = 'rotateY(' + to + 'deg)';
     timer = setTimeout(() => { if (bookTurnEnd === end) bookTurnEnd = null; end(); }, ms + 40);
   });
@@ -19532,7 +19509,7 @@ function bindBookReader() {
   $('bookSoundBtn')?.addEventListener('click', () => {
     const on = bookStore.get('sound', 'on') === 'off';
     bookStore.set('sound', on ? 'on' : 'off'); bookSyncSoundBtn(); bookShowUI(4000);
-    if (on) bookFlipSound(600);
+    if (on) bookFlipSound();
   });
   $('bookReaderPaper').addEventListener('click', e => {
     const b = e.target.closest('[data-paper]'); if (!b || b.dataset.paper === $('bookReader').dataset.paper) return;
