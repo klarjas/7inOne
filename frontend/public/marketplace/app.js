@@ -18929,13 +18929,34 @@ let bookTurnEnd = null;
 function bookFinishTurn() { const f = bookTurnEnd; bookTurnEnd = null; f?.(); }
 // Page-turn sound (decision 2026-12-21, owner): made in the browser with Web Audio (no sound file) —
 // a paper rustle while the leaf lifts and a soft «flap» when it lands; heavier for the cover. 🔊 in the bar turns it off (phsar:books:sound).
-let bookAudioCtx = null;
+// Decision 2026-12-21 (later, owner): use the owner's recording `sound/book-page.mp3` (trimmed, louder, mono);
+// the made-in-browser sound below is only a fallback while the file loads or if it cannot be played.
+let bookAudioCtx = null, bookPageSound = null, bookPageSoundLoading = null;
+function bookAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  return bookAudioCtx || (bookAudioCtx = new AC());
+}
+function bookLoadPageSound() {
+  if (bookPageSound || bookPageSoundLoading || bookStore.get('sound', 'on') === 'off') return bookPageSoundLoading;
+  const ctx = bookAudio(); if (!ctx) return null;
+  bookPageSoundLoading = fetch('sound/book-page.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(data => new Promise((res, rej) => ctx.decodeAudioData(data, res, rej)))
+    .then(buf => { bookPageSound = buf; return buf; })
+    .catch(() => { bookPageSoundLoading = null; return null; });
+  return bookPageSoundLoading;
+}
 function bookFlipSound(ms = 1000, cover = false) {
   if (bookStore.get('sound', 'on') === 'off') return;
   try {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const ctx = bookAudioCtx || (bookAudioCtx = new AC());
+    const ctx = bookAudio(); if (!ctx) return;
     if (ctx.state === 'suspended') void ctx.resume();
+    if (bookPageSound) {
+      const src = ctx.createBufferSource(), g = ctx.createGain();
+      src.buffer = bookPageSound; src.playbackRate.value = cover ? 0.9 : 1; g.gain.value = cover ? 1 : 0.9;
+      src.connect(g).connect(ctx.destination); src.start();
+      return;
+    }
+    void bookLoadPageSound();
     const t0 = ctx.currentTime + 0.01, dur = ms / 1000, len = Math.ceil(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     // paper noise: white noise with small random crackles
@@ -19387,6 +19408,7 @@ function bindAudiobookPlayer() {
 }
 
 async function openBook(id) {
+  void bookLoadPageSound();
   const book = library.list.find(b => b.id === id);
   if (!book || !bookLangs(book).length) return;
   if (book.content_type === 'audiobook') { void openAudiobook(book); return; }
