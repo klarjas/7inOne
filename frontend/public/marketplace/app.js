@@ -3846,6 +3846,8 @@ function showView(name, options = {}) {
 
   try {
     sessionStorage.setItem('ecomstore.activeView', name);
+    // Remember which category page this was, so a reload or a sign-in redirect without a #hash reopens it (not «category/all»).
+    if (name === 'category' && /^category\/[^/]+/.test(routeHash) && !/^category\/all(\/|$)/.test(routeHash)) sessionStorage.setItem('ecomstore.categoryRoute', routeHash);
     if (name === 'product' && state.currentProduct?.id) sessionStorage.setItem('ecomstore.currentProductId', String(state.currentProduct.id));
     if (name === 'store' && state.currentStoreId) sessionStorage.setItem('ecomstore.currentStoreId', String(state.currentStoreId));
     if (name === 'category' && state.activeCategory) sessionStorage.setItem('ecomstore.currentCategory', String(state.activeCategory));
@@ -20434,7 +20436,15 @@ async function boot() {
   bindEvents();
   startSitePresence();
 
-  const bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
+  let bootRouteParts = String(window.location.hash || '#home').replace(/^#/, '').split('/').filter(Boolean);
+  // No category in the address (e.g. back from Google sign-in) but the tab was last on a category page:
+  // reopen that page from sessionStorage, or go Home — never open the empty «all / all» category.
+  if (document.documentElement.dataset.initialView === 'category' && !['category', 'library', 'systems'].includes(bootRouteParts[0])) {
+    let storedCategoryRoute = '';
+    try { storedCategoryRoute = sessionStorage.getItem('ecomstore.categoryRoute') || ''; } catch {}
+    if (/^category\/[^/]+/.test(storedCategoryRoute) && !/^category\/all(\/|$)/.test(storedCategoryRoute)) bootRouteParts = storedCategoryRoute.split('/').filter(Boolean);
+    else document.documentElement.dataset.initialView = 'home';
+  }
   const initialRouteSnapshot = readRouteStateSnapshot(window.location.hash);
   let initialCategory = '';
   let initialCategorySubroute = 'all';

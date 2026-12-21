@@ -314,6 +314,12 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | Translations | `MARKETPLACE_UI_MESSAGES` in `app.js`: «ជ្រើសរើសទីតាំង», «ស្រុក/ខណ្ឌ», «រកមិនឃើញ», «លក្ខខណ្ឌ និងអត្ថប្រយោជន៍», «ទំនាក់ទំនង និងតំណ», «វីដេអូ និងផែនទី», «Google Maps តំណ», «YouTube Video តំណ» |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, geo rows): location path → codes, draft restore, job submit payload, EN/中文 switch, Colorful/Dark, phone/PC |
 
+### Category route restore without a #hash (fix 2026-12-21)
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `showView()` (`sessionStorage` `ecomstore.categoryRoute`) and boot (`bootRouteParts` just before `isLibraryRoute`) | Coming back without a `#hash` (Google sign-in return, plain reload of the site address) used to restore `ecomstore.activeView = 'category'` with no category, open `#category/all` and show «រកមិនឃើញប្រភេទ… (all / all)». `showView('category')` now also saves the real category route (e.g. `category/books`, `category/computers`; never `category/all`); at boot, when the view comes from `sessionStorage` and the address has no category, that route is reopened, else Home. Inline restore script in `index.html` is unchanged. Tests: Playwright (mocked `/api/**`): books → address without hash → books; computers → computers; old session without the saved route → Home; `#access_token=…` → no «all / all» |
+
 ### Category Page — exact location
 
 - Category results toolbar keeps Sort and Grid/List controls; condition and Free/Paid filters live in the left sidebar. On phones, the sidebar remains available through its Filter drawer trigger.
