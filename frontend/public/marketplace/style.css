@@ -16680,8 +16680,10 @@ html body #view-category.is-books-page #categoryResultCount{display:none}
 html body #listingTypeModal .listing-type-option[hidden]{display:none}
 
 /* ===== Library image skeletons: cover and author photo remain placeholders until real images load ===== */
-html body .book-cover.has-img{isolation:isolate;background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface))}
-html body .book-cover.has-img::before,
+/* Cover placeholder (decision 2026-12-21, owner): a faint, blurred Angkor Wat drawing (img/book-cover-wait.jpg, flag removed) until the real cover paints */
+html body .book-cover.has-img{isolation:isolate;--book-wait-wash:color-mix(in srgb,var(--theme-surface) 38%,transparent);background:linear-gradient(var(--book-wait-wash),var(--book-wait-wash)),url("img/book-cover-wait.jpg") center/cover no-repeat,color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface))}
+html[data-theme="dark"] body .book-cover.has-img{--book-wait-wash:color-mix(in srgb,var(--theme-surface) 62%,transparent)}
+html body .book-cover.has-img::before{background:linear-gradient(105deg,transparent 34%,color-mix(in srgb,var(--theme-surface) 55%,transparent) 50%,transparent 66%) 0 0/250% 100%;animation:bookCoverShine 1.35s ease-in-out infinite}
 html body .books-au-ph:has(> img),
 html body .book-ap-ph:has(> img){
   background:linear-gradient(105deg,transparent 34%,color-mix(in srgb,var(--theme-surface) 72%,transparent) 50%,transparent 66%) 0 0/250% 100%,color-mix(in srgb,var(--theme-muted) 15%,var(--theme-surface));
@@ -17389,3 +17391,6 @@ html body #view-category.is-books-page #productGrid.books-grid.is-books .book-ca
 #bookDrawer #bookKhqrMount .library-payment-admin-form{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
 #bookDrawer #bookKhqrMount .library-payment-submit{width:100%;min-height:44px;border:1px solid var(--theme-accent);border-radius:12px;background:transparent;color:var(--theme-accent);font-weight:600;box-shadow:none}
 #bookDrawer #bookKhqrMount .library-payment-submit:active{background:var(--theme-accent-soft)}
+/* Skeleton book cards (list still loading): the same faint Angkor Wat cover */
+html body #view-category :is(.book-card.is-skeleton,.books-row-block.is-skeleton .books-pop) .book-cover{--book-wait-wash:color-mix(in srgb,var(--theme-surface) 38%,transparent);background:linear-gradient(var(--book-wait-wash),var(--book-wait-wash)),url("img/book-cover-wait.jpg") center/cover no-repeat,color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface))}
+html[data-theme="dark"] body #view-category :is(.book-card.is-skeleton,.books-row-block.is-skeleton .books-pop) .book-cover{--book-wait-wash:color-mix(in srgb,var(--theme-surface) 62%,transparent)}
