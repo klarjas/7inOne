@@ -7932,11 +7932,15 @@ function k24DetailHtml(o) {
         <summary><span class="k24-safety-icon"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.3 3.9 1.8 18.4A2 2 0 0 0 3.5 21.4h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M12 9v5M12 17.4v.1"/></svg></span><span class="k24-safety-text"><b>${esc(o.safetyTitle || 'ព័ត៌មានសុវត្ថិភាពសម្រាប់អ្នកទិញ')}</b><small>${safetyTips.length} ការណែនាំ · ${esc(o.safetyHint || 'ចុចអានមុនទិញ')}</small></span>${ic('chevronDown', 18)}</summary>
         <ul>${safetyTips.map(tip => `<li>${ic('checkcircle', 15)}<span>${esc(tip)}</span></li>`).join('')}</ul>
       </details>
-      <section class="k24-desc">
+      ${o.specGrid ? `<section class="k24-desc k24-specs">
+        <h2>${esc(marketplaceUiText('លក្ខណៈបច្ចេកទេស'))}</h2>
+        ${(o.lines || []).length ? `<dl class="is-grid">${o.lines.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
+      </section>
+      ${String(o.descHtml || '').trim() ? `<section class="k24-desc"><h2>${esc(marketplaceUiText('ការពិពណ៌នា'))}</h2><div class="k24-desc-text">${o.descHtml}</div></section>` : ''}` : `<section class="k24-desc">
         <h2>${esc(o.descTitle || 'ការពិពណ៌នា')}</h2>
         ${(o.lines || []).length ? `<dl>${o.lines.map(([key, value]) => `<div><dt>${key}៖</dt><dd>${value}</dd></div>`).join('')}</dl>` : ''}
         <div class="k24-desc-text">${o.descHtml || ''}</div>
-      </section>
+      </section>`}
       ${o.locationHtml ? `<div class="k24-map">${o.locationHtml}</div>` : ''}
       ${o.sellerHtml || ''}
       ${o.extraHtml || ''}
@@ -8101,6 +8105,8 @@ function renderProductDetail(options = {}) {
     meta: [k24Place, timeAgoKm(p.created_at)].filter(Boolean).join(' · '),
     priceHtml: `<b>${money(effectivePrice)}</b>${k24Old ? `<s>${k24Old}</s>` : ''}`,
     stickyPrice: money(effectivePrice),
+    // products: specs as 2-column boxes, then the description under its own heading (owner 2026-12-22)
+    specGrid: true,
     lines: k24Lines,
     descHtml: renderProductDescriptionHtml(detailContent.narrative || ''),
     locationHtml: renderProductDetailLocation(p),
