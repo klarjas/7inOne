@@ -17647,3 +17647,63 @@ html body #view-product .pd-tabs{display:none}
   html body #view-product .k24-desc.k24-specs + .k24-desc{padding-top:4px}
   html body #view-product .k24-desc .k24-desc-text{margin-top:0;color:var(--theme-text)}
 }
+/* ===== Action feedback v2 (owner 2026-12-22 «ការរចនាប្រតិកម្មមិនទាន់ទំនើប») =====
+   Busy: the label fades out and a thin gradient arc spins in the button's own colour (width never jumps).
+   Done: a green disc pops in and its white ✓ draws itself, with a soft green ring; the row that changed glows green and fades.
+   Failed: a short shake with a red tint. Toasts: stacked cards (newest on top, up to 3) that slide in with a light spring,
+   a coloured icon disc, a thin bar that counts down the time left (pauses on hover), slide out to the side on PC. */
+html[data-theme] body .ux-busy{pointer-events:none;cursor:progress}
+html[data-theme] body .ux-busy > *{opacity:0;transition:opacity .12s ease}
+html[data-theme] body .ux-busy::after{content:"";position:absolute;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:0;border-radius:50%;opacity:1;
+  background:conic-gradient(from 0deg,transparent 0 15%,currentColor 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 2.2px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 2.6px),#000 calc(100% - 2.2px));
+  animation:ux-spin .75s linear infinite}
+html[data-theme] body .ux-ok{animation:ux2-ring .9s cubic-bezier(.2,.8,.2,1)}
+html[data-theme] body button.ux-ok > *{opacity:0}
+html[data-theme] body button.ux-ok::after{content:"";position:absolute;top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;
+  -webkit-mask:none;mask:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cstyle%3Epath%7Bstroke-dasharray:18;stroke-dashoffset:18;animation:d .32s .12s cubic-bezier(.65,0,.35,1) forwards%7D@keyframes d%7Bto%7Bstroke-dashoffset:0%7D%7D%3C/style%3E%3Ccircle cx='12' cy='12' r='12' fill='%2316a34a'/%3E%3Cpath d='m7 12.4 3.3 3.3L17.2 8.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation:ux2-pop .34s cubic-bezier(.2,.9,.3,1.35) both}
+html[data-theme] body .ux-fail{animation:ux-shake .42s ease-in-out,ux2-fail-tint .9s ease-out}
+html[data-theme] body .ux-flash{animation:ux2-flash 1.6s ease-out}
+html[data-theme] body tr.ux-flash > td{animation:ux2-flash 1.6s ease-out}
+@keyframes ux2-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes ux2-ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--theme-success,#16a34a) 40%,transparent)}100%{box-shadow:0 0 0 10px color-mix(in srgb,var(--theme-success,#16a34a) 0%,transparent)}}
+@keyframes ux2-fail-tint{0%,40%{background-color:color-mix(in srgb,var(--theme-danger,#dc2626) 12%,transparent)}100%{background-color:transparent}}
+@keyframes ux2-flash{0%,25%{background-color:color-mix(in srgb,var(--theme-success,#16a34a) 13%,transparent)}100%{background-color:transparent}}
+
+/* toasts */
+html body #toastArea.toast-area{gap:10px}
+html body #toastArea .toast{position:relative;overflow:hidden;gap:12px;min-height:52px;padding:12px 12px 12px 14px;border:1px solid color-mix(in srgb,var(--theme-border) 70%,transparent);border-radius:16px;
+  background:color-mix(in srgb,var(--theme-surface) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  color:var(--theme-heading);font-size:13.5px;font-weight:500;line-height:1.5;
+  box-shadow:0 1px 2px rgba(15,23,42,.06),0 12px 32px -8px rgba(15,23,42,.22);
+  animation:toast2In .42s cubic-bezier(.2,.9,.25,1.12) both}
+html body #toastArea .toast.is-leaving{animation:toast2Out .24s cubic-bezier(.4,0,1,1) both}
+html body #toastArea .toast-icon{flex:0 0 26px;width:26px;height:26px;color:#fff;animation:ux2-pop .34s .08s cubic-bezier(.2,.9,.3,1.35) both}
+html body #toastArea .toast--success .toast-icon{background:var(--theme-success,#16a34a);color:#fff}
+html body #toastArea .toast--error .toast-icon{background:var(--theme-danger,#dc2626);color:#fff}
+html body #toastArea .toast--warning .toast-icon{background:var(--theme-warning,#d97706);color:#fff}
+html body #toastArea .toast-icon svg{stroke-width:2.6}
+html body #toastArea .toast-close{opacity:.6;transition:opacity .15s,background-color .15s}
+html body #toastArea .toast:hover .toast-close{opacity:1}
+html body #toastArea .toast-close:hover{background:color-mix(in srgb,var(--theme-text) 8%,transparent)}
+html body #toastArea .toast-timer{position:absolute;right:0;bottom:0;left:0;height:2.5px;transform-origin:left;animation:toast2Timer var(--toast-ms,3200ms) linear forwards;opacity:.85}
+html body #toastArea .toast--success .toast-timer{background:var(--theme-success,#16a34a)}
+html body #toastArea .toast--error .toast-timer{background:var(--theme-danger,#dc2626)}
+html body #toastArea .toast--warning .toast-timer{background:var(--theme-warning,#d97706)}
+html body #toastArea .toast:hover .toast-timer{animation-play-state:paused}
+@keyframes toast2In{from{opacity:0;transform:translateY(-14px) scale(.94);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes toast2Out{to{opacity:0;transform:translateY(-8px) scale(.96)}}
+@keyframes toast2Timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (min-width:1024px){
+  @keyframes toast2In{from{opacity:0;transform:translateX(24px) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes toast2Out{to{opacity:0;transform:translateX(28px)}}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme] body :is(.ux-ok,.ux-fail,.ux-flash,tr.ux-flash > td,button.ux-ok::after){animation:none}
+  html[data-theme] body .ux-busy::after{animation-duration:1.6s}
+  html body #toastArea :is(.toast,.toast.is-leaving,.toast-icon){animation:none}
+  html body #toastArea .toast-timer{display:none}
+}
