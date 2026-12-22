@@ -17623,9 +17623,11 @@ html body #view-product .pd-tabs{display:none}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-spec-list.is-two-col > p.product-spec-item{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:0;border-radius:12px;background:rgba(148,163,184,.10)}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-spec-list.is-two-col > p.product-spec-item > span{font-size:14px}
 }
-/* ===== Product page (tablet / PC): «ទំនិញស្រដៀងគ្នា» sits on the same card as the photo and info (owner 2026-12-22) ===== */
+/* ===== Product page (tablet / PC): «ទំនិញស្រដៀងគ្នា» sits on the same card as the photo and info (owner 2026-12-22) =====
+   One soft card (the hero's own surface → raised gradient) behind both parts: the wrapper carries it, the two parts are transparent. */
 @media (min-width:641px){
-  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) > .product-hero-grid:has(+ .product-related-section){border-bottom-right-radius:0;border-bottom-left-radius:0;background:var(--theme-surface)}
-  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) > .product-hero-grid + .product-related-section{position:relative;margin-top:-28px;padding:22px 28px 28px;border:0;border-radius:0 0 22px 22px;background:var(--theme-surface)}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page):has(> .product-hero-grid + .product-related-section){gap:0;border-radius:22px;background:linear-gradient(145deg,var(--theme-surface),var(--theme-surface-raised))}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) > .product-hero-grid:has(+ .product-related-section){border-bottom-right-radius:0;border-bottom-left-radius:0;background:transparent}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) > .product-hero-grid + .product-related-section{position:relative;margin-top:0;padding:22px 28px 28px;border:0;border-radius:0 0 22px 22px;background:transparent}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) > .product-hero-grid + .product-related-section::before{content:"";position:absolute;top:0;right:28px;left:28px;height:1px;background:var(--theme-border)}
 }
