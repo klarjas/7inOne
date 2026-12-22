@@ -466,6 +466,38 @@ export function registerLibraryRoutes(app, deps) {
     } catch (error) { console.error('Library payment list failed:', error.message); return fail(res, 503, 'មិនអាចផ្ទុកសំណើទូទាត់បានទេ។'); }
   });
 
+  // Admin «អ្នកប្រើប្រាស់» tab (owner 2026-12-22): everyone who has paid, read-only.
+  app.get('/api/admin/library/users', ...adminOnly, async (_req, res) => {
+    try {
+      const [{ data: members, error: membersError }, { data: owned, error: ownedError }, { data: paid, error: paidError }] = await Promise.all([
+        supabase.from('library_memberships').select('user_id,starts_at,expires_at').limit(2000),
+        supabase.from('library_book_entitlements').select('user_id,book_id').limit(5000),
+        supabase.from('library_payment_requests').select('user_id,amount,reviewed_at,created_at').eq('status', 'approved').limit(5000)
+      ]);
+      if (membersError || ownedError || paidError) throw membersError || ownedError || paidError;
+      const people = new Map();
+      const person = id => { if (!people.has(id)) people.set(id, { user_id: id, membership_starts_at: null, membership_expires_at: null, book_count: 0, total_paid: 0, last_paid_at: null }); return people.get(id); };
+      (members || []).forEach(m => Object.assign(person(m.user_id), { membership_starts_at: m.starts_at, membership_expires_at: m.expires_at }));
+      (owned || []).forEach(o => { person(o.user_id).book_count += 1; });
+      (paid || []).forEach(p => {
+        const row = person(p.user_id), at = p.reviewed_at || p.created_at;
+        row.total_paid = Math.round((row.total_paid + Number(p.amount || 0)) * 100) / 100;
+        if (at && (!row.last_paid_at || at > row.last_paid_at)) row.last_paid_at = at;
+      });
+      const ids = [...people.keys()].slice(0, 500);
+      const { data: profiles, error: profileError } = ids.length ? await supabase.from('profiles').select('id,display_name,avatar_url').in('id', ids) : { data: [], error: null };
+      if (profileError) throw profileError;
+      const names = new Map((profiles || []).map(p => [p.id, p]));
+      const data = await Promise.all(ids.map(async id => {
+        const auth = await supabase.auth.admin.getUserById(id).catch(() => null);
+        const profile = names.get(id) || {};
+        return { ...people.get(id), name: profile.display_name || '', avatar_url: profile.avatar_url || '', email: auth?.data?.user?.email || '' };
+      }));
+      data.sort((a, b) => String(b.last_paid_at || '').localeCompare(String(a.last_paid_at || '')));
+      return res.json({ data });
+    } catch (error) { console.error('Library users list failed:', error.message); return fail(res, 503, 'មិនអាចផ្ទុកបញ្ជីអ្នកប្រើប្រាស់បានទេ។'); }
+  });
+
   app.post('/api/admin/library/payment-requests/:id/approve', ...adminOnly, async (req, res) => {
     const id = clean(req.params.id, 64);
     if (!/^[0-9a-f-]{36}$/i.test(id)) return fail(res, 400, 'សំណើមិនត្រឹមត្រូវ។');
@@ -761,6 +793,20 @@ export function registerLibraryRoutes(app, deps) {
       if (cover) Object.assign(patch, cover);
       Object.assign(patch, await innerCoverPatch(req));
       if (req.body.status === 'hidden') patch.status = 'hidden';
+      // Admin «សៀវភៅ» tab (owner 2026-12-22): show a hidden book again — only when it has something to read or listen to.
+      if (req.body.status === 'published') {
+        const [{ data: current }, { count: fileCount }] = await Promise.all([
+          supabase.from('library_books').select('content_type').eq('id', id).maybeSingle(),
+          supabase.from('library_book_versions').select('lang', { count: 'exact', head: true }).eq('book_id', id).gt('pdf_bytes', 0)
+        ]);
+        let ready = Number(fileCount || 0) > 0;
+        if (current?.content_type === 'audiobook') {
+          const { count: partCount } = await supabase.from('library_audiobook_parts').select('id', { count: 'exact', head: true }).eq('book_id', id);
+          ready = Number(partCount || 0) > 0;
+        }
+        if (!ready) return fail(res, 400, 'សៀវភៅនេះមិនទាន់មានឯកសារ ឬ Part ទេ ទើបមិនអាចបង្ហាញបាន។');
+        patch.status = 'published';
+      }
       const { error } = await supabase.from('library_books').update(patch).eq('id', id);
       if (error) throw error;
       LIBRARY_LANGS.forEach(lang => dropVersion(id, lang));
