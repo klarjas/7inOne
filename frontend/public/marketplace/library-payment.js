@@ -332,6 +332,7 @@
     if ($id('libraryAdminUsersPanel')) $id('libraryAdminUsersPanel').hidden = libraryAdminTab !== 'users';
     if ($id('libraryAdminKhqrPanel')) $id('libraryAdminKhqrPanel').hidden = libraryAdminTab !== 'khqr';
     if (libraryAdminTab === 'books') void loadLibraryAdminBooks();
+    if (libraryAdminTab === 'users') void loadLibraryAdminUsers();
     $id('adminDrawer')?.classList.toggle('is-detail-open', libraryAdminTab !== 'requests' || Boolean(selectedPaymentRequestId));
     syncLibraryAdminDrawerPanels();
     if (isRequests) { renderPaymentRequestList(); renderPaymentRequestDetail(); }
@@ -432,6 +433,7 @@
         '<div class="library-admin-stat"><b>' + Number(b.read_count || 0).toLocaleString() + '</b><small>' + esc(tx('អ្នកអាន')) + '</small></div>' +
         '<div class="library-admin-actions">' +
           '<button type="button" data-library-book-act="edit" data-id="' + esc(b.id) + '" aria-label="' + esc(tx('កែ')) + '" title="' + esc(tx('កែ')) + '">' + ic('edit', 17) + '</button>' +
+          (draft ? '' : '<button type="button" data-library-book-act="' + (hidden ? 'show' : 'hide') + '" data-id="' + esc(b.id) + '" aria-label="' + esc(tx(hidden ? 'បង្ហាញ' : 'លាក់')) + '" title="' + esc(tx(hidden ? 'បង្ហាញ' : 'លាក់')) + '">' + ic(hidden ? 'eye' : 'ban', 17) + '</button>') +
           '<button type="button" class="is-danger" data-library-book-act="delete" data-id="' + esc(b.id) + '" aria-label="' + esc(tx('លុប')) + '" title="' + esc(tx('លុប')) + '">' + ic('trash', 17) + '</button>' +
         '</div></article>';
     }).join('') : '<div class="library-admin-empty">' + esc(tx('រកមិនឃើញសៀវភៅទេ។')) + '</div>';

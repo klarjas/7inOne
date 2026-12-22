@@ -1296,8 +1296,18 @@
                     <p class="library-admin-count" id="libraryAdminBooksCount"></p>
                     <div class="library-admin-rows" id="libraryAdminBooksList"></div>
                   </section>
-                  <section class="admin-chat-future-panel" id="libraryAdminUsersPanel" hidden>
-                    <span data-icon="users" data-icon-size="28"></span><h3>អ្នកប្រើប្រាស់</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>
+                  <section class="library-admin-list-panel" id="libraryAdminUsersPanel" hidden>
+                    <div class="library-admin-toolbar">
+                      <label class="library-admin-search"><span data-icon="search" data-icon-size="16"></span><input id="libraryAdminUsersSearch" type="search" placeholder="ស្វែងរកឈ្មោះ ឬ email..." autocomplete="off"></label>
+                      <div class="library-admin-chips" role="group" aria-label="តម្រងអ្នកប្រើប្រាស់">
+                        <button type="button" class="is-active" data-library-users-filter="all">ទាំងអស់</button>
+                        <button type="button" data-library-users-filter="active">សមាជិកកំពុងប្រើ</button>
+                        <button type="button" data-library-users-filter="expired">ផុតកំណត់</button>
+                        <button type="button" data-library-users-filter="books">ទិញសៀវភៅ</button>
+                      </div>
+                    </div>
+                    <p class="library-admin-count" id="libraryAdminUsersCount"></p>
+                    <div class="library-admin-rows" id="libraryAdminUsersList"></div>
                   </section>
                   <section id="libraryAdminKhqrPanel" hidden>
                     <div class="library-payment-admin-page-head"><h2 id="libraryPaymentAdminTitle">កំណត់ KHQR និងការទូទាត់</h2></div>
