@@ -2089,6 +2089,19 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "Watermark មិនទាន់រក្សាទុក": { en: "Watermark not saved", 'zh-CN': "水印尚未保存" },
   "ការកែ Watermark នឹងបាត់ បើចាកចេញឥឡូវ។ ចាកចេញដោយមិនរក្សាទុក?": { en: "Your watermark changes will be lost if you leave now. Leave without saving?", 'zh-CN': "现在离开将丢失水印修改。不保存直接离开？" },
   "ចាកចេញដោយមិនរក្សាទុក": { en: "Leave without saving", 'zh-CN': "不保存离开" },
+  "ស្វែងរកសៀវភៅ ឬអ្នកនិពន្ធ...": { en: "Search books or authors...", 'zh-CN': "搜索书籍或作者..." },
+  "តម្រងសៀវភៅ": { en: "Book filters", 'zh-CN': "书籍筛选" },
+  "លាក់ / ព្រាង": { en: "Hidden / draft", 'zh-CN': "隐藏 / 草稿" },
+  "ឥតគិតថ្លៃ": { en: "Free", 'zh-CN': "免费" },
+  "ព្រាង · មិនទាន់មានឯកសារ": { en: "Draft · no file yet", 'zh-CN': "草稿 · 尚无文件" },
+  "អ្នកអាន": { en: "readers", 'zh-CN': "读者" },
+  "រកមិនឃើញសៀវភៅទេ។": { en: "No books found.", 'zh-CN': "未找到书籍。" },
+  "លុបសៀវភៅ?": { en: "Delete this book?", 'zh-CN': "删除这本书？" },
+  "នឹងត្រូវលុបជាអចិន្ត្រៃយ៍ ហើយមិនអាចយកមកវិញបានទេ។": { en: "will be deleted permanently and cannot be restored.", 'zh-CN': "将被永久删除，且无法恢复。" },
+  "បានលុបសៀវភៅ។": { en: "Book deleted.", 'zh-CN': "书籍已删除。" },
+  "បានលាក់សៀវភៅ។": { en: "Book hidden.", 'zh-CN': "书籍已隐藏。" },
+  "បានបង្ហាញសៀវភៅ។": { en: "Book shown.", 'zh-CN': "书籍已显示。" },
+  "បង្ហាញ": { en: "Show", 'zh-CN': "显示" },
   "បានរក្សាទុក Watermark ជោគជ័យ។": { en: "Watermark saved.", 'zh-CN': "水印已保存。" },
   "មិនអាចរក្សាទុក Watermark បានទេ។": { en: "Could not save the watermark.", 'zh-CN': "无法保存水印。" },
   "មិនអាចផ្ទុកការកំណត់ Watermark បានទេ។": { en: "Could not load the watermark settings.", 'zh-CN': "无法加载水印设置。" },
@@ -18673,7 +18686,7 @@ function renderBooksGrid() {
     // reading progress: see-through track at the foot of the cover, glowing fill with a small round end
     const bar = pct > 0 ? '<span class="book-cover-progress" title="' + esc(marketplaceUiText('បានអាន ' + pct + '%')) + '"><i style="width:' + Math.max(6, pct) + '%"></i></span>' : '';
     return '<div class="book-card">' +
-      (admin ? '<button type="button" class="book-edit" data-book-edit="' + esc(b.id) + '" aria-label="កែសៀវភៅ" title="កែសៀវភៅ">' + editIcon + '</button>' : '') +
+      // no pencil on the cards: books are edited from Admin › «គ្រប់គ្រង KHQR និងការទូទាត់» › «សៀវភៅ» (owner 2026-12-22)
       (draft ? '' : '<button type="button" class="book-save" data-book-save="' + esc(b.id) + '" aria-pressed="' + sv + '" aria-label="' + label + '" title="' + label + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="' + (sv ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>') +
       '<button type="button" class="book-open" data-book-open="' + esc(b.id) + '" title="' + esc(title) + '"' + (draft ? ' disabled' : '') + '>' +
       bookCoverHtml(b, { extra: bar + bookUploadBadgeHtml(b.id) }) +
