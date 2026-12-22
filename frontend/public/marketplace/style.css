@@ -17455,6 +17455,7 @@ html body #view-admin .admin-chat-drawer.is-inline .admin-chat-detail-col{positi
   html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .admin-chat-head{display:flex;min-height:48px;padding:6px 10px;justify-content:flex-start}
   html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .admin-chat-heading,
   html body #view-admin .admin-chat-drawer.is-inline.is-detail-open .cart-close{display:none}
+}
 
 /* ===== Account home on PC (≥1024px), decision 2026-12-22 (owner: «រញ៉េរញ៉ៃ»):
    left = who I am + one menu list (shortcuts, Admin / shop strip, services, logout);
