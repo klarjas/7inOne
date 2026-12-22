@@ -8029,6 +8029,9 @@ function renderProductDetail(options = {}) {
 
   const reviewItems = (v.reviews || []).slice(0, 5);
   const reviewTotal = Number(v.review_count || reviewItems.length || 0);
+  // «ទីតាំង» tab only when the product has a place or map to show (PC tabs)
+  const productLocationHtml = renderProductDetailLocation(p, { productSafety: true });
+  const pdTab = state.productDetailTab === 'location' && !productLocationHtml ? 'desc' : (state.productDetailTab || 'desc');
   const average = Number(v.rating || 0);
   const reviewedOrderIds = new Set((v.reviews || []).map(review => String(review.order_id || '')));
   const eligibleReviewOrders = state.session
@@ -8107,7 +8110,7 @@ function renderProductDetail(options = {}) {
     ${k24Html}
     <section class="product-hero-grid">
       <div class="product-detail-gallery">${galleryHtml}</div>
-      <div class="product-detail-info" data-pd-tab="${esc(state.productDetailTab || 'desc')}">
+      <div class="product-detail-info" data-pd-tab="${esc(pdTab)}">
 
         <div class="product-heading-block">
           <nav class="product-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-product-crumb="home">ទំព័រដើម</button><span aria-hidden="true">›</span>${p.category ? `<button type="button" data-product-crumb="category">${esc(CATEGORIES[p.category] || p.category)}</button>` : ''}</nav>
@@ -8158,7 +8161,7 @@ function renderProductDetail(options = {}) {
         ${sheetMenuHtml}
 
         <div class="pd-tabs" role="tablist" aria-label="${esc(marketplaceUiText('ព័ត៌មានទំនិញ'))}">
-          ${[['desc', 'ការពិពណ៌នា'], ['reviews', 'ការវាយតម្លៃពីអ្នកទិញ'], ['specs', 'លក្ខណៈបច្ចេកទេស']].map(([key, label]) => `<button type="button" role="tab" class="pd-tab${(state.productDetailTab || 'desc') === key ? ' active' : ''}" data-pd-tab-pick="${key}" aria-selected="${(state.productDetailTab || 'desc') === key}">${esc(marketplaceUiText(label))}${key === 'reviews' && reviewTotal ? ` <small>${reviewTotal}</small>` : ''}</button>`).join('')}
+          ${[['desc', 'ការពិពណ៌នា'], ['reviews', 'ការវាយតម្លៃពីអ្នកទិញ'], ['specs', 'លក្ខណៈបច្ចេកទេស'], ...(productLocationHtml ? [['location', 'ទីតាំង']] : [])].map(([key, label]) => `<button type="button" role="tab" class="pd-tab${pdTab === key ? ' active' : ''}" data-pd-tab-pick="${key}" aria-selected="${pdTab === key}">${esc(marketplaceUiText(label))}${key === 'reviews' && reviewTotal ? ` <small>${reviewTotal}</small>` : ''}</button>`).join('')}
         </div>
         <article class="product-detail-description">
           <section class="product-spec-section">
@@ -8182,7 +8185,7 @@ function renderProductDetail(options = {}) {
             <h2>${ic('shield-check', 18)} ការធានា</h2>
             <p>${detailContent.warranty.map(esc).join(' · ')}</p>
           </section>` : ''}
-          ${renderProductDetailLocation(p, { productSafety: true })}
+          ${productLocationHtml}
           ${contactOnly ? `<div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(p.id)}</div>` : detailBottomActions({...p,listing_type:'product'}, { save: false })}
         </article>
 
