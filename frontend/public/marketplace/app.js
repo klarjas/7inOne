@@ -59,6 +59,10 @@ const ICON_PATHS = {
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
   userplus: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M19 8v6M16 11h6"/>',
   usercheck: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 11l2 2 4-4"/>',
+  gift: '<rect x="4.5" y="11.5" width="15" height="8.5" rx="1"/><path d="M3.5 7.8h17v3.7h-17zM12 7.8V20M12 7.8C10 7.8 7.7 7 7.7 5.3c0-2.5 3.6-2 4.3 2.5.7-4.5 4.3-5 4.3-2.5 0 1.7-2.3 2.5-4.3 2.5Z"/>',
+  medal: '<circle cx="12" cy="9" r="5.5"/><path d="m8.5 13.5-1.5 7 5-2.5 5 2.5-1.5-7"/>',
+  gradcap: '<path d="m12 5 9.5 4.5L12 14 2.5 9.5 12 5ZM6.5 11.5v5c3 2.5 8 2.5 11 0v-5M21.5 9.5V15"/>',
+  clip: '<path d="m19.5 11.5-7.8 7.8a4.6 4.6 0 0 1-6.5-6.5l8-8a3.1 3.1 0 0 1 4.4 4.4l-7.9 7.9a1.5 1.5 0 0 1-2.2-2.2l7.2-7.2"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
@@ -1544,6 +1548,75 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "ការងារថ្មីៗ": { 'zh-CN': "最新职位", en: "Latest jobs" },
   "មិនទាន់មានការងារថ្មីទេ": { 'zh-CN': "暂无新职位", en: "No new jobs yet" },
   // Job detail + location labels
+  "ដាក់ពាក្យ": { 'zh-CN': "申请", en: "Apply" },
+  "បានដាក់ពាក្យ": { 'zh-CN': "已申请", en: "Applied" },
+  "អ្នកដាក់ពាក្យ": { 'zh-CN': "申请人", en: "Applicants" },
+  "អ្នកផុសបានមើលពាក្យរបស់អ្នកហើយ": { 'zh-CN': "发布者已查看您的申请", en: "The poster has seen your application" },
+  "អ្នកបានដាក់ពាក្យរួចហើយ។ អ្នកផុសមិនទាន់បានមើលទេ។": { 'zh-CN': "您已申请，发布者尚未查看。", en: "You already applied. The poster hasn't seen it yet." },
+  "ឈ្មោះ *": { 'zh-CN': "姓名 *", en: "Name *" },
+  "លេខទូរសព្ទ *": { 'zh-CN': "电话 *", en: "Phone *" },
+  "ព័ត៌មានអំពីអ្នក *": { 'zh-CN': "您的资料 *", en: "About you *" },
+  "ភ្ជាប់ CV": { 'zh-CN': "上传简历", en: "Attach a CV" },
+  "សរសេរផ្ទាល់": { 'zh-CN': "直接填写", en: "Write it here" },
+  "ជ្រើសរើសឯកសារ CV": { 'zh-CN': "选择简历文件", en: "Choose a CV file" },
+  "PDF ឬរូបភាព JPG, PNG, WEBP មិនលើស 20MB": { 'zh-CN': "PDF 或 JPG、PNG、WEBP 图片，不超过 20MB", en: "PDF or a JPG, PNG, WEBP photo, up to 20MB" },
+  "ការសិក្សា": { 'zh-CN': "学历", en: "Education" },
+  "ឧ. ថ្នាក់ទី 12 / បរិញ្ញាបត្រ": { 'zh-CN': "例如：高中 / 本科", en: "e.g. Grade 12 / Bachelor's degree" },
+  "បទពិសោធន៍ការងារ *": { 'zh-CN': "工作经验 *", en: "Work experience *" },
+  "បទពិសោធន៍ការងារ": { 'zh-CN': "工作经验", en: "Work experience" },
+  "ឧ. ធ្លាប់ធ្វើការ 1 ឆ្នាំ ឬ មិនទាន់មានបទពិសោធន៍": { 'zh-CN': "例如：工作过 1 年，或暂无经验", en: "e.g. worked for 1 year, or no experience yet" },
+  "ជំនាញ និងភាសា": { 'zh-CN': "技能与语言", en: "Skills and languages" },
+  "ឧ. ភាសាខ្មែរ, ភាសាអង់គ្លេស, បើកម៉ូតូ": { 'zh-CN': "例如：高棉语, 英语, 会骑摩托车", en: "e.g. Khmer, English, riding a motorbike" },
+  "សារទៅអ្នកជ្រើសរើស (មិនចាំបាច់)": { 'zh-CN': "给招聘者的留言（选填）", en: "Message to the recruiter (optional)" },
+  "សារ": { 'zh-CN': "留言", en: "Message" },
+  "ឧ. ខ្ញុំអាចចាប់ផ្ដើមធ្វើការបានភ្លាម": { 'zh-CN': "例如：我可以马上开始工作", en: "e.g. I can start right away" },
+  "មានតែអ្នកផុសការងារនេះទេ ដែលអាចមើលព័ត៌មានរបស់អ្នក។": { 'zh-CN': "只有此职位的发布者可以查看您的资料。", en: "Only the person who posted this job can see your details." },
+  "ផ្ញើពាក្យ": { 'zh-CN': "提交申请", en: "Send application" },
+  "បានផ្ញើពាក្យហើយ": { 'zh-CN': "申请已提交", en: "Application sent" },
+  "អ្នកផុសការងារអាចទាក់ទងអ្នកតាមលេខទូរសព្ទដែលអ្នកបានដាក់។": { 'zh-CN': "发布者可通过您填写的电话联系您。", en: "The poster can contact you on the phone number you gave." },
+  "សូមបំពេញឈ្មោះ។": { 'zh-CN': "请填写姓名。", en: "Please enter your name." },
+  "សូមភ្ជាប់ CV ឬចុច «សរសេរផ្ទាល់»។": { 'zh-CN': "请上传简历或点击「直接填写」。", en: "Attach a CV or choose “Write it here”." },
+  "សូមសរសេរបទពិសោធន៍ការងារ។": { 'zh-CN': "请填写工作经验。", en: "Please write your work experience." },
+  "CV ត្រូវជា PDF ឬរូបភាព JPG, PNG, WEBP មិនលើស 20MB។": { 'zh-CN': "简历须为 PDF 或 JPG、PNG、WEBP 图片，不超过 20MB。", en: "The CV must be a PDF or a JPG, PNG or WEBP photo up to 20MB." },
+  "មិនអាចផ្ញើពាក្យបានទេ។ សូមព្យាយាមម្ដងទៀត។": { 'zh-CN': "无法提交申请，请重试。", en: "Couldn't send the application. Please try again." },
+  "អ្នកបានដាក់ពាក្យលើការងារនេះរួចហើយ។": { 'zh-CN': "您已申请过此职位。", en: "You have already applied for this job." },
+  "អ្នកមិនអាចដាក់ពាក្យលើការងារដែលអ្នកផុសខ្លួនឯងបានទេ។": { 'zh-CN': "您不能申请自己发布的职位。", en: "You can't apply for a job you posted." },
+  "ការងារនេះលែងទទួលពាក្យហើយ។": { 'zh-CN': "此职位已停止接受申请。", en: "This job no longer takes applications." },
+  "អ្នកបានដាក់ពាក្យច្រើនពេក។ សូមព្យាយាមម្ដងទៀតក្រោយ 1 ម៉ោង។": { 'zh-CN': "申请过于频繁，请 1 小时后再试。", en: "Too many applications. Please try again in 1 hour." },
+  "គណនីនេះមិនអាចដាក់ពាក្យបានទេ។": { 'zh-CN': "此账户无法申请职位。", en: "This account can't apply for jobs." },
+  "មុខងារដាក់ពាក្យមិនទាន់រួចរាល់ទេ។ សូមព្យាយាមម្ដងទៀតពេលក្រោយ។": { 'zh-CN': "申请功能尚未就绪，请稍后再试。", en: "Applications aren't ready yet. Please try again later." },
+  "រកមិនឃើញការងារនេះទេ។": { 'zh-CN': "未找到此职位。", en: "Job not found." },
+  "រកមិនឃើញពាក្យនេះទេ។": { 'zh-CN': "未找到此申请。", en: "Application not found." },
+  "រកមិនឃើញ CV នេះទេ។": { 'zh-CN': "未找到此简历。", en: "CV not found." },
+  "មិនអាចបើកពាក្យនេះបានទេ។": { 'zh-CN': "无法打开此申请。", en: "Couldn't open this application." },
+  "មិនអាចផ្ទុកពាក្យរបស់អ្នកបានទេ។": { 'zh-CN': "无法加载您的申请。", en: "Couldn't load your applications." },
+  "មិនអាចផ្ទុកបញ្ជីអ្នកដាក់ពាក្យបានទេ។": { 'zh-CN': "无法加载申请人列表。", en: "Couldn't load the applicants." },
+  "មិនអាចបើក CV បានទេ។ សូមព្យាយាមម្ដងទៀត។": { 'zh-CN': "无法打开简历，请重试。", en: "Couldn't open the CV. Please try again." },
+  "មិនទាន់មានអ្នកដាក់ពាក្យទេ។": { 'zh-CN': "暂无申请人。", en: "No applicants yet." },
+  "បានមើលហើយ": { 'zh-CN': "已查看", en: "Seen" },
+  "មិនទាន់មើល": { 'zh-CN': "未查看", en: "Not seen yet" },
+  "CV ជា PDF": { 'zh-CN': "PDF 简历", en: "PDF CV" },
+  "CV ជារូបភាព": { 'zh-CN': "图片简历", en: "Photo CV" },
+  "មើល CV": { 'zh-CN': "查看简历", en: "View CV" },
+  "មើលពាក្យ": { 'zh-CN': "查看申请", en: "View" },
+  "មិនទាន់មានទេ": { 'zh-CN': "暂无", en: "None yet" },
+  "ជ្រើសរើស": { 'zh-CN': "招聘人数", en: "Openings" },
+  "ការអប់រំ": { 'zh-CN': "学历", en: "Education" },
+  "ឯកសារត្រូវភ្ជាប់": { 'zh-CN': "所需文件", en: "Documents needed" },
+  "ឯកសារត្រូវភ្ជាប់ (បំបែកដោយសញ្ញាក្បៀស)": { 'zh-CN': "所需文件（用逗号分隔）", en: "Documents needed (separate with commas)" },
+  "ឧ. ប្រវត្តិរូបសង្ខេប (CV), អត្តសញ្ញាណប័ណ្ណ": { 'zh-CN': "例如：简历, 身份证", en: "e.g. CV, ID card" },
+  "អស់ការងារហើយ": { 'zh-CN': "没有更多职位了", en: "No more jobs" },
+  "សន្តិសុខ": { 'zh-CN': "保安", en: "security" },
+  "អ្នកបើកបរ": { 'zh-CN': "司机", en: "driver" },
+  "គ្រូបង្រៀន": { 'zh-CN': "教师", en: "teaching" },
+  "បុគ្គលិកលក់": { 'zh-CN': "销售", en: "sales" },
+  "គណនេយ្យ": { 'zh-CN': "会计", en: "accounting" },
+  "បេឡាករ": { 'zh-CN': "收银员", en: "cashier" },
+  "ចុងភៅ": { 'zh-CN': "厨师", en: "cook" },
+  "អ្នករត់តុ": { 'zh-CN': "服务员", en: "waiter" },
+  "អ្នកសម្អាត": { 'zh-CN': "清洁", en: "cleaning" },
+  "អ្នកទទួលភ្ញៀវ": { 'zh-CN': "前台接待", en: "receptionist" },
+  "បុគ្គលិកឃ្លាំង": { 'zh-CN': "仓库", en: "warehouse" },
   "ការពិពណ៌នាការងារ": { 'zh-CN': "职位描述", en: "Job description" },
   "ព័ត៌មានសង្ខេប": { 'zh-CN': "概要", en: "Summary" },
   "អ្នកផុសប្រកាសនេះ": { 'zh-CN': "发布者", en: "Posted by" },
@@ -2840,6 +2913,13 @@ const MARKETPLACE_MESSAGE_PATTERNS = [
       : `正在上传 ${m[1]} 张图片 · ${m[2]}%`;
     return l === 'en' ? `Uploading ${m[2]}%` : `正在上传 ${m[2]}%`;
   }],
+  [/^\/ (ខែ|ថ្ងៃ|ម៉ោង)$/, (m, l) => '/ ' + (l === 'en' ? { 'ខែ': 'month', 'ថ្ងៃ': 'day', 'ម៉ោង': 'hour' } : { 'ខែ': '月', 'ថ្ងៃ': '天', 'ម៉ោង': '小时' })[m[1]]],
+  [/^ថ្នាក់ទី\s?(\d+)$/, (m, l) => l === 'en' ? `Grade ${m[1]}` : `${m[1]} 年级`],
+  [/^ចំនួន (\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
+  [/^បានដាក់ពាក្យ (\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} applied` : `${m[1]} 人已申请`],
+  [/^បានមើល (\d+)$/, (m, l) => l === 'en' ? `${m[1]} seen` : `已查看 ${m[1]}`],
+  [/^ចំនួន (\d+) ឆ្នាំ$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'year' : 'years'}` : `${m[1]} 年`],
+  [/^ការងារ\s*(.+?)\s*ផ្សេងទៀត$/, (m, l) => { const name = marketplaceUiTextForLocale(m[1], l); return l === 'en' ? `More ${name} jobs` : `更多${name}职位`; }],
   [/^រើស (\d+) នាក់$/, (m, l) => l === 'en' ? `Hiring ${m[1]}` : `招聘 ${m[1]} 人`],
   [/^(\d+) នាក់$/, (m, l) => l === 'en' ? `${m[1]} ${m[1] === '1' ? 'person' : 'people'}` : `${m[1]} 人`],
   [/^(\d+) នាទីមុន$/, (m, l) => l === 'en' ? `${m[1]} min ago` : `${m[1]} 分钟前`],
@@ -3565,7 +3645,7 @@ async function apiUploadRequest(path, formData, onProgress, allowRefresh = true)
     try { const { data, error } = await state.supabase.auth.refreshSession(); if (!error && data.session?.access_token) { state.session = data.session; response = await send(); } }
     catch (error) { console.warn('Upload session refresh failed:', error.message); }
   }
-  if (response.status < 200 || response.status >= 300) throw new Error(response.payload.error || `បង្ហោះមិនជោគជ័យ (${response.status})`);
+  if (response.status < 200 || response.status >= 300) throw Object.assign(new Error(response.payload.error || `បង្ហោះមិនជោគជ័យ (${response.status})`), { status: response.status });
   return response.payload;
 }
 
@@ -6572,18 +6652,15 @@ function renderProductDetailSkeleton(kind = 'product') {
   if (!root) return;
   const bar = (className = '') => `<div class="skeleton ${className}"></div>`;
   if (kind === 'job') {
-    // Same blocks as a job page: header card + description on the left, salary card on the right.
+    // Same blocks as renderJobDetailMarkup(): header card with facts, details + contact, same-kind jobs.
     root.innerHTML = `
     <div class="product-detail-page job-detail-page job-detail-skeleton" aria-busy="true" aria-label="កំពុងផ្ទុកព័ត៌មានលម្អិត">
-      <div class="job-body job-layout-a">
-        <div class="job-main">
-          <section class="job-card job-main-card">
-            <div class="job-head-mini">${bar('sk-job-logo')}<div class="job-head-copy">${bar('sk-title')}${bar('sk-line short')}</div></div>
-            <div class="sk-job-lines">${bar('sk-line')}${bar('sk-line')}${bar('sk-line short')}${bar('sk-line')}${bar('sk-line shorter')}</div>
-          </section>
-          <section class="job-card">${bar('sk-section-title')}<div class="sk-job-similar">${Array.from({ length: 2 }, () => `<div>${bar('sk-job-thumb')}<span>${bar('sk-line')}${bar('sk-line short')}</span></div>`).join('')}</div></section>
-        </div>
-        <aside class="job-side"><section class="job-card">${bar('sk-line shorter')}${bar('sk-price')}${bar('sk-action')}${bar('sk-line')}${bar('sk-line short')}</section></aside>
+      <div class="jd2">
+        <section class="jd2-card">
+          <div class="jd2-top"><div class="jd2-who">${bar('jd2-sk-photo')}<div class="jd2-sk-copy">${bar('sk-title')}${bar('sk-line short')}</div></div><div class="jd2-side jd2-sk-side">${bar('sk-title')}${bar('sk-title')}</div></div>
+          <div class="jd2-facts">${Array.from({ length: 6 }, () => `<div class="jd2-sk-copy">${bar('sk-line')}${bar('sk-line short')}</div>`).join('')}</div>
+        </section>
+        <div class="jd2-row"><section class="jd2-card jd2-main jd2-sk-copy">${bar('sk-section-title')}${bar('sk-line')}${bar('sk-line short')}${bar('sk-line shorter')}</section><section class="jd2-card jd2-contact jd2-sk-copy">${bar('sk-section-title')}${bar('sk-line')}${bar('jd2-sk-map')}</section></div>
       </div>
     </div>`;
     return;
@@ -7410,7 +7487,8 @@ function detailBottomActions(item, { save = true } = {}) {
 // description on the left, summary / location / poster on the right.
 const LISTING_HIDDEN_SPECS = ['google_map_url', 'contact_phone', 'contact_telegram'];
 // One plain list (no dividers): phone, Telegram and the full location, one icon per row.
-function jobContactListHtml(item, mapUrl = '') {
+// mapButton: the PC job page shows «មើលផែនទី» as a button under the map instead of a pill on it.
+function jobContactListHtml(item, mapUrl = '', { mapButton = false } = {}) {
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const phone = String(specs.contact_phone || item.contact_phone || '').trim();
   const telegram = String(specs.contact_telegram || '').trim().replace(/^@/, '');
@@ -7426,8 +7504,12 @@ function jobContactListHtml(item, mapUrl = '') {
   const query = [loc2.village, loc2.commune, loc2.district, loc2.province, 'Cambodia'].filter(Boolean).join(', ');
   const embed = extractGoogleMapEmbedUrl(rawMap, query);
   const openUrl = rawMap || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
-  const mapHtml = embed ? '<div class="job-map-mini"><iframe src="' + esc(embed) + '" title="ផែនទីទីតាំង" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="job-map-mini-open" href="' + esc(openUrl) + '" target="_blank" rel="noopener">' + ic('external-link', 13) + ' មើលផែនទី</a></div>' : '';
-  return '<h3 class="job-contact-title">ទំនាក់ទំនង</h3><ul class="job-contact-list">' + rows.join('') + '</ul>' + mapHtml;
+  const mapFrame = '<iframe src="' + esc(embed) + '" title="ផែនទីទីតាំង" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+  const mapLink = cls => '<a class="' + cls + '" href="' + esc(openUrl) + '" target="_blank" rel="noopener">';
+  const mapHtml = !embed ? '' : mapButton
+    ? '<div class="job-map-mini">' + mapFrame + '</div>' + mapLink('jd2-btn jd2-glass jd2-map-open') + 'មើលផែនទី</a>'
+    : '<div class="job-map-mini">' + mapFrame + mapLink('job-map-mini-open') + ic('external-link', 13) + ' មើលផែនទី</a></div>';
+  return (mapButton ? '<h2>ទំនាក់ទំនង</h2>' : '<h3 class="job-contact-title">ទំនាក់ទំនង</h3>') + '<ul class="job-contact-list">' + rows.join('') + '</ul>' + mapHtml;
 }
 // Phone (tap to call) and Telegram (opens t.me) for job / property posts.
 function listingContactHtml(item) {
@@ -7552,7 +7634,7 @@ function similarSkeletonHtml(kind) {
   return `<section class="product-related-section is-loading" aria-busy="true"><h2>អចលនទ្រព្យស្រដៀងគ្នា</h2><div class="product-related-grid">${Array.from({ length: 5 }, () => `<div class="sk-related-card">${bar('sk-related-image')}${bar('sk-line')}${bar('sk-line short')}</div>`).join('')}</div></section>`;
 }
 // Readable label for a saved detail field: "spec_2" → the category's field name, known keys in Khmer.
-const LISTING_SPEC_KEY_LABELS = { skills: 'ជំនាញ', benefits: 'អត្ថប្រយោជន៍', deadline: 'ថ្ងៃផុតកំណត់', gender: 'ភេទ', age_range: 'អាយុ', language: 'ភាសា', languages: 'ភាសា' };
+const LISTING_SPEC_KEY_LABELS = { skills: 'ជំនាញ', benefits: 'អត្ថប្រយោជន៍', documents: 'ឯកសារត្រូវភ្ជាប់', deadline: 'ថ្ងៃផុតកំណត់', gender: 'ភេទ', age_range: 'អាយុ', language: 'ភាសា', languages: 'ភាសា' };
 const JOB_SAFETY_TIPS = [
   'កុំបង់ប្រាក់ណាមួយ ដើម្បីបានការងារ ឬបណ្តុះបណ្តាល។',
   'ពិនិត្យឈ្មោះ និងទីតាំងក្រុមហ៊ុន មុនផ្ញើឯកសារ។',
@@ -7564,15 +7646,309 @@ function listingSpecLabel(group, category, key) {
   if (match) return (LISTING_SPEC_FIELDS[group]?.[category] || [])[Number(match[1])] || 'ព័ត៌មានបន្ថែម';
   return LISTING_SPEC_KEY_LABELS[key] || String(key).replace(/_/g, ' ');
 }
+/* --------------------------------------------------------------------------
+   Job applications: «ដាក់ពាក្យ» drawer for job seekers, «អ្នកដាក់ពាក្យ» drawer for the poster
+   (API: backend/job-applications.js)
+   -------------------------------------------------------------------------- */
+const JOB_CV_MAX_BYTES = 20 * 1024 * 1024;
+const isOwnJob = job => Boolean(job?.user_id && state.session?.user?.id && String(job.user_id) === String(state.session.user.id));
+const myJobApplication = id => state.session ? state.jobApplications?.get(String(id)) : null;
+// The main button of a job page, for whoever is looking: apply / already applied / the poster's own list.
+function jobApplyButtonHtml(item, cls) {
+  const label = isOwnJob(item) ? 'អ្នកដាក់ពាក្យ' : myJobApplication(item.id) ? 'បានដាក់ពាក្យ' : 'ដាក់ពាក្យ';
+  return `<button type="button" class="${cls}${label === 'បានដាក់ពាក្យ' ? ' is-applied' : ''}" data-job-apply="${esc(item.id)}">${label}</button>`;
+}
+function syncJobApplyButtons() {
+  const item = state.currentProduct;
+  if (item?.listing_type !== 'job') return;
+  const label = isOwnJob(item) ? 'អ្នកដាក់ពាក្យ' : myJobApplication(item.id) ? 'បានដាក់ពាក្យ' : 'ដាក់ពាក្យ';
+  document.querySelectorAll('#productDetail [data-job-apply]').forEach(button => {
+    button.classList.toggle('is-applied', label === 'បានដាក់ពាក្យ');
+    if (button.textContent !== marketplaceUiText(label)) button.textContent = label;
+  });
+  document.querySelectorAll('#productDetail [data-job-applied-count]').forEach(node => { if (item.application_count != null) node.textContent = jobAppliedLabel(item.application_count); });
+}
+const jobAppliedLabel = count => Number(count) > 0 ? 'ចំនួន ' + Number(count) + ' នាក់' : 'មិនទាន់មានទេ';
+// Which jobs I applied to; asked once per signed-in account.
+async function loadMyJobApplications() {
+  const user = state.session?.user?.id;
+  if (!user || state.jobApplicationsUser === user) return;
+  state.jobApplicationsUser = user;
+  state.jobApplications = new Map();
+  try {
+    const result = await api('/api/me/job-applications');
+    if (state.session?.user?.id !== user) return;
+    (result.data || []).forEach(row => state.jobApplications.set(String(row.job_id), row));
+    syncJobApplyButtons();
+  } catch (error) {
+    if (state.jobApplicationsUser === user) state.jobApplicationsUser = null;
+    console.warn('Could not load job applications:', error.message);
+  }
+}
+async function onJobApplyButton(item) {
+  if (!requireLogin()) return;
+  // Signed in while this page was already open: find out first whether they applied before.
+  await loadMyJobApplications();
+  if (isOwnJob(item)) { void openJobApplicants(item); return; }
+  const mine = myJobApplication(item.id);
+  if (mine) { toast(mine.viewed_at ? 'អ្នកផុសបានមើលពាក្យរបស់អ្នកហើយ' : 'អ្នកបានដាក់ពាក្យរួចហើយ។ អ្នកផុសមិនទាន់បានមើលទេ។'); return; }
+  openJobApply(item);
+}
+
+// Right-side drawer shared by both screens (full screen on a phone). Slides in and out, phone Back closes it.
+function jobDrawer(id) {
+  let drawer = $(id);
+  if (drawer) return drawer;
+  drawer = document.createElement('div');
+  drawer.className = 'modal cart-drawer job-drawer';
+  drawer.id = id;
+  drawer.setAttribute('aria-hidden', 'true');
+  drawer.innerHTML = `<section class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="${id}Title"><header class="cart-head"><div><h2 id="${id}Title"></h2><p data-job-drawer-sub></p></div><button type="button" class="cart-close" data-close-job-drawer aria-label="បិទ">${ic('x', 20)}</button></header><div class="job-drawer-body" data-job-drawer-body></div></section>`;
+  document.body.append(drawer);
+  let pressedBackdrop = false;
+  drawer.addEventListener('pointerdown', event => { pressedBackdrop = event.target === drawer; });
+  drawer.addEventListener('click', event => { if ((event.target === drawer && pressedBackdrop) || event.target.closest('[data-close-job-drawer]')) closeJobDrawer(id); });
+  return drawer;
+}
+function openJobDrawer(id, title, sub) {
+  const drawer = jobDrawer(id);
+  clearTimeout(drawer.closeTimer);
+  drawer.classList.remove('is-closing');
+  $(id + 'Title').textContent = title;
+  drawer.querySelector('[data-job-drawer-sub]').textContent = sub;
+  if (!drawer.classList.contains('open')) {
+    drawer.opener = document.activeElement;
+    openModal(id);
+    drawer.releaseBack = overlayBackGuard(() => { drawer.releaseBack = null; closeJobDrawer(id); });
+  }
+  drawer.querySelector('.cart-close').focus({ preventScroll: true });
+  return drawer.querySelector('[data-job-drawer-body]');
+}
+function closeJobDrawer(id) {
+  const drawer = $(id);
+  if (!drawer?.classList.contains('open') || drawer.classList.contains('is-closing')) return;
+  const release = drawer.releaseBack; drawer.releaseBack = null; release?.();
+  const finish = () => { drawer.classList.remove('is-closing'); closeModal(id); drawer.onClosed?.(); drawer.opener?.focus?.({ preventScroll: true }); };
+  if (prefersReducedMotion()) { finish(); return; }
+  drawer.classList.add('is-closing');
+  drawer.closeTimer = setTimeout(finish, DRAWER_MOTION_MS);
+}
+
+function openJobApply(item) {
+  const body = openJobDrawer('jobApplyDrawer', 'ដាក់ពាក្យ', [item.title, item.company_name].filter(Boolean).join(' · '));
+  // Closed by mistake: the same job still has what was typed.
+  const formKey = state.session.user.id + ':' + item.id;
+  if (body.dataset.formKey === formKey && body.querySelector('form')) return;
+  body.dataset.formKey = formKey;
+  body.innerHTML = `
+    <form class="job-apply" data-kind="cv" novalidate>
+      <div class="job-apply-fields">
+        <div class="job-apply-two">
+          <label><span class="label">ឈ្មោះ *</span><input class="field" name="full_name" maxlength="120" autocomplete="name" value="${esc(state.me?.profile?.display_name || '')}"></label>
+          <label><span class="label">លេខទូរសព្ទ *</span><input class="field" name="phone" type="tel" inputmode="tel" maxlength="31" autocomplete="tel" placeholder="012 345 678" value="${esc(state.me?.profile?.phone || '')}"></label>
+        </div>
+        <div><span class="label" id="jobApplyKindLabel">ព័ត៌មានអំពីអ្នក *</span>
+          <div class="job-apply-tabs" role="group" aria-labelledby="jobApplyKindLabel"><button type="button" data-apply-kind="cv" aria-pressed="true">ភ្ជាប់ CV</button><button type="button" data-apply-kind="form" aria-pressed="false">សរសេរផ្ទាល់</button></div>
+        </div>
+        <label class="job-apply-file" data-apply-part="cv">${ic('file', 28)}<b data-apply-file-name>ជ្រើសរើសឯកសារ CV</b><small data-apply-file-hint>PDF ឬរូបភាព JPG, PNG, WEBP មិនលើស 20MB</small><input type="file" name="cv" accept="application/pdf,image/jpeg,image/png,image/webp" aria-label="ជ្រើសរើសឯកសារ CV"></label>
+        <div class="job-apply-write" data-apply-part="form" hidden>
+          <label><span class="label">ការសិក្សា</span><input class="field" name="education" maxlength="200" placeholder="ឧ. ថ្នាក់ទី 12 / បរិញ្ញាបត្រ"></label>
+          <label><span class="label">បទពិសោធន៍ការងារ *</span><textarea class="field" name="experience" rows="4" maxlength="2000" placeholder="ឧ. ធ្លាប់ធ្វើការ 1 ឆ្នាំ ឬ មិនទាន់មានបទពិសោធន៍"></textarea></label>
+          <label><span class="label">ជំនាញ និងភាសា</span><input class="field" name="skills" maxlength="500" placeholder="ឧ. ភាសាខ្មែរ, ភាសាអង់គ្លេស, បើកម៉ូតូ"></label>
+        </div>
+        <label><span class="label">សារទៅអ្នកជ្រើសរើស (មិនចាំបាច់)</span><textarea class="field" name="note" rows="2" maxlength="1000" placeholder="ឧ. ខ្ញុំអាចចាប់ផ្ដើមធ្វើការបានភ្លាម"></textarea></label>
+        <p class="job-apply-private">${ic('lock', 15)}<span>មានតែអ្នកផុសការងារនេះទេ ដែលអាចមើលព័ត៌មានរបស់អ្នក។</span></p>
+      </div>
+      <footer class="job-apply-foot"><p role="alert" data-apply-error></p><button type="submit">ផ្ញើពាក្យ</button></footer>
+    </form>`;
+  const form = body.querySelector('form'), errorNode = form.querySelector('[data-apply-error]');
+  const fileInput = form.elements.cv, submit = form.querySelector('[type="submit"]'), hint = form.querySelector('[data-apply-file-hint]');
+  const showError = (message, field) => { errorNode.textContent = message; if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); } };
+  const cvProblem = file => !/\.(pdf|jpe?g|png|webp)$/i.test(file.name) ? 'CV ត្រូវជា PDF ឬរូបភាព JPG, PNG, WEBP មិនលើស 20MB។' : file.size > JOB_CV_MAX_BYTES ? 'CV ត្រូវជា PDF ឬរូបភាព JPG, PNG, WEBP មិនលើស 20MB។' : '';
+  form.addEventListener('input', event => { event.target.removeAttribute('aria-invalid'); errorNode.textContent = ''; });
+  form.querySelectorAll('[data-apply-kind]').forEach(tab => tab.addEventListener('click', () => {
+    if (form.dataset.kind === tab.dataset.applyKind) return;
+    form.dataset.kind = tab.dataset.applyKind;
+    errorNode.textContent = '';
+    form.querySelectorAll('[data-apply-kind]').forEach(node => node.setAttribute('aria-pressed', String(node === tab)));
+    form.querySelectorAll('[data-apply-part]').forEach(part => { part.hidden = part.dataset.applyPart !== form.dataset.kind; if (!part.hidden) uxIn(part); });
+  }));
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0], name = form.querySelector('[data-apply-file-name]');
+    const problem = file ? cvProblem(file) : '';
+    if (problem) fileInput.value = '';
+    const ok = file && !problem;
+    name.toggleAttribute('data-user-content', Boolean(ok));
+    name.textContent = ok ? file.name : 'ជ្រើសរើសឯកសារ CV';
+    hint.textContent = ok ? adminDocSize(file.size) : 'PDF ឬរូបភាព JPG, PNG, WEBP មិនលើស 20MB';
+    errorNode.textContent = problem;
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    const field = name => form.elements[name], value = name => String(field(name).value || '').trim(), kind = form.dataset.kind, file = fileInput.files?.[0];
+    if (value('full_name').length < 2) { showError('សូមបំពេញឈ្មោះ។', field('full_name')); return; }
+    if (!/^[+\d][\d\s\-().]{5,30}$/.test(value('phone'))) { showError('លេខទូរស័ព្ទមិនត្រឹមត្រូវទេ។', field('phone')); return; }
+    if (kind === 'cv' && !file) { showError('សូមភ្ជាប់ CV ឬចុច «សរសេរផ្ទាល់»។'); return; }
+    if (kind === 'form' && !value('experience')) { showError('សូមសរសេរបទពិសោធន៍ការងារ។', field('experience')); return; }
+    const data = new FormData();
+    data.set('kind', kind);
+    ['full_name', 'phone', 'note', ...(kind === 'form' ? ['education', 'experience', 'skills'] : [])].forEach(name => data.set(name, value(name)));
+    if (kind === 'cv') data.set('cv', file);
+    submit.disabled = true;
+    errorNode.textContent = '';
+    try {
+      const result = await apiUploadWithProgress('/api/jobs/' + encodeURIComponent(item.id) + '/applications', data, percent => { if (kind === 'cv') hint.textContent = 'កំពុងផ្ញើ ' + percent + '%'; });
+      jobApplied(item, result.data);
+      body.innerHTML = `<div class="job-apply-done" role="status"><span>${ic('check', 30)}</span><h3>បានផ្ញើពាក្យហើយ</h3><p>អ្នកផុសការងារអាចទាក់ទងអ្នកតាមលេខទូរសព្ទដែលអ្នកបានដាក់។</p><button type="button" data-close-job-drawer>យល់ព្រម</button></div>`;
+      uxIn(body.firstElementChild);
+      body.querySelector('button').focus({ preventScroll: true });
+    } catch (error) {
+      // Applied before from another phone or tab: show it as applied instead of an error to fix.
+      if (error.status === 409) jobApplied(item, {});
+      if (kind === 'cv' && file) hint.textContent = adminDocSize(file.size);
+      showError(error.message || 'មិនអាចផ្ញើពាក្យបានទេ។ សូមព្យាយាមម្ដងទៀត។');
+    } finally { submit.disabled = false; }
+  });
+}
+function jobApplied(item, data = {}) {
+  (state.jobApplications ||= new Map()).set(String(item.id), { job_id: item.id, created_at: data.created_at || new Date().toISOString(), viewed_at: null });
+  if (data.application_count != null) [state.currentProduct, ...(state.recentJobs || []), ...(state.products || [])].forEach(row => {
+    if (row && String(row.id) === String(item.id)) row.application_count = data.application_count;
+  });
+  syncJobApplyButtons();
+}
+
+// Poster: everybody who applied, newest first. Opening a CV or an answer marks it as seen.
+async function openJobApplicants(job) {
+  const id = 'jobApplicantsDrawer', body = openJobDrawer(id, 'អ្នកដាក់ពាក្យ', job.title || '');
+  const request = body.requestId = (body.requestId || 0) + 1, drawer = $(id);
+  const blobs = new Map();
+  drawer.onClosed = () => { body.requestId += 1; blobs.forEach(blob => URL.revokeObjectURL(blob.url)); blobs.clear(); body.replaceChildren(); };
+  body.innerHTML = '<div class="job-applicants" aria-busy="true">' + Array.from({ length: 3 }, () => '<div class="job-applicant"><div class="skeleton job-applicant-sk"></div></div>').join('') + '</div>';
+  let rows;
+  try { rows = (await api('/api/jobs/' + encodeURIComponent(job.id) + '/applications')).data || []; }
+  catch (error) {
+    if (request === body.requestId) body.innerHTML = `<p class="job-applicants-empty">${esc(error.message || 'មិនអាចផ្ទុកបញ្ជីអ្នកដាក់ពាក្យបានទេ។')}</p>`;
+    return;
+  }
+  if (request !== body.requestId) return;
+  if (!rows.length) { body.innerHTML = '<p class="job-applicants-empty">មិនទាន់មានអ្នកដាក់ពាក្យទេ។</p>'; return; }
+  const line = (label, value) => value ? `<div><dt>${label}</dt><dd data-user-content>${esc(value)}</dd></div>` : '';
+  const stateHtml = row => row.viewed_at ? '<span class="job-applicant-state">បានមើលហើយ</span>' : '<span class="job-applicant-state is-new">មិនទាន់មើល</span>';
+  body.innerHTML = '<p class="job-applicants-sum" data-applicants-sum></p><div class="job-applicants">' + rows.map((row, i) => {
+    const details = line('ការសិក្សា', row.education) + line('បទពិសោធន៍ការងារ', row.experience) + line('ជំនាញ និងភាសា', row.skills) + line('សារ', row.note);
+    return `<article class="job-applicant" data-applicant="${i}">
+      <div class="job-applicant-top"><div><b data-user-content>${esc(row.full_name)}</b><small><span>${row.kind === 'cv' ? (row.cv_mime_type === 'application/pdf' ? 'CV ជា PDF' : 'CV ជារូបភាព') : 'សរសេរផ្ទាល់'}</span> · <span>${timeAgoKm(row.created_at)}</span></small>${stateHtml(row)}</div>
+        <a href="tel:${esc(row.phone.replace(/[^\d+]/g, ''))}" aria-label="ហៅទូរស័ព្ទ" title="${esc(row.phone)}">${ic('call', 20)}</a>
+        <button type="button" data-applicant-open>${row.kind === 'cv' ? 'មើល CV' : 'មើលពាក្យ'}</button></div>
+      <p class="job-applicant-phone" data-user-content>${esc(row.phone)}</p>
+      ${row.kind === 'form' ? `<dl hidden>${details}</dl>` : details ? `<dl>${details}</dl>` : ''}
+    </article>`;
+  }).join('') + '</div>';
+  const sum = () => { body.querySelector('[data-applicants-sum]').innerHTML = `<span>បានដាក់ពាក្យ ${rows.length} នាក់</span> · <span>បានមើល ${rows.filter(row => row.viewed_at).length}</span>`; };
+  sum();
+  const seen = (row, card) => { if (row.viewed_at) return; row.viewed_at = new Date().toISOString(); card.querySelector('.job-applicant-state').outerHTML = stateHtml(row); sum(); };
+  body.querySelector('.job-applicants').addEventListener('click', async event => {
+    const button = event.target.closest('[data-applicant-open]'); if (!button || button.disabled) return;
+    const card = button.closest('[data-applicant]'), row = rows[Number(card.dataset.applicant)];
+    const base = '/api/jobs/' + encodeURIComponent(job.id) + '/applications/' + encodeURIComponent(row.id);
+    if (row.kind === 'form') {
+      const list = card.querySelector('dl');
+      list.hidden = !list.hidden;
+      button.textContent = list.hidden ? 'មើលពាក្យ' : 'បិទ';
+      if (list.hidden) return;
+      uxIn(list);
+      if (!row.viewed_at) api(base + '/viewed', { method: 'POST', silent: true }).then(() => seen(row, card)).catch(error => console.warn('Could not mark as seen:', error.message));
+      return;
+    }
+    button.disabled = true;
+    const busy = uxBusy(button);
+    try {
+      let file = blobs.get(row.id);
+      if (!file) {
+        const response = await fetch(base + '/cv', { headers: { Authorization: 'Bearer ' + (state.session?.access_token || '') }, cache: 'no-store' });
+        if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || 'មិនអាចបើក CV បានទេ។ សូមព្យាយាមម្ដងទៀត។');
+        const blob = await response.blob();
+        if (request !== body.requestId) return;
+        file = { url: URL.createObjectURL(blob), image: blob.type.startsWith('image/') };
+        blobs.set(row.id, file);
+      }
+      uxDone(busy, true);
+      seen(row, card);
+      if (file.image) openReviewPhotoViewer([file.url], 0); else openPdfViewer(file.url, row.full_name);
+    } catch (error) { uxDone(busy, false); toast(error.message, 'error'); }
+    finally { button.disabled = false; }
+  });
+}
+
+// What work a job really is, read from its title / position: posters often leave the category on «ផ្សេងៗ»,
+// so «ការងារ…ផ្សេងទៀត» compares this first (Delivery shows only Delivery, សន្តិសុខ only សន្តិសុខ).
+const JOB_KINDS = [
+  ['IT', /\bIT\b|developer|programmer|software|network|cyber|កុំព្យូទ័រ/i],
+  ['សន្តិសុខ', /security|guard|សន្តិសុខ|អ្នកយាម|ឆ្មាំ/i],
+  ['Delivery', /delivery|\brider\b|ដឹកជញ្ជូន|ដឹកឥវ៉ាន់|ដឹកទំនិញ/i],
+  ['អ្នកបើកបរ', /driver|បើកឡាន|បើករថយន្ត|បើកបរ|តៃកុង/i],
+  ['គ្រូបង្រៀន', /teacher|tutor|គ្រូ|បង្រៀន/i],
+  ['គណនេយ្យ', /account(ant|ing)|គណនេយ្យ/i],
+  ['បេឡាករ', /cashier|បេឡា|គិតលុយ/i],
+  ['ចុងភៅ', /\b(chef|cook)\b|ចុងភៅ/i],
+  ['អ្នករត់តុ', /waiter|waitress|រត់តុ/i],
+  ['អ្នកទទួលភ្ញៀវ', /receptionist|ទទួលភ្ញៀវ/i],
+  ['អ្នកសម្អាត', /cleaner|housekeep|សម្អាត|អនាម័យ/i],
+  ['បុគ្គលិកឃ្លាំង', /warehouse|ឃ្លាំង/i],
+  ['បុគ្គលិកលក់', /\bsales?\b|seller|អ្នកលក់|បុគ្គលិកលក់|ផ្នែកលក់/i]
+];
+function jobKindOf(job) {
+  const text = [job?.title, job?.detail_type].filter(Boolean).join(' ');
+  return JOB_KINDS.find(([, pattern]) => pattern.test(text))?.[0] || '';
+}
+// Jobs of the same kind as this one, and the label for the heading. No known kind: same category,
+// except «ផ្សេងៗ» (mixed work), where only the same title counts.
+function relatedJobsOf(item) {
+  const kind = jobKindOf(item), category = String(item.category || '');
+  const sameTitle = value => String(value || '').trim().toLowerCase();
+  const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
+  const jobs = pool.filter(job => kind ? jobKindOf(job) === kind
+    : category && category !== 'other' ? String(job.category || '') === category && !jobKindOf(job)
+    : sameTitle(job.title) !== '' && sameTitle(job.title) === sameTitle(item.title));
+  const label = kind || (category && category !== 'other' ? jobCategoryLabel(category) : '');
+  return { jobs, title: label ? 'ការងារ' + (/^[A-Za-z]/.test(label) ? ' ' + label + ' ' : label) + 'ផ្សេងទៀត' : 'ការងារផ្សេងទៀត' };
+}
+// PC job page: 8 same-kind jobs first, 4 more each time the end of the list comes near.
+// The number shown is kept per job, so Back returns to the same list height.
+const JOB_RELATED_FIRST = 8, JOB_RELATED_STEP = 4;
+const jobRelatedShown = new Map();
+let jobRelatedObserver = null;
+function bindJobRelated(root, item) {
+  jobRelatedObserver?.disconnect();
+  jobRelatedObserver = null;
+  const grid = root.querySelector('[data-job-related]'), end = root.querySelector('[data-job-related-end]');
+  if (!grid || !end || !('IntersectionObserver' in window)) return;
+  const jobs = relatedJobsOf(item).jobs, id = String(item.id);
+  const finish = () => {
+    jobRelatedObserver?.disconnect();
+    if (jobs.length > JOB_RELATED_FIRST) end.textContent = marketplaceUiText('អស់ការងារហើយ');
+  };
+  if (grid.children.length >= jobs.length) { finish(); return; }
+  jobRelatedObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting) || !grid.isConnected) return;
+    const from = grid.children.length;
+    grid.insertAdjacentHTML('beforeend', jobs.slice(from, from + JOB_RELATED_STEP).map(job => jobStdRowHtml(job)).join(''));
+    jobRelatedShown.set(id, grid.children.length);
+    if (grid.children.length >= jobs.length) { finish(); return; }
+    // Ask again: the end may still be on screen, and then no new event would come.
+    jobRelatedObserver.unobserve(end);
+    jobRelatedObserver.observe(end);
+  }, { rootMargin: '200px 0px' });
+  jobRelatedObserver.observe(end);
+}
 function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue }) {
   const company = item.company_name || item.poster?.display_name || 'អ្នកប្រើប្រាស់';
   const logo = item.company_logo_url || item.poster?.avatar_url || '';
   const categoryLabel = item.category ? jobCategoryLabel(item.category) : '';
-  const tags = [categoryLabel].filter(Boolean);
-  const vacancies = displayJobValue('vacancies', item.vacancies);
   const saved = isItemSaved(item.listing_type, item.id);
   const descParts = jobDescriptionParts(item.description || item.short_description);
-  const skillsHtml = () => (skills.length ? '<h3>ជំនាញដែលត្រូវការ</h3><ul>' + skills.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '') + (benefits.length ? '<h3>អត្ថប្រយោជន៍</h3><ul>' + benefits.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>' : '');
   const overview = facts.filter(([key, value]) => value !== null && value !== undefined && String(value).trim() !== '' && key !== 'ក្រុមហ៊ុន');
   // Don't repeat a fact that the poster already wrote in the description.
   const descLines = String(item.description || item.short_description || '').split(/\n/);
@@ -7583,14 +7959,33 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
   const mapUrl = specs.google_map_url || item.google_map_url || '';
   const embedUrl = mapUrl ? extractGoogleMapEmbedUrl(mapUrl, [item.location, item.address].filter(Boolean).join(' · ') || 'Cambodia') : '';
   const listOf = value => (Array.isArray(value) ? value : String(value || '').split(',')).map(v => String(v).trim()).filter(Boolean);
-  const skills = listOf(item.skills || specs.skills), benefits = listOf(item.benefits || specs.benefits);
+  const skills = listOf(item.skills || specs.skills), benefits = listOf(item.benefits || specs.benefits), documents = listOf(specs.documents);
   const headPhoto = gallery[0] || logo;
-  // The chips under the title already say the job type and how many people; don't repeat them below.
-  const pcFacts = overview.filter(([key]) => !['ប្រភេទការងារ', 'ចំនួនបុគ្គលិក'].includes(key));
-  const headChips = [['briefcase', JOB_EMPLOYMENT_LABELS[item.employment_type] || ''], ['pin', cardLocation(item.location)], ['users', vacancies ? vacancies + (/នាក់/.test(String(vacancies)) ? '' : ' នាក់') : '']].filter(([, text]) => text);
-  const pool = (state.recentJobs && state.recentJobs.length ? state.recentJobs : state.products).filter(job => job.listing_type === 'job' && String(job.id) !== String(item.id));
-  const similar = [...pool.filter(job => job.category && job.category === item.category), ...pool.filter(job => !job.category || job.category !== item.category)].slice(0, 12);
-  const similarHtml = !similar.length && state.similarLoadingType === 'job' ? similarSkeletonHtml('job') : similar.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} ការងារផ្សេងទៀត</h2><div class="job-similar-list job-cards">${similar.map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
+  // Facts row of the PC page. Counts read «ចំនួន 1 នាក់»; free text from the poster stays as written.
+  const counted = value => /^\d+ (នាក់|ឆ្នាំ)$/.test(String(value)) ? 'ចំនួន ' + value : value;
+  const applied = item.application_count;
+  const factCells = [
+    ['briefcase', 'ប្រភេទ', JOB_EMPLOYMENT_LABELS[item.employment_type] || item.employment_type],
+    ['clock', 'ម៉ោងធ្វើការ', displayJobValue('work_schedule', item.work_schedule)],
+    ['pin', 'ទីតាំង', cardLocation(item.location)],
+    ['medal', 'បទពិសោធន៍', counted(displayJobValue('experience', item.experience))],
+    ['gradcap', 'ការអប់រំ', displayJobValue('education', item.education)],
+    ['users', 'ជ្រើសរើស', counted(displayJobValue('vacancies', item.vacancies))],
+    // Hidden until the API sends application_count (supabase/migrations/20261222100000_job_applications.sql).
+    ['send', 'បានដាក់ពាក្យ', applied == null ? '' : jobAppliedLabel(applied), 'data-job-applied-count'],
+    // Category-specific details the poster filled in.
+    ...overview.filter(([key]) => !['ប្រភេទការងារ', 'ម៉ោងធ្វើការ', 'បទពិសោធន៍', 'ការអប់រំ', 'ចំនួនបុគ្គលិក', 'ប្រភេទប្រាក់ខែ'].includes(key)).map(([key, value]) => ['sliders', key, value])
+  ].filter(([, , value]) => value !== null && value !== undefined && String(value).trim() !== '');
+  const [, payMain, payPeriod] = /^(.*?)( \/ .+)?$/.exec(price) || ['', price, ''];
+  const lists = [['star', 'ជំនាញដែលត្រូវការ', skills], ['gift', 'អត្ថប្រយោជន៍', benefits], ['clip', 'ឯកសារត្រូវភ្ជាប់', documents]].filter(([, , values]) => values.length);
+  const listHtml = values => `<ul class="jd2-list">${values.map(value => `<li><span class="jd2-tick">${ic('check', 12)}</span><span data-user-content>${esc(value)}</span></li>`).join('')}</ul>`;
+  // Shown once the API sends save_count (hidden while nobody saved it).
+  const saveCount = Number(item.save_count) || 0;
+  const related = relatedJobsOf(item);
+  const similarLoading = !related.jobs.length && state.similarLoadingType === 'job';
+  // Phone: a swipe row. PC: the job cards in a grid that grows while scrolling (bindJobRelated).
+  const similarHtml = similarLoading ? similarSkeletonHtml('job') : related.jobs.length ? `<section class="job-card job-similar"><h2>${ic('briefcase', 17)} <span>${esc(related.title)}</span></h2><div class="job-similar-list job-cards">${related.jobs.slice(0, 12).map(job => jobStdRowHtml(job)).join('')}</div></section>` : '';
+  const relatedHtml = similarLoading ? similarSkeletonHtml('job') : related.jobs.length ? `<section class="jd2-related"><h2>${esc(related.title)}</h2><div class="jd2-related-grid job-cards" data-job-related>${related.jobs.slice(0, jobRelatedShown.get(String(item.id)) || JOB_RELATED_FIRST).map(job => jobStdRowHtml(job)).join('')}</div><p class="jd2-related-end" role="status" data-job-related-end></p></section>` : '';
   return `
     <div class="product-detail-page job-detail-page">
       <nav class="job-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-job-home>ទំព័រដើម</button><span>›</span><button type="button" data-jobs-crumb>ការងារ</button>${categoryLabel ? `<span>›</span><button type="button" data-jobs-category="${esc(item.category)}">${esc(categoryLabel)}</button>` : ''}</nav>
@@ -7608,47 +8003,44 @@ function renderJobDetailMarkup(item, { price, facts, gallery, displayJobValue })
         stickyPrice: price,
         descTitle: 'ការពិពណ៌នាការងារ',
         lines: overview.map(([key, value]) => [esc(key), `<b>${esc(value)}</b>`]),
-        descHtml: `${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><div class="job-skill-chips">${skills.map(v => `<span>${esc(v)}</span>`).join('')}</div>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul class="job-benefit-list">${benefits.map(v => `<li>${ic('checkcircle', 16)}<span>${esc(v)}</span></li>`).join('')}</ul>` : ''}`,
+        descHtml: `${descParts.intro}${descParts.sections}${skills.length ? `<h3>ជំនាញដែលត្រូវការ</h3><div class="job-skill-chips">${skills.map(v => `<span>${esc(v)}</span>`).join('')}</div>` : ''}${benefits.length ? `<h3>អត្ថប្រយោជន៍</h3><ul class="job-benefit-list">${benefits.map(v => `<li>${ic('checkcircle', 16)}<span>${esc(v)}</span></li>`).join('')}</ul>` : ''}${documents.length ? `<h3>ឯកសារត្រូវភ្ជាប់</h3><ul class="job-benefit-list">${documents.map(v => `<li>${ic('checkcircle', 16)}<span>${esc(v)}</span></li>`).join('')}</ul>` : ''}`,
         locationHtml: `<section class="k24-job-contact">${jobContactListHtml(item, embedUrl ? mapUrl : '')}</section>`,
         sellerHtml: k24PosterHtml(item),
         extraHtml: similarHtml ? `<div class="k24-extra">${similarHtml}</div>` : '',
-        barHtml: `<button type="button" class="k24-bar-call" data-listing-chat>${ic('chat', 18)} ឆាត</button><button type="button" class="k24-bar-chat" data-listing-chat>ដាក់ពាក្យឥឡូវនេះ</button>`
+        barHtml: `<button type="button" class="k24-bar-call" data-listing-chat>${ic('chat', 18)} ឆាត</button>${jobApplyButtonHtml(item, 'k24-bar-chat')}`
       })}
-      <div class="job-body job-layout-a">
-        <div class="job-main">
-          <section class="job-card job-main-card">
-            <div class="job-head-mini">
-              <button type="button" class="job-hero-logo${headPhoto ? ' has-photo' : ''}" ${gallery.length ? 'data-job-photo="0"' : 'tabindex="-1"'} aria-label="រូបភាព">${headPhoto ? `<img src="${esc(headPhoto)}" alt="">` : ic('briefcase', 30)}</button>
-              <div class="job-head-copy">
-                <h1 class="job-hero-title">${esc(item.title || 'ការងារ')}</h1>
-                <p class="job-hero-company"><span>${esc(company)}</span>${item.created_at ? `<span>· ${timeAgoKm(item.created_at)}</span>` : ''}</p>
-                <div class="job-head-chips">${headChips.map(([icon, text]) => `<span class="job-chip">${ic(icon, 14)} ${esc(text)}</span>`).join('')}</div>
+      <div class="jd2">
+        <section class="jd2-card">
+          <div class="jd2-top">
+            <div class="jd2-who">
+              <button type="button" class="jd2-photo" ${gallery.length ? 'data-job-photo="0"' : 'tabindex="-1"'} aria-label="រូបភាព">${headPhoto ? `<img src="${esc(headPhoto)}" alt="">` : ic('briefcase', 34)}</button>
+              <div>
+                <h1 data-user-content>${esc(item.title || 'ការងារ')}</h1>
+                <p class="jd2-company" data-user-content>${esc(company)}</p>
+                ${item.created_at ? `<p class="jd2-muted">${timeAgoKm(item.created_at)}</p>` : ''}
               </div>
             </div>
-            ${pcFacts.length ? `<div class="job-facts-grid">${pcFacts.map(([key, value]) => `<div><small>${esc(key)}</small><b>${esc(value)}</b></div>`).join('')}</div>` : ''}
-          </section>
-          <section class="job-card job-text-card">
-            <h2>${ic('file', 17)} ការពិពណ៌នាការងារ</h2>
-            <div class="job-desc-rich">${descParts.intro}${descParts.sections}${descParts.intro || descParts.sections ? '' : '<p>មិនទាន់មានការពិពណ៌នាលម្អិតទេ។</p>'}</div>
-          </section>
-          ${skills.length ? `<section class="job-card job-text-card"><h2>${ic('spark', 17)} ជំនាញដែលត្រូវការ</h2><div class="job-skill-chips">${skills.map(v => `<span>${esc(v)}</span>`).join('')}</div></section>` : ''}
-          ${benefits.length ? `<section class="job-card job-text-card"><h2>${ic('giftbag', 17)} អត្ថប្រយោជន៍</h2><ul class="job-benefit-list">${benefits.map(v => `<li>${ic('checkcircle', 16)}<span>${esc(v)}</span></li>`).join('')}</ul></section>` : ''}
-          ${similarHtml}
-          ${listingVideoButton(item)}
-        </div>
-        <aside class="job-side"><div class="job-side-sticky">
-          <section class="job-card job-summary-card">
-            <small class="job-summary-label">ប្រាក់ខែ</small>
-            <span class="job-salary">${esc(price)}</span>
-            <div class="job-hero-actions">
-              <button type="button" class="job-btn-primary" data-listing-chat>${ic('send', 16)} ដាក់ពាក្យឥឡូវនេះ</button>
-              <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="job-btn-icon ')} aria-label="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 18)}</button>
+            <div class="jd2-side">
+              <p class="jd2-pay"><small>ប្រាក់ខែ</small> <b>${esc(payMain)}</b>${payPeriod ? ` <small>${esc(payPeriod.trim())}</small>` : ''}</p>
+              <div class="jd2-actions">
+                ${jobApplyButtonHtml(item, 'jd2-btn jd2-apply')}
+                <button type="button" class="jd2-btn jd2-glass" data-listing-chat aria-label="ឆាតសួរព័ត៌មាន" title="ឆាតសួរព័ត៌មាន">${ic('chat', 24)}</button>
+                <button type="button" ${listingSaveButtonAttrs(item).replace('class="', 'class="jd2-btn jd2-glass jd2-save ')} aria-label="${saved ? 'ដកចេញពីបញ្ជីរក្សាទុក' : 'រក្សាទុក'}" title="${saved ? 'បានរក្សាទុក' : 'រក្សាទុក'}">${ic('heart', 24)}<b data-save-count="${Math.max(0, saveCount - (saved ? 1 : 0))}"${saveCount ? '' : ' hidden'}>${saveCount || ''}</b></button>
+              </div>
             </div>
-            <button type="button" class="job-btn-secondary" data-listing-chat>${ic('chat', 16)} ឆាតសួរព័ត៌មាន</button>
+          </div>
+          ${factCells.length ? `<dl class="jd2-facts">${factCells.map(([icon, key, value, attr = '']) => `<div><dt>${ic(icon, 16)}<span>${esc(key)}</span></dt><dd ${attr}>${esc(value)}</dd></div>`).join('')}</dl>` : ''}
+        </section>
+        <div class="jd2-row">
+          <section class="jd2-card jd2-main">
+            <div><h2>${ic('file', 22)}<span>ការពិពណ៌នាការងារ</span></h2><div class="job-desc-rich">${descParts.intro}${descParts.sections}</div></div>
+            ${lists.length ? `<div class="jd2-cols">${lists.map(([icon, title, values]) => `<div><h2>${ic(icon, 22)}<span>${title}</span></h2>${listHtml(values)}</div>`).join('')}</div>` : ''}
+            ${listingVideoButton(item)}
+            <div class="jd2-foot">${postCodeChip(item.id)}<button type="button" data-detail-action="share">${ic('share', 17)}<span>ចែករំលែក</span></button><button type="button" data-detail-action="report">${ic('flag', 17)}<span>រាយការណ៍</span></button></div>
           </section>
-          <section class="job-card job-contact-card">${jobContactListHtml(item, embedUrl ? mapUrl : '')}</section>
-          <div class="detail-bottom-actions job-bottom-actions"><button type="button" data-detail-action="report">${ic('flag',16)} <span>រាយការណ៍</span></button><button type="button" data-detail-action="share">${ic('share',16)} <span>ចែករំលែក</span></button>${postCodeChip(item.id)}</div>
-        </div></aside>
+          <section class="jd2-card jd2-contact">${jobContactListHtml(item, embedUrl ? mapUrl : '', { mapButton: true })}</section>
+        </div>
+        ${relatedHtml}
       </div>
     </div>`;
 }
@@ -7683,7 +8075,7 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
   };
   const specs = item.specifications && typeof item.specifications === 'object' ? item.specifications : {};
   const facts = isJob
-    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&!['skills','benefits'].includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[listingSpecLabel('jobs',item.category,key),value])]
+    ? [['ក្រុមហ៊ុន',item.company_name],['ប្រភេទការងារ',displayJobValue('employment_type',item.employment_type)],['ប្រភេទរង',item.subcategory],['ចំនួនបុគ្គលិក',displayJobValue('vacancies',item.vacancies)],['បទពិសោធន៍',displayJobValue('experience',item.experience)],['ការអប់រំ',displayJobValue('education',item.education)],['ម៉ោងធ្វើការ',displayJobValue('work_schedule',item.work_schedule)],['ប្រភេទប្រាក់ខែ',displayJobValue('salary_period',item.salary_period)],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&!['skills','benefits','documents'].includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[listingSpecLabel('jobs',item.category,key),value])]
     : [['ប្រភេទអចលនទ្រព្យ',item.property_type || item.real_estate_type],['ប្រភេទរង',item.subcategory],['បន្ទប់គេង',item.bedrooms],['បន្ទប់ទឹក',item.bathrooms],['ទំហំ',item.area_sqm ? item.area_sqm + ' m²' : ''],['ប្រភេទដី',item.land_type],['ប្លង់',item.title_deed],['ផ្លូវចូល',item.road_access],['អាសយដ្ឋាន',item.address],...Object.entries(specs).filter(([key,value])=>!LISTING_HIDDEN_SPECS.includes(key)&&value!=null&&String(value).trim()!=='').map(([key,value])=>[listingSpecLabel('properties',item.category,key),value])];
   const imageHtml = gallery.length
     ? `<div class="product-gallery-stage"><img class="product-listing-main-image" src="${esc(gallery[0])}" alt="${esc(item.title)}"></div>${gallery.length > 1 ? `<div class="product-gallery-thumbs">${gallery.map((url,index)=>`<button type="button" class="product-gallery-thumb ${index===0?'active':''}" data-shared-listing-image="${index}"><img src="${esc(url)}" alt="រូបភាព ${index+1}" loading="lazy"></button>`).join('')}</div>` : ''}`
@@ -7724,6 +8116,11 @@ function renderMarketplaceListingInProductDetail(item, options = {}) {
     </div>`, options);
   bindListingDetailActions(root, item);
   bindK24Detail(root, gallery);
+  if (isJob) {
+    bindJobRelated(root, item);
+    root.querySelectorAll('[data-job-apply]').forEach(button => button.addEventListener('click', () => onJobApplyButton(item)));
+    void loadMyJobApplications();
+  }
   // Similar job/property cards live inside #productDetail, outside #productGrid.
   // Keep one delegated handler here so both listing types can open their detail page.
   if (root.dataset.similarListingClickReady !== 'true') {
@@ -9132,6 +9529,13 @@ function syncListingSaveButtons(type, id, isSaved) {
     node.setAttribute('title', isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក');
     const label = node.querySelector('span');
     if (label) label.textContent = isSaved ? 'បានរក្សាទុក' : 'រក្សាទុក';
+    // Job page: number of people who saved it = the others (data-save-count) + me.
+    const countNode = node.querySelector('[data-save-count]');
+    if (countNode && state.currentProduct?.save_count != null) {
+      const total = Number(countNode.dataset.saveCount) + (isSaved ? 1 : 0);
+      countNode.textContent = total || '';
+      countNode.hidden = !total;
+    }
   });
 }
 
@@ -9825,10 +10229,10 @@ function renderMyPostFullEditForm(post) {
   const imageMarkup = images.map((image, index) => `<label class="my-post-image-choice"><img src="${esc(image.image_url)}" alt="រូបភាព ${index + 1}" loading="lazy"><span><input type="checkbox" data-keep-listing-image value="${esc(image.key)}" checked> រក្សារូបនេះ</span></label>`).join('');
   // The detail fields of this category (same as the posting form), filled with what was saved.
   const specLabels = LISTING_SPEC_FIELDS[isJob ? 'jobs' : 'properties'][post.category] || [];
-  const specKeys = [...new Set([...specLabels.map((_, index) => 'spec_' + index), ...Object.keys(specs)])];
+  const specKeys = [...new Set([...specLabels.map((_, index) => 'spec_' + index), ...(isJob ? ['documents'] : []), ...Object.keys(specs)])];
   const specMarkup = specKeys.map(key => {
     const index = /^spec_(\d+)$/.test(key) ? Number(key.slice(5)) : -1;
-    const label = index >= 0 ? (specLabels[index] || key) : key;
+    const label = index >= 0 ? (specLabels[index] || key) : key === 'documents' ? 'ឯកសារត្រូវភ្ជាប់ (បំបែកដោយសញ្ញាក្បៀស)' : key;
     return `<label><span class="label">${esc(label)}</span><input class="field mt-1" data-edit-spec="${esc(key)}" maxlength="200" value="${esc(specs[key] ?? '')}" placeholder="${esc(label)}"></label>`;
   }).join('');
   return `
@@ -9987,6 +10391,7 @@ function renderMyPostsList() {
         </div>
         <div class="mt-3 flex flex-wrap gap-2">
           ${post.editable ? `<button type="button" data-my-post-action="edit" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full border border-slate-200 px-3 py-2 text-[9px] font-bold text-slate-700">កែប្រែ</button>` : ''}
+          ${post.type === 'job' && post.application_count != null ? `<button type="button" data-my-post-action="applicants" data-type="job" data-id="${esc(post.id)}" class="rounded-full theme-surface-soft-bg px-3 py-2 text-[9px] font-bold theme-accent-text"><span>អ្នកដាក់ពាក្យ</span> ${Number(post.application_count) || 0}</button>` : ''}
           ${post.renewable ? `<button type="button" data-my-post-action="renew" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full theme-surface-soft-bg px-3 py-2 text-[9px] font-bold theme-accent-text">Renew</button>` : ''}
           ${post.type !== 'social_post' && post.status === 'active' ? `<button type="button" data-my-post-action="expire" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full bg-amber-50 px-3 py-2 text-[9px] font-bold text-amber-700">Expire</button>` : ''}
           <button type="button" data-my-post-action="delete" data-type="${esc(post.type)}" data-id="${esc(post.id)}" class="rounded-full bg-rose-50 px-3 py-2 text-[9px] font-bold text-rose-700">លុប</button>
@@ -16572,6 +16977,8 @@ function bindEvents() {
     }
     if (e.key === 'Escape') {
       document.querySelectorAll('.modal.open').forEach((m) => {
+        // These slide out first, and stay open while Escape closes the CV on top of them.
+        if (m.classList.contains('job-drawer')) { if (!document.querySelector('.pv-viewer')) closeJobDrawer(m.id); return; }
         const kind = Object.keys(POSTING_DRAFT_CONFIG).find(key => POSTING_DRAFT_CONFIG[key].modalId === m.id);
         if (kind) savePostingDraftNow($(POSTING_DRAFT_CONFIG[kind].formId), kind);
         closeModal(m.id);
@@ -16773,6 +17180,11 @@ function bindEvents() {
           return;
         }
         openPostEditDrawer((state.myPosts || []).find(post => post.type === type && String(post.id) === String(id)));
+        return;
+      }
+      if (action.dataset.myPostAction === 'applicants') {
+        const post = (state.myPosts || []).find(row => row.type === 'job' && String(row.id) === String(id));
+        if (post) void openJobApplicants(post);
         return;
       }
       if (action.dataset.myPostAction === 'cancel') {

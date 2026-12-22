@@ -16,6 +16,7 @@ import { registerMyPostsRoutes } from './my-posts.js';
 import { registerOrderBotRoutes } from './order-bot.js';
 import { registerAccountHomeRoutes } from './account-home.js';
 import { registerModerationRoutes, postingBlocked } from './moderation.js';
+import { createJobApplications, registerJobApplicationRoutes } from './job-applications.js';
 import { registerInventoryRoutes } from './inventory.js';
 import { registerPosRoutes } from './pos.js';
 import { registerLibraryRoutes } from './library.js';
@@ -1852,6 +1853,7 @@ async function cleanupExpiredProducts(){
 // Jobs: shown for 7 days after posting / renewing (expires_at), can be renewed for 7 more days,
 // and are deleted 7 days after expiring (14 days after the last post / renew), with their Telegram images.
 const JOB_DELETE_AFTER_EXPIRY_MS=7*86400000;
+const jobApplications = createJobApplications({ supabase, deleteTelegramMessage });
 let jobCleanupPromise=null;
 async function cleanupExpiredJobs(){
   if(!supabase)return {deleted:0};
@@ -1865,11 +1867,13 @@ async function cleanupExpiredJobs(){
     if(error){console.error('Job cleanup failed:',error.message);return {deleted:0,error:error.message}}
     let deleted=0;
     for(const job of stale||[]){
+      const removeCvs=await jobApplications.cvCleanupFor(job.id);
       const {error:deleteError}=await supabase.from('jobs').delete().eq('id',job.id);
       if(deleteError){console.warn('Could not delete expired job:',job.id,deleteError.message);continue}
       deleted++;
       const ids=new Set([job.image_message_id,...(Array.isArray(job.image_gallery)?job.image_gallery:[]).map(item=>item?.message_id)].filter(Boolean).map(String));
       for(const messageId of ids)await deleteTelegramMessage(messageId);
+      await removeCvs();
     }
     if(deleted)console.log('Job cleanup: deleted',deleted);
     return {deleted};
@@ -2211,7 +2215,7 @@ app.get('/api/marketplace/listings', async (req, res) => {
       if (result.error && (result.error.code === '42703' || /detail_type|specifications/i.test(result.error.message || ''))) result = await runJobs(true);
       if(result.error && ['42P01','PGRST205'].includes(result.error.code)) return [];
       if(result.error) throw result.error;
-      return (result.data||[]).map(row=>({...row,detail_type:row.detail_type||'',specifications:row.specifications||{},listing_type:'job',image_url:row.image_file_id?mediaProxyUrl(row.image_file_id,row.image_mime_type):null,image_urls:(Array.isArray(row.image_gallery)&&row.image_gallery.length?row.image_gallery.map(item=>mediaProxyUrl(item.file_id,item.mime_type)):row.image_file_id?[mediaProxyUrl(row.image_file_id,row.image_mime_type)]:[]),price_label:[row.salary_min,row.salary_max].filter(v=>v!=null).join(' - ')||'ចរចា',listing_subtitle:row.company_name||'និយោជក'}));
+      return (await jobApplications.withJobCounts(result.data||[])).map(row=>({...row,detail_type:row.detail_type||'',specifications:row.specifications||{},listing_type:'job',image_url:row.image_file_id?mediaProxyUrl(row.image_file_id,row.image_mime_type):null,image_urls:(Array.isArray(row.image_gallery)&&row.image_gallery.length?row.image_gallery.map(item=>mediaProxyUrl(item.file_id,item.mime_type)):row.image_file_id?[mediaProxyUrl(row.image_file_id,row.image_mime_type)]:[]),price_label:[row.salary_min,row.salary_max].filter(v=>v!=null).join(' - ')||'ចរចា',listing_subtitle:row.company_name||'និយោជក'}));
     })());
     if (type === 'all' || type === 'real_estate') {
       if (type === 'all' || propertyType === 'all' || propertyType === 'house_rent' || propertyType === 'room_rent') tasks.push((async () => {
@@ -2299,10 +2303,11 @@ const PROPERTY_CATEGORIES = new Set(['house_sale','house_rent','condo_sale','apa
 const listingText = (value, max = 5000) => clean(value, max);
 const listingObject = value => { if (value && typeof value === 'object' && !Array.isArray(value)) return value; if (typeof value === 'string') { try { const parsed = JSON.parse(value); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}; } catch {} } return {}; };
 const listingArray = value => { if (Array.isArray(value)) return value; if (typeof value === 'string') { try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch {} } return []; };
-registerMyPostsRoutes(app, { supabase, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError });
+registerMyPostsRoutes(app, { supabase, jobApplications, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError });
 const orderBot = registerOrderBotRoutes(app, { supabase, authenticate });
 registerAccountHomeRoutes(app, { supabase, authenticate, productMaxAgeMs: PRODUCT_PUBLIC_MAX_AGE_MS, mediaProxyUrl });
-registerModerationRoutes(app, { supabase, authenticate, requireAdmin, mediaProxyUrl, deleteTelegramMessage, notifyUser: orderBot.notifyUser });
+registerModerationRoutes(app, { supabase, authenticate, requireAdmin, mediaProxyUrl, deleteTelegramMessage, jobApplications, notifyUser: orderBot.notifyUser });
+registerJobApplicationRoutes(app, { supabase, authenticate, upload, uploadToTelegram, documentUploadError, streamTelegramFile, deleteTelegramMessage, postingBlocked, applications: jobApplications, notifyUser: orderBot.notifyUser });
 registerInventoryRoutes(app, { supabase, authenticate, upload, uploadToTelegram, imageUploadError, deleteTelegramMessage, mediaProxyUrl, clean, fail });
 registerPosRoutes(app, { supabase, authenticate, upload, uploadToTelegram, imageUploadError, deleteTelegramMessage, mediaProxyUrl, clean, fail });
 const POSTING_BLOCKED_MESSAGE = 'គណនីរបស់អ្នកត្រូវបានបិទមិនឲ្យផុស ព្រោះបំពានច្បាប់ការផុស។ សូមទាក់ទង Admin។';
