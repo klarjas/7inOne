@@ -17515,3 +17515,57 @@ html body #view-admin .admin-chat-drawer.is-inline .admin-chat-detail-col{positi
   html body #view-profile .acc2-who-text #profileEditBtn{color:var(--theme-accent)}
   html body #view-profile .acc2-who-text #profileEditBtn:hover{color:var(--theme-heading)}
 }
+/* Library Admin «សៀវភៅ» / «អ្នកប្រើប្រាស់» tabs (decision 2026-12-22) */
+.library-admin-list-panel{display:grid;gap:12px;width:100%;padding:18px 20px 22px;align-content:start}
+.library-admin-list-panel[hidden]{display:none}
+.library-admin-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.library-admin-search{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-height:42px;padding:0 12px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-muted)}
+.library-admin-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--theme-text);font:inherit;font-size:13px}
+.library-admin-search:focus-within{border-color:var(--theme-accent)}
+.library-admin-chips{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--theme-surface-soft)}
+.library-admin-chips button{min-height:32px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--theme-muted);font:inherit;font-size:12.5px;cursor:pointer}
+.library-admin-chips button:hover{color:var(--theme-accent)}
+.library-admin-chips button.is-active{background:var(--theme-surface);color:var(--theme-accent);font-weight:600;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.library-admin-count{margin:0;color:var(--theme-muted);font-size:12px}
+.library-admin-rows{display:grid;border:1px solid var(--theme-border);border-radius:14px;background:var(--theme-surface);overflow:hidden}
+.library-admin-row{display:grid;grid-template-columns:46px minmax(0,1fr) 84px auto;gap:14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--theme-border)}
+.library-admin-row:last-child{border-bottom:0}
+.library-admin-row.is-user{grid-template-columns:42px minmax(0,1fr) 96px 104px}
+.library-admin-row.is-hidden .library-admin-thumb,.library-admin-row.is-hidden .library-admin-main b{opacity:.55}
+.library-admin-thumb{width:46px}
+.library-admin-thumb .book-cover{width:46px;aspect-ratio:2/3;border-radius:5px;font-size:0}
+.library-admin-thumb .book-cover > :not(img){display:none}
+.library-admin-avatar{display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:50%;background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
+.library-admin-avatar img{width:100%;height:100%;object-fit:cover}
+.library-admin-main{display:grid;gap:3px;min-width:0}
+.library-admin-main b{overflow:hidden;color:var(--theme-heading);font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.library-admin-main small{overflow:hidden;color:var(--theme-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.library-admin-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.library-admin-tags i{padding:1px 8px;border-radius:999px;background:var(--theme-surface-soft);color:var(--theme-muted);font-size:11px;font-style:normal}
+.library-admin-tags i.is-paid{background:var(--theme-accent-soft);color:var(--theme-accent)}
+.library-admin-tags i.is-hidden{background:color-mix(in srgb,var(--theme-danger) 12%,transparent);color:var(--theme-danger)}
+.library-admin-stat{display:grid;justify-items:end;gap:1px;text-align:right}
+.library-admin-stat b{color:var(--theme-heading);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.library-admin-stat small{color:var(--theme-muted);font-size:11px}
+.library-admin-stat.is-soft b{font-size:12.5px;font-weight:500}
+.library-admin-actions{display:flex;gap:4px}
+.library-admin-actions button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--theme-muted);cursor:pointer}
+.library-admin-actions button:hover{background:var(--theme-accent-soft);color:var(--theme-accent)}
+.library-admin-actions button.is-danger:hover{background:color-mix(in srgb,var(--theme-danger) 12%,transparent);color:var(--theme-danger)}
+.library-admin-actions button:focus-visible,.library-admin-chips button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
+.library-admin-empty{padding:40px 16px;color:var(--theme-muted);font-size:13px;text-align:center}
+@media (max-width:640px){
+  .library-admin-list-panel{padding:14px 12px 18px}
+  .library-admin-row{grid-template-columns:40px minmax(0,1fr) auto;gap:10px;padding:10px 10px}
+  .library-admin-row .library-admin-stat{display:none}
+  .library-admin-row.is-user{grid-template-columns:40px minmax(0,1fr) auto}
+  .library-admin-row.is-user .library-admin-stat:not(.is-soft){display:grid}
+  .library-admin-thumb,.library-admin-thumb .book-cover{width:40px}
+  .library-admin-actions button{width:32px;height:32px}
+}
+/* phone, inline Library Admin: the tabs always stay on top; only a chosen payment request opens on its own with «← បញ្ជី» */
+@media (max-width:1023px){
+  html body #view-admin .admin-chat-drawer.is-inline:not([data-library-tab="requests"]) .admin-chat-list-col{display:flex;position:static;transform:none;opacity:1;pointer-events:auto;visibility:visible}
+  html body #view-admin .admin-chat-drawer.is-inline:not([data-library-tab="requests"]) .admin-chat-head{display:none}
+  html body #view-admin .admin-chat-drawer.is-inline:not([data-library-tab="requests"]) .admin-chat-layout{display:flex;flex-direction:column}
+}

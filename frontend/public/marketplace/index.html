@@ -1282,8 +1282,19 @@
                     <small>ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។</small>
                   </div>
                   <div id="libraryPaymentDetail" hidden></div>
-                  <section class="admin-chat-future-panel" id="libraryAdminBooksPanel" hidden>
-                    <span data-icon="book" data-icon-size="28"></span><h3>គ្រប់គ្រងសៀវភៅ</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>
+                  <section class="library-admin-list-panel" id="libraryAdminBooksPanel" hidden>
+                    <div class="library-admin-toolbar">
+                      <label class="library-admin-search"><span data-icon="search" data-icon-size="16"></span><input id="libraryAdminBooksSearch" type="search" placeholder="ស្វែងរកសៀវភៅ ឬអ្នកនិពន្ធ..." autocomplete="off"></label>
+                      <div class="library-admin-chips" role="group" aria-label="តម្រងសៀវភៅ">
+                        <button type="button" class="is-active" data-library-books-filter="all">ទាំងអស់</button>
+                        <button type="button" data-library-books-filter="pdf">PDF</button>
+                        <button type="button" data-library-books-filter="audiobook">សំឡេង</button>
+                        <button type="button" data-library-books-filter="paid">Paid</button>
+                        <button type="button" data-library-books-filter="hidden">លាក់ / ព្រាង</button>
+                      </div>
+                    </div>
+                    <p class="library-admin-count" id="libraryAdminBooksCount"></p>
+                    <div class="library-admin-rows" id="libraryAdminBooksList"></div>
                   </section>
                   <section class="admin-chat-future-panel" id="libraryAdminUsersPanel" hidden>
                     <span data-icon="users" data-icon-size="28"></span><h3>អ្នកប្រើប្រាស់</h3><p>ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។</p>

@@ -21,8 +21,6 @@
     document.querySelectorAll('[data-library-admin-tab]').forEach(button => { const label = button.querySelector('span:last-child'); if (label) label.textContent = tx(({requests:'សំណើទូទាត់',books:'សៀវភៅ',users:'អ្នកប្រើប្រាស់',khqr:'កំណត់ KHQR'})[button.dataset.libraryAdminTab]); });
     if ($id('libraryAdminSearch')) $id('libraryAdminSearch').placeholder = tx('ស្វែងរកសំណើទូទាត់...');
     if ($id('libraryAdminDetailEmpty')) { $id('libraryAdminDetailEmpty').querySelector('b').textContent = tx('ជ្រើសរើសសំណើទូទាត់'); $id('libraryAdminDetailEmpty').querySelector('small').textContent = tx('ជ្រើសរើសធាតុពីបញ្ជីខាងឆ្វេង ដើម្បីមើលព័ត៌មានលម្អិត។'); }
-    if ($id('libraryAdminBooksPanel')) { $id('libraryAdminBooksPanel').querySelector('h3').textContent = tx('គ្រប់គ្រងសៀវភៅ'); $id('libraryAdminBooksPanel').querySelector('p').textContent = tx('ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។'); }
-    if ($id('libraryAdminUsersPanel')) { $id('libraryAdminUsersPanel').querySelector('h3').textContent = tx('អ្នកប្រើប្រាស់'); $id('libraryAdminUsersPanel').querySelector('p').textContent = tx('ផ្នែកនេះនឹងត្រូវអនុវត្តនៅដំណាក់កាលបន្ទាប់។'); }
     if ($id('bookAccessAdminOpen')) $id('bookAccessAdminOpen').textContent = '⚙️ ' + tx('កំណត់ KHQR និងការទូទាត់');
     document.querySelectorAll('[data-book-access-pick="free"]').forEach(el => { el.textContent = tx('Free · អានឥតគិតថ្លៃ'); });
     document.querySelectorAll('[data-book-access-pick="paid"]').forEach(el => { el.textContent = tx('Paid · ត្រូវបង់ប្រាក់'); });
@@ -303,7 +301,9 @@
   function syncLibraryAdminDrawerPanels() {
     const drawer = $id('adminDrawer');
     if (!drawer) return;
-    const detailOpen = drawer.classList.contains('is-detail-open');
+    // Inside the Admin page the tabs must stay usable: the list column is only put aside for a chosen payment request on a phone.
+    const inline = drawer.classList.contains('is-inline');
+    const detailOpen = drawer.classList.contains('is-detail-open') && (!inline || (libraryAdminTab === 'requests' && window.matchMedia('(max-width: 1023px)').matches));
     const list = drawer.querySelector('.admin-chat-list-col');
     const detail = drawer.querySelector('.admin-chat-detail-col');
     if (list) {
@@ -311,8 +311,8 @@
       list.setAttribute('aria-hidden', String(detailOpen));
     }
     if (detail) {
-      detail.inert = !detailOpen;
-      detail.setAttribute('aria-hidden', String(!detailOpen));
+      detail.inert = !detailOpen && !inline;
+      detail.setAttribute('aria-hidden', String(!detailOpen && !inline));
     }
   }
   function setLibraryAdminTab(tab) {
@@ -331,6 +331,7 @@
     if ($id('libraryAdminBooksPanel')) $id('libraryAdminBooksPanel').hidden = libraryAdminTab !== 'books';
     if ($id('libraryAdminUsersPanel')) $id('libraryAdminUsersPanel').hidden = libraryAdminTab !== 'users';
     if ($id('libraryAdminKhqrPanel')) $id('libraryAdminKhqrPanel').hidden = libraryAdminTab !== 'khqr';
+    if (libraryAdminTab === 'books') void loadLibraryAdminBooks();
     $id('adminDrawer')?.classList.toggle('is-detail-open', libraryAdminTab !== 'requests' || Boolean(selectedPaymentRequestId));
     syncLibraryAdminDrawerPanels();
     if (isRequests) { renderPaymentRequestList(); renderPaymentRequestDetail(); }
@@ -399,6 +400,106 @@
     void openPaymentAdmin();
   }
   window.showLibraryAdminInline = showLibraryAdminInline;
+  // ===== «សៀវភៅ» and «អ្នកប្រើប្រាស់» tabs of the Library Admin (decision 2026-12-22, owner) =====
+  let adminBooksCache = [], adminBooksFilter = 'all', adminUsersCache = null, adminUsersFilter = 'all';
+  const money = v => '$' + Number(v || 0).toFixed(2);
+  const shortDate = v => { const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString(state.locale === 'en' ? 'en-GB' : state.locale === 'zh-CN' ? 'zh-CN' : 'km-KH', { day: 'numeric', month: 'short', year: 'numeric' }); };
+  async function loadLibraryAdminBooks() {
+    const list = $id('libraryAdminBooksList'); if (!list) return;
+    if (!adminBooksCache.length) list.innerHTML = '<div class="library-admin-empty">' + esc(tx('កំពុងផ្ទុក…')) + '</div>';
+    try { const res = await api('/api/admin/library/books'); adminBooksCache = Array.isArray(res?.data) ? res.data : []; }
+    catch (error) { list.innerHTML = '<div class="library-admin-empty">' + esc(error.message || tx('មិនអាចផ្ទុកបានទេ។')) + '</div>'; return; }
+    renderLibraryAdminBooks();
+  }
+  function renderLibraryAdminBooks() {
+    const list = $id('libraryAdminBooksList'); if (!list) return;
+    const q = String($id('libraryAdminBooksSearch')?.value || '').trim().toLowerCase();
+    const rows = adminBooksCache.filter(b => {
+      if (adminBooksFilter === 'pdf' && b.content_type === 'audiobook') return false;
+      if (adminBooksFilter === 'audiobook' && b.content_type !== 'audiobook') return false;
+      if (adminBooksFilter === 'paid' && b.access_type !== 'paid') return false;
+      if (adminBooksFilter === 'hidden' && b.status === 'published') return false;
+      return !q || (bookTitle(b) + ' ' + (b.author || '')).toLowerCase().includes(q);
+    });
+    $id('libraryAdminBooksCount').textContent = tx('សៀវភៅ') + ' ' + rows.length + ' / ' + adminBooksCache.length;
+    list.innerHTML = rows.length ? rows.map(b => {
+      const hidden = b.status === 'hidden', draft = b.status === 'draft', paid = b.access_type === 'paid', audio = b.content_type === 'audiobook';
+      const price = paid ? (b.sale_price != null ? money(b.sale_price) : money(b.original_price)) : tx('ឥតគិតថ្លៃ');
+      return '<article class="library-admin-row' + (hidden || draft ? ' is-hidden' : '') + '">' +
+        '<div class="library-admin-thumb">' + bookCoverHtml(b) + '</div>' +
+        '<div class="library-admin-main"><b data-user-content>' + esc(bookTitle(b)) + '</b><small data-user-content>' + esc(b.author || '—') + '</small>' +
+        '<span class="library-admin-tags"><i>' + (audio ? '🎧 ' + esc(tx('សំឡេង')) : 'PDF') + '</i><i class="' + (paid ? 'is-paid' : '') + '">' + esc(price) + '</i>' + (hidden ? '<i class="is-hidden">' + esc(tx('លាក់')) + '</i>' : '') + (draft ? '<i class="is-hidden">' + esc(tx('ព្រាង · មិនទាន់មានឯកសារ')) + '</i>' : '') + '</span></div>' +
+        '<div class="library-admin-stat"><b>' + Number(b.read_count || 0).toLocaleString() + '</b><small>' + esc(tx('អ្នកអាន')) + '</small></div>' +
+        '<div class="library-admin-actions">' +
+          '<button type="button" data-library-book-act="edit" data-id="' + esc(b.id) + '" aria-label="' + esc(tx('កែ')) + '" title="' + esc(tx('កែ')) + '">' + ic('edit', 17) + '</button>' +
+          '<button type="button" class="is-danger" data-library-book-act="delete" data-id="' + esc(b.id) + '" aria-label="' + esc(tx('លុប')) + '" title="' + esc(tx('លុប')) + '">' + ic('trash', 17) + '</button>' +
+        '</div></article>';
+    }).join('') : '<div class="library-admin-empty">' + esc(tx('រកមិនឃើញសៀវភៅទេ។')) + '</div>';
+  }
+  async function libraryBookAction(button) {
+    const id = button.dataset.id, act = button.dataset.libraryBookAct, book = adminBooksCache.find(b => String(b.id) === String(id));
+    if (!book) return;
+    if (act === 'edit') {
+      // the edit drawer reads the book from the library list; load it first when the Admin page was opened directly
+      if (!library.list.some(b => String(b.id) === String(id))) { const busy = uxBusy(button); await loadLibraryBooks(true); uxDone(busy, true); }
+      void openBookDrawer(id); return;
+    }
+    if (act === 'delete') {
+      const ok = await appDialog({ title: tx('លុបសៀវភៅ?'), message: '«' + bookTitle(book) + '» ' + tx('នឹងត្រូវលុបជាអចិន្ត្រៃយ៍ ហើយមិនអាចយកមកវិញបានទេ។'), confirmLabel: tx('លុប'), danger: true });
+      if (!ok) return;
+    }
+    const busy = uxBusy(button);
+    try {
+      if (act === 'delete') await api('/api/admin/library/books/' + encodeURIComponent(id), { method: 'DELETE' });
+      else await api('/api/admin/library/books/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ status: act === 'hide' ? 'hidden' : 'published' }) });
+      uxDone(busy, true);
+      toast(tx(act === 'delete' ? 'បានលុបសៀវភៅ។' : act === 'hide' ? 'បានលាក់សៀវភៅ។' : 'បានបង្ហាញសៀវភៅ។'));
+      await loadLibraryAdminBooks();
+      void window.loadLibraryBooks?.(true);
+    } catch (error) { uxDone(busy, false); toast(error.message || tx('មិនអាចរក្សាទុកបានទេ។'), 'error'); }
+  }
+  async function loadLibraryAdminUsers() {
+    const list = $id('libraryAdminUsersList'); if (!list) return;
+    if (!adminUsersCache) list.innerHTML = '<div class="library-admin-empty">' + esc(tx('កំពុងផ្ទុក…')) + '</div>';
+    try { const res = await api('/api/admin/library/users'); adminUsersCache = Array.isArray(res?.data) ? res.data : []; }
+    catch (error) { list.innerHTML = '<div class="library-admin-empty">' + esc(error.message || tx('មិនអាចផ្ទុកបានទេ។')) + '</div>'; return; }
+    renderLibraryAdminUsers();
+  }
+  function renderLibraryAdminUsers() {
+    const list = $id('libraryAdminUsersList'); if (!list || !adminUsersCache) return;
+    const q = String($id('libraryAdminUsersSearch')?.value || '').trim().toLowerCase(), now = Date.now();
+    const rows = adminUsersCache.filter(u => {
+      const active = u.membership_expires_at && new Date(u.membership_expires_at).getTime() > now;
+      if (adminUsersFilter === 'active' && !active) return false;
+      if (adminUsersFilter === 'expired' && (active || !u.membership_expires_at)) return false;
+      if (adminUsersFilter === 'books' && !(u.book_count > 0)) return false;
+      return !q || ((u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q);
+    });
+    $id('libraryAdminUsersCount').textContent = tx('អ្នកប្រើប្រាស់') + ' ' + rows.length + ' / ' + adminUsersCache.length;
+    list.innerHTML = rows.length ? rows.map(u => {
+      const active = u.membership_expires_at && new Date(u.membership_expires_at).getTime() > now;
+      const member = !u.membership_expires_at ? '<i>' + esc(tx('មិនមែនសមាជិក')) + '</i>' : '<i class="' + (active ? 'is-paid' : 'is-hidden') + '">' + esc(tx(active ? 'សមាជិកដល់' : 'ផុតកំណត់')) + ' ' + esc(shortDate(u.membership_expires_at)) + '</i>';
+      const initial = esc(String(u.name || u.email || '?').trim().charAt(0).toUpperCase());
+      return '<article class="library-admin-row is-user">' +
+        '<div class="library-admin-avatar">' + (u.avatar_url ? '<img src="' + esc(u.avatar_url) + '" alt="" loading="lazy">' : initial) + '</div>' +
+        '<div class="library-admin-main"><b data-user-content>' + esc(u.name || '—') + '</b><small data-user-content>' + esc(u.email || '') + '</small><span class="library-admin-tags">' + member + (u.book_count ? '<i>' + esc(tx('ទិញ')) + ' ' + u.book_count + ' ' + esc(tx('ក្បាល')) + '</i>' : '') + '</span></div>' +
+        '<div class="library-admin-stat"><b>' + money(u.total_paid) + '</b><small>' + esc(tx('បានបង់សរុប')) + '</small></div>' +
+        '<div class="library-admin-stat is-soft"><b>' + esc(shortDate(u.last_paid_at)) + '</b><small>' + esc(tx('បង់ចុងក្រោយ')) + '</small></div>' +
+        '</article>';
+    }).join('') : '<div class="library-admin-empty">' + esc(tx('មិនទាន់មានអ្នកបង់ប្រាក់ទេ។')) + '</div>';
+  }
+  document.addEventListener('click', event => {
+    const f = event.target.closest('[data-library-books-filter]');
+    if (f) { adminBooksFilter = f.dataset.libraryBooksFilter; f.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('is-active', b === f)); renderLibraryAdminBooks(); return; }
+    const uf = event.target.closest('[data-library-users-filter]');
+    if (uf) { adminUsersFilter = uf.dataset.libraryUsersFilter; uf.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('is-active', b === uf)); renderLibraryAdminUsers(); return; }
+    const act = event.target.closest('[data-library-book-act]');
+    if (act) void libraryBookAction(act);
+  });
+  document.addEventListener('input', event => {
+    if (event.target.id === 'libraryAdminBooksSearch') renderLibraryAdminBooks();
+    if (event.target.id === 'libraryAdminUsersSearch') renderLibraryAdminUsers();
+  });
   function openLibraryAdminSettingsDrawer(opener, tab) {
     if (!isAdmin()) return;
     if ($id('adminDrawer')?.classList.contains('is-inline')) { showLibraryAdminInline(tab); return; }
