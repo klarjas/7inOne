@@ -9638,15 +9638,8 @@ html[data-theme] body #view-category .spec-price-range::before{background:color-
 html[data-theme] body #view-category .spec-price-range input[type=range]::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6px;background:var(--theme-surface)!important;border:2px solid var(--theme-accent)!important;box-shadow:0 1px 3px rgba(15,23,42,.18)}
 html[data-theme] body #view-category .spec-price-range input[type=range]::-moz-range-thumb{background:var(--theme-surface)!important;border:2px solid var(--theme-accent)!important}
 
-/* Sub-categories in the category sidebar (plain list, soft active) */
 .amazon-filter-sidebar #categorySubFilter{display:none}
-html body #view-category .amazon-filter-sidebar #categorySubFilter:not([hidden]){display:flex;flex-direction:column;gap:2px;padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid var(--theme-border);background:none}
-html body #view-category #categorySubFilter h3{margin:0 0 8px}
-html body #view-category:not(.is-books-page) #categorySubFilter .category-sub-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:34px;padding:6px 10px;border:0!important;border-radius:9px;background:transparent!important;color:var(--theme-text)!important;font-size:13px;font-weight:500!important;text-align:left;box-shadow:none!important}
 
-html body #view-category:not(.is-books-page) #categorySubFilter .category-sub-link.active{background:var(--theme-accent-soft)!important;color:var(--theme-accent)!important;font-weight:600!important}
-html body #view-category #categorySubFilter .category-sub-link .chip-count{color:var(--theme-muted);font-size:11px;font-weight:500}
-html body #view-category #categorySubFilter .category-sub-link.is-empty{opacity:.5}
 html body #view-category #categorySubcategoryTiles{flex-wrap:wrap}
 
 /* ===== Store products = standard home card ===== */
@@ -9831,14 +9824,7 @@ html body #sellerChatModal .chat-inbox-head-actions{display:inline-flex;gap:12px
 html body #sellerChatModal .chat-inbox-link{padding:0;border:0;background:none;color:var(--theme-accent);font-size:11px;font-weight:500;cursor:pointer}
 html body #sellerChatModal .chat-inbox-link[hidden]{display:none}
 
-/* ===== Category sidebar: types nested under the chosen sub-category ===== */
-html body #view-category #categorySubFilter .category-type-tree{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px 12px;padding-left:8px;border-left:1px solid var(--theme-border)}
-html body #view-category #categorySubFilter .category-type-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:30px;padding:4px 10px;border:0;border-radius:8px;background:transparent;color:var(--theme-text);font-size:12.5px;font-weight:500;text-align:left;cursor:pointer}
 
-html body #view-category #categorySubFilter .category-type-link.active{background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:600}
-html body #view-category #categorySubFilter .category-type-link small{color:var(--theme-muted);font-size:11px}
-html body #view-category #categorySubFilter .category-type-link.active small{color:var(--theme-accent)}
-html body #view-category #categorySubFilter .category-type-link.is-empty{opacity:.5}
 /* ===== Product tags ===== */
 .tag-list{display:flex;flex-wrap:wrap;gap:6px}
 .tag-list[hidden]{display:none}
@@ -9864,19 +9850,15 @@ html body .product-tag-input::placeholder{color:var(--theme-muted)}
 html body #sellerChatModal #sellerChatInput{scrollbar-width:none;-ms-overflow-style:none;overflow-y:auto}
 html body #sellerChatModal #sellerChatInput::-webkit-scrollbar{display:none;width:0;height:0}
 /* "Other" rows in the category sidebar */
-html body #view-category #categorySubFilter .category-type-link.is-other span{color:var(--theme-muted)}
-html body #view-category #categorySubFilter .category-type-link.is-other.active span{color:var(--theme-accent)}
 
 /* ===== Scrollbars hidden everywhere (scrolling still works: wheel, touch, keyboard) ===== */
 html, html *{scrollbar-width:none!important;-ms-overflow-style:none}
 html ::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 
 /* ===== Active items: colour/background only, not bold ===== */
-html body :is(#categorySubFilter .category-sub-link, #categorySubFilter .category-type-link, #view-category .category-subcategory-tile, #view-store .store-cat-chips .category-subcategory-tile, #view-store .store-cat-link, #view-store .store-cat-segment button, #view-category .condition-segment .store-filter-radio, .rv-chip, .tag-chip, .chat-inbox-link).active,
+html body :is(#view-category .category-subcategory-tile, #view-store .store-cat-chips .category-subcategory-tile, #view-store .store-cat-link, #view-store .store-cat-segment button, #view-category .condition-segment .store-filter-radio, .rv-chip, .tag-chip, .chat-inbox-link).active,
 html body :is(#view-category .condition-segment .store-filter-radio:has(input:checked), #view-store .store-cat-segment button.active, .tag-chip.is-chosen, .tag-chip.is-active),
-html body #view-category #categorySubFilter .category-sub-link.active span,
 html body #sellerChatModal #sellerChatInboxList .seller-chat-inbox-item.active b{font-weight:500!important}
-html body #view-category #categorySubFilter :is(.category-sub-link, .category-type-link).active,
 html body #view-category #categoryViewMount .category-subcategory-tile.active,
 html body #view-store #storeCategoryFilters .category-subcategory-tile.active,
 html body #view-store #storeSubcategoryFilters .store-cat-link.active,
@@ -10046,9 +10028,7 @@ html body #view-category.is-jobs-page .job-location-filter .job-loc-path{display
 html body #view-category.is-jobs-page .job-location-filter .job-loc-path button{border:0;background:none;padding:0;color:var(--theme-accent);font:inherit;font-weight:500;cursor:pointer}
 html body #view-category.is-jobs-page .job-location-filter .job-loc-path em{font-style:normal;color:var(--theme-heading);font-weight:500}
 html body #view-category.is-jobs-page .job-location-filter .job-loc-list{display:flex;flex-direction:column;gap:2px;max-height:280px;overflow:auto}
-html body #view-category.is-jobs-page .job-loc-list .category-sub-link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:34px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--theme-text);font-weight:500;text-align:left;cursor:pointer}
 
-html body #view-category.is-jobs-page .job-loc-list .category-sub-link.active{background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:500!important}
 html body #view-category.is-jobs-page .job-loc-list .chip-count{color:var(--theme-muted);font-size:11px}
 
 /* Job detail v2: crumbs, overview tiles, rich description, skills, similar jobs */
@@ -10905,9 +10885,8 @@ html body #view-category #productGrid.job-std-list .job-std-row.job-std-row:nth-
 html[data-theme] body .category-subcategory-tile.active:not(#x):not(#view-category .category-subcategory-tile),
 html[data-theme] body .category-subcategory-tile[aria-pressed="true"]:not(#x):not(#view-category .category-subcategory-tile){background:transparent!important;border-color:var(--theme-accent)!important;color:var(--theme-accent)!important;box-shadow:none!important}
 html[data-theme] body .store-filter-link{position:relative}
-html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x):not(.is-books-page .category-sub-link){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
-html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x):not(.is-books-page .category-sub-link)::before{content:"";position:absolute;left:0;top:50%;width:3px;height:60%;transform:translateY(-50%);border-radius:3px;background:var(--theme-accent)}
-html[data-theme] body #view-category:not(.is-books-page) #categorySubFilter .category-sub-link.active:not(#x){background:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
+html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--theme-accent)!important;font-weight:600}
+html[data-theme] body :is(.store-filter-link.active,.jobs-category-list button.is-active,.jobs-subcategory-list button.is-active):not(#x)::before{content:"";position:absolute;left:0;top:50%;width:3px;height:60%;transform:translateY(-50%);border-radius:3px;background:var(--theme-accent)}
 
 /* «បានមើល» is for signed-in accounts only (the header shortcut style was overriding .hidden) */
 html body > header.hd .header-shortcuts [data-home-side="viewed"].hidden{display:none!important}
@@ -16528,8 +16507,6 @@ html body #view-category .books-admin{justify-content:flex-end}
 .book-reader.arrows-under .book-arrow{top:var(--book-arrow-top);margin-top:0}
 .book-reader.arrows-under .book-arrow.is-prev{left:var(--book-arrow-left)}
 .book-reader.arrows-under .book-arrow.is-next{right:var(--book-arrow-right)}
-/* «សៀវភៅរបស់ខ្ញុំ» group under the categories, with a thin line above */
-html body #view-category.is-books-page #categorySubFilter .books-side-mine{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
 
 /* ===== «សៀវភៅ» reader: the original PDF (pdf.js) — one / two pages side by side, zoom & move ===== */
 .book-reader .book-stage{overflow:hidden;touch-action:none}
@@ -16732,9 +16709,6 @@ html body #view-category .books-row-block.is-skeleton .books-pop .book-sk-line{w
 html body #view-category :is(.books-row-block,.book-card).is-skeleton .book-sk-line{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--theme-muted) 14%,var(--theme-surface));animation:bookPulse 1.2s ease-in-out infinite alternate}
 
 /* ===== «សៀវភៅ» left column: «អ្នកនិពន្ធទាំងអស់» opens the existing authors Drawer ===== */
-html body #view-category.is-books-page .books-author-btn{display:flex;align-items:center;gap:10px;width:100%;height:46px;margin:2px 0 6px;padding:0 10px 0 6px;border:1px solid var(--theme-border);border-radius:12px;background:var(--theme-surface);color:var(--theme-text);font:inherit;font-size:14px;text-align:left;cursor:pointer}
-html body #view-category.is-books-page .books-author-btn:hover{color:var(--theme-accent)}
-html body #view-category.is-books-page .books-author-btn .book-ap-ph{flex:0 0 auto;width:34px;height:34px;font-size:13px}
 html body #view-category.is-books-page .books-author-name{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 html body #view-category.is-books-page .books-author-chev{flex:0 0 auto;color:var(--theme-muted)}
 html body #view-category.is-books-page .book-ap-ph.is-all{color:var(--theme-accent)}
@@ -16766,8 +16740,6 @@ html body #view-category .books-row.is-authors .books-au-ph{width:min(64px,100%)
   html body #view-category .books-row.is-popular{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));column-gap:10px}
   html body #view-category .books-row.is-authors{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));column-gap:8px}
 }
-html body #view-category.is-books-page #categorySubFilter .books-side-author{margin-top:0;padding-top:0;border-top:0}
-html body #view-category.is-books-page #categorySubFilter .books-side-cat{margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-border)}
 html body #view-category .books-row.is-popular .books-pop-reads{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 html body #view-category .books-row.is-popular .books-pop-reads svg{flex:0 0 auto}
 
@@ -16890,7 +16862,6 @@ html[data-theme].book-reading,html[data-theme].book-reading body{background-colo
 .book-ic-row.is-off .book-ic-ph{opacity:.4}
 .book-ic-pick{flex:none}
 /* «កែប្រភេទ» (Admin, decision 2026-12-16): pencil next to «ប្រភេទ», editor drawer (same drawer as «មើលទាំងអស់») */
-html body #view-category .books-cat-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .books-cat-edit{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--theme-muted);cursor:pointer;transition:color .15s ease}
 .books-cat-edit:hover{color:var(--theme-accent)}
 .book-cats-drawer .cart-panel{width:min(440px,100vw)}
@@ -17577,28 +17548,6 @@ html body.is-site-admin #view-profile .acc2 .acc2-services .acc2-sc:is([data-act
   html body #view-profile .shell.account-shell{width:min(1440px,calc(100% - 32px));max-width:1440px}
   html body #view-profile .acc2{max-width:none;grid-template-columns:320px minmax(0,1fr)}
 }
-/* ===== «សៀវភៅ» left column: calm list, soft pill for the chosen row, icons for the fixed rows (owner 2026-12-22) ===== */
-html body #view-category.is-books-page #categorySubFilter:not([hidden]){gap:2px;padding:0 0 16px;margin:0 0 16px}
-html body #view-category.is-books-page #categorySubFilter h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;padding:0 10px;color:var(--theme-muted);font-size:12px;font-weight:500;letter-spacing:0}
-html body #view-category.is-books-page #categorySubFilter .books-side-mine,
-html body #view-category.is-books-page #categorySubFilter .books-side-cat{margin-top:16px;padding-top:0;border-top:0}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:7px 10px;border:0;border-radius:10px;background:transparent;box-shadow:none;color:var(--theme-text);font-size:13.5px;font-weight:500;text-align:left;transition:background-color .15s,color .15s}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link > span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link:hover{background:rgba(148,163,184,.12)}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link.active{background:var(--theme-accent-soft);color:var(--theme-accent)}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link.is-empty{opacity:.55}
-html body #view-category.is-books-page #categorySubFilter .books-row-ic{display:inline-flex;flex:0 0 auto;justify-content:center;width:18px;color:var(--theme-muted);font-style:normal}
-html body #view-category.is-books-page #categorySubFilter .books-row-dot{flex:0 0 auto;width:18px;height:8px;font-style:normal;background:radial-gradient(circle,var(--theme-muted) 0 2.5px,transparent 3px)}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link.active .books-row-ic{color:var(--theme-accent)}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link.active .books-row-dot{background:radial-gradient(circle,var(--theme-accent) 0 3px,transparent 3.5px)}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link .chip-count{flex:0 0 auto;min-width:24px;padding:1px 7px;border-radius:99px;background:rgba(148,163,184,.14);color:var(--theme-muted);font-size:11px;font-weight:500;text-align:center}
-html body #view-category.is-books-page #categorySubFilter .category-sub-link.active .chip-count{background:var(--theme-surface);color:var(--theme-accent)}
-html body #view-category.is-books-page .books-author-btn{height:48px;margin:0 0 4px;padding:0 12px 0 7px;border:0;border-radius:12px;background:var(--theme-accent-soft);color:var(--theme-accent);font-weight:500}
-html body #view-category.is-books-page .books-author-btn .book-ap-ph{background:var(--theme-surface);color:var(--theme-accent)}
-html body #view-category.is-books-page .books-author-btn .books-author-chev{color:var(--theme-accent)}
-html body #view-category.is-books-page aside.amazon-filter-sidebar .store-filter-group{border-top:0;border-bottom:0}
-html body #view-category.is-books-page #categoryPriceTypeFilterGroup{margin-top:0;padding-top:0}
-html body #view-category.is-books-page #categoryPriceTypeFilterGroup h3{margin:0 0 8px;padding:0 10px;color:var(--theme-muted);font-size:12px;font-weight:500}
 /* ===== Product detail PC: «ការពិពណ៌នា | ការវាយតម្លៃពីអ្នកទិញ | លក្ខណៈបច្ចេកទេស» tabs + specs as small boxes in 2 columns (owner 2026-12-22) ===== */
 html body #view-product .pd-tabs{display:none}
 @media (min-width:1024px){
@@ -17842,3 +17791,53 @@ html body .job-applicant dl[hidden]{display:none}
 html body .job-applicant dt{color:var(--theme-muted);font-size:13px}
 html body .job-applicant dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){html body .job-drawer.open .cart-panel{animation:none}}
+
+/* ===== Category sidebar: one look for every category (products, property, jobs, books) (owner 2026-12-22)
+   Titled blocks that fold, plain rows with the number on the right, one soft tint for the chosen row. ===== */
+@media (min-width:1024px){html body #view-category > #categoryViewMount > .home-layout-shell.amazon-store-body{grid-template-columns:256px minmax(0,1fr)}}
+html body #view-category #categoryViewMount aside.amazon-filter-sidebar{padding:4px 18px 8px;overscroll-behavior:contain}
+html body #view-category aside.amazon-filter-sidebar :is(section,.side-group,.spec-filter-field)[hidden]{display:none}
+html body #view-category aside.amazon-filter-sidebar #categorySubFilter:not([hidden]){display:block;margin:0;padding:0;border:0;background:none}
+html body #view-category aside.amazon-filter-sidebar #specificationFilterGroup{margin:0;padding:0;border:0}
+html body #view-category aside.amazon-filter-sidebar :is(.side-group,.condition-filter-group,.category-price-type-filter,.spec-filter-field):not([hidden]){display:block;margin:0;padding:8px 0 14px;border:0;border-top:1px solid var(--theme-border);border-radius:0;background:none}
+html body #view-category aside.amazon-filter-sidebar #categorySubFilter .side-group:first-child{border-top:0}
+/* titles */
+html body #view-category aside.amazon-filter-sidebar :is(.side-group > h3,.condition-filter-group > h3,.category-price-type-filter > h3,.spec-filter-field > b){display:flex;align-items:center;gap:4px;margin:0;padding:0;color:var(--theme-heading);font-size:14.5px;font-weight:600;line-height:1.6}
+html body #view-category aside.amazon-filter-sidebar .side-toggle{display:flex;flex:1;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:40px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+html body #view-category aside.amazon-filter-sidebar .side-toggle svg{flex:none;color:var(--theme-muted);transition:transform .18s ease}
+html body #view-category aside.amazon-filter-sidebar .is-closed .side-toggle svg{transform:rotate(-90deg)}
+html body #view-category aside.amazon-filter-sidebar .is-closed:not([hidden]){padding-bottom:8px}
+html body #view-category aside.amazon-filter-sidebar .is-closed > :not(h3):not(b){display:none}
+/* choices: the text lines up with the title, the tint reaches a little past it */
+html body #view-category aside.amazon-filter-sidebar .side-list{display:block;margin:0 -10px}
+html body #view-category aside.amazon-filter-sidebar .side-row{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:5px 10px;border:0;border-radius:8px;background:none;color:var(--theme-text);font-size:14px;font-weight:400;line-height:1.6;text-align:left;cursor:pointer;transition:color .15s ease}
+html body #view-category aside.amazon-filter-sidebar :is(.side-row[hidden],.side-row.is-extra){display:none}
+html body #view-category aside.amazon-filter-sidebar .side-row > span{flex:1;min-width:0;overflow-wrap:anywhere}
+html body #view-category aside.amazon-filter-sidebar .side-row > small{flex:none;color:var(--theme-muted);font-size:12.5px;font-weight:400;font-variant-numeric:tabular-nums}
+html body #view-category aside.amazon-filter-sidebar .side-row > svg{flex:none;color:var(--theme-muted)}
+html body #view-category aside.amazon-filter-sidebar .side-row.active{background:var(--theme-accent-soft);font-weight:500}
+html body #view-category aside.amazon-filter-sidebar :is(.side-row:hover,.side-row.active,.side-row.active > small){color:var(--theme-accent)}
+html body #view-category aside.amazon-filter-sidebar .category-type-tree{padding-left:14px}
+html body #view-category aside.amazon-filter-sidebar .category-type-tree .side-row{min-height:32px;font-size:13.5px}
+html body #view-category aside.amazon-filter-sidebar :is(.side-more,.spec-filter-more > summary){display:block;width:auto;min-height:36px;padding:6px 10px;border:0;background:none;color:var(--theme-accent);font-size:13.5px;font-weight:500;line-height:24px;text-align:left;cursor:pointer}
+html body #view-category aside.amazon-filter-sidebar :is(.side-more,.spec-filter-more > summary) small{font-size:12.5px;font-weight:400}
+html body #view-category aside.amazon-filter-sidebar .spec-filter-more > summary{padding-inline:0}
+html body #view-category aside.amazon-filter-sidebar .spec-filter-more[open] > summary{display:none}
+/* the other filters, same sizes */
+html body #view-category aside.amazon-filter-sidebar .spec-filter-field label{min-height:34px;padding:4px 0;color:var(--theme-text);font-size:14px}
+html body #view-category aside.amazon-filter-sidebar .spec-filter-field label small{font-size:12.5px}
+html body #view-category aside.amazon-filter-sidebar :is(.condition-segment,.category-price-type-options) .store-filter-radio{min-height:34px;font-size:13px;font-weight:500}
+html body #view-category aside.amazon-filter-sidebar .condition-filter-group{gap:0}
+html body #view-category aside.amazon-filter-sidebar .spec-filter-field > :not(b){margin-bottom:0}
+html body #view-category aside.amazon-filter-sidebar .spec-location-filter .spec-location-select > span{font-size:12.5px;font-weight:400}
+html body #view-category aside.amazon-filter-sidebar .books-cat-edit{flex:none;width:32px;height:32px}
+html body #view-category aside.amazon-filter-sidebar :is(.side-toggle,.side-row,.side-more,summary):focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:8px}
+@media (max-width:640px){
+  html body #view-category.filter-drawer-open #categoryViewMount aside.amazon-filter-sidebar{padding:0}
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar #categorySubFilter:not([hidden]){margin:0 16px;padding:0}
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > :is(.condition-filter-group,.category-price-type-filter,#specificationFilterGroup):not([hidden]){margin-inline:16px}
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar > .condition-filter-group:not([hidden]){padding-top:0;border-top:0}
+  html body #view-category.filter-drawer-open aside.amazon-filter-sidebar:has(> .condition-filter-group:not([hidden])) #categorySubFilter .side-group:first-child{border-top:1px solid var(--theme-border)}
+  html body #view-category aside.amazon-filter-sidebar :is(.side-row,.side-toggle,.side-more,.category-type-tree .side-row,.spec-filter-field label){min-height:44px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){html body #view-category aside.amazon-filter-sidebar :is(.side-toggle svg,.side-row){transition:none}}
