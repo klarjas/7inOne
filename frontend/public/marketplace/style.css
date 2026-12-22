@@ -17602,7 +17602,7 @@ html body #view-category.is-books-page #categoryPriceTypeFilterGroup h3{margin:0
 /* ===== Product detail PC: «ការពិពណ៌នា | ការវាយតម្លៃពីអ្នកទិញ | លក្ខណៈបច្ចេកទេស» tabs + specs as small boxes in 2 columns (owner 2026-12-22) ===== */
 html body #view-product .pd-tabs{display:none}
 @media (min-width:1024px){
-  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .pd-tabs{position:sticky;top:0;z-index:2;display:flex;gap:4px;margin:16px -22px 0;padding:8px 22px 0;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .pd-tabs{position:sticky;top:-20px;z-index:2;display:flex;gap:4px;margin:-4px -22px 0;padding:28px 22px 0;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
   html body #view-product .product-hero-grid .pd-tab{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border:0;background:none;color:var(--theme-muted);font-size:14px;font-weight:500;cursor:pointer;transition:color .15s}
   html body #view-product .product-hero-grid .pd-tab:hover{color:var(--theme-text)}
   html body #view-product .product-hero-grid .pd-tab.active{color:var(--theme-accent);font-weight:600}
