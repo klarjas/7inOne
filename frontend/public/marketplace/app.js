@@ -664,7 +664,9 @@ const MARKETPLACE_UI_MESSAGES = Object.freeze({
   "អ្នកទិញ": { 'zh-CN': "买家", en: "Buyer" },
   "ប្រវត្តិការបញ្ជាទិញ": { 'zh-CN': "订单历史", en: "Order history" },
   "ប្រវត្តិសំណើតថ្លៃ": { 'zh-CN': "报价请求历史", en: "Price offer history" },
-  "មើលបន្ថែម": { 'zh-CN': "View more", en: "View more" },
+  "មើលបន្ថែម": { 'zh-CN': "查看更多", en: "Show more" },
+  "បង្ហាញតិច": { 'zh-CN': "收起", en: "Show less" },
+  "រកមើលតាម": { 'zh-CN': "浏览方式", en: "Browse by" },
   "ស្នើ": { 'zh-CN': "报价", en: "Offer" },
   "មុខ": { 'zh-CN': "件", en: "items" },
   "ការបញ្ជាទិញ": { 'zh-CN': "订单", en: "Orders" },
@@ -4709,7 +4711,7 @@ function locationFilterSelectsHtml({ provinces, districts, province, district, a
     provinces.map(([value, count]) => option(value, provinceLabel(value), count, value === province)).join('') + '</select></div>';
   const districtSelect = province && districts.length ? '<div class="spec-location-select"><span>' + (pp ? 'ខណ្ឌ' : 'ស្រុក/ក្រុង/ខណ្ឌ') + '</span><select ' + attr + '="district" aria-label="' + (pp ? 'ខណ្ឌ' : 'ស្រុក/ក្រុង/ខណ្ឌ') + '"><option value="">' + (pp ? 'គ្រប់ខណ្ឌ' : 'គ្រប់ស្រុក/ក្រុង') + '</option>' +
     districts.map(([value, count]) => option(value, value, count, value === district)).join('') + '</select></div>' : '';
-  return '<div class="spec-filter-field spec-location-filter"><b>' + ic('pin', 14) + ' ទីតាំង</b><div class="spec-location-selects">' + provinceSelect + districtSelect + '</div></div>';
+  return '<div class="spec-filter-field spec-location-filter"><b>ទីតាំង</b><div class="spec-location-selects">' + provinceSelect + districtSelect + '</div></div>';
 }
 function countValues(values) {
   const counts = new Map();
@@ -4740,11 +4742,11 @@ function renderCategorySpecFilters() {
     const selected = new Set(state.activeSpecFilters[key] || []);
     const option = value => `<label><input type="checkbox" data-spec-filter="${key}" value="${esc(value)}" ${selected.has(value) ? 'checked' : ''}><span>${esc(value)}</span><small>${counts.get(value).toLocaleString('km-KH')}</small></label>`;
     const visible = values.slice(0, 6), hidden = values.slice(6);
-    const more = hidden.length ? `<details class="spec-filter-more"${hidden.some(v => selected.has(v)) ? ' open' : ''}><summary>+ ${hidden.length.toLocaleString('km-KH')} ទៀត</summary>${hidden.map(option).join('')}</details>` : '';
+    const more = hidden.length ? `<details class="spec-filter-more"${hidden.some(v => selected.has(v)) ? ' open' : ''}><summary><span>មើលបន្ថែម</span> <small>(${hidden.length})</small></summary>${hidden.map(option).join('')}</details>` : '';
     return `<div class="spec-filter-field"><b>${label}</b><div>${visible.map(option).join('')}${more}</div></div>`;
   }).join('');
   const hasPrice = scopedProducts.some(item => Number.isFinite(Number(item.display_price ?? item.price)) && Number(item.display_price ?? item.price) > 0);
-  const detailTypeSelect = detailTypes.length ? '<div class="spec-filter-field"><b>ប្រភេទលម្អិត / Detailed Type</b><div><select data-detail-type-filter><option value="all">ទាំងអស់</option>' + detailTypes.map(value => '<option value="' + esc(value) + '"' + (state.activeDetailType === value ? ' selected' : '') + '>' + esc(value) + '</option>').join('') + '</select></div></div>' : '';
+  const detailTypeSelect = detailTypes.length ? '<div class="spec-filter-field"><b>ប្រភេទលម្អិត</b><div><select data-detail-type-filter><option value="all">ទាំងអស់</option>' + detailTypes.map(value => '<option value="' + esc(value) + '"' + (state.activeDetailType === value ? ' selected' : '') + '>' + esc(value) + '</option>').join('') + '</select></div></div>' : '';
 
   const prices = scopedProducts.map(item => Number(item.display_price ?? item.price)).filter(value => Number.isFinite(value) && value > 0);
   const priceFloor = prices.length ? Math.floor(Math.min(...prices)) : 0, priceCeil = prices.length ? Math.ceil(Math.max(...prices)) : 0;
@@ -4766,6 +4768,7 @@ function renderCategorySpecFilters() {
   }
   root.innerHTML = brandBlock + priceBlock + detailTypeSelect + otherSections + locationBlock;
   group.hidden = !sections && !hasPrice && !detailTypeSelect && !locationBlock;
+  syncCategorySidebar();
 }
 function verifiedStoreBadge(vendorId, showKhmerLabel = false) {
   const id = String(vendorId || '');
@@ -5247,6 +5250,67 @@ function inferMarketplaceSubcategory(item) {
   }
   return '';
 }
+/* --------------------------------------------------------------------------
+   Category sidebar: one look for every category (products, property, jobs, books)
+   -------------------------------------------------------------------------- */
+// One choice: name on the left, plain number on the right. `attrs` is ready-made HTML (escaped by the caller).
+function sideRowHtml({ label, count = '', active = false, attrs = '', cls = '', countAttrs = '', own = false }) {
+  return `<button type="button" class="side-row${cls ? ' ' + cls : ''}${active ? ' active' : ''}" ${attrs} aria-pressed="${active}"><span${own ? ' data-user-content' : ''}>${esc(label)}</span><small ${countAttrs}>${esc(count)}</small></button>`;
+}
+// A titled block of choices. `key` remembers folded / «មើលបន្ថែម» for this block; `extra` sits beside the title.
+function sideGroupHtml(key, title, rows, extra = '') {
+  return `<div class="side-group" data-side-key="${esc(key)}"><h3><span>${esc(title)}</span>${extra}</h3><div class="side-list">${rows}</div></div>`;
+}
+const SIDE_ROWS_SHOWN = 8;
+const sideClosed = new Set(), sideOpened = new Set();
+function sideKeyOf(block) {
+  return block.dataset.sideKey || block.id || block.querySelector('[data-spec-filter]')?.dataset.specFilter
+    || [...block.classList].find(name => /-(filter|group)$/.test(name) && name !== 'store-filter-group') || block.querySelector(':scope > b')?.textContent.trim() || '';
+}
+// Run after any part of the sidebar was drawn: titles fold their block, and a long list shows 8 choices + «មើលបន្ថែម».
+function syncCategorySidebar() {
+  const aside = document.querySelector('#view-category aside.amazon-filter-sidebar');
+  if (!aside) return;
+  // «ស្ថានភាព» only means something for products, «ប្រភេទតម្លៃ» for products and books.
+  const products = !state.jobsPage && !state.booksPage && state.activeListingType !== 'real_estate';
+  aside.querySelector('.condition-filter-group').hidden = !products;
+  aside.querySelector('.category-price-type-filter').hidden = !products && !state.booksPage;
+  aside.querySelectorAll('.side-group > h3, .condition-filter-group > h3, .category-price-type-filter > h3, .spec-filter-field > b').forEach(head => {
+    const block = head.parentElement, key = block.dataset.sideKey ||= sideKeyOf(block);
+    let toggle = head.querySelector(':scope > .side-toggle');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'side-toggle';
+      toggle.append(...[...head.childNodes].filter(node => node.nodeName !== 'BUTTON'));
+      toggle.insertAdjacentHTML('beforeend', ic('chevronDown', 16));
+      head.prepend(toggle);
+    }
+    toggle.setAttribute('aria-expanded', String(!sideClosed.has(key)));
+    block.classList.toggle('is-closed', sideClosed.has(key));
+  });
+  aside.querySelectorAll('.side-group > .side-list').forEach(list => {
+    const key = list.parentElement.dataset.sideKey, open = sideOpened.has(key);
+    const rows = [...list.children].filter(row => row.matches('.side-row') && !row.hidden);
+    const long = rows.length > SIDE_ROWS_SHOWN + 2;
+    // The chosen one is never folded away.
+    rows.forEach((row, i) => row.classList.toggle('is-extra', long && !open && i >= SIDE_ROWS_SHOWN && !row.classList.contains('active')));
+    let more = list.querySelector(':scope > .side-more');
+    if (!long) { more?.remove(); return; }
+    if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'side-more'; }
+    const html = open ? '<span>បង្ហាញតិច</span>' : `<span>មើលបន្ថែម</span> <small>(${list.querySelectorAll('.is-extra').length})</small>`;
+    if (more.dataset.html !== html) { more.innerHTML = html; more.dataset.html = html; }
+    more.setAttribute('aria-expanded', String(open));
+    if (list.lastElementChild !== more) list.append(more);
+  });
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest?.('.amazon-filter-sidebar :is(.side-toggle, .side-more)');
+  if (!button) return;
+  const key = button.closest('[data-side-key]')?.dataset.sideKey, set = button.matches('.side-more') ? sideOpened : sideClosed;
+  if (set.has(key)) set.delete(key); else set.add(key);
+  syncCategorySidebar();
+});
 // Types (3rd level) listed under the chosen sub-category in the category sidebar.
 const CATEGORY_OTHER = '__other';
 function renderCategoryTypeTree(root) {
@@ -5269,8 +5333,8 @@ function renderCategoryTypeTree(root) {
     const count = counts.get(type) || 0;
     const on = state.activeDetailType === type;
     if (!count && !on) return '';
-    return '<button type="button" class="category-type-link' + (on ? ' active' : '') + '" data-category-type="' + esc(type) + '" aria-pressed="' + on + '"><span>' + esc(type) + '</span><small>' + count + '</small></button>';
-  }).join('') + (untyped ? '<button type="button" class="category-type-link is-other' + (state.activeDetailType === CATEGORY_OTHER ? ' active' : '') + '" data-category-type="' + CATEGORY_OTHER + '" aria-pressed="' + (state.activeDetailType === CATEGORY_OTHER) + '"><span>ផ្សេងៗ</span><small>' + untyped + '</small></button>' : '');
+    return sideRowHtml({ label: type, count, active: on, attrs: `data-category-type="${esc(type)}"` });
+  }).join('') + (untyped ? sideRowHtml({ label: 'ផ្សេងៗ', count: untyped, active: state.activeDetailType === CATEGORY_OTHER, attrs: `data-category-type="${CATEGORY_OTHER}"` }) : '');
   if (!tree.innerHTML) return;
   anchor.after(tree);
 }
@@ -5294,7 +5358,7 @@ function updateMarketplaceSubcategoryCounts() {
     const unsorted = state.products.filter(item => item.listing_type === 'product' && item.category === state.activeCategory && !inferMarketplaceSubcategory(item)).length;
     if (unsorted) {
       const last = [...chipRoot.querySelectorAll('[data-category-sub]')].pop();
-      last?.insertAdjacentHTML('afterend', '<button type="button" class="store-filter-link category-sub-link' + (state.categoryUnsortedOnly ? ' active' : '') + '" data-category-unsorted aria-pressed="' + Boolean(state.categoryUnsortedOnly) + '"><span>ផ្សេងៗ</span><small class="chip-count">' + unsorted + '</small></button>');
+      last?.insertAdjacentHTML('afterend', sideRowHtml({ label: 'ផ្សេងៗ', count: unsorted, active: Boolean(state.categoryUnsortedOnly), attrs: 'data-category-unsorted' }));
     }
     chipRoot.querySelectorAll('[data-category-sub]').forEach(link => { if (state.categoryUnsortedOnly) link.classList.remove('active'); });
     const inCategory = state.products.filter(item => item.listing_type !== 'job' && listingCategoryKey(item) === state.activeCategory).length +
@@ -5305,7 +5369,6 @@ function updateMarketplaceSubcategoryCounts() {
       const link = badge.closest('[data-category-sub]');
       const active = value === state.activeSubcategory;
       badge.textContent = count.toLocaleString('km-KH');
-      link?.classList.toggle('is-empty', count === 0 && value !== 'all' && !active);
       if (link) link.hidden = value !== 'all' && count === 0 && !active;
     });
   }
@@ -6084,10 +6147,14 @@ function renderJobsSidebar() {
   const page = state.jobsPage;
   const inScope = jobs.filter(item => jobMatchesFilters(item, 'category'));
   const count = id => inScope.filter(item => id === 'all' || String(item.category || '') === id).length;
-  sub.innerHTML = '<h3>ប្រភេទការងារ</h3>' + [['all', 'ទាំងអស់'], ...Object.keys(LISTING_TAXONOMY.jobs || {}).map(id => [id, jobCategoryLabel(id)])].map(([id, label]) => {
+  // Kinds without a job are left out, but not while the list is still loading.
+  const rows = [['all', 'ទាំងអស់'], ...Object.keys(LISTING_TAXONOMY.jobs || {}).map(id => [id, jobCategoryLabel(id)])].map(([id, label]) => {
     const n = count(id), on = page.category === id;
-    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || id === 'all' ? '' : ' is-empty') + '" data-jobs-category="' + esc(id) + '" aria-pressed="' + on + '"><span>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
+    if (jobs.length && !n && !on && id !== 'all') return '';
+    return sideRowHtml({ label, count: jobs.length ? n : '', active: on, attrs: `data-jobs-category="${esc(id)}"` });
   }).join('');
+  sub.innerHTML = sideGroupHtml('jobs', 'ប្រភេទ', rows);
+  syncCategorySidebar();
   sub.hidden = false;
 }
 function renderJobsFilters() {
@@ -6097,7 +6164,8 @@ function renderJobsFilters() {
   const jobs = state.products.filter(item => item.listing_type === 'job');
   const empScope = jobs.filter(item => jobMatchesFilters(item, 'employment'));
   const empKeys = [...new Set(jobs.map(item => String(item.employment_type || '')).filter(Boolean))];
-  const employment = empKeys.length ? '<div class="spec-filter-field job-filter"><b>ទម្រង់ការងារ</b><div class="tag-list">' + [['all', 'ទាំងអស់'], ...empKeys.map(k => [k, JOB_EMPLOYMENT_LABELS[k] || k])].map(([k, label]) => '<button type="button" class="tag-chip' + (page.employment === k ? ' is-active' : '') + '" data-jobs-employment="' + esc(k) + '">' + esc(label) + ' <small>' + (k === 'all' ? empScope.length : empScope.filter(i => i.employment_type === k).length) + '</small></button>').join('') + '</div></div>' : '';
+  const employment = empKeys.length ? '<div class="spec-filter-field job-type-filter"><b>ទម្រង់ការងារ</b><div class="side-list">' + [['all', 'ទាំងអស់'], ...empKeys.map(k => [k, JOB_EMPLOYMENT_LABELS[k] || k])].map(([k, label]) =>
+    sideRowHtml({ label, count: k === 'all' ? empScope.length : empScope.filter(i => i.employment_type === k).length, active: page.employment === k, attrs: `data-jobs-employment="${esc(k)}"` })).join('') + '</div></div>' : '';
   const salary = '<div class="spec-filter-field job-filter"><b>ប្រាក់ខែចាប់ពី ($)</b><div><input type="number" min="0" step="10" class="job-salary-input" data-jobs-salary placeholder="ឧ. 300" value="' + esc(page.salaryMin || '') + '"></div></div>';
   // Location: province then district dropdowns (stops at district).
   const valuesAt = i => {
@@ -6107,6 +6175,7 @@ function renderJobsFilters() {
   const province = locationFilterSelectsHtml({ provinces: valuesAt(0), districts: page.province ? valuesAt(1) : [], province: page.province, district: page.district, attr: 'data-jobs-loc-select' }).replace('spec-location-filter', 'spec-location-filter job-filter job-location-filter');
   root.innerHTML = province + employment + salary;
   group.hidden = false;
+  syncCategorySidebar();
 }
 // Jobs show the poster's profile photo (falls back to the first letter of their name).
 // Standard job row, used everywhere jobs are listed (home «ការងារថ្មីៗ», «ការងារផ្សេងទៀត»):
@@ -6209,7 +6278,7 @@ function renderCategoryPage(category) {
  const subFilter=$('categorySubFilter');
  if(subFilter){
    const items=[{value:'all',label:'ទាំងអស់'},...getMarketplaceSubcategories(category)];
-   subFilter.innerHTML='<h3>ប្រភេទរង</h3>'+items.map(item=>'<button type="button" class="store-filter-link category-sub-link'+(item.value===selected.value?' active':'')+'" data-category="'+esc(category)+'" data-category-sub="'+esc(item.value)+'" aria-pressed="'+(item.value===selected.value)+'"><span>'+esc(item.label)+'</span><small class="chip-count" data-chip-count="'+esc(item.value)+'"></small></button>').join('');
+   subFilter.innerHTML=sideGroupHtml('category:'+category,'ប្រភេទ',items.map(item=>sideRowHtml({ label:item.label, active:item.value===selected.value, attrs:`data-category="${esc(category)}" data-category-sub="${esc(item.value)}"`, countAttrs:`data-chip-count="${esc(item.value)}"` })).join(''));
    subFilter.hidden=false;
  }
  const pageIcon=$('categoryPageIcon'); if(pageIcon) pageIcon.innerHTML=meta.icon||'';
@@ -6229,6 +6298,7 @@ function renderCategoryPage(category) {
  });
  document.querySelectorAll('[data-property-type]').forEach(button=>button.classList.toggle('active',button.dataset.propertyType===(category==='property'?state.activeSubcategory:'all')));
  renderMarketplaceSubcategoryFilters();
+ syncCategorySidebar();
 }
 function openCategoryPage(category, subcategory='all', options={}) {
  if(category==='jobs') return openJobsPage(subcategory, options);
@@ -18852,7 +18922,8 @@ function openBooksPage(options = {}) {
   state.jobsPage = null;
   state.booksPage = { cat };
   state.categoryUnsortedOnly = false; state.activeSpecFilters = {}; state.activeDetailType = 'all'; state.specPriceMin = ''; state.specPriceMax = '';
-  state.activeCategory = 'all'; state.activeSubcategory = 'all'; state.searchTerm = '';
+  state.activeCategory = 'all'; state.activeSubcategory = 'all'; state.searchTerm = ''; state.activePriceType = 'all';
+  document.querySelectorAll('[data-price-type-filter]').forEach(input => { input.checked = input.value === 'all'; });
   const root = $('marketplaceCategoryPage'); const mount = $('categoryViewMount');
   const layout = document.querySelector('#view-home > .home-layout-shell') || mount?.querySelector('.home-layout-shell');
   if (root && layout && mount) { mount.append(root, layout); root.hidden = false; layout.hidden = false; }
@@ -18900,39 +18971,31 @@ function libToggleSave(id) {
   toast(i < 0 ? 'បានទុកសៀវភៅ' : 'បានដកចេញ');
   renderBooksGrid();
 }
-// Left column: «ប្រភេទ» (ទាំងអស់ + every book category) and «សៀវភៅរបស់ខ្ញុំ» (ប្រវត្តិអាន · សៀវភៅរក្សាទុក).
+// Left column: «ប្រភេទ», «រកមើលតាម» (អ្នកនិពន្ធ · សៀវភៅជាសំឡេង) and «សៀវភៅរបស់ខ្ញុំ» (ប្រវត្តិអាន · សៀវភៅរក្សាទុក).
 // «ប្រវត្តិអាន» uses the key «recent» (not «history», which is the «ប្រវត្តិសាស្ត្រ» book category).
 const bookHistory = () => { const P = bookProgress(); return library.list.filter(b => P[b.id] && bookLangs(b).length).sort((a, c) => (P[c.id].at || 0) - (P[a.id].at || 0)); };
-// «អ្នកនិពន្ធទាំងអស់» is a simple trigger for the existing all-authors Drawer; no inline dropdown.
-function booksAuthorSelectHtml(books) {
-  if (!books.some(b => bookAuthorKey(b) && bookLangs(b).length)) return '';
-  const allIcon = '<span class="book-ap-ph is-all"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17.5 19a5 5 0 0 0-2-4"/></svg></span>';
-  return '<button type="button" class="books-author-btn" data-books-authors-open aria-haspopup="dialog">' +
-    allIcon + '<span class="books-author-name">' + esc(marketplaceUiText('អ្នកនិពន្ធទាំងអស់')) + '</span>' +
-    '<svg class="books-author-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>';
-}
 function renderBooksSidebar() {
   const sub = $('categorySubFilter'); if (!sub || !state.booksPage) return;
   const saved = bookSavedIds(), cat = state.booksPage.cat;
   const books = library.list.filter(libMatches);
-  // small line icon in front of the fixed rows; book categories get a dot
-  const ROW_ICON = { all: 'grid', audiobook: 'headphones', recent: 'clock', saved: 'bookmark' };
-  const row = (key, label, n, own) => {
-    const on = cat === key;
-    const mark = ROW_ICON[key] ? '<i class="books-row-ic">' + ic(ROW_ICON[key], 16) + '</i>' : '<i class="books-row-dot" aria-hidden="true"></i>';
-    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '">' + mark + '<span' + (own ? ' data-user-content' : '') + '>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
-  };
-  const authors = booksAuthorSelectHtml(books);
+  const has = library.loaded;
+  // Empty categories are left out (not while loading); history and saved books always stay.
+  const row = (key, label, n, { own = false, keep = false } = {}) => has && !n && !keep && cat !== key ? ''
+    : sideRowHtml({ label, count: has && (n || cat === key || key === 'all') ? n : '', active: cat === key, attrs: `data-books-cat="${esc(key)}"`, own });
   // Admin: «កែ» next to the heading opens the categories editor
   const edit = isAdmin() ? '<button type="button" class="books-cat-edit" data-books-cats-edit aria-label="' + esc(marketplaceUiText('កែប្រភេទ')) + '" title="' + esc(marketplaceUiText('កែប្រភេទ')) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>' : '';
-  const html = authors + '<h3 class="books-cat-head' + (authors ? ' books-side-cat' : '') + '"><span>ប្រភេទ</span>' + edit + '</h3>' + row('all', 'ទាំងអស់', books.length) +
-    row('audiobook', 'សៀវភៅជាសំឡេង', books.filter(b => b.content_type === 'audiobook').length, true) +
-    bookCats().map(c => row(c.key, bookCategoryLabel(c.key), books.filter(b => (b.category || 'other') === c.key).length, true)).join('') +
-    '<h3 class="books-side-mine">សៀវភៅរបស់ខ្ញុំ</h3>' +
-    row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length) +
-    row('saved', 'សៀវភៅរក្សាទុក', books.filter(b => saved.includes(b.id)).length);
+  const audio = row('audiobook', 'សៀវភៅជាសំឡេង', books.filter(b => b.content_type === 'audiobook').length);
+  // «អ្នកនិពន្ធទាំងអស់» opens the all-authors drawer, so it has an arrow and is never «chosen».
+  const authors = books.some(b => bookAuthorKey(b) && bookLangs(b).length)
+    ? `<button type="button" class="side-row is-link" data-books-authors-open aria-haspopup="dialog"><span>អ្នកនិពន្ធទាំងអស់</span>${ic('chevronRight', 16)}</button>` : '';
+  const html = sideGroupHtml('books', 'ប្រភេទ', row('all', 'ទាំងអស់', books.length, { keep: true }) +
+      bookCats().map(c => row(c.key, bookCategoryLabel(c.key), books.filter(b => (b.category || 'other') === c.key).length, { own: true })).join(''), edit) +
+    (audio || authors ? sideGroupHtml('books-browse', 'រកមើលតាម', authors + audio) : '') +
+    sideGroupHtml('books-mine', 'សៀវភៅរបស់ខ្ញុំ', row('recent', 'ប្រវត្តិអាន', bookHistory().filter(libMatches).length, { keep: true }) +
+      row('saved', 'សៀវភៅរក្សាទុក', books.filter(b => saved.includes(b.id)).length, { keep: true }));
   // write only when it changed (scrolling re-runs the results render)
-  if (sub.dataset.booksHtml !== html) { sub.innerHTML = html; sub.dataset.booksHtml = html; }
+  if (sub.dataset.booksHtml !== html || !sub.querySelector('[data-books-cat]')) { sub.innerHTML = html; sub.dataset.booksHtml = html; }
+  syncCategorySidebar();
   sub.hidden = false;
 }
 // The results: «អានបន្ត» row, (Admin) «ដាក់សៀវភៅ», then the covers.
@@ -19129,9 +19192,10 @@ function renderBooksGrid() {
   if (!booksPageOn() && !state.booksPage) return;
   const grid = $('productGrid'); if (!grid || !state.booksPage) return;
   const P = bookProgress(), saved = bookSavedIds(), admin = isAdmin(), cat = state.booksPage.cat, author = state.booksPage.author || '';
-  const listKey = cat + '|' + author + '|' + library.q.trim();
+  const priceType = state.activePriceType || 'all';
+  const listKey = cat + '|' + author + '|' + priceType + '|' + library.q.trim();
   if (state.booksPage.listKey !== listKey) { state.booksPage.listKey = listKey; state.booksPage.pages = 1; }
-  const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (cat === 'all' || cat === 'recent' || (cat === 'audiobook' ? b.content_type === 'audiobook' : (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat))));
+  const list = (cat === 'recent' ? bookHistory() : library.list).filter(b => libMatches(b) && (!author || bookAuthorKey(b) === author) && (priceType === 'all' || (b.access_type === 'paid') === (priceType === 'paid')) && (cat === 'all' || cat === 'recent' || (cat === 'audiobook' ? b.content_type === 'audiobook' : (cat === 'saved' ? saved.includes(b.id) : (b.category || 'other') === cat))));
   const editIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
   let head = '';
   // posting a book: «ប្រកាស» → «សៀវភៅ» (Admin), see openListingTypeChooser()
