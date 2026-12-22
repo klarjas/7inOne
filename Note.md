@@ -859,3 +859,5 @@ Do not change a similarly named file until the actual route and call chain prove
 **Access control:** Public book listings include YouTube parts only for free audiobooks. Paid audiobook parts are returned only by the authenticated audiobook endpoint after `library_has_book_access` confirms entitlement; account progress reads/writes use the same check. Keep the part table inaccessible to `anon` and `authenticated` SQL roles.
 
 **Operational notes:** YouTube playback requires network access to YouTube and its IFrame API. The cover continues through the existing Telegram upload pipeline. The player drawer intentionally does not display a large book cover or a list of other books. Do not modify the existing PDF reader when extending audiobook behavior.
+
+- 2026-12-22 (owner «នៅលើphone អត់ស្អាតសោះ»): phone product page (`k24DetailHtml({ specGrid: true })`, products only) shows «លក្ខណៈបច្ចេកទេស» as 2-column soft boxes (name small on top, value bold, no «៖») and «ការពិពណ៌នា» as its own section with its own heading (hidden when empty); jobs and property keep the one description list. Styles: block «Phone product page» at the end of `style.css`.

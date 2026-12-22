@@ -17638,3 +17638,12 @@ html body #view-product .pd-tabs{display:none}
 .detail-map-frame .detail-map-shield{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
 .detail-map-frame.is-active .detail-map-shield{display:none}
 .detail-map-frame .detail-map-shield:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:12px}
+/* ===== Phone product page: «លក្ខណៈបច្ចេកទេស» as 2-column soft boxes, «ការពិពណ៌នា» on its own (owner 2026-12-22) ===== */
+@media (max-width:640px){
+  html body #view-product .k24-desc dl.is-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html body #view-product .k24-desc dl.is-grid > div{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:12px;background:rgba(148,163,184,.10)}
+  html body #view-product .k24-desc dl.is-grid dt{color:var(--theme-muted);font-size:12px;line-height:1.4}
+  html body #view-product .k24-desc dl.is-grid dd{overflow-wrap:anywhere;color:var(--theme-heading);font-size:14px;font-weight:600;line-height:1.45}
+  html body #view-product .k24-desc.k24-specs + .k24-desc{padding-top:4px}
+  html body #view-product .k24-desc .k24-desc-text{margin-top:0;color:var(--theme-text)}
+}
