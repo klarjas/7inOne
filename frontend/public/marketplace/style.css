@@ -16123,7 +16123,7 @@ html body .chat-sk-bubble.is-product{width:min(250px,70%);height:76px;border-rad
    Phone (≤640px) keeps the k24 layout. */
 @media (min-width:1024px){
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid{align-items:stretch}
-  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info{display:flex;flex-direction:column;contain:size;align-self:stretch;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:20px 22px 0;background:var(--theme-surface);box-shadow:none;scrollbar-width:thin}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info{display:flex;flex-direction:column;contain:size;align-self:stretch;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:auto;margin:0;padding:20px 22px 0;border:0;background:var(--theme-surface);box-shadow:none;scrollbar-width:thin}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-heading-block{display:contents}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-primary-actions{order:99;position:sticky;bottom:0;z-index:3;margin:auto -22px 0;padding:12px 22px 14px;border-top:1px solid var(--theme-border);background:var(--theme-surface)}
   html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid :is(.product-seller-card,.product-detail-description){margin:16px 0 0;padding:16px 0 0;border:0;border-top:1px solid var(--theme-border);border-radius:0;background:none;box-shadow:none}
@@ -17599,3 +17599,27 @@ html body #view-category.is-books-page .books-author-btn .books-author-chev{colo
 html body #view-category.is-books-page aside.amazon-filter-sidebar .store-filter-group{border-top:0;border-bottom:0}
 html body #view-category.is-books-page #categoryPriceTypeFilterGroup{margin-top:0;padding-top:0}
 html body #view-category.is-books-page #categoryPriceTypeFilterGroup h3{margin:0 0 8px;padding:0 10px;color:var(--theme-muted);font-size:12px;font-weight:500}
+/* ===== Product detail PC: «ការពិពណ៌នា | ការវាយតម្លៃពីអ្នកទិញ | លក្ខណៈបច្ចេកទេស» tabs + specs as small boxes in 2 columns (owner 2026-12-22) ===== */
+html body #view-product .pd-tabs{display:none}
+@media (min-width:1024px){
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .pd-tabs{position:sticky;top:0;z-index:2;display:flex;gap:4px;margin:16px -22px 0;padding:8px 22px 0;border-bottom:1px solid var(--theme-border);background:var(--theme-surface)}
+  html body #view-product .product-hero-grid .pd-tab{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;border:0;background:none;color:var(--theme-muted);font-size:14px;font-weight:500;cursor:pointer;transition:color .15s}
+  html body #view-product .product-hero-grid .pd-tab:hover{color:var(--theme-text)}
+  html body #view-product .product-hero-grid .pd-tab.active{color:var(--theme-accent);font-weight:600}
+  html body #view-product .product-hero-grid .pd-tab.active::after{content:"";position:absolute;right:10px;bottom:-1px;left:10px;height:2px;border-radius:2px;background:var(--theme-accent)}
+  html body #view-product .product-hero-grid .pd-tab small{min-width:20px;padding:0 6px;border-radius:99px;background:rgba(148,163,184,.16);color:inherit;font-size:11px;line-height:18px;text-align:center}
+  html body #view-product .product-hero-grid .pd-tab:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:8px}
+  /* one tab at a time; the tab name replaces each section's own heading */
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info:has(.pd-tabs) .product-detail-description{margin-top:0;padding-top:16px;border-top:0}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info:has(.pd-tabs) :is(.product-spec-section, .product-description-copy, .rv-head) > h2{display:none}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info:has(.pd-tabs) .product-detail-description > .product-description-copy{margin-top:0;padding-top:0;border-top:0}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info:has(.pd-tabs) .product-detail-description > :is(.product-warranty-section,.detail-location-section,section:not(.product-spec-section):not(.product-description-copy)){margin-top:16px}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info[data-pd-tab="desc"] :is(.product-spec-section,.product-trust-reviews-grid),
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info[data-pd-tab="reviews"] .product-detail-description,
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info[data-pd-tab="specs"] :is(.product-detail-description > :not(.product-spec-section),.product-trust-reviews-grid){display:none}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-detail-info[data-pd-tab="reviews"] .product-trust-reviews-grid{margin-top:0;padding-top:16px;border-top:0}
+  /* specs: two columns of soft boxes, name small on top, value below */
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-spec-list.is-two-col{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-spec-list.is-two-col > p.product-spec-item{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:0;border-radius:12px;background:rgba(148,163,184,.10)}
+  html body #view-product .product-detail-page:not(.job-detail-page):not(.property-detail-page) .product-hero-grid .product-spec-list.is-two-col > p.product-spec-item > span{font-size:14px}
+}

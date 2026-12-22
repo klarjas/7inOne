@@ -2406,6 +2406,7 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ប្ដូរទៅងងឹត": { en: "Switch to dark theme", 'zh-CN': "切换到深色主题" },
   "ប្ដូរទៅពណ៌ស្រស់": { en: "Switch to light theme", 'zh-CN': "切换到浅色主题" },
   "ការវាយតម្លៃពីអ្នកទិញ": { en: "Buyer reviews", 'zh-CN': "买家评价" },
+  "ព័ត៌មានទំនិញ": { en: "Product information", 'zh-CN': "商品信息" },
   "ការធានា": { en: "Warranty", 'zh-CN': "保修" },
   "ត្រឡប់ក្រោយ": { en: "Back", 'zh-CN': "返回" },
   "ការវាយតម្លៃ": { en: "Reviews", 'zh-CN': "评价" },
@@ -7005,6 +7006,7 @@ function prefetchProductDetail(id) {
 }
 const productDetailMemory = new Map();
 async function openProduct(id, options = {}) {
+  if (String(state.currentProduct?.id || '') !== String(id)) state.productDetailTab = 'desc';
   if (document.body.classList.contains('product-transition-lock')) return false;
   state.reviewFilter = 'all';
   if (!id) { toast('មិនមានលេខសម្គាល់ទំនិញទេ។', 'warning'); return false; }
@@ -8105,7 +8107,7 @@ function renderProductDetail(options = {}) {
     ${k24Html}
     <section class="product-hero-grid">
       <div class="product-detail-gallery">${galleryHtml}</div>
-      <div class="product-detail-info">
+      <div class="product-detail-info" data-pd-tab="${esc(state.productDetailTab || 'desc')}">
 
         <div class="product-heading-block">
           <nav class="product-crumbs" aria-label="ទីតាំងទំព័រ"><button type="button" data-product-crumb="home">ទំព័រដើម</button><span aria-hidden="true">›</span>${p.category ? `<button type="button" data-product-crumb="category">${esc(CATEGORIES[p.category] || p.category)}</button>` : ''}</nav>
@@ -8155,6 +8157,9 @@ function renderProductDetail(options = {}) {
 
         ${sheetMenuHtml}
 
+        <div class="pd-tabs" role="tablist" aria-label="${esc(marketplaceUiText('ព័ត៌មានទំនិញ'))}">
+          ${[['desc', 'ការពិពណ៌នា'], ['reviews', 'ការវាយតម្លៃពីអ្នកទិញ'], ['specs', 'លក្ខណៈបច្ចេកទេស']].map(([key, label]) => `<button type="button" role="tab" class="pd-tab${(state.productDetailTab || 'desc') === key ? ' active' : ''}" data-pd-tab-pick="${key}" aria-selected="${(state.productDetailTab || 'desc') === key}">${esc(marketplaceUiText(label))}${key === 'reviews' && reviewTotal ? ` <small>${reviewTotal}</small>` : ''}</button>`).join('')}
+        </div>
         <article class="product-detail-description">
           <section class="product-spec-section">
             <h2>${ic('sliders', 18)} លក្ខណៈបច្ចេកទេស</h2>
@@ -8218,6 +8223,13 @@ function renderProductDetail(options = {}) {
   $('productDetail').querySelector('[data-product-crumb="category"]')?.addEventListener('click', () => openCategoryPage(p.category, 'all'));
   bindK24Detail($('productDetail'), images.map(im => im.image_url));
   $('productDetail').querySelector('[data-review-login]')?.addEventListener('click', () => openAuth('login'));
+  // PC info panel: «ការពិពណ៌នា | ការវាយតម្លៃពីអ្នកទិញ | លក្ខណៈបច្ចេកទេស» tabs (the phone shows all sections; tabs hidden there by CSS)
+  $('productDetail').querySelectorAll('[data-pd-tab-pick]').forEach(tab => tab.addEventListener('click', () => {
+    const key = tab.dataset.pdTabPick, info = tab.closest('.product-detail-info');
+    state.productDetailTab = key;
+    if (info) info.dataset.pdTab = key;
+    tab.parentElement.querySelectorAll('[data-pd-tab-pick]').forEach(t => { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
+  }));
   $('productReviews')?.addEventListener('click', event => {
     const filterButton = event.target.closest('[data-review-filter]');
     if (filterButton) {
