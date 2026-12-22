@@ -314,6 +314,10 @@ For cart/checkout, search the current app.js for cart state, cart view and check
 | Translations | `MARKETPLACE_UI_MESSAGES` in `app.js`: «ជ្រើសរើសទីតាំង», «ស្រុក/ខណ្ឌ», «រកមិនឃើញ», «លក្ខខណ្ឌ និងអត្ថប្រយោជន៍», «ទំនាក់ទំនង និងតំណ», «វីដេអូ និងផែនទី», «Google Maps តំណ», «YouTube Video តំណ» |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`, geo rows): location path → codes, draft restore, job submit payload, EN/中文 switch, Colorful/Dark, phone/PC |
 
+### CSS brace check after merges (fix 2026-12-22)
+
+Resolving the `style.css` conflict for #732 dropped the `}` closing the phone `@media (max-width:1023px)` block of the inline Library Admin, so every rule after it (Account on PC, …) was nested in that phone query and never applied on PC. After any `style.css` conflict, check that braces balance (comments and strings removed, `{` count = `}` count) before pushing.
+
 ### Admin «គ្រប់គ្រង KHQR និងការទូទាត់» inside the Admin page (decision 2026-12-22)
 
 | Location | Purpose; caller / route; related files and tests |
