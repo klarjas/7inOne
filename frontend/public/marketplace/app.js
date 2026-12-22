@@ -2528,6 +2528,7 @@ const MARKETPLACE_EXTRA_MESSAGES = Object.freeze({
   "ល្បឿនចាក់": { en: "Playback speed", 'zh-CN': "播放速度" },
   "គ្រប់ទីតាំង": { en: "All locations", 'zh-CN': "所有地点" },
   "ទីតាំង": { en: "Location", 'zh-CN': "地点" },
+  "ចុចដើម្បីប្រើផែនទី": { en: "Click to use the map", 'zh-CN': "点击以使用地图" },
   "បង្ហាញបន្ថែម": { en: "Show more", 'zh-CN': "显示更多" },
   "ថ្មីបំផុត": { en: "Newest", 'zh-CN': "最新" },
   "តម្រង": { en: "Filters", 'zh-CN': "筛选" },
@@ -7192,7 +7193,7 @@ function renderDetailMapSection(item) {
   if (!rawUrl) return location ? `<div class="detail-location"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}</div>` : '';
   const embedUrl = extractGoogleMapEmbedUrl(rawUrl, location || 'Cambodia');
   const fallbackUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(location || rawUrl || 'Cambodia');
-  return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}<div class="detail-map-frame${embedUrl ? ' has-map-embed' : ' is-error'}">${embedUrl ? `<iframe data-detail-map src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>` : ''}<a class="detail-map-fallback" href="${esc(fallbackUrl)}" target="_blank" rel="noopener noreferrer"${embedUrl ? ' hidden' : ''}> ${ic('external-link',13)} បើកផែនទី</a></div></section>`;
+  return `<section class="detail-map-section"><div class="detail-location-heading">${ic('pin',17)} <b>ទីតាំង</b></div>${locationLinesHtml(normalizeKhLocation(item.location), item.address)}<div class="detail-map-frame${embedUrl ? ' has-map-embed' : ' is-error'}">${embedUrl ? `<iframe data-detail-map src="${esc(embedUrl)}" title="Google Maps location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><button type="button" class="detail-map-shield" data-map-shield aria-label="${esc(marketplaceUiText('ចុចដើម្បីប្រើផែនទី'))}"></button>` : ''}<a class="detail-map-fallback" href="${esc(fallbackUrl)}" target="_blank" rel="noopener noreferrer"${embedUrl ? ' hidden' : ''}> ${ic('external-link',13)} បើកផែនទី</a></div></section>`;
 }
 // Product-page safety tips: Admin can change them (Admin › ការណែនាំសុវត្ថិភាពអ្នកទិញ); these are the defaults.
 const DEFAULT_BUYER_SAFETY_TIPS = [
@@ -7219,7 +7220,7 @@ function renderProductDetailLocation(item, { productSafety = false } = {}) {
         ${locationLinesHtml(normalizeKhLocation(item.location), item.address)}
       </div>
       <div class="detail-map-frame${embedUrl ? ' has-map-embed' : ' is-error'}">
-        ${embedUrl ? `<iframe data-detail-map src="${esc(embedUrl)}" title="ផែនទីទីតាំងផលិតផល" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>` : ''}
+        ${embedUrl ? `<iframe data-detail-map src="${esc(embedUrl)}" title="ផែនទីទីតាំងផលិតផល" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><button type="button" class="detail-map-shield" data-map-shield aria-label="${esc(marketplaceUiText('ចុចដើម្បីប្រើផែនទី'))}"></button>` : ''}
         <a class="detail-map-fallback" href="${esc(fallbackUrl)}" target="_blank" rel="noopener noreferrer"${embedUrl ? ' hidden' : ''}>${ic('external-link',13)} បើកផែនទី</a>
       </div>
     </div>
@@ -7299,6 +7300,15 @@ function openShareSheet({ url, title }) {
 }
 function bindListingDetailActions(root, item) {
   // Keep a stable map skeleton visible until the embedded map reports that it has loaded.
+  // A clear layer over the map lets the page scroll past it (no Google «Use ctrl + scroll…» note);
+  // a click on the map turns the map on until the pointer leaves it.
+  root.querySelectorAll('.detail-map-frame [data-map-shield]').forEach(shield => {
+    const frame = shield.closest('.detail-map-frame');
+    if (!frame || shield.dataset.bound) return;
+    shield.dataset.bound = 'true';
+    shield.addEventListener('click', () => frame.classList.add('is-active'));
+    frame.addEventListener('mouseleave', () => frame.classList.remove('is-active'));
+  });
   root.querySelectorAll('.detail-map-frame iframe[data-detail-map]').forEach(iframe => {
     const frame = iframe.closest('.detail-map-frame');
     if (!frame || iframe.dataset.mapStateBound === 'true') return;
