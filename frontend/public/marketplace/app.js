@@ -7032,6 +7032,14 @@ async function openMarketplaceListing(type, id, options = {}) {
     if (wait <= 0) { showListing(item); return; }
     if (!holdTimer) holdTimer = setTimeout(() => { if (isCurrent() && latestItem) showListing(latestItem); }, wait);
   };
+  // The list has come (or failed) and the page itself did not change: placeholders still on screen must go.
+  const settleSimilar = () => {
+    // One for the PC layout and one for the phone layout.
+    const waiting = document.querySelectorAll('#productDetail :is(.job-similar, .product-related-section).is-loading');
+    if (!waiting.length || !state.currentProduct) return;
+    if (type === 'job' && !relatedJobsOf(state.currentProduct).jobs.length) waiting.forEach(section => section.remove());
+    else showListing(state.currentProduct);
+  };
   if (fromDetailPage) window.scrollTo({ top: 0, behavior: 'instant' });
   if (cachedItem) present({ ...cachedItem, listing_type: type });
   try {
@@ -7044,6 +7052,7 @@ async function openMarketplaceListing(type, id, options = {}) {
     const merged = { ...(cachedItem || {}), ...(freshItem || {}), listing_type: type };
     if (!isCurrent()) return Boolean(cachedItem);
     if (!cachedItem || JSON.stringify(merged) !== JSON.stringify(state.currentProduct) || (result.data || []).length !== similarCountAtFirstRender || !similarCountAtFirstRender || holdTimer) present(merged);
+    else settleSimilar();
     return true;
   } catch (error) {
     if (!isCurrent()) return false;
@@ -7055,6 +7064,7 @@ async function openMarketplaceListing(type, id, options = {}) {
     }
     // The request failed, but the listing from the card is already on screen.
     console.warn('Could not refresh listing:', error);
+    if (!holdTimer) settleSimilar();
     return true;
   }
 }
