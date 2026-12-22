@@ -18454,9 +18454,12 @@ function renderBooksSidebar() {
   const sub = $('categorySubFilter'); if (!sub || !state.booksPage) return;
   const saved = bookSavedIds(), cat = state.booksPage.cat;
   const books = library.list.filter(libMatches);
+  // small line icon in front of the fixed rows; book categories get a dot
+  const ROW_ICON = { all: 'grid', audiobook: 'headphones', recent: 'clock', saved: 'bookmark' };
   const row = (key, label, n, own) => {
     const on = cat === key;
-    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '"><span' + (own ? ' data-user-content' : '') + '>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
+    const mark = ROW_ICON[key] ? '<i class="books-row-ic">' + ic(ROW_ICON[key], 16) + '</i>' : '<i class="books-row-dot" aria-hidden="true"></i>';
+    return '<button type="button" class="store-filter-link category-sub-link' + (on ? ' active' : '') + (n || key === 'all' ? '' : ' is-empty') + '" data-books-cat="' + esc(key) + '" aria-pressed="' + on + '">' + mark + '<span' + (own ? ' data-user-content' : '') + '>' + esc(label) + '</span><small class="chip-count">' + n + '</small></button>';
   };
   const authors = booksAuthorSelectHtml(books);
   // Admin: «កែ» next to the heading opens the categories editor
