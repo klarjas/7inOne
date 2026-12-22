@@ -1,7 +1,7 @@
 // Universal owner-scoped management for every user-published 7inOne post.
 // Product image upload endpoints and storage lifecycle remain unchanged.
 export function registerMyPostsRoutes(app, {
-  supabase, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError
+  supabase, jobApplications, authenticate, mediaProxyUrl, deleteTelegramMessage, vendorFor, upload, uploadToTelegram, imageUploadError
 }) {
   const fail = (res, status, message) => res.status(status).json({ error: message });
   const nowIso = () => new Date().toISOString();
@@ -111,7 +111,8 @@ export function registerMyPostsRoutes(app, {
           if (missingTable(result.error)) continue;
           throw result.error;
         }
-        results.push(...(result.data || []).map(row => normalized(row, source.type, source.label)));
+        const rows = source.type === 'job' ? await jobApplications.withJobCounts(result.data || []) : result.data || [];
+        results.push(...rows.map(row => normalized(row, source.type, source.label)));
       }
       results.sort((a,b) => Date.parse(b.created_at || 0) - Date.parse(a.created_at || 0));
       res.set('Cache-Control','no-store');
@@ -391,9 +392,11 @@ export function registerMyPostsRoutes(app, {
       const { data: row, error } = await supabase.from(source.table).select('*').eq('id',id).eq('user_id',req.user.id).maybeSingle();
       if (error) throw error;
       if (!row) return fail(res,404,'រកមិនឃើញប្រកាសនេះទេ។');
+      const removeCvs = type === 'job' ? await jobApplications.cvCleanupFor(id) : null;
       const { error:deleteError } = await supabase.from(source.table).delete().eq('id',id).eq('user_id',req.user.id);
       if (deleteError) throw deleteError;
       for (const messageId of galleryMessages(row)) await deleteTelegramMessage(messageId);
+      await removeCvs?.();
       return res.json({ success:true });
     } catch (error) {
       console.error('Universal My Posts delete failed:', type, error.message);

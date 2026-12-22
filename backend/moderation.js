@@ -16,7 +16,7 @@ const RULES_SHORT = 'ហាមផុស៖ ព័ត៌មានក្លែង�
 
 export const postCode = id => 'P-' + String(id || '').replace(/-/g, '').slice(0, 8).toUpperCase();
 
-export function registerModerationRoutes(app, { supabase, authenticate, requireAdmin, mediaProxyUrl, deleteTelegramMessage, notifyUser }) {
+export function registerModerationRoutes(app, { supabase, authenticate, requireAdmin, mediaProxyUrl, deleteTelegramMessage, jobApplications, notifyUser }) {
   const fail = (res, status, message) => res.status(status).json({ error: message });
   const clean = (value, max = 500) => String(value ?? '').trim().slice(0, max);
   const nowIso = () => new Date().toISOString();
@@ -216,8 +216,10 @@ export function registerModerationRoutes(app, { supabase, authenticate, requireA
             for (const image of raw.product_images || []) if (image.telegram_message_id) await deleteTelegramMessage(image.telegram_message_id).catch(() => {});
           }
         } else {
+          const removeCvs = item.type === 'job' ? await jobApplications.cvCleanupFor(row.id) : null;
           const { error } = await supabase.from(post.source.table).delete().eq('id', row.id);
           if (error) throw error;
+          await removeCvs?.();
           const messages = [raw.image_message_id, ...(Array.isArray(raw.image_gallery) ? raw.image_gallery.map(g => g?.message_id) : [])].filter(Boolean);
           for (const m of new Set(messages.map(String))) await deleteTelegramMessage(m).catch(() => {});
         }

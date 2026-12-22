@@ -288,7 +288,7 @@ Search exact function names in frontend/public/marketplace/app.js.
 | Products/cards | productCard, renderProducts, loadProducts, productImage, productDetailContentParts, renderProductDescriptionHtml |
 | Category taxonomy/filters | normalizeTaxonomyText, inferMarketplaceSubcategory, renderCategoryTypeTree, renderMarketplaceSubcategoryFilters, renderCategoryActiveFilters, renderCategorySpecFilters, updateMarketplaceSubcategoryCounts, removeCategoryFilter |
 | Category page | renderCategoryPage, openCategoryPage, leaveCategoryPage, updateMarketplaceCategoryHeading, renderCategoryDrawer, openCategoryDrawer, closeCategoryDrawer, renderCategoryNotFound |
-| Jobs | openJobsPage, renderJobsSidebar, renderJobsFilters, jobMatchesFilters, jobCardHtml, jobListRowHtml |
+| Jobs | openJobsPage, renderJobDetailMarkup, relatedJobsOf, bindJobRelated, renderJobsSidebar, renderJobsFilters, jobMatchesFilters, jobCardHtml, jobListRowHtml, openJobApply, openJobApplicants |
 | UX feedback | uxBusy, uxDone, uxFlash, uxRemove, uxIn, toast |
 | POS system-sale card | loadKhmerPosDemoCardSettings, openSystemSaleCardEditor, closeSystemSaleCardEditor, marketplaceCard |
 | Account/profile | Account and profile sections in app.js; search the current section headings, profile form IDs and event handlers; do not assume a single renderAccount function exists |
@@ -389,6 +389,30 @@ Resolving the `style.css` conflict for #732 dropped the `}` closing the phone `@
 | `frontend/public/marketplace/style.css` — block «Product detail PC: app-style info panel» at the end | ≥1024px (2026-12-22, owner: no frame line and the page keeps scrolling: the panel has no border and `overscroll-behavior:auto`, so when the panel reaches its end the wheel scrolls the page on; under the seller card the tabs «ការពិពណ៌នា | ការវាយតម្លៃពីអ្នកទិញ | លក្ខណៈបច្ចេកទេស | ទីតាំង» (4th tab added 2026-12-22; every embedded map has a clear `.detail-map-shield` button on top so the wheel scrolls the page and Google's «Use ctrl + scroll to zoom the map» note never shows — a click adds `.is-active` to use the map until the pointer leaves; shown only when `renderProductDetailLocation()` returns a section — place, map and the buyer-safety tips; its own «ទីតាំង» heading hidden; `pdTab` falls back to «ការពិពណ៌នា» when a product has no place) (`.pd-tabs`, `[data-pd-tab-pick]`, `.product-detail-info[data-pd-tab]`, `state.productDetailTab`, back to «ការពិពណ៌នា» when another product opens; the tab bar sticks to the very top of the panel (`top:-20px` + 28px top padding so it also covers the panel's 20px top padding — with `top:0` scrolled text showed above the tabs, fixed 2026-12-22); each section's own heading is hidden; description tab also holds warranty and report/share; phone hides the tabs and keeps its layout); specs = two columns of soft boxes, name small on top and value below — owner chose demo «A»); tablet/PC (≥641px, 2026-12-22): «ទំនិញស្រដៀងគ្នា» shares the product card — one soft card behind both: the wrapper `.product-detail-page:has(> .product-hero-grid + .product-related-section)` carries the hero's own gradient (145deg `--theme-surface` → `--theme-surface-raised`, radius 22px, gap 0), the hero and the related section are transparent with no border, a thin inset line between them; the white info panel stays on top of the soft card (owner's reference screenshot): the info panel is as tall as the gallery (`contain:size`), scrolls on its own (`overscroll-behavior:contain`), list rows with thin dividers, buy bar `.product-primary-actions` pinned at the panel bottom (`.product-heading-block{display:contents}` + `order`), reviews in one column; hides `#floatingPostBtn` on this view. No `!important` |
 | `PRODUCT_SHEET_SECTIONS.reviews` in `app.js` | Still `.product-trust-reviews-grid` (class unchanged after moving it into the panel), so the 641–760px «ការវាយតម្លៃពីអ្នកទិញ» sheet keeps working |
 | Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1440 / 1280, 900, phone 390; Colorful / Dark; panel scroll to reviews; EN / 中文 switch |
+
+### Job detail page on PC / tablet (owner-approved design 2026-12-22)
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `frontend/public/marketplace/app.js` — `renderJobDetailMarkup()` (`.jd2` block), `renderProductDetailSkeleton('job')`, `jobContactListHtml(item, mapUrl, { mapButton })` | Route `#product/job/:id`, ≥641px: header card (photo, title, company, time; salary, «ដាក់ពាក្យ» soft accent button without border, chat and heart icon buttons), one facts row with icons («ចំនួន 1 នាក់»), description with skills · benefits · documents side by side, contact card with map and «មើលផែនទី» button, code / share / report. Phone (≤640px) keeps `k24DetailHtml()`. «ដាក់ពាក្យ» opens the application drawer (see «Job applications» below) |
+| `app.js` — `JOB_KINDS`, `jobKindOf()`, `relatedJobsOf()`, `bindJobRelated()` | «ការងារ…ផ្សេងទៀត» shows only jobs of the same kind (Delivery → only Delivery), read from the title / position because posters often leave the category on «ផ្សេងៗ»; no known kind → same category; «ផ្សេងៗ» without a kind → same title; none → section hidden. PC: 8 cards (four in a row), 4 more near the end of the list (`IntersectionObserver`); the list is `state.recentJobs` (max 100 from `GET /api/marketplace/listings?type=job`). To add a kind: one row in `JOB_KINDS` + its translation |
+| `specifications.documents` (comma-separated text) | New optional field «ឯកសារត្រូវភ្ជាប់» in `#jobListingForm` (`[data-listing-spec="documents"]`) and the job edit form (`[data-edit-spec="documents"]`); saved with the existing `specifications`, no backend or database change |
+| `item.save_count`, `item.application_count` | Sent by the listings API from RPC `job_engagement_counts`; before its migration is run both are left out and the page hides them. `syncListingSaveButtons()` updates `[data-save-count]` |
+| `frontend/public/marketplace/style.css` — block «Job page on PC / tablet» at the end | `.jd2*`, theme variables only, no `!important` |
+| Tests | `npm run check`, `npm run translation:scan`; Playwright (mocked `/api/**`): PC 1440 / 1100 / 800, phone 390; Colorful / Dark; load more to the end, Delivery / IT / no match, code copy, save count, documents in both forms, km / EN / 中文 |
+
+### Job applications («ដាក់ពាក្យ», decision 2026-12-22)
+
+Decision: one application per person and job. The applied count goes up when an application is sent; «បានមើល» is counted separately, when the poster opens the CV or the written answers.
+
+| Location | Purpose; caller / route; related files and tests |
+|---|---|
+| `supabase/migrations/20261222100000_job_applications.sql` | Table `job_applications` (service role only), RPC `job_engagement_counts(uuid[])`, index on `saved_listings`. Run BEFORE deploying the backend; until then applying answers 503 and counts are hidden |
+| `backend/job-applications.js` — `createJobApplications()` (`withJobCounts`, `cvCleanupFor`), `registerJobApplicationRoutes()` | `POST /api/jobs/:id/applications` (multipart, `kind` cv / form, max 20 an hour), `GET /api/me/job-applications`, poster only: `GET /api/jobs/:id/applications`, `POST …/:applicationId/viewed`; poster or applicant: `GET …/:applicationId/cv`. CV files are in the Telegram storage channel; their file id is never sent to the browser. Deleting a job (my-posts, moderation, expiry) removes its CV files |
+| `app.js` — `jobApplyButtonHtml()`, `onJobApplyButton()`, `loadMyJobApplications()`, `openJobApply()`, `jobApplied()` | Button on the PC and phone job page: «ដាក់ពាក្យ» / «បានដាក់ពាក្យ» / «អ្នកដាក់ពាក្យ» (own job). Drawer `#jobApplyDrawer`; what was typed stays if it is closed by mistake |
+| `app.js` — `openJobApplicants()`, `jobDrawer()`, `openJobDrawer()`, `closeJobDrawer()` | Drawer `#jobApplicantsDrawer`, also from «ប្រកាសរបស់ខ្ញុំ» (`data-my-post-action="applicants"`). CV fetched with the login token and shown by `openPdfViewer()` / `openReviewPhotoViewer()` |
+| `style.css` — block «Job applications» at the end | `.job-drawer`, `.job-apply*`, `.job-applicant*` |
+| Tests | Migration run twice on PostgreSQL 16; API through PostgREST (privacy, own / expired job, double tap, cleanup); Playwright with mocked API: PC 1440, phone 390, Colorful / Dark, km / EN / 中文 |
 
 ### Books («សៀវភៅ», #category/books) — function and feature records
 
@@ -598,6 +622,7 @@ server.js is the Express + Next.js integration point. It initializes middleware,
 | account-home.js | Buyer account home, saved delivery addresses and followed shops; /api/me/addresses, /api/me/follows, /api/me/account-home |
 | inventory.js | Private shop stock locations/items/levels/movements/history/transfers/team/invites; /api/inventory/* |
 | moderation.js | Admin moderation search/reports/delete/unblock and user notices; /api/admin/moderation/* and /api/me/notices* |
+| job-applications.js | Apply to a job (CV or written), the poster's applicant list, private CV streaming, applied / saved counts |
 | my-posts.js | Owner-scoped list/update/delete across supported post types; /api/my-posts |
 | order-bot.js | Separate Telegram order-notification bot linking/preferences/webhook; /api/me/order-bot* and /api/order-bot/webhook |
 | pos.js | Authenticated POS bootstrap/checkout/sales/payment verification/cancellation/reports/settings; /api/pos/* |
