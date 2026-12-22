@@ -3253,15 +3253,21 @@ function toast(message, type = 'success') {
   message = marketplaceUiText(message);
   const area = $('toastArea');
   if (!area) return;
-  area.innerHTML = '';
   const el = document.createElement('div');
   const kind = type === 'error' ? 'error' : type === 'warning' ? 'warning' : 'success';
   const icon = kind === 'error' ? 'x' : kind === 'warning' ? 'alert' : 'check';
   el.className = 'toast toast--' + kind;
   el.innerHTML = `<span class="toast-icon" aria-hidden="true">${ic(icon, 14)}</span><span class="toast-text">${esc(message)}</span><button type="button" class="toast-close" aria-label="${esc(marketplaceUiText('បិទ'))}">${ic('x', 14)}</button>`;
-  el.querySelector('button').onclick = () => el.remove();
-  area.appendChild(el);
-  setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 200); }, 3200);
+  // Feedback v2: newest on top, at most 3; a thin bar counts down the time left and pauses while the pointer is on the toast.
+  const ms = kind === 'error' ? 4800 : 3200;
+  el.style.setProperty('--toast-ms', ms + 'ms');
+  el.insertAdjacentHTML('beforeend', '<span class="toast-timer" aria-hidden="true"></span>');
+  const leave = () => { if (el.classList.contains('is-leaving')) return; el.classList.add('is-leaving'); setTimeout(() => el.remove(), 240); };
+  el.querySelector('button').onclick = leave;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) setTimeout(leave, ms);
+  else el.querySelector('.toast-timer').addEventListener('animationend', leave);
+  area.prepend(el);
+  [...area.querySelectorAll('.toast:not(.is-leaving)')].slice(3).forEach(old => { old.classList.add('is-leaving'); setTimeout(() => old.remove(), 240); });
 }
 
 // Home photos: hidden (frame shimmers) until loaded, then fade in. Images already in the cache are shown at once.
@@ -3445,6 +3451,8 @@ function uxDone(el, ok = true) {
   if (!el.isConnected) return;
   el.classList.remove('ux-ok', 'ux-fail'); void el.offsetWidth;
   el.classList.add(ok ? 'ux-ok' : 'ux-fail');
+  // Feedback v2: the table row / list row the button sits in glows softly green.
+  if (ok) { const row = el.closest('tr, [data-ux-row], .inv-row'); if (row && row !== el) uxFlash(row); }
   // Style A: the button's own text makes way for the drawn ✓ (inline colour, restored afterwards).
   const hideLabel = ok && el.tagName === 'BUTTON';
   const prevColor = el.style.color;
